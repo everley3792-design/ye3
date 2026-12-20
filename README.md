@@ -59,8 +59,7 @@ LifaOS/
          │  ├─ repository/{LifaRepository, RepoEconomy, RepoWorld, GameMath, GameResults}.kt
          │  └─ backup/{BackupManager, Stage1Importer}.kt
          ├─ worker/   （Batch 2）LifaNotifications · Workers（AffirmationWorker · PetReminderWorker · ExpeditionWorker · WorkScheduler · AlarmChainReceiver · BootReceiver）·
-         │            TimerController · TimerForegroundService · NotificationActionReceiver · CareMemo ·
-         │                       GameTickWorker · BackupReminderWorker · NotificationActionReceiver ·
+         │            TimerController · TimerForegroundService · NotificationActionReceiver · CareMemo
          ├─ widget/   （Batch 2）LifaQuickWidgetProvider
          ├─ audio/    （Batch 2）SoundFx（AudioTrack 合成音效）· NoisePlayer（6 種白噪音）· Haptics
          ├─ ui/theme/ （Batch 2）Color · Type · Shape · Theme（三主題＋低刺激令牌）
