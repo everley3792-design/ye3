@@ -161,9 +161,10 @@ PAGES.settings = {title:'備份與設定', icon:'sliders', tb:'var(--c-line)', t
   <div class="sec"><h2>護眼顯示</h2></div>
   <div class="theme-cards">${[['morning','晨光 Nook','#FFFFFA','#0CC6B8','#F8F4C7'], ['dusk','柔和暮色','#23212C','#3CCFC3','#3A3628'], ['calm','低刺激低動態','#FBFAF5','#7CC3BC','#F6F3DD']].map(([k, l, a, b, c]) => `<button class="theme-card ${st.theme === k ? 'on' : ''}" data-a="theme" data-k="${k}"><span class="pv" style="background:${a};border:1.5px solid var(--c-line-2)"><i style="height:60%;background:${b}"></i><i style="height:90%;background:${c}"></i><i style="height:40%;background:${b};opacity:.5"></i></span>${l}</button>`).join('')}</div>
   <p class="xs muted mt2">低刺激模式會關閉動畫、降低飽和度，並把點擊熱區放大到 48px。</p>
+  <div class="card tight mt3"><div class="toggle-row"><span class="b sm">字級</span><div class="chips">${[['m','標準'], ['l','大'], ['xl','特大']].map(([k, l]) => `<button class="chip ${(st.fontScale || 'm') === k ? 'on' : ''}" data-a="fontScale" data-k="${k}">${l}</button>`).join('')}</div></div></div>
   <div class="sec"><h2>聲音</h2></div>
   <div class="card tight"><div class="toggle-row"><span class="b sm">音效（木琴、水滴、和弦）</span><label class="switch"><input type="checkbox" data-ch="soundToggle" ${st.sound ? 'checked' : ''} aria-label="音效"><i></i></label></div>
-    <div class="toggle-row"><span class="b sm">避難空間白噪音</span><div class="chips">${[['rain','輕雨'], ['wind','微風'], ['off','關']].map(([k, l]) => `<button class="chip ${st.ambient === k ? 'on' : ''}" data-a="setAmbient" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <div class="toggle-row"><span class="b sm">避難空間白噪音</span><div class="chips">${[['rain','輕雨'], ['wind','微風'], ['stream','小溪'], ['forest','森林'], ['fire','暖爐'], ['brown','深沉'], ['off','關']].map(([k, l]) => `<button class="chip ${st.ambient === k ? 'on' : ''}" data-a="setAmbient" data-k="${k}">${l}</button>`).join('')}</div></div>
     <button class="btn sm soft mt2" data-a="previewAmbient">${ic(AU.ambKind ? 'stop' : 'play')}${AU.ambKind ? '停止試聽' : '試聽白噪音'}</button></div>
   <div class="sec"><h2>財務保護</h2></div>
   <div class="card tight"><div class="toggle-row"><span class="b sm">躁期冷靜鎖</span><label class="switch"><input type="checkbox" data-ch="coolToggle" ${st.coolingProtect ? 'checked' : ''} aria-label="冷靜鎖"><i></i></label></div>
@@ -176,11 +177,13 @@ PAGES.settings = {title:'備份與設定', icon:'sliders', tb:'var(--c-line)', t
   <div class="list"><button class="li" data-a="openApp" data-p="genesis"><span class="ico">${ic('sliders')}</span><span class="grow"><span class="t">創世調校</span><span class="s">掉落倍率、機率、賽季 EXP、寶箱獎池</span></span>${ic('chev')}</button>
   <button class="li" data-a="openApp" data-p="titles"><span class="ico">${ic('tag')}</span><span class="grow"><span class="t">稱號機</span><span class="s">前綴＋後綴＋副職業，天氣與 Buff</span></span>${ic('chev')}</button>
   <button class="li" data-a="openApp" data-p="stamps"><span class="ico">${ic('stamp')}</span><span class="grow"><span class="t">永久集章</span><span class="s">累計登入與里程碑</span></span>${ic('chev')}</button></div>
+  ${notifySection()}
   ${backupSection()}
   <div class="sec"><h2>Design Tokens</h2><span class="xs faint">Stage 2 對照用</span></div>
   <div class="card tight"><div class="token-grid">${tokens.map(t => `<span class="token"><i style="--tk:var(${t})"></i><span class="col" style="gap:0;min-width:0"><code>${t}</code><code class="faint">${esc(cs.getPropertyValue(t).trim())}</code></span></span>`).join('')}</div></div>
-  <p class="xs faint center mt4">Lifa OS · 假設法則個人生活管理與現實覆寫系統 · Stage 1 原型</p>`;
+  <p class="xs faint center mt4">Lifa OS v${APP_VERSION} · 假設法則個人生活管理與現實覆寫系統 · 存檔格式 v${SCHEMA_VERSION}</p>`;
 }};
+A.fontScale = el => { S.settings.fontScale = el.dataset.k; sfx('xylo'); commit(); };
 A.theme = el => { S.settings.theme = el.dataset.k; sfx('xylo'); commit(); };
 CH.soundToggle = el => { S.settings.sound = el.checked; if (!el.checked) stopAmbient(); commit(); if (el.checked) sfx('xylo'); };
 A.setAmbient = el => { S.settings.ambient = el.dataset.k; if (AU.ambKind) startAmbient(el.dataset.k); commit(); };
@@ -225,7 +228,13 @@ function backupSection(){
   ${folderOK() ? folderCard() : ''}
   <div class="card tight"><div class="b sm">匯出與匯入</div><p class="xs muted">匯出的 JSON 可以在換手機、或之後改用原生版 App 時直接匯入。</p>
     <div class="btn-row mt3"><button class="btn primary" data-a="exportJSON">${ic('download')}匯出 JSON</button><button class="btn" data-a="copyJSON">${ic('copy')}複製</button></div>
-    <div class="btn-row mt2"><span class="btn filebtn">${ic('upload')}匯入 JSON<input type="file" accept="application/json,.json" data-ch="importJSON" aria-label="匯入備份檔"></span><button class="btn ghost" data-a="resetDemo">${ic('refresh')}重設示範資料</button></div></div>`;
+    <div class="btn-row mt2"><span class="btn filebtn">${ic('upload')}匯入 JSON<input type="file" accept="application/json,.json" data-ch="importJSON" aria-label="匯入備份檔"></span><button class="btn" data-a="exportShare">${ic('eye')}分享用匯出</button></div>
+    <p class="xs muted mt2">「分享用匯出」只留下任務、商城、扭蛋、規則這些模板，日記、心情、帳本、對話等私人紀錄都會拿掉。</p></div>
+  <div class="card tight"><div class="b sm">重新開始</div>
+    <div class="btn-row mt2"><button class="btn soft" data-a="clearRecords">${ic('leaf')}清空紀錄重新開始</button><button class="btn ghost" data-a="resetDemo">${ic('refresh')}重設示範資料</button></div>
+    <p class="xs muted mt2">清空紀錄會保留你的任務與商城模板；重設示範資料會回到最初的示範內容。兩者都會先自動存一份快照。</p></div>
+  <div class="sec"><h2>新手與說明</h2></div>
+  <div class="card tight"><div class="btn-row"><button class="btn soft" data-a="guideRestart">${ic('compass')}重新開始島嶼導覽</button><button class="btn ghost" data-a="hintsReset">${ic('bulb')}重新顯示 App 說明</button></div></div>`;
 }
 A.exportJSON = () => { downloadText(stampName('lifa-os-backup'), JSON.stringify(S, null, 2)); if (!window.LifaAndroid) toast('備份檔下載好了。'); };
 A.snapNow = async () => { toast(await snapshot('manual') ? '快照存好了。' : '這次沒有存成功。'); render(); };

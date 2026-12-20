@@ -168,7 +168,7 @@ TABS.home = () => {
   return `
   ${heroScene()}
   <div class="clockbox"><div class="t tnum" data-clock="time">--:--</div><div class="d" data-clock="date"></div></div>
-  <button class="aff-card press" data-a="nextAff" aria-label="換一句肯定語"><span class="who">Lifa</span>${ic('sparkle')}<span><p>${esc(UI.homeAff)}</p><span class="hint">${h < 11 ? '早安' : h < 18 ? '午安' : '晚安'}，${esc(p.nickname)}。點一下換一句</span></span><span class="nx"></span></button>
+  <button class="aff-card press" data-a="nextAff" aria-label="換一句肯定語"><span class="who">Lifa</span>${ic('sparkle')}<span><p>${esc(UI.homeAff)}</p><span class="hint">${h < 5 ? '夜深了' : h < 11 ? '早安' : h < 18 ? '午安' : '晚安'}，${esc(p.nickname)}。點一下換一句</span></span><span class="nx"></span></button>
   ${rpgStrip()}
 
   <div class="pager mt3" id="pager">${pages.map(pg => `<div class="pg"><div class="app-grid">${pg.map(a => { const b = appBadge(a.id); return `<button class="app" data-a="openApp" data-p="${a.id}"><span class="tile" style="--tb:${a.color}">${ic(a.icon)}</span>${esc(a.name)}${b ? `<span class="dot tnum">${b}</span>` : ''}</button>`; }).join('')}</div></div>`).join('')}</div>

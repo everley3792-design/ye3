@@ -1,6 +1,6 @@
 // 階段 0 驗收：存檔遷移、損毀救援、快照、匯入/重設、Android 橋接（模擬）、設定頁版面
 const {chromium} = require('playwright');
-const URL = 'file:///home/claude/lifa/Lifa-OS.html';
+const URL = 'file://' + require('path').resolve(__dirname, 'Lifa-OS.html');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const ok = (name, cond, extra = '') => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); if (!cond) fails++; };
@@ -22,9 +22,9 @@ const dismiss = p => p.evaluate(() => { while (DLG.cur && !DLG.cur.choices){ con
   /* 1. 全新安裝 */
   {
     const {ctx, p, errs} = await open(b);
-    const r = await p.evaluate(() => ({backend:PERSIST.backend && PERSIST.backend.name, ready:PERSIST.ready, v:S.meta.schemaVersion, snaps:PERSIST.metas.map(m => m.reason), lock:PERSIST.lock, ls:JSON.parse(localStorage.getItem(LS_KEY)).meta.schemaVersion}));
+    const r = await p.evaluate(() => ({sv:SCHEMA_VERSION, backend:PERSIST.backend && PERSIST.backend.name, ready:PERSIST.ready, v:S.meta.schemaVersion, snaps:PERSIST.metas.map(m => m.reason), lock:PERSIST.lock, ls:JSON.parse(localStorage.getItem(LS_KEY)).meta.schemaVersion}));
     ok('fresh: IndexedDB backend', r.backend === 'idb', JSON.stringify(r));
-    ok('fresh: schema v3 saved', r.v === 3 && r.ls === 3);
+    ok('fresh: current schema saved', r.v === r.sv && r.ls === r.sv && r.sv >= 3);
     ok('fresh: one daily snapshot', r.snaps.length === 1 && r.snaps[0] === 'daily');
     await p.reload(); await wait(1200);
     ok('fresh: no duplicate daily snapshot after reload', await p.evaluate(() => PERSIST.metas.filter(m => m.reason === 'daily').length === 1));
@@ -48,11 +48,11 @@ const dismiss = p => p.evaluate(() => { while (DLG.cur && !DLG.cur.choices){ con
     });
     await p.reload(); await wait(1500);
     const r = await p.evaluate(rm => ({
-      v:S.meta.schemaVersion, bells:S.profile.bells, nick:S.profile.nickname, custom:!!S.quests.find(q => q.id === 'q_custom_old'),
+      sv:SCHEMA_VERSION, v:S.meta.schemaVersion, bells:S.profile.bells, nick:S.profile.nickname, custom:!!S.quests.find(q => q.id === 'q_custom_old'),
       quests:S.quests.length, ach:S.achievements.length, removedBack:S.achievements.some(a => a.id === rm), tx:!!S.transactions.find(t => t.id === 'tx_old_1'),
       voice:S.settings.voice, season:!!S.seasonPass, snaps:PERSIST.metas.map(m => m.reason + ':' + m.size), lsV:JSON.parse(localStorage.getItem(LS_KEY)).meta.schemaVersion
     }), seed.removedAch);
-    ok('v1-3: schema upgraded to 3', r.v === 3 && r.lsV === 3);
+    ok('v1-3: schema upgraded to current', r.v === r.sv && r.lsV === r.sv);
     ok('v1-3: user data kept (bells, nickname, custom quest, transaction)', r.bells === 4321 && r.nick === '舊存檔測試' && r.custom && r.tx, JSON.stringify(r));
     ok('v1-3: adventure quests added once', r.quests === seed.baseQuests + seed.rpgQuests, `${r.quests} vs ${seed.baseQuests}+${seed.rpgQuests}`);
     ok('v1-3: adventure stamps added, deleted stamp not revived', r.ach === seed.baseAch + seed.rpgAch && !r.removedBack, `${r.ach} vs ${seed.baseAch}+${seed.rpgAch}`);
@@ -81,9 +81,9 @@ const dismiss = p => p.evaluate(() => { while (DLG.cur && !DLG.cur.choices){ con
       // 啟動時的每日滾動／tick 會改動的欄位另外比
       const A1 = strip(a), B1 = strip(s);
       const diff = Object.keys(A1).filter(k => JSON.stringify(A1[k]) !== JSON.stringify(B1[k]));
-      return {v:S.meta.schemaVersion, boss:S.achievements.some(x => x.id === 'ach_boss_1'), diff, bells:S.profile.bells};
+      return {sv:SCHEMA_VERSION, v:S.meta.schemaVersion, boss:S.achievements.some(x => x.id === 'ach_boss_1'), diff, bells:S.profile.bells};
     });
-    ok('v4: schema upgraded to 3', r.v === 3);
+    ok('v4: schema upgraded to current', r.v === r.sv);
     ok('v4: deleted adventure stamp not revived', !r.boss);
     ok('v4: no top-level data changed by migration', r.diff.every(k => ['quests', 'loginStamp', 'stats', 'tierState', 'mailbox', 'achievements', 'seasonPass', 'currencies', 'profile', 'chronicles', 'shopItems', 'gachaMachines', 'rules'].includes(k)) && r.bells >= 999, 'changed by boot ticks only: ' + r.diff.join(','));
     ok('v4: no errors', !errs.length, errs.join(' | '));
@@ -137,14 +137,14 @@ const dismiss = p => p.evaluate(() => { while (DLG.cur && !DLG.cur.choices){ con
       S.profile.bells = 111; save();
       const other = clone(DEFAULT_STATE); other.profile.bells = 222; other.meta.schemaVersion = 1; delete other.seasonPass;
       await importState(other);
-      const afterImport = {bells:S.profile.bells, season:!!S.seasonPass, v:S.meta.schemaVersion};
+      const afterImport = {bells:S.profile.bells, season:!!S.seasonPass, v:S.meta.schemaVersion, sv:SCHEMA_VERSION};
       const imp = PERSIST.metas.find(m => m.reason === 'import');
       await resetState();
       const afterReset = {season:!!S.seasonPass, bosses:Array.isArray(S.bosses) && S.bosses.length, pass:!!S.seasonPass};
       await restoreSnap(imp.id);
       return {afterImport, afterReset, restored:S.profile.bells, reasons:PERSIST.metas.map(m => m.reason)};
     });
-    ok('import: data replaced and migrated', r.afterImport.bells === 222 && r.afterImport.season && r.afterImport.v === 3, JSON.stringify(r.afterImport));
+    ok('import: data replaced and migrated', r.afterImport.bells === 222 && r.afterImport.season && r.afterImport.v === r.afterImport.sv, JSON.stringify(r.afterImport));
     ok('reset: demo state includes adventure systems (bug fix)', r.afterReset.season && r.afterReset.bosses > 0, JSON.stringify(r.afterReset));
     ok('restore: pre-import snapshot brings back old data', r.restored === 111);
     ok('snapshots: import, reset, restore all recorded', ['import', 'reset', 'restore'].every(x => r.reasons.includes(x)), r.reasons.join(','));

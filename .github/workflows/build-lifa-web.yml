@@ -53,3 +53,16 @@ jobs:
           git add LifaOS-web.apk
           git commit -qm "LifaOS-web.apk from ${{ github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lifa-os-apk
+
+      - name: Publish GitHub Release for this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if gh release view "v$V" > /dev/null 2>&1; then
+            gh release upload "v$V" LifaOS-web.apk --clobber
+          else
+            awk -v h="## v$V" 'index($0, "## ") == 1 { p = (index($0, h) == 1) } p' CHANGELOG.md > notes.md
+            [ -s notes.md ] || echo "Lifa OS $V" > notes.md
+            gh release create "v$V" LifaOS-web.apk --target "$GITHUB_SHA" --title "Lifa OS $V" --notes-file notes.md
+          fi

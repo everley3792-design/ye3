@@ -54,7 +54,7 @@ function buildRpgState(base){
     },
     rules: {
       bellsMult:1, ticketMult:1, sealMult:1, expMult:1, dropMult:1,
-      critChance:.15, critMult:2, hpPerMin:1,
+      critChance:.15, critMult:2, hpPerMin:1, weakMult:1,
       rarityScale:{N:1, R:1, SR:1, SSR:1},
       expPerLevel:100, passDailySoft:6, passOverflowRate:.05, restedPerDay:30, restedMax:240, passExp:{stamp:9, fate:4, low:6, daily:10, weekly:25, main:30, monthly:30, seasonal:50, yearly:150, boss:30, craft:8, bounty:40},
       sealSources:{weeklyFull:1, monthly:2, seasonal:3, yearly:8, bounty:2, boss:1, passFirst:1},
@@ -162,7 +162,7 @@ function buildRpgState(base){
         {id:'sl_6', rank:'星吉', text:'今天適合許願，也適合收下願望。', advice:'睡前寫下一個願望。', color:'#8189FF'}
       ]},
       wheels: [
-        {id:'wh_eat', name:'今天吃什麼', items:['熱湯麵','飯糰＋味噌湯','炒飯','冰淇淋當正餐（偶爾）','拿鐵＋三明治','水餃'], spins:0},
+        {id:'wh_eat', name:'今天吃什麼', items:['熱湯麵','飯糰＋玉米濃湯','炒飯','冰淇淋當正餐（偶爾）','拿鐵＋三明治','水餃'], spins:0},
         {id:'wh_task', name:'先做哪一件', items:['最小的那件','最想做的那件','最久沒碰的那件','閉眼指一件','先喝水再決定'], spins:0},
         {id:'wh_rest', name:'休息方式', items:['趴著 10 分鐘','洗熱水澡','散步 15 分鐘','聽一整張專輯','抱著毛孩發呆','看一集喜歡的動畫'], spins:0}
       ],
@@ -177,6 +177,8 @@ function buildRpgState(base){
   };
 }
 (function mergeRpg(){
+  DEFAULT_STATE.guide = {active:true, step:0, done:false, skipped:false, base:null, passSeen:false};
+  DEFAULT_STATE.meta.hintsSeen = {};
   const r = buildRpgState(DEFAULT_STATE);
   DEFAULT_STATE.quests.push(...r.quests); delete r.quests;
   Object.assign(DEFAULT_STATE.stats, r.stats); delete r.stats;
@@ -191,4 +193,81 @@ function buildRpgState(base){
     {id:'ach_wheel_5', title:'轉盤常客', desc:'轉動幸運轉盤 5 次', icon:'wheel', color:'#8189FF', rule:{stat:'wheelSpins', gte:5}, unlockedAt:''},
     {id:'ach_skill_10', title:'技能點滿', desc:'8 大技能累計升級 10 次', icon:'tree', color:'#5CC24E', rule:{stat:'skillLevels', gte:10}, unlockedAt:''}
   );
+})();
+
+/* =====================================================================
+   v5 內容擴充：新的配方、遠征、奇遇、慶典任務、籤詩、信件、圖鑑印章、Boss 弱點
+   新安裝直接帶入；舊存檔由 persist.js 的遷移補上（只補一次，刪掉不會再長回來）
+   ===================================================================== */
+const CONTENT_V5 = (() => {
+  const since = new Date().toISOString().slice(0, 10);
+  const q = o => Object.assign({status:'todo', subtasks:[], note:'', energyFit:['low', 'steady', 'surge'], doneAt:'', linkedOverrideId:'', rewardTickets:0, durationMin:0, category:'', skillId:'', dropFragmentId:'', dropQty:1, rolling:false, target:1, progress:0, carried:0, moon:'any', season:'', since}, o);
+  const ex = o => Object.assign({fragMin:1, fragMax:2, fragChance:65, run:null, history:[]}, o);
+  return {
+    recipes: [
+      {id:'cr_slow', name:'慢慢的早晨券', desc:'睡到自然醒，然後慢慢吃一頓早餐。', inputs:[{fragmentId:'fr_cocoa', qty:2}, {fragmentId:'fr_clover', qty:1}], outType:'real', outTitle:'慢慢的早晨（睡到自然醒＋慢慢吃早餐）', outAmount:1, outFragmentId:'', crafted:0},
+      {id:'cr_game', name:'遊戲長假券', desc:'一整個下午玩喜歡的遊戲。', inputs:[{fragmentId:'fr_feather', qty:2}, {fragmentId:'fr_cocoa', qty:2}], outType:'real', outTitle:'玩遊戲一整個下午（星露谷、動森、寶可夢任選）', outAmount:1, outFragmentId:'', crafted:0},
+      {id:'cr_drawday', name:'純畫畫日', desc:'一整天只畫自己想畫的。', inputs:[{fragmentId:'fr_feather', qty:4}, {fragmentId:'fr_scroll', qty:1}], outType:'real', outTitle:'純畫畫日（不接單、不趕稿、不內疚）', outAmount:1, outFragmentId:'', crafted:0},
+      {id:'cr_scrollfix', name:'卷軸修補', desc:'用羽毛和星砂把破掉的卷軸補回來。', inputs:[{fragmentId:'fr_feather', qty:3}, {fragmentId:'fr_stardust', qty:2}], outType:'fragment', outTitle:'', outAmount:1, outFragmentId:'fr_scroll', crafted:0},
+      {id:'cr_card', name:'房卡拼合', desc:'四葉草和星砂黏一黏，拼出一片房卡碎片。', inputs:[{fragmentId:'fr_clover', qty:2}, {fragmentId:'fr_stardust', qty:3}], outType:'fragment', outTitle:'', outAmount:1, outFragmentId:'fr_hotel', crafted:0},
+      {id:'cr_tix3', name:'三連扭蛋券', desc:'一大把星砂壓成三張扭蛋券。', inputs:[{fragmentId:'fr_stardust', qty:12}], outType:'tickets', outTitle:'扭蛋券', outAmount:3, outFragmentId:'', crafted:0}
+    ],
+    expeditions: [
+      ex({id:'ex_library', name:'星空圖書館', place:'書架一路長到天花板的夜間圖書館', minutes:60, color:'#8B7FE0', postcards:['圖書館的燈很暖，我找到一本講星星的書。','管理員說，安靜也是一種很厲害的魔法。','我把你的名字夾在書籤裡帶回來了。'], ocPrompts:['OC 在圖書館借了一本什麼書？為什麼？','如果 OC 有一張圖書證，上面的照片長什麼樣子？'], words:['whisper|低語|The library seemed to whisper old stories.', 'constellation|星座|We traced a constellation on the ceiling.'], fragId:'fr_scroll', fragMin:1, fragMax:1, fragChance:55}),
+      ex({id:'ex_sanctuary', name:'幻絨庇護所', place:'毛茸茸的居民住在一起的庇護所', minutes:90, color:'#F2A3BE', postcards:['庇護所今天很熱鬧，大家都在曬太陽。','園長很忙，還是停下來跟我揮了揮手。','我在這裡待得很安心，回去再講給你聽。'], ocPrompts:['如果 OC 去庇護所當一天志工，會負責什麼工作？','庇護所裡哪一隻居民最黏 OC？'], words:['fluffy|毛茸茸的|Everything in the sanctuary felt fluffy and safe.', 'guardian|守護者|Every creature here has a guardian.'], fragId:'fr_clover', fragMin:1, fragMax:2, fragChance:70}),
+      ex({id:'ex_rift', name:'赫堤爾空間的裂縫', place:'通往一個小小的、亂糟糟的口袋空間', minutes:180, color:'#4FB6E8', postcards:['裂縫另一邊亂七八糟的，但很好玩。','聽說造物主今天也還在加班。','我沒有走太遠，帶回了一點亮亮的東西。'], ocPrompts:['如果 OC 不小心穿過裂縫，第一眼會看到什麼？','口袋空間裡有一條奇怪的規則，OC 要怎麼應付？'], words:['rift|裂縫|A soft light came from the rift.', 'chaotic|混亂的|It was chaotic, but in a cozy way.'], fragId:'fr_stardust', fragMin:2, fragMax:3, fragChance:75})
+    ],
+    fates: [
+      {id:'ft_09', title:'氣球：把一首喜歡的歌從頭聽到尾', kind:'balloon', note:'不做別的事，只聽。', minutes:4, rewardBells:80, rewardTickets:0, dropFragmentId:'fr_cocoa', dropQty:1, enabled:true},
+      {id:'ft_10', title:'信鴿：拍一張今天天空的照片', kind:'pigeon', note:'陰天也算。', minutes:1, rewardBells:60, rewardTickets:0, dropFragmentId:'fr_stardust', dropQty:1, enabled:true},
+      {id:'ft_11', title:'氣球：把水杯裝滿放在手邊', kind:'balloon', note:'', minutes:1, rewardBells:60, rewardTickets:0, dropFragmentId:'', dropQty:1, enabled:true},
+      {id:'ft_12', title:'信鴿：寫下一個 OC 的口頭禪', kind:'pigeon', note:'一句就好。', minutes:2, rewardBells:80, rewardTickets:0, dropFragmentId:'fr_feather', dropQty:1, enabled:true},
+      {id:'ft_13', title:'氣球：用一個英文單字形容現在的心情', kind:'balloon', note:'cozy、tired、okay 都可以。', minutes:1, rewardBells:70, rewardTickets:0, dropFragmentId:'fr_stardust', dropQty:1, enabled:true},
+      {id:'ft_14', title:'信鴿：摸摸或梳一下身邊的毛孩', kind:'pigeon', note:'一分鐘就好。', minutes:1, rewardBells:70, rewardTickets:0, dropFragmentId:'fr_clover', dropQty:1, enabled:true}
+    ],
+    quests: [
+      q({id:'q_se_06', title:'春季慶典：在窗邊曬 10 分鐘太陽', tier:'seasonal', category:'芽萌顯化', rewardBells:400, season:'spring', skillId:'sk_heal', durationMin:10}),
+      q({id:'q_se_07', title:'夏季慶典：畫一張夏天的 OC 小圖', tier:'seasonal', category:'畫畫', rewardBells:600, rewardTickets:1, season:'summer', skillId:'sk_art', dropFragmentId:'fr_feather', dropQty:2}),
+      q({id:'q_se_08', title:'秋季慶典：整理今年的作品資料夾', tier:'seasonal', category:'創作', rewardBells:500, season:'autumn', skillId:'sk_art', dropFragmentId:'fr_scroll', dropQty:1}),
+      q({id:'q_se_09', title:'冬季慶典：寫一封給明年自己的信', tier:'seasonal', category:'顯化', rewardBells:500, rewardTickets:1, season:'winter', skillId:'sk_manifest', dropFragmentId:'fr_scroll', dropQty:2, note:'寫在信箱裡回覆「4D 未來的自己」也可以。'})
+    ],
+    slips: [
+      {id:'sl_7', rank:'月吉', text:'今天的步調可以很慢。', advice:'把一件事拆成兩半，只做前半。', color:'#7F8CE0'},
+      {id:'sl_8', rank:'吉', text:'你在意的那件事，正在往好的方向走。', advice:'先喝水，再回訊息。', color:'#5CC24E'},
+      {id:'sl_9', rank:'小吉', text:'小小的整理會帶來小小的好運。', advice:'收好桌上的一樣東西。', color:'#FFCF3F'},
+      {id:'sl_10', rank:'中吉', text:'靈感會在不經意的時候出現。', advice:'隨身帶著可以畫畫的東西。', color:'#FF9F45'},
+      {id:'sl_11', rank:'大吉', text:'今天的你，被很多人和毛孩喜歡著。', advice:'跟一個人說謝謝。', color:'#FF7366'},
+      {id:'sl_12', rank:'星吉', text:'願望已經寄出去了，正在路上。', advice:'今晚睡前想像它到達的那一刻。', color:'#8189FF'}
+    ],
+    npcLines: {
+      np_future: ['你現在擔心的事，後來都有好好解決。', '我很感謝那時候的你沒有放棄畫畫。', '今天就算只做一點點，也是在往我這裡走。', '我住的房間很安靜，窗外有樹。你會喜歡的。'],
+      np_lumi: ['今天的天空很好看，你有抬頭看看嗎？', '想不想一起聽一首歌？我先選。', '你畫的線條越來越穩了，我都有看到。'],
+      np_kuri: ['我剛剛想到一個超怪的物種設定，晚點講給你聽！', '欸你記得喝水嗎？我只是隨口問問。', '今天的任務我幫你挑好了：最小的那一個。'],
+      np_pets: ['我們今天也有好好吃飯和睡覺。', '有一隻兔兔在等你回家摸摸。', '報告：窗邊的陽光已經幫你占好位子了。']
+    },
+    bossWeak: {
+      bs_slime: {weak:'畫畫,學習,接案,創作', phaseLine:'牠開始慌了，黏液變得稀稀的，動作也慢下來了！'},
+      bs_fog: {weak:'環境,自我照顧,身心', phaseLine:'霧散掉一半了，房間開始透進一點光。'},
+      bs_maze: {weak:'', phaseLine:'迷宮的牆倒了一半，出口已經看得見了。'}
+    },
+    achievements: [
+      {id:'ach_dex_tarot11', title:'半副大牌', desc:'塔羅圖鑑收集 11 張不同的大阿爾克那', icon:'cards', color:'#7F8CE0', rule:{stat:'tarotDex', gte:11}, unlockedAt:''},
+      {id:'ach_dex_tarot22', title:'大阿爾克那巡禮', desc:'22 張大阿爾克那全部見過', icon:'cards', color:'#5E6AD2', rule:{stat:'tarotDex', gte:22}, unlockedAt:''},
+      {id:'ach_dex_crystal10', title:'水晶櫃小有規模', desc:'收藏 10 顆水晶', icon:'gem', color:'#B39CE6', rule:{stat:'crystalsOwned', gte:10}, unlockedAt:''},
+      {id:'ach_dex_oc10', title:'靈感收藏家', desc:'收藏 10 張 OC 靈感卡', icon:'bulb', color:'#F7A27C', rule:{stat:'ocIdeas', gte:10}, unlockedAt:''},
+      {id:'ach_dex_shift10', title:'穿梭練習生', desc:'記錄 10 次 Shifting 練習', icon:'swirl', color:'#6FA3E8', rule:{stat:'shiftLogs', gte:10}, unlockedAt:''},
+      {id:'ach_dex_shift30', title:'熟門熟路的旅人', desc:'記錄 30 次 Shifting 練習', icon:'swirl', color:'#4F83D8', rule:{stat:'shiftLogs', gte:30}, unlockedAt:''},
+      {id:'ach_dex_tk10', title:'念力見習', desc:'記錄 10 次念力練習', icon:'pinwheel', color:'#4FCBD0', rule:{stat:'tkLogs', gte:10}, unlockedAt:''},
+      {id:'ach_dex_tulpa10', title:'陪伴時光', desc:'完成 10 次 Tulpa 陪伴', icon:'companion', color:'#F2A3BE', rule:{stat:'tulpaSessions', gte:10}, unlockedAt:''}
+    ]
+  };
+})();
+(function mergeV5(){
+  const C = CONTENT_V5, D = DEFAULT_STATE;
+  D.craftingRecipes.push(...C.recipes); D.expeditions.push(...C.expeditions); D.fates.push(...C.fates); D.quests.push(...C.quests);
+  D.fortuneWheel.omikuji.slips.push(...C.slips); D.achievements.push(...C.achievements);
+  D.mailbox.npcs.forEach(n => { (C.npcLines[n.id] || []).forEach(t => n.pool.push(t)); });
+  D.bosses.forEach(b => { const w = C.bossWeak[b.id]; b.weak = w ? w.weak : ''; b.phaseLine = w ? w.phaseLine : ''; b.phase2 = false; });
+  D.tarotDex = [];
+  D.stats.tulpaSessions = 0;
 })();

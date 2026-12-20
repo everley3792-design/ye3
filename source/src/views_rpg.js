@@ -268,7 +268,7 @@ function viewBoss(){
   return `${b ? `<div class="card boss-stage" style="--bc:${safeColor(b.color)}">
       <div class="boss-top"><span class="tag">永不回血</span><span class="tag wood">${ic('bells')}${b.rewardBells}${b.rewardTickets ? ` · ${ic('ticket')}${b.rewardTickets}` : ''}${b.rewardSeals ? ` · ${ic('star')}${b.rewardSeals}` : ''}</span></div>
       <div class="boss-art ${hitCls}">${monsterSVG(b.shape, b.color, hitCls ? 'hit' : 'idle', 170)}</div>
-      <div class="b center" style="font-size:18px">${esc(b.name)}</div><p class="xs muted center">${esc(b.desc)}</p>
+      <div class="b center" style="font-size:18px">${esc(b.name)}</div><p class="xs muted center">${esc(b.desc)}</p>${bossExtraHTML(b)}
       <div class="hp mt3"><div class="hp-bar"><i style="width:${b.hp / b.hpMax * 100}%"></i></div><div class="row between xs b tnum"><span>HP ${b.hp} / ${b.hpMax} ${b.unit === 'min' ? '專注分鐘' : '個步驟'}</span><span>${Math.round((1 - b.hp / b.hpMax) * 100)}% 已削減</span></div></div>
       ${b.unit === 'min' ? `<div class="btn-row mt3"><button class="btn primary grow" data-a="startStarter">${ic('bolt')}5 分鐘起步鐘（5 傷害）</button></div>
         <div class="btn-row mt2"><button class="btn soft grow" data-a="openApp" data-p="timers">${ic('timer')}番茄鐘（整輪專注）</button><button class="btn soft grow" data-a="bossManual">${ic('edit')}我專注過了</button></div>
@@ -654,7 +654,7 @@ function viewGenesis(){
     <p class="xs muted mt2">${esc(c.bells.note)}<br>${esc(c.starSeals.note)}　大獎兌換時會同時核對記帳本可用餘額，並支援 24 小時冷靜願望箱鎖定。</p>
     <div class="btn-row mt2"><button class="btn sm soft" data-a="openApp" data-p="shop">${ic('bag')}前往商城</button><button class="btn sm soft" data-a="crud" data-s="currency" data-id="starSeals">${ic('edit')}調整印章</button></div></div>
   ${sec('掉落倍率')}<div class="card tight"><div class="rule-grid">${ruleIn('鈴錢倍率', 'bellsMult', {step:.1, max:20})}${ruleIn('扭蛋券倍率', 'ticketMult', {step:.1, max:20})}${ruleIn('星輝印章倍率', 'sealMult', {step:.1, max:20})}${ruleIn('經驗倍率', 'expMult', {step:.1, max:20})}${ruleIn('碎片掉落倍率', 'dropMult', {step:.1, max:20})}</div></div>
-  ${sec('戰鬥與賽季')}<div class="card tight"><div class="rule-grid">${ruleIn('靈感爆擊機率（0～1）', 'critChance', {step:.05, max:1})}${ruleIn('爆擊倍數', 'critMult', {step:.5, min:1, max:20})}${ruleIn('每專注 1 分鐘的傷害', 'hpPerMin', {step:.5, min:.5, max:20})}${ruleIn('每級所需賽季 EXP', 'expPerLevel', {step:10, min:10, max:5000})}</div></div>
+  ${sec('戰鬥與賽季')}<div class="card tight"><div class="rule-grid">${ruleIn('靈感爆擊機率（0～1）', 'critChance', {step:.05, max:1})}${ruleIn('爆擊倍數', 'critMult', {step:.5, min:1, max:20})}${ruleIn('每專注 1 分鐘的傷害', 'hpPerMin', {step:.5, min:.5, max:20})}${ruleIn('弱點任務傷害倍數', 'weakMult', {step:.5, min:0, max:10})}${ruleIn('每級所需賽季 EXP', 'expPerLevel', {step:10, min:10, max:5000})}</div></div>
   ${sec('賽季 EXP 節奏', `<span class="xs faint">做得少的日子也不會被甩在後面</span>`)}<div class="card tight"><div class="rule-grid">${ruleIn('每天全額的日常 EXP', 'passDailySoft', {step:1, min:0, max:500})}${ruleIn('超過後的折算（0～1）', 'passOverflowRate', {step:.05, max:1})}${ruleIn('每個沒打開的日子存入休息 EXP', 'restedPerDay', {step:5, max:500})}${ruleIn('休息存摺上限', 'restedMax', {step:10, max:5000})}</div>
     <p class="xs muted mt2">日常來源（微任務、每日、每週任務、專注、奇遇、塔羅、覆寫）每天前幾點全額，之後按折算計；每日第一個章、月／季／年任務、主線、Boss、每週團本、交件不受限。休息存摺會讓之後獲得的 EXP 加倍，直到用完。</p></div>
   ${sec('技能樹')}<div class="card tight"><div class="rule-grid">${ruleIn('Lv.1 升級所需 EXP', 'skillBase', {step:10, min:10})}${ruleIn('每級增加', 'skillStep', {step:5, min:0})}${ruleIn('等級上限', 'skillMax', {step:1, min:1, max:200})}${ruleIn('每分鐘練習經驗', 'skillPerMin', {step:.5, min:.5})}</div></div>

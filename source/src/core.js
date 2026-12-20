@@ -194,10 +194,21 @@ function startAmbient(kind){
   stopAmbient(); const c = ac(); if (!c || !kind || kind === 'off') return;
   const len = c.sampleRate * 3, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
   let last = 0;
-  for (let i = 0; i < len; i++){ const w = Math.random() * 2 - 1; if (kind === 'wind'){ last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+  const brownish = kind === 'wind' || kind === 'brown' || kind === 'fire' || kind === 'forest';
+  for (let i = 0; i < len; i++){ const w = Math.random() * 2 - 1; if (brownish){ last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
   const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
   const g = c.createGain(); const nodes = [src, g];
-  if (kind === 'rain'){
+  if (kind === 'brown' || kind === 'fire'){
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = kind === 'fire' ? 900 : 380;
+    g.gain.value = kind === 'fire' ? .22 : .38; src.connect(lp); lp.connect(g); nodes.push(lp);
+  } else if (kind === 'stream'){
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = .7;
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .35; lg.gain.value = 500; lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
+    g.gain.value = .16; src.connect(bp); bp.connect(g); nodes.push(bp, lfo, lg);
+  } else if (kind === 'forest'){
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+    g.gain.value = .14; src.connect(lp); lp.connect(g); nodes.push(lp);
+  } else if (kind === 'rain'){
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
     g.gain.value = .09; src.connect(hp); hp.connect(lp); lp.connect(g); nodes.push(hp, lp);
@@ -209,6 +220,8 @@ function startAmbient(kind){
   g.connect(AU.master); src.start();
   let drip = null;
   if (kind === 'rain') drip = setInterval(() => { if (Math.random() < .5) tone(1800 + Math.random() * 1600, c.currentTime, .06, {vol:.015, to:600}); }, 260);
+  if (kind === 'fire') drip = setInterval(() => { if (Math.random() < .55){ const t = c.currentTime; tone(160 + Math.random() * 500, t, .03, {vol:.03, to:80}); if (Math.random() < .3) tone(900 + Math.random() * 900, t + .02, .02, {vol:.012, to:300}); } }, 140);
+  if (kind === 'forest') drip = setInterval(() => { if (Math.random() < .18){ const t = c.currentTime, f = 2600 + Math.random() * 1400, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tone(f + Math.random() * 300, t + i * .11, .08, {vol:.02, to:f * 1.25}); } }, 700);
   AU.amb = {nodes, drip}; AU.ambKind = kind;
 }
 function stopAmbient(){
@@ -481,6 +494,7 @@ function curKey(){ return UI.stack.length ? 'p:' + UI.stack.join('/') : 'home'; 
 function curApp(){ return UI.stack.length ? UI.stack[UI.stack.length - 1] : 'home'; }
 function render(reset = false){
   document.documentElement.dataset.theme = S.settings.theme;
+  document.documentElement.dataset.fs = S.settings.fontScale || 'm';
   document.documentElement.style.setProperty('--c-case', safeColor(S.settings.caseColor || '#3CC7B5'));
   const pid = curApp(); const meta = PAGES[pid] || {};
   PHONE.style.setProperty('--app', meta.app || (pid === 'home' ? safeColor(S.settings.caseColor || '#3CC7B5') : '#3CC7B5'));
@@ -573,7 +587,7 @@ function openEscapeNow(){
     <div class="breath"><div class="ringb"></div><span id="breathTxt">吸氣</span></div>
     <div class="tnum b" style="font-size:28px" id="escTime">03:00</div>
     <p class="sm center mt2" style="max-width:300px;opacity:.85">這裡永遠是 23°C、乾淨又安靜。<br>跟著光圈呼吸就好，什麼都不用做。</p>
-    <div class="chips mt3" style="justify-content:center">${[['rain','輕雨聲','rain'],['wind','微風','wind'],['off','安靜','mute']].map(([k, l, i]) => `<button class="chip ${(AU.ambKind || 'off') === k ? 'on' : ''}" data-a="ambient" data-k="${k}">${ic(i)}${l}</button>`).join('')}</div>`, 'escape-ov');
+    <div class="chips mt3" style="justify-content:center">${[['rain','輕雨聲','rain'],['wind','微風','wind'],['stream','小溪','drop'],['forest','森林','leaf'],['fire','暖爐','flame'],['brown','深沉白噪','sound'],['off','安靜','mute']].map(([k, l, i]) => `<button class="chip ${(AU.ambKind || 'off') === k ? 'on' : ''}" data-a="ambient" data-k="${k}">${ic(i)}${l}</button>`).join('')}</div>`, 'escape-ov');
   ESC = {o, start: Date.now(), done: false};
   if (S.settings.ambient && S.settings.ambient !== 'off' && S.settings.sound) startAmbient(S.settings.ambient);
   $$('.chip[data-a=ambient]', o).forEach(c => c.classList.toggle('on', c.dataset.k === (AU.ambKind || 'off')));

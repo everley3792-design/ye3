@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|Failed to load/.test(m.text()))errs.push('CE '+m.text())});
-await p.goto('file:///home/claude/lifa/Lifa-OS.html');await p.waitForTimeout(1800);
+await p.goto('file://' + require('path').resolve(__dirname, 'Lifa-OS.html'));await p.waitForTimeout(1800);
 const R=await p.evaluate(async()=>{const o={};const clr=()=>document.querySelectorAll('.overlay,.sheet,.dlg').forEach(x=>x.remove());
  S.shopItems.push({id:'si_big',title:'大獎',category:'日常快樂券',costBells:10,realMoneyCostTWD:100,requiresDepositGoalTWD:0,needsCoolingLock:false,coolingHours:24,description:'',gameTag:'',costSeals:5});
  S.profile.bells=1000;S.currencies.starSeals.count=2;A.buy({dataset:{id:'si_big'}});await new Promise(r=>setTimeout(r,300));o.blocked=S.redemptions.every(r=>r.itemId!=='si_big');clr();

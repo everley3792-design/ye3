@@ -107,7 +107,7 @@ function buildDefaultState(){
     },
     settings: {
       theme: 'morning', sound: true, voice: true, haptics: true, caseColor: '#3CC7B5', ambient: 'rain', notifyBrowser: false,
-      weeklySpendLimitTWD: 1200, rewardBudgetWeekTWD: 500, coolingWarnRatio: 0.8, coolingProtect: false, defaultCoolingHours: 24,
+      weeklySpendLimitTWD: 1200, rewardBudgetWeekTWD: 500, fontScale: 'm', coolingWarnRatio: 0.8, coolingProtect: false, defaultCoolingHours: 24,
       pinEnabled: false, pin: '0000'
     },
     stats: { questsDone:0, lowDone:0, overrides:0, gachaPulls:0, ssrPulls:0, tarotDraws:0, pomodoros:0, starters:0, lv1Done:0, escapes:0, affReceived:0, forcingMin:0, coolingDone:0 },

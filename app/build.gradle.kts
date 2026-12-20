@@ -11,8 +11,8 @@ android {
         applicationId = "app.everley.lifaos.web"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "4.2-web"
+        versionCode = 7
+        versionName = "5.0-web"
     }
 
     signingConfigs {

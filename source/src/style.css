@@ -23,7 +23,7 @@
   /* Shapes */
   --r-xs:10px; --r-sm:14px; --r-md:18px; --r-lg:24px; --r-xl:30px; --r-pill:999px;
   /* Type */
-  --font:"Fredoka","Noto Sans TC","PingFang TC","Microsoft JhengHei","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  --font:"Fredoka","Noto Sans TC","Noto Sans CJK TC","Source Han Sans TC","PingFang TC","Microsoft JhengHei","Hiragino Maru Gothic ProN",system-ui,sans-serif;
   --fs-xs:11.5px; --fs-sm:13px; --fs-md:15px; --fs-lg:18px; --fs-xl:23px; --fs-2xl:30px; --fs-3xl:46px;
   /* Motion & depth */
   --press:0 5px 0 var(--c-shadow); --press-sm:0 3px 0 var(--c-shadow); --lift:0 14px 34px rgba(120,90,40,.16);
@@ -709,7 +709,7 @@ details.fold[open]>summary svg{transform:rotate(90deg)}
 .divider{height:3px;background:repeating-linear-gradient(90deg,var(--c-line-2) 0 6px,transparent 6px 12px);border-radius:2px;margin:12px 0}
 
 /* ---- Low-stimulus mode & reduced motion ---- */
-:root[data-theme="calm"] *,:root[data-theme="calm"] *::before,:root[data-theme="calm"] *::after{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+:root[data-theme="calm"] *,:root[data-theme="calm"] *::before,:root[data-theme="calm"] *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}
 :root[data-theme="calm"] .rays,:root[data-theme="calm"] .sparkles{display:none}
 :root[data-theme="calm"] .screen::before{opacity:.5}
 :root[data-theme="calm"] .btn.sm,:root[data-theme="calm"] .chip,:root[data-theme="calm"] .btn.icon.sm{min-height:48px}

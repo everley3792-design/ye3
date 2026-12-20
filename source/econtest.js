@@ -1,6 +1,6 @@
 // 階段 1 驗收：賽季 EXP 節奏、休息存摺、獎勵週預算、能量導流冷靜、扭蛋冷靜、v3 遷移
 const {chromium} = require('playwright');
-const URL = 'file:///home/claude/lifa/Lifa-OS.html';
+const URL = 'file://' + require('path').resolve(__dirname, 'Lifa-OS.html');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const ok = (n, c, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + x : '')); if (!c) fails++; };
@@ -104,7 +104,7 @@ const quiet = () => { window.__real = {}; ['nook', 'banner', 'itemGet', 'floatFx
   });
   await p.reload(); await wait(1500);
   const mg = await p.evaluate(() => ({v:S.meta.schemaVersion, tea:S.shopItems.find(x => x.id === 'shop_tea_01').costBells, soda:S.shopItems.find(x => x.id === 'shop_soda_01').costBells, gacha:S.gachaMachines.find(x => x.id === 'reality_reward').cost, monthly:S.rules.passExp.monthly, boss:S.rules.passExp.boss, budget:S.settings.rewardBudgetWeekTWD, soft:S.rules.passDailySoft}));
-  ok('migrate v3: default prices updated, custom prices kept', mg.v === 3 && mg.tea === 850 && mg.soda === 777 && mg.gacha === 900, JSON.stringify(mg));
+  ok('migrate v3: default prices updated, custom prices kept', mg.v >= 3 && mg.tea === 850 && mg.soda === 777 && mg.gacha === 900, JSON.stringify(mg));
   ok('migrate v3: default EXP updated, custom EXP kept, new settings filled', mg.monthly === 30 && mg.boss === 45 && mg.budget === 500 && mg.soft === 6);
 
   ok('no page errors', !errs.length, errs.slice(0, 3).join(' | '));

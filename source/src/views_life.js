@@ -163,7 +163,7 @@ PAGES.wallet = {title:'記帳與接案帳本', icon:'wallet', tb:'var(--c-wood-b
   </div>
   <div class="sec"><h2>三帳戶隔離牆</h2><span class="xs ${pct === 100 ? 'faint' : ''} tnum" style="${pct !== 100 ? 'color:var(--c-sakura-ink)' : ''}">分配 ${pct}%</span></div>
   <div class="hscroll">${S.accounts.map(a => `<button class="acct" style="--ac:${safeColor(a.color)};text-align:left" data-a="crud" data-s="account" data-id="${a.id}">${a.locked ? `<span class="lk">${ic('lock')}</span>` : ''}<div class="xs b muted" style="padding-right:22px">${esc(a.name)}</div><div class="amt tnum mt2">${money(total * (+a.percent || 0) / 100)}</div><div class="xs muted tnum">${a.percent}% · 本月已用 ${money(spentBy(a.id))}</div></button>`).join('')}
-    <button class="acct" style="--ac:var(--c-line-2);display:grid;place-items:center;border-style:dashed" data-a="crud" data-s="account">${ic('plus')}</button></div>
+    <button class="acct" style="--ac:var(--c-line-2);display:grid;place-items:center;border-style:dashed" data-a="crud" data-s="account" aria-label="新增帳戶">${ic('plus')}</button></div>
   ${budgetCard()}
   <div class="seg mt3">${[['tx','收支明細'], ['charts','圖表'], ['comm','接案帳本'], ['cats','分類']].map(([k, l]) => `<button class="${w.seg === k ? 'on' : ''}" data-a="walletSeg" data-k="${k}">${l}</button>`).join('')}</div>
   <div class="mt3">${w.seg === 'charts' ? walletCharts() : w.seg === 'comm' ? walletComm() : w.seg === 'cats' ? walletCats() : walletTx()}</div>`;

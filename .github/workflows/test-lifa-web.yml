@@ -1,0 +1,36 @@
+name: Test Lifa OS (web)
+
+on:
+  push:
+    branches: [ "lifa-os-webview" ]
+    paths: [ "source/**", ".github/workflows/test-lifa-web.yml" ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TZ: Asia/Taipei
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Playwright + Chromium
+        working-directory: source
+        run: |
+          npm init -y > /dev/null
+          npm i --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Run all tests
+        working-directory: source
+        run: bash run-tests.sh
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-screenshots
+          path: source/shots/
+          if-no-files-found: ignore
+          retention-days: 14

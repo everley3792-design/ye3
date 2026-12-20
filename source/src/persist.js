@@ -3,8 +3,9 @@
    原則：使用者的資料絕不被靜默覆蓋。任何會改寫整份存檔的動作之前，先留一份快照。
    （載入順序：data → data_rpg → persist → core；本檔頂層只用 data 層的東西）
    ===================================================================== */
+const APP_VERSION = '5.0';
 const LS_KEY = 'lifaos.state.v1';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const LS_BUDGET = 2500000;            // 以最保守的瀏覽器上限 5 MB（UTF-16 約 250 萬字元）估算
 const SNAP_KEEP = {daily:7, event:5, rescue:3};
 const FOLDER_KEEP = 14;
@@ -51,6 +52,20 @@ const MIGRATIONS = {
     (Array.isArray(d.gachaMachines) ? d.gachaMachines : []).forEach(m => { if (m && m.id === 'reality_reward' && m.cost === 300) m.cost = 900; });
     const pe = d.rules && d.rules.passExp;
     if (pe){ [['monthly', 60, 30], ['seasonal', 90, 50], ['boss', 60, 30]].forEach(([k, a, b]) => { if (pe[k] === a) pe[k] = b; }); }
+    return d;
+  },
+  /* 3 → 4：v5 內容擴充與系統深度。新內容按 id 補上一次；Boss 弱點只補沒設定過的；
+     塔羅圖鑑從過去的抽牌紀錄算起；已經在用的存檔不再跳新手導覽（設定裡可以重新開始）。 */
+  4(d){
+    const C = CONTENT_V5;
+    const addById = (arr, items) => { if (!Array.isArray(arr)) return; const have = new Set(arr.map(x => x && x.id)); items.forEach(x => { if (!have.has(x.id)) arr.push(clone(x)); }); };
+    addById(d.craftingRecipes, C.recipes); addById(d.expeditions, C.expeditions); addById(d.fates, C.fates); addById(d.quests, C.quests); addById(d.achievements, C.achievements);
+    if (d.fortuneWheel && d.fortuneWheel.omikuji) addById(d.fortuneWheel.omikuji.slips, C.slips);
+    ((d.mailbox && d.mailbox.npcs) || []).forEach(n => { const extra = C.npcLines[n && n.id]; if (extra && Array.isArray(n.pool)) extra.forEach(t => { if (!n.pool.includes(t)) n.pool.push(t); }); });
+    (d.bosses || []).forEach(b => { const w = C.bossWeak[b && b.id]; if (b && b.weak == null) b.weak = w ? w.weak : ''; if (b && b.phaseLine == null) b.phaseLine = w ? w.phaseLine : ''; });
+    ((d.fortuneWheel && d.fortuneWheel.wheels) || []).forEach(w => { const i = Array.isArray(w.items) ? w.items.indexOf('飯糰＋味噌湯') : -1; if (i >= 0) w.items[i] = '飯糰＋玉米濃湯'; });
+    if (!Array.isArray(d.tarotDex)) d.tarotDex = [...new Set((d.tarotHistory || []).flatMap(h => ((h && h.cards) || []).map(c => c && c.n)).filter(n => Number.isInteger(n)))];
+    if (!d.guide) d.guide = {active:false, step:0, done:false, skipped:true, base:null, passSeen:false};
     return d;
   }
 };

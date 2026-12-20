@@ -166,7 +166,7 @@ function boot(){
   PHONE.addEventListener('scroll', () => { PHONE.scrollLeft = 0; PHONE.scrollTop = 0; });
   UI.chatAs = 'me';
   bootPersist();
-  applyAppMeta(); dailyRollover(); bindEvents(); initFx(); UI.anim = 'home'; render(true); checkAchievements();
+  applyAppMeta(); dailyRollover(); { const g = guideState(); if (g.active && !g.base) guideStart(); } bindEvents(); initFx(); UI.anim = 'home'; render(true); checkAchievements();
   setInterval(tick, 1000);
   setTimeout(rpgBoot, 1200);
   const h = new Date().getHours(), n = S.profile.nickname;

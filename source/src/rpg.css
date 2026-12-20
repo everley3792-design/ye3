@@ -274,3 +274,24 @@
 .snap-act .btn.sm{min-width:44px;min-height:44px}
 .warn-card{background:color-mix(in srgb,var(--c-sakura) 16%,var(--c-surface))}
 .warn-card .b svg{width:16px;height:16px;vertical-align:-3px}
+
+/* ---------- 島嶼導覽 · App 說明 ---------- */
+.guide-card{background:color-mix(in srgb,var(--c-mint) 12%,var(--c-surface));border:2px solid color-mix(in srgb,var(--c-mint) 35%,transparent)}
+.guide-card .b svg{width:16px;height:16px;vertical-align:-3px}
+.guide-card .ico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--c-surface);color:var(--c-mint-ink);flex:none}
+.guide-dots{display:flex;gap:6px;margin-top:8px}
+.guide-dots i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--c-ink) 10%,transparent)}
+.guide-dots i.on{background:var(--c-mint)} .guide-dots i.now{background:color-mix(in srgb,var(--c-mint) 45%,transparent)}
+.hint-card{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;background:color-mix(in srgb,var(--c-star) 16%,var(--c-surface))}
+.hint-card .ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--c-surface);color:var(--c-wood);flex:none}
+.hint-card .ico svg{width:18px;height:18px}
+.hint-card .btn{flex:none}
+
+/* ---------- 圖鑑卡 ---------- */
+.dex-card .tag svg{width:14px;height:14px}
+.dex-card .bar{margin-top:8px}
+
+/* ---------- 字級 ---------- */
+:root[data-fs="l"]{--fs-xs:13px;--fs-sm:14.5px;--fs-md:17px;--fs-lg:20px;--fs-xl:25px}
+:root[data-fs="xl"]{--fs-xs:14.5px;--fs-sm:16px;--fs-md:19px;--fs-lg:22px;--fs-xl:27px}
+:root[data-fs="l"] body,:root[data-fs="xl"] body{line-height:1.6}

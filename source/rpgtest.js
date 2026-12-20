@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const W=+process.argv[2]||390;
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:W,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|Failed to load/.test(m.text()))errs.push('CE '+m.text())});
-await p.goto('file:///home/claude/lifa/Lifa-OS.html');await p.waitForTimeout(1800);
+await p.goto('file://' + require('path').resolve(__dirname, 'Lifa-OS.html'));await p.waitForTimeout(1800);
 await p.evaluate(()=>{ try{closeOverlay&&document.querySelectorAll('.overlay').forEach(o=>o.remove())}catch(e){} });
 const ids=['guild','pass','boss','skills','craft','expedition','mailbox','bounty','fortune','chronicle','stamps','titles','genesis','settings','shop','gacha','pockets'];
 for(const id of ids){

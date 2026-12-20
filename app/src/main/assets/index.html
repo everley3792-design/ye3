@@ -722,7 +722,7 @@ details.fold[open]>summary svg{transform:rotate(90deg)}
 .divider{height:3px;background:repeating-linear-gradient(90deg,var(--c-line-2) 0 6px,transparent 6px 12px);border-radius:2px;margin:12px 0}
 
 /* ---- Low-stimulus mode & reduced motion ---- */
-:root[data-theme="calm"] *,:root[data-theme="calm"] *::before,:root[data-theme="calm"] *::after{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+:root[data-theme="calm"] *,:root[data-theme="calm"] *::before,:root[data-theme="calm"] *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}
 :root[data-theme="calm"] .rays,:root[data-theme="calm"] .sparkles{display:none}
 :root[data-theme="calm"] .screen::before{opacity:.5}
 :root[data-theme="calm"] .btn.sm,:root[data-theme="calm"] .chip,:root[data-theme="calm"] .btn.icon.sm{min-height:48px}
@@ -739,7 +739,7 @@ details.fold[open]>summary svg{transform:rotate(90deg)}
   --c-mint-bg:#D2F6EE; --c-wood-bg:#FBE6C4; --c-sakura-bg:#FFE0EA; --c-indigo-bg:#E6E4FF; --c-ice-bg:#D8F3FC; --c-leaf-bg:#DCF5CC;
   --c-mint:#17C3AD; --c-leaf:#5CC24E; --c-sprout:#B4EE8E; --c-ice:#62CDEE; --c-wood:#E0A048;
   --c-sakura:#FF93B0; --c-star:#FFCF3F; --c-indigo:#8189FF; --c-orange:#FF9F45; --c-coral:#FF7366;
-  --c-ink:#352F55; --c-ink-2:#645E86; --c-ink-3:#9893B3;
+  --c-ink:#352F55; --c-ink-2:#645E86; --c-ink-3:#6C668E;
   --c-line:#F1E7CC; --c-line-2:#E3D5AF;
   --c-sel:#FFD93D; --c-sel-2:#F5BC00;
   --r-md:20px; --r-lg:26px; --r-xl:34px;
@@ -755,7 +755,7 @@ details.fold[open]>summary svg{transform:rotate(90deg)}
 }
 :root[data-theme="dusk"]{
   --c-paper:#2A2540; --c-surface:#3A3459; --c-note:#4C4366; --c-cream-2:#443D63;
-  --c-ink:#F6EFE0; --c-ink-2:#CFC6E6; --c-ink-3:#9D95BE; --c-line:#4A4370; --c-line-2:#5B5384;
+  --c-ink:#F6EFE0; --c-ink-2:#CFC6E6; --c-ink-3:#BAB2D9; --c-line:#4A4370; --c-line-2:#5B5384;
   --sky-1:#232A63; --sky-2:#3B3F86; --sea-1:#22507A; --sea-2:#33688F; --sand:#B9A57A; --grass:#3F7550; --grass-2:#33633F;
 }
 body{background:var(--sky-2);touch-action:manipulation}
@@ -2045,6 +2045,7 @@ const CONTENT_V5 = (() => {
    原則：使用者的資料絕不被靜默覆蓋。任何會改寫整份存檔的動作之前，先留一份快照。
    （載入順序：data → data_rpg → persist → core；本檔頂層只用 data 層的東西）
    ===================================================================== */
+const APP_VERSION = '5.0';
 const LS_KEY = 'lifaos.state.v1';
 const SCHEMA_VERSION = 4;
 const LS_BUDGET = 2500000;            // 以最保守的瀏覽器上限 5 MB（UTF-16 約 250 萬字元）估算
@@ -4301,7 +4302,7 @@ PAGES.wallet = {title:'記帳與接案帳本', icon:'wallet', tb:'var(--c-wood-b
   </div>
   <div class="sec"><h2>三帳戶隔離牆</h2><span class="xs ${pct === 100 ? 'faint' : ''} tnum" style="${pct !== 100 ? 'color:var(--c-sakura-ink)' : ''}">分配 ${pct}%</span></div>
   <div class="hscroll">${S.accounts.map(a => `<button class="acct" style="--ac:${safeColor(a.color)};text-align:left" data-a="crud" data-s="account" data-id="${a.id}">${a.locked ? `<span class="lk">${ic('lock')}</span>` : ''}<div class="xs b muted" style="padding-right:22px">${esc(a.name)}</div><div class="amt tnum mt2">${money(total * (+a.percent || 0) / 100)}</div><div class="xs muted tnum">${a.percent}% · 本月已用 ${money(spentBy(a.id))}</div></button>`).join('')}
-    <button class="acct" style="--ac:var(--c-line-2);display:grid;place-items:center;border-style:dashed" data-a="crud" data-s="account">${ic('plus')}</button></div>
+    <button class="acct" style="--ac:var(--c-line-2);display:grid;place-items:center;border-style:dashed" data-a="crud" data-s="account" aria-label="新增帳戶">${ic('plus')}</button></div>
   ${budgetCard()}
   <div class="seg mt3">${[['tx','收支明細'], ['charts','圖表'], ['comm','接案帳本'], ['cats','分類']].map(([k, l]) => `<button class="${w.seg === k ? 'on' : ''}" data-a="walletSeg" data-k="${k}">${l}</button>`).join('')}</div>
   <div class="mt3">${w.seg === 'charts' ? walletCharts() : w.seg === 'comm' ? walletComm() : w.seg === 'cats' ? walletCats() : walletTx()}</div>`;
@@ -4600,7 +4601,7 @@ PAGES.settings = {title:'備份與設定', icon:'sliders', tb:'var(--c-line)', t
   ${backupSection()}
   <div class="sec"><h2>Design Tokens</h2><span class="xs faint">Stage 2 對照用</span></div>
   <div class="card tight"><div class="token-grid">${tokens.map(t => `<span class="token"><i style="--tk:var(${t})"></i><span class="col" style="gap:0;min-width:0"><code>${t}</code><code class="faint">${esc(cs.getPropertyValue(t).trim())}</code></span></span>`).join('')}</div></div>
-  <p class="xs faint center mt4">Lifa OS · 假設法則個人生活管理與現實覆寫系統 · Stage 1 原型</p>`;
+  <p class="xs faint center mt4">Lifa OS v${APP_VERSION} · 假設法則個人生活管理與現實覆寫系統 · 存檔格式 v${SCHEMA_VERSION}</p>`;
 }};
 A.fontScale = el => { S.settings.fontScale = el.dataset.k; sfx('xylo'); commit(); };
 A.theme = el => { S.settings.theme = el.dataset.k; sfx('xylo'); commit(); };
