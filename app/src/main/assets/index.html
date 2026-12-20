@@ -1398,7 +1398,7 @@ function buildDefaultState(){
     },
     settings: {
       theme: 'morning', sound: true, voice: true, haptics: true, caseColor: '#3CC7B5', ambient: 'rain', notifyBrowser: false,
-      weeklySpendLimitTWD: 1200, coolingWarnRatio: 0.8, coolingProtect: false, defaultCoolingHours: 24,
+      weeklySpendLimitTWD: 1200, rewardBudgetWeekTWD: 500, coolingWarnRatio: 0.8, coolingProtect: false, defaultCoolingHours: 24,
       pinEnabled: false, pin: '0000'
     },
     stats: { questsDone:0, lowDone:0, overrides:0, gachaPulls:0, ssrPulls:0, tarotDraws:0, pomodoros:0, starters:0, lv1Done:0, escapes:0, affReceived:0, forcingMin:0, coolingDone:0 },
@@ -1554,22 +1554,22 @@ function buildDefaultState(){
     },
 
     shopItems: [
-      {id:'shop_tea_01', title:'冰淇淋或手搖奶茶', category:'日常快樂券', costBells:300, realMoneyCostTWD:65, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'選一杯半糖的，慢慢喝完。', gameTag:''},
-      {id:'shop_soda_01', title:'汽水或氣泡水一瓶', category:'日常快樂券', costBells:150, realMoneyCostTWD:30, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'冰冰的，咕嚕咕嚕。', gameTag:''},
-      {id:'shop_snack_01', title:'餅乾或巧克力', category:'日常快樂券', costBells:200, realMoneyCostTWD:50, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'配一部喜歡的影片。', gameTag:''},
-      {id:'shop_noodle_01', title:'泡麵豪華加蛋版', category:'日常快樂券', costBells:150, realMoneyCostTWD:45, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'加一顆蛋和青菜，就是豪華宵夜。', gameTag:''},
-      {id:'shop_xlb_01', title:'小籠湯包一籠', category:'日常快樂券', costBells:400, realMoneyCostTWD:120, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'小心燙，先咬一小口吸湯。', gameTag:''},
+      {id:'shop_tea_01', title:'冰淇淋或手搖奶茶', category:'日常快樂券', costBells:850, realMoneyCostTWD:65, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'選一杯半糖的，慢慢喝完。', gameTag:''},
+      {id:'shop_soda_01', title:'汽水或氣泡水一瓶', category:'日常快樂券', costBells:400, realMoneyCostTWD:30, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'冰冰的，咕嚕咕嚕。', gameTag:''},
+      {id:'shop_snack_01', title:'餅乾或巧克力', category:'日常快樂券', costBells:650, realMoneyCostTWD:50, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'配一部喜歡的影片。', gameTag:''},
+      {id:'shop_noodle_01', title:'泡麵豪華加蛋版', category:'日常快樂券', costBells:600, realMoneyCostTWD:45, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'加一顆蛋和青菜，就是豪華宵夜。', gameTag:''},
+      {id:'shop_xlb_01', title:'小籠湯包一籠', category:'日常快樂券', costBells:1550, realMoneyCostTWD:120, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'小心燙，先咬一小口吸湯。', gameTag:''},
       {id:'shop_game_01', title:'無罪惡感玩遊戲 1.5 小時', category:'日常快樂券', costBells:350, realMoneyCostTWD:0, requiresDepositGoalTWD:0, needsCoolingLock:false, coolingHours:24, description:'這段時間玩遊戲是被允許、被鼓勵的休息。', gameTag:'星露谷物語'},
-      {id:'shop_ramen_01', title:'一碗好吃的拉麵', category:'美食與收藏券', costBells:800, realMoneyCostTWD:260, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'濃厚湯頭配溏心蛋。', gameTag:''},
-      {id:'shop_sashimi_01', title:'生魚片丼', category:'美食與收藏券', costBells:1000, realMoneyCostTWD:350, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'鮭魚和甜蝦多一點。', gameTag:''},
-      {id:'shop_pizza_01', title:'披薩之夜', category:'美食與收藏券', costBells:900, realMoneyCostTWD:300, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'配汽水和一部電影。', gameTag:''},
-      {id:'shop_hotpot_01', title:'一個人的小火鍋', category:'美食與收藏券', costBells:1100, realMoneyCostTWD:380, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'冷氣房裡吃熱熱的鍋，最幸福。', gameTag:''},
-      {id:'shop_seafood_01', title:'海鮮料理', category:'美食與收藏券', costBells:1300, realMoneyCostTWD:500, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'蝦、干貝、蛤蜊湯。', gameTag:''},
-      {id:'shop_korean_01', title:'韓式料理', category:'美食與收藏券', costBells:900, realMoneyCostTWD:300, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'石鍋拌飯配小菜吃到飽。', gameTag:''},
-      {id:'shop_japanese_01', title:'日式定食', category:'美食與收藏券', costBells:1000, realMoneyCostTWD:350, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'炸豬排或鰻魚飯任選。', gameTag:''},
-      {id:'shop_crystal_01', title:'一顆新水晶', category:'美食與收藏券', costBells:1100, realMoneyCostTWD:400, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'挑一顆和現在的願望同頻的。', gameTag:''},
-      {id:'shop_merch_01', title:'喜歡的週邊一件', category:'美食與收藏券', costBells:1000, realMoneyCostTWD:350, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'壓克力立牌、徽章或吊飾。', gameTag:''},
-      {id:'shop_hotel_01', title:'一人獨享舒適飯店住一晚', category:'終極自由體驗券', costBells:3000, realMoneyCostTWD:2000, requiresDepositGoalTWD:5000, needsCoolingLock:true, coolingHours:24, description:'超強冷氣、大水壓熱水澡、乾淨軟床與整晚完全的安靜自由。', gameTag:''}
+      {id:'shop_ramen_01', title:'一碗好吃的拉麵', category:'美食與收藏券', costBells:3400, realMoneyCostTWD:260, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'濃厚湯頭配溏心蛋。', gameTag:''},
+      {id:'shop_sashimi_01', title:'生魚片丼', category:'美食與收藏券', costBells:4550, realMoneyCostTWD:350, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'鮭魚和甜蝦多一點。', gameTag:''},
+      {id:'shop_pizza_01', title:'披薩之夜', category:'美食與收藏券', costBells:3900, realMoneyCostTWD:300, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'配汽水和一部電影。', gameTag:''},
+      {id:'shop_hotpot_01', title:'一個人的小火鍋', category:'美食與收藏券', costBells:4950, realMoneyCostTWD:380, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'冷氣房裡吃熱熱的鍋，最幸福。', gameTag:''},
+      {id:'shop_seafood_01', title:'海鮮料理', category:'美食與收藏券', costBells:6500, realMoneyCostTWD:500, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'蝦、干貝、蛤蜊湯。', gameTag:''},
+      {id:'shop_korean_01', title:'韓式料理', category:'美食與收藏券', costBells:3900, realMoneyCostTWD:300, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'石鍋拌飯配小菜吃到飽。', gameTag:''},
+      {id:'shop_japanese_01', title:'日式定食', category:'美食與收藏券', costBells:4550, realMoneyCostTWD:350, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'炸豬排或鰻魚飯任選。', gameTag:''},
+      {id:'shop_crystal_01', title:'一顆新水晶', category:'美食與收藏券', costBells:5200, realMoneyCostTWD:400, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'挑一顆和現在的願望同頻的。', gameTag:''},
+      {id:'shop_merch_01', title:'喜歡的週邊一件', category:'美食與收藏券', costBells:4550, realMoneyCostTWD:350, requiresDepositGoalTWD:0, needsCoolingLock:true, coolingHours:24, description:'壓克力立牌、徽章或吊飾。', gameTag:''},
+      {id:'shop_hotel_01', title:'一人獨享舒適飯店住一晚', category:'終極自由體驗券', costBells:26000, realMoneyCostTWD:2000, requiresDepositGoalTWD:5000, needsCoolingLock:true, coolingHours:24, description:'超強冷氣、大水壓熱水澡、乾淨軟床與整晚完全的安靜自由。', gameTag:''}
     ],
     coolingVault: [],
     redemptions: [
@@ -1590,7 +1590,7 @@ function buildDefaultState(){
           {id:'gc_i_09', machineId:'universe_hint', rarity:'SR', weight:8, title:'SATS 加碼劇本：已實現的那一晚', detail:'今晚入睡前，想像你在飯店大床上傳訊息說「我到了，好舒服」。', kind:'hint', budgetTWD:0},
           {id:'gc_i_10', machineId:'universe_hint', rarity:'SSR', weight:3, title:'宇宙大暗示：你已經被完整接住', detail:'今天任何一個小進展都算數。請把一張想要的現實獎勵升級一級。', kind:'hint', budgetTWD:0}
         ]},
-      {id:'reality_reward', name:'現實驚喜獎勵機', costType:'bells', cost:300, freeDaily:0, freeUsedDate:'', freeUsedCount:0, pityEvery:20, pityRarity:'SR', pityCounter:0, color:'#C48D3F',
+      {id:'reality_reward', name:'現實驚喜獎勵機', costType:'bells', cost:900, freeDaily:0, freeUsedDate:'', freeUsedCount:0, pityEvery:20, pityRarity:'SR', pityCounter:0, color:'#C48D3F',
         pool:[
           {id:'gc_r_01', machineId:'reality_reward', rarity:'N', weight:30, title:'汽水或氣泡水一瓶', detail:'冰的，現在就去拿。', kind:'reward', budgetTWD:30},
           {id:'gc_r_02', machineId:'reality_reward', rarity:'N', weight:30, title:'餅乾小包', detail:'配一杯溫水。', kind:'reward', budgetTWD:40},
@@ -1803,7 +1803,7 @@ function buildRpgState(base){
       bellsMult:1, ticketMult:1, sealMult:1, expMult:1, dropMult:1,
       critChance:.15, critMult:2, hpPerMin:1,
       rarityScale:{N:1, R:1, SR:1, SSR:1},
-      expPerLevel:100, passExp:{fate:4, low:6, daily:10, weekly:25, main:30, monthly:60, seasonal:90, yearly:150, boss:60, craft:8, bounty:40},
+      expPerLevel:100, passDailySoft:6, passOverflowRate:.05, restedPerDay:30, restedMax:240, passExp:{stamp:9, fate:4, low:6, daily:10, weekly:25, main:30, monthly:30, seasonal:50, yearly:150, boss:30, craft:8, bounty:40},
       sealSources:{weeklyFull:1, monthly:2, seasonal:3, yearly:8, bounty:2, boss:1, passFirst:1},
       skillBase:100, skillStep:40, skillMax:50, skillPerMin:2,
       comebackDays:3, comebackQuests:3, comebackMult:2,
@@ -1822,7 +1822,7 @@ function buildRpgState(base){
       wheelMin:5, wheelMax:20, omikujiRetry:50
     },
     tierState: {dayKey:'', stamped:0, chestState:'locked', chestOptions:[], weekKey:'', weekClaimed:[], monthKey:'', seasonKey:'', targetBossId:'bs_slime', fate:{active:null, nextAt:'', done:0}, fateLog:[], lastGreet:''},
-    seasonPass: {seasonKey:seasonOf().key, exp:0, claimed:[], history:[], levels, festivals:Object.entries(SEASONS).map(([id, s]) => ({id, name:s.name, icon:s.icon, color:s.color, desc:s.desc, expBonus:id === seasonOf().id ? 10 : 0}))},
+    seasonPass: {seasonKey:seasonOf().key, exp:0, claimed:[], history:[], dayKey:'', dayExp:0, carry:0, rested:0, levels, festivals:Object.entries(SEASONS).map(([id, s]) => ({id, name:s.name, icon:s.icon, color:s.color, desc:s.desc, expBonus:id === seasonOf().id ? 10 : 0}))},
     fates: [
       {id:'ft_01', title:'氣球裡有一張字條：現在伸展肩膀 20 秒', kind:'balloon', note:'慢慢轉肩，不用做到完美。', minutes:1, rewardBells:60, rewardTickets:0, dropFragmentId:'fr_stardust', dropQty:1, enabled:true},
       {id:'ft_02', title:'信鴿帶來訊息：把眼睛離開螢幕看窗外 30 秒', kind:'pigeon', note:'找一個最遠的東西看著它。', minutes:1, rewardBells:50, rewardTickets:0, dropFragmentId:'', dropQty:1, enabled:true},
@@ -1946,7 +1946,7 @@ function buildRpgState(base){
    （載入順序：data → data_rpg → persist → core；本檔頂層只用 data 層的東西）
    ===================================================================== */
 const LS_KEY = 'lifaos.state.v1';
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const LS_BUDGET = 2500000;            // 以最保守的瀏覽器上限 5 MB（UTF-16 約 250 萬字元）估算
 const SNAP_KEEP = {daily:7, event:5, rescue:3};
 const FOLDER_KEEP = 14;
@@ -1983,6 +1983,16 @@ const MIGRATIONS = {
       DEFAULT_STATE[key].forEach(x => { if (!pre.has(x.id) && !have.has(x.id)) d[key].push(clone(x)); });
     };
     addMissing('quests'); addMissing('achievements');
+    return d;
+  },
+  /* 2 → 3：數值平衡（v4.2）。只改「還是舊預設值」的地方，你自己調過的數字完全不動。
+     商城價格改成約 13 鈴錢 = NT$1（穩定期一週的鈴錢約可換 NT$500 的獎勵）；賽季 EXP 里程碑調降。 */
+  3(d){
+    const price = {shop_tea_01:[300, 850], shop_soda_01:[150, 400], shop_snack_01:[200, 650], shop_noodle_01:[150, 600], shop_xlb_01:[400, 1550], shop_ramen_01:[800, 3400], shop_sashimi_01:[1000, 4550], shop_pizza_01:[900, 3900], shop_hotpot_01:[1100, 4950], shop_seafood_01:[1300, 6500], shop_korean_01:[900, 3900], shop_japanese_01:[1000, 4550], shop_crystal_01:[1100, 5200], shop_merch_01:[1000, 4550], shop_hotel_01:[3000, 26000]};
+    (Array.isArray(d.shopItems) ? d.shopItems : []).forEach(it => { const p = price[it && it.id]; if (p && it.costBells === p[0]) it.costBells = p[1]; });
+    (Array.isArray(d.gachaMachines) ? d.gachaMachines : []).forEach(m => { if (m && m.id === 'reality_reward' && m.cost === 300) m.cost = 900; });
+    const pe = d.rules && d.rules.passExp;
+    if (pe){ [['monthly', 60, 30], ['seasonal', 90, 50], ['boss', 60, 30]].forEach(([k, a, b]) => { if (pe[k] === a) pe[k] = b; }); }
     return d;
   }
 };
@@ -3737,7 +3747,16 @@ function shopIcon(it){
   if (/奶茶|汽水|水|飲/.test(t)) return ['coffee', 'var(--c-mint-bg)', 'var(--c-mint-ink)'];
   return ['heart', 'var(--c-sakura-bg)', 'var(--c-sakura-ink)'];
 }
-function coolingActive(){ return S.settings.coolingProtect || weekRatio() >= S.settings.coolingWarnRatio; }
+/* 獎勵週預算：本週（週一起）兌換的獎勵券面額合計。超過預算的兌換會等到下週一。
+   單一大獎比預算還大時，只要這週還沒兌換別的就可以（照常先冷靜）。 */
+function nextMonday(){ const d = weekStart(); d.setDate(d.getDate() + 7); return d; }
+function rewardBudget(){ return Math.max(0, +S.settings.rewardBudgetWeekTWD || 0); }
+function rewardWeek(){ const ws = weekStart(); return S.redemptions.filter(r => +r.realMoneyCostTWD > 0 && new Date(r.redeemedAt) >= ws).reduce((s, r) => s + +r.realMoneyCostTWD, 0); }
+function rewardOver(cost = 0){ const b = rewardBudget(), w = rewardWeek(); return b > 0 && (w >= b || (w > 0 && w + cost > b)); }
+function rewardNear(){ const b = rewardBudget(); return b > 0 && rewardWeek() >= b * S.settings.coolingWarnRatio; }
+function coolingActive(){ return S.settings.coolingProtect || S.profile.energyMode === 'surge' || weekRatio() >= S.settings.coolingWarnRatio || rewardNear(); }
+function coolingReason(){ return S.settings.coolingProtect ? '冷靜鎖' : S.profile.energyMode === 'surge' ? '能量導流模式' : rewardNear() ? '接近本週獎勵預算' : weekRatio() >= S.settings.coolingWarnRatio ? '接近每週支出警戒線' : '大額獎勵'; }
+function coolUntil(cost){ return rewardOver(cost) ? nextMonday() : new Date(Date.now() + (S.settings.defaultCoolingHours || 24) * 3600000); }
 PAGES.shop = {title:'現實商城', icon:'bag', render:() => viewShop()};
 PAGES.vault = {title:'冷靜願望箱', icon:'hourglass', render:() => viewVault()};
 PAGES.gacha = {title:'扭蛋機', icon:'gacha', render:() => viewGacha()};
@@ -3746,7 +3765,10 @@ function budgetCard(){
   const ws = weekSpend(), lim = S.settings.weeklySpendLimitTWD, r = weekRatio();
   return `<div class="card tight"><div class="row between"><span class="b sm">本週安全預算</span><span class="tnum sm ${r >= 1 ? '' : 'muted'}">${money(ws)} / ${money(lim)}</span></div>
     <div class="bar mt2" style="--bc:${r >= S.settings.coolingWarnRatio ? 'var(--c-ice)' : 'var(--c-leaf)'}"><i style="width:${clamp(r * 100, 0, 100)}%"></i><span class="mark" style="left:${S.settings.coolingWarnRatio * 100}%"></span></div>
-    <p class="xs muted mt2">${r >= S.settings.coolingWarnRatio ? '已接近警戒線，需要花台幣的獎勵會先進冷靜箱，幫你守住存款。' : '還在安全範圍內，放心享受。'}</p></div>`;
+    <p class="xs muted mt2">${r >= S.settings.coolingWarnRatio ? '已接近警戒線，需要花台幣的獎勵會先進冷靜箱，幫你守住存款。' : '還在安全範圍內，放心享受。'}</p>
+    ${rewardBudget() ? (() => { const rw = rewardWeek(), rb = rewardBudget(), rr = rw / rb; return `<div class="row between mt3"><span class="b sm">本週獎勵額度</span><span class="tnum sm ${rr >= 1 ? '' : 'muted'}">${money(rw)} / ${money(rb)}</span></div>
+    <div class="bar thin mt2" style="--bc:${rr >= 1 ? 'var(--c-sakura)' : rr >= S.settings.coolingWarnRatio ? 'var(--c-ice)' : 'var(--c-star)'}"><i style="width:${clamp(rr * 100, 0, 100)}%"></i></div>
+    <p class="xs muted mt2">${rr >= 1 ? '這週的獎勵額度用完了，新的兌換會在下週一亮起來。願望都會好好留著。' : S.profile.energyMode === 'surge' ? '能量導流中：花台幣的獎勵會先進冷靜箱 24 小時。' : '兌換券的面額會算進這裡，每週一重新開始。'}</p>`; })() : ''}</div>`;
 }
 function viewShop(){
   const assets = assetsTotal();
@@ -3783,13 +3805,15 @@ A.buy = el => {
   const it = S.shopItems.find(x => x.id === el.dataset.id); if (!it) return;
   if (it.requiresDepositGoalTWD && assetsTotal() < it.requiresDepositGoalTWD) return toast(`存款到 ${money(it.requiresDepositGoalTWD)} 就會亮起來。你正在靠近。`);
   if (S.profile.bells < it.costBells) return nook({text:`鈴錢還差 ${num(it.costBells - S.profile.bells)}。去完成一個 1 分鐘微任務就會慢慢補上。`, actions:[{label:'看微任務', fn:() => { UI.questTier = 'low'; openApp('guild'); }}]});
-  const willCool = it.realMoneyCostTWD > 0 && (it.needsCoolingLock || coolingActive());
+  const cost = +it.realMoneyCostTWD || 0, over = cost > 0 && rewardOver(cost);
+  const willCool = cost > 0 && (it.needsCoolingLock || coolingActive() || over);
   if (willCool){
     if (S.coolingVault.some(v => v.itemId === it.id && v.status === 'cooling')) return toast('這個願望已經在冷靜箱裡囉。');
     const hrs = it.coolingHours || S.settings.defaultCoolingHours;
-    S.coolingVault.unshift({id: uid('cv'), itemId: it.id, title: it.title, costBells: it.costBells, realMoneyCostTWD: it.realMoneyCostTWD, lockedAt: nowISO(), unlockAt: new Date(Date.now() + hrs * 3600000).toISOString(), status:'cooling', reason: S.settings.coolingProtect ? '冷靜鎖' : weekRatio() >= S.settings.coolingWarnRatio ? '接近每週支出警戒線' : '大額獎勵', resolvedAt:''});
+    const until = over ? nextMonday() : new Date(Date.now() + hrs * 3600000);
+    S.coolingVault.unshift({id: uid('cv'), itemId: it.id, title: it.title, costBells: it.costBells, realMoneyCostTWD: cost, lockedAt: nowISO(), unlockAt: until.toISOString(), status:'cooling', reason: over ? '本週獎勵預算用完了' : coolingReason(), resolvedAt:''});
     sfx('soft'); commit();
-    nook({who:'冷靜願望箱', text:`「${it.title}」放進冷靜箱了。${hrs} 小時後如果還想要，就直接兌換，一點都不需要內疚。`, actions:[{label:'去看冷靜箱', fn:() => openApp('vault')}]});
+    nook({who:'冷靜願望箱', text: over ? `「${it.title}」放進冷靜箱了。這週的獎勵預算已經用完，下週一就能兌換，願望會好好留著。` : `「${it.title}」放進冷靜箱了。${hrs} 小時後如果還想要，就直接兌換，一點都不需要內疚。`, actions:[{label:'去看冷靜箱', fn:() => openApp('vault')}]});
     return;
   }
   redeem(it, 'shop');
@@ -3814,6 +3838,7 @@ A.vaultRedeem = el => {
   const v = S.coolingVault.find(x => x.id === el.dataset.id); if (!v) return;
   if (new Date(v.unlockAt) > new Date()) return toast('還在冷靜中，再陪它一下下。');
   if (S.profile.bells < v.costBells) return toast(`鈴錢還差 ${num(v.costBells - S.profile.bells)}。`);
+  if (+v.realMoneyCostTWD > 0 && rewardOver(+v.realMoneyCostTWD)){ v.unlockAt = nextMonday().toISOString(); v.reason = '本週獎勵預算用完了'; commit(); return toast('這週的獎勵預算已經用完了，下週一就能兌換。'); }
   const it = S.shopItems.find(x => x.id === v.itemId) || {id: v.itemId, title: v.title, costBells: v.costBells, realMoneyCostTWD: v.realMoneyCostTWD};
   v.status = 'redeemed'; v.resolvedAt = nowISO(); S.stats.coolingDone++; redeem(it, 'vault');
 };
@@ -3911,6 +3936,7 @@ A.pull = el => {
   if (GACHA_BUSY) return;
   const m = machine(), n = +el.dataset.n;
   if (!m.pool.some(p => +p.weight > 0)) return toast('獎池是空的，先到獎池編輯器新增獎項吧。');
+  if (m.costType === 'bells' && m.pool.some(p => +p.budgetTWD > 0) && rewardOver(0)) return nook({who:m.name, text:'這週的獎勵預算已經用完了，現實驚喜機下週一再開。', actions:[{label:'好', fn:() => {}}]});
   let freeUse = 0; const fl = freeLeft(m);
   if (n === 1 && fl > 0) freeUse = 1;
   else {
@@ -3921,12 +3947,16 @@ A.pull = el => {
   if (freeUse){ if (m.freeUsedDate !== todayYMD()){ m.freeUsedDate = todayYMD(); m.freeUsedCount = 0; } m.freeUsedCount++; }
   else if (m.costType === 'bells') S.profile.bells -= m.cost * n;
   else if (m.costType === 'ticket') S.profile.tickets -= m.cost * n;
-  const results = []; for (let i = 0; i < n; i++) results.push(rollOne(m));
+  const results = []; for (let i = 0; i < n; i++) results.push({...rollOne(m)});
   results.forEach(p => {
     if (S.gachaHistory.some(h => h.itemId === p.id)){ const df = grantFragment(RR().dupFragmentId, RR().dupFragmentQty); if (df) toast(`重複的「${p.title}」變成了 ${df.name} ×${RR().dupFragmentQty}`); }
     S.gachaHistory.unshift({id: uid('gh'), machineId: m.id, itemId: p.id, title: p.title, rarity: p.rarity, at: nowISO()});
     S.stats.gachaPulls++; if (p.rarity === 'SSR') S.stats.ssrPulls++;
-    if (m.costType === 'bells' || p.kind === 'reward') S.redemptions.unshift({id: uid('rd'), itemId: p.id, title: p.title, source:'gacha', costBells:0, realMoneyCostTWD: +p.budgetTWD || 0, redeemedAt: nowISO(), usedAt:''});
+    const twd = +p.budgetTWD || 0;
+    if ((m.costType === 'bells' || p.kind === 'reward') && twd > 0 && (coolingActive() || rewardOver(twd))){
+      p.cooled = true;
+      S.coolingVault.unshift({id: uid('cv'), itemId: p.id, title: p.title, costBells: 0, realMoneyCostTWD: twd, lockedAt: nowISO(), unlockAt: coolUntil(twd).toISOString(), status:'cooling', reason: rewardOver(twd) ? '本週獎勵預算用完了' : '扭蛋獎勵先冷靜一下', resolvedAt:''});
+    } else if (m.costType === 'bells' || p.kind === 'reward') S.redemptions.unshift({id: uid('rd'), itemId: p.id, title: p.title, source:'gacha', costBells:0, realMoneyCostTWD: +p.budgetTWD || 0, redeemedAt: nowISO(), usedAt:''});
   });
   S.gachaHistory = S.gachaHistory.slice(0, 300);
   save(); renderTop();
@@ -3939,14 +3969,14 @@ const KIND_ICON = {hint:'sparkle', oc_spark:'bulb', tarot:'cards', english:'book
 function showPrizes(m, res){
   const best = res.reduce((b, p) => RAR.indexOf(p.rarity) > RAR.indexOf(b.rarity) ? p : b, res[0]);
   if (res.length === 1){
-    itemGet({icon: KIND_ICON[best.kind] || 'gift', color: RAR_COLOR[best.rarity], title: `${best.rarity}・${best.title}`, sub: best.detail + (m.costType === 'bells' || best.kind === 'reward' ? '\n（已放進口袋）' : ''), who: m.name}).then(() => { checkAchievements(); render(); });
+    itemGet({icon: KIND_ICON[best.kind] || 'gift', color: RAR_COLOR[best.rarity], title: `${best.rarity}・${best.title}`, sub: best.detail + (best.cooled ? '\n（先放進冷靜箱，時間到就能兌換）' : m.costType === 'bells' || best.kind === 'reward' ? '\n（已放進口袋）' : ''), who: m.name}).then(() => { checkAchievements(); render(); });
     return;
   }
   const html = res.length === 1
     ? `${sparkles(best.rarity === 'SSR' ? 24 : 10)}<div class="col" style="align-items:center;width:100%">
         <div class="capsule-open" style="--cap:${RAR_COLOR[best.rarity]}"><div class="glow"></div><div class="half top"></div><div class="half bot"></div></div>
         <div class="prize-card"><span class="rar rar-${best.rarity}">${best.rarity}</span><h3 class="h1 mt2 wrap">${esc(best.title)}</h3><p class="sm mt2 wrap">${esc(best.detail)}</p>
-        ${m.costType === 'bells' || best.kind === 'reward' ? `<p class="xs muted mt2">已放進「兌換券」，隨時可以使用${best.budgetTWD ? ` · 預算 ${money(best.budgetTWD)}` : ''}。</p>` : ''}
+        ${best.cooled ? `<p class="xs muted mt2">先放進冷靜箱，時間到就能兌換。</p>` : m.costType === 'bells' || best.kind === 'reward' ? `<p class="xs muted mt2">已放進「兌換券」，隨時可以使用${best.budgetTWD ? ` · 預算 ${money(best.budgetTWD)}` : ''}。</p>` : ''}
         <button class="btn primary block mt4" data-a="closePrize">${ic('check')}收下</button></div></div>`
     : `${sparkles(16)}<div class="col" style="align-items:center;width:100%;max-width:340px"><div class="b lg" style="text-shadow:0 2px 0 var(--c-surface)">十連抽結果</div>
         <div class="ten-grid mt3">${res.map((p, i) => `<div class="pc ${p.rarity}" style="animation-delay:${i * .08}s"><span class="rar rar-${p.rarity}">${p.rarity}</span><div class="sm b mt2 wrap">${esc(p.title)}</div></div>`).join('')}</div>
@@ -4223,8 +4253,8 @@ function walletCats(){
   <div class="card tight"><div class="toggle-row"><span class="b sm">每週支出警戒線</span><b class="tnum">${money(S.settings.weeklySpendLimitTWD)}</b></div><button class="btn sm soft mt2" data-a="editLimit">${ic('sliders')}調整警戒線</button></div>`;
 }
 A.editCats = () => openForm({title:'記帳分類', icon:'list', fields:[{k:'expense', label:'支出分類', type:'lines'}, {k:'income', label:'收入分類', type:'lines'}], value: S.ledgerCategories, onSave:v => { if (!v.expense.length || !v.income.length){ toast('每一邊至少留一個分類喔。'); return false; } S.ledgerCategories = v; commit(); }});
-A.editLimit = () => openForm({title:'財務保護設定', icon:'shield', fields:[{k:'weeklySpendLimitTWD', label:'每週支出警戒線 NT$', type:'number', min:0, step:50}, {k:'coolingWarnRatio', label:'達到幾 % 自動啟動冷靜提醒', type:'range', min:50, maxv:100, step:5}, {k:'defaultCoolingHours', label:'預設冷靜小時數', type:'number', min:1, step:1}],
-  value:{...S.settings, coolingWarnRatio: Math.round(S.settings.coolingWarnRatio * 100)}, onSave:v => { S.settings.weeklySpendLimitTWD = Math.max(0, v.weeklySpendLimitTWD); S.settings.coolingWarnRatio = v.coolingWarnRatio / 100; S.settings.defaultCoolingHours = Math.max(1, v.defaultCoolingHours); commit(); }});
+A.editLimit = () => openForm({title:'財務保護設定', icon:'shield', fields:[{k:'rewardBudgetWeekTWD', label:'每週獎勵預算 NT$（0 = 不限制）', type:'number', min:0, step:50}, {k:'weeklySpendLimitTWD', label:'每週支出警戒線 NT$', type:'number', min:0, step:50}, {k:'coolingWarnRatio', label:'達到幾 % 自動啟動冷靜提醒', type:'range', min:50, maxv:100, step:5}, {k:'defaultCoolingHours', label:'預設冷靜小時數', type:'number', min:1, step:1}],
+  value:{...S.settings, coolingWarnRatio: Math.round(S.settings.coolingWarnRatio * 100)}, onSave:v => { S.settings.rewardBudgetWeekTWD = Math.max(0, +v.rewardBudgetWeekTWD || 0); S.settings.weeklySpendLimitTWD = Math.max(0, v.weeklySpendLimitTWD); S.settings.coolingWarnRatio = v.coolingWarnRatio / 100; S.settings.defaultCoolingHours = Math.max(1, v.defaultCoolingHours); commit(); }});
 SCHEMA.tx = {name:'收支', prefix:'tx', icon:'wallet', list:() => S.transactions,
   defaults:() => ({type:'expense', amount:0, category: S.ledgerCategories.expense[0], accountId:'acc_joy', toAccountId:'', at: nowISO(), note:'', tags:[], mood:'平穩'}),
   fields:() => [{k:'type', label:'類型', type:'pick', options:[{v:'expense', l:'支出'}, {v:'income', l:'收入'}, {v:'transfer', l:'帳戶轉帳'}]},
@@ -4428,6 +4458,7 @@ PAGES.settings = {title:'備份與設定', icon:'sliders', tb:'var(--c-line)', t
     <button class="btn sm soft mt2" data-a="previewAmbient">${ic(AU.ambKind ? 'stop' : 'play')}${AU.ambKind ? '停止試聽' : '試聽白噪音'}</button></div>
   <div class="sec"><h2>財務保護</h2></div>
   <div class="card tight"><div class="toggle-row"><span class="b sm">躁期冷靜鎖</span><label class="switch"><input type="checkbox" data-ch="coolToggle" ${st.coolingProtect ? 'checked' : ''} aria-label="冷靜鎖"><i></i></label></div>
+    <div class="toggle-row"><span class="sm">每週獎勵預算</span><b class="tnum">${st.rewardBudgetWeekTWD ? money(st.rewardBudgetWeekTWD) : '不限制'}</b></div>
     <div class="toggle-row"><span class="sm">每週支出警戒線</span><b class="tnum">${money(st.weeklySpendLimitTWD)}</b></div><button class="btn sm soft" data-a="editLimit">${ic('sliders')}調整</button></div>
   <div class="sec"><h2>安全屋隱私鎖</h2></div>
   <div class="card tight"><div class="toggle-row"><div><div class="b sm">4 位數 PIN 碼</div><div class="xs muted">${st.pin === '0000' ? '目前是示範密碼 0000' : '已設定自訂密碼'}</div></div><label class="switch"><input type="checkbox" data-ch="pinToggle" ${st.pinEnabled ? 'checked' : ''} aria-label="PIN 鎖"><i></i></label></div>
@@ -4591,9 +4622,22 @@ function rewardText(r){
 /* ---------------- 賽季通行證 ---------------- */
 function passLevel(){ return Math.min(S.seasonPass.levels.length || 30, Math.floor(S.seasonPass.exp / RR().expPerLevel) + 1); }
 function festBonus(){ const f = S.seasonPass.festivals.find(x => x.id === seasonOf().id); return f ? (+f.expBonus || 0) : 0; }
-function passExp(n){
-  n = Math.max(1, Math.round(n * RR().expMult * (1 + festBonus() / 100)));
-  const before = passLevel(); S.seasonPass.exp += n; const after = passLevel();
+/* 賽季 EXP：日常來源每天前 passDailySoft 點全額，之後按 passOverflowRate 計（大型里程碑不受限）；
+   沒打開的日子會存進「休息存摺」，之後獲得的 EXP 會加倍直到用完。做得少的日子不會被甩在後面。 */
+const MILESTONE_TIERS = ['main', 'monthly', 'seasonal', 'yearly'];
+function passExp(n, milestone = false){
+  if (!(n > 0)) return;
+  const R_ = RR(), P = S.seasonPass;
+  n = Math.max(1, n * R_.expMult * (1 + festBonus() / 100));
+  if (!milestone && R_.passDailySoft > 0){
+    const d = todayYMD(); if (P.dayKey !== d){ P.dayKey = d; P.dayExp = 0; }
+    const full = Math.max(0, Math.min(n, R_.passDailySoft - P.dayExp));
+    P.dayExp += n; n = full + (n - full) * R_.passOverflowRate;
+  }
+  const bonus = Math.min(P.rested || 0, n); if (bonus > 0){ P.rested = Math.max(0, P.rested - bonus); n += bonus; }
+  P.carry = (P.carry || 0) + n; const add = Math.floor(P.carry + 1e-9); P.carry -= add;
+  if (add <= 0) return;
+  const before = passLevel(); S.seasonPass.exp += add; const after = passLevel();
   if (after > before){ S.stats.passLevel = Math.max(S.stats.passLevel, after); sfx('fanfare'); banner(`季節通行證升到 Lv.${after}！去領獎吧`, '通行證', 'crown'); }
 }
 function passClaim(lvId){
@@ -4639,8 +4683,8 @@ const hasBuff = () => (S.loginStamp.comeback.remaining || 0) > 0;
 
 function onQuestDone(q){
   ensureDay(); const T = S.tierState, R_ = RR(); T.stamped++;
-  if (T.stamped === 1){ T.chestState = 'ready'; T.chestOptions = rollChest(); setTimeout(() => banner('今日印章蓋好了！每日寶箱可以開囉', '每日日課', 'stamp'), 900); }
-  let exp = R_.passExp[q.tier] || 10; if (moonMatch(q)) exp = Math.round(exp * 1.5); passExp(exp);
+  if (T.stamped === 1){ T.chestState = 'ready'; T.chestOptions = rollChest(); passExp(R_.passExp.stamp || 0, true); setTimeout(() => banner('今日印章蓋好了！每日寶箱可以開囉', '每日日課', 'stamp'), 900); }
+  let exp = R_.passExp[q.tier] || 10; if (moonMatch(q)) exp = Math.round(exp * 1.5); passExp(exp, MILESTONE_TIERS.includes(q.tier));
   const sid = skillForQuest(q); if (sid) skillGain(sid, 8 + Math.round((q.durationMin || 3) * R_.skillPerMin / 2), q.title);
   const sealMap = {monthly:'monthly', seasonal:'seasonal', yearly:'yearly'}; if (sealMap[q.tier]) addSeals(R_.sealSources[sealMap[q.tier]]);
   if (q.dropFragmentId && Math.random() < Math.min(1, .85 * R_.dropMult)) grantFragment(q.dropFragmentId, q.dropQty || 1);
@@ -4680,7 +4724,7 @@ function defeatBoss(b){
   const sl = b.rewardSeals ? addSeals(b.rewardSeals) : 0; if (sl) loot.push({icon:'star', text:`星輝印章 ×${sl}`});
   if (b.dropFragmentId){ const f = grantFragment(b.dropFragmentId, b.dropQty || 1); if (f) loot.push({icon:iconOr(f.icon), text:`${f.name} ×${b.dropQty || 1}`}); }
   if (b.realReward){ grantReal(b.realReward, 'boss'); loot.push({icon:'gift', text:b.realReward}); }
-  passExp(RR().passExp.boss); skillGain('sk_manifest', 15, '擊敗 Boss');
+  passExp(RR().passExp.boss, true); skillGain('sk_manifest', 15, '擊敗 Boss');
   if (S.tierState.targetBossId === b.id){ const nx = S.bosses.find(x => x.status === 'active'); S.tierState.targetBossId = nx ? nx.id : ''; }
   save(); bossChest(b, loot); checkAchievements(); render();
 }
@@ -4754,7 +4798,7 @@ function pigeonSVG(){ return `<svg viewBox="0 0 60 44" width="60" height="44" ar
 function rpgRollover(){
   const today = todayYMD(), L = S.loginStamp, T = S.tierState, R_ = RR();
   if (L.lastOpen !== today){
-    if (L.lastOpen){ const gap = Math.round((new Date(today) - new Date(L.lastOpen)) / 864e5); if (gap > R_.comebackDays){ L.comeback = {remaining: R_.comebackQuests, since: today}; S.meta.pendingComeback = true; } }
+    if (L.lastOpen){ const gap = Math.round((new Date(today) - new Date(L.lastOpen)) / 864e5); if (gap > R_.comebackDays){ L.comeback = {remaining: R_.comebackQuests, since: today}; S.meta.pendingComeback = true; } if (gap >= 2 && R_.restedPerDay > 0){ const P = S.seasonPass; P.rested = Math.min(R_.restedMax, (P.rested || 0) + (gap - 1) * R_.restedPerDay); } }
     if (!L.days.includes(today)) L.days.push(today);
     L.total = L.days.length; S.stats.loginDays = L.total; L.lastOpen = today;
   }
@@ -5042,7 +5086,7 @@ A.weekClaim = el => {
   if (T.weekClaimed.includes(c.id)) return banner('這個寶箱本週已經領過了', '每週團本', 'chest');
   if (w.pct < c.pct) return banner(`達到 ${c.pct}% 就能開，現在 ${w.pct}%，慢慢來`, '每週團本', 'chest');
   T.weekClaimed.push(c.id); S.stats.chestsOpened++; grantReward(c, 'weekly');
-  if (c.pct >= 100){ addSeals(RR().sealSources.weeklyFull); passExp(RR().passExp.weekly); }
+  if (c.pct >= 100){ addSeals(RR().sealSources.weeklyFull); passExp(RR().passExp.weekly, true); }
   commit(); itemGet({icon: rewardIcon(c), color: rewardColor(c), title: rewardText(c), sub:`每週團本 ${c.pct}% 里程碑`, who:'每週團本'});
 };
 A.fateOpen = () => {
@@ -5061,7 +5105,7 @@ A.fateDone = () => {
   onQuestStampOnly(); commit(); checkAchievements();
   banner(`奇遇完成！+${f.rewardBells} 鈴錢`, '奇遇', 'balloon');
 };
-function onQuestStampOnly(){ ensureDay(); const T = S.tierState; T.stamped++; if (T.stamped === 1){ T.chestState = 'ready'; T.chestOptions = rollChest(); } }
+function onQuestStampOnly(){ ensureDay(); const T = S.tierState; T.stamped++; if (T.stamped === 1){ T.chestState = 'ready'; T.chestOptions = rollChest(); passExp(RR().passExp.stamp || 0, true); } }
 A.fateDrop = () => { S.tierState.fate.active = null; scheduleFate(); commit(); banner('放下了，完全沒有損失', '奇遇', 'balloon'); };
 A.fateSpawn = () => { S.tierState.fate.active = null; spawnFate(); commit(); sfx('pop'); toast('氣球飄到首頁了。'); };
 SCHEMA.fate = {name:'奇遇', prefix:'ft', icon:'balloon', list:() => S.fates,
@@ -5101,6 +5145,8 @@ function viewPass(){
   <div class="card tight mt3"><div class="row between"><div><span class="xs muted">目前等級</span><div class="pass-lv tnum">Lv.${lv}<small> / ${max}</small></div></div>
     <div class="right"><span class="xs muted">賽季 EXP</span><div class="b tnum">${P.exp}${fest.expBonus ? `<small class="tag star">慶典 +${fest.expBonus}%</small>` : ''}</div></div></div>
     ${lv >= max ? '<p class="xs mt2">已經滿級了，剩下的 EXP 都是純粹的成就感。</p>' : `${barHTML(into / need * 100, 'var(--c-star)')}<div class="xs muted mt2">再 ${need - into} EXP 升到 Lv.${lv + 1}。完成任務、專注、討伐 Boss 都會累積。</div>`}
+    ${(() => { const soft = RR().passDailySoft, used = P.dayKey === todayYMD() ? (P.dayExp || 0) : 0, rest = Math.round(P.rested || 0);
+      return `<div class="chips mt2">${soft > 0 ? `<span class="tag ${used >= soft ? 'leaf' : ''} tnum">${ic(used >= soft ? 'check' : 'sun')}今日日常 ${Math.min(Math.round(used), soft)}/${soft}</span>` : ''}${rest ? `<span class="tag star tnum">${ic('cup')}休息存摺 ${rest}：接下來的 EXP 加倍</span>` : ''}</div>`; })()}
     ${claimable ? `<button class="btn star mt3" data-a="passClaimAll">${ic('gift')}一次領取 ${claimable} 份獎勵</button>` : ''}</div>
   <div class="seg mt3"><button class="${tab === 'track' ? 'on' : ''}" data-a="passTab" data-k="track">${ic('crown')}獎勵</button><button class="${tab === 'quests' ? 'on' : ''}" data-a="passTab" data-k="quests">${ic('leaf')}慶典</button><button class="${tab === 'past' ? 'on' : ''}" data-a="passTab" data-k="past">${ic('clock')}往季</button></div>
   ${tab === 'track' ? `<div class="row between mt3"><span class="xs muted">點亮的獎勵可以領取；每一級的獎勵都能自訂</span><button class="btn sm ${UI.passEdit ? 'primary' : 'soft'}" data-a="passEdit">${ic('edit')}${UI.passEdit ? '編輯中' : '編輯獎勵'}</button></div>
@@ -5369,7 +5415,7 @@ function finishBounty(b){
   if (income > 0){ S.transactions.unshift({id: uid('tx'), type:'income', amount:income, category:'委託收入', accountId: b.accountId || 'acc_dream', at: nowISO(), note:`蠟印交件：${b.title}`, tags:['接案', '木板'], mood:'平穩'}); skillGain('sk_caravan', 12, '接案入帳'); }
   b.status = 'delivered'; b.sealedAt = nowISO(); S.stats.bountiesSealed++;
   award(b.rewardBells, b.rewardTickets); const sl = addSeals((+b.rewardSeals || 0) || RR().sealSources.bounty * 0); if (b.rewardSeals === undefined) addSeals(RR().sealSources.bounty);
-  passExp(RR().passExp.bounty); skillGain('sk_art', 20, '交件'); onQuestStampOnly(); commit(); checkAchievements();
+  passExp(RR().passExp.bounty, true); skillGain('sk_art', 20, '交件'); onQuestStampOnly(); commit(); checkAchievements();
   itemGet({icon:'seal', color:'#FF93B0', title:`蠟印送達：${b.title}`, sub: income > 0 ? `已同步記帳本收入 ${money(income)}，委託進度更新為「已交稿」。` : '創作完成，星輝印章已入袋。', who:'公會木板'});
 }
 SCHEMA.bounty = {name:'委託單', prefix:'gb', icon:'pin', list:() => S.guildBounties, defaults:() => ({title:'', client:'', kind:'commission', commissionId:'', amountTWD:0, accountId:'acc_dream', rewardBells:200, rewardTickets:0, rewardSeals:1, deadline:'', status:'posted', acceptedAt:'', sealedAt:'', note:''}),
@@ -5523,13 +5569,15 @@ function viewGenesis(){
     <div class="btn-row mt2"><button class="btn sm soft" data-a="openApp" data-p="shop">${ic('bag')}前往商城</button><button class="btn sm soft" data-a="crud" data-s="currency" data-id="starSeals">${ic('edit')}調整印章</button></div></div>
   ${sec('掉落倍率')}<div class="card tight"><div class="rule-grid">${ruleIn('鈴錢倍率', 'bellsMult', {step:.1, max:20})}${ruleIn('扭蛋券倍率', 'ticketMult', {step:.1, max:20})}${ruleIn('星輝印章倍率', 'sealMult', {step:.1, max:20})}${ruleIn('經驗倍率', 'expMult', {step:.1, max:20})}${ruleIn('碎片掉落倍率', 'dropMult', {step:.1, max:20})}</div></div>
   ${sec('戰鬥與賽季')}<div class="card tight"><div class="rule-grid">${ruleIn('靈感爆擊機率（0～1）', 'critChance', {step:.05, max:1})}${ruleIn('爆擊倍數', 'critMult', {step:.5, min:1, max:20})}${ruleIn('每專注 1 分鐘的傷害', 'hpPerMin', {step:.5, min:.5, max:20})}${ruleIn('每級所需賽季 EXP', 'expPerLevel', {step:10, min:10, max:5000})}</div></div>
+  ${sec('賽季 EXP 節奏', `<span class="xs faint">做得少的日子也不會被甩在後面</span>`)}<div class="card tight"><div class="rule-grid">${ruleIn('每天全額的日常 EXP', 'passDailySoft', {step:1, min:0, max:500})}${ruleIn('超過後的折算（0～1）', 'passOverflowRate', {step:.05, max:1})}${ruleIn('每個沒打開的日子存入休息 EXP', 'restedPerDay', {step:5, max:500})}${ruleIn('休息存摺上限', 'restedMax', {step:10, max:5000})}</div>
+    <p class="xs muted mt2">日常來源（微任務、每日、每週任務、專注、奇遇、塔羅、覆寫）每天前幾點全額，之後按折算計；每日第一個章、月／季／年任務、主線、Boss、每週團本、交件不受限。休息存摺會讓之後獲得的 EXP 加倍，直到用完。</p></div>
   ${sec('技能樹')}<div class="card tight"><div class="rule-grid">${ruleIn('Lv.1 升級所需 EXP', 'skillBase', {step:10, min:10})}${ruleIn('每級增加', 'skillStep', {step:5, min:0})}${ruleIn('等級上限', 'skillMax', {step:1, min:1, max:200})}${ruleIn('每分鐘練習經驗', 'skillPerMin', {step:.5, min:.5})}</div></div>
   ${sec('扭蛋掉落機率', `<span class="xs faint">所有機台的稀有度權重倍率</span>`)}<div class="card tight"><div class="rule-grid">${['N', 'R', 'SR', 'SSR'].map(r => ruleIn(`${r} 權重 ×`, `rarityScale.${r}`, {step:.1, max:50})).join('')}</div>
     <div class="list mt2">${S.gachaMachines.map(m => `<button class="li" data-a="crud" data-s="gachaMachine" data-id="${m.id}"><span class="ico">${ic('gacha')}</span><span class="grow"><span class="t">${esc(m.name)}</span><span class="s">保底 ${m.pityEvery} 抽・${m.costType === 'bells' ? m.cost + ' 鈴錢' : m.costType === 'ticket' ? m.cost + ' 券' : '免費 ' + m.freeDaily + ' 次/日'}</span></span>${ic('edit')}</button>`).join('')}</div></div>
   ${sec('歸來與奇遇')}<div class="card tight"><div class="rule-grid">${ruleIn('幾天沒開算「歸來」', 'comebackDays', {step:1, min:1, max:60})}${ruleIn('Buff 持續任務數', 'comebackQuests', {step:1, min:1, max:20})}${ruleIn('Buff 獎勵倍數', 'comebackMult', {step:.5, min:1, max:10})}${ruleIn('奇遇最短間隔（分）', 'fateMinMin', {step:5, min:1, max:1440})}${ruleIn('奇遇最長間隔（分）', 'fateMaxMin', {step:5, min:1, max:2880})}${ruleIn('奇遇停留時間（分）', 'fateExpireMin', {step:10, min:10, max:4320})}</div>
     <div class="toggle-row mt2"><span class="b sm">啟用氣球／信鴿奇遇</span><label class="switch"><input type="checkbox" data-ch="ruleBool" data-k="fateEnabled" ${R_.fateEnabled ? 'checked' : ''}><i></i></label></div></div>
   ${sec('星輝印章來源')}<div class="card tight"><div class="rule-grid">${ruleIn('每週 100% 團本', 'sealSources.weeklyFull', {max:99})}${ruleIn('完成每月遠征', 'sealSources.monthly', {max:99})}${ruleIn('完成每季慶典', 'sealSources.seasonal', {max:99})}${ruleIn('完成年度史詩', 'sealSources.yearly', {max:99})}${ruleIn('蠟印交件（未指定時）', 'sealSources.bounty', {max:99})}</div></div>
-  ${sec('賽季 EXP 對照')}<div class="card tight"><div class="rule-grid">${Object.keys(R_.passExp).map(k => ruleIn({fate:'奇遇', low:'低能量', daily:'每日', weekly:'每週', main:'主線', monthly:'每月', seasonal:'每季', yearly:'年度', boss:'Boss', craft:'合成', bounty:'交件'}[k] || k, `passExp.${k}`, {max:999})).join('')}</div></div>
+  ${sec('賽季 EXP 對照')}<div class="card tight"><div class="rule-grid">${Object.keys(R_.passExp).map(k => ruleIn({stamp:'每日第一個章', fate:'奇遇', low:'低能量', daily:'每日', weekly:'每週', main:'主線', monthly:'每月', seasonal:'每季', yearly:'年度', boss:'Boss', craft:'合成', bounty:'交件'}[k] || k, `passExp.${k}`, {max:999})).join('')}</div></div>
   ${sec('轉盤與抽籤')}<div class="card tight"><div class="rule-grid">${ruleIn('轉盤獎勵最少', 'wheelMin', {max:999})}${ruleIn('轉盤獎勵最多', 'wheelMax', {max:999})}${ruleIn('再抽一次籤的鈴錢', 'omikujiRetry', {max:999})}${ruleIn('扭蛋重複物 → 碎片數量', 'dupFragmentQty', {max:99})}</div></div>
   ${sec('每日寶箱獎池', `<button class="btn sm soft" data-a="crud" data-s="chestItem">${ic('plus')}新增</button>`)}<div class="list">${R_.dailyChest.map(x => `<button class="li" data-a="crud" data-s="chestItem" data-id="${x.id}"><span class="ico" style="--ib:${rewardColor(x)}33;--ic:${rewardColor(x)}">${ic(rewardIcon(x))}</span><span class="grow"><span class="t">${esc(rewardText(x))}</span><span class="s">權重 ${x.weight}</span></span>${ic('edit')}</button>`).join('')}</div>
   ${sec('每週里程碑寶箱', `<button class="btn sm soft" data-a="crud" data-s="weeklyChest">${ic('plus')}新增</button>`)}<div class="list">${R_.weeklyChests.map(x => `<button class="li" data-a="crud" data-s="weeklyChest" data-id="${x.id}"><span class="ico" style="--ib:${rewardColor(x)}33;--ic:${rewardColor(x)}">${ic(rewardIcon(x))}</span><span class="grow"><span class="t">${x.pct}% · ${esc(rewardText(x))}</span></span>${ic('edit')}</button>`).join('')}</div>
