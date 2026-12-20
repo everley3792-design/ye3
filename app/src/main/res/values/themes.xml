@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- File: app/src/main/res/values/themes.xml -->
+<!-- 只用平台主題當作視窗底；畫面全部由 Compose 的 LifaTheme 繪製，避免額外 AppCompat 依賴。 -->
+<resources>
+    <style name="Theme.LifaOS" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lifa_paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/lifa_mint</item>
+    </style>
+</resources>

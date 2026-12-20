@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- File: app/src/main/res/drawable/ic_shortcut_starter.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#0CC6B8" android:pathData="M24,2A22,22 0,1 1,23.99,2Z" />
+    <path android:strokeColor="#FFFFFA" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M26,10L16,27H24L22,38L32,21H24Z" />
+</vector>

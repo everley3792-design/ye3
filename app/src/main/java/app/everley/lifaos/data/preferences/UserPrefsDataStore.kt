@@ -1,0 +1,199 @@
+// File: app/src/main/java/app/everley/lifaos/data/preferences/UserPrefsDataStore.kt
+package app.everley.lifaos.data.preferences
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import app.everley.lifaos.util.TimeUtil
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+
+private val Context.lifaPrefs: DataStore<Preferences> by preferencesDataStore(name = "lifa_prefs")
+
+/** 三種護眼主題，一律免費，絕不放進商城。 */
+enum class ThemeMode(val label: String) { NOOK("動森晨光 Nook"), SWITCH("黃昏 Switch"), TWILIGHT("深紫星空 Twilight") }
+
+/** 三檔能量：低電量求生（鬱期）／穩定推進／躁期能量導流。 */
+enum class EnergyMode(val label: String, val short: String) {
+    LOW("低電量求生模式", "低電量"), STEADY("穩定推進", "穩定"), SURGE("躁期能量導流模式", "導流")
+}
+
+/** 白噪音種類（程式合成，無外部音檔）。 */
+enum class NoiseKind(val label: String) { OFF("關閉"), RAIN("微雨"), BREEZE("微風"), BROWN("溫暖低頻") }
+
+data class UserPrefs(
+    val theme: ThemeMode = ThemeMode.NOOK,
+    val lowStim: Boolean = false,
+    val sound: Boolean = true,
+    val haptics: Boolean = true,
+    val noise: NoiseKind = NoiseKind.OFF,
+    val energy: EnergyMode = EnergyMode.STEADY,
+    val coolingLock: Boolean = false,
+    val lockEnabled: Boolean = false,
+    val biometricEnabled: Boolean = false,
+    val pinHash: String = "",
+    val pinSalt: String = "",
+    val affEnabled: Boolean = true,
+    val affIntervalMin: Int = 120,
+    /** 清醒時段（以「一天第幾分鐘」表示） */
+    val wakeStartMin: Int = 9 * 60,
+    val wakeEndMin: Int = 23 * 60,
+    /** 勿擾時段（可跨午夜） */
+    val dndStartMin: Int = 0,
+    val dndEndMin: Int = 0,
+    /** 間隔小於 15 分鐘時，改用 AlarmManager 單次鏈接 */
+    val affUseAlarmChain: Boolean = false,
+    val petReminders: Boolean = true,
+    val backupReminder: Boolean = true,
+    val lastBackupAt: String = "",
+    val onboarded: Boolean = false,
+    val widgetAffirmationId: String = "",
+) {
+    val hasPin: Boolean get() = pinHash.isNotBlank()
+}
+
+class UserPrefsDataStore(private val context: Context) {
+    private object K {
+        val theme = stringPreferencesKey("theme")
+        val lowStim = booleanPreferencesKey("low_stim")
+        val sound = booleanPreferencesKey("sound")
+        val haptics = booleanPreferencesKey("haptics")
+        val noise = stringPreferencesKey("noise")
+        val energy = stringPreferencesKey("energy")
+        val coolingLock = booleanPreferencesKey("cooling_lock")
+        val lockEnabled = booleanPreferencesKey("lock_enabled")
+        val biometric = booleanPreferencesKey("biometric")
+        val pinHash = stringPreferencesKey("pin_hash")
+        val pinSalt = stringPreferencesKey("pin_salt")
+        val affEnabled = booleanPreferencesKey("aff_enabled")
+        val affInterval = intPreferencesKey("aff_interval")
+        val wakeStart = intPreferencesKey("wake_start")
+        val wakeEnd = intPreferencesKey("wake_end")
+        val dndStart = intPreferencesKey("dnd_start")
+        val dndEnd = intPreferencesKey("dnd_end")
+        val alarmChain = booleanPreferencesKey("alarm_chain")
+        val petReminders = booleanPreferencesKey("pet_reminders")
+        val backupReminder = booleanPreferencesKey("backup_reminder")
+        val lastBackup = stringPreferencesKey("last_backup")
+        val onboarded = booleanPreferencesKey("onboarded")
+        val widgetAff = stringPreferencesKey("widget_aff")
+        val legacyFolders = stringSetPreferencesKey("aff_folders")
+    }
+
+    val prefs: Flow<UserPrefs> = context.lifaPrefs.data.map { p ->
+        UserPrefs(
+            theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.NOOK,
+            lowStim = p[K.lowStim] ?: false,
+            sound = p[K.sound] ?: true,
+            haptics = p[K.haptics] ?: true,
+            noise = p[K.noise]?.let { runCatching { NoiseKind.valueOf(it) }.getOrNull() } ?: NoiseKind.OFF,
+            energy = p[K.energy]?.let { runCatching { EnergyMode.valueOf(it) }.getOrNull() } ?: EnergyMode.STEADY,
+            coolingLock = p[K.coolingLock] ?: false,
+            lockEnabled = p[K.lockEnabled] ?: false,
+            biometricEnabled = p[K.biometric] ?: false,
+            pinHash = p[K.pinHash] ?: "",
+            pinSalt = p[K.pinSalt] ?: "",
+            affEnabled = p[K.affEnabled] ?: true,
+            affIntervalMin = p[K.affInterval] ?: 120,
+            wakeStartMin = p[K.wakeStart] ?: (9 * 60),
+            wakeEndMin = p[K.wakeEnd] ?: (23 * 60),
+            dndStartMin = p[K.dndStart] ?: 0,
+            dndEndMin = p[K.dndEnd] ?: 0,
+            affUseAlarmChain = p[K.alarmChain] ?: false,
+            petReminders = p[K.petReminders] ?: true,
+            backupReminder = p[K.backupReminder] ?: true,
+            lastBackupAt = p[K.lastBackup] ?: "",
+            onboarded = p[K.onboarded] ?: false,
+            widgetAffirmationId = p[K.widgetAff] ?: "",
+        )
+    }
+
+    suspend fun current(): UserPrefs = prefs.first()
+
+    suspend fun setTheme(v: ThemeMode) = context.lifaPrefs.edit { it[K.theme] = v.name }
+    suspend fun setLowStim(v: Boolean) = context.lifaPrefs.edit { it[K.lowStim] = v }
+    suspend fun setSound(v: Boolean) = context.lifaPrefs.edit { it[K.sound] = v }
+    suspend fun setHaptics(v: Boolean) = context.lifaPrefs.edit { it[K.haptics] = v }
+    suspend fun setNoise(v: NoiseKind) = context.lifaPrefs.edit { it[K.noise] = v.name }
+    suspend fun setEnergy(v: EnergyMode) = context.lifaPrefs.edit { it[K.energy] = v.name }
+    suspend fun setCoolingLock(v: Boolean) = context.lifaPrefs.edit { it[K.coolingLock] = v }
+    suspend fun setLockEnabled(v: Boolean) = context.lifaPrefs.edit { it[K.lockEnabled] = v }
+    suspend fun setBiometric(v: Boolean) = context.lifaPrefs.edit { it[K.biometric] = v }
+    suspend fun setOnboarded(v: Boolean) = context.lifaPrefs.edit { it[K.onboarded] = v }
+    suspend fun setPetReminders(v: Boolean) = context.lifaPrefs.edit { it[K.petReminders] = v }
+    suspend fun setBackupReminder(v: Boolean) = context.lifaPrefs.edit { it[K.backupReminder] = v }
+    suspend fun markBackupDone() = context.lifaPrefs.edit { it[K.lastBackup] = TimeUtil.nowIso() }
+    suspend fun setWidgetAffirmation(id: String) = context.lifaPrefs.edit { it[K.widgetAff] = id }
+
+    /** 推播設定。小於 15 分鐘時自動切到 AlarmManager 鏈接模式（WorkManager Periodic 最短 15 分鐘）。 */
+    suspend fun setAffirmationSchedule(
+        enabled: Boolean,
+        intervalMin: Int,
+        wakeStartMin: Int,
+        wakeEndMin: Int,
+        dndStartMin: Int,
+        dndEndMin: Int,
+    ) = context.lifaPrefs.edit {
+        val iv = intervalMin.coerceIn(1, 24 * 60)
+        it[K.affEnabled] = enabled
+        it[K.affInterval] = iv
+        it[K.wakeStart] = wakeStartMin.coerceIn(0, 24 * 60 - 1)
+        it[K.wakeEnd] = wakeEndMin.coerceIn(0, 24 * 60 - 1)
+        it[K.dndStart] = dndStartMin.coerceIn(0, 24 * 60 - 1)
+        it[K.dndEnd] = dndEndMin.coerceIn(0, 24 * 60 - 1)
+        it[K.alarmChain] = iv < 15
+        it.remove(K.legacyFolders)
+    }
+
+    /** 設定 4 碼（或更長）PIN；傳空字串代表清除 PIN 並關閉鎖。 */
+    suspend fun setPin(pin: String) = context.lifaPrefs.edit {
+        if (pin.isBlank()) {
+            it.remove(K.pinHash); it.remove(K.pinSalt); it[K.lockEnabled] = false; it[K.biometric] = false
+        } else {
+            val salt = ByteArray(16).also { b -> SecureRandom().nextBytes(b) }
+            it[K.pinSalt] = salt.toHex()
+            it[K.pinHash] = hashPin(pin, salt).toHex()
+            it[K.lockEnabled] = true
+        }
+    }
+
+    suspend fun verifyPin(pin: String): Boolean {
+        val p = current()
+        if (!p.hasPin) return true
+        val salt = p.pinSalt.hexToBytes() ?: return false
+        val expected = p.pinHash.hexToBytes() ?: return false
+        return MessageDigest.isEqual(hashPin(pin, salt), expected)
+    }
+
+    private fun hashPin(pin: String, salt: ByteArray): ByteArray {
+        // PBKDF2WithHmacSHA1 在 API 24 就有；PIN 本身熵很低，重點是不以明文存放。
+        val spec = PBEKeySpec(pin.toCharArray(), salt, 12_000, 256)
+        return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(spec).encoded
+    }
+
+    private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
+    private fun String.hexToBytes(): ByteArray? =
+        if (length % 2 != 0) null else runCatching { chunked(2).map { it.toInt(16).toByte() }.toByteArray() }.getOrNull()
+
+    companion object {
+        /** 現在是否落在「可推播」時段（清醒時段內、勿擾時段外） */
+        fun inPushWindow(p: UserPrefs, minuteOfDay: Int): Boolean {
+            fun within(start: Int, end: Int, m: Int): Boolean =
+                if (start == end) false else if (start < end) m in start until end else (m >= start || m < end)
+            val awake = if (p.wakeStartMin == p.wakeEndMin) true else within(p.wakeStartMin, p.wakeEndMin, minuteOfDay)
+            val dnd = within(p.dndStartMin, p.dndEndMin, minuteOfDay)
+            return awake && !dnd
+        }
+    }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- File: app/src/main/res/values/strings.xml -->
+<resources>
+    <string name="app_name">Lifa OS</string>
+    <string name="widget_label">Lifa 掌機小工具</string>
+    <string name="widget_description">今日肯定語、鈴錢與星輝印章、一鍵 5 分鐘起步鐘</string>
+    <string name="shortcut_ledger_short">記一筆</string>
+    <string name="shortcut_ledger_long">快速記帳</string>
+    <string name="shortcut_escape_short">逃離 3 分鐘</string>
+    <string name="shortcut_escape_long">逃離現實 3 分鐘</string>
+    <string name="shortcut_tarot_short">今日塔羅</string>
+    <string name="shortcut_tarot_long">抽今日塔羅</string>
+    <string name="shortcut_starter_short">5 分鐘起步</string>
+    <string name="shortcut_starter_long">啟動 5 分鐘起步鐘</string>
+    <string name="channel_affirmation">肯定語</string>
+    <string name="channel_affirmation_desc">依照你設定的頻率，溫柔地送來一句肯定語</string>
+    <string name="channel_timer">計時器</string>
+    <string name="channel_timer_desc">番茄鐘、起步鐘與睡眠遠征的常駐控制</string>
+    <string name="channel_care">毛孩照護</string>
+    <string name="channel_care_desc">餵藥、驅蟲、清潔與補貨提醒</string>
+    <string name="channel_backup">備份提醒</string>
+    <string name="channel_backup_desc">每週一次提醒你匯出 JSON 備份</string>
+</resources>

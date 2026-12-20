@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- File: app/src/main/AndroidManifest.xml -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 通知（Android 13+ 需執行期同意）、前景計時服務、開機後重排鬧鐘鏈、震動、生物辨識 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- 完全離線：不宣告 INTERNET。備份走 Storage Access Framework，不需要任何廣域檔案權限。 -->
+
+    <application
+        android:name=".LifaApp"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.LifaOS"
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="36">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.LifaOS">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 長按圖示捷徑、小工具、通知按鈕都以自訂 action 打開同一個 Activity -->
+            <intent-filter>
+                <action android:name="app.everley.lifaos.action.QUICK_LEDGER" />
+                <action android:name="app.everley.lifaos.action.ESCAPE" />
+                <action android:name="app.everley.lifaos.action.TAROT" />
+                <action android:name="app.everley.lifaos.action.STARTER" />
+                <action android:name="app.everley.lifaos.action.LOW_ENERGY" />
+                <action android:name="app.everley.lifaos.action.AFFIRMATION" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- 番茄鐘／起步鐘／睡眠遠征：鎖定畫面通知列可暫停、繼續、完成領獎 -->
+        <service
+            android:name=".worker.TimerForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Personal focus timer with lock-screen pause/resume controls" />
+        </service>
+
+        <receiver
+            android:name=".worker.NotificationActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".worker.AlarmChainReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".worker.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 4×2 掌機風桌面小工具（標準 AppWidgetProvider + RemoteViews） -->
+        <receiver
+            android:name=".widget.LifaQuickWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.everley.lifaos.widget.NEXT_AFFIRMATION" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lifa_quick_widget_info" />
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- File: app/src/main/res/values/colors.xml -->
+<!-- NookPhone 療癒掌機色票（社群整理參考值，非官方色碼） -->
+<resources>
+    <color name="lifa_paper">#FFFFFA</color>
+    <color name="lifa_note">#F8F4C7</color>
+    <color name="lifa_mint_bg">#EBFBF8</color>
+    <color name="lifa_mint">#0CC6B8</color>
+    <color name="lifa_leaf">#56BA5A</color>
+    <color name="lifa_sprout">#9DFFB0</color>
+    <color name="lifa_ice">#81F1F7</color>
+    <color name="lifa_wood">#C48D3F</color>
+    <color name="lifa_sakura">#FDC0C7</color>
+    <color name="lifa_star">#FFF563</color>
+    <color name="lifa_indigo">#8B9DF2</color>
+    <color name="lifa_ink">#5B4630</color>
+    <color name="lifa_ink_soft">#7E6A4F</color>
+    <color name="lifa_twilight_bg">#231F33</color>
+    <color name="lifa_twilight_surface">#302A45</color>
+    <color name="lifa_twilight_ink">#F3EAD8</color>
+    <color name="ic_launcher_background">#0CC6B8</color>
+</resources>
