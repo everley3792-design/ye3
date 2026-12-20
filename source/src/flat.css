@@ -1,0 +1,247 @@
+/* =====================================================================
+   FLAT LAYER · 扁平插畫 + 高動態
+   覆寫在 style.css 之後：純色塊、粗圓角、無陰影無漸層；動效只動 transform / opacity。
+   ===================================================================== */
+:root{
+  /* flat palette：飽和一點、墨色偏深，色塊靠對比而不是陰影分層 */
+  --c-paper:#FFF6E0; --c-surface:#FFFFFF; --c-note:#FFEDB0; --c-cream-2:#FFF0C8;
+  --c-mint-bg:#D2F6EE; --c-wood-bg:#FBE6C4; --c-sakura-bg:#FFE0EA; --c-indigo-bg:#E6E4FF; --c-ice-bg:#D8F3FC; --c-leaf-bg:#DCF5CC;
+  --c-mint:#17C3AD; --c-leaf:#5CC24E; --c-sprout:#B4EE8E; --c-ice:#62CDEE; --c-wood:#E0A048;
+  --c-sakura:#FF93B0; --c-star:#FFCF3F; --c-indigo:#8189FF; --c-orange:#FF9F45; --c-coral:#FF7366;
+  --c-ink:#352F55; --c-ink-2:#645E86; --c-ink-3:#9893B3;
+  --c-line:#F1E7CC; --c-line-2:#E3D5AF;
+  --c-sel:#FFD93D; --c-sel-2:#F5BC00;
+  --r-md:20px; --r-lg:26px; --r-xl:34px;
+  --sky-1:#9BE0F7; --sky-2:#CFF1FB; --sea-1:#3FC0D6; --sea-2:#6FD6E4; --sand:#FFE7A6; --grass:#7FD05B; --grass-2:#62BC47;
+  --spring:cubic-bezier(.34,1.45,.64,1); --pop:cubic-bezier(.3,1.7,.5,1); --ease:cubic-bezier(.2,.8,.2,1);
+  --glide:cubic-bezier(.25,.9,.3,1);
+}
+@supports (animation-timing-function:linear(0,1)){
+  :root{
+    --spring:linear(0,0.043,0.148,0.285,0.434,0.577,0.705,0.814,0.901,0.966,1.011,1.041,1.057,1.063,1.062,1.056,1.048,1.039,1.03,1.021,1.014,1.008,1.003,1,0.998,0.997,0.996,0.996,0.996,0.997,0.997,0.998,1);
+    --pop:linear(0,0.05,0.176,0.345,0.53,0.708,0.865,0.992,1.085,1.144,1.174,1.179,1.165,1.14,1.109,1.075,1.044,1.017,0.996,0.981,0.972,0.968,0.968,0.971,0.976,0.982,0.988,0.993,0.998,1.001,1.004,1.005,1);
+  }
+}
+:root[data-theme="dusk"]{
+  --c-paper:#2A2540; --c-surface:#3A3459; --c-note:#4C4366; --c-cream-2:#443D63;
+  --c-ink:#F6EFE0; --c-ink-2:#CFC6E6; --c-ink-3:#9D95BE; --c-line:#4A4370; --c-line-2:#5B5384;
+  --sky-1:#232A63; --sky-2:#3B3F86; --sea-1:#22507A; --sea-2:#33688F; --sand:#B9A57A; --grass:#3F7550; --grass-2:#33633F;
+}
+body{background:var(--sky-2);touch-action:manipulation}
+button,[role=button],[data-a]{touch-action:manipulation}
+
+/* ---------- phone：純色外殼，無內陰影 ---------- */
+.phone{box-shadow:none}
+@media (min-width:521px){.phone{border-radius:58px;padding:10px}}
+.phone::before{filter:none;background:color-mix(in srgb,var(--c-case) 70%,#000)}
+.phone::after{background:color-mix(in srgb,var(--c-case) 60%,#fff)}
+.screen::before{display:none}
+.screen{--app-bg:color-mix(in srgb,var(--app) 10%,#FFFBEF);transition:background .5s var(--glide)}
+:root[data-theme="dusk"] .screen{--app-bg:color-mix(in srgb,var(--app) 16%,var(--c-paper))}
+
+/* ---------- 背景幾何：視差 + 漂浮 ---------- */
+.bgs{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+  --px:0;--py:0;--sy:0}
+.bgs .sh{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);
+  transform:translate3d(calc(var(--px) * var(--d) * 22px),calc(var(--py) * var(--d) * 22px - var(--sy) * var(--d) * .09px),0);will-change:transform}
+.bgs .sh b{display:block;width:100%;height:100%;background:var(--c);animation:shFloat var(--t,14s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+.bgs .c b{border-radius:50%}
+.bgs .q b{border-radius:28%}
+.bgs .p b{border-radius:999px;height:42%;margin-top:29%}
+.bgs .t b{clip-path:polygon(50% 6%,96% 92%,4% 92%);border-radius:0}
+.bgs .r b{border-radius:50%;background:none;box-shadow:inset 0 0 0 6px var(--c)}
+.bgs .s1{--x:-12%;--y:-6%;--s:210px;--d:.5;--c:color-mix(in srgb,var(--app) 15%,var(--app-bg));--t:17s}
+.bgs .s2{--x:70%;--y:14%;--s:120px;--d:1.1;--c:color-mix(in srgb,var(--app) 18%,var(--app-bg));--t:12s;--dl:-3s}
+.bgs .s3{--x:6%;--y:52%;--s:96px;--d:.8;--c:color-mix(in srgb,var(--c-star) 20%,var(--app-bg));--t:15s;--dl:-6s}
+.bgs .s4{--x:62%;--y:62%;--s:240px;--d:.4;--c:color-mix(in srgb,var(--app) 10%,var(--app-bg));--t:20s;--dl:-9s}
+.bgs .s5{--x:36%;--y:30%;--s:70px;--d:1.4;--c:color-mix(in srgb,var(--c-sakura) 22%,var(--app-bg));--t:11s;--dl:-2s}
+.bgs .s6{--x:82%;--y:84%;--s:84px;--d:1.2;--c:color-mix(in srgb,var(--app) 26%,var(--app-bg));--t:13s;--dl:-7s}
+@keyframes shFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(14deg)}}
+
+/* ---------- 頁面層與離場殘影 ---------- */
+.pgw{min-height:100%;position:relative}
+.main.ghost{position:absolute;z-index:3;flex:none;pointer-events:none;overflow:hidden;padding:6px 16px 26px}
+.wipe{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;background:color-mix(in srgb,var(--app) 42%,var(--c-paper));will-change:transform}
+.edge{position:absolute;left:0;top:70px;bottom:70px;width:22px;z-index:8;touch-action:none;display:none}
+.edge.on{display:block}
+
+/* ---------- 頂欄 / 導覽：純色膠囊 ---------- */
+.me,.cur,.gbtn,.top-r .btn.icon.sm{background:var(--c-surface)}
+.ava{border-width:3px;box-shadow:none}
+.cur{transition:transform .4s var(--pop)}
+.cur.bump{animation:bump .6s var(--pop)}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.22) rotate(-3deg)}100%{transform:scale(1)}}
+.guide{background:none}
+.guide .gbtn{transition:transform .35s var(--spring),background .2s}
+.gbtn .k{background:var(--c-ink);color:var(--c-surface)}
+
+/* ---------- 卡片：色塊分層，不用外框 ---------- */
+.card,.ov,.quest,.shop-item,.comm,.acct,.fcard,.tcardx,.ev,.tx,.li,.scene,.tp,.theme-card,.gem{box-shadow:none}
+.card{border-radius:var(--r-lg);background:var(--c-surface)}
+.card::before{content:"";position:absolute;right:0;top:0;width:58px;height:58px;border-radius:0 var(--r-lg) 0 100%;background:color-mix(in srgb,var(--app) 11%,transparent);pointer-events:none}
+.card.flat::before{display:none}
+.li{background:var(--c-surface);border-radius:24px}
+.li:focus-visible,.li.sel{background:var(--c-sel)}
+.fcard{border-radius:var(--r-xl)}
+.fcard.sel,.fcard:focus-visible{box-shadow:0 0 0 4px var(--c-sel);animation:none;transform:translateY(-4px) scale(1.02)}
+.quest{border-radius:var(--r-lg)}
+.quest.rec{box-shadow:0 0 0 3px var(--c-sel)}
+.quest::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 6px 6px 0;background:var(--qc,var(--app));opacity:.9}
+.ov{border-radius:var(--r-lg)}
+.shop-item{border-radius:var(--r-lg)}
+.shop-ico{box-shadow:none}
+.divider{background:none;border-top:3px dotted var(--c-line-2);height:0}
+
+/* ---------- 按鈕：飽和純色，按壓用縮放 ---------- */
+.btn{box-shadow:none;background:color-mix(in srgb,var(--app) 16%,var(--c-surface));position:relative;overflow:hidden;
+  transition:transform .45s var(--pop),background .2s,color .2s}
+.btn:active,.gbtn:active,.chip:active,.li:active,.tx:active,.ev:active,.shop-item:active,.fcard:active,.quest:active,.seg button:active{transform:scale(.94);transition-duration:.08s}
+.btn.primary{background:var(--c-mint);color:#fff}
+.btn.leaf{background:var(--c-leaf);color:#fff}
+.btn.wood{background:var(--c-wood);color:#fff}
+.btn.indigo{background:var(--c-indigo);color:#fff}
+.btn.sakura{background:var(--c-sakura);color:#fff}
+.btn.star{background:var(--c-star);color:#4A3600}
+.btn.ghost{background:transparent}
+.btn.soft{background:color-mix(in srgb,var(--app) 18%,var(--c-surface))}
+.btn.icon{background:var(--c-surface)}
+.chip{box-shadow:none;background:var(--c-surface);position:relative;overflow:hidden;transition:transform .4s var(--pop),background .2s}
+.chip.on,.seg button.on{background:var(--c-ink);color:var(--c-surface);box-shadow:none}
+.seg{background:color-mix(in srgb,var(--c-ink) 8%,var(--c-surface))}
+.seg button{transition:transform .4s var(--pop),background .25s,color .25s}
+.energy-btns button.on{background:var(--c-ink);color:var(--c-surface);box-shadow:none;transform:translateY(-3px)}
+.btn:focus-visible,.chip:focus-visible,.gbtn:focus-visible,.tx:focus-visible,.ev:focus-visible{box-shadow:0 0 0 3px var(--c-sel-2)}
+.rp{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.18;transform:scale(0);animation:rp .6s var(--ease) forwards}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+
+/* ---------- App 圖示：色塊 + 幾何裝飾 + 待機動畫 ---------- */
+.app-grid{background:none;box-shadow:none;padding:14px 4px 6px}
+.app .tile{border-radius:27px;background:var(--tb);box-shadow:none;overflow:hidden;
+  transition:transform .5s var(--pop);animation:tileIdle 4.4s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.app .tile::before{content:"";position:absolute;right:-14px;bottom:-14px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22)}
+.app .tile::after{content:"";position:absolute;left:-8px;top:-8px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.09)}
+.app .tile svg{position:relative;z-index:1;stroke-width:2.6;transition:transform .5s var(--pop)}
+.app:nth-child(3n+1) .tile{--dl:-.4s}.app:nth-child(3n+2) .tile{--dl:-1.7s}.app:nth-child(3n) .tile{--dl:-3s}
+@keyframes tileIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.app:active .tile{transform:scale(.86);transition-duration:.08s}
+.app:active .tile svg{transform:rotate(-10deg) scale(.9)}
+@media (hover:hover){.app:hover .tile{transform:translateY(-5px) scale(1.06);box-shadow:none;animation-play-state:paused}
+  .app:hover .tile svg{transform:rotate(-8deg) scale(1.12)}}
+.app:focus-visible .tile{box-shadow:0 0 0 4px var(--c-sel);transform:translateY(-5px) scale(1.06)}
+.app .nm{font-weight:900;letter-spacing:.01em}
+.app .dot{box-shadow:0 0 0 3px var(--app-bg);animation:badgePulse 2s var(--ease) infinite}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.pdots i{transition:width .4s var(--pop),background .25s,transform .4s var(--pop)}
+.pdots i.on{width:22px;border-radius:999px}
+
+/* ---------- 頁首：色塊標題 ---------- */
+.page-head .bk{background:var(--c-surface);box-shadow:none;transition:transform .45s var(--pop)}
+.page-head .bk:active{transform:scale(.86) translateX(-3px)}
+.page-head h1{background:color-mix(in srgb,var(--app) 52%,var(--c-surface));box-shadow:none;color:var(--c-ink);border-radius:var(--r-pill);letter-spacing:.01em}
+.page-head h1 .pi{background:var(--c-surface);color:var(--app);box-shadow:none}
+:root[data-theme="dusk"] .page-head h1{background:color-mix(in srgb,var(--app) 38%,var(--c-surface))}
+
+/* ---------- 首頁：時間場景 ---------- */
+.hero{position:relative;height:122px;border-radius:var(--r-xl);overflow:hidden;background:var(--sk,#A8E4F7);isolation:isolate}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .cl{animation:heroCloud var(--t,38s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes heroCloud{from{transform:translateX(-90px)}to{transform:translateX(450px)}}
+.hero .bd{animation:heroBird 15s linear infinite;animation-delay:var(--dl,0s)}
+.hero .bd path{animation:flap .5s ease-in-out infinite alternate;transform-origin:center}
+@keyframes heroBird{from{transform:translate(-40px,0)}to{transform:translate(430px,-26px)}}
+@keyframes flap{to{transform:scaleY(.45)}}
+.hero .sunb{animation:sunPulse 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes sunPulse{50%{transform:scale(1.12)}}
+.hero .tw{animation:twinkle 2.6s ease-in-out infinite}
+.hero .win{animation:winGlow 3.4s ease-in-out infinite}
+@keyframes winGlow{50%{opacity:.55}}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6)}}
+.clockbox{padding:12px 0 0}
+.clockbox .t{text-shadow:none;letter-spacing:.01em}
+.aff-card{box-shadow:none;background:var(--c-note);margin-top:20px}
+.aff-card .who{box-shadow:none;background:var(--c-orange);color:#fff}
+.aff-card:active{transform:scale(.97)}
+.aff-card.swap p{animation:affSwap .5s var(--pop)}
+@keyframes affSwap{0%{opacity:0;transform:translateY(10px) scale(.96)}100%{opacity:1;transform:none}}
+
+/* ---------- 計時按鈕 / 進度 / 開關 ---------- */
+.starter-btn{background:var(--c-star);box-shadow:0 0 0 12px color-mix(in srgb,var(--c-star) 30%,transparent),0 0 0 26px color-mix(in srgb,var(--c-star) 14%,transparent);transition:transform .5s var(--pop);animation:starterBreath 3.2s ease-in-out infinite}
+.starter-btn:active{transform:scale(.9);box-shadow:0 0 0 8px color-mix(in srgb,var(--c-star) 30%,transparent),0 0 0 16px color-mix(in srgb,var(--c-star) 14%,transparent)}
+@keyframes starterBreath{50%{transform:scale(1.04)}}
+.bar{box-shadow:none;background:color-mix(in srgb,var(--c-ink) 9%,var(--c-surface))}
+.bar>i{background-image:none;transition:width .9s var(--glide)}
+.bar.striped>i{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 7px,transparent 7px 14px);animation:stripe 1.2s linear infinite;background-size:20px 20px}
+@keyframes stripe{to{background-position:20px 0}}
+.switch i::after{box-shadow:none;transition:transform .45s var(--pop)}
+.qcheck{transition:transform .5s var(--pop),background .25s,color .2s}
+.qcheck:active{transform:scale(.8)}
+.quest.done .qcheck{box-shadow:none}
+.quest.done .qcheck svg{animation:checkDraw .5s var(--pop)}
+@keyframes checkDraw{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.sub.on .mc svg,.step.on .mc svg{animation:checkDraw .45s var(--pop)}
+.mini-ring b{font-weight:900}
+input[type=range]::-webkit-slider-thumb{box-shadow:none;transition:transform .3s var(--pop)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+
+/* ---------- 對話 / 橫幅 / 彈層 ---------- */
+.dlg{box-shadow:none;border-radius:34px}
+.dlg-scrim{background:linear-gradient(180deg,transparent 40%,rgba(40,30,70,.22))}
+.choices{box-shadow:none}
+.choices button{transition:transform .35s var(--pop),background .2s}
+.choices button.on{background:var(--c-sel);transform:translateX(-4px) scale(1.04)}
+.banner{box-shadow:none;animation:bannerIn .55s var(--pop)}
+.sheet{box-shadow:none;transition:transform .55s var(--spring)}
+.scrim{transition:opacity .35s var(--ease)}
+.overlay{animation:ovIn .38s var(--ease)}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- 工具輪 ---------- */
+.tring{background:color-mix(in srgb,var(--c-surface) 90%,transparent)}
+.tring .ri{box-shadow:none;transition:transform .45s var(--pop);animation:riIn .55s var(--pop) backwards;animation-delay:calc(var(--i,0) * 36ms)}
+.tring .ri.on{box-shadow:0 0 0 4px var(--c-sel);transform:scale(1.2)}
+@keyframes riIn{from{transform:scale(0) rotate(-90deg)}}
+
+/* ---------- 去漸層：全部改純色 ---------- */
+.slot.has{background:color-mix(in srgb,var(--sc) 30%,var(--c-surface))}
+.slot{box-shadow:none;transition:transform .45s var(--pop)}
+.slot.has:active{transform:scale(.88)}
+.gem{background:color-mix(in srgb,var(--gc) 26%,var(--c-surface))}
+.gem:active{transform:scale(.92)}
+.itemget{background:color-mix(in srgb,var(--c-sel) 40%,var(--c-paper))}
+.itemget .orb{background:var(--ig,var(--c-sel));box-shadow:0 0 0 12px color-mix(in srgb,var(--ig,var(--c-sel)) 35%,transparent),0 0 0 28px color-mix(in srgb,var(--ig,var(--c-sel)) 16%,transparent);animation:orbIn .8s var(--pop)}
+@keyframes orbIn{from{transform:scale(0) rotate(-120deg)}}
+.reveal{background:color-mix(in srgb,var(--c-star) 28%,var(--c-paper))}
+.ritual-ov{background:color-mix(in srgb,var(--c-indigo) 22%,var(--c-paper))}
+.hotel{background:var(--c-indigo-bg)}
+.asset-hero{background:color-mix(in srgb,var(--c-star) 32%,var(--c-surface))}
+.escape-ov{background:#CFF3F3}
+:root[data-theme="dusk"] .escape-ov{background:#222B44}
+.scene .art{background:color-mix(in srgb,var(--sc) 40%,var(--c-surface))}
+.passport{background:color-mix(in srgb,var(--c-case) 18%,var(--c-surface))}
+.rar-SSR{background:var(--c-star)}
+.dex button{box-shadow:0 0 0 3px var(--c-wood)}
+.tc .face{box-shadow:0 0 0 4px var(--c-wood)}
+
+/* ---------- 進場動畫小工具 ---------- */
+.floater{animation:floatUp 1.1s var(--ease) forwards}
+.cf{position:absolute;z-index:70;pointer-events:none;left:0;top:0;will-change:transform,opacity}
+
+/* ---------- 低刺激 / 減少動態 ---------- */
+:root[data-theme="calm"] .bgs .sh b,:root[data-theme="calm"] .app .tile,:root[data-theme="calm"] .hero .cl,:root[data-theme="calm"] .hero .bd,:root[data-theme="calm"] .starter-btn,:root[data-theme="calm"] .bar.striped>i{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .bgs .sh b,.app .tile,.hero .cl,.hero .bd,.hero .bd path,.starter-btn,.bar.striped>i,.app .dot{animation:none!important}
+  .rp{display:none}
+}
+
+/* ---------- 桌面島嶼場景動畫（純色版） ---------- */
+.island .cloud{animation:cloudMove 70s linear infinite;opacity:.96}
+.island .cloud.c2{animation-duration:95s;animation-delay:-45s}
+.island .cloud.c3{animation-duration:120s;animation-delay:-80s}
+.island .bird{animation:birdFly 26s linear infinite}
+.island .bird.b2{animation-delay:-13s;animation-duration:34s}
+@keyframes birdFly{from{transform:translate(-120px,330px)}to{transform:translate(1720px,200px)}}
+.island .bird path{animation:flap .55s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.island .boat{animation:boat 7s ease-in-out infinite}
+@keyframes boat{0%,100%{transform:translate(0,0) rotate(-1.5deg)}50%{transform:translate(-30px,6px) rotate(2deg)}}
+.island .sunr{animation:sunPulse 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.island *{animation:none!important}}
