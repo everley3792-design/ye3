@@ -17,13 +17,13 @@ class Converters {
     private fun <T> dec(s: KSerializer<T>, v: String, fallback: T): T =
         if (v.isBlank()) fallback else runCatching { LifaJson.decodeFromString(s, v) }.getOrDefault(fallback)
 
-    private val stringList = ListSerializer(String.serializer())
-    private val subtaskList = ListSerializer(Subtask.serializer())
-    private val bossStepList = ListSerializer(BossStep.serializer())
-    private val recipeInputList = ListSerializer(RecipeInput.serializer())
-    private val rewardList = ListSerializer(RewardSpec.serializer())
-    private val intMap = MapSerializer(String.serializer(), Int.serializer())
-    private val doubleMap = MapSerializer(String.serializer(), Double.serializer())
+    private val stringList: KSerializer<List<String>> = ListSerializer(String.serializer())
+    private val subtaskList: KSerializer<List<Subtask>> = ListSerializer(Subtask.serializer())
+    private val bossStepList: KSerializer<List<BossStep>> = ListSerializer(BossStep.serializer())
+    private val recipeInputList: KSerializer<List<RecipeInput>> = ListSerializer(RecipeInput.serializer())
+    private val rewardList: KSerializer<List<RewardSpec>> = ListSerializer(RewardSpec.serializer())
+    private val intMap: KSerializer<Map<String, Int>> = MapSerializer(String.serializer(), Int.serializer())
+    private val doubleMap: KSerializer<Map<String, Double>> = MapSerializer(String.serializer(), Double.serializer())
 
     @TypeConverter fun fromStringList(v: List<String>): String = enc(stringList, v)
     @TypeConverter fun toStringList(v: String): List<String> = dec(stringList, v, emptyList())
