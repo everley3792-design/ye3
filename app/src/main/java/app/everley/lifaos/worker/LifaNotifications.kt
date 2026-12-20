@@ -1,0 +1,234 @@
+// File: app/src/main/java/app/everley/lifaos/worker/LifaNotifications.kt
+package app.everley.lifaos.worker
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import app.everley.lifaos.R
+import app.everley.lifaos.data.local.entity.AffirmationEntity
+import app.everley.lifaos.data.local.entity.CalendarEventEntity
+
+/**
+ * 通知頻道與所有通知的建立。
+ * 打開 App 一律用「隱式 Intent + setPackage」指向 AndroidManifest 裡宣告的自訂 action，
+ * 不直接引用 Activity 類別，讓 worker 套件和畫面層彼此獨立。
+ */
+object LifaNotifications {
+    const val CH_AFFIRMATION = "lifa_affirmation"
+    const val CH_TIMER = "lifa_timer"
+    const val CH_TIMER_DONE = "lifa_timer_done"
+    const val CH_CARE = "lifa_care"
+    const val CH_BACKUP = "lifa_backup"
+
+    const val ID_TIMER = 1001
+    const val ID_TIMER_DONE = 1002
+    const val ID_BACKUP = 4001
+    private const val ID_AFFIRMATION_BASE = 2000
+    private const val ID_CARE_BASE = 3000
+    private const val ID_EXPEDITION_BASE = 5000
+
+    /** 給 MainActivity 讀的 Intent extra：要打開哪一個畫面或動作 */
+    const val EXTRA_ROUTE = "app.everley.lifaos.extra.ROUTE"
+    const val ACTION_OPEN = "android.intent.action.MAIN"
+    const val ACTION_STARTER = "app.everley.lifaos.action.STARTER"
+    const val ACTION_LOW_ENERGY = "app.everley.lifaos.action.LOW_ENERGY"
+    const val ACTION_AFFIRMATION = "app.everley.lifaos.action.AFFIRMATION"
+    const val ACTION_QUICK_LEDGER = "app.everley.lifaos.action.QUICK_LEDGER"
+    const val ACTION_ESCAPE = "app.everley.lifaos.action.ESCAPE"
+    const val ACTION_TAROT = "app.everley.lifaos.action.TAROT"
+
+    fun ensureChannels(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val channels = listOf(
+            NotificationChannel(CH_AFFIRMATION, context.getString(R.string.channel_affirmation), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = context.getString(R.string.channel_affirmation_desc)
+            },
+            NotificationChannel(CH_TIMER, context.getString(R.string.channel_timer), NotificationManager.IMPORTANCE_LOW).apply {
+                description = context.getString(R.string.channel_timer_desc)
+                setShowBadge(false)
+            },
+            NotificationChannel(CH_TIMER_DONE, context.getString(R.string.channel_timer_done), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = context.getString(R.string.channel_timer_done_desc)
+            },
+            NotificationChannel(CH_CARE, context.getString(R.string.channel_care), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = context.getString(R.string.channel_care_desc)
+            },
+            NotificationChannel(CH_BACKUP, context.getString(R.string.channel_backup), NotificationManager.IMPORTANCE_LOW).apply {
+                description = context.getString(R.string.channel_backup_desc)
+            },
+        )
+        nm.createNotificationChannels(channels)
+    }
+
+    /** Android 13 以上需要使用者同意通知權限；沒同意就安靜地什麼都不發。 */
+    fun canPost(context: Context): Boolean {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return false
+        return true
+    }
+
+    private fun flags(): Int = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+
+    /** 打開 App；action 為 null 時就是一般啟動。 */
+    fun openApp(context: Context, action: String? = null, route: String = "", requestCode: Int = 0): PendingIntent {
+        val intent = if (action == null) {
+            context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent(ACTION_OPEN).setPackage(context.packageName)
+        } else {
+            Intent(action).setPackage(context.packageName).addCategory(Intent.CATEGORY_DEFAULT)
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (route.isNotEmpty()) intent.putExtra(EXTRA_ROUTE, route)
+        return PendingIntent.getActivity(context, requestCode, intent, flags())
+    }
+
+    /** 通知按鈕：交給 NotificationActionReceiver 處理，不必打開 App。 */
+    fun actionIntent(context: Context, action: String, requestCode: Int, extras: Map<String, String> = emptyMap(), notifId: Int = 0): PendingIntent {
+        val intent = Intent(context, NotificationActionReceiver::class.java).setAction(action)
+        extras.forEach { (k, v) -> intent.putExtra(k, v) }
+        intent.putExtra(NotificationActionReceiver.EXTRA_NOTIF_ID, notifId)
+        return PendingIntent.getBroadcast(context, requestCode, intent, flags())
+    }
+
+    private fun notify(context: Context, id: Int, builder: NotificationCompat.Builder) {
+        if (!canPost(context)) return
+        try {
+            NotificationManagerCompat.from(context).notify(id, builder.build())
+        } catch (_: SecurityException) {
+            // 權限在背景被撤銷時，不讓任何流程因此中斷
+        }
+    }
+
+    fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)
+
+    // ───────────────────────────── 肯定語 ─────────────────────────────
+
+    fun postAffirmation(context: Context, aff: AffirmationEntity) {
+        val id = ID_AFFIRMATION_BASE + (aff.id.hashCode() and 0x3FF)
+        val receive = actionIntent(
+            context, NotificationActionReceiver.ACTION_AFF_RECEIVE, id,
+            mapOf(NotificationActionReceiver.EXTRA_ID to aff.id), id
+        )
+        val b = NotificationCompat.Builder(context, CH_AFFIRMATION)
+            .setSmallIcon(R.drawable.ic_stat_lifa)
+            .setContentTitle("宇宙暗示")
+            .setContentText(aff.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(aff.text))
+            .setContentIntent(openApp(context, ACTION_AFFIRMATION, requestCode = id))
+            .addAction(0, "已接收暗示 +20 鈴錢", receive)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        notify(context, id, b)
+    }
+
+    // ───────────────────────────── 毛孩照護與行程 ─────────────────────────────
+
+    fun postCare(context: Context, ev: CalendarEventEntity) {
+        val id = ID_CARE_BASE + (ev.id.hashCode() and 0x3FF)
+        val done = actionIntent(
+            context, NotificationActionReceiver.ACTION_CARE_DONE, id,
+            mapOf(NotificationActionReceiver.EXTRA_ID to ev.id), id
+        )
+        val text = buildString {
+            append(if (ev.time.isNotBlank()) "${ev.time} · " else "今天 · ")
+            append(ev.title)
+        }
+        val b = NotificationCompat.Builder(context, CH_CARE)
+            .setSmallIcon(R.drawable.ic_stat_lifa)
+            .setContentTitle(if (ev.kind == "pet") "毛孩照護提醒" else "今天的行程")
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(if (ev.note.isNotBlank()) "$text\n${ev.note}" else text))
+            .setContentIntent(openApp(context, route = "calendar", requestCode = id))
+            .addAction(0, "做完了", done)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+        notify(context, id, b)
+    }
+
+    // ───────────────────────────── 遠征歸來 ─────────────────────────────
+
+    fun postExpeditionReturn(context: Context, runId: String, unitName: String) {
+        val id = ID_EXPEDITION_BASE + (runId.hashCode() and 0x3FF)
+        val b = NotificationCompat.Builder(context, CH_CARE)
+            .setSmallIcon(R.drawable.ic_stat_lifa)
+            .setContentTitle("遠征隊回來了")
+            .setContentText("$unitName 揉著眼睛回來了，帶了伴手禮。")
+            .setContentIntent(openApp(context, route = "expedition", requestCode = id))
+            .setAutoCancel(true)
+        notify(context, id, b)
+    }
+
+    // ───────────────────────────── 備份 ─────────────────────────────
+
+    fun postBackupReminder(context: Context) {
+        val later = actionIntent(context, NotificationActionReceiver.ACTION_BACKUP_LATER, ID_BACKUP, notifId = ID_BACKUP)
+        val b = NotificationCompat.Builder(context, CH_BACKUP)
+            .setSmallIcon(R.drawable.ic_stat_lifa)
+            .setContentTitle("該幫小島拍一張快照了")
+            .setContentText("匯出一份 JSON 備份，資料就多一層保護。點這裡打開設定。")
+            .setContentIntent(openApp(context, route = "settings/backup", requestCode = ID_BACKUP))
+            .addAction(0, "過幾天再說", later)
+            .setAutoCancel(true)
+        notify(context, ID_BACKUP, b)
+    }
+
+    // ───────────────────────────── 計時器 ─────────────────────────────
+
+    /** 常駐控制通知：倒數用系統計時器顯示，不需要每秒重畫。 */
+    fun timerOngoing(context: Context, snap: TimerSnapshot): NotificationCompat.Builder {
+        val running = snap.running
+        val left = snap.leftMs()
+        val toggle = if (running)
+            actionIntent(context, NotificationActionReceiver.ACTION_TIMER_PAUSE, 11, notifId = ID_TIMER)
+        else actionIntent(context, NotificationActionReceiver.ACTION_TIMER_RESUME, 12, notifId = ID_TIMER)
+        // 睡眠遠征直接打開遠征頁（Android 12 起不允許從廣播接收器再轉開畫面）
+        val complete = if (snap.kind == TimerSnapshot.KIND_EXPEDITION) openApp(context, route = "expedition", requestCode = 13)
+            else actionIntent(context, NotificationActionReceiver.ACTION_TIMER_COMPLETE, 13, notifId = ID_TIMER)
+        val stop = actionIntent(context, NotificationActionReceiver.ACTION_TIMER_STOP, 14, notifId = ID_TIMER)
+        val b = NotificationCompat.Builder(context, CH_TIMER)
+            .setSmallIcon(R.drawable.ic_stat_lifa)
+            .setContentTitle(snap.title())
+            .setContentText(if (running) snap.subtitle() else "已暫停 · 剩 ${TimerSnapshot.mmss(left)}，想繼續再按")
+            .setContentIntent(openApp(context, route = snap.route(), requestCode = 10))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .addAction(0, if (running) "暫停" else "繼續", toggle)
+            .addAction(0, if (snap.kind == TimerSnapshot.KIND_EXPEDITION) "打開遠征" else "完成領獎", complete)
+            .addAction(0, "停下來", stop)
+        if (running) {
+            b.setWhen(System.currentTimeMillis() + left)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+        } else {
+            b.setShowWhen(false)
+        }
+        return b
+    }
+
+    fun postTimerDone(context: Context, title: String, text: String, route: String) {
+        val b = NotificationCompat.Builder(context, CH_TIMER_DONE)
+            .setSmallIcon(R.drawable.ic_stat_lifa)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp(context, route = route, requestCode = ID_TIMER_DONE))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+        notify(context, ID_TIMER_DONE, b)
+    }
+}

@@ -30,7 +30,7 @@ enum class EnergyMode(val label: String, val short: String) {
 }
 
 /** 白噪音種類（程式合成，無外部音檔）。 */
-enum class NoiseKind(val label: String) { OFF("關閉"), RAIN("微雨"), BREEZE("微風"), BROWN("溫暖低頻") }
+enum class NoiseKind(val label: String) { OFF("關閉"), RAIN("微雨"), BREEZE("微風"), STREAM("小溪"), FOREST("森林"), FIRE("暖爐"), BROWN("深沉白噪") }
 
 data class UserPrefs(
     val theme: ThemeMode = ThemeMode.NOOK,
