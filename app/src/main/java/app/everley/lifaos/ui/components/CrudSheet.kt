@@ -1,0 +1,291 @@
+// File: app/src/main/java/app/everley/lifaos/ui/components/CrudSheet.kt
+package app.everley.lifaos.ui.components
+
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import app.everley.lifaos.ui.theme.LifaShape
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
+import java.time.LocalDate
+import java.time.LocalTime
+
+data class Option(val value: String, val label: String)
+
+/** 表單欄位描述：每張資料表的新增／編輯畫面都由這份清單產生。 */
+sealed interface FieldSpec {
+    val key: String
+    val label: String
+    val hint: String
+
+    data class Text(override val key: String, override val label: String, override val hint: String = "", val placeholder: String = "", val required: Boolean = false, val multiline: Boolean = false) : FieldSpec
+    data class Number(override val key: String, override val label: String, override val hint: String = "", val min: Double = 0.0, val max: Double = 1_000_000_000.0, val decimals: Int = 0) : FieldSpec
+    data class Toggle(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
+    /** 單選（選項少時排成膠囊，多時排成清單） */
+    data class Pick(override val key: String, override val label: String, val options: List<Option>, override val hint: String = "") : FieldSpec
+    /** 多選膠囊 */
+    data class Chips(override val key: String, override val label: String, val options: List<Option>, override val hint: String = "") : FieldSpec
+    data class ColorPick(override val key: String, override val label: String, val palette: List<String> = DEFAULT_SWATCHES, override val hint: String = "") : FieldSpec
+    /** 一行一項的清單（例如明信片語錄、轉盤選項） */
+    data class Lines(override val key: String, override val label: String, override val hint: String = "一行一項") : FieldSpec
+    data class Date(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
+    data class Time(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
+
+    companion object {
+        val DEFAULT_SWATCHES = listOf("#0CC6B8", "#56BA5A", "#9DFFB0", "#81F1F7", "#C48D3F", "#FDC0C7", "#FFF563", "#8B9DF2", "#F7A48B", "#B8A7E8", "#7FCBEA", "#E8C27A")
+    }
+}
+
+/** 表單的值：String／Double／Boolean／List<String>。 */
+typealias FormValues = Map<String, Any?>
+
+fun FormValues.str(k: String): String = (this[k] as? String).orEmpty()
+fun FormValues.num(k: String): Double = when (val v = this[k]) { is Number -> v.toDouble(); is String -> v.toDoubleOrNull() ?: 0.0; else -> 0.0 }
+fun FormValues.int(k: String): Int = num(k).toInt()
+fun FormValues.long(k: String): Long = num(k).toLong()
+fun FormValues.bool(k: String): Boolean = this[k] as? Boolean ?: false
+@Suppress("UNCHECKED_CAST")
+fun FormValues.list(k: String): List<String> = (this[k] as? List<String>).orEmpty()
+
+/**
+ * 萬用新增／編輯／刪除底部表單（拇指區優先、所有按鈕 ≥ 48dp）。
+ * onSave 回傳錯誤訊息（null 代表成功並關閉）；刪除要再按一次確認，語氣溫和，沒有紅色警告。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CrudSheet(
+    title: String,
+    fields: List<FieldSpec>,
+    initial: FormValues,
+    onDismiss: () -> Unit,
+    onSave: (FormValues) -> String?,
+    modifier: Modifier = Modifier,
+    icon: String = "edit",
+    note: String = "",
+    isNew: Boolean = true,
+    onDelete: (() -> Unit)? = null,
+) {
+    val p = LifaTheme.colors
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val values = remember { mutableStateMapOf<String, Any?>().apply { putAll(initial) } }
+    var error by remember { mutableStateOf<String?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = state,
+        shape = LifaShape.sheet,
+        containerColor = p.paper,
+        modifier = modifier,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
+                .padding(horizontal = LifaTheme.sizes.gutter).padding(bottom = 16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(p.tint(p.mint)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 22.dp, tint = p.inkOf(p.mint)) }
+                Spacer(Modifier.width(12.dp))
+                Text((if (isNew) "新增" else "編輯") + title, style = MaterialTheme.typography.headlineSmall, color = p.ink)
+            }
+            if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+            fields.forEach { f ->
+                Spacer(Modifier.size(14.dp))
+                FieldEditor(f, values[f.key]) { v -> values[f.key] = v; error = null }
+            }
+            if (error != null) {
+                Spacer(Modifier.size(12.dp))
+                Text(error.orEmpty(), color = p.inkOf(p.orange), style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.tint(p.orange)).padding(12.dp))
+            }
+            Spacer(Modifier.size(18.dp))
+            NookButton("收好", onClick = {
+                val missing = fields.filterIsInstance<FieldSpec.Text>().firstOrNull { it.required && values.str(it.key).isBlank() }
+                if (missing != null) { error = "「${missing.label}」還空著，填一點點就好。"; return@NookButton }
+                val msg = onSave(values.toMap())
+                if (msg == null) onDismiss() else error = msg
+            }, modifier = Modifier.fillMaxWidth(), icon = "check", big = true)
+            if (onDelete != null) {
+                Spacer(Modifier.size(10.dp))
+                if (!confirmDelete) {
+                    NookButton("不需要了，放下它", onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "trash")
+                } else {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface2).padding(14.dp)) {
+                        Text("要放下這一筆嗎？放下之後就不會再出現了。", style = MaterialTheme.typography.bodyMedium, color = p.ink)
+                        Spacer(Modifier.size(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            NookButton("放下", onClick = { onDelete(); onDismiss() }, modifier = Modifier.weight(1f), kind = ButtonKind.WOOD)
+                            NookButton("留著", onClick = { confirmDelete = false }, modifier = Modifier.weight(1f), kind = ButtonKind.SOFT)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
+    val p = LifaTheme.colors
+    val ctx = LocalContext.current
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = p.mint, unfocusedBorderColor = p.line, focusedContainerColor = p.surface, unfocusedContainerColor = p.surface,
+        focusedTextColor = p.ink, unfocusedTextColor = p.ink, cursorColor = p.mint, focusedLabelColor = p.ink2, unfocusedLabelColor = p.ink2,
+    )
+    Column(Modifier.fillMaxWidth()) {
+        if (f !is FieldSpec.Text && f !is FieldSpec.Number && f !is FieldSpec.Lines && f !is FieldSpec.Toggle) {
+            Text(f.label, style = MaterialTheme.typography.titleSmall, color = p.ink)
+            Spacer(Modifier.size(6.dp))
+        }
+        when (f) {
+            is FieldSpec.Text -> OutlinedTextField(
+                value = value as? String ?: "", onValueChange = { onChange(it) }, label = { Text(f.label) },
+                placeholder = { if (f.placeholder.isNotEmpty()) Text(f.placeholder, color = p.ink3) },
+                singleLine = !f.multiline, minLines = if (f.multiline) 3 else 1, shape = RoundedCornerShape(18.dp), colors = fieldColors,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            is FieldSpec.Number -> {
+                var text by remember { mutableStateOf(formatNumber(value, f.decimals)) }
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { t ->
+                        text = t.filter { it.isDigit() || it == '.' || it == '-' }
+                        text.toDoubleOrNull()?.let { onChange(it.coerceIn(f.min, f.max)) }
+                    },
+                    label = { Text(f.label) }, singleLine = true, shape = RoundedCornerShape(18.dp), colors = fieldColors,
+                    keyboardOptions = KeyboardOptions(keyboardType = if (f.decimals > 0) KeyboardType.Decimal else KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            is FieldSpec.Toggle -> ToggleRow(f.label, value as? Boolean ?: false, { onChange(it) }, subtitle = f.hint)
+            is FieldSpec.Pick -> {
+                val cur = value as? String ?: ""
+                if (f.options.size <= 6) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        f.options.forEach { o -> PillToggle(o.label, o.value == cur, { onChange(o.value) }) }
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(18.dp)).background(p.surface).verticalScroll(rememberScrollState())) {
+                        f.options.forEach { o ->
+                            val on = o.value == cur
+                            Row(
+                                Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable(role = Role.RadioButton) { onChange(o.value) }
+                                    .background(if (on) p.tint(p.mint) else Color.Transparent).padding(horizontal = 14.dp).semantics { selected = on },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(o.label, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
+                                if (on) LifaIcon("check", null, size = 18.dp, tint = p.inkOf(p.mint))
+                            }
+                        }
+                    }
+                }
+            }
+            is FieldSpec.Chips -> {
+                @Suppress("UNCHECKED_CAST") val cur = (value as? List<String>).orEmpty()
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    f.options.forEach { o -> PillToggle(o.label, o.value in cur, { onChange(if (o.value in cur) cur - o.value else cur + o.value) }) }
+                }
+            }
+            is FieldSpec.ColorPick -> {
+                val cur = value as? String ?: ""
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    f.palette.forEach { hex ->
+                        val on = hex.equals(cur, ignoreCase = true)
+                        Box(
+                            Modifier.size(44.dp).clip(CircleShape).background(hexColor(hex)).border(if (on) 4.dp else 1.dp, if (on) p.ink else p.line, CircleShape)
+                                .clickable(role = Role.RadioButton) { onChange(hex) }.semantics { contentDescription = "顏色 $hex"; selected = on },
+                        )
+                    }
+                }
+            }
+            is FieldSpec.Lines -> {
+                @Suppress("UNCHECKED_CAST") val cur = (value as? List<String>).orEmpty()
+                var text by remember { mutableStateOf(cur.joinToString("\n")) }
+                OutlinedTextField(
+                    value = text, onValueChange = { t -> text = t; onChange(t.lines().map { it.trim() }.filter { it.isNotEmpty() }) },
+                    label = { Text(f.label) }, minLines = 3, shape = RoundedCornerShape(18.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            is FieldSpec.Date -> {
+                val cur = value as? String ?: ""
+                val d = runCatching { LocalDate.parse(cur) }.getOrNull() ?: LocalDate.now()
+                PickerRow(if (cur.isEmpty()) "選一天" else cur, "calendar") {
+                    DatePickerDialog(ctx, { _, y, m, day -> onChange(LocalDate.of(y, m + 1, day).toString()) }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+                }
+            }
+            is FieldSpec.Time -> {
+                val cur = value as? String ?: ""
+                val t = runCatching { LocalTime.parse(cur) }.getOrNull() ?: LocalTime.of(9, 0)
+                PickerRow(if (cur.isEmpty()) "選時間" else cur, "clock") {
+                    TimePickerDialog(ctx, { _, h, m -> onChange("%02d:%02d".format(h, m)) }, t.hour, t.minute, true).show()
+                }
+            }
+        }
+        if (f.hint.isNotEmpty() && f !is FieldSpec.Toggle) Text(f.hint, style = MaterialTheme.typography.bodySmall, color = p.ink3, modifier = Modifier.padding(top = 4.dp, start = 4.dp))
+    }
+}
+
+@Composable
+private fun PickerRow(text: String, icon: String, onClick: () -> Unit) {
+    val p = LifaTheme.colors
+    Row(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clip(RoundedCornerShape(18.dp)).background(p.surface).border(1.dp, p.line, RoundedCornerShape(18.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LifaIcon(icon, null, size = 20.dp, tint = p.ink2)
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+    }
+}
+
+private fun formatNumber(v: Any?, decimals: Int): String = when (v) {
+    null -> ""
+    is Number -> if (decimals == 0) v.toLong().toString() else "%.${decimals}f".format(v.toDouble())
+    else -> v.toString()
+}

@@ -1,0 +1,145 @@
+// File: app/src/main/java/app/everley/lifaos/ui/components/Tiles.kt
+package app.everley.lifaos.ui.components
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.readableOn
+
+/**
+ * NookPhone 圓潤 App 圖示：彩色圓角方塊＋圖示＋名稱＋徽章。
+ * 用在首頁 8 個區域與區域內的 App 格。
+ */
+@Composable
+fun AppTile(
+    label: String,
+    icon: String,
+    color: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    badge: Int = 0,
+    tileSize: Dp = 62.dp,
+    description: String = label,
+) {
+    val p = LifaTheme.colors
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.9f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "tile")
+    val feedback = rememberTapFeedback(Cue.OPEN)
+    Column(
+        modifier
+            .clickable(interactionSource = source, indication = null, role = Role.Button) { feedback(); onClick() }
+            .semantics { contentDescription = description }
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box {
+            Box(
+                Modifier.size(tileSize).scale(s).clip(RoundedCornerShape(tileSize * 0.36f)).background(color)
+                    .drawBehind {
+                        drawCircle(Color.White.copy(alpha = 0.22f), radius = size.width * 0.36f, center = Offset(size.width * 0.95f, size.height * 0.95f))
+                        drawCircle(Color.Black.copy(alpha = 0.08f), radius = size.width * 0.2f, center = Offset(size.width * 0.05f, size.height * 0.05f))
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                LifaIcon(icon, null, size = tileSize * 0.5f, tint = readableOn(color, Color.White, lerp(color, Color.Black, 0.72f)))
+            }
+            if (badge > 0) CountBadge(badge, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * Switch 風格焦點卡：被選中時外框變粗、上下輕輕呼吸；可以橫向滑動、自動吸附。
+ */
+@Composable
+fun FocusCard(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    width: Dp = 280.dp,
+    accent: Color = LifaTheme.colors.focus,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val p = LifaTheme.colors
+    val motion = LifaTheme.motion
+    val bob = if (selected && motion.enabled) {
+        val t = rememberInfiniteTransition(label = "bob")
+        t.animateFloat(0f, 1f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "bobv").value
+    } else 0f
+    val border by animateFloatAsState(if (selected) 4f else 1f, tween(motion.ms(220)), label = "border")
+    Column(
+        modifier
+            .width(width)
+            .offset(y = (-3 * bob).dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(p.surface)
+            .border(border.dp, if (selected) accent else p.line, RoundedCornerShape(26.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(16.dp),
+        content = content,
+    )
+}
+
+/** 焦點卡橫向列：滑動後自動吸附到最近一張卡。 */
+@Composable
+fun FocusCardRow(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+    val state = rememberLazyListState()
+    LazyRow(
+        modifier = modifier,
+        state = state,
+        flingBehavior = rememberSnapFlingBehavior(lazyListState = state),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
