@@ -33,10 +33,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install SDK platform 37 and build tools
+      # API 37 平台在 runner 上還沒有正式套件，先用 36（compileSdk = 36、targetSdk = 36）
+      - name: Install SDK platform 36
         run: |
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools" || sdkmanager "platforms;android-37" "platform-tools"
+          sdkmanager "platforms;android-36" "platform-tools" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
