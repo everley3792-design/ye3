@@ -61,12 +61,11 @@ LifaOS/
          ├─ worker/   （Batch 2）LifaNotifications · Workers（AffirmationWorker · PetReminderWorker · ExpeditionWorker · WorkScheduler · AlarmChainReceiver · BootReceiver）·
          │            TimerController · TimerForegroundService · NotificationActionReceiver · CareMemo ·
          │                       GameTickWorker · BackupReminderWorker · NotificationActionReceiver ·
-         │                       AlarmChainReceiver · BootReceiver · TimerForegroundService · TimerState
          ├─ widget/   （Batch 2）LifaQuickWidgetProvider
          ├─ audio/    （Batch 2）SoundFx（AudioTrack 合成音效）· NoisePlayer（6 種白噪音）· Haptics
          ├─ ui/theme/ （Batch 2）Color · Type · Shape · Theme（三主題＋低刺激令牌）
-         ├─ ui/components/（Batch 2）LifaIcons · NookButtons · FocusCard · CrudSheet · Bubbles · Charts ·
-         │                           BreathingHalo · MonsterArt · Common
+         ├─ ui/components/（Batch 2）LifaIcons · Buttons · Surfaces · Tiles（AppTile／FocusCard）· CrudSheet ·
+         │                           Feedback（橫幅／獲得物品／對話氣泡）· Charts（含呼吸光環、月相）· Navigation
          ├─ MainActivity.kt · ui/LifaViewModel.kt · ui/navigation/{Routes, LifaNavHost}.kt   ← Batch 3
          └─ ui/screens/
             ├─ home/ · quests/{QuestPyramid, SeasonPass, Boss, SkillTree} · timers/ ·
