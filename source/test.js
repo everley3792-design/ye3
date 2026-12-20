@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
   await page.goto('file://' + __dirname + '/Lifa-OS.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(900);
   const clearDlg = () => page.evaluate(() => { DLG.q = []; if (DLG.cur){ DLG.cur.typing = false; clearTimeout(DLG.cur.timer); } DLG.cur = null; const L = document.getElementById('dlg'); L.classList.remove('on'); L.innerHTML = ''; document.getElementById('banners').innerHTML = ''; document.querySelectorAll('.overlay.itemget').forEach(o => o.remove()); });
+  const settle = async () => { for (let i = 0; i < 10; i++){ const busy = await page.evaluate(() => !!(DLG.cur && !DLG.cur.choices) || document.querySelectorAll('.overlay.itemget').length > 0); if (!busy) return; await clearDlg(); await page.waitForTimeout(250); } };
   const pickChoice = async i => { await page.waitForSelector(`#dlg [data-a=dlgPick][data-i="${i}"]`, { timeout: 6000 }); await page.click(`#dlg [data-a=dlgPick][data-i="${i}"]`); await page.waitForTimeout(300); };
   const overflow = async (label) => {
     const r = await page.evaluate(() => {
@@ -57,41 +58,42 @@ const { chromium } = require('playwright');
   console.log('CREATE', JSON.stringify(res));
   // Edit + delete a quest through UI (delete confirmation is now a dialogue choice)
   await page.evaluate(() => { UI.questTier = 'low'; openApp('guild'); });
-  await page.click('[data-a=crud][data-s=quest][data-id=q_low_02]'); await page.waitForTimeout(450);
+  await settle(); await page.click('[data-a=crud][data-s=quest][data-id=q_low_02]'); await page.waitForTimeout(450);
   await page.fill('.sheet form input[name=title]', '喝兩口水（已編輯）'); await page.click('.sheet form button[type=submit]'); await page.waitForTimeout(450);
   console.log('edited', await page.evaluate(() => S.quests.find(q => q.id === 'q_low_02').title));
   await clearDlg();
-  await page.click('[data-a=crud][data-s=quest][data-id=q_low_03]'); await page.waitForTimeout(450);
+  await settle(); await page.click('[data-a=crud][data-s=quest][data-id=q_low_03]'); await page.waitForTimeout(450);
   await page.click('.sheet [data-role=del]'); await shot('confirm_dialog', true); await pickChoice(0); await page.waitForTimeout(300);
   console.log('deleted', await page.evaluate(() => !S.quests.some(q => q.id === 'q_low_03')));
   const b0 = await page.evaluate(() => S.profile.bells);
-  await page.click('[data-a=questDone][data-id=q_low_01]'); await page.waitForTimeout(500);
+  await settle(); await page.click('[data-a=questDone][data-id=q_low_01]'); await page.waitForTimeout(500);
   console.log('bells', b0, '->', await page.evaluate(() => S.profile.bells));
   await page.waitForTimeout(1600); await shot('after_quest', true); await clearDlg(); await page.evaluate(() => document.querySelectorAll('.overlay').forEach(o => o.remove()));
   // Override ritual
   await page.evaluate(() => { UI.domain = 'all'; openApp('override'); });
-  await page.click('[data-a=overrideNow][data-id=ro_home_ac_01]'); await page.waitForTimeout(1300); await shot('ritual');
+  await settle(); await page.click('[data-a=overrideNow][data-id=ro_home_ac_01]'); await page.waitForTimeout(1300); await shot('ritual');
   await page.click('[data-a=closeRitual]', {force:true}).catch(()=>{}); await page.waitForTimeout(1600); await clearDlg(); await page.evaluate(() => document.querySelectorAll('.overlay').forEach(o => o.remove()));
   // gacha
   await page.evaluate(() => openApp('gacha'));
-  await page.click('[data-a=pull][data-n="1"]'); await page.waitForTimeout(2600); await shot('gacha_itemget', true);
+  await settle(); await page.click('[data-a=pull][data-n="1"]'); await page.waitForTimeout(2600); await shot('gacha_itemget', true);
   await page.click('#dlg .dlg'); await page.waitForTimeout(300); await page.click('#dlg .dlg').catch(() => {}); await page.waitForTimeout(600); await clearDlg();
   await page.evaluate(() => { S.profile.tickets = 20; render(); });
-  await page.click('[data-a=pull][data-n="10"]'); await page.waitForTimeout(2300); await shot('gacha_ten');
+  await page.waitForTimeout(900); await clearDlg();
+  await settle(); await page.click('[data-a=pull][data-n="10"]'); await page.waitForTimeout(2300); await shot('gacha_ten');
   await page.click('[data-a=closePrize]'); await page.waitForTimeout(400);
   console.log('gacha hist', await page.evaluate(() => S.gachaHistory.length));
   // shop + pockets
   await page.evaluate(() => { S.profile.bells = 6000; openApp('shop'); });
-  await page.click('[data-a=buy][data-id=shop_soda_01]'); await page.waitForTimeout(1500); await shot('shop_itemget', true); await clearDlg();
+  await settle(); await page.click('[data-a=buy][data-id=shop_soda_01]'); await page.waitForTimeout(1500); await shot('shop_itemget', true); await clearDlg();
   await page.evaluate(() => { document.querySelectorAll('.overlay').forEach(o => o.remove()); });
-  await page.click('[data-a=buy][data-id=shop_ramen_01]'); await page.waitForTimeout(300); await clearDlg();
+  await settle(); await page.click('[data-a=buy][data-id=shop_ramen_01]'); await page.waitForTimeout(300); await clearDlg();
   console.log('vault', await page.evaluate(() => S.coolingVault.length), 'redemptions', await page.evaluate(() => S.redemptions.length));
   await page.evaluate(() => openApp('pockets')); await shot('pockets');
   await page.click('.pockets [data-a=useTicket]'); await shot('pocket_use', true);
   await pickChoice(0); console.log('used', await page.evaluate(() => S.redemptions.filter(r => r.usedAt).length));
   // tool ring
   await clearDlg(); await page.evaluate(() => go('home'));
-  await page.click('[data-a=ring]'); await page.waitForTimeout(500); await shot('ring', true);
+  await settle(); await page.click('[data-a=ring]'); await page.waitForTimeout(500); await shot('ring', true);
   await page.click('.ri[data-i="1"]'); await page.waitForTimeout(800);
   console.log('starter running', await page.evaluate(() => !!S.timers.starter.endAt && curApp()));
   // keyboard spatial nav
