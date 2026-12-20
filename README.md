@@ -7,7 +7,8 @@
 
 - **對話視窗**：無法直接輸出可安裝的 `.apk` 二進位檔，只能交付完整原始碼。
 - **GitHub Actions（推薦，不用裝 Android Studio）**：把整個資料夾推上 GitHub，`.github/workflows/build-apk.yml` 會自動編譯，Actions 頁面會出現一個未壓縮的 `app-debug.apk`，用手機點連結就能下載安裝。圖文步驟在 Batch 4 補進本檔。
-- **注意**：四個 Batch 全部放進同一個資料夾後才能編譯（Manifest 引用的 `MainActivity`、小工具、服務分別在 Batch 2–4）。
+- **目前進度**：Batch 1（Gradle＋資料層）與 Batch 2（worker／widget／audio／ui.theme／ui.components）已在 GitHub Actions 通過編譯（分支 `lifa-os-native`）。分批期間工作流只跑 `compileDebugKotlin`；`MainActivity.kt` 到齊後自動改成完整打包 APK。
+- **SDK**：API 37 平台在 GitHub runner 上還沒有正式套件，目前 `compileSdk = 36`、`targetSdk = 36`。
 
 ## 建置環境
 
@@ -57,11 +58,12 @@ LifaOS/
          │  ├─ preferences/UserPrefsDataStore.kt
          │  ├─ repository/{LifaRepository, RepoEconomy, RepoWorld, GameMath, GameResults}.kt
          │  └─ backup/{BackupManager, Stage1Importer}.kt
-         ├─ worker/   （Batch 2）LifaNotifications · WorkScheduler · AffirmationWorker · PetReminderWorker ·
+         ├─ worker/   （Batch 2）LifaNotifications · Workers（AffirmationWorker · PetReminderWorker · ExpeditionWorker · WorkScheduler · AlarmChainReceiver · BootReceiver）·
+         │            TimerController · TimerForegroundService · NotificationActionReceiver · CareMemo ·
          │                       GameTickWorker · BackupReminderWorker · NotificationActionReceiver ·
          │                       AlarmChainReceiver · BootReceiver · TimerForegroundService · TimerState
          ├─ widget/   （Batch 2）LifaQuickWidgetProvider
-         ├─ audio/    （Batch 2）LifaSound（SoundPool／AudioTrack 合成音效）· WhiteNoisePlayer
+         ├─ audio/    （Batch 2）SoundFx（AudioTrack 合成音效）· NoisePlayer（6 種白噪音）· Haptics
          ├─ ui/theme/ （Batch 2）Color · Type · Shape · Theme（三主題＋低刺激令牌）
          ├─ ui/components/（Batch 2）LifaIcons · NookButtons · FocusCard · CrudSheet · Bubbles · Charts ·
          │                           BreathingHalo · MonsterArt · Common
