@@ -54,7 +54,8 @@ data class ChartSlice(val label: String, val value: Double, val color: Color)
 fun DonutChart(slices: List<ChartSlice>, modifier: Modifier = Modifier, centerTop: String = "", centerBottom: String = "", thickness: Dp = 26.dp) {
     val p = LifaTheme.colors
     val total = slices.sumOf { it.value }.takeIf { it > 0 } ?: 1.0
-    val grow = remember { Animatable(if (LifaTheme.motion.enabled) 0f else 1f) }
+    val animate = LifaTheme.motion.enabled
+    val grow = remember { Animatable(if (animate) 0f else 1f) }
     val ms = LifaTheme.motion.ms(800)
     LaunchedEffect(slices) { if (ms > 0) { grow.snapTo(0f); grow.animateTo(1f, tween(ms)) } }
     val desc = slices.joinToString("、") { "${it.label} ${(it.value / total * 100).toInt()}%" }
