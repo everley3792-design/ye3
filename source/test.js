@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
   // Edit + delete a quest through UI (delete confirmation is now a dialogue choice)
   await page.evaluate(() => { UI.questTier = 'low'; openApp('guild'); });
   await settle(); await page.click('[data-a=crud][data-s=quest][data-id=q_low_02]'); await page.waitForTimeout(450);
-  await page.fill('.sheet form input[name=title]', '喝兩口水（已編輯）'); await page.click('.sheet form button[type=submit]'); await page.waitForTimeout(450);
+  await page.fill('.sheet form input[name=title]', '喝兩口水（已編輯）'); await settle(); await page.click('.sheet form button[type=submit]'); await page.waitForTimeout(450);
   console.log('edited', await page.evaluate(() => S.quests.find(q => q.id === 'q_low_02').title));
   await clearDlg();
   await settle(); await page.click('[data-a=crud][data-s=quest][data-id=q_low_03]'); await page.waitForTimeout(450);
@@ -89,7 +89,7 @@ const { chromium } = require('playwright');
   await settle(); await page.click('[data-a=buy][data-id=shop_ramen_01]'); await page.waitForTimeout(300); await clearDlg();
   console.log('vault', await page.evaluate(() => S.coolingVault.length), 'redemptions', await page.evaluate(() => S.redemptions.length));
   await page.evaluate(() => openApp('pockets')); await shot('pockets');
-  await page.click('.pockets [data-a=useTicket]'); await shot('pocket_use', true);
+  await settle(); await page.click('.pockets [data-a=useTicket]'); await shot('pocket_use', true);
   await pickChoice(0); console.log('used', await page.evaluate(() => S.redemptions.filter(r => r.usedAt).length));
   // tool ring
   await clearDlg(); await page.evaluate(() => go('home'));
