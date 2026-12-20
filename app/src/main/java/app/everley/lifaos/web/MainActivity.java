@@ -28,6 +28,8 @@ import android.window.OnBackInvokedDispatcher;
 import android.content.ContentResolver;
 import android.content.SharedPreferences;
 import android.content.UriPermission;
+import android.app.NotificationManager;
+import android.provider.Settings;
 import android.database.Cursor;
 import android.provider.DocumentsContract;
 
@@ -52,6 +54,9 @@ public class MainActivity extends Activity {
     private static final int REQ_OPEN = 1;
     private static final int REQ_SAVE = 2;
     private static final int REQ_TREE = 3;
+    private static final int REQ_NOTIFY = 4;
+    /** App 是否正在前景（給 AlarmReceiver 判斷要不要重複跳通知）。 */
+    static volatile boolean foreground = false;
     private static final String PREFS = "lifa";
     private static final String KEY_TREE = "backupTree";
     private static final String AUTO_PREFIX = "lifa-os-auto-";
@@ -360,13 +365,22 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        foreground = false;
         web.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        foreground = true;
         web.onResume();
+        web.evaluateJavascript("window.lifaResumed && window.lifaResumed()", null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_NOTIFY && web != null) web.evaluateJavascript("window.lifaResumed && window.lifaResumed()", null);
     }
 
     @Override
@@ -486,6 +500,52 @@ public class MainActivity extends Activity {
         public boolean folderWrite(String name, String text, int keep) {
             if (name == null || text == null || name.contains("/")) return false;
             return writeToTree(name, text, keep);
+        }
+
+        @JavascriptInterface
+        public void alarmSync(String json) {
+            Alarms.sync(MainActivity.this, json == null ? "[]" : json);
+        }
+
+        @JavascriptInterface
+        public String notifyStatus() {
+            JSONObject o = new JSONObject();
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                o.put("granted", nm != null && nm.areNotificationsEnabled());
+                o.put("exact", Alarms.canExact(MainActivity.this));
+                o.put("sdk", Build.VERSION.SDK_INT);
+            } catch (Exception ignored) {
+            }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void requestNotify() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFY);
+                } else {
+                    Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                    i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    try {
+                        startActivity(i);
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openExactSettings() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < 31) return;
+                Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()));
+                try {
+                    startActivity(i);
+                } catch (ActivityNotFoundException ignored) {
+                }
+            });
         }
 
         @JavascriptInterface

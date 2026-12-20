@@ -36,7 +36,7 @@
   /* Shapes */
   --r-xs:10px; --r-sm:14px; --r-md:18px; --r-lg:24px; --r-xl:30px; --r-pill:999px;
   /* Type */
-  --font:"Fredoka","Noto Sans TC","PingFang TC","Microsoft JhengHei","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  --font:"Fredoka","Noto Sans TC","Noto Sans CJK TC","Source Han Sans TC","PingFang TC","Microsoft JhengHei","Hiragino Maru Gothic ProN",system-ui,sans-serif;
   --fs-xs:11.5px; --fs-sm:13px; --fs-md:15px; --fs-lg:18px; --fs-xl:23px; --fs-2xl:30px; --fs-3xl:46px;
   /* Motion & depth */
   --press:0 5px 0 var(--c-shadow); --press-sm:0 3px 0 var(--c-shadow); --lift:0 14px 34px rgba(120,90,40,.16);
@@ -1254,6 +1254,27 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
 .warn-card{background:color-mix(in srgb,var(--c-sakura) 16%,var(--c-surface))}
 .warn-card .b svg{width:16px;height:16px;vertical-align:-3px}
 
+/* ---------- 島嶼導覽 · App 說明 ---------- */
+.guide-card{background:color-mix(in srgb,var(--c-mint) 12%,var(--c-surface));border:2px solid color-mix(in srgb,var(--c-mint) 35%,transparent)}
+.guide-card .b svg{width:16px;height:16px;vertical-align:-3px}
+.guide-card .ico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--c-surface);color:var(--c-mint-ink);flex:none}
+.guide-dots{display:flex;gap:6px;margin-top:8px}
+.guide-dots i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--c-ink) 10%,transparent)}
+.guide-dots i.on{background:var(--c-mint)} .guide-dots i.now{background:color-mix(in srgb,var(--c-mint) 45%,transparent)}
+.hint-card{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;background:color-mix(in srgb,var(--c-star) 16%,var(--c-surface))}
+.hint-card .ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--c-surface);color:var(--c-wood);flex:none}
+.hint-card .ico svg{width:18px;height:18px}
+.hint-card .btn{flex:none}
+
+/* ---------- 圖鑑卡 ---------- */
+.dex-card .tag svg{width:14px;height:14px}
+.dex-card .bar{margin-top:8px}
+
+/* ---------- 字級 ---------- */
+:root[data-fs="l"]{--fs-xs:13px;--fs-sm:14.5px;--fs-md:17px;--fs-lg:20px;--fs-xl:25px}
+:root[data-fs="xl"]{--fs-xs:14.5px;--fs-sm:16px;--fs-md:19px;--fs-lg:22px;--fs-xl:27px}
+:root[data-fs="l"] body,:root[data-fs="xl"] body{line-height:1.6}
+
 </style>
 </head>
 <body>
@@ -1398,7 +1419,7 @@ function buildDefaultState(){
     },
     settings: {
       theme: 'morning', sound: true, voice: true, haptics: true, caseColor: '#3CC7B5', ambient: 'rain', notifyBrowser: false,
-      weeklySpendLimitTWD: 1200, rewardBudgetWeekTWD: 500, coolingWarnRatio: 0.8, coolingProtect: false, defaultCoolingHours: 24,
+      weeklySpendLimitTWD: 1200, rewardBudgetWeekTWD: 500, fontScale: 'm', coolingWarnRatio: 0.8, coolingProtect: false, defaultCoolingHours: 24,
       pinEnabled: false, pin: '0000'
     },
     stats: { questsDone:0, lowDone:0, overrides:0, gachaPulls:0, ssrPulls:0, tarotDraws:0, pomodoros:0, starters:0, lv1Done:0, escapes:0, affReceived:0, forcingMin:0, coolingDone:0 },
@@ -1801,7 +1822,7 @@ function buildRpgState(base){
     },
     rules: {
       bellsMult:1, ticketMult:1, sealMult:1, expMult:1, dropMult:1,
-      critChance:.15, critMult:2, hpPerMin:1,
+      critChance:.15, critMult:2, hpPerMin:1, weakMult:1,
       rarityScale:{N:1, R:1, SR:1, SSR:1},
       expPerLevel:100, passDailySoft:6, passOverflowRate:.05, restedPerDay:30, restedMax:240, passExp:{stamp:9, fate:4, low:6, daily:10, weekly:25, main:30, monthly:30, seasonal:50, yearly:150, boss:30, craft:8, bounty:40},
       sealSources:{weeklyFull:1, monthly:2, seasonal:3, yearly:8, bounty:2, boss:1, passFirst:1},
@@ -1909,7 +1930,7 @@ function buildRpgState(base){
         {id:'sl_6', rank:'星吉', text:'今天適合許願，也適合收下願望。', advice:'睡前寫下一個願望。', color:'#8189FF'}
       ]},
       wheels: [
-        {id:'wh_eat', name:'今天吃什麼', items:['熱湯麵','飯糰＋味噌湯','炒飯','冰淇淋當正餐（偶爾）','拿鐵＋三明治','水餃'], spins:0},
+        {id:'wh_eat', name:'今天吃什麼', items:['熱湯麵','飯糰＋玉米濃湯','炒飯','冰淇淋當正餐（偶爾）','拿鐵＋三明治','水餃'], spins:0},
         {id:'wh_task', name:'先做哪一件', items:['最小的那件','最想做的那件','最久沒碰的那件','閉眼指一件','先喝水再決定'], spins:0},
         {id:'wh_rest', name:'休息方式', items:['趴著 10 分鐘','洗熱水澡','散步 15 分鐘','聽一整張專輯','抱著毛孩發呆','看一集喜歡的動畫'], spins:0}
       ],
@@ -1924,6 +1945,8 @@ function buildRpgState(base){
   };
 }
 (function mergeRpg(){
+  DEFAULT_STATE.guide = {active:true, step:0, done:false, skipped:false, base:null, passSeen:false};
+  DEFAULT_STATE.meta.hintsSeen = {};
   const r = buildRpgState(DEFAULT_STATE);
   DEFAULT_STATE.quests.push(...r.quests); delete r.quests;
   Object.assign(DEFAULT_STATE.stats, r.stats); delete r.stats;
@@ -1941,12 +1964,89 @@ function buildRpgState(base){
 })();
 
 /* =====================================================================
+   v5 內容擴充：新的配方、遠征、奇遇、慶典任務、籤詩、信件、圖鑑印章、Boss 弱點
+   新安裝直接帶入；舊存檔由 persist.js 的遷移補上（只補一次，刪掉不會再長回來）
+   ===================================================================== */
+const CONTENT_V5 = (() => {
+  const since = new Date().toISOString().slice(0, 10);
+  const q = o => Object.assign({status:'todo', subtasks:[], note:'', energyFit:['low', 'steady', 'surge'], doneAt:'', linkedOverrideId:'', rewardTickets:0, durationMin:0, category:'', skillId:'', dropFragmentId:'', dropQty:1, rolling:false, target:1, progress:0, carried:0, moon:'any', season:'', since}, o);
+  const ex = o => Object.assign({fragMin:1, fragMax:2, fragChance:65, run:null, history:[]}, o);
+  return {
+    recipes: [
+      {id:'cr_slow', name:'慢慢的早晨券', desc:'睡到自然醒，然後慢慢吃一頓早餐。', inputs:[{fragmentId:'fr_cocoa', qty:2}, {fragmentId:'fr_clover', qty:1}], outType:'real', outTitle:'慢慢的早晨（睡到自然醒＋慢慢吃早餐）', outAmount:1, outFragmentId:'', crafted:0},
+      {id:'cr_game', name:'遊戲長假券', desc:'一整個下午玩喜歡的遊戲。', inputs:[{fragmentId:'fr_feather', qty:2}, {fragmentId:'fr_cocoa', qty:2}], outType:'real', outTitle:'玩遊戲一整個下午（星露谷、動森、寶可夢任選）', outAmount:1, outFragmentId:'', crafted:0},
+      {id:'cr_drawday', name:'純畫畫日', desc:'一整天只畫自己想畫的。', inputs:[{fragmentId:'fr_feather', qty:4}, {fragmentId:'fr_scroll', qty:1}], outType:'real', outTitle:'純畫畫日（不接單、不趕稿、不內疚）', outAmount:1, outFragmentId:'', crafted:0},
+      {id:'cr_scrollfix', name:'卷軸修補', desc:'用羽毛和星砂把破掉的卷軸補回來。', inputs:[{fragmentId:'fr_feather', qty:3}, {fragmentId:'fr_stardust', qty:2}], outType:'fragment', outTitle:'', outAmount:1, outFragmentId:'fr_scroll', crafted:0},
+      {id:'cr_card', name:'房卡拼合', desc:'四葉草和星砂黏一黏，拼出一片房卡碎片。', inputs:[{fragmentId:'fr_clover', qty:2}, {fragmentId:'fr_stardust', qty:3}], outType:'fragment', outTitle:'', outAmount:1, outFragmentId:'fr_hotel', crafted:0},
+      {id:'cr_tix3', name:'三連扭蛋券', desc:'一大把星砂壓成三張扭蛋券。', inputs:[{fragmentId:'fr_stardust', qty:12}], outType:'tickets', outTitle:'扭蛋券', outAmount:3, outFragmentId:'', crafted:0}
+    ],
+    expeditions: [
+      ex({id:'ex_library', name:'星空圖書館', place:'書架一路長到天花板的夜間圖書館', minutes:60, color:'#8B7FE0', postcards:['圖書館的燈很暖，我找到一本講星星的書。','管理員說，安靜也是一種很厲害的魔法。','我把你的名字夾在書籤裡帶回來了。'], ocPrompts:['OC 在圖書館借了一本什麼書？為什麼？','如果 OC 有一張圖書證，上面的照片長什麼樣子？'], words:['whisper|低語|The library seemed to whisper old stories.', 'constellation|星座|We traced a constellation on the ceiling.'], fragId:'fr_scroll', fragMin:1, fragMax:1, fragChance:55}),
+      ex({id:'ex_sanctuary', name:'幻絨庇護所', place:'毛茸茸的居民住在一起的庇護所', minutes:90, color:'#F2A3BE', postcards:['庇護所今天很熱鬧，大家都在曬太陽。','園長很忙，還是停下來跟我揮了揮手。','我在這裡待得很安心，回去再講給你聽。'], ocPrompts:['如果 OC 去庇護所當一天志工，會負責什麼工作？','庇護所裡哪一隻居民最黏 OC？'], words:['fluffy|毛茸茸的|Everything in the sanctuary felt fluffy and safe.', 'guardian|守護者|Every creature here has a guardian.'], fragId:'fr_clover', fragMin:1, fragMax:2, fragChance:70}),
+      ex({id:'ex_rift', name:'赫堤爾空間的裂縫', place:'通往一個小小的、亂糟糟的口袋空間', minutes:180, color:'#4FB6E8', postcards:['裂縫另一邊亂七八糟的，但很好玩。','聽說造物主今天也還在加班。','我沒有走太遠，帶回了一點亮亮的東西。'], ocPrompts:['如果 OC 不小心穿過裂縫，第一眼會看到什麼？','口袋空間裡有一條奇怪的規則，OC 要怎麼應付？'], words:['rift|裂縫|A soft light came from the rift.', 'chaotic|混亂的|It was chaotic, but in a cozy way.'], fragId:'fr_stardust', fragMin:2, fragMax:3, fragChance:75})
+    ],
+    fates: [
+      {id:'ft_09', title:'氣球：把一首喜歡的歌從頭聽到尾', kind:'balloon', note:'不做別的事，只聽。', minutes:4, rewardBells:80, rewardTickets:0, dropFragmentId:'fr_cocoa', dropQty:1, enabled:true},
+      {id:'ft_10', title:'信鴿：拍一張今天天空的照片', kind:'pigeon', note:'陰天也算。', minutes:1, rewardBells:60, rewardTickets:0, dropFragmentId:'fr_stardust', dropQty:1, enabled:true},
+      {id:'ft_11', title:'氣球：把水杯裝滿放在手邊', kind:'balloon', note:'', minutes:1, rewardBells:60, rewardTickets:0, dropFragmentId:'', dropQty:1, enabled:true},
+      {id:'ft_12', title:'信鴿：寫下一個 OC 的口頭禪', kind:'pigeon', note:'一句就好。', minutes:2, rewardBells:80, rewardTickets:0, dropFragmentId:'fr_feather', dropQty:1, enabled:true},
+      {id:'ft_13', title:'氣球：用一個英文單字形容現在的心情', kind:'balloon', note:'cozy、tired、okay 都可以。', minutes:1, rewardBells:70, rewardTickets:0, dropFragmentId:'fr_stardust', dropQty:1, enabled:true},
+      {id:'ft_14', title:'信鴿：摸摸或梳一下身邊的毛孩', kind:'pigeon', note:'一分鐘就好。', minutes:1, rewardBells:70, rewardTickets:0, dropFragmentId:'fr_clover', dropQty:1, enabled:true}
+    ],
+    quests: [
+      q({id:'q_se_06', title:'春季慶典：在窗邊曬 10 分鐘太陽', tier:'seasonal', category:'芽萌顯化', rewardBells:400, season:'spring', skillId:'sk_heal', durationMin:10}),
+      q({id:'q_se_07', title:'夏季慶典：畫一張夏天的 OC 小圖', tier:'seasonal', category:'畫畫', rewardBells:600, rewardTickets:1, season:'summer', skillId:'sk_art', dropFragmentId:'fr_feather', dropQty:2}),
+      q({id:'q_se_08', title:'秋季慶典：整理今年的作品資料夾', tier:'seasonal', category:'創作', rewardBells:500, season:'autumn', skillId:'sk_art', dropFragmentId:'fr_scroll', dropQty:1}),
+      q({id:'q_se_09', title:'冬季慶典：寫一封給明年自己的信', tier:'seasonal', category:'顯化', rewardBells:500, rewardTickets:1, season:'winter', skillId:'sk_manifest', dropFragmentId:'fr_scroll', dropQty:2, note:'寫在信箱裡回覆「4D 未來的自己」也可以。'})
+    ],
+    slips: [
+      {id:'sl_7', rank:'月吉', text:'今天的步調可以很慢。', advice:'把一件事拆成兩半，只做前半。', color:'#7F8CE0'},
+      {id:'sl_8', rank:'吉', text:'你在意的那件事，正在往好的方向走。', advice:'先喝水，再回訊息。', color:'#5CC24E'},
+      {id:'sl_9', rank:'小吉', text:'小小的整理會帶來小小的好運。', advice:'收好桌上的一樣東西。', color:'#FFCF3F'},
+      {id:'sl_10', rank:'中吉', text:'靈感會在不經意的時候出現。', advice:'隨身帶著可以畫畫的東西。', color:'#FF9F45'},
+      {id:'sl_11', rank:'大吉', text:'今天的你，被很多人和毛孩喜歡著。', advice:'跟一個人說謝謝。', color:'#FF7366'},
+      {id:'sl_12', rank:'星吉', text:'願望已經寄出去了，正在路上。', advice:'今晚睡前想像它到達的那一刻。', color:'#8189FF'}
+    ],
+    npcLines: {
+      np_future: ['你現在擔心的事，後來都有好好解決。', '我很感謝那時候的你沒有放棄畫畫。', '今天就算只做一點點，也是在往我這裡走。', '我住的房間很安靜，窗外有樹。你會喜歡的。'],
+      np_lumi: ['今天的天空很好看，你有抬頭看看嗎？', '想不想一起聽一首歌？我先選。', '你畫的線條越來越穩了，我都有看到。'],
+      np_kuri: ['我剛剛想到一個超怪的物種設定，晚點講給你聽！', '欸你記得喝水嗎？我只是隨口問問。', '今天的任務我幫你挑好了：最小的那一個。'],
+      np_pets: ['我們今天也有好好吃飯和睡覺。', '有一隻兔兔在等你回家摸摸。', '報告：窗邊的陽光已經幫你占好位子了。']
+    },
+    bossWeak: {
+      bs_slime: {weak:'畫畫,學習,接案,創作', phaseLine:'牠開始慌了，黏液變得稀稀的，動作也慢下來了！'},
+      bs_fog: {weak:'環境,自我照顧,身心', phaseLine:'霧散掉一半了，房間開始透進一點光。'},
+      bs_maze: {weak:'', phaseLine:'迷宮的牆倒了一半，出口已經看得見了。'}
+    },
+    achievements: [
+      {id:'ach_dex_tarot11', title:'半副大牌', desc:'塔羅圖鑑收集 11 張不同的大阿爾克那', icon:'cards', color:'#7F8CE0', rule:{stat:'tarotDex', gte:11}, unlockedAt:''},
+      {id:'ach_dex_tarot22', title:'大阿爾克那巡禮', desc:'22 張大阿爾克那全部見過', icon:'cards', color:'#5E6AD2', rule:{stat:'tarotDex', gte:22}, unlockedAt:''},
+      {id:'ach_dex_crystal10', title:'水晶櫃小有規模', desc:'收藏 10 顆水晶', icon:'gem', color:'#B39CE6', rule:{stat:'crystalsOwned', gte:10}, unlockedAt:''},
+      {id:'ach_dex_oc10', title:'靈感收藏家', desc:'收藏 10 張 OC 靈感卡', icon:'bulb', color:'#F7A27C', rule:{stat:'ocIdeas', gte:10}, unlockedAt:''},
+      {id:'ach_dex_shift10', title:'穿梭練習生', desc:'記錄 10 次 Shifting 練習', icon:'swirl', color:'#6FA3E8', rule:{stat:'shiftLogs', gte:10}, unlockedAt:''},
+      {id:'ach_dex_shift30', title:'熟門熟路的旅人', desc:'記錄 30 次 Shifting 練習', icon:'swirl', color:'#4F83D8', rule:{stat:'shiftLogs', gte:30}, unlockedAt:''},
+      {id:'ach_dex_tk10', title:'念力見習', desc:'記錄 10 次念力練習', icon:'pinwheel', color:'#4FCBD0', rule:{stat:'tkLogs', gte:10}, unlockedAt:''},
+      {id:'ach_dex_tulpa10', title:'陪伴時光', desc:'完成 10 次 Tulpa 陪伴', icon:'companion', color:'#F2A3BE', rule:{stat:'tulpaSessions', gte:10}, unlockedAt:''}
+    ]
+  };
+})();
+(function mergeV5(){
+  const C = CONTENT_V5, D = DEFAULT_STATE;
+  D.craftingRecipes.push(...C.recipes); D.expeditions.push(...C.expeditions); D.fates.push(...C.fates); D.quests.push(...C.quests);
+  D.fortuneWheel.omikuji.slips.push(...C.slips); D.achievements.push(...C.achievements);
+  D.mailbox.npcs.forEach(n => { (C.npcLines[n.id] || []).forEach(t => n.pool.push(t)); });
+  D.bosses.forEach(b => { const w = C.bossWeak[b.id]; b.weak = w ? w.weak : ''; b.phaseLine = w ? w.phaseLine : ''; b.phase2 = false; });
+  D.tarotDex = [];
+  D.stats.tulpaSessions = 0;
+})();
+
+/* =====================================================================
    Persist：存檔版本與遷移 · 讀檔失敗救援 · 自動快照 · Android 備份資料夾
    原則：使用者的資料絕不被靜默覆蓋。任何會改寫整份存檔的動作之前，先留一份快照。
    （載入順序：data → data_rpg → persist → core；本檔頂層只用 data 層的東西）
    ===================================================================== */
 const LS_KEY = 'lifaos.state.v1';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const LS_BUDGET = 2500000;            // 以最保守的瀏覽器上限 5 MB（UTF-16 約 250 萬字元）估算
 const SNAP_KEEP = {daily:7, event:5, rescue:3};
 const FOLDER_KEEP = 14;
@@ -1993,6 +2093,20 @@ const MIGRATIONS = {
     (Array.isArray(d.gachaMachines) ? d.gachaMachines : []).forEach(m => { if (m && m.id === 'reality_reward' && m.cost === 300) m.cost = 900; });
     const pe = d.rules && d.rules.passExp;
     if (pe){ [['monthly', 60, 30], ['seasonal', 90, 50], ['boss', 60, 30]].forEach(([k, a, b]) => { if (pe[k] === a) pe[k] = b; }); }
+    return d;
+  },
+  /* 3 → 4：v5 內容擴充與系統深度。新內容按 id 補上一次；Boss 弱點只補沒設定過的；
+     塔羅圖鑑從過去的抽牌紀錄算起；已經在用的存檔不再跳新手導覽（設定裡可以重新開始）。 */
+  4(d){
+    const C = CONTENT_V5;
+    const addById = (arr, items) => { if (!Array.isArray(arr)) return; const have = new Set(arr.map(x => x && x.id)); items.forEach(x => { if (!have.has(x.id)) arr.push(clone(x)); }); };
+    addById(d.craftingRecipes, C.recipes); addById(d.expeditions, C.expeditions); addById(d.fates, C.fates); addById(d.quests, C.quests); addById(d.achievements, C.achievements);
+    if (d.fortuneWheel && d.fortuneWheel.omikuji) addById(d.fortuneWheel.omikuji.slips, C.slips);
+    ((d.mailbox && d.mailbox.npcs) || []).forEach(n => { const extra = C.npcLines[n && n.id]; if (extra && Array.isArray(n.pool)) extra.forEach(t => { if (!n.pool.includes(t)) n.pool.push(t); }); });
+    (d.bosses || []).forEach(b => { const w = C.bossWeak[b && b.id]; if (b && b.weak == null) b.weak = w ? w.weak : ''; if (b && b.phaseLine == null) b.phaseLine = w ? w.phaseLine : ''; });
+    ((d.fortuneWheel && d.fortuneWheel.wheels) || []).forEach(w => { const i = Array.isArray(w.items) ? w.items.indexOf('飯糰＋味噌湯') : -1; if (i >= 0) w.items[i] = '飯糰＋玉米濃湯'; });
+    if (!Array.isArray(d.tarotDex)) d.tarotDex = [...new Set((d.tarotHistory || []).flatMap(h => ((h && h.cards) || []).map(c => c && c.n)).filter(n => Number.isInteger(n)))];
+    if (!d.guide) d.guide = {active:false, step:0, done:false, skipped:true, base:null, passSeen:false};
     return d;
   }
 };
@@ -2388,10 +2502,21 @@ function startAmbient(kind){
   stopAmbient(); const c = ac(); if (!c || !kind || kind === 'off') return;
   const len = c.sampleRate * 3, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
   let last = 0;
-  for (let i = 0; i < len; i++){ const w = Math.random() * 2 - 1; if (kind === 'wind'){ last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+  const brownish = kind === 'wind' || kind === 'brown' || kind === 'fire' || kind === 'forest';
+  for (let i = 0; i < len; i++){ const w = Math.random() * 2 - 1; if (brownish){ last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
   const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
   const g = c.createGain(); const nodes = [src, g];
-  if (kind === 'rain'){
+  if (kind === 'brown' || kind === 'fire'){
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = kind === 'fire' ? 900 : 380;
+    g.gain.value = kind === 'fire' ? .22 : .38; src.connect(lp); lp.connect(g); nodes.push(lp);
+  } else if (kind === 'stream'){
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = .7;
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .35; lg.gain.value = 500; lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
+    g.gain.value = .16; src.connect(bp); bp.connect(g); nodes.push(bp, lfo, lg);
+  } else if (kind === 'forest'){
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+    g.gain.value = .14; src.connect(lp); lp.connect(g); nodes.push(lp);
+  } else if (kind === 'rain'){
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
     g.gain.value = .09; src.connect(hp); hp.connect(lp); lp.connect(g); nodes.push(hp, lp);
@@ -2403,6 +2528,8 @@ function startAmbient(kind){
   g.connect(AU.master); src.start();
   let drip = null;
   if (kind === 'rain') drip = setInterval(() => { if (Math.random() < .5) tone(1800 + Math.random() * 1600, c.currentTime, .06, {vol:.015, to:600}); }, 260);
+  if (kind === 'fire') drip = setInterval(() => { if (Math.random() < .55){ const t = c.currentTime; tone(160 + Math.random() * 500, t, .03, {vol:.03, to:80}); if (Math.random() < .3) tone(900 + Math.random() * 900, t + .02, .02, {vol:.012, to:300}); } }, 140);
+  if (kind === 'forest') drip = setInterval(() => { if (Math.random() < .18){ const t = c.currentTime, f = 2600 + Math.random() * 1400, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tone(f + Math.random() * 300, t + i * .11, .08, {vol:.02, to:f * 1.25}); } }, 700);
   AU.amb = {nodes, drip}; AU.ambKind = kind;
 }
 function stopAmbient(){
@@ -2675,6 +2802,7 @@ function curKey(){ return UI.stack.length ? 'p:' + UI.stack.join('/') : 'home'; 
 function curApp(){ return UI.stack.length ? UI.stack[UI.stack.length - 1] : 'home'; }
 function render(reset = false){
   document.documentElement.dataset.theme = S.settings.theme;
+  document.documentElement.dataset.fs = S.settings.fontScale || 'm';
   document.documentElement.style.setProperty('--c-case', safeColor(S.settings.caseColor || '#3CC7B5'));
   const pid = curApp(); const meta = PAGES[pid] || {};
   PHONE.style.setProperty('--app', meta.app || (pid === 'home' ? safeColor(S.settings.caseColor || '#3CC7B5') : '#3CC7B5'));
@@ -2767,7 +2895,7 @@ function openEscapeNow(){
     <div class="breath"><div class="ringb"></div><span id="breathTxt">吸氣</span></div>
     <div class="tnum b" style="font-size:28px" id="escTime">03:00</div>
     <p class="sm center mt2" style="max-width:300px;opacity:.85">這裡永遠是 23°C、乾淨又安靜。<br>跟著光圈呼吸就好，什麼都不用做。</p>
-    <div class="chips mt3" style="justify-content:center">${[['rain','輕雨聲','rain'],['wind','微風','wind'],['off','安靜','mute']].map(([k, l, i]) => `<button class="chip ${(AU.ambKind || 'off') === k ? 'on' : ''}" data-a="ambient" data-k="${k}">${ic(i)}${l}</button>`).join('')}</div>`, 'escape-ov');
+    <div class="chips mt3" style="justify-content:center">${[['rain','輕雨聲','rain'],['wind','微風','wind'],['stream','小溪','drop'],['forest','森林','leaf'],['fire','暖爐','flame'],['brown','深沉白噪','sound'],['off','安靜','mute']].map(([k, l, i]) => `<button class="chip ${(AU.ambKind || 'off') === k ? 'on' : ''}" data-a="ambient" data-k="${k}">${ic(i)}${l}</button>`).join('')}</div>`, 'escape-ov');
   ESC = {o, start: Date.now(), done: false};
   if (S.settings.ambient && S.settings.ambient !== 'off' && S.settings.sound) startAmbient(S.settings.ambient);
   $$('.chip[data-a=ambient]', o).forEach(c => c.classList.toggle('on', c.dataset.k === (AU.ambKind || 'off')));
@@ -3166,7 +3294,7 @@ TABS.home = () => {
   return `
   ${heroScene()}
   <div class="clockbox"><div class="t tnum" data-clock="time">--:--</div><div class="d" data-clock="date"></div></div>
-  <button class="aff-card press" data-a="nextAff" aria-label="換一句肯定語"><span class="who">Lifa</span>${ic('sparkle')}<span><p>${esc(UI.homeAff)}</p><span class="hint">${h < 11 ? '早安' : h < 18 ? '午安' : '晚安'}，${esc(p.nickname)}。點一下換一句</span></span><span class="nx"></span></button>
+  <button class="aff-card press" data-a="nextAff" aria-label="換一句肯定語"><span class="who">Lifa</span>${ic('sparkle')}<span><p>${esc(UI.homeAff)}</p><span class="hint">${h < 5 ? '夜深了' : h < 11 ? '早安' : h < 18 ? '午安' : '晚安'}，${esc(p.nickname)}。點一下換一句</span></span><span class="nx"></span></button>
   ${rpgStrip()}
 
   <div class="pager mt3" id="pager">${pages.map(pg => `<div class="pg"><div class="app-grid">${pg.map(a => { const b = appBadge(a.id); return `<button class="app" data-a="openApp" data-p="${a.id}"><span class="tile" style="--tb:${a.color}">${ic(a.icon)}</span>${esc(a.name)}${b ? `<span class="dot tnum">${b}</span>` : ''}</button>`; }).join('')}</div></div>`).join('')}</div>
@@ -4452,9 +4580,10 @@ PAGES.settings = {title:'備份與設定', icon:'sliders', tb:'var(--c-line)', t
   <div class="sec"><h2>護眼顯示</h2></div>
   <div class="theme-cards">${[['morning','晨光 Nook','#FFFFFA','#0CC6B8','#F8F4C7'], ['dusk','柔和暮色','#23212C','#3CCFC3','#3A3628'], ['calm','低刺激低動態','#FBFAF5','#7CC3BC','#F6F3DD']].map(([k, l, a, b, c]) => `<button class="theme-card ${st.theme === k ? 'on' : ''}" data-a="theme" data-k="${k}"><span class="pv" style="background:${a};border:1.5px solid var(--c-line-2)"><i style="height:60%;background:${b}"></i><i style="height:90%;background:${c}"></i><i style="height:40%;background:${b};opacity:.5"></i></span>${l}</button>`).join('')}</div>
   <p class="xs muted mt2">低刺激模式會關閉動畫、降低飽和度，並把點擊熱區放大到 48px。</p>
+  <div class="card tight mt3"><div class="toggle-row"><span class="b sm">字級</span><div class="chips">${[['m','標準'], ['l','大'], ['xl','特大']].map(([k, l]) => `<button class="chip ${(st.fontScale || 'm') === k ? 'on' : ''}" data-a="fontScale" data-k="${k}">${l}</button>`).join('')}</div></div></div>
   <div class="sec"><h2>聲音</h2></div>
   <div class="card tight"><div class="toggle-row"><span class="b sm">音效（木琴、水滴、和弦）</span><label class="switch"><input type="checkbox" data-ch="soundToggle" ${st.sound ? 'checked' : ''} aria-label="音效"><i></i></label></div>
-    <div class="toggle-row"><span class="b sm">避難空間白噪音</span><div class="chips">${[['rain','輕雨'], ['wind','微風'], ['off','關']].map(([k, l]) => `<button class="chip ${st.ambient === k ? 'on' : ''}" data-a="setAmbient" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <div class="toggle-row"><span class="b sm">避難空間白噪音</span><div class="chips">${[['rain','輕雨'], ['wind','微風'], ['stream','小溪'], ['forest','森林'], ['fire','暖爐'], ['brown','深沉'], ['off','關']].map(([k, l]) => `<button class="chip ${st.ambient === k ? 'on' : ''}" data-a="setAmbient" data-k="${k}">${l}</button>`).join('')}</div></div>
     <button class="btn sm soft mt2" data-a="previewAmbient">${ic(AU.ambKind ? 'stop' : 'play')}${AU.ambKind ? '停止試聽' : '試聽白噪音'}</button></div>
   <div class="sec"><h2>財務保護</h2></div>
   <div class="card tight"><div class="toggle-row"><span class="b sm">躁期冷靜鎖</span><label class="switch"><input type="checkbox" data-ch="coolToggle" ${st.coolingProtect ? 'checked' : ''} aria-label="冷靜鎖"><i></i></label></div>
@@ -4467,11 +4596,13 @@ PAGES.settings = {title:'備份與設定', icon:'sliders', tb:'var(--c-line)', t
   <div class="list"><button class="li" data-a="openApp" data-p="genesis"><span class="ico">${ic('sliders')}</span><span class="grow"><span class="t">創世調校</span><span class="s">掉落倍率、機率、賽季 EXP、寶箱獎池</span></span>${ic('chev')}</button>
   <button class="li" data-a="openApp" data-p="titles"><span class="ico">${ic('tag')}</span><span class="grow"><span class="t">稱號機</span><span class="s">前綴＋後綴＋副職業，天氣與 Buff</span></span>${ic('chev')}</button>
   <button class="li" data-a="openApp" data-p="stamps"><span class="ico">${ic('stamp')}</span><span class="grow"><span class="t">永久集章</span><span class="s">累計登入與里程碑</span></span>${ic('chev')}</button></div>
+  ${notifySection()}
   ${backupSection()}
   <div class="sec"><h2>Design Tokens</h2><span class="xs faint">Stage 2 對照用</span></div>
   <div class="card tight"><div class="token-grid">${tokens.map(t => `<span class="token"><i style="--tk:var(${t})"></i><span class="col" style="gap:0;min-width:0"><code>${t}</code><code class="faint">${esc(cs.getPropertyValue(t).trim())}</code></span></span>`).join('')}</div></div>
   <p class="xs faint center mt4">Lifa OS · 假設法則個人生活管理與現實覆寫系統 · Stage 1 原型</p>`;
 }};
+A.fontScale = el => { S.settings.fontScale = el.dataset.k; sfx('xylo'); commit(); };
 A.theme = el => { S.settings.theme = el.dataset.k; sfx('xylo'); commit(); };
 CH.soundToggle = el => { S.settings.sound = el.checked; if (!el.checked) stopAmbient(); commit(); if (el.checked) sfx('xylo'); };
 A.setAmbient = el => { S.settings.ambient = el.dataset.k; if (AU.ambKind) startAmbient(el.dataset.k); commit(); };
@@ -4516,7 +4647,13 @@ function backupSection(){
   ${folderOK() ? folderCard() : ''}
   <div class="card tight"><div class="b sm">匯出與匯入</div><p class="xs muted">匯出的 JSON 可以在換手機、或之後改用原生版 App 時直接匯入。</p>
     <div class="btn-row mt3"><button class="btn primary" data-a="exportJSON">${ic('download')}匯出 JSON</button><button class="btn" data-a="copyJSON">${ic('copy')}複製</button></div>
-    <div class="btn-row mt2"><span class="btn filebtn">${ic('upload')}匯入 JSON<input type="file" accept="application/json,.json" data-ch="importJSON" aria-label="匯入備份檔"></span><button class="btn ghost" data-a="resetDemo">${ic('refresh')}重設示範資料</button></div></div>`;
+    <div class="btn-row mt2"><span class="btn filebtn">${ic('upload')}匯入 JSON<input type="file" accept="application/json,.json" data-ch="importJSON" aria-label="匯入備份檔"></span><button class="btn" data-a="exportShare">${ic('eye')}分享用匯出</button></div>
+    <p class="xs muted mt2">「分享用匯出」只留下任務、商城、扭蛋、規則這些模板，日記、心情、帳本、對話等私人紀錄都會拿掉。</p></div>
+  <div class="card tight"><div class="b sm">重新開始</div>
+    <div class="btn-row mt2"><button class="btn soft" data-a="clearRecords">${ic('leaf')}清空紀錄重新開始</button><button class="btn ghost" data-a="resetDemo">${ic('refresh')}重設示範資料</button></div>
+    <p class="xs muted mt2">清空紀錄會保留你的任務與商城模板；重設示範資料會回到最初的示範內容。兩者都會先自動存一份快照。</p></div>
+  <div class="sec"><h2>新手與說明</h2></div>
+  <div class="card tight"><div class="btn-row"><button class="btn soft" data-a="guideRestart">${ic('compass')}重新開始島嶼導覽</button><button class="btn ghost" data-a="hintsReset">${ic('bulb')}重新顯示 App 說明</button></div></div>`;
 }
 A.exportJSON = () => { downloadText(stampName('lifa-os-backup'), JSON.stringify(S, null, 2)); if (!window.LifaAndroid) toast('備份檔下載好了。'); };
 A.snapNow = async () => { toast(await snapshot('manual') ? '快照存好了。' : '這次沒有存成功。'); render(); };
@@ -5182,7 +5319,7 @@ function viewBoss(){
   return `${b ? `<div class="card boss-stage" style="--bc:${safeColor(b.color)}">
       <div class="boss-top"><span class="tag">永不回血</span><span class="tag wood">${ic('bells')}${b.rewardBells}${b.rewardTickets ? ` · ${ic('ticket')}${b.rewardTickets}` : ''}${b.rewardSeals ? ` · ${ic('star')}${b.rewardSeals}` : ''}</span></div>
       <div class="boss-art ${hitCls}">${monsterSVG(b.shape, b.color, hitCls ? 'hit' : 'idle', 170)}</div>
-      <div class="b center" style="font-size:18px">${esc(b.name)}</div><p class="xs muted center">${esc(b.desc)}</p>
+      <div class="b center" style="font-size:18px">${esc(b.name)}</div><p class="xs muted center">${esc(b.desc)}</p>${bossExtraHTML(b)}
       <div class="hp mt3"><div class="hp-bar"><i style="width:${b.hp / b.hpMax * 100}%"></i></div><div class="row between xs b tnum"><span>HP ${b.hp} / ${b.hpMax} ${b.unit === 'min' ? '專注分鐘' : '個步驟'}</span><span>${Math.round((1 - b.hp / b.hpMax) * 100)}% 已削減</span></div></div>
       ${b.unit === 'min' ? `<div class="btn-row mt3"><button class="btn primary grow" data-a="startStarter">${ic('bolt')}5 分鐘起步鐘（5 傷害）</button></div>
         <div class="btn-row mt2"><button class="btn soft grow" data-a="openApp" data-p="timers">${ic('timer')}番茄鐘（整輪專注）</button><button class="btn soft grow" data-a="bossManual">${ic('edit')}我專注過了</button></div>
@@ -5568,7 +5705,7 @@ function viewGenesis(){
     <p class="xs muted mt2">${esc(c.bells.note)}<br>${esc(c.starSeals.note)}　大獎兌換時會同時核對記帳本可用餘額，並支援 24 小時冷靜願望箱鎖定。</p>
     <div class="btn-row mt2"><button class="btn sm soft" data-a="openApp" data-p="shop">${ic('bag')}前往商城</button><button class="btn sm soft" data-a="crud" data-s="currency" data-id="starSeals">${ic('edit')}調整印章</button></div></div>
   ${sec('掉落倍率')}<div class="card tight"><div class="rule-grid">${ruleIn('鈴錢倍率', 'bellsMult', {step:.1, max:20})}${ruleIn('扭蛋券倍率', 'ticketMult', {step:.1, max:20})}${ruleIn('星輝印章倍率', 'sealMult', {step:.1, max:20})}${ruleIn('經驗倍率', 'expMult', {step:.1, max:20})}${ruleIn('碎片掉落倍率', 'dropMult', {step:.1, max:20})}</div></div>
-  ${sec('戰鬥與賽季')}<div class="card tight"><div class="rule-grid">${ruleIn('靈感爆擊機率（0～1）', 'critChance', {step:.05, max:1})}${ruleIn('爆擊倍數', 'critMult', {step:.5, min:1, max:20})}${ruleIn('每專注 1 分鐘的傷害', 'hpPerMin', {step:.5, min:.5, max:20})}${ruleIn('每級所需賽季 EXP', 'expPerLevel', {step:10, min:10, max:5000})}</div></div>
+  ${sec('戰鬥與賽季')}<div class="card tight"><div class="rule-grid">${ruleIn('靈感爆擊機率（0～1）', 'critChance', {step:.05, max:1})}${ruleIn('爆擊倍數', 'critMult', {step:.5, min:1, max:20})}${ruleIn('每專注 1 分鐘的傷害', 'hpPerMin', {step:.5, min:.5, max:20})}${ruleIn('弱點任務傷害倍數', 'weakMult', {step:.5, min:0, max:10})}${ruleIn('每級所需賽季 EXP', 'expPerLevel', {step:10, min:10, max:5000})}</div></div>
   ${sec('賽季 EXP 節奏', `<span class="xs faint">做得少的日子也不會被甩在後面</span>`)}<div class="card tight"><div class="rule-grid">${ruleIn('每天全額的日常 EXP', 'passDailySoft', {step:1, min:0, max:500})}${ruleIn('超過後的折算（0～1）', 'passOverflowRate', {step:.05, max:1})}${ruleIn('每個沒打開的日子存入休息 EXP', 'restedPerDay', {step:5, max:500})}${ruleIn('休息存摺上限', 'restedMax', {step:10, max:5000})}</div>
     <p class="xs muted mt2">日常來源（微任務、每日、每週任務、專注、奇遇、塔羅、覆寫）每天前幾點全額，之後按折算計；每日第一個章、月／季／年任務、主線、Boss、每週團本、交件不受限。休息存摺會讓之後獲得的 EXP 加倍，直到用完。</p></div>
   ${sec('技能樹')}<div class="card tight"><div class="rule-grid">${ruleIn('Lv.1 升級所需 EXP', 'skillBase', {step:10, min:10})}${ruleIn('每級增加', 'skillStep', {step:5, min:0})}${ruleIn('等級上限', 'skillMax', {step:1, min:1, max:200})}${ruleIn('每分鐘練習經驗', 'skillPerMin', {step:.5, min:.5})}</div></div>
@@ -5606,6 +5743,256 @@ const sealGate = (it) => {
   const _vr = A.vaultRedeem; A.vaultRedeem = el => { const v = S.coolingVault.find(x => x.id === el.dataset.id), it = v && S.shopItems.find(x => x.id === v.itemId); if (v && new Date(v.unlockAt) <= new Date() && S.profile.bells >= v.costBells && it && !sealGate(it)) return; return _vr(el); };
   const _redeem = redeem; redeem = function(it, source){ const full = S.shopItems.find(x => x.id === it.id) || it, seals = full.costSeals || 0; if (seals){ S.currencies.starSeals.count -= seals; S.currencies.starSeals.spent += seals; } _redeem(it, source); if (seals && S.redemptions[0]) S.redemptions[0].costSeals = seals; };
 })();
+
+/* =====================================================================
+   系統深度：記錄型系統（塔羅、水晶、OC、Shifting、念力、Tulpa）接上技能、通行證、圖鑑與印章；
+   Boss 弱點（相關分類的任務也能打）與第二階段
+   ===================================================================== */
+const DEX = {
+  tarot:{label:'塔羅圖鑑', unit:'張', n:() => (S.tarotDex || []).length, total:() => TAROT.length, skill:'sk_witch', marks:[11, 22], tip:'每日一牌和三張牌陣抽到的牌都會收進來。'},
+  crystals:{label:'水晶收藏', unit:'顆', n:() => S.crystals.length, skill:'sk_witch', marks:[5, 10, 20], tip:'新增一顆水晶，巫術技能也會一起成長。'},
+  oc:{label:'OC 靈感收藏', unit:'張', n:() => S.ocIdeas.length, skill:'sk_art', marks:[5, 10, 30], tip:'每存一張靈感卡，繪藝技能 +10 EXP。'},
+  shifting:{label:'穿梭練習', unit:'次', n:() => S.shiftingLogs.length, skill:'sk_shift', marks:[10, 30, 100], tip:'記一次練習就算，不需要成功。'},
+  telekinesis:{label:'念力練習', unit:'次', n:() => S.telekinesisLogs.length, skill:'sk_shift', marks:[10, 30, 100], tip:'重點是放鬆和專注，記一次就算一次。'},
+  tulpa:{label:'陪伴時光', unit:'次', n:() => S.stats.tulpaSessions || 0, skill:'sk_shift', marks:[10, 30, 100], tip:'陪伴超過 1 分鐘就算一次，會帶來好感度與技能 EXP。'}
+};
+(function(){
+  const map = {tarotDex:'tarot', crystalsOwned:'crystals', ocIdeas:'oc', shiftLogs:'shifting', tkLogs:'telekinesis', tulpaSessions:'tulpa'};
+  const _sv = statVal; statVal = function(k){ return map[k] ? DEX[map[k]].n() : _sv(k); };
+})();
+function dexCard(k){
+  const d = DEX[k], n = d.n(), total = d.total ? d.total() : 0;
+  const next = d.marks.find(m => m > n), target = next || total || n, sk = skillById(d.skill);
+  const pct = target ? Math.min(100, n / target * 100) : 100;
+  return `<div class="card tight dex-card mt2"><div class="row between"><span class="b sm">${esc(d.label)}</span><span class="tnum sm">${n}${total ? ` / ${total}` : ''} ${d.unit}</span></div>
+    ${barHTML(pct, 'var(--c-star)')}
+    <div class="row between mt2"><span class="xs muted">${next ? `再 ${next - n} ${d.unit}，就能蓋下新的印章。` : total && n >= total ? '全部收集完成了！' : '印章都蓋滿了，接下來是純粹的收藏。'}</span>${sk ? `<span class="tag">${ic(sk.icon in ICONS ? sk.icon : 'star')}${esc(sk.name)} Lv.${sk.level}</span>` : ''}</div>
+    <p class="xs faint mt2">${esc(d.tip)}</p></div>`;
+}
+Object.keys(DEX).forEach(k => { const pg = PAGES[k]; if (!pg) return; const r = pg.render; pg.render = (...a) => dexCard(k) + r(...a); });
+
+/* ---------------- 練習 → 技能與賽季 EXP ---------------- */
+(function(){
+  const _dc = drawCard; drawCard = function(...a){ const c = _dc(...a); if (!Array.isArray(S.tarotDex)) S.tarotDex = []; if (Number.isInteger(c.n) && !S.tarotDex.includes(c.n)) S.tarotDex.push(c.n); return c; };
+  const onNew = (key, sid, exp, why) => { const sc = SCHEMA[key]; if (!sc) return; const oc = sc.onCreated; sc.onCreated = n => { oc && oc(n); skillGain(sid, exp, why); passExp(3); }; };
+  onNew('ocIdea', 'sk_art', 10, '收藏 OC 靈感');
+  onNew('crystal', 'sk_witch', 8, '收藏水晶');
+  onNew('mood', 'sk_heal', 6, '記下心情');
+  const _fs = A.forceStop; A.forceStop = (...a) => {
+    const F = S.timers.forcing, min = F && F.startAt ? (Date.now() - new Date(F.startAt)) / 60000 : 0;
+    if (min >= 1){ S.stats.tulpaSessions = (S.stats.tulpaSessions || 0) + 1; skillGain('sk_shift', 8 + Math.min(12, Math.round(min / 2)), 'Tulpa 陪伴'); passExp(4); }
+    return _fs(...a);
+  };
+  const _rc = A.ritualCheck; A.ritualCheck = (...a) => { const r = _rc(...a); skillGain('sk_witch', 8, '月相儀式'); passExp(3); commit(); return r; };
+})();
+
+/* ---------------- Boss：弱點與第二階段 ---------------- */
+const bossWeakList = b => String((b && b.weak) || '').split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean);
+function bossPhaseCheck(b){
+  if (!b || b.phase2 || b.hp <= 0 || b.hp > b.hpMax / 2) return;
+  b.phase2 = true; const line = b.phaseLine || '牠開始慌了，動作變慢了！';
+  setTimeout(() => banner(`「${b.name}」進入第二階段：${line}`, 'Boss 討伐', 'sword'), 900);
+}
+(function(){
+  const _bh = bossHit; bossHit = function(...a){ const r = _bh(...a); if (r && r.b) bossPhaseCheck(r.b); return r; };
+  const _bs = bossStepHit; bossStepHit = function(b, sid){ _bs(b, sid); bossPhaseCheck(b); };
+  const _oqd = onQuestDone; onQuestDone = function(q){
+    _oqd(q);
+    const b = targetBoss(); if (!b || b.unit !== 'min' || !bossWeakList(b).includes(q.category)) return;
+    bossHit(Math.max(3, Math.round((q.durationMin || 5) * (RR().weakMult || 1))), `弱點：${q.title}`);
+  };
+  const _rm = A.bossRematch; A.bossRematch = el => { const b = S.bosses.find(x => x.id === el.dataset.id); if (b) b.phase2 = false; return _rm(el); };
+})();
+function bossExtraHTML(b){
+  const w = bossWeakList(b);
+  return `<div class="chips mt2" style="justify-content:center">${b.phase2 ? `<span class="tag star">${ic('bolt')}第二階段</span>` : ''}${w.length && b.unit === 'min' ? `<span class="tag">${ic('target')}弱點：${w.map(esc).join('、')}</span>` : ''}</div>
+    ${w.length && b.unit === 'min' ? '<p class="xs faint center">完成這些分類的任務，也會對牠造成傷害。</p>' : ''}`;
+}
+(function(){
+  const sc = SCHEMA.boss; if (!sc) return;
+  const f = sc.fields; sc.fields = (...a) => { const list = f(...a); const i = list.findIndex(x => x.k === 'steps'); list.splice(i + 1, 0, {k:'weak', label:'弱點：哪些分類的任務也能打牠（用逗號分隔）', ph:'例如：畫畫,學習'}, {k:'phaseLine', label:'血量剩一半時的台詞', ph:'牠開始慌了！'}); return list; };
+  const d = sc.defaults; sc.defaults = (...a) => Object.assign(d(...a), {weak:'', phaseLine:'', phase2:false});
+})();
+
+/* =====================================================================
+   首次體驗：島嶼導覽（5 步，可略過、可重播）· 每個 App 的一句話說明 · 去個資匯出 · 清空紀錄
+   ===================================================================== */
+const GUIDE_STEPS = [
+  {id:'stamp', title:'蓋下今天的第一個章', hint:'到任務公會挑一個 1 分鐘的微任務，做完按完成。', icon:'flag',
+    done: g => S.stats.questsDone > g.base.q, go: () => { UI.questTier = 'low'; openApp('guild'); }},
+  {id:'chest', title:'打開每日寶箱', hint:'蓋過章之後，寶箱就會打開。三選一，每一個都是好東西。', icon:'chest',
+    done: g => S.stats.chestsOpened > g.base.chests, go: () => { openApp('guild'); setTimeout(() => A.chestOpen(), 350); }},
+  {id:'gacha', title:'轉一次免費扭蛋', hint:'宇宙暗示機每天有免費次數，轉出來的是小提示與靈感。', icon:'gacha',
+    done: g => S.gachaHistory.length > g.base.gh, go: () => { UI.gacha = 'universe_hint'; openApp('gacha'); }},
+  {id:'override', title:'做一次現實覆寫', hint:'挑一個面板，按「立即覆寫」，把想要的樣子確認一次。', icon:'wand',
+    done: g => S.stats.overrides > g.base.ov, go: () => openApp('override')},
+  {id:'pass', title:'看看季節通行證', hint:'你做的每件事都會累積賽季 EXP。這裡可以看到等級和獎勵。', icon:'crown',
+    done: g => !!g.passSeen, go: () => openApp('pass')}
+];
+function guideState(){ if (!S.guide) S.guide = {active:false, step:0, done:false, skipped:false, base:null, passSeen:false}; return S.guide; }
+function guideStart(){
+  const g = guideState();
+  Object.assign(g, {active:true, step:0, done:false, skipped:false, passSeen:false, base:{q:S.stats.questsDone, chests:S.stats.chestsOpened || 0, gh:S.gachaHistory.length, ov:S.stats.overrides || 0}});
+}
+function guideCheck(){
+  const g = guideState(); if (!g.active || g.done || !g.base) return false;
+  let moved = false;
+  while (g.step < GUIDE_STEPS.length && GUIDE_STEPS[g.step].done(g)){ g.step++; moved = true; }
+  if (g.step >= GUIDE_STEPS.length){
+    g.done = true; g.active = false;
+    award(0, 3, true); addSeals(1); unlockTitlePart('prefix', '初來乍到的');
+    setTimeout(() => itemGet({icon:'compass', color:'#17C3AD', title:'島嶼導覽完成！', sub:'扭蛋券 ×3、星輝印章 ×1，還有稱號前綴「初來乍到的」。之後想重看，設定裡可以再開一次。', who:'島嶼導覽'}), 500);
+  } else if (moved){ const msg = `導覽 ${g.step}/${GUIDE_STEPS.length} 完成！下一步：${GUIDE_STEPS[g.step].title}`; setTimeout(() => banner(msg, '島嶼導覽', 'compass'), 600); }
+  return moved;
+}
+function guideCard(){
+  const g = guideState(); if (!g.active || g.done) return '';
+  const st = GUIDE_STEPS[g.step];
+  return `<div class="card tight guide-card mt3"><div class="row between"><span class="b sm row" style="gap:6px">${ic('compass')}島嶼導覽 ${g.step}/${GUIDE_STEPS.length}</span><button class="btn sm ghost" data-a="guideSkip">略過導覽</button></div>
+    <div class="guide-dots">${GUIDE_STEPS.map((s, i) => `<i class="${i < g.step ? 'on' : i === g.step ? 'now' : ''}" aria-hidden="true"></i>`).join('')}</div>
+    <div class="row mt2" style="gap:10px"><span class="ico">${ic(st.icon in ICONS ? st.icon : 'star')}</span><div class="grow"><div class="b">${esc(st.title)}</div><div class="xs muted">${esc(st.hint)}</div></div></div>
+    <button class="btn primary block mt2" data-a="guideGo">${ic('chev')}帶我去</button></div>`;
+}
+A.guideGo = () => { const g = guideState(); const st = GUIDE_STEPS[g.step]; if (st) st.go(); };
+A.guideSkip = () => confirmSoft('略過導覽嗎？之後在「設定」裡隨時可以重新開始。', '略過', () => { const g = guideState(); g.active = false; g.skipped = true; commit(); });
+A.guideRestart = () => { guideStart(); commit(); A.home && A.home(); toast('島嶼導覽重新開始了，回首頁就能看到。'); };
+(function(){
+  const _rs = rpgStrip; rpgStrip = function(){ return guideCard() + _rs(); };
+  const _commit = commit; commit = function(){ guideCheck(); _commit(); };
+  const _render = render; render = function(reset){ const g = guideState(); if (g.active && !g.passSeen && curApp() === 'pass'){ g.passSeen = true; guideCheck(); save(); } _render(reset); };
+})();
+
+/* ---------------- 每個 App 的一句話說明（第一次打開時出現，按「知道了」就收起） ---------------- */
+const APP_INFO = {
+  guild:'所有任務都在這裡，從 1 分鐘的微任務到年度史詩。做不完的會留著，沒有任何懲罰。',
+  timers:'番茄鐘、5 分鐘起步鐘和生活計時器。專注的每一分鐘都會打到 Boss。',
+  override:'把想要的現實寫成一個個面板，按「立即覆寫」確認它已經是真的。',
+  manifestLog:'每一次覆寫的紀錄，回頭看會發現自己走了多遠。',
+  shifting:'Shifting 的劇本、定錨與方法，練習完記一筆，技能樹會跟著成長。',
+  telekinesis:'念力練習的計時與紀錄。重點是放鬆和專注，不是結果。',
+  tarot:'每日一牌、三張牌陣與牌組筆記。抽過的牌會收進塔羅圖鑑。',
+  tulpa:'和 Tulpa 的對話、強化練習與共同的仙境。',
+  calendar:'行程、月相與重要日子都在這裡。',
+  wallet:'記帳、帳戶與接案。記一筆也算練習「商隊金幣學」。',
+  affirm:'肯定語資料夾與推送設定。首頁那句話就是從這裡來的。',
+  shop:'用鈴錢換現實獎勵。花台幣的獎勵會先看本週預算，必要時先進冷靜箱。',
+  vault:'想要的東西先在這裡冷靜一下。時間到了還想要，就放心兌換。',
+  gacha:'宇宙暗示機每天有免費次數；現實驚喜機轉出來的是真的獎勵。',
+  pockets:'兌換到的獎勵券都在口袋裡，什麼時候用都可以。',
+  gachaPool:'每台扭蛋機的獎池都可以自己編輯。',
+  sanctuary:'情緒、身心照顧與私密日記。可以上 PIN 鎖。',
+  moodHistory:'心情紀錄的歷史。只是看見，不用評分。',
+  oc:'OC 靈感產生器與點子收藏。點子越多，圖鑑越亮。',
+  crystals:'水晶收藏櫃，記下每一顆的對應與故事。',
+  passport:'所有印章都在這本護照裡。很多印章只要回來就會慢慢蓋滿。',
+  settings:'顯示、聲音、財務保護、通知與備份。',
+  pass:'這一季的通行證。做什麼都會累積賽季 EXP，休息過的日子也會存進休息存摺。',
+  boss:'把拖延、雜亂變成可愛的怪。專注和相關的任務都能造成傷害，牠們不會回血。',
+  skills:'八大生活技能。做相關的事就會升級，有些還會推動現實覆寫面板。',
+  craft:'把任務掉落的碎片合成獎勵券、扭蛋券或印章。',
+  expedition:'派 OC 或 Tulpa 出門旅行，回來會帶明信片和碎片。',
+  mailbox:'來自未來的自己、Tulpa 和毛孩的信。好感度越高，小劇場越多。',
+  bounty:'把接案變成公會委託。交件就能蓋下蠟印。',
+  fortune:'每日御神籤和自訂轉盤。選不出來的時候交給轉盤。',
+  slipList:'籤詩都能自己編輯。',
+  chronicle:'吟遊詩人只寫高光：這一週、這個月、這一年你做到的事。',
+  stamps:'累計登入就會前進，不需要連續。斷掉也不會歸零。',
+  titles:'前綴、後綴和副職業組成你的稱號。',
+  genesis:'所有數值都在這裡調。改壞了可以一鍵恢復預設。'
+};
+function hintCard(k){
+  const seen = S.meta.hintsSeen || {}; if (S.meta.hintsOff || seen[k] || !APP_INFO[k]) return '';
+  return `<div class="hint-card mt2"><span class="ico">${ic('bulb')}</span><p class="sm grow">${esc(APP_INFO[k])}</p><button class="btn sm soft" data-a="hintOk" data-k="${k}">知道了</button></div>`;
+}
+A.hintOk = el => { S.meta.hintsSeen = Object.assign({}, S.meta.hintsSeen, {[el.dataset.k]: true}); commit(); };
+A.hintsReset = () => { S.meta.hintsSeen = {}; S.meta.hintsOff = false; commit(); toast('每個 App 的說明會再出現一次。'); };
+Object.keys(APP_INFO).forEach(k => { const pg = PAGES[k]; if (!pg || pg.__hint) return; const r = pg.render; pg.render = (...a) => hintCard(k) + r(...a); pg.__hint = true; });
+
+/* ---------------- 分享用匯出：拿掉私人內容 ---------------- */
+function redactedState(){
+  const d = clone(S);
+  Object.assign(d.profile, {nickname:'旅人', avatar:'', assetBaseTWD:0});
+  Object.assign(d.settings, {pin:'0000', pinEnabled:false});
+  ['privateDiary', 'moodLogs', 'transactions', 'commissions', 'redemptions', 'coolingVault', 'manifestLogs', 'shiftingLogs', 'telekinesisLogs', 'tarotHistory', 'ritualChecks', 'gachaHistory', 'chronicles']
+    .forEach(k => { if (Array.isArray(d[k])) d[k] = []; });
+  (d.accounts || []).forEach(a => { if ('balance' in a) a.balance = 0; if ('openingBalance' in a) a.openingBalance = 0; });
+  (d.guildBounties || []).forEach(b => { b.client = '委託人'; b.note = ''; b.amountTWD = 0; });
+  (d.tulpas || []).forEach(t => { if (Array.isArray(t.chat)) t.chat = []; if (Array.isArray(t.messages)) t.messages = []; });
+  if (d.mailbox) d.mailbox.letters = [];
+  d.calendarEvents = (d.calendarEvents || []).filter(e => e.builtin);
+  d.meta.redacted = true;
+  return d;
+}
+A.exportShare = () => { downloadText(stampName('lifa-os-share'), JSON.stringify(redactedState(), null, 2)); if (!window.LifaAndroid) toast('分享用的檔案下載好了：任務、商城、規則等模板都在，私人紀錄都拿掉了。'); };
+
+/* ---------------- 清空紀錄重新開始：保留任務、商城、規則等模板 ---------------- */
+async function clearRecords(){
+  await snapshot('reset');
+  const d = redactedState(); delete d.meta.redacted;
+  d.profile.nickname = S.profile.nickname; d.profile.avatar = S.profile.avatar; d.settings.pin = S.settings.pin; d.settings.pinEnabled = S.settings.pinEnabled;
+  d.quests.forEach(q => { q.status = 'todo'; q.doneAt = ''; q.progress = 0; q.carried = 0; (q.subtasks || []).forEach(s => s.done = false); });
+  d.achievements.forEach(a => a.unlockedAt = '');
+  Object.keys(d.stats).forEach(k => { if (typeof d.stats[k] === 'number') d.stats[k] = 0; });
+  d.seasonPass.exp = 0; d.seasonPass.claimed = []; d.seasonPass.history = []; d.seasonPass.rested = 0;
+  d.loginStamp.days = []; d.loginStamp.total = 0; d.loginStamp.lastOpen = ''; d.loginStamp.milestones.forEach(m => m.claimed = false);
+  d.profile.bells = 500; d.profile.tickets = 3; d.currencies.starSeals.count = 0; d.currencies.starSeals.lifetime = 0; d.currencies.bells.lifetime = 500;
+  d.fragments.forEach(f => f.count = 0); d.bosses.forEach(b => { b.hp = b.hpMax; b.status = 'active'; b.log = []; b.defeatCount = 0; b.defeatedAt = ''; (b.steps || []).forEach(s => s.done = false); });
+  d.guide = {active:true, step:0, done:false, skipped:false, base:null, passSeen:false};
+  swapState(hydrate(d)); guideStart(); save(); render(true);
+}
+A.clearRecords = () => confirmSoft(`會清空所有紀錄、進度與貨幣，只留下任務、商城、扭蛋、規則這些模板，然後從島嶼導覽重新開始。${safetyNote()}`, '清空並重新開始', () => clearRecords().then(() => toast('全新的島嶼準備好了。')));
+
+/* =====================================================================
+   系統通知（Android App 版）：每次存檔都把「現在應該存在的提醒」交給原生端對齊。
+   計時器、冷靜箱解鎖、遠征歸來、每日肯定語、毛孩提醒。App 關著也會響。
+   ===================================================================== */
+const notifyOK = () => { try { return !!(window.LifaAndroid && typeof LifaAndroid.alarmSync === 'function'); } catch (e) { return false; } };
+function notifyPrefs(){ return Object.assign({timers:true, vault:true, expedition:true, affirm:false, affirmTime:'09:00', pets:false, petsTime:'20:00'}, S.settings.notify || {}); }
+function nextAtHM(hm){
+  const [h, m] = String(hm || '09:00').split(':').map(n => parseInt(n, 10) || 0), d = new Date();
+  d.setHours(h, m, 0, 0); if (d.getTime() <= Date.now() + 30000) d.setDate(d.getDate() + 1); return d.getTime();
+}
+function alarmPlan(){
+  const N = notifyPrefs(), out = [], now = Date.now();
+  const add = (id, at, title, body, repeat = false) => { const t = new Date(at).getTime(); if (isFinite(t) && t > now) out.push({id, at:t, title, body, repeat}); };
+  if (N.timers){
+    const P = S.timers.pomodoro; if (P.endAt) add('pomo', P.endAt, P.phase === 'work' ? '番茄鐘：專注時間到' : '番茄鐘：休息結束', P.phase === 'work' ? '做得很好，起來喝口水、看看遠方吧。' : '準備好了，就開始下一輪。');
+    if (S.timers.starter.endAt) add('starter', S.timers.starter.endAt, '起步鐘：5 分鐘到了', '你已經開始了，這是最難的一步。想停就停。');
+    S.timers.life.forEach(t => { if (t.endAt) add('life_' + t.id, t.endAt, `${t.name}：時間到`, '計時器結束了。'); });
+  }
+  if (N.vault) S.coolingVault.forEach(v => { if (v.status === 'cooling' && !v.notified) add('vault_' + v.id, v.unlockAt, '冷靜願望箱', `「${v.title}」冷靜期結束了。如果還想要，就去兌換吧。`); });
+  if (N.expedition) S.expeditions.forEach(e => { if (e.run && e.run.state === 'away') add('exp_' + e.id, e.run.endAt, '心靈遠征', `${unitName(e.run)} 從「${e.name}」回來了，去迎接吧。`); });
+  if (N.affirm){ const list = allAffirmations(); add('aff_daily', nextAtHM(N.affirmTime), 'Lifa 肯定語', list.length ? pick(list).text : '今天也已經被好好接住了。', true); }
+  if (N.pets) add('pets_daily', nextAtHM(N.petsTime), '毛孩守護隊', '換新鮮的水、看看大家，摸摸毛孩們。', true);
+  return out;
+}
+let NOTIFY_LAST = '';
+function notifySync(force){
+  if (!notifyOK()) return;
+  const plan = alarmPlan(), key = JSON.stringify(plan.map(x => [x.id, x.at, x.repeat]));
+  if (!force && key === NOTIFY_LAST) return;
+  NOTIFY_LAST = key; try { LifaAndroid.alarmSync(JSON.stringify(plan)); } catch (e) {}
+}
+function notifyStatus(){ if (!notifyOK()) return null; return safeParse(LifaAndroid.notifyStatus()) || {}; }
+(function(){ const _save = save; save = function(){ _save(); try { notifySync(false); } catch (e) {} }; })();
+window.lifaResumed = () => { notifySync(true); if (curApp() === 'settings') render(); };
+
+function notifySection(){
+  if (!notifyOK()) return `<div class="sec"><h2>通知</h2></div><div class="card tight"><p class="xs muted">系統通知只在 Android App 版提供：App 關著的時候，計時器、冷靜箱和遠征也會提醒你。</p></div>`;
+  const N = notifyPrefs(), st = notifyStatus() || {};
+  const row = (k, label, sub) => `<div class="toggle-row"><div><div class="b sm">${label}</div>${sub ? `<div class="xs muted">${sub}</div>` : ''}</div><label class="switch"><input type="checkbox" data-ch="notifyToggle" data-k="${k}" ${N[k] ? 'checked' : ''} aria-label="${label}"><i></i></label></div>`;
+  const time = (k, label) => `<label class="field mt2"><span class="lab">${label}</span><input type="time" value="${esc(N[k])}" data-ch="notifyTime" data-k="${k}"></label>`;
+  return `<div class="sec"><h2>通知</h2></div>
+  ${st.granted === false ? `<div class="card tight warn-card"><div class="b sm">通知目前是關閉的</div><p class="xs muted mt2">打開之後，App 關著的時候也能提醒你。</p><button class="btn sm primary mt2" data-a="notifyAsk">${ic('bell')}打開通知</button></div>` : ''}
+  <div class="card tight">${row('timers', '計時器結束', '番茄鐘、起步鐘、生活計時器')}${row('vault', '冷靜箱解鎖', '冷靜期結束時提醒')}${row('expedition', '遠征歸來', 'OC 或 Tulpa 回來時提醒')}
+    ${row('affirm', '每日肯定語', '每天固定時間送一句')}${N.affirm ? time('affirmTime', '肯定語時間') : ''}
+    ${row('pets', '毛孩提醒', '每天提醒換水與陪伴')}${N.pets ? time('petsTime', '毛孩提醒時間') : ''}
+    ${st.exact === false ? `<p class="xs muted mt2">目前沒有「精準鬧鐘」權限，提醒可能會晚幾分鐘。</p><button class="btn sm soft mt2" data-a="notifyExact">${ic('clock')}允許精準鬧鐘</button>` : ''}</div>`;
+}
+CH.notifyToggle = el => { S.settings.notify = Object.assign(notifyPrefs(), {[el.dataset.k]: el.checked}); commit(); };
+CH.notifyTime = el => { if (!/^\d{2}:\d{2}$/.test(el.value)) return; S.settings.notify = Object.assign(notifyPrefs(), {[el.dataset.k]: el.value}); save(); toast(`提醒時間改成 ${el.value}。`); };
+A.notifyAsk = () => LifaAndroid.requestNotify();
+A.notifyExact = () => LifaAndroid.openExactSettings();
 
 /* =====================================================================
    Shell actions · pointing glove · spatial nav · gamepad · tick · boot
@@ -5775,7 +6162,7 @@ function boot(){
   PHONE.addEventListener('scroll', () => { PHONE.scrollLeft = 0; PHONE.scrollTop = 0; });
   UI.chatAs = 'me';
   bootPersist();
-  applyAppMeta(); dailyRollover(); bindEvents(); initFx(); UI.anim = 'home'; render(true); checkAchievements();
+  applyAppMeta(); dailyRollover(); { const g = guideState(); if (g.active && !g.base) guideStart(); } bindEvents(); initFx(); UI.anim = 'home'; render(true); checkAchievements();
   setInterval(tick, 1000);
   setTimeout(rpgBoot, 1200);
   const h = new Date().getHours(), n = S.profile.nickname;
