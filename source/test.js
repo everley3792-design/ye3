@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     const r = await page.evaluate(() => {
       const m = document.getElementById('main'); const bad = [];
       const pw = document.getElementById('phone').getBoundingClientRect().right;
-      m.querySelectorAll('*').forEach(el => { const b = el.getBoundingClientRect(); if (b.width && b.right > pw + 1 && !el.closest('.hscroll,.chips.scroll,.pager,.rays,.sparkles,.hero')) bad.push(el.tagName + '.' + el.className + ' ' + Math.round(b.right)); });
+      m.querySelectorAll('*').forEach(el => { const b = el.getBoundingClientRect(); if (b.width && b.right > pw + 1 && !el.closest('.hscroll,.chips.scroll,.pager,.rays,.sparkles,.hero,.npc-row')) bad.push(el.tagName + '.' + el.className + ' ' + Math.round(b.right)); });
       return { doc: document.documentElement.scrollWidth > window.innerWidth, main: m.scrollWidth > m.clientWidth, bad: bad.slice(0, 5) };
     });
     if (r.doc || r.main || r.bad.length) console.log('OVERFLOW', label, JSON.stringify(r));

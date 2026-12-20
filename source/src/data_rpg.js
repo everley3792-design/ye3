@@ -191,7 +191,7 @@ function buildRpgState(base){
     {id:'ach_stamp_7', title:'永久集章：7 天', desc:'累計登入 7 天（不要求連續）', icon:'stamp', color:'#17C3AD', rule:{stat:'loginDays', gte:7}, unlockedAt:''},
     {id:'ach_bounty_1', title:'蠟印送達', desc:'蓋下第一枚蠟印', icon:'pin', color:'#FF93B0', rule:{stat:'bountiesSealed', gte:1}, unlockedAt:''},
     {id:'ach_wheel_5', title:'轉盤常客', desc:'轉動幸運轉盤 5 次', icon:'wheel', color:'#8189FF', rule:{stat:'wheelSpins', gte:5}, unlockedAt:''},
-    {id:'ach_skill_10', title:'技能點滿', desc:'8 大技能累計升級 10 次', icon:'tree', color:'#5CC24E', rule:{stat:'skillLevels', gte:10}, unlockedAt:''}
+    {id:'ach_skill_10', title:'技能點滿', desc:'生活技能累計升級 10 次', icon:'tree', color:'#5CC24E', rule:{stat:'skillLevels', gte:10}, unlockedAt:''}
   );
 })();
 

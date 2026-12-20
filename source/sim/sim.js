@@ -106,9 +106,10 @@ function runSeason({persona, seed, startISO, days, rules, settings}){
         fateWindow(d, 0.6);
         if (S.profile.tickets >= 12) { UI.gacha = 'universe_hint'; A.pull({dataset:{n:'10'}}); }
         if (d % 2 === 0) buyAny(shopDaily, 300);
+        free('materials', 1); free('memory', 1); if (d % 3 === 0){ UI.gacha = 'small_joys'; if (S.profile.bells >= 800) A.pull({dataset:{n:'1'}}); }
         if (d % 10 === 7) buyAny(shopBig, 500);
       } else {
-        lows.forEach(doQuest); days_.forEach(doQuest); weeklies.slice(0, 2).forEach(doQuest);
+        lows.slice(0, 12).forEach(doQuest); days_.slice(0, 10).forEach(doQuest); weeklies.slice(0, 3).forEach(doQuest);   // 人一天做得完的量：v6 任務變多，但人不會變多
         chest(); tarot(); override(); override(); free('universe_hint', 3);
         for (let i = 0; i < 3; i++){ pomodoro(); bossCheck(); }
         doQuest('q_mo_01'); doQuest('q_mo_02'); doQuest('q_mo_03'); doQuest('q_se_01'); if (d % 7 === 2) doQuest('q_ye_01'); if (d === 40) doQuest('q_main_02'); if (d === 30) doQuest('q_se_02');
@@ -118,6 +119,8 @@ function runSeason({persona, seed, startISO, days, rules, settings}){
         for (let i = 0; i < 4; i++) buyAny(shopDaily, 0);
         buyAny(shopBig, 0);
         for (let i = 0; i < 3; i++){ UI.gacha = 'reality_reward'; const m = S.gachaMachines.find(x => x.id === 'reality_reward'); if (S.profile.bells >= m.cost) A.pull({dataset:{n:'1'}}); }
+        for (const mid of ['small_joys', 'cosmetic']) for (let i = 0; i < 3; i++){ UI.gacha = mid; const m = S.gachaMachines.find(x => x.id === mid); if (m && S.profile.bells >= m.cost) A.pull({dataset:{n:'1'}}); }
+        free('materials', 1); free('memory', 1);
       }
       __setNow(at(d, 21)); vaultRedeem(); weekChests(); passAll(); useVouchers(st === 'surge' ? 0 : 1);
       lastActive = d;

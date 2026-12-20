@@ -502,7 +502,7 @@ function render(reset = false){
   const key = curKey(); const navigating = reset || key !== UI.lastKey;
   let html;
   if (UI.stack.length){
-    html = `<div class="page-head"><button class="bk" data-a="back" aria-label="返回（B）">${ic('back')}</button><h1><span class="pi">${ic(meta.icon)}</span><span class="ellipsis">${esc(meta.title)}</span></h1></div>` + meta.render();
+    html = `<div class="page-head"><button class="bk" data-a="back" aria-label="返回（B）">${ic('back')}</button><h1><span class="pi">${ic(meta.icon)}</span><span class="ellipsis">${esc(meta.title)}</span></h1></div>` + (typeof hubBar === 'function' ? hubBar(pid) : '') + meta.render();
   } else html = TABS.home();
   const kind = UI.anim || (key !== UI.lastKey ? 'view' : '');
   const wrap = MAIN.firstElementChild;

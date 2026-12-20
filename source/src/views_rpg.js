@@ -87,7 +87,9 @@ const _questCardTags = q => {
   if (q.moon && q.moon !== 'any') out.push(`<span class="tag indigo">${ic('moon')}${q.moon === 'new' ? '新月' : '滿月'}${moonMatch(q) ? ' · 現在就是！' : ''}</span>`);
   if (q.rolling) out.push(`<span class="tag">${ic('refresh')}滾動${q.rollDays ? ` 第 ${q.rollDays + 1} 天` : ''}</span>`);
   if (q.carried) out.push(`<span class="tag leaf">${ic('leaf')}已繼承 ${q.carried} 個月</span>`);
-  const sk = skillById(skillForQuest(q)); if (sk) out.push(`<span class="tag">${ic(iconOr(sk.icon, 'star'))}${esc(sk.name.slice(0, 4))}</span>`);
+  if (q.chain){ const c = chainById(q.chain); if (c){ const st = chainSteps(c.id); out.push(`<span class="tag star">${ic(iconOr(c.icon, 'flag'))}${esc(c.name)} ${st.indexOf(q) + 1}/${st.length}</span>`); } }
+  const P = questSkillPlan(q); [P.prim, ...P.sec].map(skillById).filter(Boolean).forEach((sk, i) => out.push(`<span class="tag ${i ? 'ghost' : ''}">${ic(iconOr(sk.icon, 'star'))}${esc(sk.name.slice(0, 4))}${i ? '' : ''}</span>`));
+  const res = resToday(); if (res && P.tags.includes(res.tag)) out.push(`<span class="tag leaf">${ic('sparkle')}共鳴</span>`);
   if (q.dropFragmentId && fragById(q.dropFragmentId)) out.push(`<span class="tag">${ic(iconOr(fragById(q.dropFragmentId).icon))}可能掉落</span>`);
   return out.join('');
 };
@@ -148,7 +150,8 @@ function viewFates(){
 function viewGuild(){
   const m = S.profile.energyMode, e = ENERGY[m], k = UI.questTier;
   const recIds = new Set(recommendedQuests().map(q => q.id));
-  let tierQs = S.quests.filter(q => q.tier === k);
+  const allTier = S.quests.filter(q => q.tier === k), locked = allTier.filter(q => !questOpen(q) && q.status !== 'done');
+  let tierQs = allTier.filter(q => questOpen(q) || q.status === 'done');
   const ss = seasonOf(); let otherSeason = [];
   if (k === 'seasonal'){ otherSeason = tierQs.filter(q => q.season && q.season !== ss.id); tierQs = tierQs.filter(q => !q.season || q.season === ss.id); }
   const order = q => (q.status === 'todo' ? (recIds.has(q.id) ? 0 : 1) : q.status === 'done' ? 2 : 3);
@@ -161,10 +164,11 @@ function viewGuild(){
       <div class="grow"><div class="b">${esc(e.name)}</div><div class="xs muted">${esc(e.tip)}</div></div></div>
     <div class="chips mt3">${Object.entries(ENERGY).map(([kk, x]) => `<button class="chip ${m === kk ? 'on' : ''}" data-a="energy" data-k="${kk}">${ic(x.icon)}${esc(x.short)}</button>`).join('')}</div>
   </div>
-  <div class="chips scroll mt3">${TIERS.map(([kk, l, i]) => { const n = kk === 'fate' ? S.fates.filter(f => f.enabled).length : S.quests.filter(q => q.tier === kk && q.status === 'todo').length; return `<button class="chip ${k === kk ? 'on' : ''}" data-a="qtier" data-k="${kk}">${ic(i)}${l}<span class="cnt tnum">${n}</span></button>`; }).join('')}</div>
+  <div class="chips scroll mt3">${TIERS.map(([kk, l, i]) => { const n = kk === 'fate' ? S.fates.filter(f => f.enabled).length : S.quests.filter(q => q.tier === kk && q.status === 'todo' && questOpen(q)).length; return `<button class="chip ${k === kk ? 'on' : ''}" data-a="qtier" data-k="${kk}">${ic(i)}${l}<span class="cnt tnum">${n}</span></button>`; }).join('')}</div>
   <div class="mt2">${k === 'fate' ? viewFates() : `${tierHeader(k)}<div class="mt2">${list.length ? list.map(q => questCard(q, recIds.has(q.id))).join('') : emptyBox('leaf', '這一區目前空空的，很適合休息。')}</div>
   <button class="add-tile" data-a="crud" data-s="quest" data-preset='${esc(JSON.stringify(preset))}'>${ic('plus')}新增${esc(tl[1])}</button>
   ${later.length ? `${sec('改天再試籃', '<span class="xs faint">零懲罰 · 想做再拿回來</span>')}${later.map(q => questCard(q, false)).join('')}` : ''}
+  ${locked.length ? `${sec('即將解鎖', `<span class="xs faint">${locked.length} 個 · 只會打開，不會關上</span>`)}<div class="list">${locked.map(q => `<div class="li off"><span class="ico">${ic('lock')}</span><span class="grow"><span class="t wrap" style="display:block">${q.hidden ? '？？？' : esc(q.title)}</span><span class="s wrap">${esc(questLockReason(q))}</span></span></div>`).join('')}</div>` : ''}
   ${otherSeason.length ? `${sec('其他季節的慶典', '<span class="xs faint">輪到那個季節才會亮起來</span>')}${otherSeason.map(q => `<button class="li off" data-a="crud" data-s="quest" data-id="${q.id}"><span class="ico">${ic((SEASONS[q.season] || {}).icon || 'leaf')}</span><span class="grow"><span class="t wrap" style="display:block">${esc(q.title)}</span><span class="s">${esc((SEASONS[q.season] || {}).name || q.season)}</span></span></button>`).join('')}` : ''}`}</div>`;
 }
 A.weekClaim = el => {
@@ -347,21 +351,21 @@ function viewCraft(){
   return `<div class="card tight"><div class="row between"><div class="b">素材背包</div><span class="xs faint">小任務、Boss、遠征、扭蛋重複物都會掉落</span></div>
     <div class="frag-grid mt2">${S.fragments.map(f => `<button class="frag" style="--fc:${safeColor(f.color)}" data-a="crud" data-s="fragment" data-id="${f.id}" aria-label="${esc(f.name)}"><span class="fi">${ic(iconOr(f.icon))}</span><b class="tnum">${f.count}</b><small class="wrap">${esc(f.name)}</small></button>`).join('')}<button class="frag add" data-a="crud" data-s="fragment" aria-label="新增素材">${ic('plus')}<small>新素材</small></button></div></div>
   <div class="seg mt3"><button class="${tab === 'recipes' ? 'on' : ''}" data-a="craftTab" data-k="recipes">${ic('hammer')}配方</button><button class="${tab === 'log' ? 'on' : ''}" data-a="craftTab" data-k="log">${ic('clock')}合成紀錄</button></div>
-  ${tab === 'recipes' ? `<div class="mt3">${S.craftingRecipes.map(r => { const ok = canCraft(r); return `<div class="card recipe ${ok ? 'ready' : ''}"><div class="row between top"><div class="grow"><div class="b">${esc(r.name)}</div><div class="xs muted">${esc(r.desc)}</div></div><button class="btn sm icon ghost" data-a="crud" data-s="recipe" data-id="${r.id}" aria-label="編輯">${ic('edit')}</button></div>
-      <div class="req mt2">${r.inputs.map(i => { const f = fragById(i.fragmentId) || {name:'?', icon:'gem', color:'#999', count:0}; const has = f.count >= i.qty; return `<span class="rq ${has ? 'ok' : ''}" style="--fc:${safeColor(f.color)}">${ic(iconOr(f.icon))}<b class="tnum">${f.count}/${i.qty}</b><small>${esc(f.name)}</small></span>`; }).join('<span class="plus">＋</span>')}<span class="arrow">${ic('chev')}</span><span class="out">${ic(r.outType === 'bells' ? 'bells' : r.outType === 'tickets' ? 'ticket' : r.outType === 'seals' ? 'star' : 'gift')}<b>${esc(craftOutText(r))}</b></span></div>
-      <button class="btn mt3 ${ok ? 'primary' : ''} grow" data-a="craft" data-id="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${ic('hammer')}${ok ? '合成' : '素材還不夠'}</button></div>`; }).join('') || emptyBox('hammer', '還沒有配方。')}
+  ${tab === 'recipes' ? `<div class="mt3">${S.craftingRecipes.map(r => { const lk = recipeLock(r), ok = canCraft(r) && !lk; return `<div class="card recipe ${ok ? 'ready' : ''} ${lk ? 'locked' : ''}"><div class="row between top"><div class="grow"><div class="b">${esc(r.name)}</div><div class="xs muted">${esc(r.desc)}</div></div><button class="btn sm icon ghost" data-a="crud" data-s="recipe" data-id="${r.id}" aria-label="編輯">${ic('edit')}</button></div>
+      <div class="req mt2">${r.inputs.map(i => { const f = fragById(i.fragmentId) || {name:'?', icon:'gem', color:'#999', count:0}; const has = f.count >= i.qty; return `<span class="rq ${has ? 'ok' : ''}" style="--fc:${safeColor(f.color)}">${ic(iconOr(f.icon))}<b class="tnum">${f.count}/${i.qty}</b><small>${esc(f.name)}</small></span>`; }).join('<span class="plus">＋</span>')}<span class="arrow">${ic('chev')}</span><span class="out">${ic(r.outType === 'bells' ? 'bells' : r.outType === 'tickets' ? 'ticket' : r.outType === 'seals' ? 'star' : r.outType === 'item' ? iconOr((itemDef(r.outItemId) || {}).icon, 'gift') : 'gift')}<b>${esc(craftOutText(r))}</b></span></div>
+      <button class="btn mt3 ${ok ? 'primary' : ''} grow" data-a="craft" data-id="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${ic(lk ? 'lock' : 'hammer')}${lk ? `${esc(lk)} 解鎖` : ok ? '合成' : '素材還不夠'}</button></div>`; }).join('') || emptyBox('hammer', '還沒有配方。')}
     <button class="add-tile" data-a="crud" data-s="recipe">${ic('plus')}新增配方</button></div>` : `<div class="list mt3">${S.craftingRecipes.filter(r => r.crafted).map(r => `<div class="li"><span class="ico">${ic('hammer')}</span><span class="grow"><span class="t">${esc(r.name)}</span><span class="s">共合成 ${r.crafted} 次</span></span></div>`).join('') || emptyBox('hammer', '還沒合成過任何東西。')}</div>`}`;
 }
-const craftOutText = r => ({bells:`${r.outAmount} 鈴錢`, tickets:`扭蛋券 ×${r.outAmount}`, seals:`星輝印章 ×${r.outAmount}`, fragment:`${(fragById(r.outFragmentId) || {name:'碎片'}).name} ×${r.outAmount}`, real:r.outTitle || r.name}[r.outType] || r.name);
+const craftOutText = r => ({bells:`${r.outAmount} 鈴錢`, tickets:`扭蛋券 ×${r.outAmount}`, seals:`星輝印章 ×${r.outAmount}`, fragment:`${(fragById(r.outFragmentId) || {name:'碎片'}).name} ×${r.outAmount}`, real:r.outTitle || r.name, item:`${(itemDef(r.outItemId) || {name:'道具'}).name} ×${r.outAmount}`}[r.outType] || r.name);
 A.craftTab = el => { UI.craftTab = el.dataset.k; render(); };
 A.craft = el => {
   const r = S.craftingRecipes.find(x => x.id === el.dataset.id); if (!r) return;
   if (!canCraft(r)) return banner('素材還不夠，繼續收集吧', '鍊金工坊', 'hammer');
   r.inputs.forEach(i => { fragById(i.fragmentId).count -= i.qty; });
   r.crafted++; S.stats.crafted++; passExp(RR().passExp.craft); skillGain('sk_art', 6, '鍊金合成');
-  const out = r.outType === 'real' ? {type:'real', text:r.outTitle || r.name} : {type:r.outType, amount:r.outAmount, fragmentId:r.outFragmentId};
+  const out = r.outType === 'real' ? {type:'real', text:r.outTitle || r.name} : {type:r.outType, amount:r.outAmount, fragmentId:r.outFragmentId, itemId:r.outItemId};
   grantReward(out, 'craft'); commit(); checkAchievements();
-  itemGet({icon: r.outType === 'bells' ? 'bells' : r.outType === 'tickets' ? 'ticket' : r.outType === 'seals' ? 'star' : 'gift', color:'#FFD93D', title: craftOutText(r), sub: r.outType === 'real' ? '現實兌換券已放進口袋。' : '合成成功！', who:'鍊金工坊'});
+  itemGet({icon: r.outType === 'bells' ? 'bells' : r.outType === 'tickets' ? 'ticket' : r.outType === 'seals' ? 'star' : r.outType === 'item' ? iconOr((itemDef(r.outItemId) || {}).icon, 'gift') : 'gift', color:'#FFD93D', title: craftOutText(r), sub: r.outType === 'real' ? '現實兌換券已放進口袋。' : r.outType === 'item' ? `放進道具袋了。${(itemDef(r.outItemId) || {}).desc || ''}` : '合成成功！', who:'鍊金工坊'});
 };
 SCHEMA.fragment = {name:'素材碎片', prefix:'fr', icon:'gem', list:() => S.fragments, defaults:() => ({name:'', icon:'gem', color:'#B39CE6', count:0, desc:''}),
   fields:() => [{k:'name', label:'素材名稱', required:true, ph:'例如：飯店房卡碎片'}, {k:'desc', label:'說明', type:'textarea'}, {k:'color', label:'顏色', type:'color'}, {k:'icon', label:'圖示', type:'select', options:() => ['gem', 'hotel', 'coffee', 'feather', 'star', 'leaf', 'book', 'gift', 'heart', 'bulb', 'moon', 'sparkle'].map(v => ({v, l:v}))}, {k:'count', label:'目前數量', type:'number', min:0, step:1}]};
@@ -369,8 +373,8 @@ const _fragOpts = () => [{v:'', l:'（不使用）'}, ...S.fragments.map(f => ({
 SCHEMA.recipe = {name:'合成配方', prefix:'cr', icon:'hammer', list:() => S.craftingRecipes, defaults:() => ({name:'', desc:'', inputs:[], fragA:'', qtyA:1, fragB:'', qtyB:0, fragC:'', qtyC:0, outType:'real', outTitle:'', outAmount:1, outFragmentId:'', crafted:0}),
   fields:() => [{k:'name', label:'配方名稱', required:true}, {k:'desc', label:'說明', type:'textarea'},
     {k:'fragA', label:'素材 1', type:'select', options:_fragOpts}, {k:'qtyA', label:'數量', type:'number', min:0, step:1}, {k:'fragB', label:'素材 2（可選）', type:'select', options:_fragOpts}, {k:'qtyB', label:'數量', type:'number', min:0, step:1}, {k:'fragC', label:'素材 3（可選）', type:'select', options:_fragOpts}, {k:'qtyC', label:'數量', type:'number', min:0, step:1},
-    {k:'outType', label:'合成結果', type:'pick', options:[{v:'real', l:'現實兌換券'}, {v:'tickets', l:'扭蛋券'}, {v:'bells', l:'鈴錢'}, {v:'seals', l:'星輝印章'}, {v:'fragment', l:'另一種碎片'}]},
-    {k:'outTitle', label:'現實兌換券內容（結果選現實時）', ph:'例如：純開新 OC 坑的下午'}, {k:'outAmount', label:'結果數量', type:'number', min:1, step:1}, {k:'outFragmentId', label:'結果碎片（結果選碎片時）', type:'select', options:_fragOpts}],
+    {k:'outType', label:'合成結果', type:'pick', options:[{v:'real', l:'現實兌換券'}, {v:'tickets', l:'扭蛋券'}, {v:'bells', l:'鈴錢'}, {v:'seals', l:'星輝印章'}, {v:'fragment', l:'另一種碎片'}, {v:'item', l:'道具'}]},
+    {k:'outTitle', label:'現實兌換券內容（結果選現實時）', ph:'例如：純開新 OC 坑的下午'}, {k:'outAmount', label:'結果數量', type:'number', min:1, step:1}, {k:'outFragmentId', label:'結果碎片（結果選碎片時）', type:'select', options:_fragOpts}, {k:'outItemId', label:'結果道具（結果選道具時）', type:'select', options:() => [{v:'', l:'（不使用）'}, ...(S.itemDefs || []).map(x => ({v:x.id, l:x.name}))]}],
   validate:v => { v.inputs = ['A', 'B', 'C'].filter(k => v['frag' + k] && v['qty' + k] > 0).map(k => ({fragmentId: v['frag' + k], qty: Math.round(v['qty' + k])})); if (!v.inputs.length) return '至少需要一種素材與數量。'; if (v.outType === 'real' && !v.outTitle) v.outTitle = v.name; return ''; }};
 
 /* =====================================================================

@@ -54,7 +54,7 @@ async function open(b, {width = 390, init} = {}){
       ok(`dex card on ${id}`, await p.evaluate(i => { openApp(i); return !!document.querySelector('#main .dex-card'); }, id));
     const r = await p.evaluate(() => {
       const o = {};
-      S.tarotDex = []; for (let i = 0; i < 80; i++) drawCard(); o.dex = S.tarotDex.length; checkAchievements(); o.tarotStamp = S.achievements.some(a => a.id === 'ach_dex_tarot11' && a.unlockedAt);
+      S.tarotDex = []; for (let i = 0; i < 1200; i++) drawCard(); o.dex = S.tarotDex.filter(n => n < 22).length; o.all = S.tarotDex.length; checkAchievements(); o.tarotStamp = S.achievements.some(a => a.id === 'ach_dex_tarot11' && a.unlockedAt);
       const b = targetBoss(); const hp0 = b.hp; const q = S.quests.find(x => x.category === '畫畫' && x.status === 'todo' && ['low', 'daily', 'weekly'].includes(x.tier)); A.questDone({dataset:{id:q.id}}); o.weak = hp0 - b.hp;
       const q2 = S.quests.find(x => x.category === '毛孩' && x.status === 'todo'); const hp1 = b.hp; A.questDone({dataset:{id:q2.id}}); o.notWeak = hp1 - b.hp;
       b.hp = Math.floor(b.hpMax / 2) + 2; b.phase2 = false; onFocus(5, 'test'); o.phase2 = b.phase2;
@@ -62,7 +62,7 @@ async function open(b, {width = 390, init} = {}){
       S.timers.forcing = S.timers.forcing || {}; S.timers.forcing.startAt = new Date(Date.now() - 6 * 60000).toISOString(); S.timers.forcing.tulpaId = S.tulpas[0].id; const t0 = S.stats.tulpaSessions; A.forceStop(); o.tulpa = S.stats.tulpaSessions - t0;
       return o;
     });
-    ok('tarot dex fills to all 22 and stamps unlock', r.dex === 22 && r.tarotStamp, JSON.stringify(r));
+    ok('tarot dex fills all 22 majors (78 in total) and stamps unlock', r.dex === 22 && r.all === 78 && r.tarotStamp, JSON.stringify(r));
     ok('boss: weak-category quest deals damage, others do not', r.weak >= 3 && r.notWeak === 0);
     ok('boss: phase two at half HP', r.phase2 === true);
     ok('craft: fragment recipe outputs a fragment', r.frag === 1);
@@ -77,8 +77,8 @@ async function open(b, {width = 390, init} = {}){
       localStorage.setItem(LS_KEY, JSON.stringify(d));
     });
     await p.reload(); await wait(1500);
-    const m = await p.evaluate(() => ({v:S.meta.schemaVersion, rec:S.craftingRecipes.length, exp:S.expeditions.length, fates:S.fates.length, ach:S.achievements.filter(a => a.id.startsWith('ach_dex')).length, w0:S.bosses[0].weak, w1:S.bosses[1].weak, wheel:S.fortuneWheel.wheels[0].items[1], dex:S.tarotDex.join(), guide:S.guide.active}));
-    ok('migrate v4: new content added once, custom boss weakness kept', m.v === 4 && m.rec === 13 && m.exp === 6 && m.fates === 14 && m.ach === 8 && m.w0 && m.w1 === '自訂', JSON.stringify(m));
+    const m = await p.evaluate(() => ({v:S.meta.schemaVersion, sv:SCHEMA_VERSION, rec:S.craftingRecipes.length, exp:S.expeditions.length, fates:S.fates.length, ach:S.achievements.filter(a => a.id.startsWith('ach_dex')).length, w0:S.bosses[0].weak, w1:S.bosses[1].weak, wheel:S.fortuneWheel.wheels[0].items[1], dex:S.tarotDex.join(), guide:S.guide.active}));
+    ok('migrate v4: new content added once, custom boss weakness kept', m.v === m.sv && m.rec === 40 && m.exp === 16 && m.fates === 60 && m.ach === 8 && m.w0 && m.w1 === '自訂', JSON.stringify(m));
     ok('migrate v4: miso swapped out, tarot dex rebuilt from history, no guide nag', m.wheel === '飯糰＋玉米濃湯' && m.dex === '3,7' && m.guide === false);
     ok('stage 3: no page errors', !errs.length, errs.slice(0, 3).join(' | '));
     await ctx.close();

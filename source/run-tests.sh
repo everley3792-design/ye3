@@ -14,4 +14,5 @@ run "冒險系統 390px（rpgtest）" node rpgtest.js 390
 run "冒險系統 360px（rpgtest）" node rpgtest.js 360
 run "冒險系統補充（rpgtest2）" node rpgtest2.js
 run "完整介面（test.js）" node test.js
+run "v6 連動與內容（v6test）" node v6test.js
 exit $fail

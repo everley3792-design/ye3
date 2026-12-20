@@ -1275,6 +1275,47 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
 :root[data-fs="xl"]{--fs-xs:14.5px;--fs-sm:16px;--fs-md:19px;--fs-lg:22px;--fs-xl:27px}
 :root[data-fs="l"] body,:root[data-fs="xl"] body{line-height:1.6}
 
+/* ---------- v6：8 區首頁、區域分頁列、市集預算條 ---------- */
+.hub-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;padding:12px 2px 6px}
+.hub-grid .app{min-height:86px;font-size:12.5px;min-width:0}
+.hub-grid .app .tile{width:60px;height:60px;border-radius:22px}
+.hub-grid .app .tile svg{width:30px;height:30px}
+.hub-grid .app .dot{right:calc(50% - 38px)}
+.recent-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.rchip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--rc) 16%,var(--c-surface));color:var(--c-ink);font-size:var(--fs-xs);font-weight:800;max-width:100%}
+.rchip svg{width:16px;height:16px;color:color-mix(in srgb,var(--rc) 70%,var(--c-ink))}
+.rchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubbar{margin:-4px 0 6px}
+.hubbar .chips.scroll{padding-bottom:6px}
+.hubbar .chip[aria-current]{box-shadow:inset 0 0 0 2px var(--app)}
+.budget-pin{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--r-md);background:var(--c-surface);margin-bottom:6px}
+.budget-pin .bar{min-width:40px}
+.budget-note{margin:0 4px 8px}
+
+/* ---------- 連動：共鳴、增益、心情提示 ---------- */
+.link-strip{display:flex;gap:8px;flex-wrap:wrap}
+.lchip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--lc) 20%,var(--c-surface));color:var(--c-ink);font-size:var(--fs-sm);font-weight:800}
+.lchip svg{width:18px;height:18px;color:color-mix(in srgb,var(--lc) 70%,var(--c-ink))}
+.mood-hint{border:2px dashed color-mix(in srgb,var(--c-ice) 60%,transparent)}
+.tag.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c-line-2)}
+.perk-list{display:flex;flex-direction:column;gap:6px}
+.perk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-md);background:var(--c-cream-2);color:var(--c-ink-2)}
+.perk.on{background:color-mix(in srgb,var(--sc) 18%,var(--c-surface));color:var(--c-ink)}
+.perk .plv{font-weight:900;font-size:var(--fs-xs);min-width:38px}
+.perk b{display:block;font-size:var(--fs-sm)}
+.perk small{display:block;font-size:var(--fs-xs);line-height:1.4}
+.perk>svg{width:18px;height:18px;flex:none}
+.recipe.locked{opacity:.8}
+
+/* ---------- 毛孩照護 ---------- */
+.pet-card{border-left:6px solid var(--pc)}
+.pet-ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 22%,var(--c-surface));color:color-mix(in srgb,var(--pc) 70%,var(--c-ink))}
+.pet-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.pa{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 6px;border-radius:var(--r-md);background:var(--c-cream-2);color:var(--c-ink);font-size:var(--fs-sm);font-weight:800;transition:transform .25s var(--spring)}
+.pa svg{width:17px;height:17px}
+.pa.on{background:color-mix(in srgb,var(--pc) 30%,var(--c-surface))}
+.pa:active{transform:scale(.94)}
+
 </style>
 </head>
 <body>
@@ -1959,7 +2000,7 @@ function buildRpgState(base){
     {id:'ach_stamp_7', title:'永久集章：7 天', desc:'累計登入 7 天（不要求連續）', icon:'stamp', color:'#17C3AD', rule:{stat:'loginDays', gte:7}, unlockedAt:''},
     {id:'ach_bounty_1', title:'蠟印送達', desc:'蓋下第一枚蠟印', icon:'pin', color:'#FF93B0', rule:{stat:'bountiesSealed', gte:1}, unlockedAt:''},
     {id:'ach_wheel_5', title:'轉盤常客', desc:'轉動幸運轉盤 5 次', icon:'wheel', color:'#8189FF', rule:{stat:'wheelSpins', gte:5}, unlockedAt:''},
-    {id:'ach_skill_10', title:'技能點滿', desc:'8 大技能累計升級 10 次', icon:'tree', color:'#5CC24E', rule:{stat:'skillLevels', gte:10}, unlockedAt:''}
+    {id:'ach_skill_10', title:'技能點滿', desc:'生活技能累計升級 10 次', icon:'tree', color:'#5CC24E', rule:{stat:'skillLevels', gte:10}, unlockedAt:''}
   );
 })();
 
@@ -2041,13 +2082,678 @@ const CONTENT_V5 = (() => {
 })();
 
 /* =====================================================================
+   v6 內容包：素材、道具、技能被動、主線鏈、任務、商城、扭蛋、轉盤、配方、遠征、奇遇、Boss、委託、
+   印章、稱號、NPC 與條件信件、肯定語、籤詩、小阿爾克那、OC 特質、行事曆範本、毛孩
+   新安裝直接帶入；舊存檔由 persist.js 的遷移按 id 補上一次（刪掉不會再長回來，你改過的不會被蓋掉）
+   守則：沒有酒精；避開內臟、腥味重肉類、茄子、苦瓜、豆類（含味噌、豆花、豆漿、花生）、青椒甜椒、芋頭、榴槤、燕麥、皮蛋；
+   主題永遠免費、不上架；文案不帶罪惡感。
+   ===================================================================== */
+const CATN = {art:'畫畫', commission:'接案', write:'寫作', english:'學習', study:'學習', manifest:'顯化', shift:'穿梭', tarot:'塔羅', crystal:'水晶',
+  care:'自我照顧', body:'身體', mind:'身心', dream:'睡眠', money:'財務', pets:'毛孩', home:'環境', social:'社交'};
+const CONTENT_V6 = (() => {
+  const since = new Date().toISOString().slice(0, 10);
+  const TIER_FIT = {low:['low', 'steady', 'surge'], daily:['steady', 'surge'], weekly:['steady', 'surge'], main:['steady', 'surge'], monthly:['steady', 'surge'], seasonal:['steady', 'surge'], yearly:['steady', 'surge']};
+  let stn = 0;
+  const q = (id, title, tier, tags, o = {}) => Object.assign({
+    id, title, tier, tags, category: CATN[tags[0]] || '生活', status:'todo', subtasks:[], note:'', energyFit: TIER_FIT[tier], doneAt:'', linkedOverrideId:'',
+    rewardBells:{low:70, daily:120, weekly:250, main:1500, monthly:400, seasonal:600, yearly:2500}[tier], rewardTickets:{main:3, seasonal:1, yearly:5, monthly:1}[tier] || 0,
+    durationMin:{low:2, daily:15, weekly:40, main:0, monthly:0, seasonal:30, yearly:0}[tier], skillId:'', dropFragmentId:'', dropQty:1, rolling:false, target:1, progress:0, carried:0,
+    moon:'any', season:'', since, doneCount:0}, o, o.subs ? {subtasks: o.subs.map(t => (typeof t === 'string' ? {id:'st6_' + (++stn), text:t, done:false} : {id:'st6_' + (++stn), done:false, ...t}))} : {});
+
+  /* ---------- 素材（8 種新素材，任務依標籤掉落） ---------- */
+  const fragments = [
+    {id:'fr_ink', name:'夜墨水', icon:'drop', color:'#5B6BC0', count:2, desc:'畫畫類任務會掉。深藍色，聞起來像下過雨的夜。'},
+    {id:'fr_coin', name:'金幣花', icon:'bells', color:'#E3B52E', count:1, desc:'記帳、存錢、接案會掉。花瓣是一枚枚小金幣。'},
+    {id:'fr_page', name:'舊書頁', icon:'book', color:'#C9A47A', count:2, desc:'英文、學習、寫作會掉。上面有看不懂但很溫柔的字。'},
+    {id:'fr_moss', name:'苔絨球', icon:'leaf', color:'#7CB86A', count:1, desc:'毛孩照護與家園整理會掉。軟軟的，毛孩很喜歡。'},
+    {id:'fr_mint', name:'薄荷葉', icon:'leaf', color:'#3FBFB0', count:1, desc:'照顧身體、心情的任務會掉。一片就清爽。'},
+    {id:'fr_moon', name:'月光露', icon:'moon', color:'#9C8CE8', count:1, desc:'塔羅、水晶、月相會掉。要在夜裡收集。'},
+    {id:'fr_shell', name:'夢貝殼', icon:'sparkle', color:'#F2A3BE', count:0, desc:'睡眠、夢境、Shifting 會掉。貼在耳邊能聽見夢。'},
+    {id:'fr_thread', name:'心意絲線', icon:'heart', color:'#F48C7F', count:0, desc:'社交與邊界練習會掉。把關係縫得剛剛好。'}
+  ];
+
+  /* ---------- 道具（合成、扭蛋、寶箱都拿得到；在「道具袋」使用） ---------- */
+  const items = [
+    {id:'it_tea', name:'安神花草茶', icon:'cup', color:'#8FD66B', fx:'bossWeak', v:50, hours:24, desc:'24 小時內，用弱點打 Boss 的傷害 +50%。'},
+    {id:'it_mint', name:'專注薄荷糖', icon:'leaf', color:'#3FBFB0', fx:'focusDmg', v:50, hours:12, desc:'12 小時內，番茄鐘與起步鐘對 Boss 的傷害 +50%。'},
+    {id:'it_pack', name:'輕便遠行背包', icon:'compass', color:'#4FB6E8', fx:'expSpeed', v:30, uses:1, desc:'下一趟遠征的時間縮短 30%。'},
+    {id:'it_cookie', name:'幸運餅乾', icon:'star', color:'#E0A048', fx:'drop', v:25, uses:5, desc:'接下來 5 個任務，掉素材的機率 +25%。'},
+    {id:'it_lantern', name:'奇遇小燈籠', icon:'bulb', color:'#FFB84D', fx:'fateDouble', uses:1, desc:'下一次完成奇遇，鈴錢翻倍。'},
+    {id:'it_incense', name:'共鳴線香', icon:'sparkle', color:'#A58BE8', fx:'resonance', desc:'自己挑今天的共鳴類別（會取代今天原本的共鳴）。'},
+    {id:'it_soup', name:'暖暖湯', icon:'cup', color:'#F48C7F', fx:'rested', v:60, desc:'喝下去，休息存摺立刻多 60 點（之後的賽季 EXP 會加倍）。'},
+    {id:'it_key', name:'寶箱備用鑰匙', icon:'chest', color:'#C98A3F', fx:'chest4', uses:1, desc:'下一次每日寶箱多一個選項。'},
+    {id:'it_quill', name:'靈感羽毛筆', icon:'feather', color:'#FDC0C7', fx:'skillUp', uses:3, desc:'接下來 3 個任務，技能經驗 ×2。'},
+    {id:'it_giftbag', name:'伴手禮袋', icon:'gift', color:'#F28FB0', fx:'expLoot', v:2, uses:1, desc:'下一趟遠征多帶回 2 份素材。'},
+    {id:'it_treat', name:'毛孩點心罐', icon:'paw', color:'#77C35B', fx:'affinity', v:5, npc:'np_pets', desc:'毛孩守護隊好感 +5。牠們會記得的。'},
+    {id:'it_purse', name:'小金幣袋', icon:'bells', color:'#E3B52E', fx:'bells', v:300, desc:'打開就是 300 鈴錢。'}
+  ];
+
+  /* ---------- 技能：舊 8 項補上標籤與被動，另外新增 6 項 ---------- */
+  const P = (lv, name, fx, v, text, o = {}) => ({lv, name, fx, v, text, ...o});
+  const skillPatch = {
+    sk_art:{tags:['art', 'commission'], perks:[P(3, '穩定筆觸', 'bellsTag', 10, '畫畫類任務 +10% 鈴錢。', {tag:'art'}), P(5, '墨水收集者', 'dropTag', 15, '畫畫類任務掉「夜墨水」的機率 +15%。', {tag:'art'}), P(8, '靈感連擊', 'expTag', 20, '畫畫類任務的技能經驗 +20%。', {tag:'art'}), P(10, '工作室之光', 'chest4', 1, '每日寶箱永遠多一個選項。', {reward:{type:'title', partKind:'suffix', text:'畫室之主'}})]},
+    sk_manifest:{tags:['manifest'], perks:[P(3, '已經是真的', 'bellsTag', 10, '顯化類任務 +10% 鈴錢。', {tag:'manifest'}), P(5, '共振放大', 'resonanceUp', 20, '今日共鳴的技能加成再 +20%。'), P(8, '願望寄出', 'pity', 2, '所有扭蛋機的保底提前 2 抽。'), P(10, '4D 定錨', 'expTag', 25, '顯化類任務的技能經驗 +25%。', {tag:'manifest', reward:{type:'seals', amount:2}})]},
+    sk_shift:{tags:['shift'], perks:[P(3, '輕裝旅人', 'expSpeed', 15, '遠征時間 −15%。'), P(5, '夢境口袋', 'expLoot', 1, '每趟遠征多帶回 1 份素材。'), P(8, '穿梭熟手', 'expTag', 20, '穿梭類任務的技能經驗 +20%。', {tag:'shift'}), P(10, '雙重現實', 'expSpeed', 15, '遠征時間再 −15%。', {reward:{type:'title', partKind:'prefix', text:'跨越時間線的'}})]},
+    sk_witch:{tags:['tarot'], perks:[P(3, '牌感', 'freePull', 1, '宇宙暗示機每天多 1 次免費。'), P(5, '月下儀式', 'dropTag', 15, '塔羅類任務掉「月光露」的機率 +15%。', {tag:'tarot'}), P(8, '命運之輪', 'fateBells', 30, '奇遇的鈴錢 +30%。'), P(10, '大祭司', 'pity', 1, '所有扭蛋機的保底再提前 1 抽。', {reward:{type:'title', partKind:'suffix', text:'星辰占卜師'}})]},
+    sk_lang:{tags:['english', 'study'], perks:[P(3, '單字口袋', 'dropTag', 15, '英文類任務掉「舊書頁」的機率 +15%。', {tag:'english'}), P(5, '閱讀節奏', 'bellsTag', 10, '英文類任務 +10% 鈴錢。', {tag:'english'}), P(8, '翻譯魔法', 'expTag', 20, '學習類任務的技能經驗 +20%。', {tag:'study'}), P(10, '雙語旅人', 'expLoot', 1, '每趟遠征多帶回 1 份素材。', {reward:{type:'title', partKind:'prefix', text:'雙語的'}})]},
+    sk_heal:{tags:['care', 'mind'], perks:[P(3, '溫柔自理', 'bellsTag', 15, '自我照顧類任務 +15% 鈴錢。', {tag:'care'}), P(5, '存摺加厚', 'restedMax', 60, '休息存摺上限 +60。'), P(8, '慢慢來', 'expTag', 25, '心情類任務的技能經驗 +25%。', {tag:'mind'}), P(10, '被好好接住', 'bellsTag', 20, '心情類任務 +20% 鈴錢。', {tag:'mind', reward:{type:'seals', amount:1}})]},
+    sk_caravan:{tags:['money', 'commission'], perks:[P(3, '帳本清晰', 'insight', 1, '市集的預算條會顯示本週還能兌換多少、冷靜箱最早何時亮。'), P(5, '金幣花圃', 'dropTag', 20, '金錢類任務掉「金幣花」的機率 +20%。', {tag:'money'}), P(8, '委託行情', 'bellsTag', 15, '接案類任務 +15% 鈴錢。', {tag:'commission'}), P(10, '溫柔後盾', 'bellsTag', 15, '金錢類任務 +15% 鈴錢。', {tag:'money', reward:{type:'seals', amount:2}})]},
+    sk_beast:{tags:['pets'], perks:[P(3, '毛孩的信任', 'petBonus', 30, '毛孩照護打卡的鈴錢 +30%。'), P(5, '苔絨收集', 'dropTag', 20, '毛孩類任務掉「苔絨球」的機率 +20%。', {tag:'pets'}), P(8, '守護隊長', 'expTag', 20, '毛孩類任務的技能經驗 +20%。', {tag:'pets'}), P(10, '萬獸之友', 'petBonus', 30, '毛孩照護打卡的鈴錢再 +30%。', {reward:{type:'title', partKind:'suffix', text:'毛孩守護神'}})]}
+  };
+  const skills = [
+    {id:'sk_write', name:'文字編織', icon:'feather', color:'#E59BB5', level:1, exp:0, desc:'日記、OC 小傳、世界觀筆記、劇本。把腦中的世界寫下來。', linkedOverrideId:'', perk:'', log:[], tags:['write'],
+      perks:[P(3, '句子的溫度', 'bellsTag', 10, '寫作類任務 +10% 鈴錢。', {tag:'write'}), P(5, '書頁收藏', 'dropTag', 15, '寫作類任務掉「舊書頁」的機率 +15%。', {tag:'write'}), P(8, '設定集作者', 'expTag', 20, '寫作類任務的技能經驗 +20%。', {tag:'write'}), P(10, '故事之心', 'pity', 1, '所有扭蛋機的保底再提前 1 抽。', {reward:{type:'title', partKind:'prefix', text:'書寫世界的'}})]},
+    {id:'sk_star', name:'觀星與水晶', icon:'gem', color:'#B39CE6', level:1, exp:0, desc:'水晶、月相、星空。讓直覺和石頭一起慢慢發光。', linkedOverrideId:'ro_crystal_01', perk:'', log:[], tags:['crystal'],
+      perks:[P(3, '晶簇共鳴', 'resonanceUp', 15, '今日共鳴的技能加成再 +15%。'), P(5, '月光露', 'dropTag', 20, '水晶月相類任務掉「月光露」的機率 +20%。', {tag:'crystal'}), P(8, '星圖', 'freePull', 1, '宇宙暗示機每天再多 1 次免費。'), P(10, '星辰導航', 'expTag', 25, '水晶月相類任務的技能經驗 +25%。', {tag:'crystal', reward:{type:'title', partKind:'suffix', text:'星圖繪師'}})]},
+    {id:'sk_home', name:'家園整理', icon:'home', color:'#D9A55A', level:1, exp:0, desc:'桌面、房間、收納、排行程。讓住的地方站在你這邊。', linkedOverrideId:'ro_floor_01', perk:'', log:[], tags:['home'],
+      perks:[P(3, '順手收納', 'bellsTag', 15, '家園類任務 +15% 鈴錢。', {tag:'home'}), P(5, '巧手工匠', 'craftRefund', 15, '合成時有 15% 機率退回 1 份素材。'), P(8, '整潔結界', 'bossWeak', 25, '用弱點打 Boss 的傷害 +25%。'), P(10, '理想家園', 'craftRefund', 10, '合成退回素材的機率再 +10%。', {reward:{type:'title', partKind:'prefix', text:'住在理想家園的'}})]},
+    {id:'sk_social', name:'社交與邊界', icon:'chat', color:'#F2A3BE', level:1, exp:0, desc:'回訊息、說不、和同頻的人聊天。關係剛剛好就是最好。', linkedOverrideId:'ro_filter_01', perk:'', log:[], tags:['social'],
+      perks:[P(3, '溫柔的拒絕', 'bellsTag', 15, '社交類任務 +15% 鈴錢。', {tag:'social'}), P(5, '心意絲線', 'dropTag', 20, '社交類任務掉「心意絲線」的機率 +20%。', {tag:'social'}), P(8, '同頻信號', 'affinity', 50, '和 NPC 的好感度成長 +50%。'), P(10, '安全距離', 'expTag', 25, '社交類任務的技能經驗 +25%。', {tag:'social', reward:{type:'title', partKind:'suffix', text:'溫柔守界人'}})]},
+    {id:'sk_body', name:'身體溫養', icon:'leaf', color:'#6CC95A', level:1, exp:0, desc:'伸展、散步、好好吃飯、喝水。身體是陪你最久的夥伴。', linkedOverrideId:'', perk:'', log:[], tags:['body'],
+      perks:[P(3, '小小伸展', 'bellsTag', 15, '身體類任務 +15% 鈴錢。', {tag:'body'}), P(5, '薄荷呼吸', 'dropTag', 15, '身體類任務掉「薄荷葉」的機率 +15%。', {tag:'body'}), P(8, '體力回復', 'focusDmg', 25, '專注對 Boss 的傷害 +25%。'), P(10, '活力循環', 'restedMax', 60, '休息存摺上限再 +60。', {reward:{type:'seals', amount:1}})]},
+    {id:'sk_dream', name:'夢境導航', icon:'moon', color:'#7F8CE0', level:1, exp:0, desc:'好好睡覺、記夢、睡前儀式、SATS。夜晚也是練習場。', linkedOverrideId:'ro_sats_01', perk:'', log:[], tags:['dream'],
+      perks:[P(3, '好眠', 'bellsTag', 15, '睡眠夢境類任務 +15% 鈴錢。', {tag:'dream'}), P(5, '夢貝殼', 'dropTag', 20, '睡眠夢境類任務掉「夢貝殼」的機率 +20%。', {tag:'dream'}), P(8, '清醒夢', 'expSpeed', 10, '遠征時間 −10%。'), P(10, '夢之守門人', 'fateBells', 30, '奇遇的鈴錢再 +30%。', {reward:{type:'title', partKind:'prefix', text:'在夢裡清醒的'}})]}
+  ];
+
+  /* ---------- 主線鏈（12 條） ---------- */
+  const chains = [
+    {id:'ch_art', name:'繪師之路', icon:'brush', color:'#F7A27C', done:'從一張畫到一整本作品集，你的手記得每一條線。', rewards:[{type:'seals', amount:3}, {type:'title', partKind:'suffix', text:'作品集的主人'}]},
+    {id:'ch_comm', name:'接案之路', icon:'wallet', color:'#C48D3F', done:'價目表、第一單、穩定排單。你的作品被好好地交到別人手上。', rewards:[{type:'seals', amount:3}, {type:'title', partKind:'suffix', text:'人氣繪師'}]},
+    {id:'ch_money', name:'存款之路', icon:'bells', color:'#E3B52E', done:'錢變成了溫柔的後盾。新家的鑰匙，正在慢慢成形。', rewards:[{type:'seals', amount:4}, {type:'item', itemId:'it_purse', amount:2}]},
+    {id:'ch_eng', name:'英文之路', icon:'book', color:'#5EB9E8', done:'從單字到小傳，英文變成你的另一支畫筆。', rewards:[{type:'seals', amount:3}, {type:'title', partKind:'prefix', text:'說著第二種語言的'}]},
+    {id:'ch_home', name:'家園之路', icon:'home', color:'#D9A55A', done:'房間開始站在你這邊了。', rewards:[{type:'seals', amount:2}, {type:'item', itemId:'it_key', amount:2}]},
+    {id:'ch_pets', name:'毛孩之路', icon:'paw', color:'#77C35B', done:'二十個小生命，都被你好好記得。', rewards:[{type:'seals', amount:3}, {type:'item', itemId:'it_treat', amount:3}]},
+    {id:'ch_manifest', name:'顯化之路', icon:'wand', color:'#A58BE8', done:'你已經住在那個現實裡了，只是還在慢慢搬家具。', rewards:[{type:'seals', amount:3}, {type:'title', partKind:'suffix', text:'現實改寫者'}]},
+    {id:'ch_shift', name:'穿梭之路', icon:'swirl', color:'#6FA3E8', done:'劇本、練習、專屬入睡法。門一直都在，你知道怎麼走。', rewards:[{type:'seals', amount:3}, {type:'item', itemId:'it_pack', amount:2}]},
+    {id:'ch_body', name:'身體之路', icon:'leaf', color:'#6CC95A', done:'身體記得你對它的溫柔。', rewards:[{type:'seals', amount:2}, {type:'item', itemId:'it_soup', amount:2}]},
+    {id:'ch_write', name:'文字之路', icon:'feather', color:'#E59BB5', done:'一個世界被你寫出來了。', rewards:[{type:'seals', amount:3}, {type:'title', partKind:'suffix', text:'說書人'}]},
+    {id:'ch_social', name:'邊界之路', icon:'chat', color:'#F2A3BE', done:'你學會了剛剛好的距離，留給真正同頻的人。', rewards:[{type:'seals', amount:2}, {type:'title', partKind:'prefix', text:'界線清楚又溫柔的'}]},
+    {id:'ch_dream', name:'夢境之路', icon:'moon', color:'#7F8CE0', done:'夜晚不再只是結束，也是另一扇門。', rewards:[{type:'seals', amount:2}, {type:'item', itemId:'it_quill', amount:2}]}
+  ];
+  const M = (chain, step, id, title, tags, o = {}) => q(id, title, 'main', tags, Object.assign({chain, chainStep: step, rewardBells: 1000 + step * 400, rewardTickets: 2 + step}, o));
+  const mainQuests = [
+    M('ch_art', 1, 'q6_m_art1', '畫完一張自己滿意的完整插畫', ['art'], {subs:['構圖草稿', '線稿', '上色', '收尾與簽名'], dropFragmentId:'fr_ink', dropQty:2}),
+    M('ch_art', 2, 'q6_m_art2', '連續 4 週，每週至少畫完一張', ['art'], {after:'q6_m_art1', target:4, note:'不需要連續的 4 週，任何 4 週都算。'}),
+    M('ch_art', 3, 'q6_m_art3', '整理一份 12 張的作品集', ['art'], {after:'q6_m_art2', needSkill:'sk_art:5', target:12}),
+    M('ch_art', 4, 'q6_m_art4', '把作品集公開展示一次（社群、比賽或投稿都可以）', ['art', 'social'], {after:'q6_m_art3'}),
+    M('ch_comm', 1, 'q6_m_cm1', '寫好委託說明與價目表', ['commission', 'write'], {subs:['列出可接的類型', '定好價格與加價項目', '寫委託須知與流程', '做一張價目表圖']}),
+    M('ch_comm', 3, 'q6_m_cm3', '累計完成 5 筆委託交稿', ['commission'], {after:'q_main_02', needSkill:'sk_caravan:3', target:5, track:{stat:'commissionsDelivered', per:1}, note:'記帳本裡把委託改成「已交稿」會自動 +1。'}),
+    M('ch_money', 1, 'q6_m_mo1', '讓三個帳戶各司其職，記帳一整週', ['money'], {target:7, track:{stat:'txCount', per:1}, note:'記帳本每記一筆就自動 +1，哪怕只是一杯飲料。'}),
+    M('ch_money', 3, 'q6_m_mo3', '存到 NT$10,000 新家基金', ['money'], {after:'q_main_01', subs:[{text:'NT$6,000', autoTWD:6000}, {text:'NT$8,000', autoTWD:8000}, {text:'NT$10,000 達成！', autoTWD:10000}], note:'存款到了會自動打勾。'}),
+    M('ch_eng', 1, 'q6_m_en1', '累積背完 100 個生活單字', ['english'], {target:10, note:'每背 10 個就 +1。'}),
+    M('ch_eng', 3, 'q6_m_en3', '用英文寫一篇 150 字的 OC 小傳', ['english', 'write'], {after:'q_main_03', needSkill:'sk_lang:5'}),
+    M('ch_home', 1, 'q6_m_ho1', '把繪圖桌整理成隨時能畫的狀態', ['home', 'art'], {subs:['清空桌面', '線材收成一束', '常用工具放在伸手可及的地方', '留一個放水杯的位置']}),
+    M('ch_home', 2, 'q6_m_ho2', '房間分區：睡覺區、畫畫區、毛孩區', ['home'], {after:'q6_m_ho1'}),
+    M('ch_home', 3, 'q6_m_ho3', '累計 7 天讓地面保持清爽', ['home'], {after:'q6_m_ho2', target:7}),
+    M('ch_pets', 1, 'q6_m_pe1', '幫每一組毛孩建立照護檔案', ['pets'], {note:'在「生活 → 毛孩」新增或整理每一組，寫下名字、數量與小筆記。'}),
+    M('ch_pets', 2, 'q6_m_pe2', '累計 14 天完成毛孩照護打卡', ['pets'], {after:'q6_m_pe1', target:14, track:{stat:'petCareDays', per:1}, note:'有打卡的日子會自動 +1。'}),
+    M('ch_pets', 3, 'q6_m_pe3', '幫毛孩們做一次完整的健康檢查紀錄', ['pets'], {after:'q6_m_pe2', needSkill:'sk_beast:5', subs:['牙齒', '指甲', '毛況與皮膚', '體重或食量', '寫下需要回診的']}),
+    M('ch_manifest', 1, 'q6_m_ma1', '寫好 10 條屬於自己的核心肯定語', ['manifest', 'write'], {target:10, track:{stat:'affCount', per:1}, note:'在肯定語 App 每新增一條就自動 +1。'}),
+    M('ch_manifest', 2, 'q6_m_ma2', '累計 21 個晚上睡前做 SATS', ['manifest', 'dream'], {after:'q6_m_ma1', target:21}),
+    M('ch_manifest', 3, 'q6_m_ma3', '寫一封「已經實現了」的感謝信給未來的自己', ['manifest', 'write'], {after:'q6_m_ma2', note:'在信箱回覆「4D 未來的自己」也可以。'}),
+    M('ch_shift', 1, 'q6_m_sh1', '完成一份完整的 DR 劇本', ['shift', 'write'], {subs:['世界與場景', '我的身分', '重要的人', '房間的細節', '抵達那一刻的感覺']}),
+    M('ch_shift', 2, 'q6_m_sh2', '累計 20 次穿梭練習紀錄', ['shift'], {after:'q6_m_sh1', target:20, track:{stat:'practiceLogs', per:1}, note:'Shifting 或念力記一筆就會自動 +1。'}),
+    M('ch_shift', 3, 'q6_m_sh3', '設計一套自己的專屬入睡法', ['shift', 'dream'], {after:'q6_m_sh2', needSkill:'sk_shift:5'}),
+    M('ch_body', 1, 'q6_m_bo1', '找出 3 個自己喜歡的伸展動作', ['body'], {target:3}),
+    M('ch_body', 2, 'q6_m_bo2', '一個月內累計散步 15 次', ['body'], {after:'q6_m_bo1', target:15}),
+    M('ch_body', 3, 'q6_m_bo3', '連續一週固定喝水與吃飯的節奏', ['body', 'care'], {after:'q6_m_bo2', target:7}),
+    M('ch_write', 1, 'q6_m_wr1', '幫一個 OC 寫 300 字的小故事', ['write', 'art']),
+    M('ch_write', 2, 'q6_m_wr2', '整理一份世界觀設定筆記', ['write'], {after:'q6_m_wr1', subs:['地理與氣候', '物種與居民', '日常與文化', '一條奇怪的規則']}),
+    M('ch_write', 3, 'q6_m_wr3', '完成一篇 3,000 字的短篇', ['write'], {after:'q6_m_wr2', needSkill:'sk_write:5', target:6, note:'每寫 500 字就 +1。'}),
+    M('ch_social', 1, 'q6_m_so1', '寫下自己的 3 條社交邊界', ['social', 'write'], {target:3}),
+    M('ch_social', 2, 'q6_m_so2', '練習一次溫柔地說「不」', ['social'], {after:'q6_m_so1', note:'可以是拒絕一個邀約、晚點回訊息，或告訴對方你需要獨處。'}),
+    M('ch_social', 3, 'q6_m_so3', '和一個同頻的人好好聊一次天', ['social'], {after:'q6_m_so2'}),
+    M('ch_dream', 1, 'q6_m_dr1', '累計 7 天寫夢境筆記', ['dream', 'write'], {target:7}),
+    M('ch_dream', 2, 'q6_m_dr2', '建立一套固定的睡前儀式', ['dream', 'care'], {after:'q6_m_dr1', subs:['關大燈開小燈', '放一首固定的歌', '寫一句今天的感謝', '手機放遠一點']}),
+    M('ch_dream', 3, 'q6_m_dr3', '記錄一次清醒夢或印象很深的夢', ['dream', 'shift'], {after:'q6_m_dr2', needSkill:'sk_dream:3'})
+  ];
+  const chainPatch = {q_main_01:{chain:'ch_money', chainStep:2, after:'q6_m_mo1', tags:['money'], autoTWD:[1000, 2000, 3500, 5000]}, q_main_02:{chain:'ch_comm', chainStep:2, after:'q6_m_cm1', tags:['commission', 'art']}, q_main_03:{chain:'ch_eng', chainStep:2, after:'q6_m_en1', tags:['english']}};
+
+  /* ---------- 最小版（1～3 分鐘） ---------- */
+  const L = (id, title, tags, o) => q(id, title, 'low', tags, o);
+  const lowQuests = [
+    L('q6_l01', '把水杯裝滿放在手邊', ['body'], {durationMin:1}), L('q6_l02', '站起來伸個懶腰 10 秒', ['body'], {durationMin:1}),
+    L('q6_l03', '打開窗戶換 1 分鐘的空氣', ['home', 'care']), L('q6_l04', '擦一下眼鏡或手機螢幕', ['care'], {durationMin:1}),
+    L('q6_l05', '把一件衣服放回它該在的地方', ['home'], {durationMin:1}), L('q6_l06', '洗一個杯子', ['home']),
+    L('q6_l07', '擦一次乳液或護手霜', ['care'], {durationMin:1}), L('q6_l08', '吃一口有營養的東西', ['body'], {durationMin:1, note:'一片吐司、一顆水果、一口飯，都算。'}),
+    L('q6_l09', '對自己說一句「我已經做得很好了」', ['manifest', 'mind'], {durationMin:1}), L('q6_l10', '讀一條自己的肯定語', ['manifest'], {durationMin:1}),
+    L('q6_l11', '畫一個圓、一個三角形、一條波浪', ['art'], {durationMin:1}), L('q6_l12', '幫腦中的 OC 想一個口頭禪', ['art', 'write']),
+    L('q6_l13', '念一個英文單字三次', ['english'], {durationMin:1}), L('q6_l14', '看一眼今天的月相', ['crystal'], {durationMin:1}),
+    L('q6_l15', '摸一顆水晶，深呼吸一次', ['crystal', 'mind'], {durationMin:1}), L('q6_l16', '抽一張牌，只看圖不看牌義', ['tarot'], {durationMin:1}),
+    L('q6_l17', '幫毛孩的水碗加水', ['pets'], {durationMin:1}), L('q6_l18', '叫一隻毛孩的名字，等牠看你', ['pets'], {durationMin:1}),
+    L('q6_l19', '把桌上一張紙丟掉或收好', ['home'], {durationMin:1}), L('q6_l20', '記下一筆今天的花費', ['money'], {durationMin:1}),
+    L('q6_l21', '寫下一句今天的心情', ['mind', 'write'], {durationMin:1}), L('q6_l22', '閉眼想像夢想房間 30 秒', ['shift', 'manifest'], {durationMin:1}),
+    L('q6_l23', '刷牙（只刷一面也算）', ['care']), L('q6_l24', '用溫水洗手，慢慢搓 20 秒', ['care'], {durationMin:1}),
+    L('q6_l25', '把手機放到另一個房間 3 分鐘', ['mind']), L('q6_l26', '看窗外最遠的東西 20 秒', ['body'], {durationMin:1}),
+    L('q6_l27', '回一則簡單的訊息（貼圖也算）', ['social'], {durationMin:1}), L('q6_l28', '把明天要穿的衣服拿出來', ['home', 'care']),
+    L('q6_l29', '躺下來，把腳抬高靠牆 1 分鐘', ['body', 'mind'], {durationMin:1}), L('q6_l30', '打開喜歡的歌聽一首', ['mind'], {durationMin:3}),
+    L('q6_l31', '整理手機裡的 3 張截圖', ['home']), L('q6_l32', '幫植物澆一點水', ['home', 'pets'], {durationMin:1}),
+    L('q6_l33', '在便條紙寫下一個想畫的東西', ['art'], {durationMin:1}), L('q6_l34', '關燈前對房間說晚安', ['dream'], {durationMin:1})
+  ];
+
+  /* ---------- 日常 ---------- */
+  const Dq = (id, title, tags, o) => q(id, title, 'daily', tags, o);
+  const dailyQuests = [
+    Dq('q6_d01', '畫 10 分鐘的手部或臉部練習', ['art'], {durationMin:10}), Dq('q6_d02', '上色練習：只用 3 個顏色畫一個小物', ['art'], {durationMin:15}),
+    Dq('q6_d03', '寫 100 字的 OC 日常小片段', ['write', 'art'], {durationMin:15}), Dq('q6_d04', '聽 10 分鐘英文 podcast 或影片', ['english'], {durationMin:10}),
+    Dq('q6_d05', '用英文寫 3 句今天的事', ['english', 'write'], {durationMin:10}), Dq('q6_d06', '每日一牌，寫一句自己的解讀', ['tarot', 'write'], {durationMin:5}),
+    Dq('q6_d07', '睡前寫一句感謝', ['manifest', 'dream'], {durationMin:3, energyFit:['low', 'steady', 'surge']}), Dq('q6_d08', '散步 15 分鐘（家附近繞一圈就好）', ['body'], {durationMin:15}),
+    Dq('q6_d09', '吃一頓有菜有肉的正餐', ['body', 'care'], {durationMin:20}), Dq('q6_d10', '喝滿 1,500 毫升的水', ['body'], {durationMin:0, rolling:true, energyFit:['low', 'steady', 'surge']}),
+    Dq('q6_d11', '洗澡（Lv.2 完整版）', ['care'], {durationMin:20}), Dq('q6_d12', '清一次貓砂或兔兔墊料', ['pets'], {durationMin:15}),
+    Dq('q6_d13', '陪毛孩玩 10 分鐘', ['pets', 'mind'], {durationMin:10, energyFit:['low', 'steady', 'surge']}), Dq('q6_d14', '收好一個區域：桌面或床邊', ['home'], {durationMin:10}),
+    Dq('q6_d15', '記帳：把今天的收支都記下來', ['money'], {durationMin:5, energyFit:['low', 'steady', 'surge']}), Dq('q6_d16', '查看一次委託進度，回覆客人', ['commission', 'social'], {durationMin:10}),
+    Dq('q6_d17', '冥想或呼吸練習 5 分鐘', ['mind', 'shift'], {durationMin:5, energyFit:['low', 'steady', 'surge']}), Dq('q6_d18', '念力練習 5 分鐘', ['shift'], {durationMin:5}),
+    Dq('q6_d19', 'Tulpa 陪伴時光 10 分鐘', ['shift', 'social'], {durationMin:10}), Dq('q6_d20', '睡前 30 分鐘不滑手機', ['dream', 'mind'], {durationMin:30, rolling:true}),
+    Dq('q6_d21', '寫夢境筆記（記得多少寫多少）', ['dream', 'write'], {durationMin:5, energyFit:['low', 'steady', 'surge']}), Dq('q6_d22', '和家人說一句早安或晚安', ['social'], {durationMin:1, energyFit:['low', 'steady', 'surge']}),
+    Dq('q6_d23', '看一眼存款進度，對它說聲謝謝', ['money', 'manifest'], {durationMin:2, energyFit:['low', 'steady', 'surge']})
+  ];
+
+  /* ---------- 每週 ---------- */
+  const W = (id, title, tags, o) => q(id, title, 'weekly', tags, o);
+  const weeklyQuests = [
+    W('q6_w01', '畫完一張完整的 OC 半身像', ['art'], {durationMin:120, dropFragmentId:'fr_ink', dropQty:2}), W('q6_w02', '整理本週的作品，挑一張發到社群', ['art', 'social'], {durationMin:20}),
+    W('q6_w03', '讀完一篇英文短文或一章英文書', ['english', 'study'], {durationMin:30}), W('q6_w04', '三張牌陣：本週的我、要放下的、要迎接的', ['tarot'], {durationMin:15}),
+    W('q6_w05', '清洗一次水晶並放在窗台曬月光', ['crystal'], {durationMin:10}), W('q6_w06', '換一次床單或枕頭套', ['home', 'care'], {durationMin:20}),
+    W('q6_w07', '整理一次毛孩用品與飼料存量', ['pets', 'home'], {durationMin:20}), W('q6_w08', '看一次本週的收支，寫一句心得', ['money'], {durationMin:15}),
+    W('q6_w09', '更新一次 DR 劇本的細節', ['shift', 'write'], {durationMin:20}), W('q6_w10', '傳一則訊息給很久沒聊的朋友', ['social'], {durationMin:5}),
+    W('q6_w11', '洗一次頭並好好吹乾', ['care'], {durationMin:30}), W('q6_w12', '出門曬太陽 20 分鐘', ['body', 'mind'], {durationMin:20}),
+    W('q6_w13', '寫一頁世界觀或物種設定', ['write', 'art'], {durationMin:30}), W('q6_w14', '丟掉 5 樣不需要的東西', ['home'], {durationMin:15})
+  ];
+
+  /* ---------- 每月、每季、年度 ---------- */
+  const monthlyQuests = [
+    q('q6_mo01', '這個月畫 4 張 OC 小圖', 'monthly', ['art'], {target:4, dropFragmentId:'fr_ink', dropQty:2}),
+    q('q6_mo02', '這個月讀完一本書（中英文都可以）', 'monthly', ['study', 'english'], {target:4, note:'每讀完四分之一就 +1。'}),
+    q('q6_mo03', '新月：寫下這個月的 3 個意圖', 'monthly', ['manifest', 'crystal'], {target:3, moon:'new'}),
+    q('q6_mo04', '滿月：替水晶淨化、寫下這個月的收成', 'monthly', ['crystal', 'manifest'], {moon:'full', dropFragmentId:'fr_moon', dropQty:2}),
+    q('q6_mo05', '這個月存下一筆固定的錢', 'monthly', ['money'], {note:'多少都可以，重點是有存。'}),
+    q('q6_mo06', '整理一次衣櫃的一層', 'monthly', ['home']),
+    q('q6_mo07', '幫所有毛孩剪一次指甲或梳一次毛', 'monthly', ['pets'], {target:3}),
+    q('q6_mo08', '這個月完成 10 次 Shifting 或念力練習', 'monthly', ['shift'], {target:10, track:{stat:'practiceLogs', per:1}}),
+    q('q6_mo09', '月底寫一封信給下個月的自己', 'monthly', ['write', 'manifest'])
+  ];
+  const seasonalQuests = [
+    q('q6_se01', '春季慶典：整理房間的一個角落，放一盆植物', 'seasonal', ['home'], {season:'spring'}),
+    q('q6_se02', '春季慶典：畫一張櫻花或新芽的小圖', 'seasonal', ['art'], {season:'spring', dropFragmentId:'fr_ink', dropQty:2}),
+    q('q6_se03', '夏季慶典：做一杯冰飲，坐在冷氣房畫畫', 'seasonal', ['care', 'art'], {season:'summer'}),
+    q('q6_se04', '夏季慶典：幫毛孩們準備涼墊或冰水', 'seasonal', ['pets'], {season:'summer'}),
+    q('q6_se05', '秋季慶典：寫一篇 OC 的秋天小故事', 'seasonal', ['write'], {season:'autumn'}),
+    q('q6_se06', '秋季慶典：整理一年的收支與存款曲線', 'seasonal', ['money'], {season:'autumn'}),
+    q('q6_se07', '冬季慶典：泡一杯熱可可，抽一次年度牌陣', 'seasonal', ['tarot', 'care'], {season:'winter', dropFragmentId:'fr_moon', dropQty:2})
+  ];
+  const yearlyQuests = [
+    q('q6_y01', '年度史詩：完成 50 張作品', 'yearly', ['art'], {target:50, dropFragmentId:'fr_ink', dropQty:6}),
+    q('q6_y02', '年度史詩：英文讀完 3 本書', 'yearly', ['english', 'study'], {target:3}),
+    q('q6_y03', '年度史詩：存到新家基金的一半', 'yearly', ['money'], {target:12, note:'每月存到計畫的金額就 +1。'}),
+    q('q6_y04', '年度史詩：寫完一整本 OC 物種與世界觀設定書', 'yearly', ['write', 'art'], {target:10}),
+    q('q6_y05', '年度史詩：一整年都有好好照顧毛孩（累計打卡 200 次）', 'yearly', ['pets'], {target:20, track:{stat:'petCares', per:10}, note:'每打卡 10 次會自動 +1。'})
+  ];
+  /* ---------- 隱藏任務：條件達成才會出現 ---------- */
+  const hiddenQuests = [
+    q('q6_h01', '隱藏：給自己辦一場小小的 100 件任務慶祝會', 'main', ['mind', 'care'], {hidden:true, reveal:{stat:'questsDone', gte:100}, revealHint:'累積完成很多任務之後會出現', rewardBells:500, rewardTickets:2}),
+    q('q6_h02', '隱藏：寫一封信感謝陪你 30 天的自己', 'main', ['write', 'manifest'], {hidden:true, reveal:{stat:'loginDays', gte:30}, revealHint:'回到島上很多天之後會出現', rewardBells:400}),
+    q('q6_h03', '隱藏：為擊敗的 Boss 畫一張 Q 版紀念圖', 'main', ['art'], {hidden:true, reveal:{stat:'bossesDefeated', gte:3}, revealHint:'打倒幾隻 Boss 之後會出現', rewardBells:450, rewardTickets:1}),
+    q('q6_h04', '隱藏：用遠征帶回的單字寫一首小詩', 'main', ['english', 'write'], {hidden:true, reveal:{stat:'expeditionsDone', gte:10}, revealHint:'夥伴們出門很多次之後會出現', rewardBells:400}),
+    q('q6_h05', '隱藏：把三張最喜歡的塔羅牌畫成自己的版本', 'main', ['tarot', 'art'], {hidden:true, reveal:{stat:'tarotDexAll', gte:30}, revealHint:'塔羅圖鑑收集到一定數量會出現', rewardBells:600, rewardTickets:2}),
+    q('q6_h06', '隱藏：幫毛孩守護隊畫一張全員合照', 'main', ['pets', 'art'], {hidden:true, reveal:{stat:'petCares', gte:60}, revealHint:'毛孩照護打卡很多次之後會出現', rewardBells:500, rewardTickets:1}),
+    q('q6_h07', '隱藏：用合成出來的道具辦一場「工坊開放日」', 'main', ['home', 'social'], {hidden:true, reveal:{stat:'crafted', gte:15}, revealHint:'合成很多次之後會出現', rewardBells:400}),
+    q('q6_h08', '隱藏：休息日也算數——今天什麼都不做，只照顧自己', 'daily', ['care', 'mind'], {hidden:true, reveal:{stat:'lowDone', gte:30}, revealHint:'做了很多最小版任務之後會出現', rewardBells:300, energyFit:['low', 'steady', 'surge']})
+  ];
+
+  return {fragments, items, skillPatch, skills, chains, chainPatch,
+    quests:[...mainQuests, ...lowQuests, ...dailyQuests, ...weeklyQuests, ...monthlyQuests, ...seasonalQuests, ...yearlyQuests, ...hiddenQuests]};
+})();
+
+/* ===================== Part B：市集、工坊、冒險 ===================== */
+Object.assign(CONTENT_V6, (() => {
+  /* ---------- 商城（+34）：13 鈴錢 ≈ NT$1；NT$200 以上預設先冷靜 ---------- */
+  const SI = (id, title, category, twd, desc, o = {}) => Object.assign({id, title, category, costBells: o.bells || Math.max(300, Math.round(twd * 13 / 5) * 5), realMoneyCostTWD: twd, requiresDepositGoalTWD: 0, needsCoolingLock: twd >= 200, coolingHours: 24, description: desc, gameTag: ''}, o);
+  const shop = [
+    SI('shop6_tea', '無糖紅茶一杯', '日常快樂券', 25, '冰的或熱的都好，慢慢喝。'), SI('shop6_milktea', '雪藏奶茶', '日常快樂券', 70, '那一杯冰冰涼涼的。'),
+    SI('shop6_choco', '巧克力冰沙', '日常快樂券', 75, '甜甜的、涼涼的，今天值得。'), SI('shop6_nugget', '麥當勞雞塊（不沾醬）', '日常快樂券', 60, '原味就是最好吃的。'),
+    SI('shop6_dessert', '便利商店甜點一個', '日常快樂券', 45, '挑一個看起來最可愛的。'), SI('shop6_cocoa', '熱可可一杯', '日常快樂券', 55, '雙手捧著，暖暖的。'),
+    SI('shop6_pudding', '布丁一個', '日常快樂券', 30, '軟軟的，一口一口吃。'), SI('shop6_popsicle', '冰棒一支', '日常快樂券', 25, '熱的時候最需要。'),
+    SI('shop6_sushi', '迴轉壽司一餐', '美食與收藏券', 300, '挑自己喜歡的盤子就好。'), SI('shop6_kfc', '韓式炸雞', '美食與收藏券', 350, '配一部喜歡的劇。'),
+    SI('shop6_curry', '日式咖哩飯', '美食與收藏券', 220, '濃濃的、暖暖的。'), SI('shop6_unagi', '鰻魚飯', '美食與收藏券', 380, '慢慢吃，好好享受。'),
+    SI('shop6_capsule', '一顆實體扭蛋', '美食與收藏券', 120, '轉轉看，現實裡的驚喜。'), SI('shop6_tape', '貼紙或紙膠帶一捲', '美食與收藏券', 80, '貼在手帳或繪圖桌上。'),
+    SI('shop6_brush', '新的筆刷或素材包', '創作與學習', 150, '讓下一張畫有新的手感。'), SI('shop6_book', '一本想讀很久的書', '創作與學習', 300, '放在床邊，想讀就讀。'),
+    SI('shop6_sketch', '好用的速寫本', '創作與學習', 180, '第一頁可以亂畫。'), SI('shop6_engbook', '英文繪本或小說一本', '創作與學習', 250, '先挑圖多的、字少的。'),
+    SI('shop6_pen', '一支新的代針筆', '創作與學習', 60, '線條會變得好穩。'), SI('shop6_drawtime', '純畫畫 2 小時（不接單、不趕稿）', '創作與學習', 0, '只畫自己想畫的。', {bells:600}),
+    SI('shop6_sleepin', '睡到自然醒券', '休息與體驗', 0, '不設鬧鐘，醒來就是剛剛好的時間。', {bells:500}), SI('shop6_bath', '泡澡加入浴鹽', '休息與體驗', 50, '水溫剛好，放一首歌。'),
+    SI('shop6_anime', '動畫連看 3 集', '休息與體驗', 0, '不用內疚，這也是充電。', {bells:450}), SI('shop6_gametime', '玩動森或星露谷 2 小時', '休息與體驗', 0, '去島上或農場走走。', {bells:500}),
+    SI('shop6_cafe', '去咖啡廳畫畫一下午', '休息與體驗', 150, '點一杯喜歡的，坐靠窗的位子。'), SI('shop6_movie', '在家看一部電影', '休息與體驗', 0, '燈關小，零食準備好。', {bells:400}),
+    SI('shop6_candle', '香氛蠟燭一個', '休息與體驗', 250, '挑一個森林或木頭的味道。'), SI('shop6_pettoy', '毛孩新玩具', '毛孩與家', 120, '看牠們玩得很開心。'),
+    SI('shop6_hay', '兔兔新鮮牧草加量', '毛孩與家', 150, '提摩西草多一包。'), SI('shop6_plant', '一盆小植物', '毛孩與家', 120, '放在窗邊，每天看它長。'),
+    SI('shop6_sheet', '新的床單或抱枕套', '毛孩與家', 350, '換上去的那一晚會睡得特別好。'), SI('shop6_spray', '房間香氛噴霧', '毛孩與家', 200, '選毛孩也安全的那種。'),
+    SI('shop6_trip', '台中周邊一日小旅行', '終極自由體驗券', 1200, '一個人或和喜歡的人，去一個沒去過的地方。'),
+    SI('shop6_game', '一套想玩很久的遊戲', '終極自由體驗券', 1500, '存款到了再買，玩得更安心。', {requiresDepositGoalTWD:8000})
+  ];
+
+  /* ---------- 扭蛋：既有兩台加料 + 5 台新機 ---------- */
+  let gn = 0; const G = (mid, rarity, weight, title, detail, kind, o = {}) => Object.assign({id:`gc6_${mid.slice(0, 3)}_${++gn}`, machineId: mid, rarity, weight, title, detail, kind, budgetTWD: 0}, o);
+  const hintAdd = [
+    G('universe_hint', 'N', 28, '假設提示：用過去式說一次願望', '「我很高興我已經……」寫下一句。', 'hint'), G('universe_hint', 'N', 28, '3 分鐘英文：sketch / doodle / outline', '各造一句跟今天畫畫有關的句子。', 'english'),
+    G('universe_hint', 'N', 25, '塔羅微提示：權杖王牌', '一個新的點子正在發芽，今天先寫下來就好。', 'tarot'), G('universe_hint', 'N', 25, 'OC 隨機靈感：月光下的郵差黑貓', '配色：夜藍 × 銀灰。只畫剪影。', 'oc_spark'),
+    G('universe_hint', 'N', 22, '假設提示：今天的「我已經」清單', '寫 3 條「我已經……」，越小越好。', 'hint'), G('universe_hint', 'R', 14, '3 分鐘英文：I deserve…', '用 I deserve 開頭寫 2 句肯定語。', 'english'),
+    G('universe_hint', 'R', 14, '塔羅微提示：聖杯三', '和喜歡的人（或毛孩）分享一件小開心。', 'tarot'), G('universe_hint', 'R', 12, 'OC 隨機靈感：暗夜學院的圖書管理員', '配色：墨綠 × 舊金。手上拿一盞小提燈。', 'oc_spark'),
+    G('universe_hint', 'R', 12, 'SATS 小劇本：新房間的第一個早晨', '想像陽光照在新繪圖桌上，空氣涼涼的。', 'hint'), G('universe_hint', 'SR', 7, '宇宙暗示：今天的你剛剛好', '不需要先變成誰，現在就是對的版本。', 'hint'),
+    G('universe_hint', 'SR', 6, 'OC 隨機靈感：森林裡開茶館的鹿角少年', '配色：苔綠 × 奶油白。畫他泡茶的手。', 'oc_spark'), G('universe_hint', 'SSR', 2, '宇宙大暗示：門已經開了', '今晚睡前想一次「已經抵達」的畫面，然後安心睡。', 'hint', {reward:{type:'seals', amount:1}})
+  ];
+  const rewardAdd = [
+    G('reality_reward', 'N', 28, '無糖紅茶一杯', '冰的熱的都好。', 'reward', {budgetTWD:25}), G('reality_reward', 'N', 26, '布丁一個', '軟軟的，一口一口。', 'reward', {budgetTWD:30}),
+    G('reality_reward', 'N', 24, '20 分鐘看喜歡的影片', '不用內疚，這是充電。', 'reward'), G('reality_reward', 'N', 22, '冰棒一支', '熱的時候最需要。', 'reward', {budgetTWD:25}),
+    G('reality_reward', 'R', 14, '雪藏奶茶', '那一杯冰冰涼涼的。', 'reward', {budgetTWD:70}), G('reality_reward', 'R', 14, '麥當勞雞塊（不沾醬）', '原味就好。', 'reward', {budgetTWD:60}),
+    G('reality_reward', 'R', 12, '貼紙或紙膠帶一捲', '貼在手帳上。', 'reward', {budgetTWD:80}), G('reality_reward', 'R', 10, '巧克力冰沙', '甜甜的、涼涼的。', 'reward', {budgetTWD:75}),
+    G('reality_reward', 'SR', 5, '日式咖哩飯', '濃濃暖暖的一餐。', 'reward', {budgetTWD:220}), G('reality_reward', 'SR', 5, '新的筆刷或素材包', '下一張畫的新手感。', 'reward', {budgetTWD:150}),
+    G('reality_reward', 'SSR', 1, '迴轉壽司一餐', '挑自己喜歡的盤子。', 'reward', {budgetTWD:300}), G('reality_reward', 'SSR', 1, '一本想讀很久的書', '宇宙送你的。', 'reward', {budgetTWD:300})
+  ];
+  const J = (r, w, t, d, twd = 0) => G('small_joys', r, w, t, d, 'reward', {budgetTWD: twd});
+  const smallJoys = [
+    J('N', 30, '15 分鐘耍廢券', '躺著、滑手機、看毛孩都可以。'), J('N', 30, '睡前多看一集', '今天允許晚一點點。'), J('N', 28, '聽一整張喜歡的專輯', '不做別的事。'),
+    J('N', 26, '窩在被子裡 10 分鐘', '什麼都不用想。'), J('N', 26, '換上最舒服的睡衣', '現在就換。'), J('N', 24, '泡一杯熱可可', '家裡有的就好。'),
+    J('N', 22, '冰棒一支', '咬一口就涼了。', 25), J('N', 22, '布丁一個', '軟軟的。', 30), J('R', 14, '去便利商店挑一個甜點', '挑最可愛的那個。', 45),
+    J('R', 14, '玩遊戲 1 小時', '動森、星露谷、寶可夢任選。'), J('R', 12, '純畫畫 1 小時（不接單）', '只畫想畫的。'), J('R', 12, '無糖紅茶一杯', '慢慢喝。', 25),
+    J('R', 10, '抱著毛孩午睡', '這是最高級的充電。'), J('SR', 6, '雪藏奶茶', '那一杯。', 70), J('SR', 6, '動畫連看 3 集', '充電中，請勿打擾。'),
+    J('SR', 5, '睡到自然醒券', '不設鬧鐘。'), J('SSR', 2, '一整個下午什麼都不安排', '想做什麼就做什麼。'), J('SSR', 1, '麥當勞雞塊（不沾醬）＋可樂', '原味的快樂。', 90)
+  ];
+  const MT = (r, w, t, d, reward) => G('materials', r, w, t, d, 'loot', {reward});
+  const mats = [
+    MT('N', 26, '夜墨水 ×2', '畫畫用的深藍色墨水。', {type:'fragment', fragmentId:'fr_ink', amount:2}), MT('N', 26, '舊書頁 ×2', '有溫柔字跡的書頁。', {type:'fragment', fragmentId:'fr_page', amount:2}),
+    MT('N', 24, '苔絨球 ×2', '毛孩很喜歡。', {type:'fragment', fragmentId:'fr_moss', amount:2}), MT('N', 24, '薄荷葉 ×2', '一片就清爽。', {type:'fragment', fragmentId:'fr_mint', amount:2}),
+    MT('N', 22, '金幣花 ×2', '花瓣是小金幣。', {type:'fragment', fragmentId:'fr_coin', amount:2}), MT('N', 22, '星砂 ×3', '亮晶晶。', {type:'fragment', fragmentId:'fr_stardust', amount:3}),
+    MT('N', 20, '可可星塵 ×2', '甜甜的。', {type:'fragment', fragmentId:'fr_cocoa', amount:2}), MT('N', 20, '靈感羽毛 ×2', '輕輕的。', {type:'fragment', fragmentId:'fr_feather', amount:2}),
+    MT('R', 12, '月光露 ×2', '夜裡收集的露水。', {type:'fragment', fragmentId:'fr_moon', amount:2}), MT('R', 12, '夢貝殼 ×2', '貼在耳邊能聽見夢。', {type:'fragment', fragmentId:'fr_shell', amount:2}),
+    MT('R', 12, '心意絲線 ×2', '把關係縫得剛剛好。', {type:'fragment', fragmentId:'fr_thread', amount:2}), MT('R', 10, '幸運四葉草 ×2', '搓一搓會變鈴錢。', {type:'fragment', fragmentId:'fr_clover', amount:2}),
+    MT('R', 10, '幸運餅乾', '接下來 5 個任務掉素材機率 +25%。', {type:'item', itemId:'it_cookie', amount:1}), MT('R', 10, '專注薄荷糖', '專注打 Boss 的傷害 +50%。', {type:'item', itemId:'it_mint', amount:1}),
+    MT('SR', 5, '古老卷軸碎片 ×2', '很難找到的那種。', {type:'fragment', fragmentId:'fr_scroll', amount:2}), MT('SR', 5, '飯店房卡碎片 ×2', '離那一晚又近了一點。', {type:'fragment', fragmentId:'fr_hotel', amount:2}),
+    MT('SR', 4, '靈感羽毛筆', '接下來 3 個任務技能經驗 ×2。', {type:'item', itemId:'it_quill', amount:1}), MT('SR', 4, '共鳴線香', '自己挑今天的共鳴。', {type:'item', itemId:'it_incense', amount:1}),
+    MT('SSR', 2, '素材大禮包', '每一種新素材各 2 份。', {type:'pack', amount:2, label:'素材大禮包'}), MT('SSR', 1, '星輝印章 ×1', '真的抽到了！', {type:'seals', amount:1})
+  ];
+  const T = (r, w, kind, text, d) => G('cosmetic', r, w, `${kind === 'prefix' ? '前綴' : '後綴'}「${text}」`, d, 'title', {reward:{type:'title', partKind:kind, text}});
+  const cos = [
+    T('N', 24, 'prefix', '喝著熱可可的', '暖暖的稱號。'), T('N', 24, 'prefix', '帶著黑貓的', '牠會一直跟著你。'), T('N', 22, 'prefix', '森林深處的', '有樹的地方就是家。'),
+    T('N', 22, 'suffix', '見習魔女', '掃帚還不太會飛。'), T('N', 22, 'suffix', '鄉間畫家', '畫風景，也畫毛孩。'), T('N', 20, 'prefix', '慢慢來的', '慢慢來比較快。'),
+    T('N', 20, 'suffix', '圖書館常客', '最裡面那個位子是你的。'), T('N', 20, 'prefix', '雨天出門的', '帶著一把好看的傘。'), T('R', 12, 'prefix', '暗夜學院的', '燭光、舊書、羽毛筆。'),
+    T('R', 12, 'suffix', '月相觀測員', '每天看一眼月亮。'), T('R', 12, 'prefix', '收集星星的', '口袋裡都是亮晶晶。'), T('R', 10, 'suffix', '茶館老闆', '今天也開門了。'),
+    T('R', 10, 'prefix', '苔蘚小屋的', '屋頂長著軟軟的苔。'), T('SR', 5, 'suffix', '森林守護者', '樹們都認得你。'), T('SR', 5, 'prefix', '被宇宙偏愛的', '你本來就是。'),
+    T('SR', 4, 'suffix', '幻想生物學家', '每一個物種都有名字。'), T('SSR', 2, 'suffix', '島嶼之主', '這座島是你的。'), T('SSR', 1, 'prefix', '已經抵達的', '不是將要，是已經。')
+  ];
+  const MEM = (r, w, src, t) => G('memory', r, w, t, '', 'memory', {src, noDup:true});
+  const memory = [MEM('N', 30, 'quest', '過去完成的任務'), MEM('N', 22, 'tarot', '過去抽到的牌'), MEM('N', 20, 'mood', '過去的心情'), MEM('R', 14, 'override', '過去的覆寫'),
+    MEM('R', 12, 'mail', '過去收到的信'), MEM('SR', 6, 'expedition', '過去的遠征'), MEM('SSR', 2, 'chronicle', '吟遊詩篇')];
+  const FB = (r, w, kind, t, d) => G('fantasy_box', r, w, t, d, kind);
+  const fbox = [
+    FB('N', 24, 'oc_new', '雨天郵局的兔耳郵差', '總是比信件晚一步到，但會帶傘給收件人。'), FB('N', 24, 'oc_new', '會發光的苔蘚精靈', '只在有人難過的晚上亮起來。'),
+    FB('N', 22, 'oc_new', '暗夜學院的轉學生', '行李箱裡裝著一整個縮小的森林。'), FB('N', 22, 'oc_new', '黑貓模樣的圖書館守衛', '白天睡覺，晚上替書頁守夜。'),
+    FB('N', 20, 'oc_new', '在海邊收集夢的少年', '每個貝殼裡住著一個沒做完的夢。'), FB('N', 20, 'oc_new', '茶館裡的狐狸店長', '會依照客人的心情調一杯茶。'),
+    FB('N', 20, 'shift_new', '浮空圖書館小鎮', '書架長在雲上，每天早上會換一次排列。'), FB('N', 18, 'shift_new', '永遠是秋天的森林學院', '宿舍窗外是金色的樹，冷氣永遠剛剛好。'),
+    FB('R', 12, 'oc_new', '用星砂畫畫的見習魔女', '畫出來的東西會活十分鐘。'), FB('R', 12, 'oc_new', '只在滿月出現的郵差鹿', '送的都是寄錯時間的信。'),
+    FB('R', 12, 'shift_new', '毛孩會說話的山間小屋', '二十隻毛孩輪流跟你報告今天的事。'), FB('R', 10, 'shift_new', '海底的繪本工作室', '窗外有發光的水母游過。'),
+    FB('R', 10, 'hint', '世界觀提問：這個世界的貨幣是什麼？', '寫三種可能：一種可愛、一種奇怪、一種很合理。'), FB('R', 10, 'hint', '世界觀提問：居民最怕什麼？', '不一定是怪物，也可能是某種聲音。'),
+    FB('SR', 5, 'oc_new', '守護時間裂縫的貓頭鷹管理員', '總是在加班，但會記得每個旅人的名字。'), FB('SR', 5, 'shift_new', '冷氣永遠涼爽的夢想公寓', '大窗戶、大繪圖桌、熱水永遠夠。'),
+    FB('SR', 4, 'oc_new', '把影子當寵物養的少女', '影子會在她睡著時去散步。'), FB('SSR', 2, 'oc_new', '你自己的 4D 版本', '畫一張「已經抵達」的自己：穿什麼、在哪裡、手上拿著什麼。', {reward:{type:'seals', amount:1}})
+  ];
+  const machines = [
+    {id:'small_joys', name:'小確幸機', short:'小確幸', icon:'heart', desc:'消耗鈴錢，抽一個今天就能做的小確幸（大多免費，有花錢的會算進每週額度）。', costType:'bells', cost:300, freeDaily:0, freeUsedDate:'', freeUsedCount:0, pityEvery:15, pityRarity:'SR', pityCounter:0, color:'#F48C7F', pool:smallJoys},
+    {id:'materials', name:'素材膠囊機', short:'素材', icon:'hammer', desc:'每天免費 1 次，之後用扭蛋券。抽到的素材與道具直接放進背包。', costType:'ticket', cost:1, freeDaily:1, freeUsedDate:'', freeUsedCount:0, pityEvery:10, pityRarity:'SR', pityCounter:0, color:'#D98F3E', pool:mats},
+    {id:'cosmetic', name:'稱號裝扮機', short:'稱號', icon:'tag', desc:'消耗鈴錢，抽新的稱號前綴與後綴。重複的會變成星砂。', costType:'bells', cost:500, freeDaily:0, freeUsedDate:'', freeUsedCount:0, pityEvery:12, pityRarity:'SR', pityCounter:0, color:'#7C83FD', pool:cos},
+    {id:'memory', name:'回憶膠囊機', short:'回憶', icon:'scroll', desc:'每天免費 1 次。抽出的是你自己的過去：做過的事、抽過的牌、收過的信。', costType:'ticket', cost:1, freeDaily:1, freeUsedDate:'', freeUsedCount:0, pityEvery:10, pityRarity:'R', pityCounter:0, color:'#C9A24A', pool:memory},
+    {id:'fantasy_box', name:'幻想盲盒', short:'幻想', icon:'bulb', desc:'兩張券一抽。OC 會直接加進 OC 靈感，場景會加進 Shifting 劇本。', costType:'ticket', cost:2, freeDaily:0, freeUsedDate:'', freeUsedCount:0, pityEvery:8, pityRarity:'SR', pityCounter:0, color:'#F2A3BE', pool:fbox}
+  ];
+  const machinePatch = {universe_hint:{short:'暗示靈感', icon:'sparkle', desc:'每天免費抽假設提示、塔羅微提示、英文微挑戰和 OC 靈感。'}, reality_reward:{short:'現實驚喜', icon:'gift', desc:'消耗鈴錢，獎品是現實驚喜。花錢的會算進每週額度，超過就先進冷靜箱。'}};
+
+  /* ---------- 轉盤 ---------- */
+  const wheels = [
+    {id:'wh_drink', name:'喝什麼', items:['無糖紅茶', '溫開水', '氣泡水', '熱可可', '雪藏奶茶（偶爾）', '巧克力冰沙（偶爾）', '蜂蜜檸檬水'], spins:0},
+    {id:'wh_draw', name:'畫什麼', items:['一隻黑貓', '自己的 OC 換季服裝', '窗外的樹', '一杯飲料', '毛孩睡覺的樣子', '一把奇怪的鑰匙', '暗夜學院的走廊', '一個新物種的剪影'], spins:0},
+    {id:'wh_eng', name:'英文小挑戰', items:['背 5 個單字', '跟讀一句台詞 3 次', '用英文寫一句今天的事', '讀一段英文說明', '幫 OC 寫英文自我介紹', '看一個英文短影片'], spins:0},
+    {id:'wh_pet', name:'今天陪哪一組毛孩', items:['貓咪們', '狗狗們', '兔兔區', '全員輪流摸一下'], spins:0},
+    {id:'wh_move', name:'動一動', items:['伸展脖子與肩膀', '原地踏步 2 分鐘', '散步一小圈', '跟著一首歌搖擺', '躺著抬腳 1 分鐘', '深蹲 5 下（做不到 1 下也行）'], spins:0}
+  ];
+  const wheelAdd = {wh_eat:['日式咖哩飯', '韓式炸雞（偶爾）', '壽司', '小籠湯包', '雞塊配飯', '拉麵'], wh_task:['用轉盤再轉一次', '最快做完的那件', '跟毛孩有關的那件'], wh_rest:['泡一杯熱可可', '窩在被子裡聽雨聲白噪音', '畫一張不給人看的塗鴉', '去避難小島待 3 分鐘']};
+
+  /* ---------- 合成配方（+27） ---------- */
+  const R = (id, name, desc, inputs, out, o = {}) => Object.assign({id, name, desc, inputs: inputs.map(([f, n]) => ({fragmentId: f, qty: n})), outType: out.type, outTitle: out.title || '', outAmount: out.amount || 1, outFragmentId: out.frag || '', outItemId: out.item || '', crafted: 0}, o);
+  const recipes = [
+    R('cr6_tea', '安神花草茶', '薄荷葉和月光露慢慢泡。', [['fr_mint', 2], ['fr_moon', 1]], {type:'item', item:'it_tea'}, {skillId:'sk_heal'}),
+    R('cr6_mint', '專注薄荷糖', '薄荷葉加一點星砂。', [['fr_mint', 2], ['fr_stardust', 1]], {type:'item', item:'it_mint'}, {skillId:'sk_body'}),
+    R('cr6_pack', '輕便遠行背包', '用心意絲線把舊書頁縫成背包。', [['fr_thread', 2], ['fr_page', 1]], {type:'item', item:'it_pack'}, {skillId:'sk_shift'}),
+    R('cr6_cookie', '幸運餅乾', '可可星塵加四葉草，烤到香香的。', [['fr_cocoa', 1], ['fr_clover', 1]], {type:'item', item:'it_cookie'}, {skillId:'sk_home'}),
+    R('cr6_lantern', '奇遇小燈籠', '夜墨水畫的燈籠，點上月光露。', [['fr_ink', 1], ['fr_moon', 1]], {type:'item', item:'it_lantern'}, {skillId:'sk_witch'}),
+    R('cr6_incense', '共鳴線香', '月光露和星砂捲成的香。', [['fr_moon', 2], ['fr_stardust', 2]], {type:'item', item:'it_incense'}, {skillId:'sk_star', needSkill:'sk_star:3'}),
+    R('cr6_soup', '暖暖湯', '薄荷葉、苔絨球和一點可可。', [['fr_mint', 1], ['fr_moss', 1], ['fr_cocoa', 1]], {type:'item', item:'it_soup'}, {skillId:'sk_heal'}),
+    R('cr6_key', '寶箱備用鑰匙', '金幣花熔成的小鑰匙。', [['fr_coin', 3]], {type:'item', item:'it_key'}, {skillId:'sk_caravan'}),
+    R('cr6_quill', '靈感羽毛筆', '羽毛沾上夜墨水。', [['fr_feather', 2], ['fr_ink', 2]], {type:'item', item:'it_quill'}, {skillId:'sk_art', needSkill:'sk_art:3'}),
+    R('cr6_giftbag', '伴手禮袋', '心意絲線和苔絨球做的小袋子。', [['fr_thread', 1], ['fr_moss', 2]], {type:'item', item:'it_giftbag'}, {skillId:'sk_social'}),
+    R('cr6_treat', '毛孩點心罐', '苔絨球裝滿一罐。', [['fr_moss', 3]], {type:'item', item:'it_treat'}, {skillId:'sk_beast'}),
+    R('cr6_purse', '小金幣袋', '金幣花和四葉草，搖一搖就有聲音。', [['fr_coin', 2], ['fr_clover', 1]], {type:'item', item:'it_purse'}, {skillId:'sk_caravan'}),
+    R('cr6_r_bath', '泡澡夜券', '薄荷葉加夢貝殼，泡一個安心的澡。', [['fr_mint', 3], ['fr_shell', 1]], {type:'real', title:'泡澡夜：放浴鹽、放音樂、不趕時間'}),
+    R('cr6_r_cafe', '咖啡廳畫畫下午券', '夜墨水加金幣花。', [['fr_ink', 3], ['fr_coin', 2]], {type:'real', title:'去咖啡廳畫畫一下午（飲料算進每週額度）'}),
+    R('cr6_r_read', '讀書日券', '一整疊舊書頁。', [['fr_page', 5]], {type:'real', title:'讀書日：一整個下午只讀想讀的書'}),
+    R('cr6_r_pet', '毛孩陪伴日', '苔絨球加心意絲線。', [['fr_moss', 4], ['fr_thread', 1]], {type:'real', title:'毛孩陪伴日：拍照、梳毛、一起午睡'}),
+    R('cr6_r_dream', '早睡夜券', '夢貝殼串成的風鈴。', [['fr_shell', 3]], {type:'real', title:'早睡夜：十點關燈，明天睡到自然醒'}),
+    R('cr6_r_walk', '散步探險券', '薄荷葉和四葉草。', [['fr_mint', 2], ['fr_clover', 2]], {type:'real', title:'散步探險：走一條沒走過的路，買一杯喜歡的飲料（算進每週額度）'}),
+    R('cr6_r_oc', 'OC 設定日', '舊書頁加靈感羽毛。', [['fr_page', 3], ['fr_feather', 3]], {type:'real', title:'OC 設定日：只寫設定、不畫、不內疚'}, {needSkill:'sk_write:3'}),
+    R('cr6_f_ink', '墨水提煉', '星砂溶進夜裡，變成墨水。', [['fr_stardust', 3]], {type:'fragment', frag:'fr_ink', amount:2}),
+    R('cr6_f_page', '書頁裝訂', '心意絲線把羽毛縫成書頁。', [['fr_thread', 1], ['fr_feather', 1]], {type:'fragment', frag:'fr_page', amount:2}),
+    R('cr6_f_moon', '月光蒸餾', '夢貝殼裝著星砂曬月光。', [['fr_shell', 1], ['fr_stardust', 2]], {type:'fragment', frag:'fr_moon', amount:2}),
+    R('cr6_f_shell', '撿貝殼', '月光露滴在沙灘上。', [['fr_moon', 2]], {type:'fragment', frag:'fr_shell', amount:1}),
+    R('cr6_f_thread', '紡線', '苔絨球紡成絲線。', [['fr_moss', 2], ['fr_cocoa', 1]], {type:'fragment', frag:'fr_thread', amount:2}),
+    R('cr6_f_scroll', '卷軸謄寫', '舊書頁和夜墨水，抄成一片卷軸。', [['fr_page', 3], ['fr_ink', 2]], {type:'fragment', frag:'fr_scroll', amount:1}, {needSkill:'sk_lang:3'}),
+    R('cr6_f_hotel', '房卡打磨', '金幣花磨成房卡的形狀。', [['fr_coin', 4], ['fr_stardust', 2]], {type:'fragment', frag:'fr_hotel', amount:1}, {needSkill:'sk_caravan:5'}),
+    R('cr6_tix', '五彩扭蛋券', '每種新素材各一份。', [['fr_ink', 1], ['fr_page', 1], ['fr_moss', 1], ['fr_mint', 1]], {type:'tickets', amount:2})
+  ];
+
+  /* ---------- 遠征地點（+10） ---------- */
+  const E = (id, name, place, minutes, color, fragId, skillId, postcards, ocPrompts, words, o = {}) => Object.assign({id, name, place, minutes, color, postcards, ocPrompts, words, fragId, fragMin:1, fragMax:3, fragChance:80, skillId, run:null, history:[]}, o);
+  const expeditions = [
+    E('ex_ink', '夜墨湖', '湖水是深藍色墨水的安靜湖泊', 60, '#5B6BC0', 'fr_ink', 'sk_art', ['湖面上倒映著星星，像一張還沒畫完的畫。', '我沾了一點墨水回來，你可以用它畫畫。', '湖邊的蘆葦會跟著筆刷的聲音搖。'], ['如果 OC 的武器是一支筆，它會畫出什麼？', 'OC 最常畫的一樣東西是什麼？'], ['ink|墨水|The lake was as dark as ink.', 'reflect|倒映|The stars reflect on the water.']),
+    E('ex_market', '金幣花市集', '只在週末開的小市集，花瓣可以當錢用', 90, '#E3B52E', 'fr_coin', 'sk_caravan', ['市集的老闆說，存下來的錢會長出花。', '我只看不買，看得好開心。', '有一攤在賣會唱歌的存錢筒。'], ['OC 在市集擺攤，會賣什麼？', 'OC 最捨不得花錢買的東西是什麼？'], ['budget|預算|I made a small budget for the market.', 'savings|存款|My savings grow like flowers.']),
+    E('ex_attic', '閣樓書房', '屋頂斜斜的小閣樓，堆滿了舊書', 45, '#C9A47A', 'fr_page', 'sk_write', ['閣樓的灰塵在陽光裡跳舞。', '我找到一本寫到一半的故事書。', '這裡很適合寫東西，安靜又溫暖。'], ['OC 的日記第一頁寫了什麼？', 'OC 藏在書裡的祕密是什麼？'], ['attic|閣樓|I found an old diary in the attic.', 'chapter|章節|Every chapter is a new beginning.']),
+    E('ex_moss', '苔絨草原', '長滿軟綿綿苔蘚的草原，小動物很多', 120, '#7CB86A', 'fr_moss', 'sk_beast', ['草原上的小兔子們在曬太陽，讓我想起家裡的兔兔。', '我躺在苔蘚上，軟得像床。', '有一隻小鹿跟了我一路。'], ['OC 會養什麼樣的寵物？', 'OC 跟動物溝通的方式是什麼？'], ['meadow|草原|We rested in a soft meadow.', 'gentle|溫柔的|The animals here are gentle.']),
+    E('ex_mint', '薄荷溫泉鄉', '山腰上冒著涼涼薄荷香的溫泉小鎮', 180, '#3FBFB0', 'fr_mint', 'sk_body', ['泡完溫泉，整個人輕飄飄的。', '這裡的空氣是涼的，很適合怕熱的你。', '泡完溫泉喝了一瓶冰牛奶，好幸福。'], ['OC 最放鬆的時候在做什麼？', 'OC 泡溫泉時會想什麼？'], ['refresh|讓人清爽|The mint breeze refreshed me.', 'stretch|伸展|I stretched by the hot spring.']),
+    E('ex_moon', '月光溫室', '只在夜裡開放的玻璃溫室，種著會發光的植物', 240, '#9C8CE8', 'fr_moon', 'sk_star', ['溫室裡的月光花今天開了。', '水晶在月光下會唱很小聲的歌。', '我替你收集了一點月光露。'], ['OC 有一顆幸運石，它是什麼顏色？', 'OC 在月光下會變得不一樣嗎？'], ['greenhouse|溫室|The greenhouse glowed at night.', 'crystal|水晶|Each crystal hums softly.']),
+    E('ex_shell', '夢貝殼灣（睡眠遠征）', '退潮時才會出現的海灣，沙灘上都是會發光的貝殼', 480, '#F2A3BE', 'fr_shell', 'sk_dream', ['我撿了一個貝殼，裡面是你昨晚的夢。', '浪很輕，整晚都在唱搖籃曲。', '早安。夢裡的你很勇敢。'], ['OC 做過最奇怪的夢是什麼？', 'OC 害怕睡覺嗎？為什麼？'], ['seashell|貝殼|I hear dreams inside the seashell.', 'lullaby|搖籃曲|The waves sang a lullaby.']),
+    E('ex_post', '星線郵局', '用星星的光當郵票的郵局', 60, '#F48C7F', 'fr_thread', 'sk_social', ['郵局阿姨說，每一封信都會找到對的人。', '我替你寄了一張謝謝卡給過去的自己。', '這裡的郵差是一隻很有禮貌的鳥。'], ['OC 最想寄信給誰？', 'OC 收過最重要的一封信是什麼？'], ['envelope|信封|I sealed the envelope with a star.', 'boundary|界線|A kind boundary keeps us safe.']),
+    E('ex_academy', '暗夜學院的舊鐘樓', '藏在學院深處、已經沒在敲的舊鐘樓', 150, '#4A5A7A', 'fr_page', 'sk_lang', ['鐘樓上能看到整座學院的燈。', '我在牆上發現一行用拉丁文寫的字。', '這裡的貓頭鷹會說兩種語言。'], ['OC 在學院裡讀什麼科系？', 'OC 半夜溜去鐘樓做什麼？'], ['library|圖書館|The library never sleeps.', 'whisper|低語|The tower whispered old words.']),
+    E('ex_rooftop', '黑貓的屋頂巡禮', '跟著一隻黑貓走遍小鎮的屋頂', 30, '#3A3550', 'fr_moon', 'sk_witch', ['黑貓帶我看了全鎮最漂亮的夕陽。', '屋頂上的風很溫柔。', '黑貓說：「今天的運氣是大吉。」'], ['OC 的使魔是什麼動物？', 'OC 走在屋頂上會遇到誰？'], ['rooftop|屋頂|We walked across the rooftops.', 'familiar|使魔|The black cat is my familiar.'])
+  ];
+
+  /* ---------- 奇遇（+46，部分有季節、能量、技能條件） ---------- */
+  let fn = 14; const F = (title, kind, minutes, bells, tags, o = {}) => Object.assign({id:'ft6_' + (++fn), title, kind, note:'', minutes, rewardBells: bells, rewardTickets:0, dropFragmentId:'', dropQty:1, enabled:true, tags}, o);
+  const fates = [
+    F('氣球：轉轉肩膀 10 圈', 'balloon', 1, 60, ['body']), F('信鴿：把腳底踩實，感覺地板 20 秒', 'pigeon', 1, 60, ['mind']),
+    F('氣球：去倒一杯水回來', 'balloon', 1, 60, ['body'], {dropFragmentId:'fr_mint'}), F('信鴿：幫一隻毛孩順順毛', 'pigeon', 1, 70, ['pets'], {dropFragmentId:'fr_moss'}),
+    F('氣球：在紙上畫一隻 10 秒小貓', 'balloon', 1, 70, ['art'], {dropFragmentId:'fr_ink'}), F('信鴿：寫一個英文單字的例句', 'pigeon', 2, 80, ['english'], {dropFragmentId:'fr_page'}),
+    F('氣球：把桌上 1 樣東西歸位', 'balloon', 1, 60, ['home']), F('信鴿：對未來的自己說一句「謝謝你」', 'pigeon', 1, 70, ['manifest']),
+    F('氣球：閉上眼睛聽 3 個聲音', 'balloon', 1, 60, ['mind']), F('信鴿：把手機亮度調低一格', 'pigeon', 1, 50, ['care']),
+    F('氣球：數 3 件今天看見的藍色東西', 'balloon', 1, 60, ['mind']), F('信鴿：回一則讓你有點拖的訊息（一句就好）', 'pigeon', 2, 90, ['social'], {dropFragmentId:'fr_thread'}),
+    F('氣球：幫 OC 想一個討厭的食物', 'balloon', 1, 60, ['art', 'write']), F('信鴿：寫下一筆今天的花費', 'pigeon', 1, 70, ['money'], {dropFragmentId:'fr_coin'}),
+    F('氣球：摸一摸今天帶著的水晶', 'balloon', 1, 60, ['crystal'], {dropFragmentId:'fr_moon'}), F('信鴿：抽一張牌，看它的顏色就好', 'pigeon', 1, 60, ['tarot']),
+    F('氣球：想像夢想房間的冷氣聲 30 秒', 'balloon', 1, 70, ['shift'], {dropFragmentId:'fr_shell'}), F('信鴿：今晚想夢到什麼？寫一個詞', 'pigeon', 1, 60, ['dream']),
+    F('氣球：洗一次臉', 'balloon', 2, 80, ['care']), F('信鴿：吃一小份點心，慢慢吃完', 'pigeon', 3, 80, ['body']),
+    F('氣球：把一首歌的副歌哼完', 'balloon', 1, 60, ['mind']), F('信鴿：拍一張毛孩的照片', 'pigeon', 1, 70, ['pets']),
+    F('氣球：把一張畫的局部放大看看', 'balloon', 1, 60, ['art']), F('信鴿：寫一句 OC 會說的晚安', 'pigeon', 1, 60, ['write']),
+    F('氣球：低電量限定——躺著也算，深呼吸 3 次', 'balloon', 1, 80, ['mind'], {energy:['low']}), F('信鴿：低電量限定——把棉被拉好蓋到肩膀', 'pigeon', 1, 80, ['care'], {energy:['low']}),
+    F('氣球：低電量限定——喝一口溫水', 'balloon', 1, 80, ['body'], {energy:['low']}), F('信鴿：能量導流限定——把現在的點子寫成 3 行', 'pigeon', 3, 90, ['write'], {energy:['surge']}),
+    F('氣球：能量導流限定——畫 5 分鐘速寫把能量放出來', 'balloon', 5, 100, ['art'], {energy:['surge']}), F('信鴿：能量導流限定——想買的東西先放冷靜箱', 'pigeon', 1, 90, ['money'], {energy:['surge']}),
+    F('氣球：春天限定——看一朵花 10 秒', 'balloon', 1, 70, ['mind'], {season:'spring'}), F('信鴿：春天限定——打開窗讓春風進來', 'pigeon', 1, 70, ['home'], {season:'spring'}),
+    F('氣球：夏天限定——用涼水沖一下手腕', 'balloon', 1, 70, ['care'], {season:'summer'}), F('信鴿：夏天限定——幫毛孩的水碗加冰塊', 'pigeon', 1, 80, ['pets'], {season:'summer'}),
+    F('氣球：秋天限定——畫一片落葉', 'balloon', 2, 80, ['art'], {season:'autumn'}), F('信鴿：秋天限定——寫下今年最想感謝的一件事', 'pigeon', 2, 80, ['manifest'], {season:'autumn'}),
+    F('氣球：冬天限定——雙手握一杯熱飲 1 分鐘', 'balloon', 1, 70, ['care'], {season:'winter'}), F('信鴿：冬天限定——穿上襪子', 'pigeon', 1, 60, ['care'], {season:'winter'}),
+    F('氣球：繪藝 Lv.3 解鎖——用一條線畫完一隻貓', 'balloon', 2, 100, ['art'], {needSkill:'sk_art:3', dropFragmentId:'fr_ink', dropQty:2}),
+    F('信鴿：語言鍊金 Lv.3 解鎖——用英文說今天的天氣', 'pigeon', 1, 100, ['english'], {needSkill:'sk_lang:3', dropFragmentId:'fr_page', dropQty:2}),
+    F('氣球：觀星 Lv.3 解鎖——今晚看一眼月亮', 'balloon', 1, 100, ['crystal'], {needSkill:'sk_star:3', dropFragmentId:'fr_moon', dropQty:2}),
+    F('信鴿：守護獸 Lv.5 解鎖——今天哪一隻最黏你？', 'pigeon', 1, 110, ['pets'], {needSkill:'sk_beast:5', dropFragmentId:'fr_moss', dropQty:2}),
+    F('氣球：一個裝著扭蛋券的氣球！', 'balloon', 1, 30, ['mind'], {rewardTickets:1}), F('信鴿：一封很短的信：「你今天也很好。」', 'pigeon', 1, 50, ['manifest']),
+    F('氣球：把背挺直，再放鬆', 'balloon', 1, 50, ['body']), F('信鴿：告訴 Tulpa 一件今天的小事', 'pigeon', 2, 80, ['shift', 'social'], {dropFragmentId:'fr_thread'})
+  ];
+
+  /* ---------- Boss（+7） ---------- */
+  const B = (id, name, shape, color, desc, unit, hp, weak, phaseLine, o = {}) => Object.assign({id, name, shape, color, desc, unit, hpMax: hp, hp, steps:[], rewardBells: unit === 'min' ? hp * 6 : hp * 70, rewardTickets:1, rewardSeals: hp >= 60 || unit === 'step' && hp >= 6 ? 1 : 0, dropFragmentId:'', dropQty:2, realReward:'', status:'active', defeatCount:0, defeatedAt:'', log:[], weak, phaseLine, phase2:false}, o);
+  const st = (...t) => t.map((x, i) => ({id:'bst6_' + i + '_' + x.length, text:x, done:false}));
+  const bosses = [
+    B('bs_inbox', '未讀訊息山怪', 'fog', '#B7A6E0', '一座由未讀訊息堆成的小山，會一直小聲地「叮」。', 'min', 40, '社交,社交邊界', '小山矮了一半，叮的聲音也變小了！', {dropFragmentId:'fr_thread', elite:true}),
+    B('bs_blank', '空白頁幽靈', 'ghost', '#E8E4F5', '盯著空白畫布的時候會出現，喜歡說「你還沒準備好」。', 'min', 60, '畫畫,寫作,文字', '幽靈的身上開始出現線條了，牠有點慌！', {dropFragmentId:'fr_ink', realReward:'一支新的代針筆'}),
+    B('bs_doubt', '自我懷疑影子', 'ghost', '#8C86A8', '總在你很努力的時候跟在後面，其實牠很怕光。', 'min', 50, '顯化,身心,心情', '影子變淡了，你的光比牠想的還要亮。', {dropFragmentId:'fr_stardust'}),
+    B('bs_owl', '熬夜貓頭鷹', 'blob', '#6E6AA8', '眼睛圓圓的，一直說「再滑一下就好」。', 'min', 45, '睡眠,睡眠夢境,自我照顧', '貓頭鷹打了一個好大的哈欠！', {dropFragmentId:'fr_shell'}),
+    B('bs_ledger', '亂帳小精靈', 'maze', '#E3C26A', '把收據藏在各種奇怪的地方，數字一多就躲起來。', 'min', 30, '財務,金錢', '小精靈開始把收據交出來了。', {dropFragmentId:'fr_coin', elite:true}),
+    B('bs_laundry', '洗衣籃怪', 'slime', '#9FC8E8', '一個裝滿衣服的籃子，越放越高。一步一步打倒牠。', 'step', 5, '', '籃子見底了，看得到底部的花紋！', {steps: st('把衣服丟進洗衣機', '按下開始', '晾起來或烘乾', '收下來', '摺好放回去'), dropFragmentId:'fr_moss', elite:true}),
+    B('bs_dust', '灰塵毛球王', 'blob', '#C8BFB0', '藏在床底和角落的大毛球，打一個噴嚏就會變大。', 'step', 6, '', '毛球王的毛變得稀稀疏疏了！', {steps: st('床底拿出來看看', '桌面擦一次', '窗台擦一次', '地板掃一個區域', '換一次掃具垃圾袋', '開窗通風 10 分鐘'), dropFragmentId:'fr_moss', realReward:'一盆小植物'})
+  ];
+
+  /* ---------- 公會委託單（+17，自發創作與 NPC 委託） ---------- */
+  let bn = 3; const BT = (title, client, note, bells, tix = 0, seals = 0) => ({id:'gb6_' + (++bn), title, client, kind:'creative', commissionId:'', amountTWD:0, accountId:'acc_joy', rewardBells: bells, rewardTickets: tix, rewardSeals: seals, deadline:'', status:'posted', acceptedAt:'', sealedAt:'', note});
+  const bounties = [
+    BT('畫一張黑貓與月亮的小圖', '自己', '黑白就好，月亮可以只是一個圓。', 150), BT('幫露米畫一張生日卡', '露米 Lumi', '露米說：「畫得歪歪的也沒關係，我會一直留著。」', 200, 1),
+    BT('替阿栗設計一個新物種', '阿栗 Kuri', '阿栗：「要有奇怪的生態習性！越怪越好！」', 250, 1), BT('畫毛孩守護隊的徽章', '毛孩守護隊', '要有爪印，還要有零食。', 200, 1),
+    BT('為未來的自己畫一張新家的窗景', '4D 未來的自己', '「畫我現在看出去的樣子，你會畫得很準。」', 300, 1, 1), BT('畫一張暗夜學院的走廊', '自己', '燭台、拱窗、地上的光。', 250),
+    BT('幫 OC 畫一張換季服裝設計', '自己', '選一個季節，從配色開始。', 250, 1), BT('畫一套 4 格的毛孩日常漫畫', '自己', '不用好笑，可愛就好。', 300, 1),
+    BT('設計一張自己的委託價目表', '自己', '讓客人一看就懂。', 300, 0, 1), BT('畫一張「已經實現」的夢想房間', '自己', '冷氣、大窗、大繪圖桌、熱水穩定的浴室。', 350, 1, 1),
+    BT('幫工坊師傅畫一張招牌', '工坊師傅 Mori', 'Mori：「招牌要有鐵鎚，也要有一點點可愛。」', 200, 1), BT('幫圖書館員畫一張書籤', '圖書館員 Wren', 'Wren：「上面寫一句你喜歡的英文吧。」', 180, 1),
+    BT('畫一個原創物種的三視圖', '自己', '正面、側面、背面，線稿就好。', 400, 1, 1), BT('畫一張塔羅牌的自己版本', '自己', '挑一張最有感覺的牌。', 350, 1),
+    BT('畫一張下雨天的窗邊', '自己', '雨聲白噪音開起來畫。', 200), BT('畫一張「今天的我」的頭像', '自己', '今天的心理性別形象、今天的心情。', 200, 1),
+    BT('完成一張可以放進作品集的作品', '自己', '慢慢畫，不設期限。', 500, 2, 1)
+  ];
+  return {shop, hintAdd, rewardAdd, machines, machinePatch, wheels, wheelAdd, recipes, expeditions, fates, bosses, bounties};
+})());
+
+/* ===================== Part C：收藏、信件、肯定語、塔羅、種子資料 ===================== */
+Object.assign(CONTENT_V6, (() => {
+  /* ---------- 印章（+87） ---------- */
+  const out = [];
+  const A6 = (stat, icon, color, tiers) => tiers.forEach(([gte, title, desc]) => out.push({id:`ach6_${stat}_${gte}`, title, desc, icon, color, rule:{stat, gte}, unlockedAt:''}));
+  A6('questsDone', 'flag', '#3CC7B5', [[50, '公會熟面孔', '累積完成 50 個任務'], [200, '公會的老朋友', '累積完成 200 個任務'], [500, '傳說中的冒險者', '累積完成 500 個任務'], [1000, '島嶼的千日傳說', '累積完成 1,000 個任務']]);
+  A6('lowDone', 'battery', '#62CDEE', [[30, '微小的勇氣', '完成 30 個最小版任務'], [100, '低電量也閃耀', '完成 100 個最小版任務'], [300, '一點一點的大師', '完成 300 個最小版任務']]);
+  A6('perksUnlocked', 'tree', '#5CC24E', [[1, '第一個被動', '解鎖第一個技能被動'], [5, '開始變強了', '解鎖 5 個技能被動'], [15, '被動大全', '解鎖 15 個技能被動'], [30, '技能樹開花', '解鎖 30 個技能被動']]);
+  A6('skillMax', 'tree', '#7BCB5E', [[5, '專精入門', '任一技能達到 Lv.5'], [10, '專精之路', '任一技能達到 Lv.10'], [20, '大師級', '任一技能達到 Lv.20']]);
+  A6('skillTotal', 'tree', '#4FA85A', [[40, '十四項都在長', '所有技能等級加總達到 40'], [80, '全面成長', '所有技能等級加總達到 80'], [150, '技能森林', '所有技能等級加總達到 150']]);
+  A6('chainsDone', 'flag', '#F2B23A', [[1, '走完一條路', '完成一條主線鏈'], [4, '四通八達', '完成 4 條主線鏈'], [12, '所有的路都走過了', '完成全部 12 條主線鏈']]);
+  A6('questsUnlocked', 'unlock', '#A58BE8', [[5, '新的門', '解鎖 5 個有門檻的任務'], [20, '鑰匙收藏家', '解鎖 20 個有門檻的任務']]);
+  A6('resonanceDays', 'sparkle', '#B39CE6', [[1, '第一次共鳴', '第一次設定今日共鳴'], [10, '頻率對上了', '累積 10 天有今日共鳴'], [50, '共鳴體質', '累積 50 天有今日共鳴']]);
+  A6('buffsUsed', 'gift', '#E0A048', [[1, '開袋使用', '第一次使用道具'], [10, '道具達人', '使用 10 次道具'], [40, '藥師與工匠', '使用 40 次道具']]);
+  A6('itemsGot', 'gift', '#F28FB0', [[5, '小小背包', '獲得 5 個道具'], [30, '背包鼓鼓的', '獲得 30 個道具']]);
+  A6('materialsGot', 'gem', '#C9A47A', [[20, '撿東西的人', '任務與遠征掉落 20 份素材'], [100, '素材獵人', '任務與遠征掉落 100 份素材'], [300, '倉庫管理員', '任務與遠征掉落 300 份素材']]);
+  A6('petCares', 'paw', '#77C35B', [[10, '毛孩的早安', '毛孩照護打卡 10 次'], [100, '照顧得好好的', '毛孩照護打卡 100 次'], [500, '二十個小生命的守護者', '毛孩照護打卡 500 次']]);
+  A6('petCareDays', 'paw', '#56BA5A', [[7, '一週的陪伴', '累積 7 天有毛孩照護打卡'], [30, '一個月的陪伴', '累積 30 天有毛孩照護打卡'], [100, '百日守護', '累積 100 天有毛孩照護打卡']]);
+  A6('petFullDays', 'heart', '#8FD66B', [[1, '全套照護', '一組毛孩當天的照護全部做完'], [20, '滿分飼主', '累積 20 次全套照護']]);
+  A6('moodCount', 'heart', '#F48C7F', [[7, '心情的天氣預報', '記下 7 次心情'], [30, '認識自己的天氣', '記下 30 次心情'], [100, '情緒小山脈', '記下 100 次心情']]);
+  A6('careDone', 'drop', '#4FCBD0', [[5, '照顧自己五次', '完成 5 次自我照顧階段'], [30, '身體會記得', '完成 30 次自我照顧階段']]);
+  A6('diaryCount', 'book', '#E59BB5', [[5, '有寫下來', '寫 5 篇日記'], [30, '日記本變厚了', '寫 30 篇日記']]);
+  A6('txCount', 'wallet', '#E3B52E', [[30, '看得見的錢', '記 30 筆帳'], [150, '商隊會計', '記 150 筆帳'], [500, '金幣學大師', '記 500 筆帳']]);
+  A6('commissionsDelivered', 'brush', '#C48D3F', [[1, '第一次交稿', '完成第一筆委託交稿'], [10, '穩定接案', '完成 10 筆委託交稿'], [30, '排單繪師', '完成 30 筆委託交稿']]);
+  A6('assets', 'bells', '#C9A24A', [[10000, '一萬元的安心', '存款達到 NT$10,000'], [30000, '三萬元的底氣', '存款達到 NT$30,000'], [100000, '十萬元的自由', '存款達到 NT$100,000']]);
+  A6('gachaUnique', 'gacha', '#F49AB5', [[20, '膠囊收藏家', '抽到 20 種不同的扭蛋獎項'], [60, '扭蛋圖鑑', '抽到 60 種不同的扭蛋獎項'], [120, '整台機器都認識你', '抽到 120 種不同的扭蛋獎項']]);
+  A6('tarotDexAll', 'cards', '#7F8CE0', [[39, '半副塔羅', '塔羅圖鑑收集 39 張'], [78, '完整的 78 張', '塔羅圖鑑收集全部 78 張']]);
+  A6('recipesTried', 'hammer', '#D98F3E', [[5, '配方研究員', '合成過 5 種不同的配方'], [20, '工坊學徒畢業', '合成過 20 種不同的配方'], [40, '全配方大師', '合成過 40 種不同的配方']]);
+  A6('placesVisited', 'compass', '#4FB6E8', [[5, '五個地方', '夥伴去過 5 個不同的遠征地點'], [16, '世界地圖', '夥伴去過全部 16 個遠征地點']]);
+  A6('bossKinds', 'sword', '#EF6F61', [[3, '怪物圖鑑', '擊敗 3 種不同的 Boss'], [10, '全部都打倒了', '擊敗全部 10 種 Boss']]);
+  A6('titlesUnlocked', 'tag', '#7C83FD', [[30, '有很多名字', '解鎖 30 個稱號詞彙'], [45, '稱號收藏家', '解鎖 45 個稱號詞彙']]);
+  A6('npcMaxAff', 'heart', '#F28FB0', [[40, '熟起來了', '和任一 NPC 好感度達到 40'], [80, '心有靈犀', '和任一 NPC 好感度達到 80']]);
+  A6('fatesDone', 'balloon', '#FF7366', [[10, '接住氣球的人', '完成 10 次奇遇'], [50, '奇遇常客', '完成 50 次奇遇']]);
+  A6('practiceLogs', 'swirl', '#6FA3E8', [[50, '穿梭與念力 50 次', '累積 50 次 Shifting 或念力練習'], [150, '門一直都在', '累積 150 次 Shifting 或念力練習']]);
+  A6('evQuests', 'calendar', '#5EB9E8', [[5, '行程變任務', '把 5 個行程變成任務']]);
+  A6('pomodoros', 'timer', '#F5A44C', [[50, '五十顆番茄', '完成 50 輪番茄鐘'], [200, '番茄農場', '完成 200 輪番茄鐘']]);
+  A6('bossHits', 'sword', '#FF9F45', [[100, '百次出擊', '對 Boss 造成 100 次傷害']]);
+  A6('loginDays', 'stamp', '#17C3AD', [[60, '兩個月的島民', '累計回到島上 60 天'], [180, '半年的島民', '累計回到島上 180 天'], [365, '一整年的島民', '累計回到島上 365 天']]);
+  A6('affCount', 'bubble', '#F48C7F', [[100, '自己的語言', '肯定語累積 100 條'], [150, '肯定語圖書館', '肯定語累積 150 條']]);
+  A6('crystalsOwned', 'gem', '#B39CE6', [[20, '水晶礦脈', '收藏 20 顆水晶']]);
+  A6('ocCount', 'bulb', '#F7A27C', [[30, '靈感滿溢', '收藏 30 張 OC 靈感卡'], [80, '一整座物種博物館', '收藏 80 張 OC 靈感卡']]);
+  A6('lettersGot', 'mail', '#F28FB0', [[30, '信箱滿了', '收到 30 封信']]);
+  const achievements = out;
+
+  /* ---------- 稱號（+20 前綴、+20 後綴；有的要靠印章、被動、主線鏈或扭蛋解鎖） ---------- */
+  let tn = 0; const TP = (text, locked = false, hint = '') => ({id:'tp6_' + (++tn), text, locked, hint});
+  const prefixes = [TP('森林裡的'), TP('喝著無糖紅茶的'), TP('帶著素描本的'), TP('黑貓陪伴的'), TP('暗夜學院的', true, '稱號裝扮機'), TP('慢慢發光的'), TP('不急不徐的'), TP('雨聲裡的'),
+    TP('跨越時間線的', true, '幻境穿梭 Lv.10'), TP('雙語的', true, '語言鍊金 Lv.10'), TP('書寫世界的', true, '文字編織 Lv.10'), TP('住在理想家園的', true, '家園整理 Lv.10'), TP('在夢裡清醒的', true, '夢境導航 Lv.10'),
+    TP('說著第二種語言的', true, '完成「英文之路」'), TP('界線清楚又溫柔的', true, '完成「邊界之路」'), TP('被宇宙偏愛的', true, '稱號裝扮機'), TP('已經抵達的', true, '稱號裝扮機 SSR'), TP('苔蘚小屋的', true, '稱號裝扮機'),
+    TP('收集星星的', true, '稱號裝扮機'), TP('喝著熱可可的', true, '稱號裝扮機')];
+  const suffixes = [TP('插畫家'), TP('圖書館員'), TP('茶館常客'), TP('黑貓的室友'), TP('毛孩管家'), TP('月相觀測員', true, '稱號裝扮機'), TP('畫室之主', true, '繪藝鍛造 Lv.10'), TP('星辰占卜師', true, '星辰巫術 Lv.10'),
+    TP('毛孩守護神', true, '守護獸飼育 Lv.10'), TP('星圖繪師', true, '觀星與水晶 Lv.10'), TP('溫柔守界人', true, '社交與邊界 Lv.10'), TP('作品集的主人', true, '完成「繪師之路」'), TP('人氣繪師', true, '完成「接案之路」'),
+    TP('現實改寫者', true, '完成「顯化之路」'), TP('說書人', true, '完成「文字之路」'), TP('森林守護者', true, '稱號裝扮機'), TP('幻想生物學家', true, '稱號裝扮機'), TP('島嶼之主', true, '稱號裝扮機 SSR'),
+    TP('見習魔女', true, '稱號裝扮機'), TP('茶館老闆', true, '稱號裝扮機')];
+  const subJobs = [{id:'tp6_job1', name:'寫作者', icon:'feather'}, {id:'tp6_job2', name:'水晶收藏家', icon:'gem'}, {id:'tp6_job3', name:'家園整理師', icon:'home'}, {id:'tp6_job4', name:'夢境旅人', icon:'moon'}];
+
+  /* ---------- NPC：新朋友 2 位、既有 NPC 加台詞 ---------- */
+  const npcs = [
+    {id:'np_mori', name:'工坊師傅 Mori', kind:'custom', tulpaId:'', color:'#D98F3E', icon:'hammer', affinity:8, autoLetters:true, lastLetterDate:'', lastChatDate:'', pool:['爐子今天很旺，要不要來合成一點東西？', '素材不用一次收齊，慢慢撿就好。', '我把你上次的配方掛在牆上了。', '手巧不是天生的，是做了很多次。'],
+      theater:[{id:'th_m1', need:0, text:'Mori 擦了擦額頭的汗：「喔，你來啦。坐，爐子很暖。」'}, {id:'th_m2', need:25, text:'「這把小鐵鎚給你。不是送你，是借你——借很久的那種。」'}, {id:'th_m3', need:60, text:'Mori 難得笑了：「工坊的鑰匙多打了一把，放在你那邊吧。」'}]},
+    {id:'np_wren', name:'圖書館員 Wren', kind:'custom', tulpaId:'', color:'#5EB9E8', icon:'book', affinity:8, autoLetters:true, lastLetterDate:'', lastChatDate:'', pool:['今天的單字是 gentle。跟你很像。', '借書不用急著還，書會等你。', '我在你常坐的位子放了一盞小燈。', 'Every page you read is a small door.'],
+      theater:[{id:'th_w1', need:0, text:'Wren 推了推眼鏡，小聲地說：「歡迎光臨，這裡可以很安靜。」'}, {id:'th_w2', need:25, text:'「我幫你留了一本書，封面是黑貓。我覺得你會喜歡。」'}, {id:'th_w3', need:60, text:'「你知道嗎？圖書館最好的位置，一直都是留給你的。」'}]}
+  ];
+  const npcLines = {
+    np_future:['我現在住的地方，冷氣很安靜、窗戶很大。', '你擔心的那筆錢，後來沒有問題。', '我還是每天畫畫，而且越畫越喜歡。', '謝謝你在最累的時候，還是選擇照顧自己。'],
+    np_lumi:['今天要不要一起整理一個小角落？我幫你遞東西。', '我把你喜歡的歌加進播放清單了。', '你今天的線條很溫柔。', '不管做了多少，我都在這裡。'],
+    np_kuri:['我想到一個新物種：會把心事藏在尾巴裡的那種！', '欸，你今天有吃飯嗎？我只是順便問。', '這週的扭蛋運勢：普通，但是很可愛。', '打倒 Boss 了嗎？要我幫你喊加油嗎？'],
+    np_pets:['今天的窗邊位置，已經幫你曬暖了。', '報告：兔兔區的草還有，但可以再多一點點。', '我們睡午覺的時候，夢到你了。', '摸摸頭這件事，每天都可以多做一次。']
+  };
+  /* ---------- 條件信件：達成某件事之後，NPC 會寄信來 ---------- */
+  let mn = 0; const ML = (npcId, stat, gte, subject, body) => ({id:'mr6_' + (++mn), npcId, stat, gte, subject, body});
+  const mailRules = [
+    ML('np_lumi', 'questsDone', 10, '第十個印章', '你已經蓋了十個章了。我數過了，一個都沒少。今天想做什麼都可以，我陪你。'),
+    ML('np_future', 'questsDone', 100, '一百件小事', '一百件事。那些你以為不算數的，全部都算。我就是由它們組成的。'),
+    ML('np_kuri', 'bossesDefeated', 1, '欸！你打倒牠了！', '我就說吧！牠看起來很大，其實很怕你。下一隻我幫你取綽號。'),
+    ML('np_pets', 'petCares', 30, '毛孩守護隊的感謝狀', '經過全員投票（尾巴搖了 20 下），我們決定頒給你「最可靠的人類」獎。附件：一根掉下來的毛。'),
+    ML('np_pets', 'petCareDays', 30, '一個月的陪伴', '這個月每一天，我們都有被好好看見。我們會一直在家等你。'),
+    ML('np_mori', 'crafted', 5, '工坊來信', '你的手越來越穩了。下次來，我教你一個新配方。'),
+    ML('np_mori', 'recipesTried', 15, '工坊的牆', '牆上掛的配方，有一半是你做過的。我很驕傲（但我不會當面說）。'),
+    ML('np_wren', 'expeditionsDone', 5, '圖書館的回信', '你的夥伴們帶回來的單字卡，我都幫你收進索引了。英文是慢慢住進身體裡的。'),
+    ML('np_wren', 'tarotDexAll', 22, '關於塔羅的一本書', '你已經認識所有大牌了。圖書館的最上層有一本講小牌的書，我放在你的位子上了。'),
+    ML('np_future', 'chainsDone', 1, '你走完了一條路', '第一條路走完的感覺，我到現在都還記得。不是因為很難，是因為你沒有放棄。'),
+    ML('np_future', 'assets', 10000, '存款的那一天', '一萬元。我記得那天你看著數字，覺得好像真的可以。是真的可以。'),
+    ML('np_lumi', 'moodCount', 14, '關於心情', '你這兩週把心情寫下來了。不管是雨天還是晴天，我都喜歡聽。'),
+    ML('np_lumi', 'perksUnlocked', 3, '你變強了', '技能樹開始開花了。不是因為你很拼，是因為你每天都回來。'),
+    ML('np_kuri', 'gachaPulls', 50, '扭蛋報告', '五十抽！我統計過了，你的運氣是「普通但很可愛」等級。這是稱讚。'),
+    ML('np_kuri', 'ocCount', 15, '物種博物館', '你的 OC 已經多到可以開博物館了。我要當館長。不准拒絕。'),
+    ML('np_future', 'loginDays', 60, '兩個月', '你回來了六十次。其中有幾次一定很累吧。謝謝你還是回來了。'),
+    ML('np_wren', 'diaryCount', 10, '關於書寫', '寫下來的東西，會變成你的地圖。圖書館很樂意替你保管。'),
+    ML('np_pets', 'buffsUsed', 5, '我們聞到點心了', '有人在用道具嗎？我們不是在暗示什麼，只是……點心罐的味道很好聞。'),
+    ML('np_mori', 'materialsGot', 50, '素材堆成山了', '你撿回來的東西夠我做三個新爐子了。要不要來挑一個配方？'),
+    ML('np_future', 'commissionsDelivered', 3, '你的作品被收下了', '三份作品，三個開心的人。你的畫是有人在等的。'),
+    ML('np_lumi', 'resonanceDays', 7, '共鳴', '這週你每天都有和某個東西共鳴。我喜歡你相信直覺的樣子。'),
+    ML('np_wren', 'questsUnlocked', 5, '新的書架', '你解鎖了好多新的任務。像是圖書館多開了幾個書架。慢慢逛。'),
+    ML('np_kuri', 'fatesDone', 20, '氣球專家', '二十顆氣球！你是不是偷偷在收集？剩下的那些我幫你綁在窗邊了。'),
+    ML('np_future', 'skillMax', 10, '專精', '有一項技能到 Lv.10 了。我現在還在用它，每天都在用。')
+  ];
+
+  /* ---------- 肯定語（既有資料夾各 +4，新資料夾 3 個） ---------- */
+  let an = 0; const AF = t => ({id:'a6_' + (++an), text:t, fav:false});
+  const affAdd = {
+    af_money:['我的錢花在讓我安心的地方。', '委託的訊息一直穩穩地來。', '我可以存錢，也可以享受。', '金錢是我溫柔的後盾。'].map(AF),
+    af_look:['我的臉看起來很放鬆、很乾淨。', '我穿著舒服的衣服，自在又好看。', '我喜歡今天的自己的樣子。', '我的身體值得被溫柔對待。'].map(AF),
+    af_home:['我的房間涼爽、乾淨、安靜。', '每一個角落都站在我這邊。', '我的毛孩們在家裡都有自己舒服的位置。', '我住的地方讓我想待著。'].map(AF),
+    af_family:['我的家人都平平安安的。', '每一隻毛孩都健康、被好好照顧。', '家裡的空氣是溫和的。', '我和家人之間有剛剛好的距離。'].map(AF),
+    af_skill:['我每畫一張，手就更穩一點。', 'I am already fluent enough to enjoy English.', '我的作品值得被看見。', '我能把腦中的世界畫出來。'].map(AF),
+    af_self:['我不需要證明自己才值得休息。', '低電量的我也是完整的我。', '我允許自己慢慢來。', '我是自己最可靠的夥伴。'].map(AF),
+    af_boundary:['我可以晚一點回訊息。', '我的界線是溫柔的，也是清楚的。', '我只把能量給同頻的人。', '獨處是我給自己的禮物。'].map(AF)
+  };
+  const affFolders = [
+    {id:'af6_create', name:'創作與靈感', color:'#F7A27C', items:['靈感一直都在，我只要打開門。', '我畫的世界是獨一無二的。', '完成比完美更重要，而我總是能完成。', '我的 OC 們都很喜歡被我畫出來。', '我每天都在變成更好的創作者。', '我的手知道下一條線要去哪裡。'].map(AF)},
+    {id:'af6_rest', name:'身體與休息', color:'#6CC95A', items:['我的身體在休息的時候也在修復。', '睡覺是一件很重要的事，我允許自己好好睡。', '我喝水、吃飯、伸展，是在照顧我的夥伴。', '累了就停下來，這是聰明。', '我的身體一直在保護我，我謝謝它。', '今天的我已經做得夠多了。'].map(AF)},
+    {id:'af6_dream', name:'睡眠與夢境', color:'#7F8CE0', items:['我一躺下就能放鬆。', '夜晚是安全的，我可以安心入睡。', '我的夢溫柔又清晰。', '我醒來的時候已經在想要的現實裡。', '每一晚都比前一晚睡得更好。', '我記得我的夢，它們在跟我說話。'].map(AF)}
+  ];
+
+  /* ---------- 籤詩（+12） ---------- */
+  let sn = 12; const SL = (rank, text, advice, color) => ({id:'sl6_' + (++sn), rank, text, advice, color});
+  const slips = [
+    SL('大吉', '今天適合開始一件你一直想做的事。', '只做開頭的 5 分鐘。', '#FF7366'), SL('中吉', '有一個好消息正在慢慢走過來。', '先把手邊的一件小事收好。', '#FF9F45'),
+    SL('小吉', '今天的運氣藏在毛孩身上。', '摸摸牠們，好運會沾到手上。', '#FFCF3F'), SL('吉', '你今天會被溫柔地對待。', '也溫柔地對待自己一次。', '#5CC24E'),
+    SL('末吉', '雨會停，路會乾。', '今天先休息，明天再出發。', '#17C3AD'), SL('星吉', '星星今天站在你這邊。', '睡前看一眼窗外。', '#8189FF'),
+    SL('月吉', '月亮說：慢一點沒關係。', '今天只做最重要的一件事。', '#7F8CE0'), SL('貓吉', '一隻黑貓幫你擋掉了今天的壞運氣。', '對牠說謝謝。', '#4A4468'),
+    SL('森吉', '森林裡的樹都在替你加油。', '出門看一眼綠色的東西。', '#56BA5A'), SL('大吉', '你畫的下一張圖會很順。', '準備好喜歡的筆。', '#FF7366'),
+    SL('中吉', '錢的流動今天很溫和。', '記一筆帳，對它說謝謝。', '#E3B52E'), SL('茶吉', '今天適合泡一杯茶，慢慢想事情。', '無糖紅茶或熱可可都好。', '#C48D3F')
+  ];
+
+  /* ---------- 塔羅：大牌補上共鳴類別，另加 56 張小阿爾克那 ---------- */
+  const majorTags = ['shift', 'manifest', 'tarot', 'care', 'home', 'study', 'social', 'commission', 'body', 'write', 'money', 'money', 'dream', 'home', 'body', 'mind', 'shift', 'manifest', 'dream', 'art', 'write', 'crystal'];
+  const suits = [
+    ['權杖', 'Wands', 'flame', [
+      ['新點子、創作的火花正在點燃', '靈感暫時卡住，時機還沒到', 'art'], ['規劃、看向更遠的地方', '計畫停在紙上，先選一步', 'study'], ['擴展、等待好消息回來', '進度延遲，回頭檢查一下', 'commission'],
+      ['慶祝、安心的家', '過渡期的小小不安', 'home'], ['良性競爭、腦力激盪', '內耗太多，避開不必要的衝突', 'mind'], ['被看見、小小的勝利', '不需要掌聲也很好', 'art'],
+      ['守住自己的立場', '累了，可以先休息', 'social'], ['快速推進、訊息正在到來', '放慢腳步，等一等', 'commission'], ['韌性、最後一哩路', '防備太重，允許自己求助', 'body'],
+      ['手上的負擔太多', '放下一些、分出去', 'home'], ['好奇、新的嘗試', '三分鐘熱度，也沒關係', 'study'], ['熱情衝刺', '衝動之前先冷靜一下', 'body'],
+      ['自信、溫暖的魅力', '自我懷疑，需要充電', 'art'], ['願景、領導自己的事業', '對自己要求太多', 'commission']]],
+    ['聖杯', 'Cups', 'cup', [
+      ['新的情感、被愛滋養', '先把自己的杯子倒滿', 'mind'], ['同頻的連結', '關係有點失衡，需要溝通', 'social'], ['友誼、一起慶祝', '社交疲勞，需要獨處', 'social'],
+      ['沉思、重新評估', '重新打開心，接受邀請', 'mind'], ['失落，但仍有留下的', '走出低谷，看見還在的杯子', 'mind'], ['懷舊、童心', '活在現在這一刻', 'write'],
+      ['很多選擇、很多想像', '釐清之後做一個選擇', 'shift'], ['離開不再滋養你的地方', '猶豫要不要離開，也可以再試一次', 'social'], ['願望實現（願望牌）', '真正的滿足來自內在', 'manifest'],
+      ['家庭和樂、情感圓滿', '調整期待，就會看見溫暖', 'home'], ['溫柔的訊息、創意直覺', '情緒很敏感，先照顧自己', 'write'], ['浪漫的邀請、追隨心', '先看清楚再出發', 'social'],
+      ['同理、直覺', '照顧別人太多，回來照顧自己', 'care'], ['情緒穩定、溫和的力量', '壓抑的情緒需要出口', 'mind']]],
+    ['寶劍', 'Swords', 'sword', [
+      ['清晰、突破', '想太多，先停一下', 'study'], ['兩難、暫時停下來', '資訊太多，需要做決定', 'mind'], ['心痛、釋放', '正在復原中', 'mind'],
+      ['休息、修復', '準備好慢慢回來', 'care'], ['衝突、選擇值得的戰場', '和解的時候到了', 'social'], ['過渡、往平靜移動', '行李太重，放下一些', 'shift'],
+      ['策略、另闢蹊徑', '坦誠會讓事情變簡單', 'study'], ['自我設限', '解開束縛，看見出口', 'mind'], ['焦慮、睡不著', '恐懼在縮小，天會亮', 'dream'],
+      ['結束、谷底', '復原、重新站起來', 'care'], ['好奇、學習新東西', '分心了，回到一件事', 'english'], ['果斷、快速行動', '衝太快，慢一點', 'study'],
+      ['清楚的界線', '太冷或太嚴格了，放軟一點', 'social'], ['理性、清晰的判斷', '有點固執，聽聽別的聲音', 'study']]],
+    ['錢幣', 'Pentacles', 'gem', [
+      ['新的機會、財富的種子', '機會還沒成熟', 'money'], ['平衡、同時處理很多事', '太忙了，排一下順序', 'money'], ['合作、技藝被肯定', '需要更多協作', 'commission'],
+      ['穩定、存錢', '抓得太緊，放鬆一點', 'money'], ['匱乏感、辛苦的時刻', '走出困境，接受幫助', 'care'], ['給予與接受', '平衡付出與收穫', 'social'],
+      ['耐心等待收成', '檢討一下、調整方向', 'money'], ['練功、專注技藝', '別被完美主義綁住', 'art'], ['自給自足、享受成果', '工作太多，記得休息', 'care'],
+      ['長久的富足、家', '家裡的壓力需要被說出來', 'home'], ['學習新技能', '拖延，從最小的一步開始', 'study'], ['穩定前進', '有點停滯，動一下', 'body'],
+      ['豐盛的滋養', '照顧太多人了', 'pets'], ['財務穩健、可靠', '對物質太執著', 'money']]]
+  ];
+  const rankName = ['王牌', '二', '三', '四', '五', '六', '七', '八', '九', '十', '侍者', '騎士', '皇后', '國王'];
+  const rankEn = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'];
+  const rankShort = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', '侍', '騎', '后', '王'];
+  const minors = []; let n = 22;
+  suits.forEach(([zh, en, art, cards]) => cards.forEach(([up, rv, tag], i) => minors.push({n: n++, zh:`${zh}${rankName[i]}`, en:`${rankEn[i]} of ${en}`, up, rv, art, tag, rn:`${zh} ${rankShort[i]}`, minor:true})));
+
+  /* ---------- OC 特質池（各 +8） ---------- */
+  const traits = {
+    hair:['墨黑色及腰直髮', '薄荷綠短捲髮', '銀白色長辮子', '夜藍色狼尾', '奶茶色蓬鬆短髮', '苔綠色編髮盤頭', '雪白色鮑伯頭', '紫灰色長捲髮'],
+    species:['黑貓獸人', '苔蘚精靈', '貓頭鷹族', '水母人', '森林鹿族', '星砂人偶', '雨蛙族', '月兔族'],
+    contrast:['看起來很高冷其實是社恐', '說話很毒但會偷偷餵流浪貓', '戰鬥力很強但怕黑', '學霸但完全不會做家事', '總是在睡覺卻什麼都知道', '超級溫柔但打牌從不放水', '很怕麻煩卻一直在幫別人', '外表可愛但是學院最強魔法師'],
+    accessory:['黑貓造型髮夾', '舊式懷錶', '羽毛筆耳飾', '苔蘚小盆栽胸針', '月亮形狀的眼鏡鍊', '皮革書套', '提燈', '小小的水晶吊墜'],
+    palette:['#2E2B45|#E8D9B0', '#4E7A5A|#F3EBD8', '#5B6BC0|#F2A3BE', '#3A3550|#B39CE6', '#C48D3F|#4A5A7A', '#7CB86A|#FFF3D6', '#1F2A44|#E3B52E', '#8C86A8|#FDC0C7'],
+    scene:['暗夜學院的鐘樓', '苔蘚森林的小屋', '只賣熱可可的雲端咖啡館', '退潮時的夢貝殼灣', '月光溫室', '黑貓走過的屋頂', '舊書堆滿的閣樓', '雨天的星線郵局']
+  };
+  /* ---------- 行事曆快速範本 ---------- */
+  const calTemplates = [
+    {name:'兔兔換墊料', icon:'paw', preset:{title:'兔兔區換墊料＋補牧草', categoryId:'cc_pet', allDay:false, start:'18:00', end:'18:40', repeat:'weekly', repeatN:7}},
+    {name:'清貓砂', icon:'paw', preset:{title:'清貓砂', categoryId:'cc_pet', allDay:false, start:'09:00', end:'09:20', repeat:'daily', repeatN:1}},
+    {name:'交稿日', icon:'brush', preset:{title:'交稿日', categoryId:'cc_work', allDay:true, start:'', end:'', repeat:'none', repeatN:1}},
+    {name:'發一張圖', icon:'image', preset:{title:'社群發一張圖', categoryId:'cc_oc', allDay:false, start:'20:00', end:'20:30', repeat:'weekly', repeatN:7}},
+    {name:'新月許願', icon:'moon', preset:{title:'新月許願', categoryId:'cc_witch', allDay:false, start:'22:00', end:'22:30', repeat:'none', repeatN:1}},
+    {name:'滿月淨化水晶', icon:'gem', preset:{title:'滿月淨化水晶', categoryId:'cc_witch', allDay:false, start:'22:00', end:'22:20', repeat:'none', repeatN:1}},
+    {name:'洗頭日', icon:'drop', preset:{title:'洗頭＋吹乾', categoryId:'cc_self', allDay:false, start:'21:00', end:'21:40', repeat:'everyN', repeatN:2}},
+    {name:'早點睡', icon:'bed', preset:{title:'關燈睡覺', categoryId:'cc_self', allDay:false, start:'23:30', end:'23:45', repeat:'daily', repeatN:1}}
+  ];
+  /* ---------- 毛孩（可以自己改名、拆組或合併） ---------- */
+  const pets = [
+    {id:'pt_cats', name:'貓咪們', kind:'貓', color:'#4A4468', icon:'paw', note:'', acts:['feed', 'water', 'clean', 'play']},
+    {id:'pt_dogs', name:'狗狗們', kind:'狗', color:'#C48D3F', icon:'paw', note:'', acts:['feed', 'water', 'play', 'brush']},
+    {id:'pt_rabbits', name:'兔兔區', kind:'兔子（Momo、Lingo 和大家）', color:'#F2A3BE', icon:'paw', note:'每週換墊料、補提摩西草', acts:['feed', 'water', 'clean', 'check']}
+  ];
+  /* ---------- 每日寶箱加料 ---------- */
+  const chestAdd = [
+    {id:'dc6_ink', type:'fragment', label:'夜墨水 ×2', amount:2, fragmentId:'fr_ink', weight:10}, {id:'dc6_page', type:'fragment', label:'舊書頁 ×2', amount:2, fragmentId:'fr_page', weight:10},
+    {id:'dc6_moss', type:'fragment', label:'苔絨球 ×2', amount:2, fragmentId:'fr_moss', weight:10}, {id:'dc6_mint', type:'fragment', label:'薄荷葉 ×2', amount:2, fragmentId:'fr_mint', weight:10},
+    {id:'dc6_cookie', type:'item', label:'幸運餅乾', amount:1, itemId:'it_cookie', weight:6}, {id:'dc6_tea', type:'item', label:'安神花草茶', amount:1, itemId:'it_tea', weight:5}
+  ];
+  return {achievements, prefixes, suffixes, subJobs, npcs, npcLines, mailRules, affAdd, affFolders, slips, majorTags, minors, traits, calTemplates, pets, chestAdd};
+})());
+
+/* ===================== 合併進預設存檔（新安裝） ===================== */
+(function mergeV6(){
+  const C = CONTENT_V6, D = DEFAULT_STATE;
+  C.majorTags.forEach((t, i) => { if (TAROT[i]) TAROT[i].tag = t; });
+  TAROT.push(...C.minors);
+  D.links = {res:null, buffs:[], open:null, chainsDone:[], mailSent:[], seen:{}, moodHint:null, carry:''};
+  D.bag = {it_cookie:1, it_tea:1}; D.petCare = {day:'', done:{}};
+  D.pets = C.pets; D.itemDefs = C.items; D.questChains = C.chains; D.mailRules = C.mailRules; D.calTemplates = C.calTemplates;
+  D.meta.recentApps = []; D.meta.hubLast = {};
+  Object.assign(D.rules, {tagDrop:20, resonanceExp:50, resonanceBells:20, secSkillRate:.4, petBells:15});
+  D.rules.dailyChest.push(...C.chestAdd);
+  D.fragments.push(...C.fragments);
+  D.lifeSkills.forEach(s => { const p = C.skillPatch[s.id]; if (p){ s.tags = p.tags; s.perks = p.perks; } });
+  D.lifeSkills.push(...C.skills);
+  D.quests.forEach(q => { const p = C.chainPatch[q.id]; if (!p) return; Object.assign(q, {chain:p.chain, chainStep:p.chainStep, after:p.after, tags:p.tags}); if (p.autoTWD) q.subtasks.forEach((s, i) => { if (p.autoTWD[i]) s.autoTWD = p.autoTWD[i]; }); });
+  D.quests.push(...C.quests);
+  D.shopItems.push(...C.shop);
+  D.gachaMachines.forEach(m => { Object.assign(m, C.machinePatch[m.id] || {}); m.pool.push(...(m.id === 'universe_hint' ? C.hintAdd : m.id === 'reality_reward' ? C.rewardAdd : [])); });
+  D.gachaMachines.push(...C.machines);
+  D.fortuneWheel.wheels.forEach(w => (C.wheelAdd[w.id] || []).forEach(t => { if (!w.items.includes(t)) w.items.push(t); }));
+  D.fortuneWheel.wheels.push(...C.wheels);
+  D.craftingRecipes.push(...C.recipes); D.expeditions.push(...C.expeditions); D.fates.push(...C.fates); D.bosses.push(...C.bosses); D.guildBounties.push(...C.bounties);
+  D.achievements.push(...C.achievements);
+  D.titleParts.prefixes.push(...C.prefixes); D.titleParts.suffixes.push(...C.suffixes); D.titleParts.subJobs.push(...C.subJobs);
+  D.mailbox.npcs.forEach(n => (C.npcLines[n.id] || []).forEach(t => n.pool.push(t))); D.mailbox.npcs.push(...C.npcs);
+  D.affirmationFolders.forEach(f => f.items.push(...(C.affAdd[f.id] || []))); D.affirmationFolders.push(...C.affFolders);
+  D.fortuneWheel.omikuji.slips.push(...C.slips);
+  Object.entries(C.traits).forEach(([k, arr]) => { if (D.ocTraitPools[k]) arr.forEach(t => { if (!D.ocTraitPools[k].includes(t)) D.ocTraitPools[k].push(t); }); });
+  D.stats = Object.assign({perksUnlocked:0, questsUnlocked:0, resonanceDays:0, buffsUsed:0, itemsGot:0, materialsGot:0, petCares:0, petCareDays:0, petFullDays:0, moodCount:0, careDone:0, diaryCount:0, incomeTx:0, commissionsDelivered:0, evQuests:0}, D.stats);
+})();
+
+
+
+/* =====================================================================
    Persist：存檔版本與遷移 · 讀檔失敗救援 · 自動快照 · Android 備份資料夾
    原則：使用者的資料絕不被靜默覆蓋。任何會改寫整份存檔的動作之前，先留一份快照。
    （載入順序：data → data_rpg → persist → core；本檔頂層只用 data 層的東西）
    ===================================================================== */
-const APP_VERSION = '5.0';
+const APP_VERSION = '6.0';
 const LS_KEY = 'lifaos.state.v1';
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 const LS_BUDGET = 2500000;            // 以最保守的瀏覽器上限 5 MB（UTF-16 約 250 萬字元）估算
 const SNAP_KEEP = {daily:7, event:5, rescue:3};
 const FOLDER_KEEP = 14;
@@ -2108,6 +2814,34 @@ const MIGRATIONS = {
     ((d.fortuneWheel && d.fortuneWheel.wheels) || []).forEach(w => { const i = Array.isArray(w.items) ? w.items.indexOf('飯糰＋味噌湯') : -1; if (i >= 0) w.items[i] = '飯糰＋玉米濃湯'; });
     if (!Array.isArray(d.tarotDex)) d.tarotDex = [...new Set((d.tarotHistory || []).flatMap(h => ((h && h.cards) || []).map(c => c && c.n)).filter(n => Number.isInteger(n)))];
     if (!d.guide) d.guide = {active:false, step:0, done:false, skipped:true, base:null, passSeen:false};
+    return d;
+  },
+  /* 4 → 5：v6 連動與大量內容。所有新內容按 id 補一次；你改過、刪過的東西不會被蓋回來。
+     舊的 8 項技能只在「還沒有標籤／被動」時補上；主線任務只在還沒有鏈結資訊時接上主線鏈。 */
+  5(d){
+    const C = CONTENT_V6, arr = x => Array.isArray(x);
+    const addById = (list, items) => { if (!arr(list)) return; const have = new Set(list.map(x => x && x.id)); items.forEach(x => { if (!have.has(x.id)) list.push(clone(x)); }); };
+    addById(d.fragments, C.fragments);
+    (d.lifeSkills || []).forEach(s => { const p = s && C.skillPatch[s.id]; if (!p) return; if (!arr(s.tags) || !s.tags.length) s.tags = clone(p.tags); if (!arr(s.perks) || !s.perks.length) s.perks = clone(p.perks); });
+    addById(d.lifeSkills, C.skills);
+    (d.quests || []).forEach(q => { const p = q && C.chainPatch[q.id]; if (!p || q.chain) return; Object.assign(q, {chain:p.chain, chainStep:p.chainStep, after:p.after}); if (!arr(q.tags) || !q.tags.length) q.tags = clone(p.tags);
+      if (p.autoTWD && arr(q.subtasks)) q.subtasks.forEach((s, i) => { if (s && p.autoTWD[i] && s.autoTWD == null) s.autoTWD = p.autoTWD[i]; }); });
+    addById(d.quests, C.quests);
+    addById(d.shopItems, C.shop);
+    (d.gachaMachines || []).forEach(m => { if (!m) return; const mp = C.machinePatch[m.id] || {}; Object.keys(mp).forEach(k => { if (m[k] == null) m[k] = mp[k]; }); addById(m.pool, m.id === 'universe_hint' ? C.hintAdd : m.id === 'reality_reward' ? C.rewardAdd : []); });
+    addById(d.gachaMachines, C.machines);
+    const fw = d.fortuneWheel || {};
+    (fw.wheels || []).forEach(w => { if (w && arr(w.items)) (C.wheelAdd[w.id] || []).forEach(t => { if (!w.items.includes(t)) w.items.push(t); }); });
+    addById(fw.wheels, C.wheels); if (fw.omikuji) addById(fw.omikuji.slips, C.slips);
+    addById(d.craftingRecipes, C.recipes); addById(d.expeditions, C.expeditions); addById(d.fates, C.fates); addById(d.bosses, C.bosses); addById(d.guildBounties, C.bounties); addById(d.achievements, C.achievements);
+    const tp = d.titleParts || {}; const addText = (list, items) => { if (!arr(list)) return; const have = new Set(list.map(x => x && x.text)); items.forEach(x => { if (!have.has(x.text)) list.push(clone(x)); }); };
+    addText(tp.prefixes, C.prefixes); addText(tp.suffixes, C.suffixes); addById(tp.subJobs, C.subJobs);
+    const mb = d.mailbox || {}; (mb.npcs || []).forEach(n => { const extra = n && C.npcLines[n.id]; if (extra && arr(n.pool)) extra.forEach(t => { if (!n.pool.includes(t)) n.pool.push(t); }); }); addById(mb.npcs, C.npcs);
+    (d.affirmationFolders || []).forEach(f => { if (f) addById(f.items, C.affAdd[f.id] || []); }); addById(d.affirmationFolders, C.affFolders);
+    const tr = d.ocTraitPools || {}; Object.entries(C.traits).forEach(([k, a]) => { if (arr(tr[k])) a.forEach(t => { if (!tr[k].includes(t)) tr[k].push(t); }); });
+    if (d.rules) addById(d.rules.dailyChest, C.chestAdd);
+    if (!arr(d.pets)) d.pets = clone(C.pets);
+    (d.achievements || []).forEach(a => { if (a && a.id === 'ach_skill_10' && a.desc === '8 大技能累計升級 10 次') a.desc = '生活技能累計升級 10 次'; });
     return d;
   }
 };
@@ -2811,7 +3545,7 @@ function render(reset = false){
   const key = curKey(); const navigating = reset || key !== UI.lastKey;
   let html;
   if (UI.stack.length){
-    html = `<div class="page-head"><button class="bk" data-a="back" aria-label="返回（B）">${ic('back')}</button><h1><span class="pi">${ic(meta.icon)}</span><span class="ellipsis">${esc(meta.title)}</span></h1></div>` + meta.render();
+    html = `<div class="page-head"><button class="bk" data-a="back" aria-label="返回（B）">${ic('back')}</button><h1><span class="pi">${ic(meta.icon)}</span><span class="ellipsis">${esc(meta.title)}</span></h1></div>` + (typeof hubBar === 'function' ? hubBar(pid) : '') + meta.render();
   } else html = TABS.home();
   const kind = UI.anim || (key !== UI.lastKey ? 'view' : '');
   const wrap = MAIN.firstElementChild;
@@ -3291,15 +4025,13 @@ TABS.home = () => {
   const nextEv = eventsOn(todayYMD()).find(e => e.allDay || e.start >= `${pad2(h)}:${pad2(new Date().getMinutes())}`);
   const rec = recommendedQuests().slice(0, 3);
   const fc = i => `class="fcard ${UI.focusCard === i ? 'sel' : ''}" tabindex="0" data-a="focusCard" data-i="${i}"`;
-  const pages = []; for (let i = 0; i < APPS.length; i += 12) pages.push(APPS.slice(i, i + 12));
   return `
   ${heroScene()}
   <div class="clockbox"><div class="t tnum" data-clock="time">--:--</div><div class="d" data-clock="date"></div></div>
   <button class="aff-card press" data-a="nextAff" aria-label="換一句肯定語"><span class="who">Lifa</span>${ic('sparkle')}<span><p>${esc(UI.homeAff)}</p><span class="hint">${h < 5 ? '夜深了' : h < 11 ? '早安' : h < 18 ? '午安' : '晚安'}，${esc(p.nickname)}。點一下換一句</span></span><span class="nx"></span></button>
   ${rpgStrip()}
 
-  <div class="pager mt3" id="pager">${pages.map(pg => `<div class="pg"><div class="app-grid">${pg.map(a => { const b = appBadge(a.id); return `<button class="app" data-a="openApp" data-p="${a.id}"><span class="tile" style="--tb:${a.color}">${ic(a.icon)}</span>${esc(a.name)}${b ? `<span class="dot tnum">${b}</span>` : ''}</button>`; }).join('')}</div></div>`).join('')}</div>
-  <div class="pdots">${pages.map((_, i) => `<button class="sr-only" data-a="homePage" data-i="${i}">第 ${i + 1} 頁</button><i class="${i === UI.homePage ? 'on' : ''}"></i>`).join('')}</div>
+  ${hubGrid()}
 
   <div class="sec"><h2>今日焦點</h2><span class="xs faint">左右滑動</span></div>
   <div class="hscroll">
@@ -3356,7 +4088,7 @@ A.editSavings = () => openForm({title:'存款里程碑', icon:'bells', note:'修
 const TIERS = [['daily','今日任務','sun'], ['weekly','每週挑戰','calendar'], ['main','主線目標','flag'], ['low','低能量微任務','battery']];
 function recommendedQuests(){
   const m = S.profile.energyMode;
-  let qs = S.quests.filter(q => q.status === 'todo' && (q.energyFit || []).includes(m));
+  let qs = S.quests.filter(q => q.status === 'todo' && (q.energyFit || []).includes(m) && questOpen(q) && !(q.tier === 'seasonal' && q.season && q.season !== seasonOf().id));
   if (m === 'low') qs = qs.filter(q => q.tier === 'low' || q.durationMin <= 5);
   return qs.sort((a, b) => (a.durationMin || 99) - (b.durationMin || 99));
 }
@@ -3742,7 +4474,7 @@ function moonSVG(age, size = 44){
   return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#3E4466"/><path d="M${c} ${c - r}A${r} ${r} 0 0 ${so} ${c} ${c + r}A${rx} ${r} 0 0 ${si} ${c} ${c - r}Z" fill="#FFF7C2"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--c-indigo)" stroke-width="1.5"/></svg>`;
 }
 function tarotFace(card, rev){
-  return `<div class="face front"><span class="rn">${['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'][card.n]}</span><span class="art">${ic(card.art in ICONS ? card.art : 'star')}</span><span class="nm">${esc(card.zh)}</span><span class="xs muted">${rev ? '逆位' : '正位'}</span></div><div class="face back">${ic('star')}</div>`;
+  return `<div class="face front"><span class="rn">${card.rn || ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'][card.n]}</span><span class="art">${ic(card.art in ICONS ? card.art : 'star')}</span><span class="nm">${esc(card.zh)}</span><span class="xs muted">${rev ? '逆位' : '正位'}</span></div><div class="face back">${ic('star')}</div>`;
 }
 function drawCard(exclude = []){ const pool = TAROT.filter(c => !exclude.includes(c.n)); return {n: pick(pool).n, rev: Math.random() < .35}; }
 function viewTarot(){
@@ -3767,7 +4499,7 @@ function viewTarot(){
       <div class="btn-row mt3"><button class="btn" data-a="newThree">${ic('refresh')}重新洗牌</button></div>`
       : `<div class="center"><div class="tarot-row">${[0,1,2].map(i => `<div class="tc"><div class="in"><div class="face back">${ic('star')}</div></div></div>`).join('')}</div><button class="btn indigo big mt4" data-a="newThree">${ic('cards')}開始三牌陣</button></div>`;
   } else if (seg === 'notes'){
-    body = `<p class="sm muted">內建 22 張大阿爾克那。點任一張寫下專屬於你的牌義。</p><div class="list mt3">${TAROT.map(c => `<button class="li" data-a="tarotDeckNote" data-n="${c.n}" style="align-items:flex-start"><span class="ico tnum b" style="--ib:var(--c-indigo-bg);--ic:var(--c-indigo-ink)">${c.n}</span><span class="grow"><span class="t" style="display:block">${esc(c.zh)} <span class="xs faint">${esc(c.en)}</span></span><span class="s" style="display:block">正：${esc(c.up)}</span><span class="s" style="display:block">逆：${esc(c.rv)}</span>${S.tarotDeckNotes[c.n] ? `<span class="qnote" style="display:block">${esc(S.tarotDeckNotes[c.n])}</span>` : ''}</span></button>`).join('')}</div>`;
+    body = `<p class="sm muted">內建完整 78 張：22 張大阿爾克那與 56 張小阿爾克那。點任一張寫下專屬於你的牌義。每一張牌也帶著一個共鳴類別。</p><div class="list mt3">${TAROT.map(c => `<button class="li" data-a="tarotDeckNote" data-n="${c.n}" style="align-items:flex-start"><span class="ico tnum b" style="--ib:var(--c-indigo-bg);--ic:var(--c-indigo-ink)">${c.minor ? ic(c.art) : c.n}</span><span class="grow"><span class="t" style="display:block">${esc(c.zh)} <span class="xs faint">${esc(c.en)}</span></span><span class="s" style="display:block">正：${esc(c.up)}</span><span class="s" style="display:block">逆：${esc(c.rv)}</span>${S.tarotDeckNotes[c.n] ? `<span class="qnote" style="display:block">${esc(S.tarotDeckNotes[c.n])}</span>` : ''}</span></button>`).join('')}</div>`;
   } else if (seg === 'ritual'){
     const recent = [...S.ritualChecks].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 12);
     body = `<div class="list">${S.rituals.map(r => { const doneToday = S.ritualChecks.some(c => c.ritualId === r.id && c.at.slice(0, 10) === new Date().toISOString().slice(0, 10)); return `<div class="li"><span class="ico" style="--ib:var(--c-indigo-bg);--ic:var(--c-indigo-ink)">${ic('moon')}</span><span class="grow"><span class="t wrap" style="display:block">${esc(r.name)}</span><span class="s">建議月相：${esc(r.moon)}</span></span><button class="btn sm ${doneToday ? 'leaf' : 'indigo'}" data-a="ritualCheck" data-id="${r.id}">${doneToday ? ic('check') + '已打卡' : '打卡'}</button><button class="btn icon sm ghost" data-a="crud" data-s="ritual" data-id="${r.id}" aria-label="編輯儀式">${ic('edit')}</button></div>`; }).join('')}</div>
@@ -4007,7 +4739,9 @@ SCHEMA.shopItem = {name:'現實獎勵', prefix:'shop', icon:'gift', list:() => S
 const RAR = ['N', 'R', 'SR', 'SSR'];
 const RAR_COLOR = {N:'#E9E1CF', R:'#81F1F7', SR:'#8B9DF2', SSR:'#FFF563'};
 function machine(){ return S.gachaMachines.find(m => m.id === UI.gacha) || S.gachaMachines[0]; }
-function freeLeft(m){ if (!m.freeDaily) return 0; return m.freeUsedDate === todayYMD() ? Math.max(0, m.freeDaily - m.freeUsedCount) : m.freeDaily; }
+const pityOf = m => Math.max(3, (+m.pityEvery || 10) - (typeof perkSum === 'function' ? perkSum('pity') : 0));
+const freeDailyOf = m => (+m.freeDaily || 0) + (m.id === 'universe_hint' && typeof perkSum === 'function' ? perkSum('freePull') : 0);
+function freeLeft(m){ const fd = freeDailyOf(m); if (!fd) return 0; return m.freeUsedDate === todayYMD() ? Math.max(0, fd - m.freeUsedCount) : fd; }
 function gachaSVG(m){
   const caps = [[70,70,'#FDC0C7'],[100,58,'#FFF563'],[132,72,'#81F1F7'],[84,96,'#9DFFB0'],[118,98,'#8B9DF2'],[58,100,'#F7A48B'],[146,100,'#FDC0C7'],[100,118,'#0CC6B8']];
   const body = safeColor(m.color);
@@ -4035,12 +4769,12 @@ function viewGacha(){
   const byR = RAR.map(r => [r, m.pool.filter(p => p.rarity === r).reduce((s, p) => s + +p.weight, 0) / tot * 100]);
   const hist = S.gachaHistory.filter(h => h.machineId === m.id).slice(0, 12);
   const costTxt = c => m.costType === 'bells' ? `${num(m.cost * c)} 鈴錢` : m.costType === 'ticket' ? `${m.cost * c} 券` : '免費';
-  return `<div class="seg">${S.gachaMachines.map(x => `<button class="${x.id === m.id ? 'on' : ''}" data-a="gachaSel" data-id="${x.id}">${ic(x.costType === 'bells' ? 'gift' : 'sparkle')}${esc(x.name.slice(0, 6))}</button>`).join('')}</div>
+  return `<div class="chips scroll">${S.gachaMachines.map(x => `<button class="chip ${x.id === m.id ? 'on' : ''}" data-a="gachaSel" data-id="${x.id}">${ic(x.icon || (x.costType === 'bells' ? 'gift' : 'sparkle'))}${esc(x.short || x.name.slice(0, 6))}</button>`).join('')}</div>
   <div class="card mt3" style="padding-top:8px">
-    <div class="row between"><div class="grow"><div class="b">${esc(m.name)}</div><div class="xs muted">${m.costType === 'bells' ? '消耗鈴錢，獎品是你親自設定的現實驚喜' : `每天免費 ${m.freeDaily} 次，之後用扭蛋券`}</div></div><button class="btn icon sm ghost" data-a="crud" data-s="gachaMachine" data-id="${m.id}" aria-label="機台設定">${ic('sliders')}</button></div>
+    <div class="row between"><div class="grow"><div class="b">${esc(m.name)}</div><div class="xs muted">${esc(m.desc || (m.costType === 'bells' ? '消耗鈴錢，獎品是你親自設定的現實驚喜' : `每天免費 ${m.freeDaily} 次，之後用扭蛋券`))}</div></div><button class="btn icon sm ghost" data-a="crud" data-s="gachaMachine" data-id="${m.id}" aria-label="機台設定">${ic('sliders')}</button></div>
     <div class="gacha-stage">${gachaSVG(m)}</div>
-    <div class="pity mt2"><span>保底</span><div class="bar thin grow" style="--bc:var(--c-indigo)"><i style="width:${m.pityCounter / m.pityEvery * 100}%"></i></div><span class="tnum">${m.pityCounter}/${m.pityEvery}</span></div>
-    <p class="xs muted mt2">再 ${Math.max(1, m.pityEvery - m.pityCounter)} 抽內必出 <span class="rar rar-${m.pityRarity}">${m.pityRarity}</span> 以上${fl ? ` · 今日免費剩 ${fl} 次` : ''}</p>
+    <div class="pity mt2"><span>保底</span><div class="bar thin grow" style="--bc:var(--c-indigo)"><i style="width:${m.pityCounter / pityOf(m) * 100}%"></i></div><span class="tnum">${m.pityCounter}/${pityOf(m)}</span></div>
+    <p class="xs muted mt2">再 ${Math.max(1, pityOf(m) - m.pityCounter)} 抽內必出 <span class="rar rar-${m.pityRarity}">${m.pityRarity}</span> 以上${fl ? ` · 今日免費剩 ${fl} 次` : ''}</p>
     <div class="btn-row mt3"><button class="btn primary big" data-a="pull" data-n="1">${ic('gacha')}單抽 · ${fl ? '免費' : costTxt(1)}</button><button class="btn star big" data-a="pull" data-n="10">十連抽 · ${costTxt(10)}</button></div>
   </div>
   <div class="card tight mt3"><div class="row between"><span class="b sm">機率一覽</span><button class="btn sm soft" data-a="push" data-p="gachaPool">${ic('edit')}獎池編輯器</button></div>
@@ -4051,7 +4785,7 @@ function viewGacha(){
 }
 A.gachaSel = el => { UI.gacha = el.dataset.id; render(); };
 function rollOne(m){
-  const forcePity = m.pityCounter + 1 >= m.pityEvery;
+  const forcePity = m.pityCounter + 1 >= pityOf(m);
   const minIdx = RAR.indexOf(m.pityRarity);
   let pool = m.pool.filter(p => ew(p) > 0);
   if (forcePity){ const hi = pool.filter(p => RAR.indexOf(p.rarity) >= minIdx); if (hi.length) pool = hi; }
@@ -4078,7 +4812,8 @@ A.pull = el => {
   else if (m.costType === 'ticket') S.profile.tickets -= m.cost * n;
   const results = []; for (let i = 0; i < n; i++) results.push({...rollOne(m)});
   results.forEach(p => {
-    if (S.gachaHistory.some(h => h.itemId === p.id)){ const df = grantFragment(RR().dupFragmentId, RR().dupFragmentQty); if (df) toast(`重複的「${p.title}」變成了 ${df.name} ×${RR().dupFragmentQty}`); }
+    resolvePrize(p, m);
+    if (!p.noDup && S.gachaHistory.some(h => h.itemId === p.id)){ const df = grantFragment(RR().dupFragmentId, RR().dupFragmentQty); if (df) toast(`重複的「${p.title}」變成了 ${df.name} ×${RR().dupFragmentQty}`); }
     S.gachaHistory.unshift({id: uid('gh'), machineId: m.id, itemId: p.id, title: p.title, rarity: p.rarity, at: nowISO()});
     S.stats.gachaPulls++; if (p.rarity === 'SSR') S.stats.ssrPulls++;
     const twd = +p.budgetTWD || 0;
@@ -4118,7 +4853,7 @@ let PRIZE_OV = null;
 A.closePrize = () => { closeOverlay(PRIZE_OV); PRIZE_OV = null; render(); };
 PAGES.gachaPool = {title:'獎池編輯器', icon:'gacha', tb:'var(--c-indigo-bg)', tc:'var(--c-indigo-ink)', render:() => {
   const m = machine(); const tot = m.pool.reduce((s, p) => s + (+p.weight || 0), 0) || 1;
-  return `<div class="seg">${S.gachaMachines.map(x => `<button class="${x.id === m.id ? 'on' : ''}" data-a="gachaSel" data-id="${x.id}">${esc(x.name.slice(0, 7))}</button>`).join('')}</div>
+  return `<div class="chips scroll">${S.gachaMachines.map(x => `<button class="chip ${x.id === m.id ? 'on' : ''}" data-a="gachaSel" data-id="${x.id}">${esc(x.short || x.name.slice(0, 7))}</button>`).join('')}</div>
   <div class="card tight mt3"><div class="row between"><div><div class="b">${esc(m.name)}</div><div class="xs muted tnum">${m.pool.length} 個獎項 · 總權重 ${num(tot)} · 每 ${m.pityEvery} 抽保底 ${m.pityRarity}</div></div><button class="btn sm soft" data-a="crud" data-s="gachaMachine" data-id="${m.id}">${ic('sliders')}機台設定</button></div></div>
   ${RAR.slice().reverse().map(r => { const items = m.pool.filter(p => p.rarity === r); return `<div class="sec"><h2><span class="rar rar-${r}">${r}</span></h2><span class="xs muted tnum">${(items.reduce((s, p) => s + +p.weight, 0) / tot * 100).toFixed(1)}%</span></div>
     <div class="list">${items.map(p => `<button class="li" data-a="crud" data-s="gachaItem" data-id="${p.id}" data-pid="${m.id}"><span class="grow"><span class="t wrap" style="display:block;font-size:14px">${esc(p.title)}</span><span class="s wrap">${esc(p.detail)}</span><span class="bar thin mt2" style="display:block;--bc:${RAR_COLOR[r]}"><i style="width:${+p.weight / tot * 100 * 3}%;max-width:100%"></i></span></span><span class="col" style="align-items:flex-end;gap:2px"><b class="tnum sm">${(+p.weight / tot * 100).toFixed(1)}%</b><span class="xs faint tnum">權重 ${p.weight}</span>${p.budgetTWD ? `<span class="xs faint tnum">${money(p.budgetTWD)}</span>` : ''}</span></button>`).join('') || `<p class="xs faint">（這個稀有度還沒有獎項）</p>`}</div>`; }).join('')}
@@ -4747,14 +5482,15 @@ function grantReward(r, src){
     case 'fragment': grantFragment(r.fragmentId, r.amount); break;
     case 'real': grantReal(r.text || r.label, src); break;
     case 'title': unlockTitlePart(r.partKind || 'prefix', r.text); break;
+    case 'item': bagAdd(r.itemId, r.amount || 1); break;
   }
 }
-const REWARD_TYPES = [{v:'bells', l:'鈴錢'}, {v:'tickets', l:'扭蛋券'}, {v:'seals', l:'星輝印章'}, {v:'fragment', l:'素材碎片'}, {v:'real', l:'現實小獎勵'}, {v:'title', l:'稱號詞彙'}];
-function rewardIcon(r){ return {bells:'bells', tickets:'ticket', seals:'star', fragment: (fragById(r.fragmentId) || {}).icon || 'gem', real:'gift', title:'tag'}[r.type] || 'gift'; }
-function rewardColor(r){ return {bells:'#E3B52E', tickets:'#8B9DF2', seals:'#FFCF3F', fragment:(fragById(r.fragmentId) || {}).color || '#B39CE6', real:'#FF93B0', title:'#17C3AD'}[r.type] || '#FFCF3F'; }
+const REWARD_TYPES = [{v:'bells', l:'鈴錢'}, {v:'tickets', l:'扭蛋券'}, {v:'seals', l:'星輝印章'}, {v:'fragment', l:'素材碎片'}, {v:'real', l:'現實小獎勵'}, {v:'title', l:'稱號詞彙'}, {v:'item', l:'道具'}];
+function rewardIcon(r){ return {bells:'bells', tickets:'ticket', seals:'star', fragment: (fragById(r.fragmentId) || {}).icon || 'gem', real:'gift', title:'tag', item:(itemDef(r.itemId) || {}).icon || 'gift'}[r.type] || 'gift'; }
+function rewardColor(r){ return {bells:'#E3B52E', tickets:'#8B9DF2', seals:'#FFCF3F', fragment:(fragById(r.fragmentId) || {}).color || '#B39CE6', real:'#FF93B0', title:'#17C3AD', item:(itemDef(r.itemId) || {}).color || '#E0A048'}[r.type] || '#FFCF3F'; }
 function rewardText(r){
   if (r.label) return r.label;
-  return {bells:`${r.amount} 鈴錢`, tickets:`扭蛋券 ×${r.amount}`, seals:`星輝印章 ×${r.amount}`, fragment:`${(fragById(r.fragmentId) || {name:'碎片'}).name} ×${r.amount}`, real:r.text || '現實小獎勵', title:`稱號「${r.text}」`}[r.type] || '神祕獎勵';
+  return {bells:`${r.amount} 鈴錢`, tickets:`扭蛋券 ×${r.amount}`, seals:`星輝印章 ×${r.amount}`, fragment:`${(fragById(r.fragmentId) || {name:'碎片'}).name} ×${r.amount}`, real:r.text || '現實小獎勵', title:`稱號「${r.text}」`, item:`${(itemDef(r.itemId) || {name:'道具'}).name} ×${r.amount || 1}`}[r.type] || '神祕獎勵';
 }
 
 /* ---------------- 賽季通行證 ---------------- */
@@ -4809,7 +5545,7 @@ function rollChest(){
   return out;
 }
 function weeklyStats(){
-  const ws = wkKey(), qs = S.quests.filter(q => q.tier === 'weekly');
+  const ws = wkKey(), qs = S.quests.filter(q => q.tier === 'weekly' && questOpen(q));
   const done = qs.filter(q => q.status === 'done' && q.doneAt && ymdOf(new Date(q.doneAt)) >= ws).length, todo = qs.filter(q => q.status === 'todo').length, total = done + todo;
   return {done, total, pct: total ? Math.round(done / total * 100) : 0};
 }
@@ -4823,7 +5559,7 @@ function onQuestDone(q){
   ensureDay(); const T = S.tierState, R_ = RR(); T.stamped++;
   if (T.stamped === 1){ T.chestState = 'ready'; T.chestOptions = rollChest(); passExp(R_.passExp.stamp || 0, true); setTimeout(() => banner('今日印章蓋好了！每日寶箱可以開囉', '每日日課', 'stamp'), 900); }
   let exp = R_.passExp[q.tier] || 10; if (moonMatch(q)) exp = Math.round(exp * 1.5); passExp(exp, MILESTONE_TIERS.includes(q.tier));
-  const sid = skillForQuest(q); if (sid) skillGain(sid, 8 + Math.round((q.durationMin || 3) * R_.skillPerMin / 2), q.title);
+  questSkillGain(q, 8 + Math.round((q.durationMin || 3) * R_.skillPerMin / 2));
   const sealMap = {monthly:'monthly', seasonal:'seasonal', yearly:'yearly'}; if (sealMap[q.tier]) addSeals(R_.sealSources[sealMap[q.tier]]);
   if (q.dropFragmentId && Math.random() < Math.min(1, .85 * R_.dropMult)) grantFragment(q.dropFragmentId, q.dropQty || 1);
   if (hasBuff()){ S.loginStamp.comeback.remaining--; if (!hasBuff()) setTimeout(() => banner('休養歸來 Buff 用完了，謝謝你慢慢回來', '歸來', 'cup'), 1200); }
@@ -4936,7 +5672,7 @@ function pigeonSVG(){ return `<svg viewBox="0 0 60 44" width="60" height="44" ar
 function rpgRollover(){
   const today = todayYMD(), L = S.loginStamp, T = S.tierState, R_ = RR();
   if (L.lastOpen !== today){
-    if (L.lastOpen){ const gap = Math.round((new Date(today) - new Date(L.lastOpen)) / 864e5); if (gap > R_.comebackDays){ L.comeback = {remaining: R_.comebackQuests, since: today}; S.meta.pendingComeback = true; } if (gap >= 2 && R_.restedPerDay > 0){ const P = S.seasonPass; P.rested = Math.min(R_.restedMax, (P.rested || 0) + (gap - 1) * R_.restedPerDay); } }
+    if (L.lastOpen){ const gap = Math.round((new Date(today) - new Date(L.lastOpen)) / 864e5); if (gap > R_.comebackDays){ L.comeback = {remaining: R_.comebackQuests, since: today}; S.meta.pendingComeback = true; } if (gap >= 2 && R_.restedPerDay > 0){ const P = S.seasonPass; P.rested = Math.min(R_.restedMax + perkSum('restedMax'), (P.rested || 0) + (gap - 1) * R_.restedPerDay); } }
     if (!L.days.includes(today)) L.days.push(today);
     L.total = L.days.length; S.stats.loginDays = L.total; L.lastOpen = today;
   }
@@ -5139,7 +5875,9 @@ const _questCardTags = q => {
   if (q.moon && q.moon !== 'any') out.push(`<span class="tag indigo">${ic('moon')}${q.moon === 'new' ? '新月' : '滿月'}${moonMatch(q) ? ' · 現在就是！' : ''}</span>`);
   if (q.rolling) out.push(`<span class="tag">${ic('refresh')}滾動${q.rollDays ? ` 第 ${q.rollDays + 1} 天` : ''}</span>`);
   if (q.carried) out.push(`<span class="tag leaf">${ic('leaf')}已繼承 ${q.carried} 個月</span>`);
-  const sk = skillById(skillForQuest(q)); if (sk) out.push(`<span class="tag">${ic(iconOr(sk.icon, 'star'))}${esc(sk.name.slice(0, 4))}</span>`);
+  if (q.chain){ const c = chainById(q.chain); if (c){ const st = chainSteps(c.id); out.push(`<span class="tag star">${ic(iconOr(c.icon, 'flag'))}${esc(c.name)} ${st.indexOf(q) + 1}/${st.length}</span>`); } }
+  const P = questSkillPlan(q); [P.prim, ...P.sec].map(skillById).filter(Boolean).forEach((sk, i) => out.push(`<span class="tag ${i ? 'ghost' : ''}">${ic(iconOr(sk.icon, 'star'))}${esc(sk.name.slice(0, 4))}${i ? '' : ''}</span>`));
+  const res = resToday(); if (res && P.tags.includes(res.tag)) out.push(`<span class="tag leaf">${ic('sparkle')}共鳴</span>`);
   if (q.dropFragmentId && fragById(q.dropFragmentId)) out.push(`<span class="tag">${ic(iconOr(fragById(q.dropFragmentId).icon))}可能掉落</span>`);
   return out.join('');
 };
@@ -5200,7 +5938,8 @@ function viewFates(){
 function viewGuild(){
   const m = S.profile.energyMode, e = ENERGY[m], k = UI.questTier;
   const recIds = new Set(recommendedQuests().map(q => q.id));
-  let tierQs = S.quests.filter(q => q.tier === k);
+  const allTier = S.quests.filter(q => q.tier === k), locked = allTier.filter(q => !questOpen(q) && q.status !== 'done');
+  let tierQs = allTier.filter(q => questOpen(q) || q.status === 'done');
   const ss = seasonOf(); let otherSeason = [];
   if (k === 'seasonal'){ otherSeason = tierQs.filter(q => q.season && q.season !== ss.id); tierQs = tierQs.filter(q => !q.season || q.season === ss.id); }
   const order = q => (q.status === 'todo' ? (recIds.has(q.id) ? 0 : 1) : q.status === 'done' ? 2 : 3);
@@ -5213,10 +5952,11 @@ function viewGuild(){
       <div class="grow"><div class="b">${esc(e.name)}</div><div class="xs muted">${esc(e.tip)}</div></div></div>
     <div class="chips mt3">${Object.entries(ENERGY).map(([kk, x]) => `<button class="chip ${m === kk ? 'on' : ''}" data-a="energy" data-k="${kk}">${ic(x.icon)}${esc(x.short)}</button>`).join('')}</div>
   </div>
-  <div class="chips scroll mt3">${TIERS.map(([kk, l, i]) => { const n = kk === 'fate' ? S.fates.filter(f => f.enabled).length : S.quests.filter(q => q.tier === kk && q.status === 'todo').length; return `<button class="chip ${k === kk ? 'on' : ''}" data-a="qtier" data-k="${kk}">${ic(i)}${l}<span class="cnt tnum">${n}</span></button>`; }).join('')}</div>
+  <div class="chips scroll mt3">${TIERS.map(([kk, l, i]) => { const n = kk === 'fate' ? S.fates.filter(f => f.enabled).length : S.quests.filter(q => q.tier === kk && q.status === 'todo' && questOpen(q)).length; return `<button class="chip ${k === kk ? 'on' : ''}" data-a="qtier" data-k="${kk}">${ic(i)}${l}<span class="cnt tnum">${n}</span></button>`; }).join('')}</div>
   <div class="mt2">${k === 'fate' ? viewFates() : `${tierHeader(k)}<div class="mt2">${list.length ? list.map(q => questCard(q, recIds.has(q.id))).join('') : emptyBox('leaf', '這一區目前空空的，很適合休息。')}</div>
   <button class="add-tile" data-a="crud" data-s="quest" data-preset='${esc(JSON.stringify(preset))}'>${ic('plus')}新增${esc(tl[1])}</button>
   ${later.length ? `${sec('改天再試籃', '<span class="xs faint">零懲罰 · 想做再拿回來</span>')}${later.map(q => questCard(q, false)).join('')}` : ''}
+  ${locked.length ? `${sec('即將解鎖', `<span class="xs faint">${locked.length} 個 · 只會打開，不會關上</span>`)}<div class="list">${locked.map(q => `<div class="li off"><span class="ico">${ic('lock')}</span><span class="grow"><span class="t wrap" style="display:block">${q.hidden ? '？？？' : esc(q.title)}</span><span class="s wrap">${esc(questLockReason(q))}</span></span></div>`).join('')}</div>` : ''}
   ${otherSeason.length ? `${sec('其他季節的慶典', '<span class="xs faint">輪到那個季節才會亮起來</span>')}${otherSeason.map(q => `<button class="li off" data-a="crud" data-s="quest" data-id="${q.id}"><span class="ico">${ic((SEASONS[q.season] || {}).icon || 'leaf')}</span><span class="grow"><span class="t wrap" style="display:block">${esc(q.title)}</span><span class="s">${esc((SEASONS[q.season] || {}).name || q.season)}</span></span></button>`).join('')}` : ''}`}</div>`;
 }
 A.weekClaim = el => {
@@ -5399,21 +6139,21 @@ function viewCraft(){
   return `<div class="card tight"><div class="row between"><div class="b">素材背包</div><span class="xs faint">小任務、Boss、遠征、扭蛋重複物都會掉落</span></div>
     <div class="frag-grid mt2">${S.fragments.map(f => `<button class="frag" style="--fc:${safeColor(f.color)}" data-a="crud" data-s="fragment" data-id="${f.id}" aria-label="${esc(f.name)}"><span class="fi">${ic(iconOr(f.icon))}</span><b class="tnum">${f.count}</b><small class="wrap">${esc(f.name)}</small></button>`).join('')}<button class="frag add" data-a="crud" data-s="fragment" aria-label="新增素材">${ic('plus')}<small>新素材</small></button></div></div>
   <div class="seg mt3"><button class="${tab === 'recipes' ? 'on' : ''}" data-a="craftTab" data-k="recipes">${ic('hammer')}配方</button><button class="${tab === 'log' ? 'on' : ''}" data-a="craftTab" data-k="log">${ic('clock')}合成紀錄</button></div>
-  ${tab === 'recipes' ? `<div class="mt3">${S.craftingRecipes.map(r => { const ok = canCraft(r); return `<div class="card recipe ${ok ? 'ready' : ''}"><div class="row between top"><div class="grow"><div class="b">${esc(r.name)}</div><div class="xs muted">${esc(r.desc)}</div></div><button class="btn sm icon ghost" data-a="crud" data-s="recipe" data-id="${r.id}" aria-label="編輯">${ic('edit')}</button></div>
-      <div class="req mt2">${r.inputs.map(i => { const f = fragById(i.fragmentId) || {name:'?', icon:'gem', color:'#999', count:0}; const has = f.count >= i.qty; return `<span class="rq ${has ? 'ok' : ''}" style="--fc:${safeColor(f.color)}">${ic(iconOr(f.icon))}<b class="tnum">${f.count}/${i.qty}</b><small>${esc(f.name)}</small></span>`; }).join('<span class="plus">＋</span>')}<span class="arrow">${ic('chev')}</span><span class="out">${ic(r.outType === 'bells' ? 'bells' : r.outType === 'tickets' ? 'ticket' : r.outType === 'seals' ? 'star' : 'gift')}<b>${esc(craftOutText(r))}</b></span></div>
-      <button class="btn mt3 ${ok ? 'primary' : ''} grow" data-a="craft" data-id="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${ic('hammer')}${ok ? '合成' : '素材還不夠'}</button></div>`; }).join('') || emptyBox('hammer', '還沒有配方。')}
+  ${tab === 'recipes' ? `<div class="mt3">${S.craftingRecipes.map(r => { const lk = recipeLock(r), ok = canCraft(r) && !lk; return `<div class="card recipe ${ok ? 'ready' : ''} ${lk ? 'locked' : ''}"><div class="row between top"><div class="grow"><div class="b">${esc(r.name)}</div><div class="xs muted">${esc(r.desc)}</div></div><button class="btn sm icon ghost" data-a="crud" data-s="recipe" data-id="${r.id}" aria-label="編輯">${ic('edit')}</button></div>
+      <div class="req mt2">${r.inputs.map(i => { const f = fragById(i.fragmentId) || {name:'?', icon:'gem', color:'#999', count:0}; const has = f.count >= i.qty; return `<span class="rq ${has ? 'ok' : ''}" style="--fc:${safeColor(f.color)}">${ic(iconOr(f.icon))}<b class="tnum">${f.count}/${i.qty}</b><small>${esc(f.name)}</small></span>`; }).join('<span class="plus">＋</span>')}<span class="arrow">${ic('chev')}</span><span class="out">${ic(r.outType === 'bells' ? 'bells' : r.outType === 'tickets' ? 'ticket' : r.outType === 'seals' ? 'star' : r.outType === 'item' ? iconOr((itemDef(r.outItemId) || {}).icon, 'gift') : 'gift')}<b>${esc(craftOutText(r))}</b></span></div>
+      <button class="btn mt3 ${ok ? 'primary' : ''} grow" data-a="craft" data-id="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${ic(lk ? 'lock' : 'hammer')}${lk ? `${esc(lk)} 解鎖` : ok ? '合成' : '素材還不夠'}</button></div>`; }).join('') || emptyBox('hammer', '還沒有配方。')}
     <button class="add-tile" data-a="crud" data-s="recipe">${ic('plus')}新增配方</button></div>` : `<div class="list mt3">${S.craftingRecipes.filter(r => r.crafted).map(r => `<div class="li"><span class="ico">${ic('hammer')}</span><span class="grow"><span class="t">${esc(r.name)}</span><span class="s">共合成 ${r.crafted} 次</span></span></div>`).join('') || emptyBox('hammer', '還沒合成過任何東西。')}</div>`}`;
 }
-const craftOutText = r => ({bells:`${r.outAmount} 鈴錢`, tickets:`扭蛋券 ×${r.outAmount}`, seals:`星輝印章 ×${r.outAmount}`, fragment:`${(fragById(r.outFragmentId) || {name:'碎片'}).name} ×${r.outAmount}`, real:r.outTitle || r.name}[r.outType] || r.name);
+const craftOutText = r => ({bells:`${r.outAmount} 鈴錢`, tickets:`扭蛋券 ×${r.outAmount}`, seals:`星輝印章 ×${r.outAmount}`, fragment:`${(fragById(r.outFragmentId) || {name:'碎片'}).name} ×${r.outAmount}`, real:r.outTitle || r.name, item:`${(itemDef(r.outItemId) || {name:'道具'}).name} ×${r.outAmount}`}[r.outType] || r.name);
 A.craftTab = el => { UI.craftTab = el.dataset.k; render(); };
 A.craft = el => {
   const r = S.craftingRecipes.find(x => x.id === el.dataset.id); if (!r) return;
   if (!canCraft(r)) return banner('素材還不夠，繼續收集吧', '鍊金工坊', 'hammer');
   r.inputs.forEach(i => { fragById(i.fragmentId).count -= i.qty; });
   r.crafted++; S.stats.crafted++; passExp(RR().passExp.craft); skillGain('sk_art', 6, '鍊金合成');
-  const out = r.outType === 'real' ? {type:'real', text:r.outTitle || r.name} : {type:r.outType, amount:r.outAmount, fragmentId:r.outFragmentId};
+  const out = r.outType === 'real' ? {type:'real', text:r.outTitle || r.name} : {type:r.outType, amount:r.outAmount, fragmentId:r.outFragmentId, itemId:r.outItemId};
   grantReward(out, 'craft'); commit(); checkAchievements();
-  itemGet({icon: r.outType === 'bells' ? 'bells' : r.outType === 'tickets' ? 'ticket' : r.outType === 'seals' ? 'star' : 'gift', color:'#FFD93D', title: craftOutText(r), sub: r.outType === 'real' ? '現實兌換券已放進口袋。' : '合成成功！', who:'鍊金工坊'});
+  itemGet({icon: r.outType === 'bells' ? 'bells' : r.outType === 'tickets' ? 'ticket' : r.outType === 'seals' ? 'star' : r.outType === 'item' ? iconOr((itemDef(r.outItemId) || {}).icon, 'gift') : 'gift', color:'#FFD93D', title: craftOutText(r), sub: r.outType === 'real' ? '現實兌換券已放進口袋。' : r.outType === 'item' ? `放進道具袋了。${(itemDef(r.outItemId) || {}).desc || ''}` : '合成成功！', who:'鍊金工坊'});
 };
 SCHEMA.fragment = {name:'素材碎片', prefix:'fr', icon:'gem', list:() => S.fragments, defaults:() => ({name:'', icon:'gem', color:'#B39CE6', count:0, desc:''}),
   fields:() => [{k:'name', label:'素材名稱', required:true, ph:'例如：飯店房卡碎片'}, {k:'desc', label:'說明', type:'textarea'}, {k:'color', label:'顏色', type:'color'}, {k:'icon', label:'圖示', type:'select', options:() => ['gem', 'hotel', 'coffee', 'feather', 'star', 'leaf', 'book', 'gift', 'heart', 'bulb', 'moon', 'sparkle'].map(v => ({v, l:v}))}, {k:'count', label:'目前數量', type:'number', min:0, step:1}]};
@@ -5421,8 +6161,8 @@ const _fragOpts = () => [{v:'', l:'（不使用）'}, ...S.fragments.map(f => ({
 SCHEMA.recipe = {name:'合成配方', prefix:'cr', icon:'hammer', list:() => S.craftingRecipes, defaults:() => ({name:'', desc:'', inputs:[], fragA:'', qtyA:1, fragB:'', qtyB:0, fragC:'', qtyC:0, outType:'real', outTitle:'', outAmount:1, outFragmentId:'', crafted:0}),
   fields:() => [{k:'name', label:'配方名稱', required:true}, {k:'desc', label:'說明', type:'textarea'},
     {k:'fragA', label:'素材 1', type:'select', options:_fragOpts}, {k:'qtyA', label:'數量', type:'number', min:0, step:1}, {k:'fragB', label:'素材 2（可選）', type:'select', options:_fragOpts}, {k:'qtyB', label:'數量', type:'number', min:0, step:1}, {k:'fragC', label:'素材 3（可選）', type:'select', options:_fragOpts}, {k:'qtyC', label:'數量', type:'number', min:0, step:1},
-    {k:'outType', label:'合成結果', type:'pick', options:[{v:'real', l:'現實兌換券'}, {v:'tickets', l:'扭蛋券'}, {v:'bells', l:'鈴錢'}, {v:'seals', l:'星輝印章'}, {v:'fragment', l:'另一種碎片'}]},
-    {k:'outTitle', label:'現實兌換券內容（結果選現實時）', ph:'例如：純開新 OC 坑的下午'}, {k:'outAmount', label:'結果數量', type:'number', min:1, step:1}, {k:'outFragmentId', label:'結果碎片（結果選碎片時）', type:'select', options:_fragOpts}],
+    {k:'outType', label:'合成結果', type:'pick', options:[{v:'real', l:'現實兌換券'}, {v:'tickets', l:'扭蛋券'}, {v:'bells', l:'鈴錢'}, {v:'seals', l:'星輝印章'}, {v:'fragment', l:'另一種碎片'}, {v:'item', l:'道具'}]},
+    {k:'outTitle', label:'現實兌換券內容（結果選現實時）', ph:'例如：純開新 OC 坑的下午'}, {k:'outAmount', label:'結果數量', type:'number', min:1, step:1}, {k:'outFragmentId', label:'結果碎片（結果選碎片時）', type:'select', options:_fragOpts}, {k:'outItemId', label:'結果道具（結果選道具時）', type:'select', options:() => [{v:'', l:'（不使用）'}, ...(S.itemDefs || []).map(x => ({v:x.id, l:x.name}))]}],
   validate:v => { v.inputs = ['A', 'B', 'C'].filter(k => v['frag' + k] && v['qty' + k] > 0).map(k => ({fragmentId: v['frag' + k], qty: Math.round(v['qty' + k])})); if (!v.inputs.length) return '至少需要一種素材與數量。'; if (v.outType === 'real' && !v.outTitle) v.outTitle = v.name; return ''; }};
 
 /* =====================================================================
@@ -5750,7 +6490,7 @@ const sealGate = (it) => {
    Boss 弱點（相關分類的任務也能打）與第二階段
    ===================================================================== */
 const DEX = {
-  tarot:{label:'塔羅圖鑑', unit:'張', n:() => (S.tarotDex || []).length, total:() => TAROT.length, skill:'sk_witch', marks:[11, 22], tip:'每日一牌和三張牌陣抽到的牌都會收進來。'},
+  tarot:{label:'塔羅圖鑑', unit:'張', n:() => (S.tarotDex || []).length, total:() => TAROT.length, skill:'sk_witch', marks:[22, 39, 78], tip:'每日一牌和三張牌陣抽到的牌都會收進來。'},
   crystals:{label:'水晶收藏', unit:'顆', n:() => S.crystals.length, skill:'sk_witch', marks:[5, 10, 20], tip:'新增一顆水晶，巫術技能也會一起成長。'},
   oc:{label:'OC 靈感收藏', unit:'張', n:() => S.ocIdeas.length, skill:'sk_art', marks:[5, 10, 30], tip:'每存一張靈感卡，繪藝技能 +10 EXP。'},
   shifting:{label:'穿梭練習', unit:'次', n:() => S.shiftingLogs.length, skill:'sk_shift', marks:[10, 30, 100], tip:'記一次練習就算，不需要成功。'},
@@ -5799,7 +6539,7 @@ function bossPhaseCheck(b){
   const _bs = bossStepHit; bossStepHit = function(b, sid){ _bs(b, sid); bossPhaseCheck(b); };
   const _oqd = onQuestDone; onQuestDone = function(q){
     _oqd(q);
-    const b = targetBoss(); if (!b || b.unit !== 'min' || !bossWeakList(b).includes(q.category)) return;
+    const b = targetBoss(); if (!b || b.unit !== 'min') return; const w = bossWeakList(b); if (!w.includes(q.category) && !questTags(q).some(t => w.includes(tagName(t)) || w.includes(CATN[t]))) return;
     bossHit(Math.max(3, Math.round((q.durationMin || 5) * (RR().weakMult || 1))), `弱點：${q.title}`);
   };
   const _rm = A.bossRematch; A.bossRematch = el => { const b = S.bosses.find(x => x.id === el.dataset.id); if (b) b.phase2 = false; return _rm(el); };
@@ -5813,6 +6553,602 @@ function bossExtraHTML(b){
   const sc = SCHEMA.boss; if (!sc) return;
   const f = sc.fields; sc.fields = (...a) => { const list = f(...a); const i = list.findIndex(x => x.k === 'steps'); list.splice(i + 1, 0, {k:'weak', label:'弱點：哪些分類的任務也能打牠（用逗號分隔）', ph:'例如：畫畫,學習'}, {k:'phaseLine', label:'血量剩一半時的台詞', ph:'牠開始慌了！'}); return list; };
   const d = sc.defaults; sc.defaults = (...a) => Object.assign(d(...a), {weak:'', phaseLine:'', phase2:false});
+})();
+
+/* =====================================================================
+   連動引擎（v6）：所有行為都發出事件，各系統訂閱事件，彼此不寫死呼叫。
+   · 標籤：任務帶標籤 → 技能訂閱標籤（一個任務可以餵多個技能）
+   · 任務鏈與門檻：技能等級、前置任務、累積條件都能解鎖任務
+   · 技能被動：Lv3／5／8／10 解鎖會真的改變其他系統的效果
+   · 今日共鳴：每日一牌或攜帶的水晶，讓某類任務當天加成
+   · 素材與道具：任務依標籤掉素材，素材合成消耗品，消耗品影響 Boss／遠征／奇遇
+   · 記帳、行事曆、毛孩、心情、接案、信件都接進同一條線
+   全部零懲罰：門檻只會「打開」東西，不會關掉或扣掉任何東西。
+   ===================================================================== */
+const BUS = {};
+function onEv(ev, fn){ (BUS[ev] = BUS[ev] || []).push(fn); }
+function emit(ev, d){ (BUS[ev] || []).forEach(f => { try { f(d); } catch (e) { console.error('[emit]', ev, e); } }); }
+const LK = () => S.links;
+
+/* ---------------- 標籤 ---------------- */
+const TAGS = {
+  art:{name:'畫畫', icon:'brush', color:'#F7A27C'}, commission:{name:'接案', icon:'wallet', color:'#C48D3F'}, write:{name:'文字', icon:'feather', color:'#E59BB5'},
+  english:{name:'英文', icon:'book', color:'#5EB9E8'}, study:{name:'學習', icon:'bulb', color:'#62A8E0'}, manifest:{name:'顯化', icon:'wand', color:'#A58BE8'},
+  shift:{name:'穿梭', icon:'swirl', color:'#6FA3E8'}, tarot:{name:'塔羅', icon:'cards', color:'#7F8CE0'}, crystal:{name:'水晶月相', icon:'gem', color:'#B39CE6'},
+  care:{name:'自我照顧', icon:'drop', color:'#4FCBD0'}, body:{name:'身體', icon:'leaf', color:'#6CC95A'}, mind:{name:'心情', icon:'heart', color:'#F48C7F'},
+  dream:{name:'睡眠夢境', icon:'moon', color:'#7F8CE0'}, money:{name:'金錢', icon:'bells', color:'#E3B52E'}, pets:{name:'毛孩', icon:'paw', color:'#77C35B'},
+  home:{name:'家園', icon:'home', color:'#D9A55A'}, social:{name:'社交邊界', icon:'chat', color:'#F2A3BE'}
+};
+const tagName = t => (TAGS[t] || {name:t}).name;
+const CAT_TAGS = {'自我照顧':['care'], '毛孩':['pets'], '畫畫':['art'], '環境':['home'], '身心':['mind', 'care'], '學習':['study', 'english'], '顯化':['manifest'], '財務':['money'], '接案':['commission', 'art'],
+  '星夜溫眠':['dream', 'care'], '芽萌顯化':['manifest', 'home'], '沁涼避暑':['care', 'body'], '豐收創作':['art'], '創作':['art', 'write'], '生活':['social'], '英文':['english'], '社交':['social'], '身體':['body'],
+  '睡眠':['dream'], '塔羅':['tarot'], '水晶':['crystal'], 'Shifting':['shift'], '穿梭':['shift'], '寫作':['write'], '家園':['home'], '心情':['mind'], '金錢':['money']};
+const TAG_KW = [[/畫|繪|線稿|上色|速寫|草稿|插畫/, 'art'], [/委託|接案|報價|交稿|排單/, 'commission'], [/英文|單字|english/i, 'english'], [/讀|書|課|學/, 'study'],
+  [/毛孩|貓|狗|兔|飼料|墊料/, 'pets'], [/桌|房間|整理|洗碗|衣服|垃圾|打掃|收納/, 'home'], [/伸展|散步|走路|吃|喝水|運動|瑜珈|曬太陽/, 'body'], [/洗|漱口|擦臉|保濕|刷牙/, 'care'],
+  [/存|記帳|錢|預算/, 'money'], [/顯化|覆寫|肯定|許願|感謝|SATS|假設/, 'manifest'], [/shift|穿梭|DR|念力|tulpa/i, 'shift'], [/塔羅|牌陣|抽牌/, 'tarot'],
+  [/水晶|月相|新月|滿月/, 'crystal'], [/寫|日記|故事|設定集/, 'write'], [/訊息|朋友|家人|說一句|拒絕/, 'social'], [/夢|睡前|入睡|睡覺/, 'dream'], [/呼吸|心情|情緒|冥想/, 'mind']];
+function questTags(q){
+  if (Array.isArray(q.tags) && q.tags.length) return q.tags.filter(t => TAGS[t]);
+  const s = new Set(CAT_TAGS[q.category] || []), t = q.title || '';
+  TAG_KW.forEach(([re, k]) => { if (s.size < 3 && re.test(t)) s.add(k); });
+  if (!s.size && q.skillId){ const sk = skillById(q.skillId); (sk && sk.tags || []).slice(0, 1).forEach(x => s.add(x)); }
+  return [...s].slice(0, 3);
+}
+const skillsForTag = tag => S.lifeSkills.filter(s => (s.tags || []).includes(tag));
+const _skillForQuestV5 = skillForQuest;
+function questSkillPlan(q){
+  const tags = questTags(q);
+  let prim = q.skillId && skillById(q.skillId) ? q.skillId : ((tags.map(t => skillsForTag(t)[0]).find(Boolean)) || {}).id || '';
+  if (!prim) prim = _skillForQuestV5(q);
+  const sec = []; tags.forEach(t => skillsForTag(t).forEach(s => { if (s.id !== prim && !sec.includes(s.id)) sec.push(s.id); }));
+  return {tags, prim, sec: sec.slice(0, 2)};
+}
+skillForQuest = function(q){ return questSkillPlan(q).prim; };
+/* rpg_core 的 onQuestDone 會呼叫這裡：主技能全額、副技能按比例；今日共鳴、被動與道具都會加成 */
+function questSkillGain(q, base){
+  const P = questSkillPlan(q); if (!P.prim) return;
+  let mult = 1 + perkSum('expTag', P.tags) / 100;
+  const res = resToday(); if (res && P.tags.includes(res.tag)) mult += (RR().resonanceExp || 0) / 100 + perkSum('resonanceUp') / 100;
+  if (buffUse('skillUp')) mult *= 2;
+  skillGain(P.prim, Math.round(base * mult), q.title);
+  P.sec.forEach(id => skillGain(id, Math.max(1, Math.round(base * (RR().secSkillRate || .4) * mult)), q.title));
+}
+
+/* ---------------- 技能被動 ---------------- */
+function perkSum(fx, tags){
+  let v = 0;
+  S.lifeSkills.forEach(s => (s.perks || []).forEach(p => {
+    if (p.fx !== fx || s.level < p.lv) return;
+    if (tags && p.tag && !(Array.isArray(tags) ? tags.includes(p.tag) : tags === p.tag)) return;
+    v += (+p.v || 1);
+  }));
+  return v;
+}
+function perkList(){ const out = []; S.lifeSkills.forEach(s => (s.perks || []).forEach(p => { if (s.level >= p.lv) out.push({s, p}); })); return out; }
+(function(){
+  const _sg = skillGain;
+  skillGain = function(id, exp, why = ''){
+    const sk = skillById(id), before = sk ? sk.level : 0;
+    const up = _sg(id, exp, why);
+    if (up && sk){
+      (sk.perks || []).filter(p => p.lv > before && p.lv <= sk.level).forEach((p, i) => {
+        S.stats.perksUnlocked = (S.stats.perksUnlocked || 0) + 1;
+        if (p.reward) grantReward(p.reward, 'perk');
+        setTimeout(() => itemGet({icon: iconOr(sk.icon, 'star'), color: safeColor(sk.color), title:`解鎖被動：${p.name}`, sub:`${sk.name} Lv.${p.lv}\n${p.text}${p.reward ? `\n另外得到：${rewardText(p.reward)}` : ''}`, who:'技能樹'}), 1200 + i * 400);
+      });
+      emit('skill:level', sk);
+    }
+    return up;
+  };
+})();
+
+/* ---------------- 任務門檻、任務鏈 ---------------- */
+function questLockReason(q){
+  if (q.needSkill){ const [id, lv] = String(q.needSkill).split(':'); const sk = skillById(id); if (sk && sk.level < +lv) return `${sk.name} Lv.${lv} 解鎖（現在 Lv.${sk.level}）`; }
+  if (q.after){ const p = S.quests.find(x => x.id === q.after); if (p && !(p.doneCount > 0 || p.status === 'done')) return `先完成「${p.title}」`; }
+  if (q.reveal && q.reveal.stat && statVal(q.reveal.stat) < q.reveal.gte) return q.revealHint || '某個時刻會自己出現';
+  return '';
+}
+const questOpen = q => !questLockReason(q);
+const chainById = id => (S.questChains || []).find(c => c.id === id);
+function chainSteps(cid){ return S.quests.filter(q => q.chain === cid).sort((a, b) => (a.chainStep || 0) - (b.chainStep || 0)); }
+const stepDone = q => q.doneCount > 0 || q.status === 'done';
+function chainCheck(q){
+  if (!q.chain) return; const c = chainById(q.chain); if (!c) return;
+  const steps = chainSteps(c.id); if (!steps.length || !steps.every(stepDone) || LK().chainsDone.includes(c.id)) return;
+  LK().chainsDone.push(c.id); S.stats.chainsDone = (S.stats.chainsDone || 0) + 1;
+  const loot = (c.rewards || []); loot.forEach(r => grantReward(r, 'chain'));
+  setTimeout(() => itemGet({icon: iconOr(c.icon, 'flag'), color: safeColor(c.color), title:`主線鏈完成：${c.name}`, sub:`${c.done || '這條路走完了，每一步都算數。'}\n${loot.map(rewardText).join('、')}`, who:'任務公會'}), 1500);
+}
+function checkUnlocks(silent){
+  const L = LK(), was = new Set(L.open || []), now = S.quests.filter(q => (q.needSkill || q.after || q.reveal) && questOpen(q)).map(q => q.id);
+  if (L.open && !silent){ const fresh = now.filter(id => !was.has(id)).map(id => S.quests.find(q => q.id === id)).filter(Boolean);
+    if (fresh.length){ S.stats.questsUnlocked = (S.stats.questsUnlocked || 0) + fresh.length; setTimeout(() => banner(fresh.length === 1 ? `新任務解鎖：「${fresh[0].title}」` : `解鎖了 ${fresh.length} 個新任務`, '任務公會', 'flag'), 1800); } }
+  L.open = now;
+}
+
+/* ---------------- 今日共鳴 ---------------- */
+function resToday(){ const r = LK().res; return r && r.day === todayYMD() && TAGS[r.tag] ? r : null; }
+function setResonance(tag, src){
+  if (!TAGS[tag]) return; const had = resToday();
+  LK().res = {day: todayYMD(), tag, src}; if (!had) S.stats.resonanceDays = (S.stats.resonanceDays || 0) + 1;
+  setTimeout(() => banner(`今日共鳴：${tagName(tag)}（${src}）。這類任務今天技能經驗 +${RR().resonanceExp}%、鈴錢 +${RR().resonanceBells}%`, '今日共鳴', TAGS[tag].icon), 700);
+}
+const DOMAIN_TAG = {d_look:'body', d_money:'money', d_home:'home', d_mind:'study', d_love:'social', d_spirit:'manifest'};
+const crystalTag = c => (c && TAGS[c.tag] ? c.tag : DOMAIN_TAG[c && c.linkedDomainId] || 'crystal');
+A.carryCrystal = el => { const c = S.crystals.find(x => x.id === el.dataset.id); if (!c) return; LK().carry = c.id; setResonance(crystalTag(c), `攜帶${c.name}`); skillGain('sk_star', 4, `攜帶${c.name}`); sfx('xylo'); commit(); };
+(function(){
+  const _dd = A.drawDaily; if (!_dd) return;
+  A.drawDaily = (...a) => { const r = _dd(...a); const h = S.tarotHistory.find(x => x.spread === 'daily' && x.date === todayYMD()); const c = h && TAROT[h.cards[0].n];
+    if (c && c.tag && !(resToday() && resToday().src.startsWith('攜帶'))) { setResonance(c.tag, `每日一牌：${c.zh}`); save(); } return r; };
+})();
+
+/* ---------------- 道具袋與增益 ---------------- */
+const itemDef = id => (S.itemDefs || []).find(x => x.id === id);
+function bagAdd(id, n = 1){ if (!itemDef(id)) return; S.bag[id] = (S.bag[id] || 0) + n; S.stats.itemsGot = (S.stats.itemsGot || 0) + n; }
+function buffsActive(){ const now = Date.now(); LK().buffs = (LK().buffs || []).filter(b => (!b.until || new Date(b.until).getTime() > now) && (b.uses == null || b.uses > 0)); return LK().buffs; }
+const buffVal = fx => buffsActive().filter(b => b.fx === fx).reduce((s, b) => s + (+b.v || 0), 0);
+function buffUse(fx){ const b = buffsActive().find(x => x.fx === fx && x.uses != null); if (!b) return 0; b.uses--; return +b.v || 1; }
+A.useItem = el => {
+  const it = itemDef(el.dataset.id); if (!it || !(S.bag[it.id] > 0)) return;
+  if (it.fx === 'resonance'){
+    return sheet(`<div class="sheet-h"><h3>${esc(it.name)}：今天要和什麼共鳴？</h3></div><div class="chips">${Object.entries(TAGS).map(([k, t]) => `<button class="chip" data-a="useResonance" data-k="${k}" data-id="${it.id}">${ic(t.icon)}${esc(t.name)}</button>`).join('')}</div>`);
+  }
+  S.bag[it.id]--; S.stats.buffsUsed = (S.stats.buffsUsed || 0) + 1;
+  if (it.fx === 'rested'){ const P = S.seasonPass; P.rested = Math.min(RR().restedMax + perkSum('restedMax'), (P.rested || 0) + it.v); }
+  else if (it.fx === 'affinity'){ const n = npcById(it.npc || 'np_pets'); if (n) gainAff(n, it.v); }
+  else if (it.fx === 'bells'){ award(it.v, 0, true); }
+  else LK().buffs.push({id: uid('bf'), itemId: it.id, fx: it.fx, v: it.v, until: it.hours ? new Date(Date.now() + it.hours * 3600000).toISOString() : '', uses: it.uses != null ? it.uses : null});
+  emit('item:use', it); sfx('chord'); commit();
+  itemGet({icon: iconOr(it.icon, 'gift'), color: safeColor(it.color), title:`使用了「${it.name}」`, sub: it.desc, who:'道具袋'});
+};
+A.useResonance = el => { const it = itemDef(el.dataset.id); if (!it || !(S.bag[it.id] > 0)) return closeSheet(); S.bag[it.id]--; S.stats.buffsUsed = (S.stats.buffsUsed || 0) + 1; closeSheet(); LK().res = null; setResonance(el.dataset.k, it.name); commit(); };
+function buffChips(){
+  const bs = buffsActive(); if (!bs.length) return '';
+  return `<div class="chips">${bs.map(b => { const it = itemDef(b.itemId) || {name:'增益', icon:'sparkle', color:'#FFCF3F'}; const left = b.until ? Math.max(0, Math.round((new Date(b.until) - Date.now()) / 3600000)) : 0;
+    return `<span class="tag" style="--tg:${safeColor(it.color)}">${ic(iconOr(it.icon, 'sparkle'))}${esc(it.name)}${b.uses != null ? ` · 剩 ${b.uses} 次` : left ? ` · 約 ${left} 小時` : ' · 不到 1 小時'}</span>`; }).join('')}</div>`;
+}
+
+/* ---------------- 素材：依標籤掉落 ---------------- */
+const TAG_DROP = {art:'fr_ink', commission:'fr_coin', money:'fr_coin', english:'fr_page', study:'fr_page', write:'fr_page', pets:'fr_moss', home:'fr_moss',
+  body:'fr_mint', care:'fr_mint', mind:'fr_mint', manifest:'fr_stardust', tarot:'fr_moon', crystal:'fr_moon', dream:'fr_shell', shift:'fr_shell', social:'fr_thread'};
+const TIER_DROP_QTY = {low:1, daily:1, weekly:2, main:3, monthly:2, seasonal:3, yearly:5};
+function tagDrop(q){
+  const tags = questTags(q), tag = tags.find(t => TAG_DROP[t] && fragById(TAG_DROP[t])); if (!tag) return null;
+  const chance = (RR().tagDrop || 0) + perkSum('dropTag', tags) + buffUse('drop');
+  if (Math.random() * 100 >= chance * RR().dropMult) return null;
+  const n = TIER_DROP_QTY[q.tier] || 1; S.stats.materialsGot = (S.stats.materialsGot || 0) + n; return grantFragment(TAG_DROP[tag], n);
+}
+
+/* ---------------- 任務完成：核心連動 ---------------- */
+(function(){
+  const _qd = A.questDone;
+  A.questDone = el => {
+    const q = S.quests.find(x => x.id === el.dataset.id); if (!q || q.status === 'done') return;
+    if (!questOpen(q)) return banner(`這個任務還鎖著：${questLockReason(q)}`, '任務公會', 'lock');
+    _qd(el);
+    if (q.status !== 'done') return;
+    q.doneCount = (q.doneCount || 0) + 1;
+    emit('quest:done', q); commit();
+  };
+})();
+onEv('quest:done', q => {
+  const tags = questTags(q), res = resToday();
+  let pct = perkSum('bellsTag', tags); if (res && tags.includes(res.tag)) pct += RR().resonanceBells || 0;
+  const extra = Math.round((q.rewardBells || 0) * pct / 100); if (extra > 0) award(extra, 0, true);
+  const f = tagDrop(q);
+  if (extra > 0 || f) setTimeout(() => banner(`${extra ? `加成 +${extra} 鈴錢` : ''}${extra && f ? '、' : ''}${f ? `撿到 ${f.name}` : ''}`, res && tags.includes(res.tag) ? '今日共鳴' : '技能被動', f ? iconOr(f.icon) : 'bells'), 1300);
+  chainCheck(q);
+});
+/* 低電量：被動 & 心情連動的提示卡 */
+function moodHintCard(){
+  const h = LK().moodHint; if (!h || h.day !== todayYMD() || h.dismissed) return '';
+  const want = h.state === '鬱期' ? 'low' : 'surge'; if (S.profile.energyMode === want) return '';
+  const e = ENERGY[want];
+  return `<div class="card tight mt3 mood-hint"><div class="row">${ic(e.icon)}<div class="grow"><div class="b sm">今天記成「${esc(h.state)}」</div><div class="xs muted">${want === 'low' ? '要切到低電量模式嗎？任務會只推薦 1～5 分鐘的，做到就有加碼。' : '要切到能量導流嗎？推薦會換成創作任務，花台幣的獎勵會先進冷靜箱。'}</div></div></div>
+    <div class="btn-row mt2"><button class="btn sm primary" data-a="energy" data-k="${want}">${ic(e.icon)}切到${esc(e.short)}</button><button class="btn sm ghost" data-a="moodHintOff">先不用</button></div></div>`;
+}
+A.moodHintOff = () => { if (LK().moodHint) LK().moodHint.dismissed = true; commit(); };
+(function(){
+  const _ml = A.moodLog;
+  A.moodLog = el => { _ml(el); const st = el.dataset.k; S.stats.moodCount = (S.stats.moodCount || 0) + 1; skillGain('sk_heal', 5, '記下心情');
+    LK().moodHint = (st === '鬱期' || st === '輕躁' || st === '高張力') ? {day: todayYMD(), state: st} : null; emit('mood', st); save(); };
+  const _cd = A.careDone; if (_cd) A.careDone = el => { const t = S.selfCareTiers.find(x => x.id === el.dataset.id), before = t && t.lastDoneDate; _cd(el); if (t && t.lastDoneDate && t.lastDoneDate !== before){ skillGain('sk_heal', 8 + t.level * 6, t.name); skillGain('sk_body', 4 + t.level * 2, t.name); S.stats.careDone = (S.stats.careDone || 0) + 1; emit('care', t); commit(); } };
+  const hookNew = (key, fn) => { const sc = SCHEMA[key]; if (!sc) return; const oc = sc.onCreated; sc.onCreated = (n, pid) => { oc && oc(n, pid); try { fn(n); } catch (e) { console.error(e); } }; };
+  hookNew('diary', () => { skillGain('sk_write', 10, '寫日記'); S.stats.diaryCount = (S.stats.diaryCount || 0) + 1; });
+  hookNew('ocIdea', () => skillGain('sk_write', 4, 'OC 設定'));
+  hookNew('tx', n => { if (n.type === 'expense' && /毛孩|貓砂|墊料/.test(n.category || '')) skillGain('sk_beast', 3, '毛孩支出'); if (n.type === 'income') S.stats.incomeTx = (S.stats.incomeTx || 0) + 1; emit('tx', n); });
+  hookNew('event', () => skillGain('sk_home', 2, '排行程'));
+  hookNew('shiftScript', () => skillGain('sk_write', 6, '寫 Shifting 劇本'));
+  hookNew('crystal', c => { if (!LK().carry) LK().carry = c.id; });
+})();
+
+/* ---------------- 每次存檔前的連動掃描（只會加、不會減） ---------------- */
+function diffGain(key, sid, per, why){
+  const seen = LK().seen, cur = statVal(key);
+  if (seen[key] === undefined){ seen[key] = cur; return; }
+  if (cur > seen[key]){ skillGain(sid, Math.min(60, (cur - seen[key]) * per), why); }
+  seen[key] = cur;
+}
+function syncSavings(){
+  const a = assetsTotal(); let hit = null;
+  S.quests.forEach(q => (q.subtasks || []).forEach(s => { if (s.autoTWD > 0 && !s.done && a >= s.autoTWD){ s.done = true; hit = {q, s}; } }));
+  if (hit){ skillGain('sk_caravan', 15, '存款里程碑'); setTimeout(() => banner(`存款到了 ${money(hit.s.autoTWD)}，「${hit.s.text}」自動打勾了`, '商隊金幣學', 'bells'), 900); }
+}
+function sweepCommissions(){
+  const seen = LK().seen;
+  S.commissions.forEach(c => { const k = 'cm:' + c.id; if (c.stage === '已交稿' && !seen[k]){ seen[k] = 1; skillGain('sk_art', 25, `交稿：${c.title}`); skillGain('sk_caravan', 12, `交稿：${c.title}`); S.stats.commissionsDelivered = (S.stats.commissionsDelivered || 0) + 1; passExp(10, true); } });
+}
+function sweepMail(){
+  const L = LK(); (S.mailRules || []).forEach(r => {
+    if (L.mailSent.includes(r.id) || statVal(r.stat) < r.gte) return;
+    L.mailSent.push(r.id); deliverLetter(r.npcId, r.subject, r.body, r.kind || 'letter');
+    setTimeout(() => banner(`${(npcById(r.npcId) || {name:'有人'}).name} 寄來一封信：「${r.subject}」`, '神秘信箱', 'mail'), 2200);
+  });
+}
+/* 自動進度：任務綁定一個統計值，解鎖後每增加 per 就 +1（停在最後一格，等你親手蓋章） */
+function trackSweep(){
+  S.quests.forEach(q => {
+    if (!q.track || !q.track.stat || q.status !== 'todo' || !questOpen(q) || !(q.target > 1)) return;
+    const cur = statVal(q.track.stat); if (q.trackBase == null){ q.trackBase = cur - (q.progress || 0) * (q.track.per || 1); return; }
+    const p = Math.min(q.target - 1, Math.floor((cur - q.trackBase) / (q.track.per || 1)));
+    if (p > (q.progress || 0)){ q.progress = p; if (p === q.target - 1) setTimeout(() => banner(`「${q.title}」只差最後一步，去蓋章吧`, '任務公會', 'flag'), 1000); }
+  });
+}
+let LINK_SWEEPING = false;
+function linkSweep(){
+  if (LINK_SWEEPING || !S.links) return; LINK_SWEEPING = true;
+  try {
+    syncSavings(); sweepCommissions();
+    diffGain('affReceived', 'sk_manifest', 3, '接收暗示'); diffGain('escapes', 'sk_heal', 4, '去避難小島'); diffGain('fortuneDraws', 'sk_witch', 3, '神社籤詩');
+    diffGain('mailRead', 'sk_social', 2, '讀信'); diffGain('bountiesSealed', 'sk_caravan', 10, '蓋下蠟印'); diffGain('wheelSpins', 'sk_social', 1, '轉盤決定');
+    diffGain('overrides', 'sk_dream', 2, '覆寫'); diffGain('crafted', 'sk_home', 3, '合成');
+    trackSweep(); checkUnlocks(); sweepMail();
+  } catch (e) { console.error('[linkSweep]', e); }
+  LINK_SWEEPING = false;
+}
+(function(){ const _c = commit; commit = function(){ linkSweep(); _c(); }; })();
+
+/* ---------------- 統計值：可被印章、任務門檻、信件條件使用 ---------------- */
+(function(){
+  const _sv = statVal;
+  const calc = {
+    txCount:() => S.transactions.length, moodLogs:() => S.moodLogs.filter(m => m.state).length, diaryCount:() => S.privateDiary.length, crystalsOwned:() => S.crystals.length,
+    skillTotal:() => S.lifeSkills.reduce((s, x) => s + x.level, 0), skillMax:() => Math.max(0, ...S.lifeSkills.map(x => x.level)),
+    tarotDex:() => (S.tarotDex || []).filter(n => n < 22).length, tarotDexAll:() => (S.tarotDex || []).length,
+    fragTotal:() => S.fragments.reduce((s, f) => s + f.count, 0), petCount:() => (S.pets || []).length, ocCount:() => S.ocIdeas.length,
+    recipesTried:() => S.craftingRecipes.filter(r => r.crafted > 0).length, placesVisited:() => S.expeditions.filter(e => e.history.length).length,
+    bossKinds:() => S.bosses.filter(b => b.defeatCount > 0).length, gachaUnique:() => new Set(S.gachaHistory.map(h => h.itemId)).size,
+    titlesUnlocked:() => S.titleParts.prefixes.filter(x => !x.locked).length + S.titleParts.suffixes.filter(x => !x.locked).length,
+    npcMaxAff:() => Math.max(0, ...S.mailbox.npcs.map(n => n.affinity)), lettersGot:() => S.mailbox.letters.length,
+    questsLater:() => S.quests.filter(q => q.status === 'later').length, practiceLogs:() => S.shiftingLogs.length + S.telekinesisLogs.length,
+    affCount:() => S.affirmationFolders.reduce((s, f) => s + f.items.length, 0), chainsDone:() => (S.links ? S.links.chainsDone.length : 0), savingsTWD:() => assetsTotal(), assets:() => assetsTotal()
+  };
+  statVal = function(k){ return calc[k] ? calc[k]() : _sv(k); };
+})();
+
+/* ---------------- 奇遇：季節、能量、技能條件 ---------------- */
+function fateOk(f){
+  if (!f.enabled) return false;
+  if (f.season && f.season !== seasonOf().id) return false;
+  if (Array.isArray(f.energy) && f.energy.length && !f.energy.includes(S.profile.energyMode)) return false;
+  if (f.needSkill){ const [id, lv] = String(f.needSkill).split(':'); const sk = skillById(id); if (sk && sk.level < +lv) return false; }
+  return true;
+}
+spawnFate = function(){
+  const list = S.fates.filter(fateOk); if (!list.length){ scheduleFate(); return; }
+  const f = pick(list); S.tierState.fate.active = {id: uid('fa'), fateId: f.id, spawnAt: nowISO(), expireAt: new Date(Date.now() + RR().fateExpireMin * 60000).toISOString(), accepted: false};
+};
+(function(){
+  const _fd = A.fateDone;
+  A.fateDone = () => {
+    const fa = activeFate(); if (!fa) return; const f = fa.f;
+    _fd();
+    const pct = perkSum('fateBells'), dbl = buffUse('fateDouble');
+    const extra = Math.round(f.rewardBells * pct / 100) + (dbl ? f.rewardBells : 0); if (extra) award(extra, 0, true);
+    const sk = (f.tags || []).map(t => skillsForTag(t)[0]).find(Boolean); if (sk) skillGain(sk.id, 6, f.title);
+    emit('fate:done', f); commit();
+  };
+})();
+
+/* ---------------- NPC 好感：社交被動加成 ---------------- */
+(function(){ const _ga = gainAff; gainAff = function(n, v){ return _ga(n, v > 0 ? Math.round(v * (1 + perkSum('affinity') / 100)) : v); }; })();
+
+/* ---------------- Boss：被動與道具加成 ---------------- */
+(function(){
+  const _bh = bossHit;
+  bossHit = function(min, src = ''){
+    let pct = 0;
+    if (String(src).startsWith('弱點')) pct = perkSum('bossWeak') + buffVal('bossWeak');
+    else pct = perkSum('focusDmg') + buffVal('focusDmg');
+    return _bh(min * (1 + pct / 100), src);
+  };
+})();
+
+/* ---------------- 每日寶箱：被動可以多一個選項 ---------------- */
+(function(){
+  const _rc = rollChest;
+  rollChest = function(){
+    const out = _rc(); const want = 3 + (perkSum('chest4') ? 1 : 0) + (buffUse('chest4') ? 1 : 0);
+    const pool = RR().dailyChest.filter(x => !out.some(o => o.id === x.id));
+    while (out.length < Math.min(5, want) && pool.length){ const x = wpick(pool); out.push({...x}); pool.splice(pool.indexOf(x), 1); }
+    return out;
+  };
+})();
+
+/* ---------------- 遠征：速度、額外伴手禮、技能 ---------------- */
+(function(){
+  const _go = A.expGo;
+  A.expGo = el => {
+    _go(el); const e = S.expeditions.find(x => x.id === el.dataset.id); if (!e || !e.run || e.run.boosted) return;
+    const pct = Math.min(60, perkSum('expSpeed') + buffUse('expSpeed'));
+    if (pct > 0){ const st = new Date(e.run.startAt).getTime(), en = new Date(e.run.endAt).getTime(); e.run.endAt = new Date(st + (en - st) * (1 - pct / 100)).toISOString(); e.run.boosted = pct; save(); }
+  };
+  const _cl = A.expClaim;
+  A.expClaim = el => {
+    const e = S.expeditions.find(x => x.id === el.dataset.id), before = S.stats.expeditionsDone;
+    _cl(el);
+    if (!e || S.stats.expeditionsDone === before) return;
+    const extra = perkSum('expLoot') + buffUse('expLoot');
+    if (extra > 0 && e.fragId){ grantFragment(e.fragId, extra); S.stats.materialsGot = (S.stats.materialsGot || 0) + extra; }
+    if (e.skillId) skillGain(e.skillId, 15, `遠征：${e.name}`);
+    emit('expedition:return', e); commit();
+  };
+})();
+
+/* ---------------- 合成：技能門檻、返還素材、產出道具 ---------------- */
+const recipeLock = r => { if (!r.needSkill) return ''; const [id, lv] = String(r.needSkill).split(':'); const sk = skillById(id); return sk && sk.level < +lv ? `${sk.name} Lv.${lv}` : ''; };
+(function(){
+  const _cr = A.craft;
+  A.craft = el => {
+    const r = S.craftingRecipes.find(x => x.id === el.dataset.id); if (!r) return;
+    const lock = recipeLock(r); if (lock) return banner(`這個配方需要 ${lock} 才會解鎖`, '鍊金工坊', 'lock');
+    const before = r.crafted; _cr(el); if (r.crafted === before) return;
+    if (r.skillId) skillGain(r.skillId, 8, `合成：${r.name}`);
+    const pct = perkSum('craftRefund');
+    if (pct && Math.random() * 100 < pct){ const i = pick(r.inputs); const f = fragById(i.fragmentId); if (f){ f.count += 1; setTimeout(() => banner(`手很巧，${f.name} 退回了 1 份`, '鍊金工坊', iconOr(f.icon)), 1600); } }
+    emit('craft', r); commit();
+  };
+})();
+
+/* ---------------- 扭蛋：遊戲內獎勵、回憶膠囊、幻想盲盒 ---------------- */
+Object.assign(KIND_ICON, {loot:'chest', memory:'scroll', oc_new:'bulb', shift_new:'swirl', title:'tag', joy:'heart'});
+function memoryPick(src){
+  const fmt = iso => (iso || '').slice(0, 10);
+  const srcs = {
+    quest:() => { const l = S.quests.filter(q => q.doneAt); const q = l.length && pick(l); return q && [`${fmt(q.doneAt)} 的你`, `完成了「${q.title}」。那一天你有好好出現。`]; },
+    override:() => { const m = S.manifestLogs.length && pick(S.manifestLogs); return m && [`${fmt(m.at)} 的覆寫`, `「${m.label}」寫成了 ${m.value}${m.unit || ''}。${m.statement || ''}`]; },
+    tarot:() => { const h = S.tarotHistory.length && pick(S.tarotHistory); return h && [`${fmt(h.at)} 抽到的牌`, h.cards.map(c => (TAROT[c.n] || {zh:'?'}).zh + (c.rev ? '（逆）' : '')).join('、') + (h.note ? `\n你那時寫：${h.note}` : '')]; },
+    mail:() => { const l = S.mailbox.letters.length && pick(S.mailbox.letters); return l && [`${fmt(l.at)} 的信`, `${l.subject}\n${String(l.body).slice(0, 80)}`]; },
+    expedition:() => { const all = S.expeditions.flatMap(e => e.history.map(h => ({e, h}))); const x = all.length && pick(all); return x && [`${fmt(x.h.at)} 的遠征`, `${x.h.unit} 從「${x.e.name}」回來，帶著：${x.h.loot.map(l => l.text).join('、')}`]; },
+    mood:() => { const l = S.moodLogs.filter(m => m.note); const m = l.length && pick(l); return m && [`${m.date} 的心情`, `${m.state || ''}　${m.note}\n那天也過去了，你還在這裡。`]; },
+    chronicle:() => { const c = S.chronicles.length && pick(S.chronicles); return c && [c.title, c.poem]; }
+  };
+  const order = [src, ...Object.keys(srcs).filter(k => k !== src)];
+  for (const k of order){ const r = srcs[k] && srcs[k](); if (r) return r; }
+  return ['還沒有回憶', '等你多走幾天，這台機器就會吐出你自己的故事。'];
+}
+function resolvePrize(p, m){
+  if (p.kind === 'memory'){ const [t, d] = memoryPick(p.src); p.title = `回憶：${t}`; p.detail = d; }
+  if (p.kind === 'oc_new'){ S.ocIdeas.unshift({id: uid('oc'), title: p.title, hair:'', species:'', contrast:'', accessory:'', palette:[], note:`來自扭蛋「${m.name}」：${p.detail}`, fav:false, at: nowISO()}); skillGain('sk_art', 5, '幻想盲盒'); }
+  if (p.kind === 'shift_new'){ S.shiftingScripts.unshift({id: uid('sc'), folder:'扭蛋靈感', title: p.title, world: p.detail, identity:'', details:'', updatedAt: nowISO()}); skillGain('sk_shift', 5, '幻想盲盒'); }
+  if (p.reward && p.reward.type === 'pack') ['fr_ink', 'fr_coin', 'fr_page', 'fr_moss', 'fr_mint', 'fr_moon', 'fr_shell', 'fr_thread'].forEach(f => grantFragment(f, p.reward.amount || 2));
+  else if (p.reward) grantReward(p.reward, 'gacha');
+  emit('gacha:prize', {p, m});
+}
+
+/* ---------------- 毛孩照護 ---------------- */
+const PET_ACTS = [['feed', '餵飯', 'cup'], ['water', '換水', 'drop'], ['clean', '清理', 'leaf'], ['play', '陪玩', 'heart'], ['brush', '梳毛', 'feather'], ['check', '健康檢查', 'eye']];
+function petDay(){ const c = S.petCare; if (c.day !== todayYMD()){ c.day = todayYMD(); c.done = {}; } return c; }
+A.petCare = el => {
+  const p = S.pets.find(x => x.id === el.dataset.id), act = el.dataset.k; if (!p) return;
+  const c = petDay(), list = c.done[p.id] = c.done[p.id] || [];
+  if (list.includes(act)){ list.splice(list.indexOf(act), 1); sfx('pop'); return commit(); }
+  if (!Object.values(c.done).some(l => l.length)) S.stats.petCareDays = (S.stats.petCareDays || 0) + 1;
+  list.push(act); S.stats.petCares = (S.stats.petCares || 0) + 1;
+  const bells = Math.round((RR().petBells || 15) * (1 + perkSum('petBonus') / 100)); award(bells, 0);
+  skillGain('sk_beast', 6, `${p.name}：${(PET_ACTS.find(a => a[0] === act) || [, act])[1]}`); passExp(2);
+  const n = npcById('np_pets'); if (n) gainAff(n, 1);
+  if (p.acts.every(a => list.includes(a))){ S.stats.petFullDays = (S.stats.petFullDays || 0) + 1; setTimeout(() => banner(`${p.name} 今天的照護都做完了，毛孩守護隊給你一個大大的蹭蹭`, '毛孩', 'paw'), 400); }
+  emit('pet:care', {p, act}); sfx('xylo'); commit();
+};
+PAGES.pets = {title:'毛孩照護', icon:'paw', render:() => {
+  const c = petDay(), evs = eventsOn(todayYMD()).filter(e => e.categoryId === 'cc_pet'), sk = skillById('sk_beast'), n = npcById('np_pets');
+  return `<div class="card tight"><div class="row">${ic('paw')}<div class="grow"><div class="b">今天的照護打卡</div><div class="xs muted">每個動作每天第一次打卡 +${RR().petBells || 15} 鈴錢，也會練「守護獸飼育」。點錯了再點一次就取消。</div></div></div>
+    <div class="row xs mt2" style="gap:6px;flex-wrap:wrap">${sk ? `<span class="tag">${ic('paw')}${esc(sk.name)} Lv.${sk.level}</span>` : ''}${n ? `<span class="tag">${ic('heart')}${esc(n.name)} 好感 ${n.affinity}</span>` : ''}<span class="tag leaf">累計 ${S.stats.petCares || 0} 次</span></div></div>
+  ${evs.length ? `${sec('今天的毛孩行程')}<div>${evs.map(evRow).join('')}</div>` : ''}
+  <div class="mt3">${S.pets.map(p => { const d = c.done[p.id] || []; return `<div class="card pet-card" style="--pc:${safeColor(p.color)}"><div class="row between top"><div class="row" style="gap:10px"><span class="pet-ico">${ic(iconOr(p.icon, 'paw'))}</span><div><div class="b">${esc(p.name)}</div><div class="xs muted">${esc(p.kind || '')}${p.note ? ` · ${esc(p.note)}` : ''}</div></div></div><button class="btn icon sm ghost" data-a="crud" data-s="pet" data-id="${p.id}" aria-label="編輯 ${esc(p.name)}">${ic('edit')}</button></div>
+    <div class="pet-acts mt2">${p.acts.map(k => { const a = PET_ACTS.find(x => x[0] === k) || [k, k, 'paw'], on = d.includes(k); return `<button class="pa ${on ? 'on' : ''}" data-a="petCare" data-id="${p.id}" data-k="${k}" aria-pressed="${on}">${ic(on ? 'check' : a[2])}<span>${a[1]}</span></button>`; }).join('')}</div></div>`; }).join('') || emptyBox('paw', '還沒有毛孩資料，新增一組吧。')}</div>
+  <button class="add-tile" data-a="crud" data-s="pet">${ic('plus')}新增毛孩或一組毛孩</button>`;
+}};
+SCHEMA.pet = {name:'毛孩', prefix:'pt', icon:'paw', list:() => S.pets, defaults:() => ({name:'', kind:'', color:'#77C35B', icon:'paw', note:'', acts:['feed', 'water', 'clean', 'play']}),
+  fields:() => [{k:'name', label:'名字（也可以是一組，例如「兔兔區」）', required:true}, {k:'kind', label:'種類或數量', ph:'例如：兔子 ×7'}, {k:'note', label:'小筆記', ph:'例如：週六剪指甲'}, {k:'color', label:'代表色', type:'color'},
+    {k:'acts', label:'每天要打卡的照護', type:'chips', options:PET_ACTS.map(([v, l]) => ({v, l}))}]};
+
+/* ---------------- 道具袋頁 ---------------- */
+PAGES.bag = {title:'道具袋', icon:'gift', render:() => {
+  const own = (S.itemDefs || []).filter(it => S.bag[it.id] > 0), rest = (S.itemDefs || []).filter(it => !(S.bag[it.id] > 0));
+  const res = resToday();
+  return `<div class="card tight"><div class="b">正在生效</div>${res ? `<p class="xs mt2">${ic(TAGS[res.tag].icon)} 今日共鳴：<b>${esc(tagName(res.tag))}</b>（${esc(res.src)}）</p>` : '<p class="xs muted mt2">今天還沒有共鳴。抽每日一牌、攜帶一顆水晶，或用「共鳴線香」都可以。</p>'}${buffChips() ? `<div class="mt2">${buffChips()}</div>` : ''}</div>
+  ${sec('我的道具', `<span class="xs faint">在鍊金工坊合成，或從扭蛋、寶箱、遠征拿到</span>`)}
+  <div class="list">${own.map(it => `<div class="li"><span class="ico" style="--ib:${safeColor(it.color)}33;--ic:${safeColor(it.color)}">${ic(iconOr(it.icon, 'gift'))}</span><span class="grow"><span class="t">${esc(it.name)} <b class="tnum">×${S.bag[it.id]}</b></span><span class="s wrap">${esc(it.desc)}</span></span><button class="btn sm primary" data-a="useItem" data-id="${it.id}">使用</button></div>`).join('') || emptyBox('gift', '道具袋還空空的。去鍊金工坊合成第一個吧。')}</div>
+  ${rest.length ? `${sec('道具圖鑑')}<div class="list">${rest.map(it => `<div class="li off"><span class="ico">${ic(iconOr(it.icon, 'gift'))}</span><span class="grow"><span class="t">${esc(it.name)}</span><span class="s wrap">${esc(it.desc)}</span></span></div>`).join('')}</div>` : ''}`;
+}};
+
+/* ---------------- 圖鑑頁：所有收集一次看完 ---------------- */
+PAGES.dex = {title:'圖鑑', icon:'book', render:() => {
+  const rows = [
+    ['塔羅牌', 'cards', statVal('tarotDexAll'), TAROT.length], ['水晶', 'gem', S.crystals.length, 0], ['OC 靈感卡', 'bulb', S.ocIdeas.length, 0],
+    ['扭蛋獎項', 'gacha', statVal('gachaUnique'), S.gachaMachines.reduce((s, m) => s + m.pool.length, 0)], ['合成過的配方', 'hammer', statVal('recipesTried'), S.craftingRecipes.length],
+    ['去過的遠征地點', 'compass', statVal('placesVisited'), S.expeditions.length], ['擊敗過的 Boss', 'sword', statVal('bossKinds'), S.bosses.length],
+    ['印章', 'stamp', S.achievements.filter(a => a.unlockedAt).length, S.achievements.length], ['稱號詞彙', 'tag', statVal('titlesUnlocked'), S.titleParts.prefixes.length + S.titleParts.suffixes.length],
+    ['技能被動', 'tree', perkList().length, S.lifeSkills.reduce((s, x) => s + (x.perks || []).length, 0)], ['主線鏈', 'flag', LK().chainsDone.length, (S.questChains || []).length],
+    ['道具', 'gift', (S.itemDefs || []).filter(it => (S.bag[it.id] || 0) > 0).length, (S.itemDefs || []).length]
+  ];
+  return `<div class="card tight"><div class="b">收藏總覽</div><p class="xs muted">每一格都只會增加，不會減少。慢慢收就好。</p></div>
+  <div class="list mt3">${rows.map(([l, i, n, t]) => `<div class="li"><span class="ico">${ic(i)}</span><span class="grow"><span class="t">${l}</span>${t ? barHTML(Math.min(100, n / t * 100), 'var(--c-star)', 'thin') : ''}</span><b class="tnum sm">${n}${t ? ` / ${t}` : ''}</b></div>`).join('')}</div>
+  ${sec('素材')}<div class="frag-grid">${S.fragments.map(f => `<div class="frag" style="--fc:${safeColor(f.color)}"><span class="fi">${ic(iconOr(f.icon))}</span><b class="tnum">${f.count}</b><small class="wrap">${esc(f.name)}</small></div>`).join('')}</div>
+  ${sec('練習圖鑑')}${Object.keys(DEX).map(dexCard).join('')}`;
+}};
+
+/* ---------------- 技能樹頁（取代 v5 版本）：標籤、被動、相關任務 ---------------- */
+viewSkills = function(){
+  const total = S.lifeSkills.reduce((s, x) => s + x.level, 0), on = perkList().length;
+  return `<div class="card"><div class="row between"><div class="b">${S.lifeSkills.length} 大生活技能</div><span class="tag star tnum">總等級 ${total}</span></div>${radarSVG()}<p class="xs muted center">任務會依標籤同時餵好幾個技能。Lv.3、5、8、10 會解鎖被動，真的改變其他系統。已解鎖 ${on} 個被動。</p></div>
+  <div class="list mt3">${S.lifeSkills.map(s => { const need = skillNeed(s), open = UI.skillOpen === s.id, ov = s.linkedOverrideId ? ovById(s.linkedOverrideId) : null;
+    const rel = S.quests.filter(q => q.status === 'todo' && questOpen(q) && questSkillPlan(q).prim === s.id).length, next = (s.perks || []).find(p => p.lv > s.level);
+    return `<div class="skill-card ${open ? 'open' : ''}" style="--sc:${safeColor(s.color)}"><button class="sk-head" data-a="skillOpen" data-id="${s.id}" aria-expanded="${open}"><span class="sk-ico">${ic(iconOr(s.icon, 'star'))}<i class="tnum">${s.level}</i></span><span class="grow"><span class="b">${esc(s.name)}</span>${barHTML(s.exp / need * 100, safeColor(s.color), 'thin')}<span class="xs muted tnum">${s.exp}/${need} EXP${next ? ` · 下個被動 Lv.${next.lv}` : ''}</span></span>${ic('chev')}</button>
+      ${open ? `<div class="sk-body"><p class="xs muted">${esc(s.desc)}</p>
+        ${(s.tags || []).length ? `<div class="chips mt2">${s.tags.map(t => `<span class="tag" style="--tg:${(TAGS[t] || {}).color}">${ic((TAGS[t] || {}).icon || 'tag')}${esc(tagName(t))}</span>`).join('')}<span class="xs faint">${rel} 個任務主要練這項</span></div>` : ''}
+        ${(s.perks || []).length ? `<div class="perk-list mt2">${s.perks.map(p => `<div class="perk ${s.level >= p.lv ? 'on' : ''}"><span class="plv tnum">Lv.${p.lv}</span><span class="grow"><b>${esc(p.name)}</b><small>${esc(p.text)}</small></span>${ic(s.level >= p.lv ? 'check' : 'lock')}</div>`).join('')}</div>` : `<p class="xs"><b>升級加成：</b>${esc(s.perk || '')}</p>`}
+        ${ov ? `<p class="xs mt2">升級時「${esc(ov.label)}」也會前進一步。</p>` : ''}
+        <div class="btn-row mt2"><button class="btn sm primary" data-a="skillPractice" data-id="${s.id}" data-n="10">${ic('plus')}記一次練習 +10</button><button class="btn sm soft" data-a="skillPractice" data-id="${s.id}" data-n="30">${ic('plus')}長練習 +30</button><button class="btn sm ghost" data-a="crud" data-s="skill" data-id="${s.id}">${ic('edit')}編輯</button></div>
+        ${s.log.length ? `<div class="sk-log">${s.log.slice(0, 5).map(l => `<span><b>+${l.exp}</b> ${esc(l.why || '練習')}<small>${esc(fmtDT(l.at, false))}</small></span>`).join('')}</div>` : ''}</div>` : ''}</div>`; }).join('')}</div>
+  <button class="add-tile" data-a="crud" data-s="skill">${ic('plus')}新增自訂技能</button>`;
+};
+(function(){
+  const sc = SCHEMA.skill; if (!sc) return; const fl = sc.fields, df = sc.defaults;
+  sc.defaults = () => Object.assign(df(), {tags:[], perks:[]});
+  sc.fields = () => { const f = fl(); f.splice(2, 0, {k:'tags', label:'訂閱的標籤（帶這些標籤的任務會餵這項技能）', type:'chips', options:Object.entries(TAGS).map(([v, t]) => ({v, l:t.name}))}); return f; };
+  const qs = SCHEMA.quest, qf = qs.fields, qd = qs.defaults;
+  qs.defaults = () => Object.assign(qd(), {tags:[], doneCount:0});
+  qs.fields = () => { const f = qf(); const at = f.findIndex(x => x.k === 'category'); f.splice(at + 1, 0, {k:'tags', label:'標籤（決定餵哪些技能、掉哪種素材；不選就自動判斷）', type:'chips', options:Object.entries(TAGS).map(([v, t]) => ({v, l:t.name}))}); return f; };
+})();
+
+/* ---------------- 行事曆：行程一鍵變任務、快速範本 ---------------- */
+const CALCAT_TAGS = {cc_pet:['pets'], cc_work:['commission', 'art'], cc_oc:['art', 'write'], cc_witch:['tarot', 'crystal'], cc_self:['care']};
+A.evToQuest = el => {
+  const e = S.calendarEvents.find(x => x.id === el.dataset.id); if (!e) return;
+  if (S.quests.some(q => q.fromEvent === e.id + '@' + UI.cal.sel && q.status === 'todo')) return toast('這個行程今天已經是任務了。');
+  const tags = CALCAT_TAGS[e.categoryId] || [];
+  S.quests.push({...SCHEMA.quest.defaults(), id: uid('q'), title: e.title, tier:'daily', tags, category: (TAGS[tags[0]] || {}).name || '生活', durationMin: 15, rewardBells: 100, energyFit:['low', 'steady', 'surge'], note:`來自行事曆 ${UI.cal.sel}${e.start && !e.allDay ? ' ' + e.start : ''}`, fromEvent: e.id + '@' + UI.cal.sel, createdAt: nowISO(), updatedAt: nowISO()});
+  S.stats.evQuests = (S.stats.evQuests || 0) + 1; sfx('stamp'); commit(); banner(`「${e.title}」放進今日任務了`, '行事曆', 'calendar');
+};
+A.calTpl = el => { const t = (S.calTemplates || [])[+el.dataset.i]; if (!t) return; crud('event', null, null, {...t.preset, date: UI.cal.sel}); };
+(function(){
+  const pg = PAGES.calendar; if (!pg) return; const r = pg.render;
+  pg.render = (...a) => {
+    const evs = eventsOn(UI.cal.sel);
+    return r(...a) + `${evs.length ? `${sec('把行程變成任務', '<span class="xs faint">完成時會照分類餵技能</span>')}<div class="list">${evs.map(e => `<div class="li"><span class="grow"><span class="t wrap">${esc(e.title)}</span><span class="s">${esc(e.allDay ? '整天' : e.start || '')}</span></span><button class="btn sm soft" data-a="evToQuest" data-id="${e.id}">${ic('flag')}變任務</button></div>`).join('')}</div>` : ''}
+      ${(S.calTemplates || []).length ? `${sec('快速範本')}<div class="chips">${S.calTemplates.map((t, i) => `<button class="chip" data-a="calTpl" data-i="${i}">${ic(iconOr(t.icon, 'calendar'))}${esc(t.name)}</button>`).join('')}</div>` : ''}`;
+  };
+})();
+
+/* ---------------- 水晶頁：今天帶哪一顆 ---------------- */
+(function(){
+  const pg = PAGES.crystals; if (!pg) return; const r = pg.render;
+  pg.render = (...a) => {
+    const res = resToday(), cur = S.crystals.find(c => c.id === LK().carry);
+    return `<div class="card tight"><div class="b">今天帶哪一顆出門？</div><p class="xs muted">選一顆，會設定今天的共鳴類別（依水晶連結的領域）。${res ? `目前共鳴：<b>${esc(tagName(res.tag))}</b>（${esc(res.src)}）` : ''}</p>
+      <div class="chips mt2">${S.crystals.map(c => `<button class="chip ${cur && cur.id === c.id && res ? 'on' : ''}" data-a="carryCrystal" data-id="${c.id}"><i class="cdot" style="--cc:${safeColor(c.color)}"></i>${esc(c.name)} · ${esc(tagName(crystalTag(c)))}</button>`).join('') || '<span class="xs faint">先新增一顆水晶吧。</span>'}</div></div>` + r(...a);
+  };
+  const sc = SCHEMA.crystal; if (sc){ const fl = sc.fields; sc.fields = () => { const f = fl(); f.push({k:'tag', label:'共鳴類別（不選就依連結領域）', type:'select', options:[{v:'', l:'（自動）'}, ...Object.entries(TAGS).map(([v, t]) => ({v, l:t.name}))]}); return f; }; }
+})();
+
+/* ---------------- 公會木板：從接案紀錄生成委託單 ---------------- */
+A.bountyFromCm = () => {
+  let n = 0;
+  S.commissions.forEach(c => { if (c.stage === '已交稿' || S.guildBounties.some(b => b.commissionId === c.id)) return;
+    S.guildBounties.push({id: uid('gb'), title: c.title, client: c.client, kind:'commission', commissionId: c.id, amountTWD: c.priceTWD || 0, accountId:'acc_dream', rewardBells: 250, rewardTickets: 1, rewardSeals: 1, deadline: c.due || '', status:'posted', acceptedAt:'', sealedAt:'', note: c.note || ''}); n++; });
+  commit(); banner(n ? `從接案紀錄生成了 ${n} 張委託單` : '接案紀錄都已經在木板上了', '公會木板', 'pin');
+};
+(function(){
+  const pg = PAGES.bounty; if (!pg) return; const r = pg.render;
+  pg.render = (...a) => r(...a) + `<button class="add-tile" data-a="bountyFromCm">${ic('refresh')}從接案紀錄生成委託單</button>`;
+})();
+
+/* ---------------- 商隊金幣學被動：冷靜箱與預算預測 ---------------- */
+function budgetInsight(){
+  const cool = S.coolingVault.filter(v => v.status === 'cooling'), next = cool.map(v => new Date(v.unlockAt)).sort((a, b) => a - b)[0];
+  const left = Math.max(0, rewardBudget() - rewardWeek());
+  return `<p class="xs muted budget-note">${ic('wallet')} 商隊金幣學：本週還能兌換 ${money(left)}${cool.length ? `；冷靜箱有 ${cool.length} 個願望，最早 ${esc(fmtDT(next.toISOString()))} 亮起來` : ''}。</p>`;
+}
+
+/* ---------------- 首頁：共鳴、增益、心情提示 ---------------- */
+(function(){
+  const _rs = rpgStrip;
+  rpgStrip = function(){
+    const res = resToday(), bs = buffsActive();
+    const strip = (res || bs.length) ? `<div class="link-strip mt3">${res ? `<button class="lchip press" data-a="openApp" data-p="bag" style="--lc:${TAGS[res.tag].color}">${ic(TAGS[res.tag].icon)}<span>今日共鳴：${esc(tagName(res.tag))}</span></button>` : ''}${bs.length ? `<button class="lchip press" data-a="openApp" data-p="bag" style="--lc:#E0A048">${ic('sparkle')}<span>${bs.length} 個增益生效中</span></button>` : ''}</div>` : '';
+    return moodHintCard() + _rs() + strip;
+  };
+  const _ws = weatherState;
+  weatherState = function(){ const w = _ws(), res = resToday(); if (res) w.buffs.unshift({icon: TAGS[res.tag].icon, label:`今日共鳴：${tagName(res.tag)}`, color: TAGS[res.tag].color}); return w; };
+})();
+
+/* ---------------- 開機：初始化門檻快照（不跳通知） ---------------- */
+function linksBoot(){ if (!S.links) return; checkUnlocks(true); ['affReceived', 'escapes', 'fortuneDraws', 'mailRead', 'bountiesSealed', 'wheelSpins', 'overrides', 'crafted'].forEach(k => { if (LK().seen[k] === undefined) LK().seen[k] = statVal(k); }); S.commissions.forEach(c => { if (c.stage === '已交稿') LK().seen['cm:' + c.id] = 1; }); }
+
+/* =====================================================================
+   入口整合：8 個區域，每區一個 App，內部用分頁切換。
+   原本的 App 編號全部保留：openApp('shop') 依然有效，只是會落在「市集」區的「商城」分頁。
+   通知、導覽、舊測試、手把操作的跳轉都不受影響。
+   ===================================================================== */
+const HUBS = [
+  {id:'adventure', name:'冒險', icon:'flag', color:'#3CC7B5', desc:'任務、計時、委託與 Boss', apps:['guild', 'timers', 'bounty', 'boss']},
+  {id:'market', name:'市集', icon:'bag', color:'#77C35B', desc:'商城、扭蛋、冷靜箱與口袋', apps:['shop', 'gacha', 'vault', 'pockets', 'fortune']},
+  {id:'workshop', name:'工坊', icon:'hammer', color:'#D98F3E', desc:'合成、道具與遠征', apps:['craft', 'bag', 'expedition']},
+  {id:'growth', name:'成長', icon:'tree', color:'#5CC24E', desc:'技能、通行證、圖鑑與稱號', apps:['skills', 'pass', 'dex', 'stamps', 'titles']},
+  {id:'manifest', name:'顯化', icon:'wand', color:'#A58BE8', desc:'覆寫、穿梭、塔羅與夥伴', apps:['override', 'shifting', 'telekinesis', 'tarot', 'tulpa', 'crystals', 'oc']},
+  {id:'life', name:'生活', icon:'calendar', color:'#5EB9E8', desc:'日曆、記帳、毛孩與肯定語', apps:['calendar', 'wallet', 'pets', 'affirm']},
+  {id:'letters', name:'信箱回憶', icon:'mail', color:'#F28FB0', desc:'信件、詩篇、護照與籤詩', apps:['mailbox', 'chronicle', 'passport', 'slipList']},
+  {id:'haven', name:'安心', icon:'shield', color:'#5FBF8F', desc:'安全屋、心情與避難小島', apps:['sanctuary', 'moodHistory', 'escape']}
+];
+const HUB_EXTRA = {
+  pets:{name:'毛孩', icon:'paw', color:'#77C35B'}, bag:{name:'道具袋', icon:'gift', color:'#E0A048'}, dex:{name:'圖鑑', icon:'book', color:'#17C3AD'},
+  moodHistory:{name:'心情紀錄', icon:'heart', color:'#5FBF8F'}, slipList:{name:'籤詩', icon:'list', color:'#8E7BEF'}, escape:{name:'避難小島', icon:'umbrella', color:'#4CC4C9'}
+};
+const HUB_OF = {}; HUBS.forEach(h => h.apps.forEach(a => { if (!HUB_OF[a]) HUB_OF[a] = h.id; }));
+const hubById = id => HUBS.find(h => h.id === id);
+function appMeta(id){
+  const a = APPS.find(x => x.id === id), x = HUB_EXTRA[id] || {}, pg = PAGES[id] || {};
+  return {id, name: x.name || (a && a.name) || pg.title || id, icon: x.icon || (a && a.icon) || pg.icon || 'star', color: x.color || (a && a.color) || '#3CC7B5'};
+}
+function hubBadge(h){
+  let n = 0; h.apps.forEach(a => { const b = appBadge(a); if (b === '!') n = n || '!'; else if (typeof n === 'number') n += (+b || 0); });
+  return n;
+}
+function noteRecent(id){
+  if (!PAGES[id] || id === 'settings' || id === 'genesis') return;
+  const m = S.meta; m.recentApps = [id, ...(m.recentApps || []).filter(x => x !== id)].slice(0, 4);
+  const h = HUB_OF[id]; if (h){ m.hubLast = m.hubLast || {}; m.hubLast[h] = id; }
+}
+
+/* ---------- 首頁：8 區 + 最近用過 + 設定 ---------- */
+function hubGrid(){
+  const rec = (S.meta.recentApps || []).filter(id => PAGES[id]).slice(0, 4);
+  return `<div class="app-grid hub-grid mt3">${HUBS.map(h => { const b = hubBadge(h); return `<button class="app hub" data-a="openHub" data-p="${h.id}" aria-label="${esc(h.name)}：${esc(h.desc)}"><span class="tile" style="--tb:${h.color}">${ic(h.icon)}</span>${esc(h.name)}${b ? `<span class="dot tnum">${b}</span>` : ''}</button>`; }).join('')}</div>
+  <div class="recent-row mt3">${rec.length ? `<span class="xs faint">最近用過</span>${rec.map(id => { const m = appMeta(id); return `<button class="rchip press" data-a="openApp" data-p="${id}" style="--rc:${m.color}">${ic(m.icon)}<span>${esc(m.name)}</span></button>`; }).join('')}` : '<span class="xs faint">打開過的 App 會出現在這裡，方便直接回去。</span>'}
+    <span class="grow"></span><button class="btn icon sm ghost" data-a="openApp" data-p="genesis" aria-label="創世調校">${ic('sliders')}</button><button class="btn icon sm ghost" data-a="openApp" data-p="settings" aria-label="設定">${ic('dots')}</button></div>`;
+}
+A.openHub = el => {
+  const h = hubById(el.dataset.p); if (!h) return;
+  const last = (S.meta.hubLast || {})[h.id];
+  openApp(last && PAGES[last] && h.apps.includes(last) ? last : h.apps[0]);
+};
+
+/* ---------- 區域內的分頁列（市集多一條釘在最上面的預算條） ---------- */
+function marketBudgetStrip(){
+  const rb = rewardBudget(); if (!rb) return '';
+  const rw = rewardWeek(), rr = rw / rb;
+  return `<div class="budget-pin"><span class="xs b">本週獎勵額度</span>${barHTML(rr * 100, rr >= 1 ? 'var(--c-sakura)' : rr >= S.settings.coolingWarnRatio ? 'var(--c-ice)' : 'var(--c-star)', 'thin grow')}<span class="xs tnum b">${money(rw)} / ${money(rb)}</span></div>
+    ${rr >= 1 ? '<p class="xs muted budget-note">這週的額度用完了，新的兌換下週一亮起來。</p>' : ''}${typeof perkSum === 'function' && perkSum('insight') ? budgetInsight() : ''}`;
+}
+function hubBar(id){
+  if (UI.stack.length !== 1) return '';
+  const h = hubById(HUB_OF[id]); if (!h) return '';
+  return `<nav class="hubbar" aria-label="${esc(h.name)}分頁"><div class="chips scroll">${h.apps.map(a => { const m = appMeta(a), b = a === 'escape' ? 0 : appBadge(a); return `<button class="chip ${a === id ? 'on' : ''}" data-a="hubTab" data-p="${a}" ${a === id ? 'aria-current="page"' : ''}>${ic(m.icon)}${esc(m.name)}${b ? `<span class="cnt tnum">${b}</span>` : ''}</button>`; }).join('')}</div></nav>
+    ${h.id === 'market' ? marketBudgetStrip() : ''}`;
+}
+A.hubTab = el => {
+  const id = el.dataset.p; if (id === 'escape') return openEscape();
+  if (!PAGES[id] || curApp() === id) return;
+  UI.stack = [id]; noteRecent(id); sfx('cursor'); render(true);
+};
+(function(){
+  const _open = openApp; openApp = function(id){ _open(id); if (PAGES[id]){ noteRecent(id); save(); } };
+  APPS.forEach(a => { if (HUB_EXTRA[a.id]) Object.assign(a, HUB_EXTRA[a.id]); });
+  Object.entries(HUB_EXTRA).forEach(([id, x]) => { if (PAGES[id] && !PAGES[id].app) PAGES[id].app = x.color; });
 })();
 
 /* =====================================================================
@@ -5878,7 +7214,7 @@ const APP_INFO = {
   affirm:'肯定語資料夾與推送設定。首頁那句話就是從這裡來的。',
   shop:'用鈴錢換現實獎勵。花台幣的獎勵會先看本週預算，必要時先進冷靜箱。',
   vault:'想要的東西先在這裡冷靜一下。時間到了還想要，就放心兌換。',
-  gacha:'宇宙暗示機每天有免費次數；現實驚喜機轉出來的是真的獎勵。',
+  gacha:'七台扭蛋機：暗示、現實驚喜、小確幸、素材、稱號、回憶與幻想盲盒。花錢的獎勵都算進每週額度。',
   pockets:'兌換到的獎勵券都在口袋裡，什麼時候用都可以。',
   gachaPool:'每台扭蛋機的獎池都可以自己編輯。',
   sanctuary:'情緒、身心照顧與私密日記。可以上 PIN 鎖。',
@@ -5889,8 +7225,11 @@ const APP_INFO = {
   settings:'顯示、聲音、財務保護、通知與備份。',
   pass:'這一季的通行證。做什麼都會累積賽季 EXP，休息過的日子也會存進休息存摺。',
   boss:'把拖延、雜亂變成可愛的怪。專注和相關的任務都能造成傷害，牠們不會回血。',
-  skills:'八大生活技能。做相關的事就會升級，有些還會推動現實覆寫面板。',
-  craft:'把任務掉落的碎片合成獎勵券、扭蛋券或印章。',
+  skills:'十四項生活技能。任務會依標籤同時餵好幾項；Lv.3、5、8、10 會解鎖真的有效果的被動。',
+  craft:'把任務掉落的素材合成道具、獎勵券、扭蛋券或印章。有些配方要技能等級才會解鎖。',
+  bag:'合成或抽到的道具在這裡使用：打 Boss、加速遠征、提高掉落、自選今日共鳴。',
+  pets:'每天的毛孩照護打卡。每組毛孩可以自己設定要打卡哪些照護。',
+  dex:'所有收集一次看完：塔羅、扭蛋、配方、遠征、Boss、印章、稱號、被動與主線鏈。',
   expedition:'派 OC 或 Tulpa 出門旅行，回來會帶明信片和碎片。',
   mailbox:'來自未來的自己、Tulpa 和毛孩的信。好感度越高，小劇場越多。',
   bounty:'把接案變成公會委託。交件就能蓋下蠟印。',
@@ -6163,7 +7502,7 @@ function boot(){
   PHONE.addEventListener('scroll', () => { PHONE.scrollLeft = 0; PHONE.scrollTop = 0; });
   UI.chatAs = 'me';
   bootPersist();
-  applyAppMeta(); dailyRollover(); { const g = guideState(); if (g.active && !g.base) guideStart(); } bindEvents(); initFx(); UI.anim = 'home'; render(true); checkAchievements();
+  applyAppMeta(); dailyRollover(); linksBoot(); { const g = guideState(); if (g.active && !g.base) guideStart(); } bindEvents(); initFx(); UI.anim = 'home'; render(true); checkAchievements();
   setInterval(tick, 1000);
   setTimeout(rpgBoot, 1200);
   const h = new Date().getHours(), n = S.profile.nickname;

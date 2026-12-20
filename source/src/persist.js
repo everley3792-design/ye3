@@ -3,9 +3,9 @@
    原則：使用者的資料絕不被靜默覆蓋。任何會改寫整份存檔的動作之前，先留一份快照。
    （載入順序：data → data_rpg → persist → core；本檔頂層只用 data 層的東西）
    ===================================================================== */
-const APP_VERSION = '5.0';
+const APP_VERSION = '6.0';
 const LS_KEY = 'lifaos.state.v1';
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 const LS_BUDGET = 2500000;            // 以最保守的瀏覽器上限 5 MB（UTF-16 約 250 萬字元）估算
 const SNAP_KEEP = {daily:7, event:5, rescue:3};
 const FOLDER_KEEP = 14;
@@ -66,6 +66,34 @@ const MIGRATIONS = {
     ((d.fortuneWheel && d.fortuneWheel.wheels) || []).forEach(w => { const i = Array.isArray(w.items) ? w.items.indexOf('飯糰＋味噌湯') : -1; if (i >= 0) w.items[i] = '飯糰＋玉米濃湯'; });
     if (!Array.isArray(d.tarotDex)) d.tarotDex = [...new Set((d.tarotHistory || []).flatMap(h => ((h && h.cards) || []).map(c => c && c.n)).filter(n => Number.isInteger(n)))];
     if (!d.guide) d.guide = {active:false, step:0, done:false, skipped:true, base:null, passSeen:false};
+    return d;
+  },
+  /* 4 → 5：v6 連動與大量內容。所有新內容按 id 補一次；你改過、刪過的東西不會被蓋回來。
+     舊的 8 項技能只在「還沒有標籤／被動」時補上；主線任務只在還沒有鏈結資訊時接上主線鏈。 */
+  5(d){
+    const C = CONTENT_V6, arr = x => Array.isArray(x);
+    const addById = (list, items) => { if (!arr(list)) return; const have = new Set(list.map(x => x && x.id)); items.forEach(x => { if (!have.has(x.id)) list.push(clone(x)); }); };
+    addById(d.fragments, C.fragments);
+    (d.lifeSkills || []).forEach(s => { const p = s && C.skillPatch[s.id]; if (!p) return; if (!arr(s.tags) || !s.tags.length) s.tags = clone(p.tags); if (!arr(s.perks) || !s.perks.length) s.perks = clone(p.perks); });
+    addById(d.lifeSkills, C.skills);
+    (d.quests || []).forEach(q => { const p = q && C.chainPatch[q.id]; if (!p || q.chain) return; Object.assign(q, {chain:p.chain, chainStep:p.chainStep, after:p.after}); if (!arr(q.tags) || !q.tags.length) q.tags = clone(p.tags);
+      if (p.autoTWD && arr(q.subtasks)) q.subtasks.forEach((s, i) => { if (s && p.autoTWD[i] && s.autoTWD == null) s.autoTWD = p.autoTWD[i]; }); });
+    addById(d.quests, C.quests);
+    addById(d.shopItems, C.shop);
+    (d.gachaMachines || []).forEach(m => { if (!m) return; const mp = C.machinePatch[m.id] || {}; Object.keys(mp).forEach(k => { if (m[k] == null) m[k] = mp[k]; }); addById(m.pool, m.id === 'universe_hint' ? C.hintAdd : m.id === 'reality_reward' ? C.rewardAdd : []); });
+    addById(d.gachaMachines, C.machines);
+    const fw = d.fortuneWheel || {};
+    (fw.wheels || []).forEach(w => { if (w && arr(w.items)) (C.wheelAdd[w.id] || []).forEach(t => { if (!w.items.includes(t)) w.items.push(t); }); });
+    addById(fw.wheels, C.wheels); if (fw.omikuji) addById(fw.omikuji.slips, C.slips);
+    addById(d.craftingRecipes, C.recipes); addById(d.expeditions, C.expeditions); addById(d.fates, C.fates); addById(d.bosses, C.bosses); addById(d.guildBounties, C.bounties); addById(d.achievements, C.achievements);
+    const tp = d.titleParts || {}; const addText = (list, items) => { if (!arr(list)) return; const have = new Set(list.map(x => x && x.text)); items.forEach(x => { if (!have.has(x.text)) list.push(clone(x)); }); };
+    addText(tp.prefixes, C.prefixes); addText(tp.suffixes, C.suffixes); addById(tp.subJobs, C.subJobs);
+    const mb = d.mailbox || {}; (mb.npcs || []).forEach(n => { const extra = n && C.npcLines[n.id]; if (extra && arr(n.pool)) extra.forEach(t => { if (!n.pool.includes(t)) n.pool.push(t); }); }); addById(mb.npcs, C.npcs);
+    (d.affirmationFolders || []).forEach(f => { if (f) addById(f.items, C.affAdd[f.id] || []); }); addById(d.affirmationFolders, C.affFolders);
+    const tr = d.ocTraitPools || {}; Object.entries(C.traits).forEach(([k, a]) => { if (arr(tr[k])) a.forEach(t => { if (!tr[k].includes(t)) tr[k].push(t); }); });
+    if (d.rules) addById(d.rules.dailyChest, C.chestAdd);
+    if (!arr(d.pets)) d.pets = clone(C.pets);
+    (d.achievements || []).forEach(a => { if (a && a.id === 'ach_skill_10' && a.desc === '8 大技能累計升級 10 次') a.desc = '生活技能累計升級 10 次'; });
     return d;
   }
 };

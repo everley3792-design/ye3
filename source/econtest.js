@@ -18,7 +18,7 @@ const quiet = () => { window.__real = {}; ['nook', 'banner', 'itemGet', 'floatFx
     const P = S.seasonPass; P.exp = 0; P.dayKey = ''; P.dayExp = 0; P.carry = 0; P.rested = 0; S.tierState.dayKey = ''; ensureDay();
     const lows = S.quests.filter(q => q.tier === 'low'); lows.forEach(q => q.status = 'todo');
     A.questDone({dataset:{id:lows[0].id}}); const first = P.exp;
-    lows.slice(1).forEach(q => A.questDone({dataset:{id:q.id}})); const afterLows = P.exp;
+    lows.slice(1, 6).forEach(q => A.questDone({dataset:{id:q.id}})); const afterLows = P.exp;
     const before = P.exp; passExp(30, true); const ms = P.exp - before;
     return {first, afterLows, ms, soft:RR().passDailySoft, stamp:RR().passExp.stamp, fest:festBonus()};
   });

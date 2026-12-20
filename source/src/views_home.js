@@ -164,15 +164,13 @@ TABS.home = () => {
   const nextEv = eventsOn(todayYMD()).find(e => e.allDay || e.start >= `${pad2(h)}:${pad2(new Date().getMinutes())}`);
   const rec = recommendedQuests().slice(0, 3);
   const fc = i => `class="fcard ${UI.focusCard === i ? 'sel' : ''}" tabindex="0" data-a="focusCard" data-i="${i}"`;
-  const pages = []; for (let i = 0; i < APPS.length; i += 12) pages.push(APPS.slice(i, i + 12));
   return `
   ${heroScene()}
   <div class="clockbox"><div class="t tnum" data-clock="time">--:--</div><div class="d" data-clock="date"></div></div>
   <button class="aff-card press" data-a="nextAff" aria-label="換一句肯定語"><span class="who">Lifa</span>${ic('sparkle')}<span><p>${esc(UI.homeAff)}</p><span class="hint">${h < 5 ? '夜深了' : h < 11 ? '早安' : h < 18 ? '午安' : '晚安'}，${esc(p.nickname)}。點一下換一句</span></span><span class="nx"></span></button>
   ${rpgStrip()}
 
-  <div class="pager mt3" id="pager">${pages.map(pg => `<div class="pg"><div class="app-grid">${pg.map(a => { const b = appBadge(a.id); return `<button class="app" data-a="openApp" data-p="${a.id}"><span class="tile" style="--tb:${a.color}">${ic(a.icon)}</span>${esc(a.name)}${b ? `<span class="dot tnum">${b}</span>` : ''}</button>`; }).join('')}</div></div>`).join('')}</div>
-  <div class="pdots">${pages.map((_, i) => `<button class="sr-only" data-a="homePage" data-i="${i}">第 ${i + 1} 頁</button><i class="${i === UI.homePage ? 'on' : ''}"></i>`).join('')}</div>
+  ${hubGrid()}
 
   <div class="sec"><h2>今日焦點</h2><span class="xs faint">左右滑動</span></div>
   <div class="hscroll">
@@ -229,7 +227,7 @@ A.editSavings = () => openForm({title:'存款里程碑', icon:'bells', note:'修
 const TIERS = [['daily','今日任務','sun'], ['weekly','每週挑戰','calendar'], ['main','主線目標','flag'], ['low','低能量微任務','battery']];
 function recommendedQuests(){
   const m = S.profile.energyMode;
-  let qs = S.quests.filter(q => q.status === 'todo' && (q.energyFit || []).includes(m));
+  let qs = S.quests.filter(q => q.status === 'todo' && (q.energyFit || []).includes(m) && questOpen(q) && !(q.tier === 'seasonal' && q.season && q.season !== seasonOf().id));
   if (m === 'low') qs = qs.filter(q => q.tier === 'low' || q.durationMin <= 5);
   return qs.sort((a, b) => (a.durationMin || 99) - (b.durationMin || 99));
 }

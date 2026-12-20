@@ -3,7 +3,7 @@
    Boss 弱點（相關分類的任務也能打）與第二階段
    ===================================================================== */
 const DEX = {
-  tarot:{label:'塔羅圖鑑', unit:'張', n:() => (S.tarotDex || []).length, total:() => TAROT.length, skill:'sk_witch', marks:[11, 22], tip:'每日一牌和三張牌陣抽到的牌都會收進來。'},
+  tarot:{label:'塔羅圖鑑', unit:'張', n:() => (S.tarotDex || []).length, total:() => TAROT.length, skill:'sk_witch', marks:[22, 39, 78], tip:'每日一牌和三張牌陣抽到的牌都會收進來。'},
   crystals:{label:'水晶收藏', unit:'顆', n:() => S.crystals.length, skill:'sk_witch', marks:[5, 10, 20], tip:'新增一顆水晶，巫術技能也會一起成長。'},
   oc:{label:'OC 靈感收藏', unit:'張', n:() => S.ocIdeas.length, skill:'sk_art', marks:[5, 10, 30], tip:'每存一張靈感卡，繪藝技能 +10 EXP。'},
   shifting:{label:'穿梭練習', unit:'次', n:() => S.shiftingLogs.length, skill:'sk_shift', marks:[10, 30, 100], tip:'記一次練習就算，不需要成功。'},
@@ -52,7 +52,7 @@ function bossPhaseCheck(b){
   const _bs = bossStepHit; bossStepHit = function(b, sid){ _bs(b, sid); bossPhaseCheck(b); };
   const _oqd = onQuestDone; onQuestDone = function(q){
     _oqd(q);
-    const b = targetBoss(); if (!b || b.unit !== 'min' || !bossWeakList(b).includes(q.category)) return;
+    const b = targetBoss(); if (!b || b.unit !== 'min') return; const w = bossWeakList(b); if (!w.includes(q.category) && !questTags(q).some(t => w.includes(tagName(t)) || w.includes(CATN[t]))) return;
     bossHit(Math.max(3, Math.round((q.durationMin || 5) * (RR().weakMult || 1))), `弱點：${q.title}`);
   };
   const _rm = A.bossRematch; A.bossRematch = el => { const b = S.bosses.find(x => x.id === el.dataset.id); if (b) b.phase2 = false; return _rm(el); };

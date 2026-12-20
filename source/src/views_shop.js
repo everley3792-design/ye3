@@ -144,7 +144,9 @@ SCHEMA.shopItem = {name:'現實獎勵', prefix:'shop', icon:'gift', list:() => S
 const RAR = ['N', 'R', 'SR', 'SSR'];
 const RAR_COLOR = {N:'#E9E1CF', R:'#81F1F7', SR:'#8B9DF2', SSR:'#FFF563'};
 function machine(){ return S.gachaMachines.find(m => m.id === UI.gacha) || S.gachaMachines[0]; }
-function freeLeft(m){ if (!m.freeDaily) return 0; return m.freeUsedDate === todayYMD() ? Math.max(0, m.freeDaily - m.freeUsedCount) : m.freeDaily; }
+const pityOf = m => Math.max(3, (+m.pityEvery || 10) - (typeof perkSum === 'function' ? perkSum('pity') : 0));
+const freeDailyOf = m => (+m.freeDaily || 0) + (m.id === 'universe_hint' && typeof perkSum === 'function' ? perkSum('freePull') : 0);
+function freeLeft(m){ const fd = freeDailyOf(m); if (!fd) return 0; return m.freeUsedDate === todayYMD() ? Math.max(0, fd - m.freeUsedCount) : fd; }
 function gachaSVG(m){
   const caps = [[70,70,'#FDC0C7'],[100,58,'#FFF563'],[132,72,'#81F1F7'],[84,96,'#9DFFB0'],[118,98,'#8B9DF2'],[58,100,'#F7A48B'],[146,100,'#FDC0C7'],[100,118,'#0CC6B8']];
   const body = safeColor(m.color);
@@ -172,12 +174,12 @@ function viewGacha(){
   const byR = RAR.map(r => [r, m.pool.filter(p => p.rarity === r).reduce((s, p) => s + +p.weight, 0) / tot * 100]);
   const hist = S.gachaHistory.filter(h => h.machineId === m.id).slice(0, 12);
   const costTxt = c => m.costType === 'bells' ? `${num(m.cost * c)} 鈴錢` : m.costType === 'ticket' ? `${m.cost * c} 券` : '免費';
-  return `<div class="seg">${S.gachaMachines.map(x => `<button class="${x.id === m.id ? 'on' : ''}" data-a="gachaSel" data-id="${x.id}">${ic(x.costType === 'bells' ? 'gift' : 'sparkle')}${esc(x.name.slice(0, 6))}</button>`).join('')}</div>
+  return `<div class="chips scroll">${S.gachaMachines.map(x => `<button class="chip ${x.id === m.id ? 'on' : ''}" data-a="gachaSel" data-id="${x.id}">${ic(x.icon || (x.costType === 'bells' ? 'gift' : 'sparkle'))}${esc(x.short || x.name.slice(0, 6))}</button>`).join('')}</div>
   <div class="card mt3" style="padding-top:8px">
-    <div class="row between"><div class="grow"><div class="b">${esc(m.name)}</div><div class="xs muted">${m.costType === 'bells' ? '消耗鈴錢，獎品是你親自設定的現實驚喜' : `每天免費 ${m.freeDaily} 次，之後用扭蛋券`}</div></div><button class="btn icon sm ghost" data-a="crud" data-s="gachaMachine" data-id="${m.id}" aria-label="機台設定">${ic('sliders')}</button></div>
+    <div class="row between"><div class="grow"><div class="b">${esc(m.name)}</div><div class="xs muted">${esc(m.desc || (m.costType === 'bells' ? '消耗鈴錢，獎品是你親自設定的現實驚喜' : `每天免費 ${m.freeDaily} 次，之後用扭蛋券`))}</div></div><button class="btn icon sm ghost" data-a="crud" data-s="gachaMachine" data-id="${m.id}" aria-label="機台設定">${ic('sliders')}</button></div>
     <div class="gacha-stage">${gachaSVG(m)}</div>
-    <div class="pity mt2"><span>保底</span><div class="bar thin grow" style="--bc:var(--c-indigo)"><i style="width:${m.pityCounter / m.pityEvery * 100}%"></i></div><span class="tnum">${m.pityCounter}/${m.pityEvery}</span></div>
-    <p class="xs muted mt2">再 ${Math.max(1, m.pityEvery - m.pityCounter)} 抽內必出 <span class="rar rar-${m.pityRarity}">${m.pityRarity}</span> 以上${fl ? ` · 今日免費剩 ${fl} 次` : ''}</p>
+    <div class="pity mt2"><span>保底</span><div class="bar thin grow" style="--bc:var(--c-indigo)"><i style="width:${m.pityCounter / pityOf(m) * 100}%"></i></div><span class="tnum">${m.pityCounter}/${pityOf(m)}</span></div>
+    <p class="xs muted mt2">再 ${Math.max(1, pityOf(m) - m.pityCounter)} 抽內必出 <span class="rar rar-${m.pityRarity}">${m.pityRarity}</span> 以上${fl ? ` · 今日免費剩 ${fl} 次` : ''}</p>
     <div class="btn-row mt3"><button class="btn primary big" data-a="pull" data-n="1">${ic('gacha')}單抽 · ${fl ? '免費' : costTxt(1)}</button><button class="btn star big" data-a="pull" data-n="10">十連抽 · ${costTxt(10)}</button></div>
   </div>
   <div class="card tight mt3"><div class="row between"><span class="b sm">機率一覽</span><button class="btn sm soft" data-a="push" data-p="gachaPool">${ic('edit')}獎池編輯器</button></div>
@@ -188,7 +190,7 @@ function viewGacha(){
 }
 A.gachaSel = el => { UI.gacha = el.dataset.id; render(); };
 function rollOne(m){
-  const forcePity = m.pityCounter + 1 >= m.pityEvery;
+  const forcePity = m.pityCounter + 1 >= pityOf(m);
   const minIdx = RAR.indexOf(m.pityRarity);
   let pool = m.pool.filter(p => ew(p) > 0);
   if (forcePity){ const hi = pool.filter(p => RAR.indexOf(p.rarity) >= minIdx); if (hi.length) pool = hi; }
@@ -215,7 +217,8 @@ A.pull = el => {
   else if (m.costType === 'ticket') S.profile.tickets -= m.cost * n;
   const results = []; for (let i = 0; i < n; i++) results.push({...rollOne(m)});
   results.forEach(p => {
-    if (S.gachaHistory.some(h => h.itemId === p.id)){ const df = grantFragment(RR().dupFragmentId, RR().dupFragmentQty); if (df) toast(`重複的「${p.title}」變成了 ${df.name} ×${RR().dupFragmentQty}`); }
+    resolvePrize(p, m);
+    if (!p.noDup && S.gachaHistory.some(h => h.itemId === p.id)){ const df = grantFragment(RR().dupFragmentId, RR().dupFragmentQty); if (df) toast(`重複的「${p.title}」變成了 ${df.name} ×${RR().dupFragmentQty}`); }
     S.gachaHistory.unshift({id: uid('gh'), machineId: m.id, itemId: p.id, title: p.title, rarity: p.rarity, at: nowISO()});
     S.stats.gachaPulls++; if (p.rarity === 'SSR') S.stats.ssrPulls++;
     const twd = +p.budgetTWD || 0;
@@ -255,7 +258,7 @@ let PRIZE_OV = null;
 A.closePrize = () => { closeOverlay(PRIZE_OV); PRIZE_OV = null; render(); };
 PAGES.gachaPool = {title:'獎池編輯器', icon:'gacha', tb:'var(--c-indigo-bg)', tc:'var(--c-indigo-ink)', render:() => {
   const m = machine(); const tot = m.pool.reduce((s, p) => s + (+p.weight || 0), 0) || 1;
-  return `<div class="seg">${S.gachaMachines.map(x => `<button class="${x.id === m.id ? 'on' : ''}" data-a="gachaSel" data-id="${x.id}">${esc(x.name.slice(0, 7))}</button>`).join('')}</div>
+  return `<div class="chips scroll">${S.gachaMachines.map(x => `<button class="chip ${x.id === m.id ? 'on' : ''}" data-a="gachaSel" data-id="${x.id}">${esc(x.short || x.name.slice(0, 7))}</button>`).join('')}</div>
   <div class="card tight mt3"><div class="row between"><div><div class="b">${esc(m.name)}</div><div class="xs muted tnum">${m.pool.length} 個獎項 · 總權重 ${num(tot)} · 每 ${m.pityEvery} 抽保底 ${m.pityRarity}</div></div><button class="btn sm soft" data-a="crud" data-s="gachaMachine" data-id="${m.id}">${ic('sliders')}機台設定</button></div></div>
   ${RAR.slice().reverse().map(r => { const items = m.pool.filter(p => p.rarity === r); return `<div class="sec"><h2><span class="rar rar-${r}">${r}</span></h2><span class="xs muted tnum">${(items.reduce((s, p) => s + +p.weight, 0) / tot * 100).toFixed(1)}%</span></div>
     <div class="list">${items.map(p => `<button class="li" data-a="crud" data-s="gachaItem" data-id="${p.id}" data-pid="${m.id}"><span class="grow"><span class="t wrap" style="display:block;font-size:14px">${esc(p.title)}</span><span class="s wrap">${esc(p.detail)}</span><span class="bar thin mt2" style="display:block;--bc:${RAR_COLOR[r]}"><i style="width:${+p.weight / tot * 100 * 3}%;max-width:100%"></i></span></span><span class="col" style="align-items:flex-end;gap:2px"><b class="tnum sm">${(+p.weight / tot * 100).toFixed(1)}%</b><span class="xs faint tnum">權重 ${p.weight}</span>${p.budgetTWD ? `<span class="xs faint tnum">${money(p.budgetTWD)}</span>` : ''}</span></button>`).join('') || `<p class="xs faint">（這個稀有度還沒有獎項）</p>`}</div>`; }).join('')}

@@ -59,14 +59,15 @@ function grantReward(r, src){
     case 'fragment': grantFragment(r.fragmentId, r.amount); break;
     case 'real': grantReal(r.text || r.label, src); break;
     case 'title': unlockTitlePart(r.partKind || 'prefix', r.text); break;
+    case 'item': bagAdd(r.itemId, r.amount || 1); break;
   }
 }
-const REWARD_TYPES = [{v:'bells', l:'鈴錢'}, {v:'tickets', l:'扭蛋券'}, {v:'seals', l:'星輝印章'}, {v:'fragment', l:'素材碎片'}, {v:'real', l:'現實小獎勵'}, {v:'title', l:'稱號詞彙'}];
-function rewardIcon(r){ return {bells:'bells', tickets:'ticket', seals:'star', fragment: (fragById(r.fragmentId) || {}).icon || 'gem', real:'gift', title:'tag'}[r.type] || 'gift'; }
-function rewardColor(r){ return {bells:'#E3B52E', tickets:'#8B9DF2', seals:'#FFCF3F', fragment:(fragById(r.fragmentId) || {}).color || '#B39CE6', real:'#FF93B0', title:'#17C3AD'}[r.type] || '#FFCF3F'; }
+const REWARD_TYPES = [{v:'bells', l:'鈴錢'}, {v:'tickets', l:'扭蛋券'}, {v:'seals', l:'星輝印章'}, {v:'fragment', l:'素材碎片'}, {v:'real', l:'現實小獎勵'}, {v:'title', l:'稱號詞彙'}, {v:'item', l:'道具'}];
+function rewardIcon(r){ return {bells:'bells', tickets:'ticket', seals:'star', fragment: (fragById(r.fragmentId) || {}).icon || 'gem', real:'gift', title:'tag', item:(itemDef(r.itemId) || {}).icon || 'gift'}[r.type] || 'gift'; }
+function rewardColor(r){ return {bells:'#E3B52E', tickets:'#8B9DF2', seals:'#FFCF3F', fragment:(fragById(r.fragmentId) || {}).color || '#B39CE6', real:'#FF93B0', title:'#17C3AD', item:(itemDef(r.itemId) || {}).color || '#E0A048'}[r.type] || '#FFCF3F'; }
 function rewardText(r){
   if (r.label) return r.label;
-  return {bells:`${r.amount} 鈴錢`, tickets:`扭蛋券 ×${r.amount}`, seals:`星輝印章 ×${r.amount}`, fragment:`${(fragById(r.fragmentId) || {name:'碎片'}).name} ×${r.amount}`, real:r.text || '現實小獎勵', title:`稱號「${r.text}」`}[r.type] || '神祕獎勵';
+  return {bells:`${r.amount} 鈴錢`, tickets:`扭蛋券 ×${r.amount}`, seals:`星輝印章 ×${r.amount}`, fragment:`${(fragById(r.fragmentId) || {name:'碎片'}).name} ×${r.amount}`, real:r.text || '現實小獎勵', title:`稱號「${r.text}」`, item:`${(itemDef(r.itemId) || {name:'道具'}).name} ×${r.amount || 1}`}[r.type] || '神祕獎勵';
 }
 
 /* ---------------- 賽季通行證 ---------------- */
@@ -121,7 +122,7 @@ function rollChest(){
   return out;
 }
 function weeklyStats(){
-  const ws = wkKey(), qs = S.quests.filter(q => q.tier === 'weekly');
+  const ws = wkKey(), qs = S.quests.filter(q => q.tier === 'weekly' && questOpen(q));
   const done = qs.filter(q => q.status === 'done' && q.doneAt && ymdOf(new Date(q.doneAt)) >= ws).length, todo = qs.filter(q => q.status === 'todo').length, total = done + todo;
   return {done, total, pct: total ? Math.round(done / total * 100) : 0};
 }
@@ -135,7 +136,7 @@ function onQuestDone(q){
   ensureDay(); const T = S.tierState, R_ = RR(); T.stamped++;
   if (T.stamped === 1){ T.chestState = 'ready'; T.chestOptions = rollChest(); passExp(R_.passExp.stamp || 0, true); setTimeout(() => banner('今日印章蓋好了！每日寶箱可以開囉', '每日日課', 'stamp'), 900); }
   let exp = R_.passExp[q.tier] || 10; if (moonMatch(q)) exp = Math.round(exp * 1.5); passExp(exp, MILESTONE_TIERS.includes(q.tier));
-  const sid = skillForQuest(q); if (sid) skillGain(sid, 8 + Math.round((q.durationMin || 3) * R_.skillPerMin / 2), q.title);
+  questSkillGain(q, 8 + Math.round((q.durationMin || 3) * R_.skillPerMin / 2));
   const sealMap = {monthly:'monthly', seasonal:'seasonal', yearly:'yearly'}; if (sealMap[q.tier]) addSeals(R_.sealSources[sealMap[q.tier]]);
   if (q.dropFragmentId && Math.random() < Math.min(1, .85 * R_.dropMult)) grantFragment(q.dropFragmentId, q.dropQty || 1);
   if (hasBuff()){ S.loginStamp.comeback.remaining--; if (!hasBuff()) setTimeout(() => banner('休養歸來 Buff 用完了，謝謝你慢慢回來', '歸來', 'cup'), 1200); }
@@ -248,7 +249,7 @@ function pigeonSVG(){ return `<svg viewBox="0 0 60 44" width="60" height="44" ar
 function rpgRollover(){
   const today = todayYMD(), L = S.loginStamp, T = S.tierState, R_ = RR();
   if (L.lastOpen !== today){
-    if (L.lastOpen){ const gap = Math.round((new Date(today) - new Date(L.lastOpen)) / 864e5); if (gap > R_.comebackDays){ L.comeback = {remaining: R_.comebackQuests, since: today}; S.meta.pendingComeback = true; } if (gap >= 2 && R_.restedPerDay > 0){ const P = S.seasonPass; P.rested = Math.min(R_.restedMax, (P.rested || 0) + (gap - 1) * R_.restedPerDay); } }
+    if (L.lastOpen){ const gap = Math.round((new Date(today) - new Date(L.lastOpen)) / 864e5); if (gap > R_.comebackDays){ L.comeback = {remaining: R_.comebackQuests, since: today}; S.meta.pendingComeback = true; } if (gap >= 2 && R_.restedPerDay > 0){ const P = S.seasonPass; P.rested = Math.min(R_.restedMax + perkSum('restedMax'), (P.rested || 0) + (gap - 1) * R_.restedPerDay); } }
     if (!L.days.includes(today)) L.days.push(today);
     L.total = L.days.length; S.stats.loginDays = L.total; L.lastOpen = today;
   }

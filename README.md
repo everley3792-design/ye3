@@ -1,6 +1,6 @@
 # Lifa OS（網頁版 APK 分支）
 
-這個分支把 Lifa OS 網頁版（目前 v5.0）包成完全離線的 Android App。更新內容見 `CHANGELOG.md`；每個版本也會自動出現在 GitHub 的 Releases。
+這個分支把 Lifa OS 網頁版（目前 v6.0）包成完全離線的 Android App。更新內容見 `CHANGELOG.md`；每個版本也會自動出現在 GitHub 的 Releases。
 推送到 `lifa-os-webview` 分支時，GitHub Actions 會自動編譯 `LifaOS-web.apk`。
 
 - 套件名稱 `app.everley.lifaos.web`，和之後的原生版不衝突，可同時安裝。

@@ -2,7 +2,7 @@ import pathlib
 root = pathlib.Path(__file__).parent
 src = root / 'src'
 css = (src / 'style.css').read_text(encoding='utf-8') + '\n' + (src / 'flat.css').read_text(encoding='utf-8') + '\n' + (src / 'rpg.css').read_text(encoding='utf-8')
-js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ['data.js', 'data_rpg.js', 'persist.js', 'core.js', 'motion.js', 'views_home.js', 'views_manifest.js', 'views_shop.js', 'views_life.js', 'views_self.js', 'rpg_core.js', 'views_rpg.js', 'depth.js', 'guide.js', 'notify.js', 'app.js', 'android.js'])
+js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ['data.js', 'data_rpg.js', 'content_v6.js', 'persist.js', 'core.js', 'motion.js', 'views_home.js', 'views_manifest.js', 'views_shop.js', 'views_life.js', 'views_self.js', 'rpg_core.js', 'views_rpg.js', 'depth.js', 'links.js', 'hubs.js', 'guide.js', 'notify.js', 'app.js', 'android.js'])
 fredoka = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap'
 noto = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap'
 
