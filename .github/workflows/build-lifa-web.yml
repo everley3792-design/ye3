@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -41,3 +41,15 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK to lifa-os-apk branch
+        run: |
+          mkdir -p /tmp/apkout && cp LifaOS-web.apk /tmp/apkout/
+          cd /tmp/apkout
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b lifa-os-apk
+          git add LifaOS-web.apk
+          git commit -qm "LifaOS-web.apk from ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lifa-os-apk
