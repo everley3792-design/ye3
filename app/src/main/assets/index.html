@@ -1244,6 +1244,16 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
 .hero .mailpin{top:44px;right:10px;left:auto}
 .tear-stage .cap,.seal-stage .cap,.tea-stage .cap{color:var(--c-ink)}
 
+/* ---------- 存檔與備份 ---------- */
+.snap-row{background:var(--c-paper);min-height:52px;padding:6px 6px 6px 6px;gap:10px}
+.snap-row .ico{width:36px;height:36px}
+.snap-row .ico svg{width:18px;height:18px}
+.snap-row .t{font-size:var(--fs-sm)}
+.snap-act{display:flex;gap:6px;flex:none}
+.snap-act .btn.sm{min-width:44px;min-height:44px}
+.warn-card{background:color-mix(in srgb,var(--c-sakura) 16%,var(--c-surface))}
+.warn-card .b svg{width:16px;height:16px;vertical-align:-3px}
+
 </style>
 </head>
 <body>
@@ -1931,6 +1941,248 @@ function buildRpgState(base){
 })();
 
 /* =====================================================================
+   Persist：存檔版本與遷移 · 讀檔失敗救援 · 自動快照 · Android 備份資料夾
+   原則：使用者的資料絕不被靜默覆蓋。任何會改寫整份存檔的動作之前，先留一份快照。
+   （載入順序：data → data_rpg → persist → core；本檔頂層只用 data 層的東西）
+   ===================================================================== */
+const LS_KEY = 'lifaos.state.v1';
+const SCHEMA_VERSION = 2;
+const LS_BUDGET = 2500000;            // 以最保守的瀏覽器上限 5 MB（UTF-16 約 250 萬字元）估算
+const SNAP_KEEP = {daily:7, event:5, rescue:3};
+const FOLDER_KEEP = 14;
+const SNAP_REASON = {daily:'每日自動', manual:'手動', import:'匯入前', reset:'重設前', restore:'還原前', upgrade:'升級前', rescue:'讀不出來的原檔'};
+const PERSIST = {
+  lock:false, dirty:false, ready:false, backend:null, metas:[], warned:false, saveWarned:false, folder:null,
+  boot:{rescueRaw:null, upgradeRaw:null, fromVersion:0, newer:false, storageError:false}
+};
+DEFAULT_STATE.meta.schemaVersion = SCHEMA_VERSION;
+
+function deepMerge(def, val){
+  if (Array.isArray(def)) return Array.isArray(val) ? val : def;
+  if (def && typeof def === 'object'){
+    const o = {...def};
+    if (val && typeof val === 'object' && !Array.isArray(val)) for (const k in val) o[k] = (k in def) ? deepMerge(def[k], val[k]) : val[k];
+    return o;
+  }
+  return val === undefined ? def : val;
+}
+function safeParse(txt){ try { return JSON.parse(txt); } catch (e) { return null; } }
+function looksLikeSave(d){ return !!d && typeof d === 'object' && !Array.isArray(d) && !!d.profile && typeof d.profile === 'object' && Array.isArray(d.quests); }
+function saveVersion(d){ return Math.max(1, parseInt(d && d.meta && d.meta.schemaVersion, 10) || 1); }
+
+/* ---------------- 遷移：每一版只跑一次，跑完就記下版本號 ---------------- */
+const MIGRATIONS = {
+  /* 1 → 2：v1～v3 的存檔還沒有冒險系統。補上 v4 的冒險示範任務與 8 枚冒險印章。
+     只在升級的這一次補；之後就算刪掉也不會再長回來。v4 存檔本來就有，完全不動。 */
+  2(d){
+    if (d.seasonPass) return d;
+    const base = buildDefaultState();
+    const addMissing = key => {
+      if (!Array.isArray(d[key])) return;
+      const pre = new Set(base[key].map(x => x.id)), have = new Set(d[key].map(x => x && x.id));
+      DEFAULT_STATE[key].forEach(x => { if (!pre.has(x.id) && !have.has(x.id)) d[key].push(clone(x)); });
+    };
+    addMissing('quests'); addMissing('achievements');
+    return d;
+  }
+};
+function migrate(d){
+  d.meta = (d.meta && typeof d.meta === 'object' && !Array.isArray(d.meta)) ? d.meta : {};
+  let v = saveVersion(d);
+  if (v > SCHEMA_VERSION){ PERSIST.boot.newer = true; return d; }
+  while (v < SCHEMA_VERSION){ v++; d = MIGRATIONS[v](d) || d; d.meta.schemaVersion = v; }
+  return d;
+}
+function hydrate(d){ return deepMerge(clone(DEFAULT_STATE), migrate(d)); }
+
+/* ---------------- 讀檔：讀不出來就上鎖，絕不拿示範資料蓋掉原檔 ---------------- */
+function loadState(){
+  let raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) { PERSIST.boot.storageError = true; }
+  if (!raw) return clone(DEFAULT_STATE);
+  const d = safeParse(raw);
+  if (!looksLikeSave(d)){ PERSIST.boot.rescueRaw = raw; PERSIST.lock = true; return clone(DEFAULT_STATE); }
+  const from = saveVersion(d);
+  if (from < SCHEMA_VERSION){ PERSIST.boot.upgradeRaw = raw; PERSIST.boot.fromVersion = from; PERSIST.lock = true; }
+  try { return hydrate(d); }
+  catch (e){ PERSIST.boot.rescueRaw = raw; PERSIST.boot.upgradeRaw = null; PERSIST.lock = true; return clone(DEFAULT_STATE); }
+}
+function lsUsage(){
+  let n = 0;
+  try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } } catch (e) {}
+  return n;
+}
+function save(){
+  S.meta.updatedAt = nowISO();
+  if (PERSIST.lock){ PERSIST.dirty = true; return; }
+  let txt;
+  try { txt = JSON.stringify(S); } catch (e) { return; }
+  try { localStorage.setItem(LS_KEY, txt); PERSIST.saveWarned = false; PERSIST.dirty = false; }
+  catch (e){
+    if (!PERSIST.saveWarned){ PERSIST.saveWarned = true; nook({who:'存檔守護', text:'存檔空間滿了，這次沒存進去。到「設定 → 存檔與備份」看看，刪掉幾張大圖片或先匯出備份。', actions:[{label:'去看看', fn:() => openApp('settings')}, {label:'等一下', fn:() => {}}]}); }
+    return;
+  }
+  if (!PERSIST.warned && txt.length > LS_BUDGET * 0.8){
+    PERSIST.warned = true;
+    nook({who:'存檔守護', text:`存檔已經用掉約 ${Math.round(txt.length / LS_BUDGET * 100)}% 的保守上限。大多是圖片佔的，先匯出一份備份會比較安心。`, actions:[{label:'去看看', fn:() => openApp('settings')}, {label:'知道了', fn:() => {}}]});
+  }
+}
+function unlockSave(){ PERSIST.lock = false; if (PERSIST.dirty) save(); }
+
+/* ---------------- 快照後端：Android 外殼用 App 私有檔案；瀏覽器用 IndexedDB ---------------- */
+function nativeOK(){ try { return !!(window.LifaAndroid && typeof LifaAndroid.snapList === 'function'); } catch (e) { return false; } }
+function folderOK(){ try { return nativeOK() && typeof LifaAndroid.folderWrite === 'function'; } catch (e) { return false; } }
+const NativeSnaps = {
+  name:'native',
+  list: async () => { const a = safeParse(LifaAndroid.snapList() || '[]'); return Array.isArray(a) ? a : []; },
+  put: async (meta, data) => { if (!LifaAndroid.snapPut(meta.id, JSON.stringify(meta), data)) throw new Error('snapPut'); return true; },
+  get: async id => LifaAndroid.snapGet(id) || null,
+  del: async id => LifaAndroid.snapDel(id)
+};
+function idbOpen(){
+  return new Promise((res, rej) => {
+    let r; try { r = indexedDB.open('lifaos', 1); } catch (e) { rej(e); return; }
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('snaps')) db.createObjectStore('snaps', {keyPath:'id'}); if (!db.objectStoreNames.contains('metas')) db.createObjectStore('metas', {keyPath:'id'}); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+    setTimeout(() => rej(new Error('timeout')), 3000);
+  });
+}
+function idbBackend(db){
+  const req = q => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  const done = t => new Promise((res, rej) => { t.oncomplete = () => res(true); t.onerror = t.onabort = () => rej(t.error); });
+  return {
+    name:'idb',
+    list: () => req(db.transaction('metas', 'readonly').objectStore('metas').getAll()),
+    put: (meta, data) => { const t = db.transaction(['snaps', 'metas'], 'readwrite'); t.objectStore('snaps').put({id:meta.id, data}); t.objectStore('metas').put(meta); return done(t); },
+    get: async id => { const r = await req(db.transaction('snaps', 'readonly').objectStore('snaps').get(id)); return r ? r.data : null; },
+    del: id => { const t = db.transaction(['snaps', 'metas'], 'readwrite'); t.objectStore('snaps').delete(id); t.objectStore('metas').delete(id); return done(t); }
+  };
+}
+function snapSummary(d){
+  if (!looksLikeSave(d)) return null;
+  return {quests:d.quests.length, tx:Array.isArray(d.transactions) ? d.transactions.length : 0, bells:(d.profile && d.profile.bells) || 0};
+}
+function sortMetas(){ PERSIST.metas.sort((a, b) => String(b.at).localeCompare(String(a.at))); }
+async function snapshot(reason, text, parsed){
+  if (!PERSIST.backend) return false;
+  const data = text != null ? text : JSON.stringify(S);
+  const src = text != null ? parsed : S;
+  const meta = {id:'snap_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at:nowISO(), day:todayYMD(), reason, size:data.length,
+    schema: src ? saveVersion(src) : 0, summary: snapSummary(src)};
+  try { await PERSIST.backend.put(meta, data); } catch (e) { return false; }
+  PERSIST.metas.push(meta); sortMetas();
+  await pruneSnaps();
+  return true;
+}
+async function pruneSnaps(){
+  const groups = {daily:[], event:[], rescue:[]};
+  PERSIST.metas.forEach(m => groups[m.reason === 'daily' ? 'daily' : m.reason === 'rescue' ? 'rescue' : 'event'].push(m));
+  const drop = [];
+  Object.entries(groups).forEach(([g, list]) => drop.push(...list.slice(SNAP_KEEP[g])));
+  for (const m of drop){ try { await PERSIST.backend.del(m.id); } catch (e) {} }
+  const gone = new Set(drop.map(m => m.id));
+  PERSIST.metas = PERSIST.metas.filter(m => !gone.has(m.id));
+}
+async function dailySnapshot(){
+  if (!PERSIST.backend || PERSIST.lock) return;
+  const today = todayYMD();
+  if (PERSIST.metas.some(m => m.reason === 'daily' && m.day === today)) return;
+  await snapshot('daily');
+}
+function lastGoodSnap(){ return PERSIST.metas.find(m => m.reason !== 'rescue' && m.summary); }
+
+/* ---------------- 下載任意文字檔（瀏覽器 / Android 外殼通用） ---------------- */
+function downloadText(name, text){
+  if (window.LifaAndroid && typeof LifaAndroid.saveFile === 'function'){ LifaAndroid.saveFile(name, text); return; }
+  const blob = new Blob([text], {type:'application/json'}); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function stampName(prefix, d = new Date()){ return `${prefix}-${toYMD(d).replace(/-/g, '')}-${pad2(d.getHours())}${pad2(d.getMinutes())}.json`; }
+
+/* ---------------- 還原 / 匯入 / 重設：都先替目前的資料留一份快照 ---------------- */
+function swapState(next){
+  S = next; PERSIST.lock = false; PERSIST.boot.rescueRaw = null; save();
+  UI.stack = []; UI.tab = 'home'; UI.homeAff = ''; render(true);
+}
+async function restoreSnap(id){
+  let txt = null;
+  try { txt = await PERSIST.backend.get(id); } catch (e) {}
+  const d = safeParse(txt);
+  if (!looksLikeSave(d)){ toast('這份快照讀不出來，可以改用「下載」保存原始檔。'); return false; }
+  if (!PERSIST.boot.rescueRaw) await snapshot('restore');
+  const m = PERSIST.metas.find(x => x.id === id);
+  swapState(hydrate(d));
+  toast(`已還原到 ${m ? fmtDT(m.at) : '這份快照'}。原本的資料也存成了快照，隨時能換回來。`);
+  return true;
+}
+async function importState(data){ await snapshot('import'); swapState(hydrate(data)); }
+async function resetState(){ await snapshot('reset'); swapState(clone(DEFAULT_STATE)); }
+
+/* ---------------- 開機流程：決定後端 → 保管原檔 → 解鎖 → 每日快照 → 資料夾備份 ---------------- */
+async function bootPersist(){
+  if (nativeOK()) PERSIST.backend = NativeSnaps;
+  else {
+    try { if (window.indexedDB) PERSIST.backend = idbBackend(await idbOpen()); } catch (e) { PERSIST.backend = null; }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  }
+  if (PERSIST.backend){ try { PERSIST.metas = (await PERSIST.backend.list()) || []; } catch (e) { PERSIST.metas = []; } sortMetas(); }
+  const B = PERSIST.boot;
+  if (B.rescueRaw != null) await rescueFlow();
+  else {
+    if (B.upgradeRaw != null){ await snapshot('upgrade', B.upgradeRaw, safeParse(B.upgradeRaw)); B.upgradeRaw = null; }
+    unlockSave();
+  }
+  PERSIST.ready = true;
+  await dailySnapshot();
+  folderAutoBackup(false);
+  if (B.newer) toast('這份存檔來自較新的版本，已盡量讀取；建議更新 App 後再繼續使用。');
+  if (curApp() === 'settings') render();
+}
+async function rescueFlow(){
+  const raw = PERSIST.boot.rescueRaw;
+  const kept = await snapshot('rescue', raw, null);
+  if (kept){
+    const good = lastGoodSnap();
+    const choices = good ? [`還原 ${fmtDT(good.at)} 的快照`, '從示範資料重新開始', '下載原始檔案'] : ['從示範資料重新開始', '下載原始檔案'];
+    const i = await say(['上次的存檔讀不出來，可能是寫到一半被中斷了。', '原檔我已經完整收進快照，沒有覆蓋、也沒有刪掉。要怎麼做？'], {who:'存檔守護', choices});
+    const pick = good ? i : i + 1;
+    if (pick === 0 && good && await restoreSnap(good.id)) return;
+    if (pick === 2) downloadText(stampName('lifa-os-rescue'), raw);
+    PERSIST.boot.rescueRaw = null; unlockSave();
+    return;
+  }
+  const i = await say(['上次的存檔讀不出來。這個環境沒辦法自動保管，所以我先把存檔上鎖，什麼都沒有覆蓋。', '建議先下載原始檔案留著。'], {who:'存檔守護', choices:['下載原始檔案', '從示範資料重新開始', '先保持上鎖']});
+  if (i === 0){ downloadText(stampName('lifa-os-rescue'), raw); toast('下載好之後，到「設定 → 存檔與備份」就能解鎖。'); }
+  if (i === 1) await confirmUnlockRescue();
+}
+async function confirmUnlockRescue(){
+  const j = await say('這會用示範資料覆蓋那份讀不出來的原檔。確定嗎？', {who:'存檔守護', choices:['覆蓋並開始', '先不要']});
+  if (j === 0){ PERSIST.boot.rescueRaw = null; unlockSave(); toast('存檔解鎖了，從現在開始會正常儲存。'); render(); }
+}
+
+/* ---------------- Android 備份資料夾：解除安裝 App 也不會消失 ---------------- */
+function folderInfo(){
+  if (!folderOK()) return null;
+  const f = safeParse(LifaAndroid.folderInfo()) || {set:false};
+  PERSIST.folder = Object.assign(PERSIST.folder || {}, f);
+  return PERSIST.folder;
+}
+function folderAutoBackup(force){
+  const f = folderInfo(); if (!f || !f.set || PERSIST.lock) return false;
+  if (!force && S.meta.folderBackupDay === todayYMD()) return true;
+  const ok = !!LifaAndroid.folderWrite(`lifa-os-auto-${todayYMD().replace(/-/g, '')}.json`, JSON.stringify(S), FOLDER_KEEP);
+  f.err = !ok;
+  if (ok){ S.meta.folderBackupDay = todayYMD(); S.meta.folderBackupAt = nowISO(); save(); }
+  return ok;
+}
+window.lifaFolderPicked = (ok, name) => {
+  if (ok){ const done = folderAutoBackup(true); toast(done ? `備份資料夾設定為「${name}」，今天的備份已經放進去了。` : `已選擇「${name}」，但寫入失敗，換一個資料夾試試。`); }
+  else toast('沒有選擇資料夾。');
+  if (curApp() === 'settings') render();
+};
+
+/* =====================================================================
    Core: utils · icons · store · audio · router · universal CRUD form
    ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -2051,27 +2303,8 @@ function ic(name, cls = ''){
 }
 
 /* ---------------- Store ---------------- */
-const LS_KEY = 'lifaos.state.v1';
-function deepMerge(def, val){
-  if (Array.isArray(def)) return Array.isArray(val) ? val : def;
-  if (def && typeof def === 'object'){
-    const o = {...def};
-    if (val && typeof val === 'object' && !Array.isArray(val)) for (const k in val) o[k] = (k in def) ? deepMerge(def[k], val[k]) : val[k];
-    return o;
-  }
-  return val === undefined ? def : val;
-}
-function loadState(){
-  try { const raw = localStorage.getItem(LS_KEY); if (raw) return deepMerge(clone(DEFAULT_STATE), JSON.parse(raw)); } catch (e) {}
-  return clone(DEFAULT_STATE);
-}
+/* 讀檔、存檔、遷移、快照都在 persist.js */
 let S = loadState();
-let saveWarned = false;
-function save(){
-  S.meta.updatedAt = nowISO();
-  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); saveWarned = false; }
-  catch (e) { if (!saveWarned){ saveWarned = true; nook({text:'儲存空間有點滿了，可以刪掉幾張大圖片，或先匯出備份。', who:'小提醒'}); } }
-}
 function commit(){ save(); checkAchievements(); render(); }
 
 /* Daily rollover: 不扣分、不歸零，只把每日項目溫柔地放回清單 */
@@ -4203,11 +4436,7 @@ PAGES.settings = {title:'備份與設定', icon:'sliders', tb:'var(--c-line)', t
   <div class="list"><button class="li" data-a="openApp" data-p="genesis"><span class="ico">${ic('sliders')}</span><span class="grow"><span class="t">創世調校</span><span class="s">掉落倍率、機率、賽季 EXP、寶箱獎池</span></span>${ic('chev')}</button>
   <button class="li" data-a="openApp" data-p="titles"><span class="ico">${ic('tag')}</span><span class="grow"><span class="t">稱號機</span><span class="s">前綴＋後綴＋副職業，天氣與 Buff</span></span>${ic('chev')}</button>
   <button class="li" data-a="openApp" data-p="stamps"><span class="ico">${ic('stamp')}</span><span class="grow"><span class="t">永久集章</span><span class="s">累計登入與里程碑</span></span>${ic('chev')}</button></div>
-  <div class="sec"><h2>資料備份</h2></div>
-  <div class="card tight"><p class="xs muted">所有資料只存在這台裝置的瀏覽器裡。定期匯出 JSON，換手機或轉成 Android App 時都能直接匯入。</p>
-    <div class="btn-row mt3"><button class="btn primary" data-a="exportJSON">${ic('download')}匯出 JSON</button><button class="btn" data-a="copyJSON">${ic('copy')}複製</button></div>
-    <div class="btn-row mt2"><span class="btn filebtn">${ic('upload')}匯入 JSON<input type="file" accept="application/json,.json" data-ch="importJSON" aria-label="匯入備份檔"></span><button class="btn ghost" data-a="resetDemo">${ic('refresh')}重設示範資料</button></div>
-    <p class="xs faint mt2 tnum">上次儲存 ${esc(fmtDT(S.meta.updatedAt))} · 約 ${Math.round(JSON.stringify(S).length / 1024)} KB</p></div>
+  ${backupSection()}
   <div class="sec"><h2>Design Tokens</h2><span class="xs faint">Stage 2 對照用</span></div>
   <div class="card tight"><div class="token-grid">${tokens.map(t => `<span class="token"><i style="--tk:var(${t})"></i><span class="col" style="gap:0;min-width:0"><code>${t}</code><code class="faint">${esc(cs.getPropertyValue(t).trim())}</code></span></span>`).join('')}</div></div>
   <p class="xs faint center mt4">Lifa OS · 假設法則個人生活管理與現實覆寫系統 · Stage 1 原型</p>`;
@@ -4222,19 +4451,71 @@ A.setPin = () => openForm({title:'設定 PIN 碼', icon:'lock', fields:[{k:'pin'
 A.editProfile = () => openForm({title:'個人資料', icon:'person', value:{nickname: S.profile.nickname, avatar: S.profile.avatar, avatarColor: S.profile.avatarColor},
   fields:[{k:'avatar', label:'頭像', type:'image'}, {k:'nickname', label:'暱稱', required:true, max:20}, {k:'avatarColor', label:'頭像底色', type:'color'}],
   onSave:v => { Object.assign(S.profile, v); commit(); }});
-function exportName(){ const d = new Date(); return `lifa-os-backup-${toYMD(d).replace(/-/g, '')}-${pad2(d.getHours())}${pad2(d.getMinutes())}.json`; }
-A.exportJSON = () => { const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = exportName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('備份檔下載好了。'); };
+/* ---------------- 存檔與備份 ---------------- */
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const safetyNote = () => PERSIST.backend ? '目前的資料會先自動存成一份快照，之後還能還原。' : '建議先匯出一份備份。';
+function snapRow(m){
+  const icon = m.reason === 'rescue' ? 'shield' : m.reason === 'daily' ? 'calendar' : 'hourglass';
+  return `<div class="li snap-row"><span class="ico">${ic(icon)}</span><span class="grow"><span class="t tnum">${esc(fmtDT(m.at))}</span><span class="s">${esc(SNAP_REASON[m.reason] || m.reason)} · ${fmtSize(m.size)}${m.summary ? ` · ${m.summary.quests} 任務 · ${m.summary.tx} 筆帳` : ''}</span></span>
+    <span class="snap-act">${m.summary ? `<button class="btn sm soft" data-a="snapRestore" data-id="${esc(m.id)}">還原</button>` : ''}<button class="btn sm ghost" data-a="snapDownload" data-id="${esc(m.id)}" aria-label="下載這份快照">${ic('download')}</button></span></div>`;
+}
+function folderCard(){
+  const f = PERSIST.folder || folderInfo() || {set:false};
+  return `<div class="card tight"><div class="b sm">手機備份資料夾</div><div class="xs muted">每天自動放一份備份進去，保留最近 ${FOLDER_KEEP} 天。這個資料夾在解除安裝 App 之後也還在。</div>
+    ${f.set ? `<p class="sm mt2 row" style="gap:6px">${ic('folder')}<b>${esc(f.name || '已選擇的資料夾')}</b></p>
+      <p class="xs ${f.err ? '' : 'faint'} tnum">${S.meta.folderBackupAt ? '上次備份 ' + esc(fmtDT(S.meta.folderBackupAt)) : '尚未備份'}${f.err ? ' · 上次寫入失敗，請重新選擇資料夾' : ''}</p>
+      <div class="btn-row mt2"><button class="btn sm primary" data-a="folderNow">${ic('download')}立即備份</button><button class="btn sm soft" data-a="folderPick">更換</button><button class="btn sm ghost" data-a="folderClear">停用</button></div>`
+    : `<button class="btn sm primary mt2" data-a="folderPick">${ic('folder')}選擇備份資料夾</button>`}</div>`;
+}
+function backupSection(){
+  const used = lsUsage(), pct = Math.min(100, Math.round(used / LS_BUDGET * 100));
+  const locked = PERSIST.lock && PERSIST.boot.rescueRaw != null;
+  const snaps = PERSIST.metas;
+  return `<div class="sec"><h2>存檔與備份</h2></div>
+  ${locked ? `<div class="card tight warn-card"><div class="b sm">${ic('lock')} 存檔目前上鎖中</div><p class="xs muted mt2">上次的存檔讀不出來。原檔還留著、沒有被覆蓋；解鎖之前，新的變動不會寫入。</p>
+    <div class="btn-row mt2"><button class="btn sm primary" data-a="rescueDownload">${ic('download')}下載原始檔案</button><button class="btn sm ghost" data-a="rescueUnlock">${ic('unlock')}解鎖並從示範資料開始</button></div></div>` : ''}
+  <div class="card tight"><div class="toggle-row"><span class="b sm">存檔大小</span><b class="tnum">${fmtSize(used * 2)}</b></div>
+    <div class="bar thin" style="--bc:${pct >= 80 ? 'var(--c-sakura)' : 'var(--c-mint)'}"><i style="width:${Math.max(2, pct)}%"></i></div>
+    <p class="xs muted mt2">約佔保守上限（5 MB）的 ${pct}%。圖片最佔空間，超過 80% 時會提醒你。</p>
+    <p class="xs faint tnum">上次儲存 ${esc(fmtDT(S.meta.updatedAt))} · 存檔格式 v${esc(S.meta.schemaVersion)}</p></div>
+  <div class="card tight"><div class="b sm">自動快照</div><div class="xs muted">每天第一次打開時存一份，保留 7 天；匯入、還原、重設、升級之前也會各存一份。</div>
+    ${!PERSIST.ready ? '<p class="xs muted mt2">快照讀取中……</p>' : !PERSIST.backend ? '<p class="xs muted mt2">這個瀏覽器不支援自動快照，請定期手動匯出 JSON。</p>'
+      : snaps.length ? `<div class="list mt2">${snaps.map(snapRow).join('')}</div>` : '<p class="xs muted mt2">還沒有快照。</p>'}
+    ${PERSIST.backend ? `<button class="btn sm soft mt2" data-a="snapNow">${ic('plus')}立即存一份快照</button>` : ''}</div>
+  ${folderOK() ? folderCard() : ''}
+  <div class="card tight"><div class="b sm">匯出與匯入</div><p class="xs muted">匯出的 JSON 可以在換手機、或之後改用原生版 App 時直接匯入。</p>
+    <div class="btn-row mt3"><button class="btn primary" data-a="exportJSON">${ic('download')}匯出 JSON</button><button class="btn" data-a="copyJSON">${ic('copy')}複製</button></div>
+    <div class="btn-row mt2"><span class="btn filebtn">${ic('upload')}匯入 JSON<input type="file" accept="application/json,.json" data-ch="importJSON" aria-label="匯入備份檔"></span><button class="btn ghost" data-a="resetDemo">${ic('refresh')}重設示範資料</button></div></div>`;
+}
+A.exportJSON = () => { downloadText(stampName('lifa-os-backup'), JSON.stringify(S, null, 2)); if (!window.LifaAndroid) toast('備份檔下載好了。'); };
+A.snapNow = async () => { toast(await snapshot('manual') ? '快照存好了。' : '這次沒有存成功。'); render(); };
+A.snapRestore = el => {
+  const m = PERSIST.metas.find(x => x.id === el.dataset.id); if (!m) return;
+  confirmSoft(`要還原到 ${fmtDT(m.at)} 的快照嗎？目前的資料會先自動存成一份快照，隨時能換回來。`, '還原', () => restoreSnap(m.id));
+};
+A.snapDownload = async el => {
+  const m = PERSIST.metas.find(x => x.id === el.dataset.id); if (!m) return;
+  let t = null; try { t = await PERSIST.backend.get(m.id); } catch (e) {}
+  if (!t){ toast('這份快照讀不到。'); return; }
+  downloadText(stampName(m.reason === 'rescue' ? 'lifa-os-rescue' : 'lifa-os-snapshot', new Date(m.at)), t);
+  if (!window.LifaAndroid) toast('快照下載好了。');
+};
+A.folderPick = () => LifaAndroid.pickFolder();
+A.folderNow = () => { toast(folderAutoBackup(true) ? '已備份到資料夾。' : '寫入失敗，請重新選擇資料夾。'); render(); };
+A.folderClear = () => confirmSoft('停用後不會再自動備份到資料夾，已經放進去的檔案不會被刪除。', '停用', () => { LifaAndroid.folderClear(); PERSIST.folder = null; render(); toast('已停用資料夾備份。'); });
+A.rescueDownload = () => downloadText(stampName('lifa-os-rescue'), PERSIST.boot.rescueRaw || '');
+A.rescueUnlock = () => confirmUnlockRescue();
 A.copyJSON = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('JSON 已複製到剪貼簿。'); } catch (e) { toast('這個環境不能直接複製，請改用匯出 JSON。'); } };
 CH.importJSON = el => {
   const f = el.files[0]; if (!f) return;
   const r = new FileReader(); r.onload = () => {
     try { const data = JSON.parse(r.result); if (!data || typeof data !== 'object' || !data.profile || !Array.isArray(data.quests)) throw new Error('shape');
-      confirmSoft('匯入會覆蓋目前裝置上的資料（建議先匯出一份）。', '匯入', () => { S = deepMerge(clone(DEFAULT_STATE), data); save(); UI.stack = []; UI.tab = 'home'; render(true); toast('匯入完成，歡迎回來。'); });
+      confirmSoft(`匯入會取代目前裝置上的資料。${safetyNote()}`, '匯入', () => importState(data).then(() => toast(PERSIST.boot.newer ? '匯入完成。這份備份來自較新的版本，建議更新 App。' : '匯入完成，歡迎回來。')));
     } catch (e) { toast('這個檔案看起來不是 Lifa OS 的備份檔。'); }
     el.value = '';
   }; r.readAsText(f);
 };
-A.resetDemo = () => confirmSoft('會清除所有資料並恢復成示範內容。建議先匯出備份。', '重設', () => { S = clone(buildDefaultState()); save(); UI.stack = []; UI.tab = 'home'; UI.homeAff = ''; render(true); toast('已恢復示範資料。'); });
+A.resetDemo = () => confirmSoft(`會把所有資料換成示範內容。${safetyNote()}`, '重設', () => resetState().then(() => toast('已恢復示範資料。')));
 
 /* =====================================================================
    MMORPG 核心邏輯：雙貨幣 / 賽季 / 技能 / 碎片 / Boss / 奇遇 / 遠征 / 信箱 / 集章 / 天氣 / 吟遊詩人
@@ -5432,7 +5713,7 @@ function tick(){
   }
   T.life.forEach(t => { if (t.endAt && new Date(t.endAt) <= now){ t.endAt = null; t.pausedLeft = null; changed = rerender = true; sfx('chord'); banner(`「${t.name}」時間到囉！`, '計時器', 'timer'); } });
   S.coolingVault.forEach(v => { if (v.status === 'cooling' && !v.notified && new Date(v.unlockAt) <= now){ v.notified = true; changed = rerender = true; nook({who:'冷靜願望箱', text:`「${v.title}」冷靜期結束了。如果還想要，就去兌換吧。`, actions:[{label:'去看看', fn:() => openApp('vault')}]}); } });
-  if (todayYMD() !== lastDayCheck){ lastDayCheck = todayYMD(); dailyRollover(); rerender = true; }
+  if (todayYMD() !== lastDayCheck){ lastDayCheck = todayYMD(); dailyRollover(); rerender = true; if (PERSIST.ready){ dailySnapshot(); folderAutoBackup(false); } }
   affTick(); tickEscape();
   { const r = rpgTick(now); if (r.changed) changed = true; if (r.rerender) rerender = true; }
   if (changed){ save(); checkAchievements(); }
@@ -5445,12 +5726,14 @@ function boot(){
   PHONE = $('#phone'); MAIN = $('#main'); TOP = $('#topbar'); NAV = $('#nav');
   PHONE.addEventListener('scroll', () => { PHONE.scrollLeft = 0; PHONE.scrollTop = 0; });
   UI.chatAs = 'me';
+  bootPersist();
   applyAppMeta(); dailyRollover(); bindEvents(); initFx(); UI.anim = 'home'; render(true); checkAchievements();
   setInterval(tick, 1000);
   setTimeout(rpgBoot, 1200);
   const h = new Date().getHours(), n = S.profile.nickname;
   const hi = h < 5 ? `夜深了，${n}。` : h < 11 ? `早安，${n}！` : h < 18 ? `${n}，回來啦！` : `晚安，${n}。`;
   setTimeout(() => {
+    if (PERSIST.boot.rescueRaw != null) return;   // 存檔救援對話優先，不再疊一段招呼
     if (!S.meta.tutorialSeen){
       say([`${hi}歡迎來到你的島嶼手機。`, '點一下 App 圖示就能打開；右下角的「B 返回」可以回到上一層。', '「Y 工具輪」收著最常用的捷徑：立即覆寫、5 分鐘起步鐘、記一筆、逃離現實……', '今天不用做很多。做到哪裡，都算數。'], {who:'Lifa'}).then(() => { S.meta.tutorialSeen = true; save(); });
     } else say(`${hi}${h < 11 ? '今天也已經被好好接住了。' : h < 18 ? '先喝一口水吧。' : '今天辛苦了，做到哪裡都算數。'}`, {who:'Lifa'});
@@ -5458,25 +5741,29 @@ function boot(){
 }
 document.addEventListener('DOMContentLoaded', boot);
 
-</script>
-<script>
-/* Android 外殼橋接：系統返回鍵、匯出備份、複製、震動 */
+/* =====================================================================
+   Android 外殼橋接：系統返回鍵、匯出備份、複製、震動
+   在一般瀏覽器裡只定義 lifaBack，其餘都不動
+   ===================================================================== */
+window.lifaBack = function(){
+  try {
+    const ov = document.querySelector('.overlay.open');
+    const dlg = DLG.cur;
+    if (ov && !dlg){ closeOverlay(ov); return true; }
+    if (dlg || RING_OV || SHEETS.length || ESC || (RITUAL_OV && PHONE.contains(RITUAL_OV)) || (PRIZE_OV && PHONE.contains(PRIZE_OV)) || UI.stack.length){ pressB(); return true; }
+  } catch (e) {}
+  return false;
+};
 (function(){
-  window.lifaBack = function(){
-    try {
-      var ov = document.querySelector('.overlay.open');
-      var dlg = (typeof DLG !== 'undefined' && DLG.cur);
-      if (ov && !dlg) { closeOverlay(ov); return true; }
-      if (dlg || RING_OV || SHEETS.length || ESC || (RITUAL_OV && PHONE.contains(RITUAL_OV)) || (PRIZE_OV && PHONE.contains(PRIZE_OV)) || UI.stack.length) { pressB(); return true; }
-    } catch (e) {}
-    return false;
-  };
   if (!window.LifaAndroid) return;
-  A.exportJSON = function(){ LifaAndroid.saveFile('LifaOS-backup-' + todayYMD() + '.json', JSON.stringify(S, null, 2)); };
-  A.copyJSON = function(){ LifaAndroid.copyText(JSON.stringify(S)); toast('JSON 已複製到剪貼簿。'); };
-  window.lifaSaved = function(ok){ toast(ok ? '備份已儲存。' : '這次沒有儲存。'); };
-  try { Object.defineProperty(navigator, 'vibrate', {configurable:true, value:function(ms){ try { LifaAndroid.vibrate(Array.isArray(ms) ? (ms[0]||10) : (ms||10)); } catch (e) {} return true; }}); } catch (e) {}
+  document.documentElement.classList.add('in-android');
+  A.copyJSON = () => { LifaAndroid.copyText(JSON.stringify(S)); toast('JSON 已複製到剪貼簿。'); };
+  window.lifaSaved = ok => toast(ok ? '檔案已儲存。' : '這次沒有儲存。');
+  try {
+    Object.defineProperty(navigator, 'vibrate', {configurable:true, value:ms => { try { LifaAndroid.vibrate(Array.isArray(ms) ? (ms[0] || 10) : (ms || 10)); } catch (e) {} return true; }});
+  } catch (e) {}
 })();
+
 </script>
 </body>
 </html>
