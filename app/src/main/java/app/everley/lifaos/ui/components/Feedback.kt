@@ -1,6 +1,13 @@
 // File: app/src/main/java/app/everley/lifaos/ui/components/Feedback.kt
 package app.everley.lifaos.ui.components
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
@@ -71,14 +78,38 @@ import kotlin.random.Random
 /** 一則從上方滑下來的小橫幅（例如「蓋章成功」「Boss 受到 12 點傷害」）。 */
 data class BannerMsg(val text: String, val who: String = "", val icon: String = "leaf", val id: Long = System.nanoTime())
 
-/** 全域訊息匯流排：畫面、ViewModel、計時器都可以丟訊息進來，由 BannerHost 依序顯示。 */
+/** Lifa 對話框的一段話（可以有好幾頁、最後一頁可以帶選項）。 */
+data class SayMsg(val pages: List<String>, val who: String = "Lifa", val choices: List<String> = emptyList(), val onPick: (Int) -> Unit = {}, val id: Long = System.nanoTime())
+
+/** 全域訊息匯流排：畫面、ViewModel、計時器都可以丟訊息進來，由 BannerHost／DialogueHost 依序顯示。 */
 object LifaMessenger {
     private val _banners = MutableSharedFlow<BannerMsg>(extraBufferCapacity = 16)
     val banners: SharedFlow<BannerMsg> = _banners.asSharedFlow()
     fun banner(text: String, who: String = "", icon: String = "leaf") { _banners.tryEmit(BannerMsg(text, who, icon)) }
+
+    /** 對話框是否開著（開著的時候獎勵彈窗先排隊） */
+    val talking = kotlinx.coroutines.flow.MutableStateFlow(false)
+    private val _says = MutableSharedFlow<SayMsg>(extraBufferCapacity = 16)
+    val says: SharedFlow<SayMsg> = _says.asSharedFlow()
+    /** 底部的對話框（打字機＋小動物說話聲），點一下繼續。 */
+    fun say(vararg pages: String, who: String = "Lifa") { _says.tryEmit(SayMsg(pages.toList(), who)) }
+    fun ask(text: String, choices: List<String>, who: String = "Lifa", onPick: (Int) -> Unit) { _says.tryEmit(SayMsg(listOf(text), who, choices, onPick)) }
 }
 
-/** 放在最上層的橫幅區：一次一則，2.6 秒後自己收起，點一下也能收。 */
+/** 說話者名牌的顏色（網頁版 WHO_COLOR）。 */
+fun whoColor(who: String): Color = when (who) {
+    "Lifa", "番茄鐘結算", "計時器" -> Color(0xFFF5A951)
+    "宇宙暗示" -> Color(0xFFA9A0EC)
+    "任務公會" -> Color(0xFF3CC7B5)
+    "起步鐘" -> Color(0xFFF8D74A)
+    "冷靜願望箱", "冷靜小幫手" -> Color(0xFF8EDCF0)
+    "安全屋" -> Color(0xFF7BC560)
+    "印章護照" -> Color(0xFFC99A5B)
+    "接案帳本" -> Color(0xFFEDC23A)
+    else -> Color(0xFFF5A951)
+}
+
+/** 放在最上層的橫幅區（網頁版 .banner）：白色膠囊＋黃色圓形圖示，約 3 秒後自己收起，點一下也能收。 */
 @Composable
 fun BannerHost(modifier: Modifier = Modifier) {
     val p = LifaTheme.colors
@@ -89,27 +120,117 @@ fun BannerHost(modifier: Modifier = Modifier) {
     LaunchedEffect(tick, current) {
         if (current == null && queue.isNotEmpty()) current = queue.removeFirst()
         val c = current ?: return@LaunchedEffect
-        delay(2600)
+        delay(3000)
         if (current?.id == c.id) current = null
     }
-    Box(modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.TopCenter) {
+    Box(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), contentAlignment = Alignment.TopCenter) {
         AnimatedVisibility(
             visible = current != null,
-            enter = slideInVertically { -it } + fadeIn(),
-            exit = slideOutVertically { -it } + fadeOut(),
+            enter = slideInVertically { -it } + fadeIn() + scaleIn(initialScale = 0.85f),
+            exit = slideOutVertically { -it / 2 } + fadeOut(),
         ) {
             val b = current ?: BannerMsg("")
             Row(
-                Modifier.widthIn(max = 520.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.surface).border(2.dp, p.mint, RoundedCornerShape(22.dp))
-                    .clickable { current = null }.padding(horizontal = 14.dp, vertical = 10.dp)
+                Modifier.widthIn(max = 520.dp).clip(RoundedCornerShape(50)).background(p.surface)
+                    .clickable { current = null }.padding(start = 6.dp, end = 18.dp, top = 6.dp, bottom = 6.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(34.dp).clip(CircleShape).background(p.tint(p.mint)), contentAlignment = Alignment.Center) { LifaIcon(b.icon, null, size = 20.dp, tint = p.inkOf(p.mint)) }
+                Box(Modifier.size(38.dp).clip(CircleShape).background(p.sel), contentAlignment = Alignment.Center) { LifaIcon(b.icon, null, size = 21.dp, tint = Color(0xFF6B4E00)) }
                 Spacer(Modifier.size(10.dp))
-                Column(Modifier.weight(1f)) {
-                    if (b.who.isNotEmpty()) Text(b.who, style = MaterialTheme.typography.labelSmall, color = p.ink2)
-                    Text(b.text, style = MaterialTheme.typography.bodyMedium, color = p.ink)
+                Column(Modifier.weight(1f, fill = false)) {
+                    if (b.who.isNotEmpty()) Text(b.who, style = MaterialTheme.typography.labelSmall, color = whoColor(b.who).let { lerp(it, p.ink, 0.45f) })
+                    Text(b.text, style = MaterialTheme.typography.labelLarge, color = p.ink)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Lifa 對話框（網頁版 .dlg）：奶油黃的不規則圓角大框、斜斜的名牌、逐字出現＋小動物說話聲、
+ * 打完一頁出現跳動的 ▼。點一下：還在打字就整句出現；打完就下一頁。最後一頁可以有右側選項。
+ * 低刺激模式整句直接出現、不出聲。
+ */
+@Composable
+fun DialogueHost(modifier: Modifier = Modifier) {
+    val p = LifaTheme.colors
+    val motion = LifaTheme.motion
+    val queue = remember { ArrayDeque<SayMsg>() }
+    var cur by remember { mutableStateOf<SayMsg?>(null) }
+    var page by remember { mutableIntStateOf(0) }
+    var shown by remember { mutableIntStateOf(0) }
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { LifaMessenger.says.collect { queue.addLast(it); tick++ } }
+    LaunchedEffect(tick, cur) { if (cur == null && queue.isNotEmpty()) { cur = queue.removeFirst(); page = 0; shown = 0 } }
+    LaunchedEffect(cur) { LifaMessenger.talking.value = cur != null }
+    val msg = cur ?: return
+    val text = msg.pages.getOrElse(page) { "" }
+    val last = page >= msg.pages.size - 1
+    val done = shown >= text.length
+    LaunchedEffect(msg.id, page) {
+        if (!motion.enabled) { shown = text.length; return@LaunchedEffect }
+        shown = 0
+        while (shown < text.length) {
+            val ch = text[shown]
+            shown++
+            SoundFx.babble(ch)
+            delay(if (ch in "，。！？…") 140 else 32)
+        }
+    }
+    val advance: () -> Unit = {
+        when {
+            !done -> shown = text.length
+            !last -> { page++; SoundFx.play(Cue.TAP) }
+            msg.choices.isNotEmpty() -> Unit
+            else -> { SoundFx.play(Cue.TAP); cur = null; tick++ }
+        }
+    }
+    val bob = if (motion.enabled) {
+        val t = rememberInfiniteTransition(label = "nx")
+        t.animateFloat(0f, 1f, infiniteRepeatable(tween(400), RepeatMode.Reverse), label = "b").value
+    } else 0f
+    val c = whoColor(msg.who)
+    Box(modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxSize()
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0x42281E46)))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = advance),
+        )
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 22.dp)) {
+            if (done && last && msg.choices.isNotEmpty()) {
+                Column(
+                    Modifier.align(Alignment.End).padding(bottom = 10.dp).clip(RoundedCornerShape(26.dp)).background(p.surface).padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    msg.choices.forEachIndexed { i, label ->
+                        Text(
+                            label, style = MaterialTheme.typography.titleMedium, color = p.ink,
+                            modifier = Modifier.defaultMinSize(minWidth = 140.dp, minHeight = 44.dp).clip(RoundedCornerShape(50))
+                                .clickable { SoundFx.play(Cue.POP); val m = msg; cur = null; tick++; m.onPick(i) }
+                                .padding(horizontal = 18.dp, vertical = 11.dp),
+                        )
+                    }
+                }
+            }
+            Box(Modifier.fillMaxWidth().padding(top = 17.dp)) {
+                Column(
+                    Modifier.fillMaxWidth().defaultMinSize(minHeight = 132.dp)
+                        .clip(RoundedCornerShape(topStart = 46.dp, topEnd = 40.dp, bottomEnd = 48.dp, bottomStart = 42.dp)).background(p.note)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = advance)
+                        .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    Text(text.take(shown), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold), color = p.ink, modifier = Modifier.defaultMinSize(minHeight = 58.dp))
+                }
+                if (msg.who.isNotEmpty()) Text(
+                    msg.who, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Black), color = Color(0xFF3D2400),
+                    modifier = Modifier.offset(x = 22.dp, y = (-17).dp).rotate(-5f).clip(RoundedCornerShape(50)).background(c).padding(horizontal = 18.dp, vertical = 4.dp),
+                )
+                if (done && !(last && msg.choices.isNotEmpty())) androidx.compose.foundation.Canvas(
+                    Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 14.dp).offset(y = (bob * 4).dp).size(18.dp, 12.dp),
+                ) {
+                    drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2, size.height); close() }, p.orange)
                 }
             }
         }

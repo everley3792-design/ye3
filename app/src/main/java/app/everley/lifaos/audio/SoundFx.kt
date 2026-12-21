@@ -96,10 +96,53 @@ object SoundFx {
         }
     }
 
+    // ───────── 對話框的「小動物說話聲」：9 個音高的短方波，依字元挑一個（與網頁版 babble 相同的算法） ─────────
+    private val babbleTracks = arrayOfNulls<AudioTrack>(9)
+    private const val SILENT = " \t\n，。、！？…「」『』（）：；,.!?()~—-"
+
+    private fun babblePcm(k: Int): ShortArray {
+        val f0 = 260.0 * Math.pow(2.0, k / 12.0)
+        val n = (0.085 * RATE).toInt()
+        var phase = 0.0
+        var lp = 0.0
+        return ShortArray(n) { i ->
+            val t = i.toDouble() / RATE
+            val f = f0 * (1.15 - 0.15 * min(1.0, t / 0.05))
+            phase += f / RATE
+            val sq = if ((phase % 1.0) < 0.5) 1.0 else -1.0
+            lp += (sq - lp) * 0.28            // 柔化方波，比較像「嗶嚕」不刺耳
+            val env = min(1.0, t / 0.008) * exp(-t * 46.0)
+            (lp * env * 0.42 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
+        }
+    }
+
+    private fun babbleTrack(k: Int): AudioTrack? = babbleTracks[k] ?: runCatching {
+        val pcm = babblePcm(k)
+        AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setBufferSizeInBytes(pcm.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build()
+            .also { it.write(pcm, 0, pcm.size); babbleTracks[k] = it }
+    }.getOrNull()
+
+    /** 對話框打一個字就叫一聲；標點和空白不出聲。 */
+    fun babble(ch: Char) {
+        if (!enabled || ch in SILENT) return
+        val k = ((ch.code * 7) % 9)
+        executor.execute {
+            val t = babbleTrack(k) ?: return@execute
+            runCatching {
+                if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
+                t.reloadStaticData(); t.setVolume(volume * 0.8f); t.play()
+            }
+        }
+    }
+
     fun release() {
         executor.execute {
             tracks.values.forEach { runCatching { it.release() } }
             tracks.clear()
+            babbleTracks.forEachIndexed { i, t -> runCatching { t?.release() }; babbleTracks[i] = null }
         }
     }
 }

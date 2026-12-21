@@ -2,6 +2,18 @@
 package app.everley.lifaos.ui.navigation
 
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import app.everley.lifaos.ui.components.DialogueHost
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.ui.theme.LocalAppColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,17 +53,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.RewardPopup
 import app.everley.lifaos.ui.components.BannerHost
-import app.everley.lifaos.ui.components.CapsuleTabBar
 import app.everley.lifaos.ui.components.HubTabRow
 import app.everley.lifaos.ui.components.ItemGetDialog
 import app.everley.lifaos.ui.components.LifaIcon
 import app.everley.lifaos.ui.components.PaperBackground
-import app.everley.lifaos.ui.components.QuickAction
-import app.everley.lifaos.ui.components.QuickFab
 import app.everley.lifaos.ui.components.ScreenHeader
 import app.everley.lifaos.ui.components.TabItem
 import app.everley.lifaos.ui.screens.home.HomeScreen
@@ -62,27 +70,30 @@ import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 
 /**
- * 整個 App 的骨架：點點紙背景、首頁＋8 個收納區、底部膠囊列、閃電快捷鈕、
- * 計時中的迷你膠囊、橫幅與「獲得物品」彈窗。
+ * 整個 App 的骨架（網頁版島嶼手機）：App 色的點點背景、頂欄、內容、底部按鍵指引（B 返回／Y 工具輪／首頁），
+ * 工具輪、計時中的迷你膠囊、橫幅、Lifa 對話框與「獲得物品」彈窗。
  * pendingRoute：通知／捷徑要求打開的 App（處理完會呼叫 onRouteHandled）。
  */
 @Composable
 fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> Unit, nav: NavHostController = rememberNavController()) {
-    val context = LocalContext.current
     val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route.orEmpty()
     val currentHub = entry?.arguments?.getString(Routes.ARG_HUB)
-    val passInfo by vm.passInfo.collectAsStateWithLifecycle()
     var currentApp by remember { mutableStateOf("") }
+    var ring by remember { mutableStateOf(false) }
+    var quickTx by remember { mutableStateOf(false) }
+    val inApp = route.isNotEmpty() && route != Routes.HOME
 
-    fun go(route: String) {
-        nav.navigate(route) {
+    fun go(r: String) {
+        nav.navigate(r) {
             popUpTo(Routes.HOME) { saveState = false }
             launchSingleTop = true
         }
     }
+    val goHome: () -> Unit = { nav.popBackStack(Routes.HOME, inclusive = false) }
     val openApp: (String) -> Unit = { id ->
         val r = Routes.resolve(id)
-        if (r == Routes.HOME) nav.popBackStack(Routes.HOME, inclusive = false) else go(r)
+        if (r == Routes.HOME) goHome() else go(r)
     }
 
     LaunchedEffect(pendingRoute) {
@@ -91,61 +102,99 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
         onRouteHandled()
     }
 
-    Box(Modifier.fillMaxSize()) {
-        PaperBackground(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                NavHost(nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f)) {
-                    composable(Routes.HOME) {
-                        HomeScreen(AppScope(vm, openApp, { nav.popBackStack(Routes.HOME, false) }), onOpenHub = { go(Routes.hub(it)) })
+    val target = when {
+        route.startsWith("settings") -> hexColor("#A89B86")
+        currentHub != null -> AppRegistry.get(currentApp)?.let { hexColor(it.colorHex) } ?: Hubs.get(currentHub)?.let { hexColor(it.colorHex) } ?: hexColor("#3CC7B5")
+        else -> hexColor("#3CC7B5")
+    }
+    val appColor by androidx.compose.animation.animateColorAsState(target, androidx.compose.animation.core.tween(if (LifaTheme.motion.enabled) 500 else 0), label = "app")
+    val p = LifaTheme.colors
+    MotionFlag.on = LifaTheme.motion.enabled
+
+    CompositionLocalProvider(LocalAppColor provides appColor) {
+        Box(Modifier.fillMaxSize()) {
+            PaperBackground(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                    LifaTopBar(vm, onMe = { openApp("passport") }, onEscape = { openApp("escape") })
+                    NavHost(
+                        nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f),
+                        enterTransition = { if (motionOn) fadeIn(tween(220)) + scaleIn(tween(260), initialScale = 0.96f) else EnterTransition.None },
+                        exitTransition = { if (motionOn) fadeOut(tween(140)) else ExitTransition.None },
+                        popEnterTransition = { if (motionOn) fadeIn(tween(220)) + scaleIn(tween(260), initialScale = 1.03f) else EnterTransition.None },
+                        popExitTransition = { if (motionOn) fadeOut(tween(140)) + scaleOut(tween(160), targetScale = 0.96f) else ExitTransition.None },
+                    ) {
+                        composable(Routes.HOME) {
+                            HomeScreen(AppScope(vm, openApp, goHome), onOpenHub = { go(Routes.hub(it)) })
+                        }
+                        composable(
+                            Routes.SETTINGS,
+                            arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
+                        ) { back ->
+                            SettingsScreen(vm, back.arguments?.getString(Routes.ARG_SUB).orEmpty(), onBack = goHome)
+                        }
+                        composable(
+                            Routes.HUB,
+                            arguments = listOf(
+                                navArgument(Routes.ARG_HUB) { type = NavType.StringType },
+                                navArgument(Routes.ARG_TAB) { type = NavType.StringType; defaultValue = "" },
+                            ),
+                        ) { back ->
+                            val hubId = back.arguments?.getString(Routes.ARG_HUB).orEmpty()
+                            val tab = back.arguments?.getString(Routes.ARG_TAB).orEmpty()
+                            HubScreen(vm, hubId, tab, openApp, onHome = goHome, onShown = { currentApp = it })
+                        }
                     }
-                    composable(
-                        Routes.SETTINGS,
-                        arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
-                    ) { back ->
-                        SettingsScreen(vm, back.arguments?.getString(Routes.ARG_SUB).orEmpty(), onBack = { nav.popBackStack(Routes.HOME, false) })
-                    }
-                    composable(
-                        Routes.HUB,
-                        arguments = listOf(
-                            navArgument(Routes.ARG_HUB) { type = NavType.StringType },
-                            navArgument(Routes.ARG_TAB) { type = NavType.StringType; defaultValue = "" },
-                        ),
-                    ) { back ->
-                        val hubId = back.arguments?.getString(Routes.ARG_HUB).orEmpty()
-                        val tab = back.arguments?.getString(Routes.ARG_TAB).orEmpty()
-                        HubScreen(vm, hubId, tab, openApp, onHome = { nav.popBackStack(Routes.HOME, false) }, onShown = { currentApp = it })
-                    }
+                    TimerMiniPill(vm, hidden = currentHub != null && currentApp == "timers", onOpen = { openApp("timers") })
+                    GuideBar(
+                        inApp = inApp,
+                        onBack = { if (!nav.popBackStack()) goHome() },
+                        onRing = { ring = true },
+                        onHome = goHome,
+                        onEscape = { openApp("escape") },
+                    )
                 }
             }
+            BannerHost(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 56.dp))
+            if (ring) ToolRing(
+                listOf(
+                    RingItem("立即覆寫", "wand", p.indigo, Color.White) { openApp("override") },
+                    RingItem("5 分鐘起步", "bolt", p.star, Color(0xFF5A4300)) { vm.startStarter(); openApp("timers") },
+                    RingItem("快速記一筆", "wallet", p.wood, Color.White) { quickTx = true },
+                    RingItem("逃離現實", "umbrella", p.ice, Color(0xFF0B4C52)) { openApp("escape") },
+                    RingItem("任務公會", "flag", p.mint, Color.White) { openApp("guild") },
+                    RingItem("扭蛋機", "gacha", p.sakura, Color(0xFF5A2232)) { openApp("gacha") },
+                    RingItem("接收暗示", "bubble", p.orange, Color.White) { vm.pushAffirmationToSay() },
+                    RingItem("安全屋", "shield", p.leaf, Color.White) { openApp("sanctuary") },
+                ),
+                onClose = { ring = false },
+            )
+            if (quickTx) QuickTxDialog(vm) { quickTx = false }
+            DialogueHost()
+            PopupHost(vm)
+            OnboardingHost(vm)
         }
-
-        val tabs = buildList {
-            add(TabItem(Routes.HOME, "島嶼", "home"))
-            Hubs.bottom.mapNotNull { Hubs.get(it) }.filter { h -> AppRegistry.hubApps(h.id).isNotEmpty() }.forEach { h ->
-                add(TabItem(h.id, h.name, h.icon, badge = if (h.id == "growth") passInfo.claimable else 0))
-            }
-        }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-            TimerMiniPill(vm, hidden = currentHub != null && currentApp == "timers", onOpen = { openApp("timers") })
-            CapsuleTabBar(tabs, current = currentHub ?: Routes.HOME, onSelect = { r -> if (r == Routes.HOME) nav.popBackStack(Routes.HOME, false) else go(Routes.hub(r)) })
-        }
-        val p = LifaTheme.colors
-        QuickFab(
-            listOf(
-                QuickAction("5 分鐘起步鐘", "timer", p.ice) { vm.startStarter(); openApp("timers") },
-                QuickAction("切到低電量模式", "battery", p.sprout) { vm.setEnergy(EnergyMode.LOW); openApp("guild") },
-                QuickAction("轉一下命運轉盤", "wheel", p.star) { openApp("fortune") },
-                QuickAction("看看道具袋", "gift", p.sakura) { openApp("bag") },
-            ),
-            Modifier.align(Alignment.BottomEnd),
-        )
-        BannerHost(Modifier.align(Alignment.TopCenter))
-        PopupHost(vm)
-        OnboardingHost(vm)
     }
 }
 
-/** 收納區：頂部標題＋分頁列，下面是被選中的 App。 */
+private val motionOn: Boolean get() = MotionFlag.on
+
+/** NavHost 的轉場 lambda 不是 Composable，透過這個旗標讀低刺激設定。 */
+object MotionFlag { @Volatile var on: Boolean = true }
+
+/** 工具輪「快速記一筆」：一行字就記好，例如「奶茶 65」「完成 喝水」。 */
+@Composable
+private fun QuickTxDialog(vm: LifaViewModel, onClose: () -> Unit) {
+    val p = LifaTheme.colors
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(18.dp)) {
+            Text("快速記一筆", style = MaterialTheme.typography.titleLarge, color = p.ink)
+            Text("「奶茶 65」記一筆支出、「完成 喝水」完成一個微任務。", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
+            app.everley.lifaos.ui.components.QuickInputBar(onSubmit = { vm.quickInput(it); onClose() })
+        }
+    }
+}
+
+/** 收納區：App 色膠囊標題＋分頁列（深色是目前這頁），下面是被選中的 App。 */
 @Composable
 private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp: (String) -> Unit, onHome: () -> Unit, onShown: (String) -> Unit) {
     val context = LocalContext.current
@@ -160,16 +209,15 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     LaunchedEffect(current) { NavMemory.noteOpen(context, current); onShown(current) }
     val app = apps.first { it.id == current }
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(app.name, app.icon, onBack = onHome, accent = hexColor(hub.colorHex))
+        ScreenHeader(app.header, app.icon, onBack = onHome)
         if (apps.size > 1) HubTabRow(apps.map { TabItem(it.id, it.name, it.icon) }, selected = current, onSelect = { current = it })
         AppIntroCard(current)
         val motion = LifaTheme.motion
         androidx.compose.animation.AnimatedContent(
             targetState = current, modifier = Modifier.weight(1f), label = "app",
             transitionSpec = {
-                if (motion.enabled) (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(220), initialScale = 0.97f))
-                    .togetherWith(androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)))
-                else androidx.compose.animation.EnterTransition.None.togetherWith(androidx.compose.animation.ExitTransition.None)
+                if (motion.enabled) (fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.97f)).togetherWith(fadeOut(tween(120)))
+                else EnterTransition.None.togetherWith(ExitTransition.None)
             },
         ) { cur ->
             val a = apps.firstOrNull { it.id == cur } ?: app
@@ -190,8 +238,7 @@ private fun TimerMiniPill(vm: LifaViewModel, hidden: Boolean, onOpen: () -> Unit
     val now = rememberNow(snap.running)
     val p = LifaTheme.colors
     Row(
-        Modifier.padding(start = 16.dp, bottom = 6.dp).shadow(6.dp, RoundedCornerShape(50), ambientColor = p.shadow, spotColor = p.shadow)
-            .clip(RoundedCornerShape(50)).background(p.surface).clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.padding(start = 16.dp, top = 4.dp).clip(RoundedCornerShape(50)).background(p.surface).clickable(role = Role.Button, onClick = onOpen).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LifaIcon(if (snap.running) "timer" else "pause", null, size = 20.dp, tint = p.inkOf(p.ice))
@@ -207,7 +254,8 @@ private fun PopupHost(vm: LifaViewModel) {
     LaunchedEffect(Unit) { vm.popups.collect { queue.add(it) } }
     // 第一次打開時先看完歡迎導覽，獎勵彈窗排隊等著，不要疊在一起
     val prefs by vm.prefs.collectAsStateWithLifecycle()
-    if (!prefs.onboarded) return
+    val talking by LifaMessenger.talking.collectAsStateWithLifecycle()
+    if (!prefs.onboarded || talking) return
     val top = queue.firstOrNull() ?: return
     ItemGetDialog(
         title = top.title,

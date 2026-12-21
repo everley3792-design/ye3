@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.readableOn
@@ -67,12 +68,18 @@ fun AppTile(
     badge: Int = 0,
     tileSize: Dp = 62.dp,
     description: String = label,
+    phase: Int = 0,
 ) {
     val p = LifaTheme.colors
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.9f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "tile")
     val feedback = rememberTapFeedback(Cue.OPEN)
+    val idle = if (LifaTheme.motion.enabled) {
+        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "idle")
+        t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(4400, easing = androidx.compose.animation.core.LinearEasing), initialStartOffset = androidx.compose.animation.core.StartOffset(listOf(400, 1700, 3000)[phase % 3])), label = "b").value
+    } else 0f
+    val dy = -3f * ((1 - kotlin.math.cos(idle * 2 * Math.PI).toFloat()) / 2f)
     Column(
         modifier
             .clickable(interactionSource = source, indication = null, role = Role.Button) { feedback(); onClick() }
@@ -82,19 +89,19 @@ fun AppTile(
     ) {
         Box {
             Box(
-                Modifier.size(tileSize).scale(s).clip(RoundedCornerShape(tileSize * 0.36f)).background(color)
+                Modifier.offset(y = dy.dp).size(tileSize).scale(s).clip(RoundedCornerShape(tileSize * 0.37f)).background(color)
                     .drawBehind {
-                        drawCircle(Color.White.copy(alpha = 0.22f), radius = size.width * 0.36f, center = Offset(size.width * 0.95f, size.height * 0.95f))
-                        drawCircle(Color.Black.copy(alpha = 0.08f), radius = size.width * 0.2f, center = Offset(size.width * 0.05f, size.height * 0.05f))
+                        drawCircle(Color.White.copy(alpha = 0.22f), radius = 23.dp.toPx(), center = Offset(size.width + 14.dp.toPx() - 23.dp.toPx(), size.height + 14.dp.toPx() - 23.dp.toPx()))
+                        drawCircle(Color.Black.copy(alpha = 0.09f), radius = 12.dp.toPx(), center = Offset(4.dp.toPx(), 4.dp.toPx()))
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                LifaIcon(icon, null, size = tileSize * 0.5f, tint = readableOn(color, Color.White, lerp(color, Color.Black, 0.72f)))
+                LifaIcon(icon, null, size = tileSize * 0.5f, tint = Color.White)
             }
             if (badge > 0) CountBadge(badge, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp))
         }
-        Spacer(Modifier.height(6.dp))
-        Text(label, style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(7.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Black), color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 

@@ -259,6 +259,16 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun guideTick() = launch { guideAdvance() }
+
+    /** 工具輪「接收暗示」：抽一句肯定語，用宇宙暗示的對話框說出來，並記一次接收。 */
+    fun pushAffirmationToSay() = launch {
+        val all = db.affirmationDao().getAll()
+        val a = all.randomOrNull()
+        if (a == null) { LifaMessenger.say("先在肯定語裡放一句喜歡的話吧。", who = "宇宙暗示"); return@launch }
+        LifaMessenger.say(a.text, who = "宇宙暗示")
+        runCatching { repo.receiveAffirmation(a.id) }
+        refreshAfterChange()
+    }
     fun guideSkip() = launch { repo.guideSkip() }
     fun guideRestart() = launch { repo.guideStart(); LifaMessenger.banner("島嶼導覽重新開始了，回首頁就能看到。", IslandGuide.NPC, "compass") }
 

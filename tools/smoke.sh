@@ -40,14 +40,16 @@ tap_text() {
   return 1
 }
 
-# 導覽對話框的「跳過」（pixel_6 1080×2400；uiautomator 遇到無限動畫會等不到 idle，所以直接點座標）
-for k in 1 2 3 4 5 6; do
-  if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1 && ! grep -q 'text="跳過"\|text="收下"' "$OUT/ui.xml"; then
-    break
-  fi
-  tap_text "收下" || tap_text "跳過" || adb shell input tap 354 1518
-  sleep 4
+# 開機的 Lifa 對話框：先拍一張，再點畫面上半部（時鐘附近，對話框不在時點了也沒事）把對話一頁一頁點掉；
+# 中間如果跳出「收下」的獎勵彈窗也一起收掉。
+sleep 3
+adb exec-out screencap -p > "$OUT/00_dialogue.png"
+for k in $(seq 1 14); do
+  adb shell input tap 540 640
+  sleep 0.8
 done
+for k in 1 2 3; do tap_text "收下" && sleep 2; done
+for k in $(seq 1 6); do adb shell input tap 540 640; sleep 0.8; done
 adb exec-out screencap -p > "$OUT/01_home.png"
 adb shell input swipe 540 1800 540 600 300
 sleep 2

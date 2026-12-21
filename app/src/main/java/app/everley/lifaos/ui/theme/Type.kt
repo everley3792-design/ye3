@@ -3,37 +3,51 @@ package app.everley.lifaos.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import app.everley.lifaos.R
 
 /**
- * 字體：完全離線，使用系統內建字型（中文會用手機內建的思源黑體／Noto Sans CJK）。
- * 字重偏粗、行高寬鬆，躺著看也不吃力。scale 對應設定裡的「標準／大／特大」。
+ * 字體：和網頁版一樣用 Fredoka（圓潤的英文與數字，開源 OFL 授權，打包在 App 裡），
+ * 中文自動退回手機內建的思源黑體／Noto Sans CJK。完全離線。
+ * 字級對應網頁版：xs 11.5、sm 13、md 15、lg 18、xl 23、2xl 30、3xl 46；標題字重 900。
  */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val Fredoka: FontFamily = FontFamily(
+    Font(R.font.fredoka, FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
+    Font(R.font.fredoka, FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(R.font.fredoka, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.fredoka, FontWeight.ExtraBold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.fredoka, FontWeight.Black, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.fredoka, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
+)
+
 fun lifaTypography(scale: Float = 1f): Typography {
-    val f = FontFamily.SansSerif
-    fun s(size: Int, weight: FontWeight, line: Int, track: Double = 0.0) = TextStyle(
+    val f = Fredoka
+    fun s(size: Double, weight: FontWeight, line: Double, track: Double = 0.0) = TextStyle(
         fontFamily = f, fontWeight = weight, fontSize = (size * scale).sp, lineHeight = (line * scale).sp,
         letterSpacing = if (track == 0.0) TextUnit.Unspecified else track.sp,
     )
     return Typography(
-        displayLarge = s(46, FontWeight.Black, 52, -0.5),
-        displayMedium = s(38, FontWeight.Black, 44, -0.3),
-        displaySmall = s(30, FontWeight.ExtraBold, 36),
-        headlineLarge = s(26, FontWeight.ExtraBold, 32),
-        headlineMedium = s(22, FontWeight.ExtraBold, 28),
-        headlineSmall = s(20, FontWeight.Bold, 26),
-        titleLarge = s(19, FontWeight.ExtraBold, 25),
-        titleMedium = s(16, FontWeight.Bold, 22),
-        titleSmall = s(14, FontWeight.Bold, 20),
-        bodyLarge = s(16, FontWeight.Medium, 24),
-        bodyMedium = s(14, FontWeight.Medium, 21),
-        bodySmall = s(12, FontWeight.Medium, 18),
-        labelLarge = s(15, FontWeight.Bold, 20),
-        labelMedium = s(13, FontWeight.Bold, 18),
-        labelSmall = s(11, FontWeight.Bold, 15),
+        displayLarge = s(58.0, FontWeight.Bold, 60.0, 1.0),
+        displayMedium = s(46.0, FontWeight.Black, 50.0),
+        displaySmall = s(30.0, FontWeight.Black, 36.0),
+        headlineLarge = s(26.0, FontWeight.Black, 32.0),
+        headlineMedium = s(23.0, FontWeight.Black, 29.0),
+        headlineSmall = s(20.0, FontWeight.Black, 26.0),
+        titleLarge = s(18.0, FontWeight.Black, 24.0),
+        titleMedium = s(15.0, FontWeight.Bold, 21.0),
+        titleSmall = s(14.0, FontWeight.Bold, 20.0),
+        bodyLarge = s(16.0, FontWeight.Medium, 25.0),
+        bodyMedium = s(14.0, FontWeight.Medium, 21.0),
+        bodySmall = s(12.0, FontWeight.Medium, 18.0),
+        labelLarge = s(13.0, FontWeight.Bold, 18.0),
+        labelMedium = s(12.0, FontWeight.Bold, 17.0),
+        labelSmall = s(11.5, FontWeight.Bold, 15.0),
     )
 }
 

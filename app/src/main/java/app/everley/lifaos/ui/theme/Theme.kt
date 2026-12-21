@@ -35,6 +35,8 @@ data class LifaSizes(
 
 val LocalLifaColors = staticCompositionLocalOf { NookPalette }
 val LocalLifaMotion = staticCompositionLocalOf { LifaMotion(enabled = true, scale = 1f) }
+/** 目前打開的 App 的代表色（網頁版的 --app）：背景、卡片角落、柔和按鈕、區塊小葉子都跟著它。 */
+val LocalAppColor = androidx.compose.runtime.compositionLocalOf { androidx.compose.ui.graphics.Color(0xFF3CC7B5) }
 val LocalLifaSizes = staticCompositionLocalOf { LifaSizes(minTouch = 48.dp, bigTouch = 56.dp, gutter = 16.dp, gap = 12.dp) }
 
 /**
@@ -53,7 +55,7 @@ fun LifaTheme(
     val motion = remember(lowStim) { LifaMotion(enabled = !lowStim, scale = if (lowStim) 0f else 1f) }
     val sizes = remember(lowStim) {
         if (lowStim) LifaSizes(minTouch = 56.dp, bigTouch = 64.dp, gutter = 18.dp, gap = 14.dp)
-        else LifaSizes(minTouch = 48.dp, bigTouch = 56.dp, gutter = 16.dp, gap = 12.dp)
+        else LifaSizes(minTouch = 44.dp, bigTouch = 56.dp, gutter = 16.dp, gap = 12.dp)
     }
     val scheme = remember(colors) {
         if (colors.isDark) darkColorScheme(
@@ -91,4 +93,6 @@ object LifaTheme {
         @Composable @ReadOnlyComposable get() = LocalLifaMotion.current
     val sizes: LifaSizes
         @Composable @ReadOnlyComposable get() = LocalLifaSizes.current
+    val app: androidx.compose.ui.graphics.Color
+        @Composable @ReadOnlyComposable get() = LocalAppColor.current
 }

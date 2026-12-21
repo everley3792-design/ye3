@@ -1,63 +1,92 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/home/HomeScreen.kt
 package app.everley.lifaos.ui.screens.home
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.everley.lifaos.data.local.entity.QuestStatus
+import app.everley.lifaos.data.local.entity.QuestTier
 import app.everley.lifaos.data.preferences.EnergyMode
+import app.everley.lifaos.data.repository.Currency
 import app.everley.lifaos.data.repository.GameMath
-import app.everley.lifaos.data.repository.LifaTags
-import app.everley.lifaos.data.repository.resonanceToday
+import app.everley.lifaos.data.repository.receiveAffirmation
+import app.everley.lifaos.data.repository.setMainQuest
+import app.everley.lifaos.ui.art.MonsterArt
+import app.everley.lifaos.ui.art.SvgAnim
+import app.everley.lifaos.ui.art.SvgArt
 import app.everley.lifaos.ui.components.AppTile
 import app.everley.lifaos.ui.components.ButtonKind
-import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.CountBadge
 import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.components.LifaProgressBar
 import app.everley.lifaos.ui.components.NookButton
-import app.everley.lifaos.ui.components.PillToggle
-import app.everley.lifaos.ui.components.QuickInputBar
 import app.everley.lifaos.ui.components.SectionHeader
 import app.everley.lifaos.ui.navigation.AppRegistry
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.navigation.NavMemory
-import app.everley.lifaos.ui.screens.common.CostRow
-import app.everley.lifaos.ui.screens.common.MiniStat
 import app.everley.lifaos.ui.screens.common.ScreenList
+import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.screens.common.rememberNow
-import app.everley.lifaos.ui.screens.common.rewardIcon
 import app.everley.lifaos.ui.screens.common.rewardText
-import app.everley.lifaos.ui.screens.quests.QuestCard
+import app.everley.lifaos.ui.theme.Fredoka
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
-import app.everley.lifaos.util.TimeUtil
-import java.time.LocalTime
+import java.time.LocalDateTime
 
 /**
- * 島嶼首頁：問候、能量檔位、每日寶箱、突發奇遇、推薦任務、週進度、Boss，
- * 以及 8 個收納區與「最近用過」。
+ * 島嶼首頁（與網頁版相同的排版）：
+ * 時間風景橫幅 → 大時鐘 → Lifa 的肯定語泡泡 → 島嶼導覽 → 印章／寶箱／通行證／星輝印章 → 奇遇與 Boss →
+ * 8 個區域圖示與最近用過 → 今日焦點（左右滑）→ 推薦給現在的你。
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val vm = scope.vm
@@ -69,198 +98,469 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val locks by vm.locks.collectAsStateWithLifecycle()
     val title by vm.titleText.collectAsStateWithLifecycle()
     val fate by vm.activeFate.collectAsStateWithLifecycle()
-    val weekly by vm.weekly.collectAsStateWithLifecycle()
-    val chests by vm.chests.collectAsStateWithLifecycle()
     val bosses by vm.bosses.collectAsStateWithLifecycle()
     val pass by vm.passInfo.collectAsStateWithLifecycle()
     val fragments by vm.fragments.collectAsStateWithLifecycle()
     val items by vm.itemDefs.collectAsStateWithLifecycle()
-    val skills by vm.skills.collectAsStateWithLifecycle()
     val unread by vm.unreadMail.collectAsStateWithLifecycle()
     val recent = remember(quests) { NavMemory.recent(context) }
-    val hour = LocalTime.now().hour
-    val greet = when (hour) { in 5..10 -> "早安"; in 11..16 -> "午安"; in 17..21 -> "晚上好"; else -> "夜深了" }
     val recommended = remember(quests, prefs.energy, locks) {
         GameMath.recommended(quests.filter { it.id !in locks && !it.hidden }, prefs.energy, 3)
     }
+    val now = rememberNow(true, 15_000)
+    val dt = remember(now / 60_000) { LocalDateTime.now() }
 
     ScreenList {
-        item {
-            Column(Modifier.padding(top = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("$greet，${player.nickname}", style = MaterialTheme.typography.headlineSmall, color = p.ink)
-                        if (title.isNotBlank()) Text(title, style = MaterialTheme.typography.bodyMedium, color = p.ink2)
-                    }
-                    app.everley.lifaos.ui.components.IconCircleButton("umbrella", "逃離現實 3 分鐘", { scope.open("escape") }, background = p.tint(p.ice, 0.5f))
-                    Spacer(Modifier.width(8.dp))
-                    app.everley.lifaos.ui.components.IconCircleButton("sliders", "設定", { scope.open("settings") }, background = p.surface)
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    MiniStat("bells", "%,d".format(player.bells), p.star)
-                    MiniStat("ticket", "${player.tickets}", p.sakura)
-                    MiniStat("seal", "${player.starSeals}", p.indigo)
-                    MiniStat("stamp", "今日 ${player.stampedToday}", p.leaf)
-                }
-            }
-        }
+        item { HeroScene(scope, player.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
+        item { ClockBox(dt) }
+        item { AffCard(scope, player.nickname, dt.hour) }
         if ((player.stats["g_active"] ?: 0) == 1 && !player.guideDone) item(key = "guide") { GuideCard(scope, player.guideStep) }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                EnergyMode.entries.forEach { m ->
-                    PillToggle(m.short, prefs.energy == m, { vm.setEnergy(m) }, Modifier.weight(1f), icon = when (m) { EnergyMode.LOW -> "battery"; EnergyMode.STEADY -> "leaf"; EnergyMode.SURGE -> "bolt" },
-                        accent = when (m) { EnergyMode.LOW -> p.ice; EnergyMode.STEADY -> p.mint; EnergyMode.SURGE -> p.orange })
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RpgTile("stamp", "今日印章", if (player.stampedToday > 0) "已蓋 ${player.stampedToday} 枚" else "任意完成 1 件", Modifier.weight(1f), on = player.stampedToday > 0) { scope.open("guild") }
+                    RpgTile(
+                        "chest", "每日寶箱", when (player.chestState) { "ready" -> "可以開了！"; "opened" -> "今天開過了"; else -> "做 1 件就開" }, Modifier.weight(1f),
+                        ready = player.chestState == "ready", dim = player.chestState == "opened",
+                    ) {
+                        when (player.chestState) {
+                            "ready" -> LifaMessenger.ask("寶箱打開了！三個選一個，不管選哪個都不會錯。", player.chestOptions.map { rewardText(it, fragments, items) }, who = "Lifa") { i -> vm.openChest(i) }
+                            "opened" -> LifaMessenger.say("今天的小禮物已經收好了，明天再來。")
+                            else -> LifaMessenger.say("任意完成 1 件任務蓋章，寶箱就會打開。")
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RpgTile("crown", "Lv.${pass.level}", pass.festivalName, Modifier.weight(1f), bar = pass.expIntoLevel.toFloat() / pass.expPerLevel.coerceAtLeast(1)) { scope.open("pass") }
+                    RpgTile("star", "${player.starSeals}", Currency.seals, Modifier.weight(1f)) { scope.open("settings") }
                 }
             }
         }
-        player.resonanceToday()?.let { tag ->
+        fate?.takeIf { it.accepted }?.let { af ->
             item {
-                val t = LifaTags.get(tag)
-                LifaCard(accent = t?.colorHex?.let { hexColor(it) }) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LifaIcon(t?.icon ?: "sparkle", null, size = 22.dp)
+                        LifaIcon(if (af.fate.kind == "pigeon") "send" else "balloon", null, size = 22.dp, tint = p.ink2)
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("今日共鳴：${LifaTags.name(tag)}", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            Text("來自 ${player.resonanceSrc.ifBlank { "你的選擇" }}。這類任務技能經驗 +50%、${app.everley.lifaos.data.repository.Currency.bells} +20%。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                            Text(af.fate.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                            Text("奇遇進行中・做完再回來蓋章就好", style = MaterialTheme.typography.labelSmall, color = p.ink2)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                        NookButton("做完了", { vm.completeFate() }, Modifier.weight(1f), icon = "check", small = true)
+                        NookButton("先放下", { vm.dismissFate() }, Modifier.weight(1f), kind = ButtonKind.GHOST, small = true)
+                    }
+                }
+            }
+        }
+        bosses.firstOrNull { it.id == player.targetBossId && it.status == "active" }?.let { b ->
+            item {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.mix(p.coral, 0.16f))
+                        .clickable(role = Role.Button) { scope.open("boss") }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MonsterArt(b.shape, b.colorHex, size = 54.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(b.name, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        LifaProgressBar(b.hp.toFloat() / b.hpMax.coerceAtLeast(1), color = p.coral, height = 8.dp, modifier = Modifier.padding(top = 3.dp))
+                        Text("HP ${b.hp}/${b.hpMax}${if (b.unit == "min") " 分鐘" else " 步"}・永不回血", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 3.dp))
+                    }
+                    LifaIcon("chev", null, size = 18.dp, tint = p.ink3)
+                }
+            }
+        }
+
+        // 8 個區域（網頁版 hub-grid）
+        item {
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                AppRegistry.availableHubs.chunked(4).forEach { row ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        row.forEachIndexed { i, h ->
+                            val badge = when (h.id) {
+                                "adventure" -> if (prefs.energy == EnergyMode.LOW) quests.count { it.tier == QuestTier.LOW && it.status == QuestStatus.OPEN } else 0
+                                "growth" -> pass.claimable
+                                "letters" -> unread + player.unseenStamps
+                                "life" -> 0
+                                else -> 0
+                            }
+                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 60.dp, description = "${h.name}：${h.desc}", phase = i)
                         }
                     }
                 }
             }
         }
-
-        item { FocusQuestCard(scope) }
-        item { AffirmationCard(vm) }
-        item { SavingsCard(vm) }
-
-        // 每日寶箱
         item {
-            LifaCard(accent = p.orange) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    app.everley.lifaos.ui.art.ChestArt(size = 56.dp, animated = player.chestState == "ready")
-                    Spacer(Modifier.width(8.dp))
-                    Text("每日寶箱", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
-                    Text(when (player.chestState) { "ready" -> "挑一個"; "opened" -> "收好了"; else -> "等第一個章" }, style = MaterialTheme.typography.labelLarge, color = p.ink2)
-                }
-                when (player.chestState) {
-                    "ready" -> {
-                        Spacer(Modifier.height(10.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            player.chestOptions.forEachIndexed { i, opt ->
-                                NookButton(rewardText(opt, fragments, items), { vm.openChest(i) }, Modifier.fillMaxWidth(), kind = ButtonKind.WOOD, icon = rewardIcon(opt.type))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val apps = recent.mapNotNull { AppRegistry.get(it) }.take(4)
+                    if (apps.isEmpty()) Text("打開過的 App 會出現在這裡，方便直接回去。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3)
+                    else {
+                        Text("最近用過", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3)
+                        apps.forEach { a ->
+                            val c = hexColor(a.colorHex)
+                            Row(
+                                Modifier.clip(RoundedCornerShape(50)).background(p.mix(c, 0.16f)).clickable(role = Role.Button) { scope.open(a.id) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                LifaIcon(a.icon, null, size = 16.dp, tint = p.mix(c, 0.7f, p.ink))
+                                Spacer(Modifier.width(5.dp))
+                                Text(a.name, style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1)
                             }
                         }
                     }
-                    "opened" -> Text("今天的小禮物已經收進口袋，明天再來。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                    else -> Text("任意完成 1 件任務蓋章，寶箱就會打開，三選一。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
                 }
+                app.everley.lifaos.ui.components.IconCircleButton("sliders", "創世調校", { scope.open("settings") }, size = 36.dp, background = Color.Transparent)
+                app.everley.lifaos.ui.components.IconCircleButton("dots", "設定", { scope.open("settings") }, size = 36.dp, background = Color.Transparent)
             }
         }
 
-        // 突發奇遇
-        fate?.let { af ->
+        // 今日焦點
+        item { SectionHeader("今日焦點") { Text("左右滑動", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
+        item { FocusCards(scope) }
+
+        if (recommended.isNotEmpty()) {
             item {
-                val now = rememberNow(true, 30_000)
-                val left = TimeUtil.millisUntil(af.expireAt, java.time.Instant.ofEpochMilli(now))
-                LifaCard(accent = p.sakura) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (af.fate.kind.isBlank() || af.fate.kind == "balloon") app.everley.lifaos.ui.art.BalloonArt(size = 44.dp)
-                        else LifaIcon(af.fate.kind, null, size = 26.dp, tint = p.inkOf(p.sakura))
-                        Spacer(Modifier.width(8.dp))
+                SectionHeader(when (prefs.energy) { EnergyMode.LOW -> "1～5 分鐘就好"; EnergyMode.SURGE -> "適合導流的創作任務"; else -> "推薦給現在的你" }) {
+                    NookButton("全部", { scope.open("guild") }, kind = ButtonKind.GHOST, icon = "chev", small = true)
+                }
+            }
+            recommended.forEach { q ->
+                item(key = "rec_" + q.id) {
+                    Row(
+                        Modifier.fillMaxWidth().defaultMinSize(minHeight = 58.dp).clip(RoundedCornerShape(29.dp)).background(p.surface).padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        QCheck(false) { vm.completeQuest(q.id) }
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("突發奇遇：${af.fate.title}", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            Text("${af.fate.minutes} 分鐘就好" + if (left > 0) "　還有 ${left / 60_000} 分鐘" else "", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                        }
-                    }
-                    if (af.fate.note.isNotBlank()) Text(af.fate.note, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 6.dp))
-                    CostRow(af.fate.rewardBells, af.fate.rewardTickets, plus = true, modifier = Modifier.padding(top = 6.dp))
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (af.accepted) NookButton("做完了", { vm.completeFate() }, Modifier.weight(1f), icon = "check")
-                        else NookButton("接下", { vm.acceptFate() }, Modifier.weight(1f), icon = "balloon")
-                        NookButton("下次吧", { vm.dismissFate() }, Modifier.weight(1f), kind = ButtonKind.SOFT)
-                    }
-                }
-            }
-        }
-
-        // 推薦任務
-        item { SectionHeader("現在適合做的事") { NookButton("全部任務", { scope.open("guild") }, kind = ButtonKind.GHOST, icon = "flag") } }
-        if (recommended.isEmpty()) item {
-            LifaCard { Text("今天的任務都蓋好章了，剩下的時間是你的。", style = MaterialTheme.typography.bodyMedium, color = p.ink2) }
-        }
-        recommended.forEach { q -> item(key = "rec_" + q.id) { QuestCard(q, skills, player, lockReason = null, onStamp = { vm.completeQuest(q.id) }, onLater = { vm.laterQuest(q.id) }, onToggleSub = { s -> vm.toggleSubtask(q.id, s) }) } }
-
-        // 週進度與週寶箱
-        item {
-            LifaCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("每週團本", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
-                    Text("${weekly.done}/${weekly.total}", style = MaterialTheme.typography.labelLarge, color = p.ink2)
-                }
-                Spacer(Modifier.height(8.dp))
-                val wk = chests.filter { it.pool == "weekly" }
-                LifaProgressBar(weekly.pct / 100f, color = p.leaf, marks = wk.map { it.pct / 100f })
-                if (wk.isNotEmpty()) {
-                    Spacer(Modifier.height(10.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        wk.forEach { c ->
-                            val claimed = c.id in player.weekClaimed
-                            val ok = weekly.pct >= c.pct
-                            NookButton(if (claimed) "${c.pct}% 已領" else "${c.pct}%", { vm.claimWeekly(c.id) }, kind = if (ok && !claimed) ButtonKind.WOOD else ButtonKind.SOFT, icon = "chest", enabled = ok && !claimed)
+                            Text(q.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                            Text(
+                                listOfNotNull(if (q.durationMin > 0) "${q.durationMin} 分鐘" else null, "+${q.rewardBells} ${Currency.bells}", if (q.rewardTickets > 0) "+${q.rewardTickets} 券" else null).joinToString("・"),
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2,
+                            )
                         }
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("通行證 Lv.${pass.level}　${pass.festivalName}", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
-                    if (pass.claimable > 0) NookButton("領 ${pass.claimable} 個", { scope.open("pass") }, kind = ButtonKind.STAR, icon = "star")
-                    else Text("還剩 ${pass.daysLeft} 天", style = MaterialTheme.typography.labelLarge, color = p.ink2)
-                }
             }
         }
+    }
+}
 
-        // 目前的 Boss
-        bosses.firstOrNull { it.id == player.targetBossId && it.status == "active" }?.let { b ->
-            item {
-                LifaCard(accent = hexColor(b.colorHex), onClick = { scope.open("boss") }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        LifaIcon("sword", null, size = 24.dp, tint = p.inkOf(hexColor(b.colorHex)))
-                        Spacer(Modifier.width(8.dp))
-                        Text(b.name + if (b.phase2) "（第二階段）" else "", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
-                        Text("${b.hp}/${b.hpMax}", style = MaterialTheme.typography.labelLarge, color = p.ink2)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    LifaProgressBar(b.hp.toFloat() / b.hpMax.coerceAtLeast(1), color = p.coral)
-                    Text("專注與相關任務都會讓牠掉血；牠永遠不會回血。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
-                }
-            }
-        }
+/** 完成圈（網頁版 .qcheck）：44dp 奶油色圓圈，完成後變成綠底白勾。 */
+@Composable
+fun QCheck(done: Boolean, onClick: () -> Unit) {
+    val p = LifaTheme.colors
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).background(if (done) p.leaf else p.paper)
+            .then(if (done) Modifier else Modifier.border(3.dp, p.line2, CircleShape))
+            .clickable(role = Role.Checkbox, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { if (done) LifaIcon("check", null, size = 24.dp, tint = Color.White) }
+}
 
-        // 8 個收納區
-        item { SectionHeader("島上的區域") }
-        item {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalArrangement = Arrangement.spacedBy(14.dp), maxItemsInEachRow = 4) {
-                AppRegistry.availableHubs.forEach { h ->
-                    val badge = when (h.id) {
-                        "adventure" -> quests.count { it.tier == "daily" && it.status == QuestStatus.OPEN && it.id !in locks }
-                        "growth" -> pass.claimable
-                        "letters" -> unread + player.unseenStamps
-                        else -> 0
+/** 時間風景（網頁版 heroScene）：依現在的時段換天色、太陽／月亮的位置，雲與鳥慢慢飛過。 */
+@Composable
+private fun HeroScene(scope: AppScope, name: String, title: String, energy: EnergyMode, unread: Int, social: Int, comeback: Int, fateKind: String?) {
+    val p = LifaTheme.colors
+    val dt = LocalDateTime.now()
+    val hr = dt.hour + dt.minute / 60f
+    val ph = if (hr >= 6 && hr < 18) (if (hr < 8.5f) "dawn" else if (hr < 16) "day" else "dusk") else "night"
+    val svg = remember(ph, (hr * 4).toInt()) { heroSvg(hr, ph) }
+    val periods = mapOf("cl1" to 42f, "cl2" to 58f)
+    val delays = mapOf("cl1" to -8f, "cl2" to -30f, "bd1" to -4f, "bd2" to -9f)
+    Box(Modifier.fillMaxWidth().height(122.dp).clip(RoundedCornerShape(34.dp))) {
+        SvgArt(
+            svg, Modifier.fillMaxSize(), periodMs = 1_218_000, fill = true,
+            anim = { cls, t ->
+                when (cls) {
+                    "cl1", "cl2" -> { val per = periods.getValue(cls); val f = (((t - delays.getValue(cls)) % per) + per) % per / per; SvgAnim(dx = -90f + f * 540f) }
+                    "bd1", "bd2" -> { val f = (((t - delays.getValue(cls)) % 15f) + 15f) % 15f / 15f; SvgAnim(dx = -40f + f * 470f, dy = -26f * f) }
+                    "fl" -> SvgAnim(scaleY = 1f - 0.55f * ((kotlin.math.sin(t * Math.PI * 2).toFloat() * 0.5f) + 0.5f), pivot = Offset(10f, -3f))
+                    "sunb" -> SvgAnim(scaleX = 1f + 0.12f * ((kotlin.math.sin(t / 5f * Math.PI * 2).toFloat() * 0.5f) + 0.5f), scaleY = 1f + 0.12f * ((kotlin.math.sin(t / 5f * Math.PI * 2).toFloat() * 0.5f) + 0.5f))
+                    "tw" -> SvgAnim(alpha = 0.2f + 0.8f * ((kotlin.math.sin(t / 2.6f * Math.PI * 2).toFloat() * 0.5f) + 0.5f))
+                    "win" -> SvgAnim(alpha = 0.55f + 0.45f * ((kotlin.math.sin(t / 3.4f * Math.PI * 2).toFloat() * 0.5f) + 0.5f))
+                    else -> null
+                }
+            },
+        )
+        if (energy == EnergyMode.LOW && LifaTheme.motion.enabled) RainFx(Modifier.fillMaxSize())
+        val chipBg = p.surface.copy(alpha = 0.88f)
+        // 天氣（點了看稱號）
+        Row(
+            Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 10.dp).clip(RoundedCornerShape(50)).background(chipBg)
+                .clickable(role = Role.Button) { scope.open("titles") }.padding(horizontal = 10.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val (ic, label) = when (energy) { EnergyMode.LOW -> "rain" to "低電量休養雨天"; EnergyMode.SURGE -> "storm" to "高能閃電風暴"; else -> "sun" to "穩穩的晴天" }
+            LifaIcon(ic, null, size = 14.dp, tint = p.ink)
+            Spacer(Modifier.width(4.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = p.ink)
+        }
+        if (unread > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 10.dp)) {
+            Box(
+                Modifier.size(34.dp).clip(CircleShape).background(p.surface.copy(alpha = 0.9f)).clickable(role = Role.Button) { scope.open("mailbox") },
+                contentAlignment = Alignment.Center,
+            ) { LifaIcon("mail", null, size = 18.dp, tint = p.ink) }
+            CountBadge(unread, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-4).dp))
+        }
+        val buffs = buildList {
+            if (social <= 25) add("shield" to hexColor("#5FBF8F"))
+            if (comeback > 0) add("cup" to hexColor("#FF93B0"))
+        }
+        if (buffs.isNotEmpty()) Row(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            buffs.forEach { (ic, c) -> Box(Modifier.size(22.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) { LifaIcon(ic, null, size = 13.dp, tint = Color.White) } }
+        }
+        // 名牌
+        Row(
+            Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 8.dp).clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 10.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(name, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black), color = p.ink)
+            if (title.isNotBlank()) { Spacer(Modifier.width(6.dp)); Text(title, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold), color = p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+        // 奇遇氣球／信鴿
+        if (fateKind != null) {
+            val t = if (LifaTheme.motion.enabled) rememberInfiniteTransition(label = "fate").animateFloat(-1f, 1f, infiniteRepeatable(tween(2500), RepeatMode.Reverse), label = "f").value else 0f
+            Box(
+                Modifier.align(Alignment.TopStart).padding(start = 120.dp, top = 6.dp).offset(y = (t * 4).dp).rotate(t * 4f)
+                    .clickable(role = Role.Button) {
+                        val af = scope.vm.activeFate.value ?: return@clickable
+                        LifaMessenger.ask("${if (af.fate.kind == "pigeon") "信鴿" else "氣球"}帶來一個小小的奇遇：${af.fate.title}${if (af.fate.note.isNotBlank()) "。" + af.fate.note else ""}", listOf("接下", "下次吧"), who = "宇宙暗示") { i ->
+                            if (i == 0) scope.vm.acceptFate() else scope.vm.dismissFate()
+                        }
+                    },
+            ) { if (fateKind == "pigeon") app.everley.lifaos.ui.art.PigeonArt(size = 54.dp) else app.everley.lifaos.ui.art.BalloonArt(size = 54.dp) }
+        }
+    }
+}
+
+@Composable
+private fun RainFx(modifier: Modifier) {
+    val t = rememberInfiniteTransition(label = "rain").animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "r").value
+    Canvas(modifier) {
+        for (i in 0 until 14) {
+            val x = size.width * (0.04f + i * 0.07f)
+            val y = ((t + i * 0.13f) % 1f) * (size.height + 20.dp.toPx()) - 20.dp.toPx()
+            drawLine(Color.White.copy(alpha = 0.7f), Offset(x, y), Offset(x - 3.dp.toPx(), y + 12.dp.toPx()), strokeWidth = 2.dp.toPx())
+        }
+    }
+}
+
+/** 網頁版 heroScene 的同一張 SVG（358×122）。 */
+private fun heroSvg(hr: Float, ph: String): String {
+    val day = hr >= 6 && hr < 18
+    val sky = mapOf("dawn" to "#FFD9B0", "day" to "#9FE1F8", "dusk" to "#FFB48F", "night" to "#2F3573").getValue(ph)
+    val tt = if (day) (hr - 6) / 12 else ((if (hr >= 18) hr - 18 else hr + 6) / 12)
+    val x = 36 + tt * 286
+    val y = minOf(86f, (108 - kotlin.math.sin(Math.PI * tt) * 84).toFloat())
+    val far = mapOf("dawn" to "#F2B89A", "day" to "#8FD9A0", "dusk" to "#E7967A", "night" to "#3C4A8C").getValue(ph)
+    val near = mapOf("dawn" to "#7FCB6B", "day" to "#5CC24E", "dusk" to "#6BB45A", "night" to "#2E5C5E").getValue(ph)
+    val tree = mapOf("dawn" to "#4FA85A", "day" to "#3FA84B", "dusk" to "#4A9A52", "night" to "#244C4C").getValue(ph)
+    val night = ph == "night"
+    fun cloud(cls: String, cx: Int, cy: Int, k: Float) =
+        """<g class="$cls"><g transform="translate($cx $cy) scale($k)" fill="${if (night) "#5A60A8" else "#fff"}" opacity="${if (night) .7 else .95}"><rect x="-26" y="0" width="52" height="16" rx="8"/><circle cx="-6" cy="2" r="11"/><circle cx="10" cy="4" r="8"/></g></g>"""
+    val stars = if (night) listOf(40 to 24, 98 to 12, 160 to 34, 230 to 16, 300 to 30, 330 to 60, 70 to 58).joinToString("") { (a, b) -> """<circle class="tw" cx="$a" cy="$b" r="1.8" fill="#FFF6C8"/>""" } else ""
+    val fx = "%.1f".format(x); val fy = "%.1f".format(y)
+    val orb = if (day) """<g transform="translate($fx $fy)"><circle r="30" fill="#FFE27A" opacity=".28"/><circle class="sunb" r="17" fill="#FFC93C"/></g>"""
+    else """<g transform="translate($fx $fy)"><circle r="26" fill="#FFF6C8" opacity=".16"/><circle r="15" fill="#FFF3C0"/><circle cx="6" cy="-4" r="13" fill="$sky"/></g>"""
+    fun bird(cls: String, yy: Int) = """<g class="$cls"><g transform="translate(0 $yy)"><path class="fl" d="M0 0q5 -7 10 0q5 -7 10 0" fill="none" stroke="${if (night) "#C9CCF5" else "#4A4468"}" stroke-width="2.2" stroke-linecap="round"/></g></g>"""
+    return """<svg viewBox="0 0 358 122"><rect x="-20" y="-20" width="400" height="170" fill="$sky"/>
+$stars$orb${cloud("cl1", 40, 30, 1f)}${cloud("cl2", 220, 52, .75f)}${if (night) "" else bird("bd1", 40) + bird("bd2", 62)}
+<path d="M-10 92 Q50 52 120 82 T250 74 T380 90 V130 H-10Z" fill="$far"/>
+<path d="M-10 108 Q70 80 150 104 T290 98 T380 106 V130 H-10Z" fill="$near"/>
+<g transform="translate(46 98)"><rect x="-2" y="-2" width="4" height="12" rx="2" fill="#9A6B3E"/><circle cy="-10" r="12" fill="$tree"/></g>
+<g transform="translate(312 100) scale(.85)"><rect x="-2" y="-2" width="4" height="12" rx="2" fill="#9A6B3E"/><circle cy="-10" r="12" fill="$tree"/></g>
+<g transform="translate(262 92)"><rect x="-13" y="0" width="26" height="18" rx="2" fill="${if (night) "#4A4E96" else "#FFF3D6"}"/><path d="M-17 1L0 -13L17 1Z" fill="#FF7366"/><rect class="win" x="-4" y="5" width="8" height="8" rx="1.5" fill="${if (night) "#FFD25A" else "#9FD8EE"}"/></g>
+</svg>"""
+}
+
+/** 大時鐘（網頁版 .clockbox）：Fredoka 58sp，旁邊小小的 AM／PM。 */
+@Composable
+private fun ClockBox(dt: LocalDateTime) {
+    val p = LifaTheme.colors
+    val h12 = (dt.hour % 12).let { if (it == 0) 12 else it }
+    val wk = listOf("一", "二", "三", "四", "五", "六", "日")[dt.dayOfWeek.value - 1]
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("$h12:%02d".format(dt.minute), style = MaterialTheme.typography.displayLarge, color = p.ink)
+            Spacer(Modifier.width(6.dp))
+            Text(if (dt.hour < 12) "AM" else "PM", style = MaterialTheme.typography.titleLarge.copy(fontFamily = Fredoka, fontWeight = FontWeight.Bold), color = p.ink, modifier = Modifier.padding(bottom = 6.dp))
+        }
+        Text("${dt.monthValue} 月 ${dt.dayOfMonth} 日 ・ 星期$wk", style = MaterialTheme.typography.titleMedium, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+/** Lifa 的肯定語泡泡（網頁版 .aff-card）：點一下換一句，長按「接收」這一句。 */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun AffCard(scope: AppScope, name: String, hour: Int) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val affs = vm.rows("affirmations") { it.affirmationDao().observeAll() }
+    var idx by rememberSaveable { mutableIntStateOf((System.currentTimeMillis() / 3_600_000L).toInt()) }
+    val text = if (affs.isEmpty()) "我已經被好好地接住了。" else affs[((idx % affs.size) + affs.size) % affs.size].text
+    val bob = if (LifaTheme.motion.enabled) rememberInfiniteTransition(label = "nx").animateFloat(0f, 1f, infiniteRepeatable(tween(500), RepeatMode.Reverse), label = "b").value else 0f
+    Box(Modifier.fillMaxWidth().padding(top = 18.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 38.dp)).background(p.note)
+                .combinedClickable(
+                    onClick = { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.POP); idx++ },
+                    onLongClick = {
+                        val a = affs.getOrNull(((idx % affs.size.coerceAtLeast(1)) + affs.size) % affs.size.coerceAtLeast(1)) ?: return@combinedClickable
+                        val id = a.id; vm.act("接收肯定語", "sparkle") { receiveAffirmation(id) }
+                    },
+                )
+                .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 20.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            LifaIcon("sparkle", null, size = 22.dp, tint = p.orange, modifier = Modifier.padding(top = 2.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(text, style = MaterialTheme.typography.titleMedium.copy(lineHeight = 24.sp), color = p.ink)
+                Text("${when { hour < 5 -> "夜深了"; hour < 11 -> "早安"; hour < 18 -> "午安"; else -> "晚安" }}，$name。點一下換一句，長按接收", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
+        Text(
+            "Lifa", style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp, fontWeight = FontWeight.Black), color = Color(0xFF4A2A00),
+            modifier = Modifier.offset(x = 20.dp, y = (-14).dp).rotate(-4f).clip(RoundedCornerShape(50)).background(p.orange).padding(horizontal = 16.dp, vertical = 3.dp),
+        )
+        Canvas(Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 10.dp).offset(y = (bob * 3).dp).size(14.dp, 9.dp)) {
+            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2, size.height); close() }, p.orange)
+        }
+    }
+}
+
+/** 印章／寶箱／通行證／星輝印章的小格子（網頁版 .rs）。 */
+@Composable
+private fun RpgTile(icon: String, title: String, sub: String, modifier: Modifier, on: Boolean = false, ready: Boolean = false, dim: Boolean = false, bar: Float? = null, onClick: () -> Unit) {
+    val p = LifaTheme.colors
+    val bg = when { on -> p.mix(p.leaf, 0.2f); ready -> p.mix(p.star, 0.45f); else -> p.surface }
+    val bob = if (ready && LifaTheme.motion.enabled) rememberInfiniteTransition(label = "chest").animateFloat(0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "c").value else 0f
+    Row(
+        modifier.defaultMinSize(minHeight = 56.dp).clip(RoundedCornerShape(20.dp)).background(bg).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp).then(if (dim) Modifier.background(Color.Transparent) else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LifaIcon(icon, null, size = 26.dp, tint = when { on -> p.leaf; ready -> p.inkOf(p.star); else -> p.ink2 }, modifier = Modifier.offset(y = (-bob * 3).dp))
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = if (dim) p.ink2 else p.ink, maxLines = 1)
+            Text(sub, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (bar != null) LifaProgressBar(bar, color = p.star, height = 6.dp, modifier = Modifier.padding(top = 3.dp))
+        }
+    }
+}
+
+/** 今日焦點（網頁版 .hscroll .fcard）：主線、能量檔位、存款里程碑、今日小結，左右滑動，選中的有黃框。 */
+@Composable
+private fun FocusCards(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val player by vm.player.collectAsStateWithLifecycle()
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val quests by vm.quests.collectAsStateWithLifecycle()
+    val ledger by vm.ledger.collectAsStateWithLifecycle()
+    var sel by rememberSaveable { mutableIntStateOf(0) }
+    var editSavings by remember { mutableStateOf(false) }
+    val mains = quests.filter { it.tier == QuestTier.MAIN && it.status != QuestStatus.DONE }
+    val main = quests.firstOrNull { it.id == player.mainQuestId } ?: mains.firstOrNull()
+    val today = java.time.LocalDate.now().toString()
+    val doneToday = quests.count { it.status == QuestStatus.DONE && it.doneAt.startsWith(today) }
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FCard(0, sel, { sel = it }, "flag", "進行中的主線目標") {
+            if (main == null) {
+                Text("還沒有主線目標。", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium), color = p.ink2)
+                NookButton("設定主線", { scope.open("guild") }, Modifier.padding(top = 12.dp), icon = "plus", small = true)
+            } else {
+                Text(main.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 24.sp), color = p.ink)
+                val tot = main.target.coerceAtLeast(1)
+                LifaProgressBar(main.progress.toFloat() / tot, color = p.orange, modifier = Modifier.padding(top = 12.dp))
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${main.progress}/${main.target} 個里程碑", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.weight(1f))
+                    Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(p.star, 0.35f)).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LifaIcon("bells", null, size = 13.dp, tint = p.orange); Spacer(Modifier.width(3.dp))
+                        Text("+%,d".format(main.rewardBells), style = MaterialTheme.typography.labelSmall.copy(fontFamily = Fredoka), color = p.inkOf(p.wood))
                     }
-                    AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, badge = badge, description = "${h.name}：${h.desc}")
+                }
+                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NookButton("查看", { scope.open("guild") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "chev", small = true)
+                    NookButton("換一個", {
+                        if (mains.isEmpty()) LifaMessenger.say("目前沒有其他主線目標。")
+                        else { val i = mains.indexOfFirst { it.id == main.id }; val nx = mains[(i + 1) % mains.size].id; vm.exec { setMainQuest(nx) } }
+                    }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "refresh", small = true)
                 }
             }
         }
-        if (recent.isNotEmpty()) item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("最近用過", style = MaterialTheme.typography.labelMedium, color = p.ink3)
-                recent.mapNotNull { AppRegistry.get(it) }.forEach { a ->
-                    PillToggle(a.name, false, { scope.open(a.id) }, icon = a.icon, accent = hexColor(a.colorHex))
+        FCard(1, sel, { sel = it }, "bolt", "今日能量檔位") {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                EnergyMode.entries.forEach { m ->
+                    val on = prefs.energy == m
+                    Column(
+                        Modifier.weight(1f).offset(y = if (on) (-3).dp else 0.dp).clip(RoundedCornerShape(20.dp))
+                            .background(if (on) p.ink else p.mix(when (m) { EnergyMode.LOW -> p.star; EnergyMode.STEADY -> p.leaf; EnergyMode.SURGE -> p.indigo }, 0.22f))
+                            .clickable(role = Role.Button) { vm.setEnergy(m); LifaMessenger.say(energyTip(m), who = m.label) }
+                            .padding(vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        LifaIcon(app.everley.lifaos.ui.navigation.ENERGY_ICON.getValue(m), null, size = 20.dp, tint = if (on) p.surface else p.ink)
+                        Text(m.short, style = MaterialTheme.typography.labelSmall, color = if (on) p.surface else p.ink, modifier = Modifier.padding(top = 4.dp))
+                    }
                 }
             }
+            Text(energyTip(prefs.energy), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 12.dp))
         }
-        item { QuickInputBar(onSubmit = { vm.quickInput(it) }, modifier = Modifier.padding(top = 8.dp)) }
+        FCard(2, sel, { sel = it }, "bells", "存款里程碑") {
+            val goal = player.savingsGoalTwd.coerceAtLeast(1)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(GameMath.formatNt(ledger.total), style = MaterialTheme.typography.displaySmall.copy(fontFamily = Fredoka, fontSize = 28.sp), color = p.inkOf(p.wood), modifier = Modifier.weight(1f))
+                Text("目標 ${GameMath.formatNt(goal)}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2)
+            }
+            LifaProgressBar(ledger.total.toFloat() / goal, color = p.leaf, height = 14.dp, marks = listOf(0.2f, 0.5f, 0.8f), modifier = Modifier.padding(top = 8.dp))
+            Text(if (ledger.total >= goal) "已經達標了！存款門檻亮起來了。" else "再 ${GameMath.formatNt(goal - ledger.total)} 就到了，每一塊都算數。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+            NookButton("修改存款目標", { editSavings = true }, Modifier.padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "edit", small = true)
+        }
+        FCard(3, sel, { sel = it }, "sun", "今日小結") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+                    app.everley.lifaos.ui.components.RingProgress(minOf(1f, doneToday / 5f), Modifier.size(58.dp), color = p.orange, stroke = 7.dp)
+                    Text("$doneToday", style = MaterialTheme.typography.titleLarge.copy(fontFamily = Fredoka), color = p.ink)
+                }
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text("今天完成 $doneToday 個任務", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Text("沒完成的都在「改天再試」，不扣分。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2)
+                }
+            }
+            app.everley.lifaos.ui.components.SoftDivider()
+            Text("今天剩下的時間都是你的", style = MaterialTheme.typography.labelLarge, color = p.ink)
+        }
+    }
+    if (editSavings) SavingsEditor(vm) { editSavings = false }
+}
+
+private fun energyTip(m: EnergyMode) = when (m) {
+    EnergyMode.LOW -> "低電量的日子，只留下 1～5 分鐘的小事。休息也算數。"
+    EnergyMode.STEADY -> "照著自己的節奏，一步一步就好。"
+    EnergyMode.SURGE -> "能量很多的時候，把它導進創作；花錢的事先放進冷靜箱。"
+}
+
+@Composable
+private fun FCard(i: Int, sel: Int, onSel: (Int) -> Unit, icon: String, head: String, content: @Composable () -> Unit) {
+    val p = LifaTheme.colors
+    val on = i == sel
+    val lift by androidx.compose.animation.core.animateDpAsState(if (on && LifaTheme.motion.enabled) (-4).dp else 0.dp, label = "lift")
+    Column(
+        Modifier.width(270.dp).offset(y = lift).then(if (on) Modifier.border(4.dp, p.sel, RoundedCornerShape(34.dp)) else Modifier)
+            .clip(RoundedCornerShape(34.dp)).background(p.surface).clickable(role = Role.Button) { onSel(i) }.padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
+            LifaIcon(icon, null, size = 16.dp, tint = p.orange)
+            Spacer(Modifier.width(6.dp))
+            Text(head, style = MaterialTheme.typography.labelSmall, color = p.ink2)
+        }
+        content()
     }
 }

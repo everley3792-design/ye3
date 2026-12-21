@@ -256,6 +256,8 @@ fun SvgArt(
     description: String? = null,
     animated: Boolean = true,
     periodMs: Int = 4000,
+    /** true：像 preserveAspectRatio="slice" 一樣鋪滿，多的裁掉 */
+    fill: Boolean = false,
     colorOverride: (String) -> String? = { null },
     anim: (cls: String, t: Float) -> SvgAnim? = DefaultAnims::of,
 ) {
@@ -271,7 +273,7 @@ fun SvgArt(
     } else 0f
     Canvas(modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         val vb = doc.viewBox
-        val sc = minOf(size.width / vb.width, size.height / vb.height)
+        val sc = if (fill) maxOf(size.width / vb.width, size.height / vb.height) else minOf(size.width / vb.width, size.height / vb.height)
         val ox = (size.width - vb.width * sc) / 2f - vb.left * sc
         val oy = (size.height - vb.height * sc) / 2f - vb.top * sc
         withTransform({ translate(ox, oy); scale(sc, sc, Offset.Zero) }) {

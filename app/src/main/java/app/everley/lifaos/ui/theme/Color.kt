@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.lerp
 import app.everley.lifaos.data.preferences.ThemeMode
 
 /**
- * NookPhone 療癒掌機色票（社群整理參考值，非官方色碼）。
+ * 島嶼手機色票（與網頁版 flat.css 相同）。
  * 文字一律用高對比深暖棕；三種主題免費切換，永遠不會出現在商城。
  * 所有文字色在各自的底色上都 ≥ 4.5:1（WCAG AA）。
  */
@@ -41,47 +41,56 @@ data class LifaPalette(
     val focus: Color,
     val shadow: Color,
     val scrim: Color,
+    /** 島嶼手機的黃色選取框 */
+    val sel: Color = Color(0xFFFFD93D),
+    val sel2: Color = Color(0xFFF5BC00),
+    val line2: Color = Color(0xFFE3D5AF),
+    val cream2: Color = Color(0xFFFFF0C8),
+    /** 紅點徽章 */
+    val dot: Color = Color(0xFFF2756A),
+    /** 各 App 底色的基底（網頁版 #FFFBEF） */
+    val appBase: Color = Color(0xFFFFFBEF),
 ) {
     /** 給「深色字」用的同色系墨色：在淺色底的標籤上保持可讀 */
     fun inkOf(accent: Color): Color = lerp(accent, ink, if (isDark) 0.15f else 0.62f)
     /** 給「彩色淺底」用：卡片、標籤、選中狀態 */
     fun tint(accent: Color, amount: Float = if (isDark) 0.28f else 0.18f): Color = lerp(surface, accent, amount)
+    /** 網頁版 color-mix(in srgb, accent X%, base) */
+    fun mix(accent: Color, amount: Float, base: Color = surface): Color = lerp(base, accent, amount)
 }
 
+/** 島嶼手機（網頁版扁平色票）：奶油紙、飽和色塊、深紫墨色。 */
 val NookPalette = LifaPalette(
     isDark = false,
-    paper = Color(0xFFFFFFFA), paperDot = Color(0xFFF1ECD9), note = Color(0xFFF8F4C7), mintBg = Color(0xFFEBFBF8),
-    surface = Color(0xFFFFFFFF), surface2 = Color(0xFFF7F3E6), line = Color(0xFFE7DFC9),
-    ink = Color(0xFF5B4630), ink2 = Color(0xFF725D44), ink3 = Color(0xFF7A6650),
-    mint = Color(0xFF0CC6B8), leaf = Color(0xFF56BA5A), sprout = Color(0xFF9DFFB0), ice = Color(0xFF81F1F7),
-    wood = Color(0xFFC48D3F), sakura = Color(0xFFFDC0C7), star = Color(0xFFFFF563), indigo = Color(0xFF8B9DF2),
-    coral = Color(0xFFFF7366), orange = Color(0xFFF5A44C),
-    onMint = Color(0xFF0B3F3A), onStar = Color(0xFF5A4300), onIce = Color(0xFF0B4C52),
-    focus = Color(0xFF0CC6B8), shadow = Color(0x26775A2E), scrim = Color(0x8C3B2E1E),
+    paper = Color(0xFFFFF6E0), paperDot = Color(0xFFF1E7CC), note = Color(0xFFFFEDB0), mintBg = Color(0xFFD2F6EE),
+    surface = Color(0xFFFFFFFF), surface2 = Color(0xFFFFF0C8), line = Color(0xFFF1E7CC),
+    ink = Color(0xFF352F55), ink2 = Color(0xFF645E86), ink3 = Color(0xFF6C668E),
+    mint = Color(0xFF17C3AD), leaf = Color(0xFF5CC24E), sprout = Color(0xFFB4EE8E), ice = Color(0xFF62CDEE),
+    wood = Color(0xFFE0A048), sakura = Color(0xFFFF93B0), star = Color(0xFFFFCF3F), indigo = Color(0xFF8189FF),
+    coral = Color(0xFFFF7366), orange = Color(0xFFFF9F45),
+    onMint = Color(0xFFFFFFFF), onStar = Color(0xFF4A3600), onIce = Color(0xFF0B4C52),
+    focus = Color(0xFFF5BC00), shadow = Color(0x4DAA8748), scrim = Color(0x61503E24),
 )
 
-val SwitchPalette = LifaPalette(
-    isDark = false,
-    paper = Color(0xFFFFF1E6), paperDot = Color(0xFFF6DFCC), note = Color(0xFFFFE6C7), mintBg = Color(0xFFFFE9DF),
-    surface = Color(0xFFFFFAF4), surface2 = Color(0xFFFCEBDD), line = Color(0xFFF0D7C2),
-    ink = Color(0xFF4A3428), ink2 = Color(0xFF66493A), ink3 = Color(0xFF715243),
-    mint = Color(0xFF13B7AA), leaf = Color(0xFF4FAE52), sprout = Color(0xFFA8F0B8), ice = Color(0xFF8EE3EE),
-    wood = Color(0xFFC07A3A), sakura = Color(0xFFFFB3A8), star = Color(0xFFFFD86B), indigo = Color(0xFF8E8FE6),
-    coral = Color(0xFFFF6F5E), orange = Color(0xFFFF9A55),
-    onMint = Color(0xFF0B3F3A), onStar = Color(0xFF5A3800), onIce = Color(0xFF0B4C52),
-    focus = Color(0xFFFF7A52), shadow = Color(0x2E8A4A2A), scrim = Color(0x8C3A2318),
+/** 暖桃色版本（同一套元件，只換紙色）。 */
+val SwitchPalette = NookPalette.copy(
+    paper = Color(0xFFFFEFE4), paperDot = Color(0xFFF6DCCB), note = Color(0xFFFFE3C2), surface2 = Color(0xFFFFE8D8),
+    line = Color(0xFFF3DCC9), line2 = Color(0xFFE8C9B0), cream2 = Color(0xFFFFE8D8), appBase = Color(0xFFFFF6EE),
 )
 
+/** 黃昏（網頁版 dusk）。 */
 val TwilightPalette = LifaPalette(
     isDark = true,
-    paper = Color(0xFF231F33), paperDot = Color(0xFF2C2640), note = Color(0xFF3A3352), mintBg = Color(0xFF223A40),
-    surface = Color(0xFF302A45), surface2 = Color(0xFF3B3454), line = Color(0xFF4A4266),
-    ink = Color(0xFFF3EAD8), ink2 = Color(0xFFD9CDB8), ink3 = Color(0xFFBAB2D9),
-    mint = Color(0xFF2BD4C6), leaf = Color(0xFF6CCB6F), sprout = Color(0xFF8FE3A2), ice = Color(0xFF7FDCE6),
+    paper = Color(0xFF2A2540), paperDot = Color(0xFF443D63), note = Color(0xFF4C4366), mintBg = Color(0xFF24403E),
+    surface = Color(0xFF3A3459), surface2 = Color(0xFF443D63), line = Color(0xFF4A4370),
+    ink = Color(0xFFF6EFE0), ink2 = Color(0xFFCFC6E6), ink3 = Color(0xFFBAB2D9),
+    mint = Color(0xFF4ED0BF), leaf = Color(0xFF6CCB6F), sprout = Color(0xFF8FE3A2), ice = Color(0xFF7FDCE6),
     wood = Color(0xFFD6A15A), sakura = Color(0xFFF2A3BE), star = Color(0xFFFFE07A), indigo = Color(0xFFA3B1FF),
     coral = Color(0xFFFF8A7E), orange = Color(0xFFFFB066),
     onMint = Color(0xFF0B2A28), onStar = Color(0xFF3A2C00), onIce = Color(0xFF0B3236),
     focus = Color(0xFFFFE07A), shadow = Color(0x66000000), scrim = Color(0xB3120E1C),
+    sel = Color(0xFFFFD93D), sel2 = Color(0xFFF5BC00), line2 = Color(0xFF5B5384), cream2 = Color(0xFF443D63),
+    appBase = Color(0xFF2A2540),
 )
 
 fun paletteFor(mode: ThemeMode): LifaPalette = when (mode) {

@@ -29,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -49,18 +51,20 @@ import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.ui.theme.LifaPalette
 import app.everley.lifaos.ui.theme.LifaTheme
 
-enum class ButtonKind { PRIMARY, SOFT, GHOST, STAR, LEAF, WOOD, INDIGO }
+enum class ButtonKind { PRIMARY, SOFT, GHOST, STAR, LEAF, WOOD, INDIGO, SAKURA }
 
-private data class ButtonColors(val bg: Color, val fg: Color, val edge: Color)
+private data class ButtonColors(val bg: Color, val fg: Color)
 
-private fun colorsFor(kind: ButtonKind, p: LifaPalette): ButtonColors = when (kind) {
-    ButtonKind.PRIMARY -> ButtonColors(p.mint, p.onMint, lerp(p.mint, Color.Black, 0.22f))
-    ButtonKind.SOFT -> ButtonColors(p.tint(p.mint, if (p.isDark) 0.3f else 0.2f), p.ink, p.line)
-    ButtonKind.GHOST -> ButtonColors(Color.Transparent, p.ink2, Color.Transparent)
-    ButtonKind.STAR -> ButtonColors(p.star, p.onStar, lerp(p.star, Color(0xFF8A6A00), 0.35f))
-    ButtonKind.LEAF -> ButtonColors(p.leaf, if (p.isDark) p.paper else Color(0xFF0F3311), lerp(p.leaf, Color.Black, 0.25f))
-    ButtonKind.WOOD -> ButtonColors(p.wood, if (p.isDark) p.paper else Color(0xFF3A230A), lerp(p.wood, Color.Black, 0.25f))
-    ButtonKind.INDIGO -> ButtonColors(p.indigo, if (p.isDark) p.paper else Color(0xFF1C2155), lerp(p.indigo, Color.Black, 0.25f))
+/** 網頁版 flat.css 的 .btn 色塊：飽和純色、白字；soft 是 App 色 18% 的淺底。 */
+private fun colorsFor(kind: ButtonKind, p: LifaPalette, app: Color): ButtonColors = when (kind) {
+    ButtonKind.PRIMARY -> ButtonColors(p.mint, p.onMint)
+    ButtonKind.SOFT -> ButtonColors(p.mix(app, if (p.isDark) 0.3f else 0.18f), p.ink)
+    ButtonKind.GHOST -> ButtonColors(Color.Transparent, p.ink)
+    ButtonKind.STAR -> ButtonColors(p.star, p.onStar)
+    ButtonKind.LEAF -> ButtonColors(p.leaf, if (p.isDark) p.paper else Color.White)
+    ButtonKind.WOOD -> ButtonColors(p.wood, if (p.isDark) p.paper else Color.White)
+    ButtonKind.INDIGO -> ButtonColors(p.indigo, if (p.isDark) p.paper else Color.White)
+    ButtonKind.SAKURA -> ButtonColors(p.sakura, if (p.isDark) p.paper else Color.White)
 }
 
 /** 點擊共用回饋：木琴音效＋輕震動（設定可關）。 */
@@ -71,8 +75,8 @@ fun rememberTapFeedback(cue: Cue = Cue.TAP): () -> Unit {
 }
 
 /**
- * NookPhone 立體圓角按鈕：底下有一層較深的「台座」，按下去整顆往下沉。
- * 高度永遠 ≥ 48dp（低刺激模式 56dp）。
+ * 島嶼手機按鈕（網頁版 .btn）：純色膠囊、沒有陰影，按下去縮到 94% 再彈回來。
+ * 一般高度 44dp（低刺激模式 56dp）；big 56dp。
  */
 @Composable
 fun NookButton(
@@ -84,52 +88,37 @@ fun NookButton(
     big: Boolean = false,
     enabled: Boolean = true,
     cue: Cue = Cue.TAP,
+    small: Boolean = false,
 ) {
     val p = LifaTheme.colors
-    val c = colorsFor(kind, p)
+    val c = colorsFor(kind, p, LifaTheme.app)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val motion = LifaTheme.motion
-    val depth = if (kind == ButtonKind.GHOST || kind == ButtonKind.SOFT) 0.dp else 4.dp
-    val sink by animateDpAsState(if (pressed && enabled) depth else 0.dp, if (motion.enabled) spring(stiffness = 900f) else tween(0), label = "sink")
-    val minH = if (big) LifaTheme.sizes.bigTouch else LifaTheme.sizes.minTouch
+    val sc by animateFloatAsState(if (pressed && enabled && motion.enabled) 0.94f else 1f, if (motion.enabled) spring(dampingRatio = 0.45f, stiffness = 700f) else tween(0), label = "press")
+    val minH = if (big) LifaTheme.sizes.bigTouch else if (small) 36.dp else LifaTheme.sizes.minTouch
     val feedback = rememberTapFeedback(cue)
-    val shape = RoundedCornerShape(50)
-    val edge = if (enabled) c.edge else p.line
-    Box(
+    Row(
         modifier = modifier
             .semantics { contentDescription = text }
+            .scale(sc)
+            .defaultMinSize(minHeight = minH)
+            .clip(RoundedCornerShape(50))
+            .background(c.bg)
             .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button) { feedback(); onClick() }
-            .drawBehind {
-                if (depth > 0.dp) {
-                    val d = depth.toPx()
-                    drawRoundRect(color = edge, topLeft = Offset(0f, d), size = Size(size.width, size.height - d), cornerRadius = CornerRadius((size.height - d) / 2f))
-                }
-            }
-            .padding(bottom = depth),
-        contentAlignment = Alignment.TopCenter,
-        propagateMinConstraints = true,
+            .alpha(if (enabled) 1f else 0.45f)
+            .padding(horizontal = if (big) 24.dp else if (small) 12.dp else 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Row(
-            modifier = Modifier
-                .offset(y = sink)
-                .defaultMinSize(minHeight = minH)
-                .clip(shape)
-                .background(if (enabled) c.bg else p.surface2)
-                .then(if (kind == ButtonKind.SOFT) Modifier.border(1.5.dp, c.edge, shape) else Modifier)
-                .padding(horizontal = if (big) 26.dp else 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            if (icon != null) {
-                LifaIcon(icon, null, size = if (big) 22.dp else 19.dp, tint = if (enabled) c.fg else p.ink3)
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(
-                text, color = if (enabled) c.fg else p.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = if (big) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
-            )
+        if (icon != null) {
+            LifaIcon(icon, null, size = if (big) 20.dp else if (small) 15.dp else 17.dp, tint = c.fg)
+            if (text.isNotEmpty()) Spacer(Modifier.width(6.dp))
         }
+        if (text.isNotEmpty()) Text(
+            text, color = c.fg, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = if (big) MaterialTheme.typography.titleMedium else if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -162,7 +151,7 @@ fun IconCircleButton(
     }
 }
 
-/** 膠囊開關按鈕：選中時填色（篩選、模式切換）。 */
+/** 膠囊開關按鈕（網頁版 .chip）：白底灰字；選中時變成深色墨色塊、白字。 */
 @Composable
 fun PillToggle(
     text: String,
@@ -171,21 +160,43 @@ fun PillToggle(
     modifier: Modifier = Modifier,
     icon: String? = null,
     accent: Color = LifaTheme.colors.mint,
+) = Chip(text, selected, onClick, modifier, icon)
+
+@Composable
+fun Chip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: String? = null,
+    count: Int = 0,
 ) {
     val p = LifaTheme.colors
     val feedback = rememberTapFeedback()
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val sc by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.93f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "chip")
+    val bg = if (selected) p.ink else p.surface
+    val fg = if (selected) p.surface else p.ink2
     Row(
         modifier = modifier
-            .defaultMinSize(minHeight = LifaTheme.sizes.minTouch)
+            .scale(sc)
+            .defaultMinSize(minHeight = 38.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (selected) accent else p.surface)
-            .border(1.5.dp, if (selected) accent else p.line, RoundedCornerShape(50))
-            .clickable(role = Role.Tab) { feedback(); onClick() }
-            .padding(horizontal = 16.dp),
+            .background(bg)
+            .clickable(interactionSource = source, indication = null, role = Role.Tab) { feedback(); onClick() }
+            .padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
-        val fg = if (selected) p.onMint.takeIf { accent == p.mint } ?: p.ink else p.ink
-        if (icon != null) { LifaIcon(icon, null, size = 18.dp, tint = fg); Spacer(Modifier.width(6.dp)) }
+        if (icon != null) { LifaIcon(icon, null, size = 15.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
         Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        if (count > 0) {
+            Spacer(Modifier.width(5.dp))
+            Text(
+                count.toString(), color = fg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (selected) p.surface.copy(alpha = 0.18f) else p.ink.copy(alpha = 0.10f)).padding(horizontal = 6.dp),
+            )
+        }
     }
 }

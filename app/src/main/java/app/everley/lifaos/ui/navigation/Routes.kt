@@ -18,8 +18,12 @@ data class AppDef(
     val icon: String,
     val colorHex: String,
     val hubId: String,
+    /** 頁首的完整標題（網頁版 PAGES.title）；空白就用 name */
+    val title: String = "",
     val content: @Composable (AppScope) -> Unit,
-)
+) {
+    val header: String get() = title.ifBlank { name }
+}
 
 object Hubs {
     val all: List<HubDef> = listOf(

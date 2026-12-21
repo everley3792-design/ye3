@@ -132,22 +132,22 @@ fun QuickFab(actions: List<QuickAction>, modifier: Modifier = Modifier) {
     }
 }
 
-/** 畫面頂部：返回鍵＋標題＋右側動作。返回鍵熱區 48dp。 */
+/** 頁首（網頁版 .page-head）：46dp 白色返回圓鈕＋App 色膠囊標題（白圓底的彩色圖示）。 */
 @Composable
-fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, accent: Color = LifaTheme.colors.mint, trailing: (@Composable () -> Unit)? = null) {
+fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, accent: Color = LifaTheme.app, trailing: (@Composable () -> Unit)? = null) {
     val p = LifaTheme.colors
-    Row(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
-            IconCircleButton("back", "返回", onBack)
+            IconCircleButton("back", "返回", onBack, size = 46.dp, background = p.surface, tint = p.ink)
             Spacer(Modifier.width(10.dp))
         }
         Row(
-            Modifier.weight(1f).clip(RoundedCornerShape(50)).background(p.tint(accent, if (p.isDark) 0.3f else 0.4f)).padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+            Modifier.weight(1f).clip(RoundedCornerShape(50)).background(p.mix(accent, if (p.isDark) 0.38f else 0.52f)).padding(start = 5.dp, end = 18.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(p.surface), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 22.dp, tint = p.inkOf(accent)) }
+            Box(Modifier.size(42.dp).clip(CircleShape).background(p.surface), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 23.dp, tint = accent) }
             Spacer(Modifier.width(10.dp))
-            Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.headlineMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (trailing != null) { Spacer(Modifier.width(8.dp)); trailing() }
     }
@@ -187,8 +187,12 @@ fun HubTabRow(tabs: List<TabItem>, selected: String, onSelect: (String) -> Unit,
     )
 }
 
-/** 一條細細的分隔線（卡片內分段用）。 */
+/** 分隔線（網頁版 .divider：3dp 圓點虛線）。 */
 @Composable
 fun SoftDivider(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().padding(vertical = 10.dp).height(1.dp).background(LifaTheme.colors.line))
+    val c = LifaTheme.colors.line2
+    androidx.compose.foundation.Canvas(modifier.fillMaxWidth().padding(vertical = 10.dp).height(3.dp)) {
+        val r = size.height / 2; var x = r
+        while (x < size.width) { drawCircle(c, r, androidx.compose.ui.geometry.Offset(x, r)); x += r * 4 }
+    }
 }

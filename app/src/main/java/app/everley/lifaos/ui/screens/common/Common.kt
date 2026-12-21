@@ -55,7 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun ScreenList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
     LazyColumn(
         modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = LifaTheme.sizes.gutter, end = LifaTheme.sizes.gutter, top = 4.dp, bottom = 168.dp),
+        contentPadding = PaddingValues(start = LifaTheme.sizes.gutter, end = LifaTheme.sizes.gutter, top = 6.dp, bottom = 48.dp),
         verticalArrangement = Arrangement.spacedBy(LifaTheme.sizes.gap),
         content = content,
     )
@@ -190,14 +190,14 @@ fun <T> app.everley.lifaos.ui.LifaViewModel.rows(
 @Composable
 fun AddHeader(title: String, onAdd: (() -> Unit)?, addText: String = "新增") {
     app.everley.lifaos.ui.components.SectionHeader(title) {
-        if (onAdd != null) app.everley.lifaos.ui.components.NookButton(addText, onAdd, kind = app.everley.lifaos.ui.components.ButtonKind.GHOST, icon = "plus")
+        if (onAdd != null) app.everley.lifaos.ui.components.NookButton(addText, onAdd, kind = app.everley.lifaos.ui.components.ButtonKind.GHOST, icon = "plus", small = true)
     }
 }
 
 /** 一段說明小字。 */
 @Composable
 fun Hint(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = LifaTheme.colors.ink2, modifier = modifier)
+    Text(text, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = LifaTheme.colors.ink2, modifier = modifier)
 }
 
 /** 分鐘數 ↔「HH:mm」。 */
