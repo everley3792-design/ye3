@@ -192,8 +192,8 @@ private fun GachaGlobe(color: androidx.compose.ui.graphics.Color, modifier: Modi
 private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
     val p = LifaTheme.colors
     val best = r.results.maxOfOrNull { listOf("N", "R", "SR", "SSR").indexOf(it.prize.rarity) } ?: 0
-    val pop = remember { Animatable(if (LifaTheme.motion.enabled) 0.7f else 1f) }
     val motion = LifaTheme.motion
+    val pop = remember { Animatable(if (motion.enabled) 0.7f else 1f) }
     LaunchedEffect(Unit) { pop.animateTo(1f, tween(motion.ms(320))) }
     Dialog(onDismissRequest = onDismiss) {
         Column(
