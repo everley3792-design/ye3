@@ -89,6 +89,11 @@ import kotlinx.coroutines.launch
         StampMilestoneEntity::class,
         TitlePartEntity::class,
         ChronicleEntity::class,
+        ItemDefEntity::class,
+        BagEntity::class,
+        BuffEntity::class,
+        QuestChainEntity::class,
+        PetCareLogEntity::class,
     ],
     version = 1,
     exportSchema = false,
@@ -154,6 +159,11 @@ abstract class LifaDatabase : RoomDatabase() {
     abstract fun calendarEventDao(): CalendarEventDao
     abstract fun moodStickerDao(): MoodStickerDao
     abstract fun petDao(): PetDao
+    abstract fun itemDefDao(): ItemDefDao
+    abstract fun bagDao(): BagDao
+    abstract fun buffDao(): BuffDao
+    abstract fun questChainDao(): QuestChainDao
+    abstract fun petCareLogDao(): PetCareLogDao
     abstract fun vocabCardDao(): VocabCardDao
     abstract fun bookDao(): BookDao
     abstract fun selfCareItemDao(): SelfCareItemDao

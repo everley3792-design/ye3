@@ -22,6 +22,7 @@ class Converters {
     private val bossStepList: KSerializer<List<BossStep>> = ListSerializer(BossStep.serializer())
     private val recipeInputList: KSerializer<List<RecipeInput>> = ListSerializer(RecipeInput.serializer())
     private val rewardList: KSerializer<List<RewardSpec>> = ListSerializer(RewardSpec.serializer())
+    private val perkList: KSerializer<List<PerkSpec>> = ListSerializer(PerkSpec.serializer())
     private val intMap: KSerializer<Map<String, Int>> = MapSerializer(String.serializer(), Int.serializer())
     private val doubleMap: KSerializer<Map<String, Double>> = MapSerializer(String.serializer(), Double.serializer())
 
@@ -39,6 +40,8 @@ class Converters {
 
     @TypeConverter fun fromRewards(v: List<RewardSpec>): String = enc(rewardList, v)
     @TypeConverter fun toRewards(v: String): List<RewardSpec> = dec(rewardList, v, emptyList())
+    @TypeConverter fun fromPerks(v: List<PerkSpec>): String = enc(perkList, v)
+    @TypeConverter fun toPerks(v: String): List<PerkSpec> = dec(perkList, v, emptyList())
 
     @TypeConverter fun fromIntMap(v: Map<String, Int>): String = enc(intMap, v)
     @TypeConverter fun toIntMap(v: String): Map<String, Int> = dec(intMap, v, emptyMap())

@@ -28,6 +28,7 @@ data class RewardSpec(
     val label: String = "",
     /** type = title 時，解鎖的詞彙要放在 prefix 或 suffix */
     val partKind: String = "prefix",
+    /** type = item 時的道具 id（v6） */ val itemId: String = "",
 )
 
 object RewardType {
@@ -37,5 +38,22 @@ object RewardType {
     const val FRAGMENT = "fragment"
     const val REAL = "real"
     const val TITLE = "title"
-    val all = listOf(BELLS, TICKETS, SEALS, FRAGMENT, REAL, TITLE)
+    const val ITEM = "item"
+    val all = listOf(BELLS, TICKETS, SEALS, FRAGMENT, REAL, TITLE, ITEM)
 }
+
+/**
+ * 技能被動（v6）：等級到 lv 解鎖，fx 決定影響哪個系統。
+ * fx：bellsTag／dropTag／expTag（tag 限定）、resonanceUp、pity、freePull、expSpeed、expLoot、fateBells、
+ * craftRefund、bossWeak、focusDmg、restedMax、affinity、petBonus、chest4、insight。
+ */
+@Serializable
+data class PerkSpec(
+    val lv: Int,
+    val name: String,
+    val fx: String,
+    val v: Double = 1.0,
+    val text: String = "",
+    val tag: String = "",
+    val reward: RewardSpec? = null,
+)

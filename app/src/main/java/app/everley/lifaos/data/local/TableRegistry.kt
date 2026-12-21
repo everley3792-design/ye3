@@ -123,5 +123,10 @@ object TableRegistry {
         table("stamp_milestones", StampMilestoneEntity.serializer(), db.stampMilestoneDao(), { db.stampMilestoneDao().getAll() }, { db.stampMilestoneDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
         table("title_parts", TitlePartEntity.serializer(), db.titlePartDao(), { db.titlePartDao().getAll() }, { db.titlePartDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
         table("chronicles", ChronicleEntity.serializer(), db.chronicleDao(), { db.chronicleDao().getAll() }, { db.chronicleDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("item_defs", ItemDefEntity.serializer(), db.itemDefDao(), { db.itemDefDao().getAll() }, { db.itemDefDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("bag", BagEntity.serializer(), db.bagDao(), { db.bagDao().getAll() }, { db.bagDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("buffs", BuffEntity.serializer(), db.buffDao(), { db.buffDao().getAll() }, { db.buffDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("quest_chains", QuestChainEntity.serializer(), db.questChainDao(), { db.questChainDao().getAll() }, { db.questChainDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("pet_care_logs", PetCareLogEntity.serializer(), db.petCareLogDao(), { db.petCareLogDao().getAll() }, { db.petCareLogDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
     )
 }

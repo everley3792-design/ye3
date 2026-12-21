@@ -64,6 +64,20 @@ data class QuestEntity(
     val sortOrder: Int = 0,
     val createdAt: String = "",
     val updatedAt: String = "",
+    // ── v6 連動 ──,
+    val tags: List<String> = emptyList(),
+    val chainId: String = "",
+    val chainStep: Int = 0,
+    val afterId: String = "",
+    /** 「技能 id:等級」，例如 sk_art:5 */ val needSkill: String = "",
+    val trackStat: String = "",
+    val trackPer: Int = 1,
+    val trackBase: Int = -1,
+    val doneCount: Int = 0,
+    val hidden: Boolean = false,
+    val revealStat: String = "",
+    val revealGte: Int = 0,
+    val revealHint: String = "",
 )
 
 /** 首頁飄來的氣球／信鴿奇遇卡池。 */
@@ -82,6 +96,11 @@ data class FateEntity(
     val dropQty: Int = 1,
     val enabled: Boolean = true,
     val updatedAt: String = "",
+    // ── v6 條件 ──,
+    val tags: List<String> = emptyList(),
+    val season: String = "",
+    val energy: List<String> = emptyList(),
+    val needSkill: String = "",
 )
 
 /** 季節通行證 Lv.1–30（可增刪，等級可超過 30）。 */
@@ -155,6 +174,11 @@ data class BossEntity(
     val defeatCount: Int = 0,
     val defeatedAt: String = "",
     val updatedAt: String = "",
+    // ── v5/v6 ──,
+    /** 弱點分類，逗號分隔（例如「畫畫,寫作」） */ val weak: String = "",
+    val phaseLine: String = "",
+    val phase2: Boolean = false,
+    val elite: Boolean = false,
 )
 
 /** Boss 每一次被打的紀錄（跨天累積）。 */
@@ -188,6 +212,9 @@ data class LifeSkillEntity(
     val keywords: List<String> = emptyList(),
     val sortOrder: Int = 0,
     val updatedAt: String = "",
+    // ── v6 連動 ──,
+    val tags: List<String> = emptyList(),
+    val perks: List<PerkSpec> = emptyList(),
 )
 
 @Serializable

@@ -102,6 +102,7 @@ suspend fun LifaRepository.buyItem(itemId: String): BuyOutcome = db.withTransact
             item.needsCooling -> "item"
             pr.coolingLock -> "manual"
             pr.energy == EnergyMode.SURGE -> "surge"
+            rewardWeekTwd() + item.realMoneyTwd > r.weeklyBudgetTwd -> "budget"
             led.weekExpense + item.realMoneyTwd >= r.weeklyBudgetTwd * r.autoCoolRatio -> "budget"
             else -> ""
         }
@@ -110,7 +111,8 @@ suspend fun LifaRepository.buyItem(itemId: String): BuyOutcome = db.withTransact
                 return@withTransaction BuyOutcome.AlreadyCooling
             }
             val now = TimeUtil.nowIso()
-            val unlock = TimeUtil.isoPlusHours(item.coolingHours.coerceAtLeast(1).toLong())
+            // 超過每週額度：等到下週一（使用者決定的規則）；其他原因照冷靜時數
+            val unlock = if (reason == "budget") nextMondayIso() else TimeUtil.isoPlusHours(item.coolingHours.coerceAtLeast(1).toLong())
             db.coolingVaultDao().upsert(
                 CoolingVaultEntity(
                     TimeUtil.newId("cv"), item.id, item.title, item.costBells, item.costSeals, item.realMoneyTwd,
@@ -176,34 +178,43 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
     var p = loadPlayer()
     val r = loadRules()
     val today = TimeUtil.todayKey()
-    when (m.costType) {
-        "free" -> {
-            val used = if (m.freeUsedDate == today) m.freeUsedCount else 0
-            if (used + n > m.freeDaily) return@withTransaction PullOutcome.NotEnough("今天的免費次數用完了，明天再來。")
-            m = m.copy(freeUsedDate = today, freeUsedCount = used + n)
-        }
+    val skills = db.lifeSkillDao().getAll()
+    // 每週獎勵額度：池子裡有花台幣的獎項時，額度用完就先休息到下週一
+    if (prizes.any { it.budgetTwd > 0 } && rewardWeekTwd() >= r.weeklyBudgetTwd) {
+        return@withTransaction PullOutcome.NotEnough("這週的獎勵額度（NT$${r.weeklyBudgetTwd}）用完了，這台機器下週一再亮起來。")
+    }
+    // 每天的免費次數（任何機器都適用；「牌感」「星圖」被動會讓暗示機多幾次）
+    val freeDaily = m.freeDaily + if (m.id == "gm_hint") Links.perkSum(skills, "freePull").roundToInt() else 0
+    val used = if (m.freeUsedDate == today) m.freeUsedCount else 0
+    val free = minOf(n, (freeDaily - used).coerceAtLeast(0))
+    val paid = n - free
+    if (paid > 0) when (m.costType) {
+        "free" -> return@withTransaction PullOutcome.NotEnough("今天的免費次數用完了，明天再來。")
         "bells" -> {
-            val need = m.cost * n
+            val need = m.cost * paid
             if (p.bells < need) return@withTransaction PullOutcome.NotEnough("鈴錢還差 ${need - p.bells}。")
             p = p.copy(bells = p.bells - need)
         }
         else -> {
-            val need = m.cost * n
+            val need = m.cost * paid
             if (p.tickets < need) return@withTransaction PullOutcome.NotEnough("扭蛋券還差 ${need - p.tickets} 張。")
             p = p.copy(tickets = p.tickets - need)
         }
     }
+    if (free > 0) m = m.copy(freeUsedDate = today, freeUsedCount = used + free)
+    val pityEvery = (m.pityEvery - Links.perkSum(skills, "pity").roundToInt()).coerceAtLeast(3)
+    val g = Gain()
     val results = mutableListOf<PullResult>()
     val seen = mutableSetOf<String>()
     var pity = m.pityCounter
     val minIdx = GameMath.RARITIES.indexOf(m.pityRarity).coerceAtLeast(0)
     val now = TimeUtil.nowIso()
     repeat(n) {
-        val force = pity + 1 >= m.pityEvery.coerceAtLeast(1)
+        val force = pity + 1 >= pityEvery
         val pool = if (force) prizes.filter { GameMath.RARITIES.indexOf(it.rarity) >= minIdx }.ifEmpty { prizes } else prizes
         val got = GameMath.weightedPick(pool, random) { it.weight * (r.rarityScale[it.rarity] ?: 1.0) } ?: pool.last()
         pity = if (GameMath.RARITIES.indexOf(got.rarity) >= minIdx) 0 else pity + 1
-        val dup = got.id in seen || db.gachaPullDao().countForPrize(got.id) > 0
+        val dup = !got.noDup && (got.id in seen || db.gachaPullDao().countForPrize(got.id) > 0)
         seen += got.id
         var fragName: String? = null
         if (dup && r.dupFragmentId.isNotBlank()) fragName = grantFragment(r.dupFragmentId, r.dupFragmentQty, null)?.name
@@ -217,13 +228,15 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
             "word" -> addWordCard(got.detail, "gacha")
             else -> Unit
         }
-        db.gachaPullDao().upsert(GachaPullEntity(TimeUtil.newId("gh"), m.id, got.id, got.title, got.rarity, dup, now, now))
+        val (p2, shown) = applyPrizeV6(got, p, r, g)
+        p = p2
+        db.gachaPullDao().upsert(GachaPullEntity(TimeUtil.newId("gh"), m.id, got.id, shown.title, got.rarity, dup, now, now))
         if (got.rarity == "SSR") p = p.bump("ssrPulls")
-        results += PullResult(got, dup, fragName)
+        results += PullResult(shown, dup, fragName)
     }
     db.gachaMachineDao().upsert(m.copy(pityCounter = pity, updatedAt = now))
     storePlayer(p.bump("gachaPulls", n))
-    PullOutcome.Pulled(results)
+    PullOutcome.Pulled(results, g)
 }
 
 /** 「word|中文|例句」→ 單字卡（同一個字不重複建立）。 */
@@ -289,6 +302,8 @@ suspend fun LifaRepository.drawOmikuji(): OmikujiOutcome = db.withTransaction {
 
 suspend fun LifaRepository.craft(recipeId: String): CraftOutcome = db.withTransaction {
     val rc = db.craftRecipeDao().getById(recipeId) ?: return@withTransaction CraftOutcome.NotFound
+    val skills = db.lifeSkillDao().getAll()
+    if (!Links.skillGateOk(rc.needSkill, skills)) return@withTransaction CraftOutcome.Missing(listOf("這個配方需要 ${Links.skillGateText(rc.needSkill, skills)} 才會解鎖"))
     val frags = db.fragmentDao().getAll().associateBy { it.id }
     val missing = rc.inputs.mapNotNull { i ->
         val have = frags[i.fragmentId]?.count ?: 0
@@ -313,11 +328,18 @@ suspend fun LifaRepository.craft(recipeId: String): CraftOutcome = db.withTransa
         RecipeOut.BELLS -> p = award(p, r, rc.outAmount, 0, g, raw = true)
         RecipeOut.SEALS -> p = addSeals(p, r, rc.outAmount, g, raw = true)
         RecipeOut.FRAGMENT -> grantFragment(rc.outFragmentId, rc.outAmount, g)
+        RecipeOut.ITEM -> bagAdd(rc.outItemId, rc.outAmount.coerceAtLeast(1), g)
     }
     p = addPassExp(p, r, r.passExp["craft"] ?: 15, g)
     storePlayer(p.bump("crafted"))
     db.craftRecipeDao().upsert(rc.copy(crafted = rc.crafted + 1, updatedAt = now))
-    skillGain("sk_art", 6, "鍊金合成", g)
+    skillGain(rc.skillId.ifBlank { "sk_art" }, 8, "合成：${rc.name}", g)
+    // v6：「巧手工匠」「理想家園」被動：有機率退回 1 份素材
+    if (rc.inputs.isNotEmpty() && random.nextDouble() * 100 < Links.perkSum(skills, "craftRefund")) {
+        val back = rc.inputs.random(random)
+        grantFragment(back.fragmentId, 1, g)
+        g.notes += "手很巧，退回了 1 份素材"
+    }
     CraftOutcome.Crafted(rc, g)
 }
 

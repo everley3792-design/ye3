@@ -251,20 +251,21 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         val r = loadRules()
         val g = Gain()
         val now = TimeUtil.nowIso()
+        questLockReason(q, db.questDao().getAll(), db.lifeSkillDao().getAll(), StatReader(this, p))?.let { return@withTransaction QuestOutcome.Locked(q, it) }
 
         // 多次型任務：先 +1，達標才算完成
         if (q.target > 1 && q.progress + 1 < q.target) {
             q = q.copy(progress = q.progress + 1, status = QuestStatus.OPEN)
             p = award(p, r, max(5, q.rewardBells / q.target), 0, g)
             p = addPassExp(p, r, 2, g)
-            skillGain(q.skillId.ifBlank { guessSkill(q) }, max(3, q.durationMin), q.title, g)
+            linkedSkillGain(q, max(3, q.durationMin), p, g)
             p = stamp(p, g).bump("questSteps")
             db.questDao().upsert(q.copy(updatedAt = now))
             storePlayer(p)
             return@withTransaction QuestOutcome.Progressed(q, g)
         }
 
-        q = q.copy(status = QuestStatus.DONE, doneAt = now, progress = q.target, subtasks = q.subtasks.map { it.copy(done = true) })
+        q = q.copy(status = QuestStatus.DONE, doneAt = now, progress = q.target, subtasks = q.subtasks.map { it.copy(done = true) }, doneCount = q.doneCount + 1)
         var mult = 1.0
         if (p.comebackRemaining > 0) {
             mult = r.comebackMult
@@ -280,10 +281,11 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         }
         p = addSeals(p, r, tierSeals + q.rewardSeals, g)
         p = addPassExp(p, r, r.passExp[q.tier] ?: 10, g)
-        skillGain(q.skillId.ifBlank { guessSkill(q) }, max(5, (q.durationMin * r.skillPerMin).roundToInt()), q.title, g)
+        linkedSkillGain(q, max(5, (q.durationMin * r.skillPerMin).roundToInt()), p, g)
         if (q.dropFragmentId.isNotBlank() && random.nextDouble() * 100 < q.dropChance * r.dropMult) {
             grantFragment(q.dropFragmentId, q.dropQty.coerceAtLeast(1), g)
         }
+        p = afterQuestLinks(p, r, q, g)
         p = stamp(p, g).bump("questsDone").bump("done_${q.tier}")
         db.questDao().upsert(q.copy(updatedAt = now))
         storePlayer(p)
@@ -409,7 +411,9 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
     }
 
     private suspend fun spawnFateLocked(p0: PlayerStateEntity, r: GameRulesEntity): FateEntity? {
-        val pool = db.fateDao().getAll().filter { it.enabled }
+        val skills = db.lifeSkillDao().getAll()
+        val energy = prefs.current().energy
+        val pool = db.fateDao().getAll().filter { Links.fateOk(it, skills, energy) }
         val f = if (pool.isEmpty()) null else pool.random(random)
         val p = if (f == null) p0.copy(fateNextAt = TimeUtil.isoPlusMinutes(nextFateDelay(r).toLong()))
         else p0.copy(fateActiveId = f.id, fateAccepted = false, fateExpireAt = TimeUtil.isoPlusMinutes(r.fateExpireMin.toLong()), fateNextAt = "")
@@ -436,6 +440,11 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         p = award(p, r, f.rewardBells, f.rewardTickets, g)
         p = addPassExp(p, r, r.passExp["fate"] ?: 6, g)
         if (f.dropFragmentId.isNotBlank()) grantFragment(f.dropFragmentId, f.dropQty.coerceAtLeast(1), g)
+        // v6：「命運之輪」等被動、奇遇小燈籠；奇遇的標籤也會練對應技能
+        val skills = db.lifeSkillDao().getAll()
+        val extra = (f.rewardBells * Links.perkSum(skills, "fateBells") / 100.0).roundToInt() + (if (buffUse("fateDouble") > 0) f.rewardBells else 0)
+        if (extra > 0) p = award(p, r, extra, 0, g, raw = true)
+        f.tags.firstNotNullOfOrNull { t -> skills.firstOrNull { t in it.tags } }?.let { skillGain(it.id, 6, f.title, g) }
         p = stamp(p, g).bump("fatesDone")
         storePlayer(p.copy(fateActiveId = "", fateAccepted = false, fateExpireAt = "", fateNextAt = TimeUtil.isoPlusMinutes(nextFateDelay(r).toLong())))
         g
@@ -465,11 +474,14 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         FocusResult(g, hit)
     }
 
-    private suspend fun bossHitLocked(p0: PlayerStateEntity, r: GameRulesEntity, minutes: Int, source: String, g: Gain): Pair<PlayerStateEntity, HitResult?> {
+    internal suspend fun bossHitLocked(p0: PlayerStateEntity, r: GameRulesEntity, minutes: Int, source: String, g: Gain): Pair<PlayerStateEntity, HitResult?> {
         var p = p0
         val b = targetBossLocked(p) ?: return p to null
         if (b.unit != BossUnit.MINUTES) return p to null
-        var dmg = max(1, (minutes * r.dmgPerMin).roundToInt())
+        // v6：弱點傷害吃「整潔結界」等被動與安神花草茶；一般專注吃「體力回復」與專注薄荷糖
+        val skills = db.lifeSkillDao().getAll()
+        val pct = if (source.startsWith("弱點")) Links.perkSum(skills, "bossWeak") + buffVal("bossWeak") else Links.perkSum(skills, "focusDmg") + buffVal("focusDmg")
+        var dmg = max(1, (minutes * r.dmgPerMin * (1 + pct / 100.0)).roundToInt())
         val crit = random.nextDouble() < r.critChance
         if (crit) dmg = (dmg * r.critMult).roundToInt()
         dmg = min(dmg, b.hp)
@@ -482,7 +494,10 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             p = res.first
             loot = res.second
         } else {
-            db.bossDao().upsert(nb.copy(updatedAt = TimeUtil.nowIso()))
+            // v5：血量剩一半進入第二階段
+            val enterPhase2 = !b.phase2 && nb.hp * 2 <= b.hpMax
+            if (enterPhase2) g.notes += "${b.name} 進入第二階段：${b.phaseLine.ifBlank { "牠開始認真了，但你也是。" }}"
+            db.bossDao().upsert(nb.copy(phase2 = b.phase2 || enterPhase2, updatedAt = TimeUtil.nowIso()))
         }
         return p to HitResult(b.id, b.name, dmg, crit, max(0, nb.hp), b.hpMax, nb.hp <= 0, loot)
     }
@@ -567,7 +582,18 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
     internal suspend fun loadRules(): GameRulesEntity =
         db.gameRulesDao().getRules() ?: GameRulesEntity(updatedAt = TimeUtil.nowIso()).also { db.gameRulesDao().upsert(it) }
 
-    internal suspend fun storePlayer(p: PlayerStateEntity) = db.playerStateDao().upsert(p.copy(updatedAt = TimeUtil.nowIso()))
+    /** 技能被動解鎖時附帶的印章與計數；在下一次 storePlayer 時一起入帳，避免被呼叫端手上的舊玩家狀態覆蓋。 */
+    internal val pendingSeals = java.util.concurrent.atomic.AtomicInteger(0)
+    internal val pendingPerks = java.util.concurrent.atomic.AtomicInteger(0)
+
+    internal suspend fun storePlayer(p: PlayerStateEntity) {
+        val seals = pendingSeals.getAndSet(0)
+        val perks = pendingPerks.getAndSet(0)
+        var np = p
+        if (seals > 0) np = np.copy(starSeals = np.starSeals + seals, sealsLifetime = np.sealsLifetime + seals)
+        if (perks > 0) np = np.bump("perksUnlocked", perks)
+        db.playerStateDao().upsert(np.copy(updatedAt = TimeUtil.nowIso()))
+    }
 
     internal fun PlayerStateEntity.bump(key: String, by: Int = 1): PlayerStateEntity =
         copy(stats = stats + (key to ((stats[key] ?: 0) + by)))
@@ -637,6 +663,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             RewardType.FRAGMENT -> { grantFragment(spec.fragmentId, max(1, spec.amount), g); p }
             RewardType.REAL -> { grantReal(spec.text.ifBlank { spec.label }, source, g); p }
             RewardType.TITLE -> { unlockTitle(spec.text, spec.partKind, g); p }
+            RewardType.ITEM -> { bagAdd(spec.itemId, max(1, spec.amount), g); p }
             else -> p
         }
 
@@ -655,6 +682,20 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             if (s.linkedOverrideId.isNotBlank()) stepOverride(s.linkedOverrideId)
         }
         if (level >= r.skillMax) e = min(e, GameMath.skillNeed(level, r))
+        // v6：跨過 Lv.3／5／8／10 時解鎖被動，附帶的獎勵立刻發放（印章經由 storePlayer 統一入帳）
+        s.perks.filter { it.lv > s.level && it.lv <= level }.forEach { perk ->
+            g?.notes?.add("解鎖被動：${perk.name}（${perk.text}）")
+            pendingPerks.incrementAndGet()
+            perk.reward?.let { rw ->
+                when (rw.type) {
+                    RewardType.SEALS -> pendingSeals.addAndGet(rw.amount)
+                    RewardType.TITLE -> unlockTitle(rw.text, rw.partKind, g)
+                    RewardType.ITEM -> bagAdd(rw.itemId, max(1, rw.amount), g)
+                    RewardType.FRAGMENT -> grantFragment(rw.fragmentId, max(1, rw.amount), g)
+                    else -> Unit
+                }
+            }
+        }
         val now = TimeUtil.nowIso()
         db.lifeSkillDao().upsert(s.copy(level = level, exp = e, updatedAt = now))
         db.skillLogDao().upsert(SkillLogEntity(TimeUtil.newId("sl"), s.id, exp, why, now, now))

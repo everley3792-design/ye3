@@ -129,6 +129,8 @@ data class PetEntity(
     val note: String = "",
     val colorHex: String = "#C48D3F",
     val updatedAt: String = "",
+    // ── v6 毛孩照護打卡 ──,
+    val careActs: List<String> = listOf("feed", "water", "clean", "play"),
 )
 
 /** 劍橋式單字查核記憶卡（Leitner 盒子 1–5）。 */

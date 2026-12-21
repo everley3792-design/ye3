@@ -22,9 +22,12 @@ suspend fun LifaRepository.sendExpedition(locationId: String, unitType: String, 
         if (active.any { it.unitType == unitType && it.unitId == unitId }) return@withTransaction ExpeditionOutcome.Busy(unitName)
         if (active.any { it.locationId == loc.id }) return@withTransaction ExpeditionOutcome.Busy(loc.name)
         val now = TimeUtil.nowIso()
+        // v6：「輕裝旅人」「清醒夢」被動與輕便遠行背包縮短遠征時間（最多 60%）
+        val pct = (Links.perkSum(db.lifeSkillDao().getAll(), "expSpeed") + buffUse("expSpeed")).coerceAtMost(60.0)
+        val minutes = (loc.minutes.coerceAtLeast(1) * (1 - pct / 100.0)).toLong().coerceAtLeast(1)
         val run = ExpeditionRunEntity(
             TimeUtil.newId("er"), loc.id, unitType, unitId, unitName, now,
-            TimeUtil.isoPlusMinutes(loc.minutes.coerceAtLeast(1).toLong()), RunState.AWAY, emptyList(), now,
+            TimeUtil.isoPlusMinutes(minutes), RunState.AWAY, emptyList(), now,
         )
         db.expeditionRunDao().upsert(run)
         ExpeditionOutcome.Sent(run)
@@ -83,6 +86,10 @@ suspend fun LifaRepository.claimExpedition(runId: String): ExpeditionOutcome = d
             val qty = random.nextInt(lo, hi + 1)
             grantFragment(loc.fragmentId, qty, null)?.let { loot += "${it.name} ×$qty" }
         }
+        // v6：「夢境口袋」「雙語旅人」被動與伴手禮袋：多帶回素材；地點綁定的技能也會成長
+        val extra = (Links.perkSum(db.lifeSkillDao().getAll(), "expLoot") + buffUse("expLoot")).toInt()
+        if (extra > 0 && loc.fragmentId.isNotBlank()) grantFragment(loc.fragmentId, extra, null)?.let { loot += "伴手禮 ${it.name} ×$extra" }
+        if (loc.skillId.isNotBlank()) skillGain(loc.skillId, 15, "遠征：${loc.name}", null)
     }
     if (npc != null) db.mailNpcDao().upsert(npc.copy(affinity = min(100, npc.affinity + 2), updatedAt = now))
     if (run.unitType == "tulpa") db.tulpaDao().getById(run.unitId)?.let { db.tulpaDao().upsert(it.copy(intimacy = min(100, it.intimacy + 1), updatedAt = now)) }

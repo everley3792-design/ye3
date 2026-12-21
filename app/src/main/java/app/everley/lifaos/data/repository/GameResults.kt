@@ -39,6 +39,8 @@ class Gain {
 sealed interface QuestOutcome {
     data class Progressed(val quest: QuestEntity, val gain: Gain) : QuestOutcome
     data class Completed(val quest: QuestEntity, val gain: Gain) : QuestOutcome
+    /** v6：門檻還沒打開（技能等級、前置任務或隱藏條件） */
+    data class Locked(val quest: QuestEntity, val reason: String) : QuestOutcome
     data object AlreadyDone : QuestOutcome
     data object NotFound : QuestOutcome
 }
@@ -78,7 +80,7 @@ sealed interface BuyOutcome {
 data class PullResult(val prize: GachaPrizeEntity, val duplicate: Boolean, val fragmentName: String?)
 
 sealed interface PullOutcome {
-    data class Pulled(val results: List<PullResult>) : PullOutcome
+    data class Pulled(val results: List<PullResult>, val gain: Gain = Gain()) : PullOutcome
     data class NotEnough(val reason: String) : PullOutcome
 }
 

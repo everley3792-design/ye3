@@ -25,6 +25,7 @@ object RecipeOut {
     const val BELLS = "bells"
     const val SEALS = "seals"
     const val FRAGMENT = "fragment"
+    const val ITEM = "item"
 }
 
 /** 碎片合成配方。 */
@@ -43,6 +44,10 @@ data class CraftRecipeEntity(
     val requiresDepositTwd: Int = 0,
     val crafted: Int = 0,
     val updatedAt: String = "",
+    // ── v6 ──,
+    val outItemId: String = "",
+    val needSkill: String = "",
+    val skillId: String = "",
 )
 
 /** 純現實獎勵商城（絕不販售主題皮與酒精）。 */
@@ -128,6 +133,10 @@ data class GachaMachineEntity(
     val pityCounter: Int = 0,
     val colorHex: String = "#8B9DF2",
     val updatedAt: String = "",
+    // ── v6 ──,
+    val shortName: String = "",
+    val icon: String = "gacha",
+    val desc: String = "",
 )
 
 /** 扭蛋獎池的一個獎項。kind：affirmation｜oc｜tarot｜word｜reward */
@@ -145,6 +154,10 @@ data class GachaPrizeEntity(
     val foodTags: List<String> = emptyList(),
     val enabled: Boolean = true,
     val updatedAt: String = "",
+    // ── v6 ──,
+    /** 抽中時直接發放的遊戲內獎勵 */ val rewards: List<RewardSpec> = emptyList(),
+    /** kind = memory 時的回憶來源 */ val memorySrc: String = "",
+    val noDup: Boolean = false,
 )
 
 @Serializable

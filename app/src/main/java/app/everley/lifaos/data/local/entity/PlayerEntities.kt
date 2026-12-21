@@ -54,6 +54,10 @@ data class PlayerStateEntity(
     val omikujiSlipId: String = "",
     val stats: Map<String, Int> = emptyMap(),
     val updatedAt: String = "",
+    // ── v6 今日共鳴 ──,
+    val resonanceTag: String = "",
+    val resonanceDay: String = "",
+    val resonanceSrc: String = "",
 ) {
     companion object { const val PLAYER_ID = "me" }
 }
@@ -89,7 +93,8 @@ data class GameRulesEntity(
     val dupFragmentId: String = "fr_stardust",
     val dupFragmentQty: Int = 1,
     /** 每週「台幣獎勵」預算上限（NT$）；接近上限時自動攔截進 24 小時冷靜箱 */
-    val weeklyBudgetTwd: Int = 300,
+    /** 每週真實獎勵額度（使用者決定：約 NT$500；超過後冷靜箱等到下週一） */
+    val weeklyBudgetTwd: Int = 500,
     /** 本週支出達預算的這個比例，就自動攔截 */
     val autoCoolRatio: Double = 0.8,
     val sealWeeklyFull: Int = 1,

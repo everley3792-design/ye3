@@ -67,6 +67,8 @@ data class ExpeditionLocationEntity(
     val fragMax: Int = 2,
     val fragChance: Int = 70,
     val updatedAt: String = "",
+    // ── v6 ──,
+    val skillId: String = "",
 )
 
 object RunState {
