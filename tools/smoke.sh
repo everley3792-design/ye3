@@ -28,7 +28,8 @@ tap_text() {
   return 1
 }
 
-tap_text "跳過" || true
+# 導覽對話框的「跳過」（pixel_6 1080×2400；uiautomator 遇到無限動畫會等不到 idle，所以直接點座標）
+tap_text "跳過" || adb shell input tap 354 1518
 sleep 3
 adb exec-out screencap -p > "$OUT/01_home.png"
 adb shell input swipe 540 1800 540 600 300
@@ -46,17 +47,20 @@ for r in guild timers bounty boss shop gacha vault pockets fortune craft bag exp
   i=$((i+1))
 done
 
-# 幾個互動：首頁蓋章、扭蛋抽一次、起步鐘
+# 幾個互動：公會第一張任務蓋章、捷徑動作（起步鐘前景服務、低電量模式）
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE guild >/dev/null; sleep 3
-tap_text "蓋章" && sleep 3 && adb exec-out screencap -p > "$OUT/90_stamp.png"
-adb shell input keyevent 4; sleep 1
-adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE gacha >/dev/null; sleep 3
-tap_text "免費抽 1 次" || tap_text "抽 1 次"; sleep 4
-adb exec-out screencap -p > "$OUT/91_gacha.png"
-adb shell input keyevent 4; sleep 1
-adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE timers >/dev/null; sleep 3
-tap_text "5 分鐘起步鐘"; sleep 4
-adb exec-out screencap -p > "$OUT/92_timer.png"
+tap_text "蓋章" || adb shell input tap 375 1899
+sleep 4
+adb exec-out screencap -p > "$OUT/90_stamp.png"
+adb shell am start -a app.everley.lifaos.action.STARTER -p $PKG >/dev/null; sleep 6
+adb exec-out screencap -p > "$OUT/91_starter.png"
+adb shell cmd statusbar expand-notifications; sleep 2
+adb exec-out screencap -p > "$OUT/92_notification.png"
+adb shell cmd statusbar collapse; sleep 1
+adb shell am start -a app.everley.lifaos.action.LOW_ENERGY -p $PKG >/dev/null; sleep 4
+adb exec-out screencap -p > "$OUT/93_low_energy.png"
+adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE home >/dev/null; sleep 3
+adb exec-out screencap -p > "$OUT/94_home_after.png"
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
