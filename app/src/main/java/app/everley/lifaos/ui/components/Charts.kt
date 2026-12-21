@@ -205,7 +205,7 @@ fun MoonGlyph(age: Double, modifier: Modifier = Modifier, size: Dp = 40.dp) {
 
 /** 呼吸光環：4 秒吸氣、6 秒吐氣；低刺激模式改成靜態圓環與文字提示。 */
 @Composable
-fun BreathingHalo(modifier: Modifier = Modifier, color: Color = LifaTheme.colors.ice, size: Dp = 220.dp) {
+fun BreathingHalo(modifier: Modifier = Modifier, color: Color = LifaTheme.colors.ice, size: Dp = 220.dp, showText: Boolean = true) {
     val p = LifaTheme.colors
     val motion = LifaTheme.motion
     val k = if (motion.enabled) {
@@ -221,6 +221,6 @@ fun BreathingHalo(modifier: Modifier = Modifier, color: Color = LifaTheme.colors
             drawCircle(color.copy(alpha = 0.32f), r * scale)
             drawCircle(color, r * scale * 0.72f, style = Stroke(4.dp.toPx()))
         }
-        Text(if (!motion.enabled) "吸氣 4 秒・吐氣 6 秒" else if (inhale) "吸氣…" else "慢慢吐氣…", style = MaterialTheme.typography.titleMedium, color = p.ink)
+        if (showText) Text(if (!motion.enabled) "吸氣 4 秒・吐氣 6 秒" else if (inhale) "吸氣…" else "慢慢吐氣…", style = MaterialTheme.typography.titleMedium, color = p.ink)
     }
 }

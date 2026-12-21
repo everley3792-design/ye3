@@ -141,9 +141,9 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 when (player.chestState) {
                     "ready" -> {
                         Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             player.chestOptions.forEachIndexed { i, opt ->
-                                NookButton(rewardText(opt, fragments, items), { vm.openChest(i) }, Modifier.weight(1f), kind = ButtonKind.WOOD, icon = rewardIcon(opt.type))
+                                NookButton(rewardText(opt, fragments, items), { vm.openChest(i) }, Modifier.fillMaxWidth(), kind = ButtonKind.WOOD, icon = rewardIcon(opt.type))
                             }
                         }
                     }

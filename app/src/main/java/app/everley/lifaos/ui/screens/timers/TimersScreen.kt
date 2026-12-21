@@ -88,7 +88,9 @@ fun TimersScreen(scope: AppScope) {
             item {
                 LifaCard {
                     Stepper(work, { work = it }, Modifier.fillMaxWidth(), min = 5, max = 90, step = 5, label = "專注（分鐘）")
+                    Spacer(Modifier.height(6.dp))
                     Stepper(rest, { rest = it }, Modifier.fillMaxWidth(), min = 0, max = 30, step = 1, label = "休息（分鐘）")
+                    Spacer(Modifier.height(6.dp))
                     Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "輪數")
                     Spacer(Modifier.height(8.dp))
                     Text("每分鐘專注都會打目前的 Boss，也會累積技能經驗。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
@@ -142,7 +144,7 @@ private fun ActiveTimerCard(vm: LifaViewModel, snap: TimerSnapshot) {
             Text(snap.subtitle(), style = MaterialTheme.typography.bodySmall, color = p.ink2)
             Spacer(Modifier.height(12.dp))
             androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                if (isBreak && snap.running) BreathingHalo(color = color, size = 230.dp)
+                if (isBreak && snap.running) BreathingHalo(color = color, size = 230.dp, showText = false)
                 RingProgress(snap.progress(now), Modifier.widthIn(max = 220.dp).fillMaxWidth(0.7f), color = color, stroke = 14.dp) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         BigNumber(TimeUtil.mmss(left))

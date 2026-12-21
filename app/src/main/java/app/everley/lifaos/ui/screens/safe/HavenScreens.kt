@@ -225,12 +225,14 @@ private fun SanctuaryContent(scope: AppScope) {
             LifaCard {
                 Text("現在的情緒", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MOOD_STATES.forEach { m ->
-                        PillToggle(m[0], todayMood?.mood == m[0], {
-                            val now = TimeUtil.nowIso()
-                            vm.save(JournalEntity(id = TimeUtil.newId("jn"), at = now, mood = m[0], moodLevel = m[3].toInt(), genderFlow = player.genderImage, updatedAt = now), "情緒：${m[0]}")
-                        }, Modifier.weight(1f), icon = m[1], accent = hexColor(m[2]))
+                MOOD_STATES.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+                        pair.forEach { m ->
+                            PillToggle(m[0], todayMood?.mood == m[0], {
+                                val now = TimeUtil.nowIso()
+                                vm.save(JournalEntity(id = TimeUtil.newId("jn"), at = now, mood = m[0], moodLevel = m[3].toInt(), genderFlow = player.genderImage, updatedAt = now), "情緒：${m[0]}")
+                            }, Modifier.weight(1f), icon = m[1], accent = hexColor(m[2]))
+                        }
                     }
                 }
                 Hint("只是記下來，沒有好壞。高張力的時候，記得冷靜箱會幫你擋住衝動購物。", Modifier.padding(top = 6.dp))
@@ -380,7 +382,6 @@ fun EscapeScreen(scope: AppScope) {
     LaunchedEffect(start) { while (true) { now = System.currentTimeMillis(); delay(250) } }
     val el = now - start
     val left = (180_000 - el).coerceAtLeast(0)
-    val cyc = (el / 1000) % 12
     LaunchedEffect(left == 0L) {
         if (left == 0L && !rewarded) { rewarded = true; vm.act("避難小島", "umbrella", popup = true, title = "歡迎回來") { completeEscape() } }
     }
@@ -389,7 +390,6 @@ fun EscapeScreen(scope: AppScope) {
         Spacer(Modifier.height(8.dp))
         Box(Modifier.size(260.dp), contentAlignment = Alignment.Center) {
             BreathingHalo(color = p.ice, size = 240.dp)
-            Text(if (cyc < 4) "吸氣…" else if (cyc < 6) "停一下" else "慢慢吐氣…", style = MaterialTheme.typography.titleLarge, color = p.ink)
         }
         Text(TimeUtil.mmss(left), fontSize = 30.sp, color = p.ink)
         Text("這裡永遠是 23°C、乾淨又安靜。\n跟著光圈呼吸就好，什麼都不用做。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))

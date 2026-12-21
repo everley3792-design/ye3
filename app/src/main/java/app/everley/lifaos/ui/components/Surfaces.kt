@@ -170,6 +170,7 @@ fun BigNumber(text: String, modifier: Modifier = Modifier, color: Color = LifaTh
 fun Stepper(value: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier, min: Int = 0, max: Int = 999, step: Int = 1, label: String = "") {
     val p = LifaTheme.colors
     Row(modifier.clip(RoundedCornerShape(50)).background(p.surface2), verticalAlignment = Alignment.CenterVertically) {
+        if (label.isNotEmpty()) Text(label, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 16.dp), maxLines = 1)
         IconCircleButton("minus", "減少$label", { onChange((value - step).coerceAtLeast(min)) }, background = Color.Transparent)
         Text(value.toString(), style = MaterialTheme.typography.titleMedium.merge(TabularNumbers), color = p.ink, modifier = Modifier.defaultMinSize(minWidth = 36.dp), textAlign = TextAlign.Center)
         IconCircleButton("plus", "增加$label", { onChange((value + step).coerceAtMost(max)) }, background = Color.Transparent)
