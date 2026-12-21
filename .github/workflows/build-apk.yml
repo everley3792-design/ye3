@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -38,10 +38,7 @@ jobs:
       - name: Install SDK platforms
         run: |
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --list 2>/dev/null | grep -o "platforms;android-3[6-9][^ |]*" | sort -u || true
-          sdkmanager "platforms;android-36" "platform-tools" || true
-          sdkmanager "platforms;android-37" || sdkmanager "platforms;android-37.0" || true
-          ls "$ANDROID_SDK_ROOT/platforms" || ls "$ANDROID_HOME/platforms" || true
+          sdkmanager "platforms;android-36" "platforms;android-37.0" "platform-tools" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -80,3 +77,17 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 30
+
+      # 推到 lifa-os-native 時，把 APK 放到固定的 Release「native-latest」：手機打開 Release 頁面就能直接下載安裝。
+      - name: Publish APK to release
+        if: steps.build.outputs.apk == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/lifa-os-native'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk LifaOS-native.apk
+          if ! gh release view native-latest >/dev/null 2>&1; then
+            gh release create native-latest --target lifa-os-native --prerelease \
+              --title "Lifa OS 原生版（最新）" \
+              --notes "每次推到 lifa-os-native 都會自動更新這裡的 LifaOS-native.apk。用手機打開這頁、點 APK 下載後安裝即可；之後的新版可以直接覆蓋安裝，資料會保留。"
+          fi
+          gh release upload native-latest LifaOS-native.apk --clobber

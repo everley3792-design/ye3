@@ -15,8 +15,18 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 1
-        versionName = "2.0.0"
+        versionName = "7.0.0"
         vectorDrawables { useSupportLibrary = true }
+    }
+
+    signingConfigs {
+        // 固定的 debug 金鑰（與網頁版同一把、可公開的拋棄式金鑰）：之後每次 CI 編出的新版都能直接覆蓋安裝，資料不會不見
+        getByName("debug") {
+            storeFile = file("lifa-debug.keystore")
+            storePassword = "android"
+            keyAlias = "lifa"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

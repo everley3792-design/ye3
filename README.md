@@ -3,12 +3,20 @@
 
 假設法則個人生活管理 × 個人 MMORPG。Kotlin + Jetpack Compose + Material 3，完全離線（不宣告 INTERNET 權限），資料只存在手機裡。
 
-## 如何取得 `.apk`（實話）
+## 安裝到手機
 
-- **對話視窗**：無法直接輸出可安裝的 `.apk` 二進位檔，只能交付完整原始碼。
-- **GitHub Actions（推薦，不用裝 Android Studio）**：把整個資料夾推上 GitHub，`.github/workflows/build-apk.yml` 會自動編譯，Actions 頁面會出現一個未壓縮的 `app-debug.apk`，用手機點連結就能下載安裝。圖文步驟在 Batch 4 補進本檔。
-- **目前進度**：Batch 1（Gradle＋資料層）、Batch 2（worker／widget／audio／ui.theme／ui.components）、Batch 3（MainActivity、ViewModel、收納區導覽、首頁／冒險／市集／工坊／成長的畫面，以及網頁版 v6 內容包與連動引擎）都已在 GitHub Actions 通過編譯（分支 `lifa-os-native`）。分批期間工作流只跑 `compileDebugKotlin`；`ui/screens/settings/SettingsScreen.kt`（Batch 4）到齊後自動改成完整打包 APK。
-- **SDK**：API 37 平台在 GitHub runner 上還沒有正式套件，目前 `compileSdk = 36`、`targetSdk = 36`。
+每次推到 `lifa-os-native` 分支，GitHub Actions 會自動編譯，並把 `LifaOS-native.apk` 放到 Release「**native-latest**」。
+
+1. 用手機瀏覽器登入 GitHub，打開 ye3 倉庫 → 右側「Releases」→「Lifa OS 原生版（最新）」。
+2. 在 Assets 點 **LifaOS-native.apk** 下載。
+3. 下載完成後點通知（或到「檔案 → 下載」）打開它。第一次會問「允許這個來源安裝未知的應用程式」：到設定把瀏覽器（或檔案 App）打開「允許」，按返回再點一次 APK。
+4. 按「安裝」。Play Protect 可能提醒「未知的開發人員」：選「仍要安裝」（這是你自己編譯的 App）。
+5. 打開 Lifa OS，第一次會有 5 頁導覽，並問一次通知權限（計時器、肯定語、毛孩提醒會用到）。
+
+**更新**：之後的新版一樣從同一個 Release 下載、直接安裝覆蓋，資料會保留（所有版本都用同一把簽章金鑰 `app/lifa-debug.keystore`，這把是可公開的拋棄式 debug 金鑰）。
+**和網頁版並存**：網頁版 APK 的套件名是 `app.everley.lifaos.web`，原生版是 `app.everley.lifaos`，兩個可以同時裝。要把網頁版的資料搬過來：網頁版「設定 → 匯出」，原生版「設定 → 備份 → 匯入」。
+**備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-debug.apk`（保留 30 天）。
+**SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
 ## 建置環境
 
@@ -20,7 +28,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24 |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 7.0.0） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |
@@ -68,17 +76,21 @@ LifaOS/
          ├─ ui/components/（Batch 2）LifaIcons · Buttons · Surfaces · Tiles（AppTile／FocusCard）· CrudSheet ·
          │                           Feedback（橫幅／獲得物品／對話氣泡）· Charts（含呼吸光環、月相）· Navigation
          ├─ MainActivity.kt · ui/LifaViewModel.kt · ui/navigation/{Routes, AppRegistry, LifaNavHost}.kt ← Batch 3
+         ├─ ui/navigation/Onboarding.kt · data/repository/RepoHaven.kt                     ← Batch 4
          └─ ui/screens/
             ├─ common/Common · home/HomeScreen · quests/{Guild, Boss, Pass, Skills} · timers/TimersScreen ·
             │  shop/{Shop（含冷靜箱、口袋）, Gacha, Fortune, Craft（含道具袋）}                ← Batch 3
-            └─ manifest/ · spirit/{Shifting, Telekinesis, Tarot, Crystal, Moon} · tulpa/{Tulpa, Expedition, Mailbox} ·
-               calendar/ · ledger/{Ledger, Bounty} · safe/{SafeHouse, Lock, Escape, Chronicle, Stamps, Titles} ·
-               settings/{Settings, Genesis, Backup}                                       ← Batch 4
+            └─ adventure/Bounty · tulpa/{Expedition, Tulpa} · growth/GrowthScreens（圖鑑、集章、稱號、單字卡、書架）·
+               manifest/{Override, Oc} · spirit/SpiritScreens（穿梭、念力、塔羅、水晶月相）·
+               life/{LifeScreens（日曆、毛孩、肯定語）, Ledger} · letters/LettersScreens（信箱、吟遊詩人、護照、籤詩紀錄）·
+               safe/HavenScreens（PIN 鎖、安全屋、心情紀錄、避難小島）· settings/SettingsScreen（含創世調校、備份） ← Batch 4
 ```
 
-## 畫面與連動（Batch 3）
+## 畫面與連動（Batch 3–4）
 
-- **8 個收納區**（冒險、市集、工坊、成長、顯化、生活、信箱回憶、安心），與網頁版 v6 相同。每區記得上次停在哪個 App，首頁有「最近用過」。Batch 3 先接上冒險（任務公會、計時器、Boss）、市集（商城、扭蛋、冷靜箱、口袋、轉盤籤詩）、工坊（鍊金工坊、道具袋）、成長（技能樹、通行證）。
+- **8 個收納區、37 個 App**，與網頁版 v6 相同：冒險（任務公會、計時器、委託、Boss）、市集（商城、扭蛋、冷靜箱、口袋、轉盤籤詩）、工坊（鍊金工坊、道具袋、遠征）、成長（技能樹、通行證、圖鑑、集章、稱號、單字卡、書架）、顯化（現實覆寫、穿梭、念力、塔羅、夥伴、水晶月相、OC 工作室）、生活（日曆、記帳本、毛孩、肯定語）、信箱回憶（信箱、吟遊詩人、護照、籤詩紀錄）、安心（安全屋、心情紀錄、避難小島）。每區記得上次停在哪個 App，首頁有「最近用過」；右上角是避難小島與設定。
+- **塔羅共鳴**：抽到的牌決定今日共鳴（大阿爾克那對應各標籤），當天相關任務加成。
+- **安全屋**：可設 4–8 位數 PIN（PBKDF2 雜湊，不存明文），可加指紋／臉部解鎖。
 - **系統連動**：任務標籤分技能經驗（主技能全額、相關技能 40%）；技能被動影響扭蛋免費次數、保底、合成退料、遠征、Boss 傷害；有門檻的任務寫清楚差什麼；今日共鳴讓某類任務加成；Boss 弱點標籤的任務也會扣血；主線鏈完成會跳出慶祝。
 - **預算**：每週真實獎勵額度 NT$500（市集頂端固定顯示）；超過就自動進冷靜箱，下週一亮起。花錢的扭蛋獎品也算在內。
 - **內容包**：`assets/content_v6.json` 由 `tools/gen_content_v6.py` 從網頁版 v6 轉出，第一次啟動依 id 合併進資料庫，不覆蓋玩家改過的資料。
