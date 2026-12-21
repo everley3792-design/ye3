@@ -61,7 +61,9 @@ jobs:
         run: |
           chmod +x gradlew
           if [ -f app/src/main/java/app/everley/lifaos/ui/screens/settings/SettingsScreen.kt ]; then
-            ./gradlew assembleDebug --no-daemon --stacktrace
+            # 正式版：R8 縮減與資源壓縮（同一把金鑰簽章，可直接覆蓋安裝舊版）
+            ./gradlew assembleRelease --no-daemon --stacktrace
+            ls -la app/build/outputs/apk/release/
             echo "apk=true" >> "$GITHUB_OUTPUT"
           else
             ./gradlew :app:compileDebugKotlin --no-daemon --stacktrace
@@ -72,8 +74,8 @@ jobs:
         if: steps.build.outputs.apk == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: app-debug.apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: app-release.apk
+          path: app/build/outputs/apk/release/app-release.apk
           archive: false
           if-no-files-found: error
           retention-days: 30
@@ -88,7 +90,7 @@ jobs:
           if ! gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null | grep -qx 'LifaOS-native-7.0.0.apk'; then
             if gh release download native-latest -p LifaOS-native.apk -O LifaOS-native-7.0.0.apk 2>/dev/null; then gh release upload native-latest LifaOS-native-7.0.0.apk; fi
           fi
-          cp app/build/outputs/apk/debug/app-debug.apk LifaOS-native.apk
+          cp app/build/outputs/apk/release/app-release.apk LifaOS-native.apk
           if ! gh release view native-latest >/dev/null 2>&1; then
             gh release create native-latest --target lifa-os-native --prerelease \
               --title "Lifa OS 原生版（最新）" \

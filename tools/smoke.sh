@@ -41,11 +41,11 @@ tap_text() {
 }
 
 # 導覽對話框的「跳過」（pixel_6 1080×2400；uiautomator 遇到無限動畫會等不到 idle，所以直接點座標）
-for k in 1 2 3 4; do
-  if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1 && ! grep -q 'text="跳過"' "$OUT/ui.xml"; then
+for k in 1 2 3 4 5 6; do
+  if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1 && ! grep -q 'text="跳過"\|text="收下"' "$OUT/ui.xml"; then
     break
   fi
-  tap_text "跳過" || adb shell input tap 354 1518
+  tap_text "收下" || tap_text "跳過" || adb shell input tap 354 1518
   sleep 4
 done
 adb exec-out screencap -p > "$OUT/01_home.png"
@@ -60,6 +60,9 @@ for r in guild timers bounty boss shop gacha vault pockets fortune craft bag exp
   adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE "$r" >/dev/null
   sleep 4
   adb exec-out screencap -p > "$OUT/${i}_$r.png"
+  adb shell input swipe 540 1900 540 900 300
+  sleep 2
+  adb exec-out screencap -p > "$OUT/${i}_${r}_b.png"
   if ! adb shell pidof $PKG >/dev/null; then echo "CRASH after opening $r"; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 8; fi
   i=$((i+1))
 done

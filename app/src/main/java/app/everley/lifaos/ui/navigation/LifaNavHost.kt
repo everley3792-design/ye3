@@ -205,6 +205,9 @@ private fun TimerMiniPill(vm: LifaViewModel, hidden: Boolean, onOpen: () -> Unit
 private fun PopupHost(vm: LifaViewModel) {
     val queue = remember { mutableStateListOf<RewardPopup>() }
     LaunchedEffect(Unit) { vm.popups.collect { queue.add(it) } }
+    // 第一次打開時先看完歡迎導覽，獎勵彈窗排隊等著，不要疊在一起
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    if (!prefs.onboarded) return
     val top = queue.firstOrNull() ?: return
     ItemGetDialog(
         title = top.title,
