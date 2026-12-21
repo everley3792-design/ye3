@@ -119,20 +119,24 @@ fun CrudSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = state,
-        shape = LifaShape.sheet,
-        containerColor = p.paper,
+        shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
+        containerColor = p.surface,
         modifier = modifier,
     ) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
                 .padding(horizontal = LifaTheme.sizes.gutter).padding(bottom = 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(p.tint(p.mint)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 22.dp, tint = p.inkOf(p.mint)) }
-                Spacer(Modifier.width(12.dp))
-                Text((if (isNew) "新增" else "編輯") + title, style = MaterialTheme.typography.headlineSmall, color = p.ink)
+            val app = LifaTheme.app
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(p.mix(app, 0.16f)).padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(32.dp).clip(CircleShape).background(app), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 19.dp, tint = androidx.compose.ui.graphics.Color.White) }
+                Spacer(Modifier.width(8.dp))
+                Text((if (isNew) "新增" else "編輯") + title, style = MaterialTheme.typography.titleLarge, color = p.ink)
             }
-            if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+            if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 10.dp))
             fields.forEach { f ->
                 Spacer(Modifier.size(14.dp))
                 FieldEditor(f, values[f.key]) { v -> values[f.key] = v; error = null }
@@ -174,19 +178,19 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
     val p = LifaTheme.colors
     val ctx = LocalContext.current
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = p.mint, unfocusedBorderColor = p.line, focusedContainerColor = p.surface, unfocusedContainerColor = p.surface,
-        focusedTextColor = p.ink, unfocusedTextColor = p.ink, cursorColor = p.mint, focusedLabelColor = p.ink2, unfocusedLabelColor = p.ink2,
+        focusedBorderColor = p.sel2, unfocusedBorderColor = p.line2, focusedContainerColor = p.paper, unfocusedContainerColor = p.paper,
+        focusedTextColor = p.ink, unfocusedTextColor = p.ink, cursorColor = p.ink, focusedLabelColor = p.ink2, unfocusedLabelColor = p.ink2,
     )
     Column(Modifier.fillMaxWidth()) {
         if (f !is FieldSpec.Text && f !is FieldSpec.Number && f !is FieldSpec.Lines && f !is FieldSpec.Toggle) {
-            Text(f.label, style = MaterialTheme.typography.titleSmall, color = p.ink)
+            Text(f.label, style = MaterialTheme.typography.labelLarge, color = p.ink2)
             Spacer(Modifier.size(6.dp))
         }
         when (f) {
             is FieldSpec.Text -> OutlinedTextField(
                 value = value as? String ?: "", onValueChange = { onChange(it) }, label = { Text(f.label) },
                 placeholder = { if (f.placeholder.isNotEmpty()) Text(f.placeholder, color = p.ink3) },
-                singleLine = !f.multiline, minLines = if (f.multiline) 3 else 1, shape = RoundedCornerShape(18.dp), colors = fieldColors,
+                singleLine = !f.multiline, minLines = if (f.multiline) 3 else 1, shape = RoundedCornerShape(20.dp), colors = fieldColors,
                 modifier = Modifier.fillMaxWidth(),
             )
             is FieldSpec.Number -> {
@@ -197,7 +201,7 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
                         text = t.filter { it.isDigit() || it == '.' || it == '-' }
                         text.toDoubleOrNull()?.let { onChange(it.coerceIn(f.min, f.max)) }
                     },
-                    label = { Text(f.label) }, singleLine = true, shape = RoundedCornerShape(18.dp), colors = fieldColors,
+                    label = { Text(f.label) }, singleLine = true, shape = RoundedCornerShape(20.dp), colors = fieldColors,
                     keyboardOptions = KeyboardOptions(keyboardType = if (f.decimals > 0) KeyboardType.Decimal else KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -248,7 +252,7 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
                 var text by remember { mutableStateOf(cur.joinToString("\n")) }
                 OutlinedTextField(
                     value = text, onValueChange = { t -> text = t; onChange(t.lines().map { it.trim() }.filter { it.isNotEmpty() }) },
-                    label = { Text(f.label) }, minLines = 3, shape = RoundedCornerShape(18.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth(),
+                    label = { Text(f.label) }, minLines = 3, shape = RoundedCornerShape(20.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth(),
                 )
             }
             is FieldSpec.Date -> {

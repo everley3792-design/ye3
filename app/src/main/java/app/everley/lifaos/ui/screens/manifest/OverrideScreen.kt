@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/manifest/OverrideScreen.kt
 package app.everley.lifaos.ui.screens.manifest
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,7 +108,46 @@ fun OverrideScreen(scope: AppScope) {
                 }
             }
         }
-        if (seg == "params") item { ChoiceChipRow(listOf(ChipOption("", "全部")) + domains.map { ChipOption(it.id, it.name, it.icon) }, dom, { dom = it }) }
+        if (seg == "params") item {
+            // 網頁版的「LAW OF ASSUMPTION 現實覆寫面板」頂部卡
+            val sliders = overrides.filter { it.mode != OverrideMode.CHOICE && it.target != it.baseline }
+            val avg = if (sliders.isEmpty()) 0f else sliders.map { ((it.current - it.baseline) / (it.target - it.baseline)).toFloat().coerceIn(0f, 1f) }.average().toFloat()
+            val all4d = overrides.count { it.showSide == "4D" } >= overrides.size / 2
+            LifaCard(accent = p.indigo) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("LAW OF ASSUMPTION", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp), color = p.ink2)
+                        Text("現實覆寫面板", style = MaterialTheme.typography.headlineMedium, color = p.ink)
+                        Text("在這裡，數值不是在「追」，而是在「確認」——它已經是我的現實。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 4.dp))
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    app.everley.lifaos.ui.components.RingProgress(avg, Modifier.size(58.dp), color = p.star, stroke = 7.dp) {
+                        Text("${(avg * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, color = p.ink)
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(50)).background(p.mix(p.ink, if (p.isDark) 0.2f else 0.08f)).padding(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    listOf("3D" to "3D 舊劇本", "4D" to "4D 已實現設定").forEach { (k, l) ->
+                        val on = (k == "4D") == all4d
+                        Text(
+                            l, style = MaterialTheme.typography.labelLarge, color = if (on) p.surface else p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (on) p.ink else androidx.compose.ui.graphics.Color.Transparent)
+                                .clickable { overrides.filter { it.showSide != k }.forEach { o -> vm.save(o.copy(showSide = k)) } }.padding(vertical = 10.dp),
+                        )
+                    }
+                }
+                Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NookButton("立即覆寫", {
+                        val o = sliders.minByOrNull { (it.current - it.baseline) / (it.target - it.baseline) } ?: overrides.firstOrNull() ?: return@NookButton
+                        val id = o.id; vm.act("覆寫：${o.label}", "wand") { overrideNow(id) }; ritual = o
+                    }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "wand")
+                    NookButton("顯化紀錄 ${logs.size}", { seg = "log" }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "list")
+                }
+            }
+        }
+        if (seg == "params") item { ChoiceChipRow(listOf(ChipOption("", "全部", count = overrides.size)) + domains.map { d -> ChipOption(d.id, d.name, d.icon, overrides.count { it.domainId == d.id }) }, dom, { dom = it }) }
         if (seg == "params") {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

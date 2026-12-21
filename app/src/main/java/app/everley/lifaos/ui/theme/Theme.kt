@@ -40,7 +40,7 @@ val LocalAppColor = androidx.compose.runtime.compositionLocalOf { androidx.compo
 val LocalLifaSizes = staticCompositionLocalOf { LifaSizes(minTouch = 48.dp, bigTouch = 56.dp, gutter = 16.dp, gap = 12.dp) }
 
 /**
- * Lifa OS 主題：三種免費主題（動森晨光 Nook／黃昏 Switch／深紫星空 Twilight）＋低刺激模式。
+ * Lifa OS 主題：三種免費主題（島嶼晨光／蜜桃午後／黃昏星空）＋低刺激模式。
  * fontScale：1.0 標準、1.15 大、1.3 特大。
  */
 @Composable

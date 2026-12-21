@@ -1,6 +1,12 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/quests/GuildScreen.kt
 package app.everley.lifaos.ui.screens.quests
 
+import app.everley.lifaos.ui.components.TagChip
+import app.everley.lifaos.data.repository.GameMath
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -89,6 +95,7 @@ fun GuildScreen(scope: AppScope) {
     val chains by vm.chains.collectAsStateWithLifecycle()
     val locks by vm.locks.collectAsStateWithLifecycle()
     val player by vm.player.collectAsStateWithLifecycle()
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(QuestTier.DAILY) }
     var editing by remember { mutableStateOf<QuestEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -100,8 +107,9 @@ fun GuildScreen(scope: AppScope) {
         ChipOption(TAB_LATER, "改天再試", "leaf", quests.count { it.status == QuestStatus.LATER })
 
     Column {
-        ChoiceChipRow(tierOptions, tab, { tab = it }, Modifier.padding(horizontal = 8.dp))
         ScreenList {
+            item { EnergyCard(vm, prefs.energy) }
+            item { ChoiceChipRow(tierOptions, tab, { tab = it }) }
             if (player.resonanceToday() == null && tab != TAB_LATER) item { ResonancePicker(vm) }
             when (tab) {
                 TAB_CHAINS -> chainSection(quests, chains, locks, vm) { editing = it }
@@ -129,16 +137,21 @@ fun GuildScreen(scope: AppScope) {
                     val done = inTier.filter { it.status == QuestStatus.DONE }
                     item { TierHeader(tab, scope) }
                     item {
-                        SectionHeader("${QuestTier.label(tab)}　${done.size}/${inTier.count { it.status != QuestStatus.LATER }}") {
-                            NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus")
-                        }
+                        SectionHeader("${QuestTier.label(tab)}　${done.size}/${inTier.count { it.status != QuestStatus.LATER }}")
                     }
                     if (open.isEmpty() && locked.isEmpty()) item { EmptyState(if (done.isEmpty()) "這一階還沒有任務，點「新增」放一個進來。" else "這一階都蓋好章了！", icon = "flag") }
-                    open.forEach { q ->
+                    val recIds = GameMath.recommended(open, prefs.energy, 3).map { it.id }.toSet()
+                    val recLabel = when (prefs.energy) { app.everley.lifaos.data.preferences.EnergyMode.LOW -> "低門檻推薦"; app.everley.lifaos.data.preferences.EnergyMode.SURGE -> "導流推薦"; else -> "推薦" }
+                    open.sortedBy { if (it.id in recIds) 0 else 1 }.forEach { q ->
                         item(key = q.id) {
-                            QuestCard(q, skills, player, null, onStamp = { vm.completeQuest(q.id) }, onLater = { vm.laterQuest(q.id) }, onToggleSub = { vm.toggleSubtask(q.id, it) }, onEdit = { editing = q }, chainName = chains.firstOrNull { it.id == q.chainId }?.name)
+                            QuestCard(
+                                q, skills, player, null, onStamp = { vm.completeQuest(q.id) }, onLater = { vm.laterQuest(q.id) }, onToggleSub = { vm.toggleSubtask(q.id, it) }, onEdit = { editing = q },
+                                chainName = chains.firstOrNull { it.id == q.chainId }?.name, recommended = if (q.id in recIds) recLabel else null,
+                                onStarter = { vm.startStarter(q.id); scope.open("timers") },
+                            )
                         }
                     }
+                    item { app.everley.lifaos.ui.components.AddTile("新增${QuestTier.label(tab)}", { creating = true }) }
                     if (locked.isNotEmpty()) {
                         item { SectionHeader("還沒解鎖") }
                         locked.forEach { q -> item(key = q.id) { LockedQuestCard(q, locks[q.id].orEmpty(), onEdit = { editing = q }) } }
@@ -205,7 +218,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.chainSection(
     }
 }
 
-/** 一張可以蓋章的任務卡（首頁推薦與公會共用）。 */
+/**
+ * 任務卡（網頁版 .quest）：左邊 44dp 完成圈、左緣一條標籤色的細條，標題、時間／獎勵／標籤小膠囊，
+ * 下面是「5 分鐘起步／改天再試／編輯」。推薦的任務有黃色外框和頂端的「推薦」小牌。
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuestCard(
@@ -218,48 +234,57 @@ fun QuestCard(
     onToggleSub: (String) -> Unit,
     onEdit: (() -> Unit)? = null,
     chainName: String? = null,
+    recommended: String? = null,
+    onStarter: (() -> Unit)? = null,
 ) {
     val p = LifaTheme.colors
     val plan = remember(q, skills) { Links.skillPlan(q, skills) }
     val res = player.resonanceToday()
     val skill = skills.firstOrNull { it.id == plan.prim }
-    LifaCard(accent = if (res != null && res in plan.tags) p.star else null) {
-        Row(verticalAlignment = Alignment.Top) {
+    val strip = plan.tags.firstOrNull()?.let { LifaTags.get(it)?.colorHex }?.let { app.everley.lifaos.ui.theme.hexColor(it) } ?: LifaTheme.app
+    val shape = RoundedCornerShape(26.dp)
+    Box(Modifier.fillMaxWidth().then(if (recommended != null) Modifier.border(3.dp, p.sel, shape) else Modifier).clip(shape).background(if (res != null && res in plan.tags) p.mix(p.star, 0.14f) else p.surface)) {
+        Box(Modifier.padding(top = 14.dp).width(6.dp).height(48.dp).clip(RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)).background(strip.copy(alpha = 0.9f)))
+        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Top) {
+            if (lockReason == null) app.everley.lifaos.ui.screens.home.QCheck(false, onStamp)
+            else Box(Modifier.size(44.dp).clip(CircleShape).background(p.paper), contentAlignment = Alignment.Center) { LifaIcon("lock", null, size = 20.dp, tint = p.ink3) }
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(QuestTier.label(q.tier), style = MaterialTheme.typography.labelSmall, color = p.ink3)
-                    if (chainName != null) { Spacer(Modifier.width(6.dp)); Text("・$chainName 第 ${q.chainStep} 步", style = MaterialTheme.typography.labelSmall, color = p.ink3) }
+                if (chainName != null) Text("$chainName・第 ${q.chainStep} 步", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+                Text(q.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), color = p.ink, modifier = Modifier.padding(end = if (recommended != null) 34.dp else 0.dp))
+                if (q.note.isNotBlank()) Text(q.note, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
+                FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (q.durationMin > 0) TagChip("${q.durationMin} 分", icon = "timer")
+                    TagChip("+${q.rewardBells}", icon = "bells", accent = p.star)
+                    if (q.rewardTickets > 0) TagChip("+${q.rewardTickets}", icon = "ticket", accent = p.indigo)
+                    if (q.rewardSeals > 0) TagChip("+${q.rewardSeals}", icon = "star", accent = p.orange)
+                    plan.tags.forEach { TagPill(it, glow = it == res) }
+                    if (skill != null) TagChip("${skill.name} Lv.${skill.level}", icon = "tree", accent = p.leaf)
                 }
-                Text(q.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                Text("約 ${q.durationMin} 分鐘" + (skill?.let { "・${it.name} Lv.${it.level}" } ?: ""), style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                if (q.target > 1) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                        LifaProgressBar(q.progress.toFloat() / q.target, Modifier.weight(1f), height = 8.dp, color = p.orange)
+                        Spacer(Modifier.width(8.dp))
+                        Text("${q.progress}/${q.target}", style = MaterialTheme.typography.labelMedium, color = p.ink2)
+                    }
+                }
+                if (q.subtasks.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    q.subtasks.forEach { s -> SubtaskRow(s) { onToggleSub(s.id) } }
+                }
+                if (lockReason != null) Text("還鎖著：$lockReason", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
+                else FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (onStarter != null) NookButton("5 分鐘起步", onStarter, kind = ButtonKind.SOFT, icon = "bolt", small = true)
+                    if (q.target > 1) NookButton("+1 進度", onStamp, kind = ButtonKind.SOFT, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.STAMP)
+                    NookButton("改天再試", onLater, kind = ButtonKind.GHOST, icon = "leaf", small = true)
+                    if (onEdit != null) NookButton("編輯", onEdit, kind = ButtonKind.GHOST, icon = "edit", small = true)
+                }
             }
-            if (onEdit != null) IconCircleButton("edit", "編輯「${q.title}」", onEdit, size = 40.dp, background = p.surface2)
         }
-        if (q.note.isNotBlank()) Text(q.note, style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
-        if (plan.tags.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { plan.tags.forEach { TagPill(it, glow = it == res) } }
-        }
-        if (q.target > 1) {
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LifaProgressBar(q.progress.toFloat() / q.target, Modifier.weight(1f), height = 8.dp)
-                Spacer(Modifier.width(8.dp))
-                Text("${q.progress}/${q.target}", style = MaterialTheme.typography.labelMedium, color = p.ink2)
-            }
-        }
-        if (q.subtasks.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            q.subtasks.forEach { s -> SubtaskRow(s) { onToggleSub(s.id) } }
-        }
-        CostRow(q.rewardBells, q.rewardTickets, q.rewardSeals, plus = true, modifier = Modifier.padding(top = 8.dp))
-        Spacer(Modifier.height(10.dp))
-        if (lockReason != null) {
-            Text("還鎖著：$lockReason", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-        } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NookButton(if (q.target > 1) "+1 進度" else "蓋章", onStamp, Modifier.weight(2f), kind = ButtonKind.LEAF, icon = "stamp", cue = app.everley.lifaos.audio.Cue.STAMP)
-            NookButton("改天", onLater, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "leaf")
-        }
+        if (recommended != null) Text(
+            recommended, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = Color(0xFF5A4520),
+            modifier = Modifier.align(Alignment.TopEnd).padding(end = 16.dp).clip(RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp)).background(p.sel).padding(horizontal = 10.dp, vertical = 3.dp),
+        )
     }
 }
 
@@ -270,7 +295,7 @@ private fun SubtaskRow(s: Subtask, onToggle: () -> Unit) {
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Checkbox, onClick = onToggle).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(24.dp).clip(CircleShape).background(if (s.done) p.leaf else p.surface2), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(24.dp).clip(CircleShape).background(if (s.done) p.leaf else p.paper).then(if (s.done) Modifier else Modifier.border(2.5.dp, p.line2, CircleShape)), contentAlignment = Alignment.Center) {
             if (s.done) LifaIcon("check", null, size = 16.dp, tint = p.surface)
         }
         Spacer(Modifier.width(10.dp))
@@ -483,5 +508,35 @@ private fun TierHeader(tier: String, scope: AppScope) {
             Text("一分鐘就能完成的小事。做一件就會蓋保底章、打開今天的寶箱。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
         }
         else -> Unit
+    }
+}
+
+/** 能量檔位卡（網頁版公會頂端）：低電量是冰藍、穩定是嫩綠、導流是靛紫。 */
+@Composable
+private fun EnergyCard(vm: LifaViewModel, m: app.everley.lifaos.data.preferences.EnergyMode) {
+    val p = LifaTheme.colors
+    val c = when (m) { app.everley.lifaos.data.preferences.EnergyMode.LOW -> p.ice; app.everley.lifaos.data.preferences.EnergyMode.SURGE -> p.indigo; else -> p.leaf }
+    LifaCard(accent = c, padding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(p.surface), contentAlignment = Alignment.Center) {
+                LifaIcon(app.everley.lifaos.ui.navigation.ENERGY_ICON.getValue(m), null, size = 22.dp, tint = p.ink)
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(m.label, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                Text(
+                    when (m) {
+                        app.everley.lifaos.data.preferences.EnergyMode.LOW -> "低電量的日子，只留下 1～5 分鐘的小事。休息也算數。"
+                        app.everley.lifaos.data.preferences.EnergyMode.SURGE -> "能量很多的時候，把它導進創作；花錢的事先放進冷靜箱。"
+                        else -> "照著自己的節奏，一步一步就好。"
+                    }, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2,
+                )
+            }
+        }
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            app.everley.lifaos.data.preferences.EnergyMode.entries.forEach { e ->
+                app.everley.lifaos.ui.components.Chip(e.short, e == m, { vm.setEnergy(e) }, icon = app.everley.lifaos.ui.navigation.ENERGY_ICON.getValue(e))
+            }
+        }
     }
 }

@@ -1,5 +1,7 @@
 package app.everley.lifaos.ui.navigation
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeOut
@@ -81,13 +83,18 @@ fun AppIntroCard(appId: String, modifier: Modifier = Modifier) {
     val p = LifaTheme.colors
     AnimatedVisibility(visible, exit = fadeOut() + shrinkVertically()) {
         Row(
-            modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(RoundedCornerShape(20.dp)).background(p.tint(p.star, 0.35f)).padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+            modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp).clip(RoundedCornerShape(26.dp)).background(p.mix(p.sel, 0.2f))
+                .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LifaIcon("bulb", null, size = 20.dp, tint = p.inkOf(p.star))
-            Spacer(Modifier.width(8.dp))
-            Text(msg, style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.weight(1f))
-            NookButton("知道了", { AppIntro.markSeen(ctx, appId); visible = false }, kind = ButtonKind.SOFT)
+            LifaIcon("bulb", null, size = 20.dp, tint = p.orange)
+            Spacer(Modifier.width(10.dp))
+            Text(msg, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, lineHeight = 17.sp), color = p.ink, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                "知道了", style = MaterialTheme.typography.labelSmall, color = p.ink,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(p.mix(p.sel, 0.45f)).clickable { AppIntro.markSeen(ctx, appId); visible = false }.padding(horizontal = 12.dp, vertical = 9.dp),
+            )
         }
     }
 }

@@ -1,6 +1,17 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/timers/TimersScreen.kt
 package app.everley.lifaos.ui.screens.timers
 
+import app.everley.lifaos.ui.components.LifaIcon
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,28 +85,41 @@ fun TimersScreen(scope: AppScope) {
 
     ScreenList {
         if (snap.active) item { ActiveTimerCard(vm, snap) }
-        else item {
-            LifaCard(accent = p.ice) {
-                Text("只要開始就好", style = MaterialTheme.typography.titleLarge, color = p.ink)
-                Text("5 分鐘後想停就停，停下來也算完成一次起步。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                Spacer(Modifier.height(10.dp))
-                NookButton("5 分鐘起步鐘", { vm.startStarter() }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "timer", big = true)
-            }
-        }
+        else item { StarterCard { vm.startStarter() } }
 
         if (!snap.active) {
             item { SectionHeader("番茄鐘") }
             item {
                 LifaCard {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        app.everley.lifaos.ui.components.RingProgress(0.25f, Modifier.size(200.dp), color = p.mint, stroke = 14.dp) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("%d:00".format(work), style = MaterialTheme.typography.displayMedium.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink)
+                                Text("專注一下下", style = MaterialTheme.typography.labelSmall, color = p.ink2)
+                            }
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(50)).background(p.mix(p.ink, if (p.isDark) 0.2f else 0.08f)).padding(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        listOf(25 to 5, 45 to 15, 50 to 10).forEach { (w, r) ->
+                            val on = work == w && rest == r
+                            Text(
+                                "$w/$r", style = MaterialTheme.typography.labelLarge, color = if (on) p.surface else p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (on) p.ink else androidx.compose.ui.graphics.Color.Transparent)
+                                    .clickable { work = w; rest = r }.padding(vertical = 10.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Stepper(work, { work = it }, Modifier.fillMaxWidth(), min = 5, max = 90, step = 5, label = "專注（分鐘）")
                     Spacer(Modifier.height(6.dp))
                     Stepper(rest, { rest = it }, Modifier.fillMaxWidth(), min = 0, max = 30, step = 1, label = "休息（分鐘）")
                     Spacer(Modifier.height(6.dp))
-                    Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "輪數")
-                    Spacer(Modifier.height(8.dp))
-                    Text("每分鐘專注都會打目前的 Boss，也會累積技能經驗。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                    Spacer(Modifier.height(8.dp))
-                    NookButton("開始 ${work} 分鐘 × $rounds", { vm.startPomodoro(work, rest, rounds) }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true)
+                    Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "循環數")
+                    Text("每分鐘專注都會打目前的 Boss，也會累積技能經驗。", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+                    NookButton("開始專注", { vm.startPomodoro(work, rest, rounds) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
                 }
             }
         }
@@ -222,6 +246,33 @@ private fun LifeTimerGrid(vm: LifaViewModel, cards: List<TimerPresetEntity>, onE
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
+        }
+    }
+}
+
+/** ADHD 起步鐘（網頁版 .starter-btn）：星黃色卡片中間一顆會呼吸的大黃按鈕。 */
+@Composable
+private fun StarterCard(onStart: () -> Unit) {
+    val p = LifaTheme.colors
+    val motion = LifaTheme.motion
+    val br = if (motion.enabled) androidx.compose.animation.core.rememberInfiniteTransition(label = "st")
+        .animateFloat(1f, 1.04f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600), androidx.compose.animation.core.RepeatMode.Reverse), label = "b").value else 1f
+    LifaCard(accent = p.star) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("ADHD 起步鐘", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp), color = p.ink2)
+            Box(Modifier.padding(vertical = 18.dp).size(212.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(212.dp).scale(br).clip(CircleShape).background(p.star.copy(alpha = 0.14f)))
+                Box(Modifier.size(184.dp).scale(br).clip(CircleShape).background(p.star.copy(alpha = 0.30f)))
+                Column(
+                    Modifier.size(160.dp).scale(br).clip(CircleShape).background(p.star).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onStart),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                ) {
+                    LifaIcon("bolt", null, size = 26.dp, tint = p.onStar)
+                    Text("5", style = MaterialTheme.typography.displayMedium.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.onStar)
+                    Text("分鐘啟動鐘", style = MaterialTheme.typography.labelLarge, color = p.onStar)
+                }
+            }
+            Text("只要開始 5 分鐘，時間到想停就停，開始本身就值得獎勵。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }

@@ -23,7 +23,7 @@ import javax.crypto.spec.PBEKeySpec
 private val Context.lifaPrefs: DataStore<Preferences> by preferencesDataStore(name = "lifa_prefs")
 
 /** 三種護眼主題，一律免費，絕不放進商城。 */
-enum class ThemeMode(val label: String) { NOOK("動森晨光 Nook"), SWITCH("黃昏 Switch"), TWILIGHT("深紫星空 Twilight") }
+enum class ThemeMode(val label: String) { NOOK("島嶼晨光"), SWITCH("蜜桃午後"), TWILIGHT("黃昏星空") }
 
 /** 三檔能量：低電量求生（鬱期）／穩定推進／躁期能量導流。 */
 enum class EnergyMode(val label: String, val short: String) {
