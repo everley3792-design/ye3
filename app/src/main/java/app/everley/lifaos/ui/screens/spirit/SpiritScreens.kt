@@ -1,6 +1,13 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/spirit/SpiritScreens.kt
 package app.everley.lifaos.ui.screens.spirit
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -225,20 +232,32 @@ fun TelekinesisScreen(scope: AppScope) {
     ScreenList {
         item {
             LifaCard(accent = p.ice) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Pinwheel(spinning = startAt > 0 || result == "moved", clockwise = direction != "ccw", size = 120.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(if (startAt > 0) "專注中…" else "準備好就開始", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                        Text(if (startAt > 0) "%d:%02d".format(elapsed / 60000, (elapsed / 1000) % 60) else "累積 $total 分鐘・${logs.size} 次", style = MaterialTheme.typography.headlineSmall, color = p.inkOf(p.ice))
-                        Text("呼吸放慢，想像能量從掌心流向風車。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Pinwheel(spinning = startAt > 0 || result == "moved", clockwise = direction != "ccw", size = 150.dp)
+                    Text(
+                        if (startAt > 0) "%02d:%02d".format(elapsed / 60000, (elapsed / 1000) % 60) else "00:00",
+                        style = MaterialTheme.typography.displayMedium.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink, modifier = Modifier.padding(top = 6.dp),
+                    )
+                    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (TK_DIRS + Option("still", "靜止")).forEach { o -> app.everley.lifaos.ui.components.Chip(o.label, direction == o.value, { direction = if (direction == o.value) "" else o.value }) }
+                    }
+                    if (startAt > 0) NookButton("結束並帶入時間", {
+                        minutes = ((System.currentTimeMillis() - startAt) / 60000L).toInt().coerceAtLeast(1); startAt = 0L
+                    }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.SOFT, icon = "pause", big = true)
+                    else NookButton("開始意念聚焦", { startAt = System.currentTimeMillis(); elapsed = 0 }, Modifier.fillMaxWidth().padding(top = 12.dp), icon = "eye", big = true)
+                    Text("放鬆眉心，把注意力輕輕放在葉片邊緣。觀察就好，不需要用力。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
+        }
+        item {
+            val common = logs.groupBy { it.direction }.filterKeys { it.isNotBlank() }.maxByOrNull { it.value.size }?.key
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("練習次數" to "${logs.size}", "累積時間" to "$total 分", "最常見" to (TK_DIRS.firstOrNull { it.value == common }?.label ?: "—")).forEach { (k, v) ->
+                    Column(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(p.surface).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(k, style = MaterialTheme.typography.labelSmall, color = p.ink2)
+                        Text(v, style = MaterialTheme.typography.titleLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink)
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                if (startAt > 0) NookButton("結束並帶入時間", {
-                    minutes = ((System.currentTimeMillis() - startAt) / 60000L).toInt().coerceAtLeast(1); startAt = 0L
-                }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "pause")
-                else NookButton("開始計時", { startAt = System.currentTimeMillis(); elapsed = 0 }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "play")
             }
         }
         item {
@@ -247,7 +266,6 @@ fun TelekinesisScreen(scope: AppScope) {
                 ChoiceChipRow(TK_TOOLS.map { ChipOption(it, it) }, tool, { tool = it })
                 Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 120, step = 5, label = "分鐘")
                 ChoiceChipRow(TK_RESULTS.map { ChipOption(it.value, it.label) }, result, { result = it })
-                ChoiceChipRow(TK_DIRS.map { ChipOption(it.value, it.label) }, direction, { direction = if (direction == it) "" else it })
                 OutlinedTextField(feeling, { feeling = it }, Modifier.fillMaxWidth(), label = { Text("手上的感覺（溫熱、刺麻、壓力…）") })
                 OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("備註（可空白）") })
                 Spacer(Modifier.height(8.dp))
@@ -311,6 +329,7 @@ fun TarotScreen(scope: AppScope) {
                 selected?.let { d -> NookButton("編輯牌組", { editDeck = d }, kind = ButtonKind.GHOST, icon = "edit") }
             }
         }
+        item { DailyTarotCard(last) { vm.tarot(question.trim()) } }
         item {
             LifaCard(accent = selected?.colorHex?.let { hexColor(it) } ?: p.indigo) {
                 OutlinedTextField(question, { question = it }, Modifier.fillMaxWidth(), label = { Text("想問的事（可空白）") })
@@ -504,5 +523,43 @@ fun CrystalsScreen(scope: AppScope) {
             onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), meaning = v.str("meaning"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, size = v.str("size"), cleanseEveryDays = v.int("cleanseEveryDays").coerceAtLeast(1), acquiredAt = v.str("acquiredAt"), note = v.str("note")), v.str("name").trim()); null },
             onDelete = editing?.let { e -> { vm.delete(e) } },
         )
+    }
+}
+
+/** 每日一牌（網頁版）：還沒抽時是一張斜紋牌背，點一下翻面；翻開後是木框牌面。低刺激模式不翻轉。 */
+@Composable
+private fun DailyTarotCard(d: TarotDraw?, onDraw: () -> Unit) {
+    val p = LifaTheme.colors
+    val motion = LifaTheme.motion
+    val rot by androidx.compose.animation.core.animateFloatAsState(if (d != null) 180f else 0f, androidx.compose.animation.core.tween(if (motion.enabled) 600 else 0), label = "flip")
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(168.dp, 252.dp).graphicsLayer { rotationY = rot; cameraDistance = 16f * density }
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                .background(if (rot <= 90f) p.mix(p.indigo, 0.35f) else p.surface)
+                .border(4.dp, p.wood, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                .clickable(enabled = d == null, onClick = onDraw),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (rot <= 90f) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(10.dp)) {
+                    val step = 16.dp.toPx()
+                    var x = -size.height
+                    while (x < size.width) {
+                        drawLine(p.surface.copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset(x, size.height), androidx.compose.ui.geometry.Offset(x + size.height, 0f), strokeWidth = 5.dp.toPx())
+                        x += step
+                    }
+                }
+                Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.star), contentAlignment = Alignment.Center) { LifaIcon("star", null, size = 34.dp, tint = p.indigo) }
+            } else if (d != null) {
+                Column(Modifier.graphicsLayer { rotationY = 180f }.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(if (d.reading.reversed) "逆位" else "正位", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+                    LifaIcon(d.card.art.ifBlank { "cards" }, null, size = 64.dp, tint = p.inkOf(p.indigo), modifier = Modifier.padding(vertical = 14.dp).graphicsLayer { rotationZ = if (d.reading.reversed) 180f else 0f })
+                    Text(d.card.name, style = MaterialTheme.typography.titleLarge, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(d.card.nameEn, style = MaterialTheme.typography.labelSmall, color = p.ink3, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+        }
+        Text(if (d == null) "點一下翻開今天的牌・每天一張，慢慢收集。" else "今天的牌已經翻開了，明天再來。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 10.dp))
     }
 }

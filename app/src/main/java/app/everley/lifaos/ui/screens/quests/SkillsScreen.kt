@@ -67,7 +67,20 @@ fun SkillsScreen(scope: AppScope) {
     var expanded by rememberSaveable { mutableStateOf("") }
 
     ScreenList {
-        item { SectionHeader("生活技能 ${skills.size}") { NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus") } }
+        if (skills.size >= 3) item {
+            LifaCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${skills.size} 大生活技能", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                    app.everley.lifaos.ui.components.TagChip("總等級 ${skills.sumOf { it.level }}", accent = p.star)
+                }
+                app.everley.lifaos.ui.components.RadarChart(
+                    skills.map { it.level.toFloat() }, skills.map { app.everley.lifaos.ui.theme.hexColor(it.colorHex) },
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp), maxValue = maxOf(10f, skills.maxOf { it.level }.toFloat()),
+                )
+                Text("任務會依標籤同時餵好幾項技能；Lv.3、5、8、10 會解鎖真的有效果的被動。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        item { SectionHeader("生活技能 ${skills.size}") { NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus", small = true) } }
         item { Text("蓋章時依任務標籤分經驗：主技能全額，相關技能也會分到一點。點卡片看被動。", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
         if (skills.isEmpty()) item { EmptyState("還沒有技能，新增一個你想慢慢養大的能力。", icon = "tree") }
         skills.forEach { s ->
