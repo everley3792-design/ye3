@@ -98,22 +98,20 @@ fun BossScreen(scope: AppScope) {
                 val c = hexColor(b.colorHex)
                 LifaCard(accent = c) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        BossGlyph(b, Modifier.size(116.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(b.name, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f))
-                                IconCircleButton("edit", "編輯 ${b.name}", { editing = b }, size = 40.dp, background = p.surface)
-                            }
-                            if (b.elite) Text("菁英", style = MaterialTheme.typography.labelSmall, color = p.inkOf(p.coral))
-                            if (b.desc.isNotBlank()) Text(b.desc, style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                        }
+                        TagChip("永不回血", accent = p.leaf)
+                        Spacer(Modifier.weight(1f))
+                        IconCircleButton("edit", "編輯 ${b.name}", { editing = b }, size = 36.dp, background = p.surface)
                     }
-                    Spacer(Modifier.height(10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        LifaProgressBar(b.hp.toFloat() / b.hpMax.coerceAtLeast(1), Modifier.weight(1f), color = p.coral, marks = listOf(0.5f))
-                        Spacer(Modifier.width(8.dp))
-                        Text("${b.hp}/${b.hpMax}${if (b.unit == BossUnit.MINUTES) " 分" else " 步"}", style = MaterialTheme.typography.labelLarge, color = p.ink2)
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        BossGlyph(b, Modifier.size(150.dp))
+                        Text(b.name + if (b.elite) "・菁英" else "", style = MaterialTheme.typography.headlineSmall, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        if (b.desc.isNotBlank()) Text(b.desc, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    LifaProgressBar(b.hp.toFloat() / b.hpMax.coerceAtLeast(1), color = p.coral, height = 14.dp, marks = listOf(0.5f))
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        Text("HP ${b.hp} / ${b.hpMax}${if (b.unit == BossUnit.MINUTES) " 專注分鐘" else " 步"}", style = MaterialTheme.typography.labelSmall, color = p.ink, modifier = Modifier.weight(1f))
+                        Text("${((1f - b.hp.toFloat() / b.hpMax.coerceAtLeast(1)) * 100).toInt()}% 已削減", style = MaterialTheme.typography.labelSmall, color = p.ink2)
                     }
                     if (b.phase2) Text(b.phaseLine.ifBlank { "第二階段：牠開始認真了，但你也是。" }, style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.padding(top = 6.dp))
                     if (b.weak.isNotBlank()) {
@@ -130,9 +128,11 @@ fun BossScreen(scope: AppScope) {
                     } else {
                         Text("用番茄鐘或起步鐘專注，每分鐘都會造成傷害（偶爾會心一擊）。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
                         Spacer(Modifier.height(8.dp))
-                        NookButton("開始專注打牠", { scope.open("timers") }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "timer")
-                        Spacer(Modifier.height(6.dp))
-                        NookButton("沒用計時器？手動補記", { manual = true }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "edit")
+                        NookButton("5 分鐘起步鐘（5 傷害）", { vm.startStarter(); scope.open("timers") }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "bolt")
+                        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            NookButton("番茄鐘（整輪專注）", { scope.open("timers") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "timer", small = true)
+                            NookButton("我專注過了", { manual = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true)
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     Text("擊敗後獲得", style = MaterialTheme.typography.labelMedium, color = p.ink2)
