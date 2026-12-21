@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/common/Common.kt
 package app.everley.lifaos.ui.screens.common
 
+import app.everley.lifaos.data.repository.Currency
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,8 +139,8 @@ object Opts {
     val tiers: List<Option> = QuestTier.pyramid.map { Option(it, QuestTier.label(it)) }
     val energy: List<Option> = listOf(Option("any", "都可以")) + EnergyMode.entries.map { Option(it.name.lowercase(), it.label) }
     val tags: List<Option> = LifaTags.all.map { Option(it.id, it.name) }
-    val rewardTypes: List<Option> = listOf(
-        Option(RewardType.BELLS, "鈴錢"), Option(RewardType.TICKETS, "扭蛋券"), Option(RewardType.SEALS, "星輝印章"),
+    val rewardTypes: List<Option> get() = listOf(
+        Option(RewardType.BELLS, Currency.bells), Option(RewardType.TICKETS, Currency.tickets), Option(RewardType.SEALS, Currency.seals),
         Option(RewardType.FRAGMENT, "碎片"), Option(RewardType.REAL, "真實獎勵"), Option(RewardType.TITLE, "稱號詞彙"), Option(RewardType.ITEM, "道具"),
     )
     val rarities: List<Option> = listOf("N", "R", "SR", "SSR").map { Option(it, it) }
@@ -155,9 +156,9 @@ object Opts {
 
 /** 獎勵描述（通行證、寶箱、扭蛋獎品共用）。 */
 fun rewardText(r: RewardSpec, fragments: List<FragmentEntity>, items: List<ItemDefEntity> = emptyList()): String = when (r.type) {
-    RewardType.BELLS -> "鈴錢 ×${r.amount}"
-    RewardType.TICKETS -> "扭蛋券 ×${r.amount}"
-    RewardType.SEALS -> "星輝印章 ×${r.amount}"
+    RewardType.BELLS -> "${Currency.bells} ×${r.amount}"
+    RewardType.TICKETS -> "${Currency.tickets} ×${r.amount}"
+    RewardType.SEALS -> "${Currency.seals} ×${r.amount}"
     RewardType.FRAGMENT -> "${fragments.firstOrNull { it.id == r.fragmentId }?.name ?: "碎片"} ×${r.amount.coerceAtLeast(1)}"
     RewardType.REAL -> r.text.ifBlank { r.label.ifBlank { "真實獎勵" } }
     RewardType.TITLE -> "稱號詞彙：${r.text}"

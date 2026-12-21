@@ -2,6 +2,16 @@
 package app.everley.lifaos.data.repository
 
 import app.everley.lifaos.data.local.entity.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
+/** 三種貨幣的顯示名稱（創世調校可以改名）。用 snapshot state，改完畫面會跟著更新。 */
+object Currency {
+    var bells by androidx.compose.runtime.mutableStateOf("鈴錢")
+    var tickets by androidx.compose.runtime.mutableStateOf("扭蛋券")
+    var seals by androidx.compose.runtime.mutableStateOf("星輝印章")
+    fun apply(r: GameRulesEntity) { bells = r.bellsName.ifBlank { "鈴錢" }; tickets = r.ticketsName.ifBlank { "扭蛋券" }; seals = r.sealsName.ifBlank { "星輝印章" } }
+}
 
 /** 一次動作得到的所有東西（用來顯示「獲得物品」彈窗）。 */
 class Gain {
@@ -22,9 +32,9 @@ class Gain {
 
     /** 一行一個的人類可讀摘要 */
     fun lines(): List<String> = buildList {
-        if (bells != 0) add("鈴錢 ${if (bells > 0) "+" else ""}$bells")
-        if (tickets != 0) add("扭蛋券 ${if (tickets > 0) "+" else ""}$tickets")
-        if (seals != 0) add("星輝印章 +$seals")
+        if (bells != 0) add("${Currency.bells} ${if (bells > 0) "+" else ""}$bells")
+        if (tickets != 0) add("${Currency.tickets} ${if (tickets > 0) "+" else ""}$tickets")
+        if (seals != 0) add("${Currency.seals} +$seals")
         fragments.forEach { (n, q) -> add("$n ×$q") }
         realRewards.forEach { add("兌換券：$it") }
         if (passExp > 0) add("賽季 EXP +$passExp")

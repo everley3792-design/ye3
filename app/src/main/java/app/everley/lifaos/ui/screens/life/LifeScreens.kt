@@ -4,6 +4,8 @@ package app.everley.lifaos.ui.screens.life
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +41,7 @@ import app.everley.lifaos.data.local.entity.PetEntity
 import app.everley.lifaos.data.repository.GameMath
 import app.everley.lifaos.data.repository.PET_ACTS
 import app.everley.lifaos.data.repository.markEventDone
+import app.everley.lifaos.data.repository.questFromEvent
 import app.everley.lifaos.data.repository.receiveAffirmation
 import app.everley.lifaos.data.repository.setMoodSticker
 import app.everley.lifaos.data.repository.togglePetCare
@@ -79,6 +82,11 @@ val MOOD_STICKERS = listOf(
     listOf("sunny", "晴朗", "sun", "#FFD66B"), listOf("cloudy", "多雲", "cloud", "#B9C7D3"), listOf("rainy", "下雨", "rain", "#7FCBEA"),
     listOf("rainbow", "彩虹", "rainbow", "#F7A48B"), listOf("storm", "暴風", "storm", "#8B9DF2"), listOf("moon", "安靜的夜", "moon", "#B8A7E8"),
 )
+/** 分類名稱 → 事件種類（決定圖示與照護獎勵） */
+fun kindOfCategory(name: String): String = when {
+    name.contains("毛孩") -> "pet"; name.contains("接案") || name.contains("委託") -> "commission"; name.contains("社交") -> "social"
+    name.contains("月") -> "moon"; name.contains("照顧") || name.contains("身心") -> "care"; else -> "custom"
+}
 fun stickerOf(id: String) = MOOD_STICKERS.firstOrNull { it[0] == id }
 
 private val EVENT_KINDS = listOf(Option("custom", "一般"), Option("pet", "毛孩"), Option("care", "照顧自己"), Option("commission", "委託"), Option("social", "社交"), Option("moon", "月相"))
@@ -93,6 +101,10 @@ fun CalendarScreen(scope: AppScope) {
     val events = vm.rows("events") { it.calendarEventDao().observeAll() }
     val stickers = vm.rows("moodStickers") { it.moodStickerDao().observeAll() }
     val pets = vm.rows("pets") { it.petDao().observeAll() }
+    val templates = vm.rows("calTemplates") { it.calTemplateDao().observeAll() }
+    val categories = vm.rows("calCategories") { it.calCategoryDao().observeAll() }
+    var editCat by remember { mutableStateOf<app.everley.lifaos.data.local.entity.CalCategoryEntity?>(null) }
+    var newCat by remember { mutableStateOf(false) }
     var month by remember { mutableStateOf(TimeUtil.today().withDayOfMonth(1)) }
     var day by remember { mutableStateOf(TimeUtil.today()) }
     var editing by remember { mutableStateOf<CalendarEventEntity?>(null) }
@@ -137,6 +149,19 @@ fun CalendarScreen(scope: AppScope) {
             }
         }
         item { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { creating = true }) }
+        if (templates.isNotEmpty()) item {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("快速範本", style = MaterialTheme.typography.labelMedium, color = p.ink3)
+                templates.forEach { t ->
+                    PillToggle(t.name, false, {
+                        val now = TimeUtil.nowIso()
+                        val color = categories.firstOrNull { it.id == t.categoryId }?.colorHex ?: "#0CC6B8"
+                        vm.save(CalendarEventEntity(id = TimeUtil.newId("ev"), title = t.title.ifBlank { t.name }, kind = kindOfCategory(categories.firstOrNull { it.id == t.categoryId }?.name.orEmpty()), date = day.toString(),
+                            time = if (t.allDay) "" else t.startTime, repeatDays = t.repeatDays, colorHex = color, updatedAt = now, categoryId = t.categoryId, endTime = t.endTime, allDay = t.allDay), t.title.ifBlank { t.name })
+                    }, icon = t.icon)
+                }
+            }
+        }
         if (dayEvents.isEmpty()) item { Hint("這天沒有安排。") }
         dayEvents.forEach { e ->
             item(key = "ev_" + e.id) {
@@ -146,8 +171,12 @@ fun CalendarScreen(scope: AppScope) {
                     icon = when (e.kind) { "pet" -> "paw"; "care" -> "drop"; "commission" -> "brush"; "social" -> "chat"; "moon" -> "moon"; else -> "calendar" }, iconTint = hexColor(e.colorHex),
                     onClick = { editing = e },
                     trailing = {
-                        if (done) LifaIcon("check", "完成了", size = 22.dp, tint = p.leaf)
-                        else if (isToday) NookButton("完成", { val id = e.id; vm.act(e.title, "check") { markEventDone(id) } }, kind = ButtonKind.LEAF)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconCircleButton("flag", "把「${e.title}」變成任務", { val id = e.id; vm.exec { questFromEvent(id)?.let { q -> LifaMessenger.banner("「${q.title}」放進每日日課了", "任務公會", "flag") } } }, size = 40.dp, background = p.surface2)
+                            Spacer(Modifier.width(6.dp))
+                            if (done) LifaIcon("check", "完成了", size = 22.dp, tint = p.leaf)
+                            else if (isToday) NookButton("完成", { val id = e.id; vm.act(e.title, "check") { markEventDone(id) } }, kind = ButtonKind.LEAF)
+                        }
                     },
                 )
             }
@@ -157,6 +186,21 @@ fun CalendarScreen(scope: AppScope) {
             item { SectionHeader("接下來兩週") }
             upcoming.forEach { (d, e) -> item(key = "up_${d}_${e.id}") { ListRow(e.title, subtitle = "${d.monthValue}/${d.dayOfMonth}" + if (e.time.isNotBlank()) " ${e.time}" else "", icon = "calendar", iconTint = hexColor(e.colorHex), onClick = { day = d; month = d.withDayOfMonth(1) }) } }
         }
+        item { AddHeader("分類 ${categories.size}", { newCat = true }) }
+        item {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                categories.forEach { c -> PillToggle(c.name, false, { editCat = c }, icon = "tag", accent = hexColor(c.colorHex)) }
+            }
+        }
+    }
+    if (newCat || editCat != null) {
+        val base = editCat ?: app.everley.lifaos.data.local.entity.CalCategoryEntity(id = TimeUtil.newId("cc"), name = "", sortOrder = categories.size)
+        CrudSheet(
+            title = if (editCat == null) "新增分類" else "編輯分類", fields = listOf(FieldSpec.Text("name", "名稱", required = true), FieldSpec.ColorPick("colorHex", "顏色")),
+            initial = mapOf("name" to base.name, "colorHex" to base.colorHex), onDismiss = { newCat = false; editCat = null }, icon = "tag", isNew = editCat == null,
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), colorHex = v.str("colorHex").ifBlank { base.colorHex }), v.str("name").trim()); null },
+            onDelete = editCat?.let { e -> { vm.delete(e) } },
+        )
     }
 
     if (creating || editing != null) {
@@ -164,15 +208,16 @@ fun CalendarScreen(scope: AppScope) {
         CrudSheet(
             title = if (editing == null) "新增事件" else "編輯事件",
             fields = listOf(
-                FieldSpec.Text("title", "事件", required = true), FieldSpec.Pick("kind", "種類", EVENT_KINDS), FieldSpec.Date("date", "日期"), FieldSpec.Time("time", "時間（可空白）"),
+                FieldSpec.Text("title", "事件", required = true), FieldSpec.Pick("categoryId", "分類", listOf(Option("", "（不分類）")) + categories.map { Option(it.id, it.name) }), FieldSpec.Pick("kind", "種類", EVENT_KINDS), FieldSpec.Date("date", "日期"), FieldSpec.Time("time", "時間（可空白）"),
                 FieldSpec.Number("repeatDays", "每幾天重複（0＝不重複）", max = 366.0), FieldSpec.Pick("petId", "相關毛孩", listOf(Option("", "（無）")) + pets.map { Option(it.id, it.name) }),
                 FieldSpec.Toggle("remind", "通知提醒"), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
             ),
-            initial = mapOf("title" to base.title, "kind" to base.kind, "date" to base.date, "time" to base.time, "repeatDays" to base.repeatDays, "petId" to base.petId, "remind" to base.remind, "colorHex" to base.colorHex, "note" to base.note),
+            initial = mapOf("title" to base.title, "categoryId" to base.categoryId, "kind" to base.kind, "date" to base.date, "time" to base.time, "repeatDays" to base.repeatDays, "petId" to base.petId, "remind" to base.remind, "colorHex" to base.colorHex, "note" to base.note),
             onDismiss = { creating = false; editing = null }, icon = "calendar", isNew = editing == null,
             onSave = { v ->
                 if (v.str("date").isBlank()) return@CrudSheet "選一個日期"
-                vm.save(base.copy(title = v.str("title").trim(), kind = v.str("kind").ifBlank { "custom" }, date = v.str("date"), time = v.str("time"), repeatDays = v.int("repeatDays"), petId = v.str("petId"), remind = v.bool("remind"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, note = v.str("note")), v.str("title").trim())
+                val cat = categories.firstOrNull { it.id == v.str("categoryId") }
+                vm.save(base.copy(title = v.str("title").trim(), categoryId = v.str("categoryId"), kind = v.str("kind").ifBlank { cat?.let { kindOfCategory(it.name) } ?: "custom" }, date = v.str("date"), time = v.str("time"), repeatDays = v.int("repeatDays"), petId = v.str("petId"), remind = v.bool("remind"), colorHex = if (cat != null && v.str("colorHex") == base.colorHex) cat.colorHex else v.str("colorHex").ifBlank { base.colorHex }, note = v.str("note")), v.str("title").trim())
                 null
             },
             onDelete = editing?.let { e -> { vm.delete(e) } },
@@ -276,6 +321,15 @@ fun AffirmScreen(scope: AppScope) {
                 folders.firstOrNull { it.id == folder }?.let { f -> NookButton("編輯資料夾", { editFolder = f }, kind = ButtonKind.GHOST, icon = "edit") }
                 NookButton("推播時段", { scope.open("settings/affirm") }, kind = ButtonKind.GHOST, icon = "bell")
             }
+        }
+        item {
+            NookButton("試推一則", {
+                val pick = (shown.ifEmpty { affs }).randomOrNull()
+                if (pick == null) LifaMessenger.banner("先新增一句肯定語吧", "肯定語", "bubble")
+                else if (androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                    app.everley.lifaos.worker.LifaNotifications.postAffirmation(context, pick); LifaMessenger.banner("推播送出了，看看通知欄", "肯定語", "bell")
+                } else LifaMessenger.banner("通知權限還沒開，可以到系統設定打開", "肯定語", "bell")
+            }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "bell")
         }
         item { AddHeader("肯定語 ${shown.size}", { creating = true }) }
         if (shown.isEmpty()) item { EmptyState("這裡還沒有句子。", icon = "bubble") }

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import app.everley.lifaos.data.local.entity.OcEntity
 import app.everley.lifaos.data.local.entity.OcIdeaEntity
 import app.everley.lifaos.data.local.entity.SpeciesEntity
+import app.everley.lifaos.data.repository.rollOcTraits
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.ChipOption
 import app.everley.lifaos.ui.components.ChoiceChipRow
@@ -70,6 +71,9 @@ fun OcScreen(scope: AppScope) {
     var newOc by remember { mutableStateOf(false) }
     var editSp by remember { mutableStateOf<SpeciesEntity?>(null) }
     var newSp by remember { mutableStateOf(false) }
+    val pools = vm.rows("ocPools") { it.ocTraitPoolDao().observeAll() }
+    var rolled by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var editPool by remember { mutableStateOf<app.everley.lifaos.data.local.entity.OcTraitPoolEntity?>(null) }
 
     ScreenList {
         item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
@@ -105,6 +109,29 @@ fun OcScreen(scope: AppScope) {
                 }
             }
             else -> {
+                item {
+                    LifaCard(accent = p.sakura) {
+                        Text("隨機特徵組合", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        Hint("從特徵池各抽一個，靈感卡不喜歡就再抽。")
+                        rolled.forEach { (k, v) -> Text("$k：$v", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp)) }
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            NookButton(if (rolled.isEmpty()) "抽一組" else "再抽一次", { vm.exec { rolled = rollOcTraits() } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "sparkle")
+                            if (rolled.isNotEmpty()) NookButton("收進靈感匣", {
+                                val now = TimeUtil.nowIso()
+                                val title = listOfNotNull(rolled["場景"], rolled["髮型"], rolled["物種"]).joinToString("的").ifBlank { "隨機 OC" }
+                                vm.save(OcIdeaEntity(id = TimeUtil.newId("oi"), title = title, source = "roll", note = rolled.entries.joinToString("／") { "${it.key}：${it.value}" }, at = now, updatedAt = now), "靈感卡")
+                                rolled = emptyMap()
+                            }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "bulb")
+                        }
+                        if (pools.isNotEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                pools.forEach { pl -> app.everley.lifaos.ui.components.PillToggle("${pl.name} ${pl.items.size}", false, { editPool = pl }, icon = "edit") }
+                            }
+                        }
+                    }
+                }
                 item {
                     LifaCard {
                         OutlinedTextField(idea, { idea = it }, Modifier.fillMaxWidth(), label = { Text("突然想到的點子") })
@@ -151,6 +178,14 @@ fun OcScreen(scope: AppScope) {
                 null
             },
             onDelete = editOc?.let { e -> { vm.delete(e) } },
+        )
+    }
+    editPool?.let { pl ->
+        CrudSheet(
+            title = "特徵池：${pl.name}", fields = listOf(FieldSpec.Text("name", "名稱", required = true), FieldSpec.Lines("items", "內容", hint = "一行一個")),
+            initial = mapOf("name" to pl.name, "items" to pl.items), onDismiss = { editPool = null }, icon = "sparkle", isNew = false,
+            onSave = { v -> vm.save(pl.copy(name = v.str("name").trim(), items = v.list("items"))); null },
+            onDelete = { vm.delete(pl) },
         )
     }
     if (newSp || editSp != null) {

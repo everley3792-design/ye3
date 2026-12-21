@@ -41,8 +41,13 @@ tap_text() {
 }
 
 # 導覽對話框的「跳過」（pixel_6 1080×2400；uiautomator 遇到無限動畫會等不到 idle，所以直接點座標）
-tap_text "跳過" || adb shell input tap 354 1518
-sleep 3
+for k in 1 2 3 4; do
+  if adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1 && ! grep -q 'text="跳過"' "$OUT/ui.xml"; then
+    break
+  fi
+  tap_text "跳過" || adb shell input tap 354 1518
+  sleep 4
+done
 adb exec-out screencap -p > "$OUT/01_home.png"
 adb shell input swipe 540 1800 540 600 300
 sleep 2

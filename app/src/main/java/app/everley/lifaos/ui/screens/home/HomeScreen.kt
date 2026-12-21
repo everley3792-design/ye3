@@ -129,6 +129,10 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             }
         }
 
+        item { FocusQuestCard(scope) }
+        item { AffirmationCard(vm) }
+        item { SavingsCard(vm) }
+
         // 每日寶箱
         item {
             LifaCard(accent = p.orange) {

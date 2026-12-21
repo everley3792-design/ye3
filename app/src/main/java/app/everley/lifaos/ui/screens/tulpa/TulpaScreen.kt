@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tulpa/TulpaScreen.kt
 package app.everley.lifaos.ui.screens.tulpa
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import app.everley.lifaos.data.local.entity.DuoJournalEntity
 import app.everley.lifaos.data.local.entity.TulpaEntity
@@ -67,6 +69,7 @@ fun TulpaScreen(scope: AppScope) {
     var note by rememberSaveable { mutableStateOf("") }
     var duoText by rememberSaveable { mutableStateOf("") }
     var duoAuthor by rememberSaveable { mutableStateOf("me") }
+    var forceStart by rememberSaveable { androidx.compose.runtime.mutableLongStateOf(0L) }
     var editTulpa by remember { mutableStateOf<TulpaEntity?>(null) }
     var newTulpa by remember { mutableStateOf(false) }
     var editCard by remember { mutableStateOf<WonderlandCardEntity?>(null) }
@@ -98,7 +101,17 @@ fun TulpaScreen(scope: AppScope) {
             }
             item {
                 LifaCard {
-                    Text("記一次 Forcing", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Text("Forcing 陪伴時光", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    val nowMs = app.everley.lifaos.ui.screens.common.rememberNow(forceStart > 0, 1000)
+                    if (forceStart > 0) {
+                        Text("一起待了 ${TimeUtil.mmss(nowMs - forceStart)}", style = MaterialTheme.typography.headlineSmall, color = p.inkOf(hexColor(t.colorHex)))
+                        NookButton("結束並記下", {
+                            val id = t.id; val m = mode; val min = (((System.currentTimeMillis() - forceStart) / 60_000L).toInt()).coerceAtLeast(1); val n = note
+                            vm.act("和 ${t.name} 相處 $min 分鐘", "companion") { logForcing(id, m, min, n) }
+                            forceStart = 0L; note = ""
+                        }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check")
+                    } else NookButton("開始計時", { forceStart = System.currentTimeMillis() }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "timer")
+                    Hint("也可以直接填分鐘記一次：", Modifier.padding(top = 6.dp))
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PillToggle("主動", mode == "active", { mode = "active" }, Modifier.weight(1f))
@@ -118,7 +131,7 @@ fun TulpaScreen(scope: AppScope) {
             }
             item {
                 LifaCard {
-                    Text("雙人日記", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Text("雙人對話日記", style = MaterialTheme.typography.titleMedium, color = p.ink)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
                         PillToggle("我寫", duoAuthor == "me", { duoAuthor = "me" }, Modifier.weight(1f))
                         PillToggle("${t.name} 說", duoAuthor == "tulpa", { duoAuthor = "tulpa" }, Modifier.weight(1f))
@@ -132,10 +145,16 @@ fun TulpaScreen(scope: AppScope) {
                             duoText = ""
                         }
                     }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "feather")
-                    duo.filter { it.tulpaId == t.id }.sortedByDescending { it.at }.take(12).forEach { d ->
-                        Column(Modifier.padding(top = 8.dp)) {
-                            Text((if (d.author == "me") "我" else t.name) + "・" + TimeUtil.friendly(d.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
-                            Text(d.text, style = MaterialTheme.typography.bodyMedium, color = p.ink)
+                    duo.filter { it.tulpaId == t.id }.sortedBy { it.at }.takeLast(20).forEach { d ->
+                        val mine = d.author == "me"
+                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                            Column(
+                                Modifier.fillMaxWidth(0.82f).clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp))
+                                    .background(if (mine) p.tint(p.mint, 0.35f) else p.tint(hexColor(t.colorHex), 0.35f)).padding(horizontal = 12.dp, vertical = 8.dp),
+                            ) {
+                                Text((if (mine) "我" else t.name) + "・" + TimeUtil.friendly(d.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
+                                Text(d.text, style = MaterialTheme.typography.bodyMedium, color = p.ink)
+                            }
                         }
                     }
                 }

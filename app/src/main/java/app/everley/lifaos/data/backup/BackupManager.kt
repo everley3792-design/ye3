@@ -52,6 +52,39 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         return LifaJson.encodeToString(JsonObject.serializer(), root)
     }
 
+    // ───────────────────────────── 自動快照 ─────────────────────────────
+
+    data class Snapshot(val name: String, val day: String, val bytes: Long)
+
+    private val snapDir get() = java.io.File(context.filesDir, "snapshots").apply { mkdirs() }
+
+    /** 每天第一次開 App 存一份到 App 內部空間，保留最近 [KEEP_SNAPSHOTS] 份。已經有今天的就跳過。 */
+    suspend fun snapshotIfNeeded(force: Boolean = false): Boolean {
+        val day = TimeUtil.todayKey()
+        val f = java.io.File(snapDir, "snap-$day.json")
+        if (f.exists() && !force) return false
+        val text = withContext(Dispatchers.Default) { exportJson() }
+        withContext(Dispatchers.IO) {
+            f.writeText(text, Charsets.UTF_8)
+            snapDir.listFiles { x -> x.name.startsWith("snap-") }?.sortedByDescending { it.name }?.drop(KEEP_SNAPSHOTS)?.forEach { it.delete() }
+        }
+        return true
+    }
+
+    suspend fun snapshots(): List<Snapshot> = withContext(Dispatchers.IO) {
+        snapDir.listFiles { x -> x.name.startsWith("snap-") }?.sortedByDescending { it.name }?.map { Snapshot(it.name, it.name.removePrefix("snap-").removeSuffix(".json"), it.length()) }.orEmpty()
+    }
+
+    /** 從快照還原（覆寫目前資料）。還原前會先把現況另存一份，避免按錯。 */
+    suspend fun restoreSnapshot(name: String): ImportReport {
+        val f = java.io.File(snapDir, name)
+        require(f.exists() && f.parentFile == snapDir) { "找不到這份快照" }
+        val text = withContext(Dispatchers.IO) { f.readText(Charsets.UTF_8) }
+        val before = exportJson()
+        withContext(Dispatchers.IO) { java.io.File(snapDir, "undo-latest.json").writeText(before, Charsets.UTF_8) }
+        return importText(text, replace = true)
+    }
+
     /** @return 匯出的資料表數 */
     suspend fun exportTo(uri: Uri): Int {
         val text = exportJson()
@@ -152,6 +185,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
     companion object {
         const val APP_TAG = "lifaos"
         const val SCHEMA_VERSION = 2
+        const val KEEP_SNAPSHOTS = 7
         const val MIME = "application/json"
     }
 }

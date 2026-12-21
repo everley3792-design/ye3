@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -59,6 +60,8 @@ data class UserPrefs(
     val lastBackupAt: String = "",
     val onboarded: Boolean = false,
     val widgetAffirmationId: String = "",
+    /** 1.0 標準、1.15 大、1.3 特大 */
+    val fontScale: Float = 1f,
 ) {
     val hasPin: Boolean get() = pinHash.isNotBlank()
 }
@@ -88,6 +91,7 @@ class UserPrefsDataStore(private val context: Context) {
         val lastBackup = stringPreferencesKey("last_backup")
         val onboarded = booleanPreferencesKey("onboarded")
         val widgetAff = stringPreferencesKey("widget_aff")
+        val fontScale = floatPreferencesKey("font_scale")
         val legacyFolders = stringSetPreferencesKey("aff_folders")
     }
 
@@ -116,6 +120,7 @@ class UserPrefsDataStore(private val context: Context) {
             lastBackupAt = p[K.lastBackup] ?: "",
             onboarded = p[K.onboarded] ?: false,
             widgetAffirmationId = p[K.widgetAff] ?: "",
+            fontScale = p[K.fontScale] ?: 1f,
         )
     }
 
@@ -130,6 +135,7 @@ class UserPrefsDataStore(private val context: Context) {
     suspend fun setCoolingLock(v: Boolean) = context.lifaPrefs.edit { it[K.coolingLock] = v }
     suspend fun setLockEnabled(v: Boolean) = context.lifaPrefs.edit { it[K.lockEnabled] = v }
     suspend fun setBiometric(v: Boolean) = context.lifaPrefs.edit { it[K.biometric] = v }
+    suspend fun setFontScale(v: Float) = context.lifaPrefs.edit { it[K.fontScale] = v.coerceIn(0.85f, 1.4f) }
     suspend fun setOnboarded(v: Boolean) = context.lifaPrefs.edit { it[K.onboarded] = v }
     suspend fun setPetReminders(v: Boolean) = context.lifaPrefs.edit { it[K.petReminders] = v }
     suspend fun setBackupReminder(v: Boolean) = context.lifaPrefs.edit { it[K.backupReminder] = v }

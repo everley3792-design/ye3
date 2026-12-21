@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -24,7 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.data.local.entity.ChestRewardEntity
 import app.everley.lifaos.data.local.entity.ExcludedFoodEntity
+import app.everley.lifaos.data.local.entity.RewardType
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.screens.common.Opts
+import app.everley.lifaos.ui.screens.common.rewardIcon
+import app.everley.lifaos.ui.screens.common.rewardText
 import app.everley.lifaos.data.preferences.ThemeMode
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.components.ButtonKind
@@ -74,6 +82,15 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
     var editFood by remember { mutableStateOf<ExcludedFoodEntity?>(null) }
     var newFood by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var snapTick by remember { mutableIntStateOf(0) }
+    var restoreAsk by remember { mutableStateOf<String?>(null) }
+    var genesisNames by remember { mutableStateOf(false) }
+    var resetAsk by remember { mutableStateOf(false) }
+    var chestsOpen by remember { mutableStateOf(false) }
+    var editChest by remember { mutableStateOf<ChestRewardEntity?>(null) }
+    val chestRows by vm.chests.collectAsStateWithLifecycle()
+    val fragments = vm.rows("fragments") { it.fragmentDao().observeAll() }
+    val snaps by produceState(emptyList<app.everley.lifaos.data.backup.BackupManager.Snapshot>(), snapTick, busy) { value = runCatching { vm.backup.snapshots() }.getOrDefault(emptyList()) }
     val store = vm.prefsStore
 
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -110,6 +127,10 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                     ToggleRow("低刺激模式", prefs.lowStim, { vm.setLowStim(it) }, subtitle = "顏色變柔和、動畫全部停掉、按鈕變大、音效關閉", icon = "leaf")
                     ToggleRow("音效", prefs.sound, { v -> vm.exec { store.setSound(v) } }, icon = "sound")
                     ToggleRow("震動回饋", prefs.haptics, { v -> vm.exec { store.setHaptics(v) } }, icon = "bolt")
+                    Text("字級", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(1f to "標準", 1.15f to "大", 1.3f to "特大").forEach { (v, l) -> PillToggle(l, kotlin.math.abs(prefs.fontScale - v) < 0.01f, { vm.exec { store.setFontScale(v) } }, Modifier.weight(1f)) }
+                    }
                 }
             }
 
@@ -165,9 +186,36 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                     Hint("匯入會用檔案裡的資料取代目前的資料，先匯出一份比較安心。", Modifier.padding(top = 6.dp))
                 }
             }
+            item {
+                LifaCard {
+                    Text("自動快照", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Hint("每天第一次打開會自動存一份在手機裡，保留最近 7 天。還原前會先把現況另存，按錯也找得回來。")
+                    snaps.forEach { sn ->
+                        ListRow(sn.day, subtitle = "${sn.bytes / 1024} KB", icon = "clock", onClick = { restoreAsk = sn.name }, modifier = Modifier.padding(top = 6.dp))
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    NookButton("現在存一份", { scope.launch { runCatching { vm.backup.snapshotIfNeeded(force = true) }; snapTick++; LifaMessenger.banner("快照存好了", "備份", "download") } }, kind = ButtonKind.GHOST, icon = "download", enabled = !busy)
+                }
+            }
 
             item { SectionHeader("創世調校") }
             item { ListRow("遊戲數值", subtitle = "倍率、每週額度、奇遇頻率、技能成長……", icon = "sliders", onClick = { genesis = true }) }
+            item { ListRow("貨幣與獎勵命名", subtitle = "${rules.bellsName}・${rules.ticketsName}・${rules.sealsName}・每枚印章 ${rules.stampBells}", icon = "bells", onClick = { genesisNames = true }) }
+            item { ListRow("寶箱獎池", subtitle = "每日三選一 ${chestRows.count { it.pool == "daily" }} 種・每週里程碑 ${chestRows.count { it.pool == "weekly" }} 個", icon = "chest", onClick = { chestsOpen = !chestsOpen }) }
+            if (chestsOpen) {
+                item {
+                    LifaCard {
+                        listOf("daily" to "每日寶箱（權重越大越常出現）", "weekly" to "每週里程碑（達到百分比可領）").forEach { (pool, title) ->
+                            Text(title, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
+                            chestRows.filter { it.pool == pool }.sortedWith(compareBy({ it.pct }, { it.id })).forEach { c ->
+                                ListRow(rewardText(c.toSpec(), fragments), subtitle = if (pool == "weekly") "${c.pct}%" else "權重 ${c.weight}", icon = rewardIcon(c.type), onClick = { editChest = c }, modifier = Modifier.padding(top = 4.dp))
+                            }
+                            NookButton("新增", { editChest = ChestRewardEntity(id = TimeUtil.newId("cr"), pool = pool, pct = if (pool == "weekly") 100 else 0, amount = 50) }, kind = ButtonKind.GHOST, icon = "plus")
+                        }
+                    }
+                }
+            }
+            item { ListRow("數值回到預設", subtitle = "只重設倍率與額度，不動任何紀錄", icon = "refresh", onClick = { resetAsk = true }) }
 
             item { SectionHeader("關於") }
             item {
@@ -294,5 +342,70 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             },
         )
     }
+    if (genesisNames) {
+        CrudSheet(
+            title = "貨幣與獎勵命名",
+            fields = listOf(
+                FieldSpec.Text("bellsName", "主要貨幣", required = true), FieldSpec.Text("ticketsName", "扭蛋貨幣", required = true), FieldSpec.Text("sealsName", "稀有印章", required = true),
+                FieldSpec.Number("stampBells", "每蓋一枚護照章給多少", max = 1000.0),
+            ),
+            initial = mapOf("bellsName" to rules.bellsName, "ticketsName" to rules.ticketsName, "sealsName" to rules.sealsName, "stampBells" to rules.stampBells),
+            onDismiss = { genesisNames = false }, icon = "bells", isNew = false,
+            onSave = { v -> vm.save(rules.copy(bellsName = v.str("bellsName").trim(), ticketsName = v.str("ticketsName").trim(), sealsName = v.str("sealsName").trim(), stampBells = v.int("stampBells")), "命名"); null },
+        )
+    }
+    editChest?.let { c ->
+        val isNew = chestRows.none { it.id == c.id }
+        CrudSheet(
+            title = if (isNew) "新增寶箱獎品" else "編輯寶箱獎品",
+            fields = listOf(
+                FieldSpec.Pick("pool", "放在哪個寶箱", listOf(Option("daily", "每日三選一"), Option("weekly", "每週里程碑"))),
+                FieldSpec.Pick("type", "獎品種類", Opts.rewardTypes.filter { it.value != RewardType.TITLE && it.value != RewardType.ITEM }),
+                FieldSpec.Number("amount", "數量", max = 99_999.0),
+                FieldSpec.Pick("fragmentId", "碎片（種類是碎片時）", Opts.fragments(fragments)),
+                FieldSpec.Text("text", "真實獎勵內容（種類是真實獎勵時）"),
+                FieldSpec.Text("label", "顯示名稱（可空白）"),
+                FieldSpec.Number("weight", "權重（每日寶箱）", max = 1000.0),
+                FieldSpec.Number("pct", "達成百分比（每週里程碑）", max = 100.0),
+            ),
+            initial = mapOf("pool" to c.pool, "type" to c.type, "amount" to c.amount, "fragmentId" to c.fragmentId, "text" to c.text, "label" to c.label, "weight" to c.weight, "pct" to c.pct),
+            onDismiss = { editChest = null }, icon = "chest", isNew = isNew,
+            note = "真實獎勵一樣會核對每週額度，不會繞過冷靜箱。",
+            onSave = { v ->
+                vm.save(c.copy(pool = v.str("pool").ifBlank { "daily" }, type = v.str("type").ifBlank { RewardType.BELLS }, amount = v.int("amount"), fragmentId = v.str("fragmentId"), text = v.str("text"), label = v.str("label"), weight = v.int("weight").coerceAtLeast(1), pct = v.int("pct").coerceIn(0, 100)), "寶箱獎品"); null
+            },
+            onDelete = if (isNew) null else ({ vm.delete(c) }),
+        )
+    }
+    if (resetAsk) {
+        ConfirmDialog("數值回到預設？", "倍率、每週額度、奇遇與技能成長回到出廠值。貨幣名稱、任務、紀錄都不會變。", "回到預设".replace("设", "設"), { resetAsk = false }) {
+            val r = rules
+            vm.save(app.everley.lifaos.data.local.entity.GameRulesEntity(bellsName = r.bellsName, ticketsName = r.ticketsName, sealsName = r.sealsName, passExp = r.passExp), "遊戲數值")
+            resetAsk = false
+        }
+    }
+    restoreAsk?.let { name ->
+        ConfirmDialog("還原這份快照？", "目前的資料會被 ${name.removePrefix("snap-").removeSuffix(".json")} 的內容取代。還原前會先另存現況。", "還原", { restoreAsk = null }) {
+            restoreAsk = null
+            scope.launch {
+                busy = true
+                runCatching { vm.backup.restoreSnapshot(name) }
+                    .onSuccess { r -> LifaMessenger.banner("還原好了：${r.tables} 張表", "備份", "refresh"); vm.onResume() }
+                    .onFailure { LifaMessenger.banner("還原沒有成功：${it.message ?: ""}", "備份", "refresh") }
+                busy = false
+            }
+        }
+    }
     LaunchedEffect(sub) { if (sub == "backup") LifaMessenger.banner("備份一下，資料會更安心", "設定", "download") }
+}
+
+@Composable
+private fun ConfirmDialog(title: String, body: String, ok: String, onDismiss: () -> Unit, onOk: () -> Unit) {
+    val p = LifaTheme.colors
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss, containerColor = p.paper,
+        title = { Text(title, color = p.ink) }, text = { Text(body, color = p.ink2) },
+        confirmButton = { NookButton(ok, onOk, kind = ButtonKind.PRIMARY) },
+        dismissButton = { NookButton("先不要", onDismiss, kind = ButtonKind.GHOST) },
+    )
 }

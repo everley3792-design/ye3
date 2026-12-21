@@ -101,7 +101,9 @@ fun TimersScreen(scope: AppScope) {
         }
 
         item { SectionHeader("常用計時") { NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus") } }
-        presets.forEach { pr ->
+        val lifeCards = presets.filter { it.kind != "pomodoro" }
+        if (lifeCards.isNotEmpty()) item { LifeTimerGrid(vm, lifeCards) { editing = it } }
+        presets.filter { it.kind == "pomodoro" }.forEach { pr ->
             item(key = pr.id) {
                 ListRow(
                     pr.name,
@@ -187,4 +189,39 @@ private fun PresetEditor(vm: LifaViewModel, pr: TimerPresetEntity?, onClose: () 
         },
         onDelete = pr?.let { { vm.delete(it) } },
     )
+}
+
+
+/** 生活計時卡：泡麵、曬衣服、SATS……每張各自倒數，可以同時跑好幾張；時間到會發通知。 */
+@Composable
+private fun LifeTimerGrid(vm: LifaViewModel, cards: List<TimerPresetEntity>, onEdit: (TimerPresetEntity) -> Unit) {
+    val p = LifaTheme.colors
+    val anyRunning = cards.any { it.endAtMs > 0 }
+    val now = rememberNow(anyRunning, 1000)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("生活計時卡（可以同時跑好幾張）", style = MaterialTheme.typography.labelLarge, color = p.ink2)
+        cards.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { t ->
+                    val c = hexColor(t.colorHex)
+                    val running = t.endAtMs > 0
+                    val paused = t.pausedLeftMs >= 0
+                    val total = t.workMin * 60_000L
+                    val left = when { running -> (t.endAtMs - now).coerceAtLeast(0); paused -> t.pausedLeftMs; else -> total }
+                    LifaCard(Modifier.weight(1f), accent = if (running) c else null, onClick = { onEdit(t) }) {
+                        Text(t.name, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1)
+                        Text(TimeUtil.mmss(left), style = MaterialTheme.typography.headlineSmall, color = if (running) p.inkOf(c) else p.ink)
+                        app.everley.lifaos.ui.components.LifaProgressBar(if (total <= 0) 0f else 1f - left.toFloat() / total, color = c, height = 6.dp)
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (running) IconCircleButton("pause", "暫停 ${t.name}", { vm.lifeTimer(t.id, "pause") }, size = 40.dp, background = p.surface)
+                            else IconCircleButton("play", "開始 ${t.name}", { vm.lifeTimer(t.id, "start") }, size = 40.dp, background = p.mint, tint = p.onMint)
+                            if (running || paused) IconCircleButton("refresh", "重設 ${t.name}", { vm.lifeTimer(t.id, "reset") }, size = 40.dp, background = p.surface)
+                        }
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
 }

@@ -59,7 +59,8 @@ import app.everley.lifaos.data.local.entity.SelfCareItemEntity
 import app.everley.lifaos.data.preferences.NoiseKind
 import app.everley.lifaos.data.repository.completeEscape
 import app.everley.lifaos.data.repository.logSelfCare
-import app.everley.lifaos.data.repository.setGenderImage
+import app.everley.lifaos.data.repository.setGenderImageId
+import app.everley.lifaos.data.repository.setGenderSpectrum
 import app.everley.lifaos.data.repository.setSocialBattery
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.components.BarChart
@@ -96,7 +97,6 @@ private val MOOD_STATES = listOf(
     listOf("鬱期", "cloud", "#8B9DF2", "1"), listOf("平穩", "leaf", "#56BA5A", "2"),
     listOf("輕躁", "sun", "#FFB84D", "3"), listOf("高張力", "bolt", "#F7A48B", "4"),
 )
-private val GENDER_IMAGES = listOf("boyish" to "少年感", "neutral" to "中性酷感", "soft" to "柔美精緻")
 private val BODY_PEACE = listOf(
     "這個身體今天也載著我走了好遠，謝謝它。",
     "我不用喜歡身體的每一處，只要對它溫柔一點。",
@@ -201,6 +201,10 @@ private fun SanctuaryContent(scope: AppScope) {
     var bat by remember(player.socialBattery) { mutableFloatStateOf(player.socialBattery.toFloat()) }
     var checked by rememberSaveable { mutableStateOf(listOf<String>()) }
     var peace by rememberSaveable { mutableStateOf(BODY_PEACE.random()) }
+    val genderImages = vm.rows("genderImages") { it.genderImageDao().observeAll() }
+    var spectrum by remember(player.genderSpectrum) { mutableFloatStateOf(player.genderSpectrum.toFloat()) }
+    var editImages by remember { mutableStateOf(false) }
+    var editImage by remember { mutableStateOf<app.everley.lifaos.data.local.entity.GenderImageEntity?>(null) }
     var editItem by remember { mutableStateOf<SelfCareItemEntity?>(null) }
     var newItemLv by remember { mutableStateOf<Int?>(null) }
     var editJournal by remember { mutableStateOf<JournalEntity?>(null) }
@@ -230,7 +234,7 @@ private fun SanctuaryContent(scope: AppScope) {
                         pair.forEach { m ->
                             PillToggle(m[0], todayMood?.mood == m[0], {
                                 val now = TimeUtil.nowIso()
-                                vm.save(JournalEntity(id = TimeUtil.newId("jn"), at = now, mood = m[0], moodLevel = m[3].toInt(), genderFlow = player.genderImage, updatedAt = now), "情緒：${m[0]}")
+                                vm.save(JournalEntity(id = TimeUtil.newId("jn"), at = now, mood = m[0], moodLevel = m[3].toInt(), genderFlow = player.genderImageId, updatedAt = now), "情緒：${m[0]}")
                             }, Modifier.weight(1f), icon = m[1], accent = hexColor(m[2]))
                         }
                     }
@@ -241,10 +245,20 @@ private fun SanctuaryContent(scope: AppScope) {
         }
         item {
             LifaCard(accent = p.sakura) {
-                Text("今天的我", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                val img = genderImages.firstOrNull { it.id == player.genderImageId }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("今天的我：${img?.name ?: "流動中"}", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                    Text("${spectrum.toInt()}", style = MaterialTheme.typography.labelLarge, color = p.ink2)
+                }
+                Slider(spectrum, { spectrum = it }, valueRange = 0f..100f, onValueChangeFinished = { val v = spectrum.toInt(); vm.exec { setGenderSpectrum(v) } },
+                    colors = SliderDefaults.colors(thumbColor = img?.colorHex?.let { hexColor(it) } ?: p.sakura, activeTrackColor = p.sakura))
+                Row(Modifier.fillMaxWidth()) {
+                    listOf("柔和陰性", "中性流動", "俐落陽性").forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f), textAlign = TextAlign.Center) }
+                }
                 Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GENDER_IMAGES.forEach { (id, label) -> PillToggle(label, player.genderImage == id, { vm.exec { setGenderImage(id) } }, Modifier.weight(1f), accent = p.sakura) }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    genderImages.forEach { g -> PillToggle(g.name, player.genderImageId == g.id, { val id = g.id; vm.exec { setGenderImageId(id) } }, accent = hexColor(g.colorHex)) }
+                    PillToggle("編輯", false, { editImages = true }, icon = "edit")
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface).clickable(role = Role.Button) { peace = BODY_PEACE.filter { it != peace }.random() }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -310,7 +324,28 @@ private fun SanctuaryContent(scope: AppScope) {
             onDelete = editItem?.let { e -> { vm.delete(e) } },
         )
     }
-    if (newJournal || editJournal != null) JournalEditor(vm, editJournal, player.genderImage) { newJournal = false; editJournal = null }
+    if (newJournal || editJournal != null) JournalEditor(vm, editJournal, player.genderImageId) { newJournal = false; editJournal = null }
+    if (editImages) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { editImages = false }) {
+            Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().clip(app.everley.lifaos.ui.theme.LifaShape.card).background(p.paper).padding(16.dp)) {
+                Text("心理性別形象", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                genderImages.forEach { g -> ListRow(g.name, icon = "heart", iconTint = hexColor(g.colorHex), onClick = { editImage = g }, modifier = Modifier.padding(top = 6.dp)) }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NookButton("新增", { editImage = app.everley.lifaos.data.local.entity.GenderImageEntity(id = TimeUtil.newId("gi"), name = "", sortOrder = genderImages.size) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "plus")
+                    NookButton("關閉", { editImages = false }, Modifier.weight(1f), kind = ButtonKind.SOFT)
+                }
+            }
+        }
+    }
+    editImage?.let { g ->
+        CrudSheet(
+            title = if (g.name.isBlank()) "新增形象" else "編輯形象", fields = listOf(FieldSpec.Text("name", "名稱", required = true), FieldSpec.ColorPick("colorHex", "顏色")),
+            initial = mapOf("name" to g.name, "colorHex" to g.colorHex), onDismiss = { editImage = null }, icon = "heart", isNew = g.name.isBlank(),
+            onSave = { v -> vm.save(g.copy(name = v.str("name").trim(), colorHex = v.str("colorHex").ifBlank { g.colorHex }), v.str("name").trim()); null },
+            onDelete = if (g.name.isBlank()) null else ({ vm.delete(g) }),
+        )
+    }
 }
 
 @Composable
@@ -364,7 +399,7 @@ fun MoodHistoryScreen(scope: AppScope) {
                 }
             }
         }
-        if (creating || editing != null) JournalEditor(vm, editing, player.genderImage) { creating = false; editing = null }
+        if (creating || editing != null) JournalEditor(vm, editing, player.genderImageId) { creating = false; editing = null }
     }
 }
 

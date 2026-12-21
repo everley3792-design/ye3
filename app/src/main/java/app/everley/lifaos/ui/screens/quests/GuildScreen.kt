@@ -127,6 +127,7 @@ fun GuildScreen(scope: AppScope) {
                     val open = inTier.filter { it.status == QuestStatus.OPEN && it.id !in locks }
                     val locked = inTier.filter { it.status == QuestStatus.OPEN && it.id in locks }
                     val done = inTier.filter { it.status == QuestStatus.DONE }
+                    item { TierHeader(tab, scope) }
                     item {
                         SectionHeader("${QuestTier.label(tab)}　${done.size}/${inTier.count { it.status != QuestStatus.LATER }}") {
                             NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus")
@@ -392,4 +393,95 @@ private fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String,
         onDelete = q?.let { { vm.delete(it); onClose() } },
         note = "任務沒有截止懲罰；不想做就放進「改天再試」。",
     )
+}
+
+/** 每一階頂端的小看板：日課的保底印章、週團本寶箱、月相、季節、年度史詩。 */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun TierHeader(tier: String, scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val player by vm.player.collectAsStateWithLifecycle()
+    when (tier) {
+        QuestTier.DAILY -> LifaCard(accent = p.leaf) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val on = player.stampedToday > 0
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(if (on) p.tint(p.leaf, 0.5f) else p.surface2),
+                    contentAlignment = Alignment.Center,
+                ) { LifaIcon("stamp", null, size = 26.dp, tint = if (on) p.inkOf(p.leaf) else p.ink3) }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("今日保底印章", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Text(if (on) "今天已蓋 ${player.stampedToday} 枚。寶箱${when (player.chestState) { "ready" -> "等你挑"; "opened" -> "收好了"; else -> "" }}。" else "任意完成 1 件任務（任何分類都算）就蓋章，並打開每日寶箱。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                }
+                if (player.chestState == "ready") NookButton("開寶箱", { scope.home() }, kind = ButtonKind.WOOD, icon = "chest")
+            }
+            Text("沒做完的日課會自動留到明天，不用補，也沒有期限。", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp))
+        }
+        QuestTier.WEEKLY -> {
+            val weekly by vm.weekly.collectAsStateWithLifecycle()
+            val chests by vm.chests.collectAsStateWithLifecycle()
+            val wk = chests.filter { it.pool == "weekly" }
+            LifaCard(accent = p.orange) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("本週團本進度", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                    Text("${weekly.done}/${weekly.total}・${weekly.pct}%", style = MaterialTheme.typography.labelLarge, color = p.ink2)
+                }
+                Spacer(Modifier.height(6.dp))
+                LifaProgressBar(weekly.pct / 100f, color = p.orange, marks = wk.map { it.pct / 100f })
+                if (wk.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        wk.forEach { c ->
+                            val claimed = c.id in player.weekClaimed
+                            val ok = weekly.pct >= c.pct
+                            NookButton(if (claimed) "${c.pct}% 已領" else "${c.pct}%", { vm.claimWeekly(c.id) }, kind = if (ok && !claimed) ButtonKind.WOOD else ButtonKind.SOFT, icon = if (claimed) "check" else "chest", enabled = ok && !claimed)
+                        }
+                    }
+                }
+                Text("每週一重新開始。沒領的寶箱不會消失，每週各領一次。", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+        QuestTier.MONTHLY -> LifaCard(accent = p.indigo) {
+            val age = TimeUtil.moonAge()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                app.everley.lifaos.ui.components.MoonGlyph(age, size = 44.dp)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("${TimeUtil.moonPhase(age).zh}・${TimeUtil.today().monthValue} 月遠征", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Text("新月播種、滿月收成。月底沒做完的任務原封不動帶到下個月，進度不歸零。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                }
+            }
+        }
+        QuestTier.SEASONAL -> {
+            val ss = TimeUtil.seasonOf()
+            val c = hexColor(ss.colorHex)
+            LifaCard(accent = c) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(ss.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        Text("${ss.desc}　還有 ${TimeUtil.seasonDaysLeft()} 天。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                    }
+                    NookButton("通行證", { scope.open("pass") }, kind = ButtonKind.SOFT, icon = "crown")
+                }
+            }
+        }
+        QuestTier.YEARLY -> LifaCard(accent = p.star) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LifaIcon("crown", null, size = 26.dp, tint = p.inkOf(p.star))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("年度史詩主線", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Text("把一整年的大夢想拆成章節，每完成一章 +1。完成才會得到${app.everley.lifaos.data.repository.Currency.seals}。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                }
+            }
+        }
+        QuestTier.LOW -> LifaCard(accent = p.ice) {
+            Text("低電量也算數", style = MaterialTheme.typography.titleMedium, color = p.ink)
+            Text("一分鐘就能完成的小事。做一件就會蓋保底章、打開今天的寶箱。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+        }
+        else -> Unit
+    }
 }

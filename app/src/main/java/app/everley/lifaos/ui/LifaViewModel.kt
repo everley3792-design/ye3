@@ -108,6 +108,17 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
 
     fun popup(p: RewardPopup) { _popup.tryEmit(p) }
 
+    /** 生活計時卡：start／pause／reset，並排好時間到的通知。 */
+    fun lifeTimer(id: String, op: String) {
+        launch {
+            when (op) {
+                "start" -> repo.lifeTimerStart(id)?.let { app.everley.lifaos.worker.LifeTimerWorker.schedule(ctx, it.id, it.endAtMs); SoundFx.play(Cue.OPEN) }
+                "pause" -> { repo.lifeTimerPause(id); app.everley.lifaos.worker.LifeTimerWorker.cancel(ctx, id) }
+                else -> { repo.lifeTimerReset(id); app.everley.lifaos.worker.LifeTimerWorker.cancel(ctx, id) }
+            }
+        }
+    }
+
     /** 安全屋（私密空間）這次開啟 App 是否已經解鎖。 */
     private val _havenUnlocked = kotlinx.coroutines.flow.MutableStateFlow(false)
     val havenUnlocked: StateFlow<Boolean> = _havenUnlocked
@@ -125,10 +136,22 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         launch {
             val d = repo.drawTarot(question)
             if (d == null) { LifaMessenger.banner("牌庫是空的，先新增幾張牌吧", "塔羅", "cards"); return@launch }
-            val tag = tarotResonance(d.card.number, d.card.nameEn)
+            val tag = d.card.tag.ifBlank { tarotResonance(d.card.number, d.card.nameEn) }
             repo.setResonance(tag, "塔羅：${d.card.name}")
             SoundFx.play(Cue.CHORD)
             _tarot.tryEmit(d)
+            refreshAfterChange()
+        }
+    }
+    private val _spread = MutableSharedFlow<List<TarotDraw>>(extraBufferCapacity = 2)
+    val tarotSpreads: SharedFlow<List<TarotDraw>> = _spread.asSharedFlow()
+    fun tarotThree(question: String) {
+        launch {
+            val list = repo.threeCardSpread(question)
+            if (list.isEmpty()) { LifaMessenger.banner("牌庫至少要有三張牌", "塔羅", "cards"); return@launch }
+            repo.setResonance(tarotResonance(list[1].card.number, list[1].card.nameEn).let { t -> list[1].card.tag.ifBlank { t } }, "塔羅三張牌：${list[1].card.name}")
+            SoundFx.play(Cue.CHORD)
+            _spread.tryEmit(list)
             refreshAfterChange()
         }
     }
@@ -161,6 +184,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        viewModelScope.launch { repo.rules.collect { app.everley.lifaos.data.repository.Currency.apply(it) } }
         TimerController.load(app)
         viewModelScope.launch {
             prefs.collect { p ->
@@ -234,6 +258,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         repo.tickFate()
         repo.tickExpeditions()
         TimerController.reattach(ctx)
+        runCatching { backup.snapshotIfNeeded() }
         val p = repo.player.first()
         if (p.pendingWelcome.isNotBlank()) {
             _popup.tryEmit(RewardPopup(p.pendingWelcome, p.pendingWelcomeText, "leaf", "#9DFFB0", null, "島嶼"))

@@ -42,7 +42,7 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
-            LifaTheme(mode = prefs.theme, lowStim = prefs.lowStim) {
+            LifaTheme(mode = prefs.theme, lowStim = prefs.lowStim, fontScale = prefs.fontScale) {
                 NotificationPermissionOnce()
                 LifaNavHost(vm, pendingRoute.value, onRouteHandled = { pendingRoute.value = null })
             }

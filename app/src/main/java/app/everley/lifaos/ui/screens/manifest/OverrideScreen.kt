@@ -1,7 +1,15 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/manifest/OverrideScreen.kt
 package app.everley.lifaos.ui.screens.manifest
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import app.everley.lifaos.data.local.entity.ManifestLogEntity
+import app.everley.lifaos.ui.components.ListRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -78,9 +86,26 @@ fun OverrideScreen(scope: AppScope) {
     var editDomain by remember { mutableStateOf<RealityDomainEntity?>(null) }
     var newDomain by remember { mutableStateOf(false) }
     val shown = overrides.filter { dom.isEmpty() || it.domainId == dom }.sortedBy { it.sortOrder }
+    var seg by rememberSaveable { mutableStateOf("params") }
+    var editLog by remember { mutableStateOf<ManifestLogEntity?>(null) }
 
     ScreenList {
-        item { ChoiceChipRow(listOf(ChipOption("", "全部")) + domains.map { ChipOption(it.id, it.name, it.icon) }, dom, { dom = it }) }
+        item { ChoiceChipRow(listOf(ChipOption("params", "覆寫參數", "sliders"), ChipOption("log", "顯化日誌 ${logs.size}", "scroll"), ChipOption("sats", "SATS", "moon")), seg, { seg = it }) }
+        if (seg == "log") {
+            item { AddHeader("顯化日誌", { editLog = ManifestLogEntity(id = TimeUtil.newId("ml"), overrideId = "", at = TimeUtil.nowIso()) }) }
+            item { Hint("每次覆寫都會自動留下一筆。現實裡出現的徵兆、巧合，也可以自己補記。") }
+            if (logs.isEmpty()) item { EmptyState("還沒有紀錄。", icon = "scroll") }
+            logs.sortedByDescending { it.at }.forEach { l ->
+                item(key = l.id) {
+                    ListRow(
+                        l.label.ifBlank { "顯化紀錄" } + if (l.fromValue.isNotBlank() || l.toValue.isNotBlank()) "：${l.fromValue} → ${l.toValue}" else "",
+                        subtitle = TimeUtil.friendly(l.at) + if (l.note.isNotBlank()) "・${l.note}" else "", icon = "wand", iconTint = p.indigo, onClick = { editLog = l },
+                    )
+                }
+            }
+        }
+        if (seg == "params") item { ChoiceChipRow(listOf(ChipOption("", "全部")) + domains.map { ChipOption(it.id, it.name, it.icon) }, dom, { dom = it }) }
+        if (seg == "params") {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton("新增領域", { newDomain = true }, kind = ButtonKind.GHOST, icon = "plus")
@@ -90,28 +115,30 @@ fun OverrideScreen(scope: AppScope) {
         item { AddHeader("覆寫參數 ${shown.size}", { creating = true }) }
         if (shown.isEmpty()) item { EmptyState("這個領域還沒有參數。", icon = "sliders") }
         shown.forEach { o -> item(key = o.id) { OverrideCard(vm, o, domains.firstOrNull { it.id == o.domainId }, onEdit = { editing = o }) } }
-
-        item { SectionHeader("SATS 入睡想像") }
-        item {
+        }
+        if (seg == "sats") item {
             LifaCard(accent = p.indigo) {
                 Hint("睡前用已經實現的畫面入睡。記一次就會讓 SATS 參數往前一格。")
                 Stepper(satsMin, { satsMin = it }, Modifier.fillMaxWidth(), min = 1, max = 120, step = 5, label = "分鐘")
                 NookButton("記一次 SATS", { val m = satsMin; vm.act("SATS $m 分鐘", "moon") { logSats(m) } }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon")
             }
         }
-        if (logs.isNotEmpty()) {
-            item { SectionHeader("覆寫印記") }
-            item {
-                LifaCard {
-                    logs.sortedByDescending { it.at }.take(20).forEach { l ->
-                        Column(Modifier.padding(vertical = 4.dp)) {
-                            Text("${l.label}：${l.fromValue} → ${l.toValue}", style = MaterialTheme.typography.bodyMedium, color = p.ink)
-                            Text(TimeUtil.friendly(l.at) + if (l.note.isNotBlank()) "・${l.note}" else "", style = MaterialTheme.typography.labelSmall, color = p.ink3)
-                        }
-                    }
-                }
-            }
-        }
+    }
+
+    editLog?.let { l ->
+        val isNew = logs.none { it.id == l.id }
+        CrudSheet(
+            title = if (isNew) "補記一筆" else "編輯紀錄",
+            fields = listOf(FieldSpec.Text("label", "標題", required = true, placeholder = "例如：收到意外的委託"), FieldSpec.Text("fromValue", "原本"), FieldSpec.Text("toValue", "現在"), FieldSpec.Text("note", "細節", multiline = true), FieldSpec.Date("date", "日期")),
+            initial = mapOf("label" to l.label, "fromValue" to l.fromValue, "toValue" to l.toValue, "note" to l.note, "date" to (TimeUtil.dateOf(l.at)?.toString() ?: TimeUtil.todayKey())),
+            onDismiss = { editLog = null }, icon = "wand", isNew = isNew,
+            onSave = { v ->
+                val d = runCatching { java.time.LocalDate.parse(v.str("date")) }.getOrNull()
+                val at = if (d != null && d != TimeUtil.dateOf(l.at)) TimeUtil.startOfDayIso(d) else l.at.ifBlank { TimeUtil.nowIso() }
+                vm.save(l.copy(label = v.str("label").trim(), fromValue = v.str("fromValue"), toValue = v.str("toValue"), note = v.str("note"), at = at), v.str("label").trim()); null
+            },
+            onDelete = if (isNew) null else ({ vm.delete(l) }),
+        )
     }
 
     if (creating || editing != null) OverrideEditor(vm, editing, domains, dom) { creating = false; editing = null }
@@ -148,8 +175,23 @@ private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: Reality
             PillToggle("3D 舊故事", side == "3D", { side = "3D"; vm.save(o.copy(showSide = "3D")) }, Modifier.weight(1f))
             PillToggle("4D 已實現", side == "4D", { side = "4D"; vm.save(o.copy(showSide = "4D")) }, Modifier.weight(1f), accent = c)
         }
-        val story = if (side == "3D") o.story3d else o.story4d
-        if (story.isNotBlank()) Text(story, style = MaterialTheme.typography.bodyMedium, color = if (side == "3D") p.ink3 else p.ink)
+        val motion = LifaTheme.motion
+        val rot by androidx.compose.animation.core.animateFloatAsState(if (side == "4D") 180f else 0f, androidx.compose.animation.core.tween(if (motion.enabled) 420 else 0), label = "flip")
+        val showing4d = rot > 90f
+        val story = if (showing4d) o.story4d else o.story3d
+        if (o.story3d.isNotBlank() || o.story4d.isNotBlank()) {
+            Box(
+                Modifier.fillMaxWidth().graphicsLayer { rotationY = rot; cameraDistance = 14f * density }
+                    .clip(RoundedCornerShape(18.dp)).background(if (showing4d) p.tint(c, 0.22f) else p.surface2)
+                    .clickable { val n = if (side == "3D") "4D" else "3D"; side = n; vm.save(o.copy(showSide = n)) }
+                    .padding(12.dp),
+            ) {
+                Column(Modifier.graphicsLayer { rotationY = if (showing4d) 180f else 0f }) {
+                    Text(if (showing4d) "4D・已實現" else "3D・舊故事", style = MaterialTheme.typography.labelSmall, color = if (showing4d) p.inkOf(c) else p.ink3)
+                    Text(story.ifBlank { "（還沒寫）" }, style = MaterialTheme.typography.bodyMedium, color = if (showing4d) p.ink else p.ink3)
+                }
+            }
+        }
         if (o.mode == OverrideMode.CHOICE) {
             Spacer(Modifier.height(6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

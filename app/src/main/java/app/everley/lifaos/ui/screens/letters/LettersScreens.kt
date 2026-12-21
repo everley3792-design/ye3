@@ -40,6 +40,7 @@ import app.everley.lifaos.data.repository.achievementProgress
 import app.everley.lifaos.data.repository.markStampsSeen
 import app.everley.lifaos.data.repository.toggleManualStamp
 import app.everley.lifaos.data.repository.replyLetter
+import app.everley.lifaos.data.repository.writeLetter
 import app.everley.lifaos.ui.RewardPopup
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.ChipOption
@@ -71,6 +72,9 @@ import app.everley.lifaos.util.TimeUtil
 
 // ───────────────────────────── 信箱 ─────────────────────────────
 
+private val LETTER_KINDS = mapOf("letter" to "居民來信", "postcard" to "明信片", "word" to "單字卡", "self" to "我寫的", "milestone" to "紀念信", "system" to "島務通知")
+private fun letterIcon(kind: String) = when (kind) { "postcard" -> "image"; "word" -> "feather"; "self" -> "send"; "milestone" -> "crown"; else -> "mail" }
+
 /** 神秘信箱：居民寄來的信、遠征明信片與單字卡；可以回信、和居民聊天。 */
 @Composable
 fun MailboxScreen(scope: AppScope) {
@@ -86,12 +90,17 @@ fun MailboxScreen(scope: AppScope) {
     var newNpc by remember { mutableStateOf(false) }
     var editLine by remember { mutableStateOf<TheaterLineEntity?>(null) }
     var newLineFor by remember { mutableStateOf<String?>(null) }
+    var kindFilter by rememberSaveable { mutableStateOf("") }
+    var writing by remember { mutableStateOf(false) }
+    val kinds = letters.map { it.kind }.distinct()
 
     ScreenList {
         item { ChoiceChipRow(listOf(ChipOption("mail", "信件", "mail", letters.count { !it.read }), ChipOption("npc", "島上居民", "person")), tab, { tab = it }) }
         if (tab == "mail") {
+            item { NookButton("寫一封信", { writing = true }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "feather") }
+            if (kinds.size > 1) item { ChoiceChipRow(listOf(ChipOption("", "全部")) + kinds.map { ChipOption(it, LETTER_KINDS[it] ?: it, letterIcon(it), letters.count { l -> l.kind == it && !l.read }) }, kindFilter, { kindFilter = it }) }
             if (letters.isEmpty()) item { EmptyState("信箱空空的。遠征回來、居民想你的時候都會寄信。", icon = "mail") }
-            letters.sortedWith(compareBy<app.everley.lifaos.data.local.entity.MailLetterEntity> { it.read }.thenByDescending { it.at }).forEach { l ->
+            letters.filter { kindFilter.isBlank() || it.kind == kindFilter }.sortedWith(compareBy<app.everley.lifaos.data.local.entity.MailLetterEntity> { it.read }.thenByDescending { it.at }).forEach { l ->
                 item(key = l.id) {
                     val npc = npcs.firstOrNull { it.id == l.npcId }
                     val isOpen = open == l.id
@@ -101,7 +110,7 @@ fun MailboxScreen(scope: AppScope) {
                         if (!l.read) { val id = l.id; vm.exec { readLetter(id) } }
                     }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            LifaIcon(when (l.kind) { "postcard" -> "image"; "word" -> "feather"; else -> "mail" }, null, size = 22.dp, tint = p.ink2)
+                            LifaIcon(letterIcon(l.kind), null, size = 22.dp, tint = p.ink2)
                             Spacer(Modifier.width(8.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(l.subject, style = MaterialTheme.typography.titleMedium, color = p.ink)
@@ -155,6 +164,18 @@ fun MailboxScreen(scope: AppScope) {
         }
     }
 
+    if (writing) {
+        CrudSheet(
+            title = "寫一封信",
+            fields = listOf(
+                FieldSpec.Pick("to", "寄給", listOf(app.everley.lifaos.ui.components.Option("", "未來的自己")) + npcs.map { app.everley.lifaos.ui.components.Option(it.name, it.name) }),
+                FieldSpec.Text("subject", "標題"), FieldSpec.Text("body", "內容", multiline = true, required = true),
+            ),
+            initial = mapOf("to" to "", "subject" to "", "body" to ""), onDismiss = { writing = false }, icon = "feather",
+            note = "寫給未來的自己的信會收在信箱裡，想看的時候再打開。",
+            onSave = { v -> val to = v.str("to"); val sub = v.str("subject").trim(); val body = v.str("body").trim(); vm.exec { writeLetter(to, sub, body); LifaMessenger.banner("信寫好了", to.ifBlank { "給未來的自己" }, "send") }; null },
+        )
+    }
     if (newNpc || editNpc != null) {
         val base = editNpc ?: MailNpcEntity(id = TimeUtil.newId("np"), name = "")
         CrudSheet(

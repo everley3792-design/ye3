@@ -46,6 +46,7 @@ import app.everley.lifaos.data.local.entity.BossEntity
 import app.everley.lifaos.data.local.entity.BossStep
 import app.everley.lifaos.data.local.entity.BossUnit
 import app.everley.lifaos.data.repository.LifaTags
+import app.everley.lifaos.data.repository.manualBossHit
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.CrudSheet
@@ -82,6 +83,7 @@ fun BossScreen(scope: AppScope) {
     val player by vm.player.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<BossEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var manual by remember { mutableStateOf(false) }
     val target = bosses.firstOrNull { it.id == player.targetBossId && it.status == "active" } ?: bosses.firstOrNull { it.status == "active" }
     val others = bosses.filter { it.status == "active" && it.id != target?.id }
     val defeated = bosses.filter { it.status != "active" }
@@ -127,6 +129,8 @@ fun BossScreen(scope: AppScope) {
                         Text("用番茄鐘或起步鐘專注，每分鐘都會造成傷害（偶爾會心一擊）。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
                         Spacer(Modifier.height(8.dp))
                         NookButton("開始專注打牠", { scope.open("timers") }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "timer")
+                        Spacer(Modifier.height(6.dp))
+                        NookButton("沒用計時器？手動補記", { manual = true }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "edit")
                     }
                     Spacer(Modifier.height(8.dp))
                     Text("擊敗後獲得", style = MaterialTheme.typography.labelMedium, color = p.ink2)
@@ -174,6 +178,21 @@ fun BossScreen(scope: AppScope) {
     }
 
     if (creating || editing != null) BossEditor(vm, editing) { creating = false; editing = null }
+    if (manual) {
+        CrudSheet(
+            title = "手動補記專注", fields = listOf(FieldSpec.Number("min", "專注了幾分鐘", min = 1.0, max = 600.0), FieldSpec.Text("note", "做了什麼（可空白）")),
+            initial = mapOf("min" to 25, "note" to ""), onDismiss = { manual = false }, icon = "sword", isNew = false,
+            note = "一樣會打到目前的 Boss，也可能會心一擊。",
+            onSave = { v ->
+                val m = v.int("min"); val n = v.str("note")
+                vm.exec {
+                    val hit = manualBossHit(m, n)
+                    if (hit != null) app.everley.lifaos.ui.components.LifaMessenger.banner(if (hit.defeated) "擊敗了 ${hit.bossName}！" else "${hit.bossName} 受到 ${hit.damage} 點傷害${if (hit.crit) "（會心一擊！）" else ""}", "Boss 討伐", "sword")
+                }
+                null
+            },
+        )
+    }
 }
 
 @Composable
