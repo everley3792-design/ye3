@@ -54,12 +54,12 @@ jobs:
           chmod +x gradlew
 
       # 分批交付期間（Batch 1～3），畫面層還沒全部到齊：先只編譯 Kotlin 與 Room（KSP），確認每一批都能通過編譯器。
-      # MainActivity.kt 出現（Batch 4）之後，自動改成完整打包 APK。
+      # 最後一批的設定頁（SettingsScreen.kt，Batch 4）出現之後，自動改成完整打包 APK；在那之前不產出缺頁的半成品。
       - name: Build
         id: build
         run: |
           chmod +x gradlew
-          if [ -f app/src/main/java/app/everley/lifaos/MainActivity.kt ]; then
+          if [ -f app/src/main/java/app/everley/lifaos/ui/screens/settings/SettingsScreen.kt ]; then
             ./gradlew assembleDebug --no-daemon --stacktrace
             echo "apk=true" >> "$GITHUB_OUTPUT"
           else

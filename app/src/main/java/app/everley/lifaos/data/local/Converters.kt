@@ -3,6 +3,7 @@ package app.everley.lifaos.data.local
 
 import androidx.room.TypeConverter
 import app.everley.lifaos.data.local.entity.BossStep
+import app.everley.lifaos.data.local.entity.PerkSpec
 import app.everley.lifaos.data.local.entity.RecipeInput
 import app.everley.lifaos.data.local.entity.RewardSpec
 import app.everley.lifaos.data.local.entity.Subtask
