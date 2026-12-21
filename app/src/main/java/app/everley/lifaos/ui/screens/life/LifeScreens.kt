@@ -1,0 +1,329 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/life/LifeScreens.kt
+package app.everley.lifaos.ui.screens.life
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.data.local.entity.AffirmationEntity
+import app.everley.lifaos.data.local.entity.AffirmationFolderEntity
+import app.everley.lifaos.data.local.entity.CalendarEventEntity
+import app.everley.lifaos.data.local.entity.PetEntity
+import app.everley.lifaos.data.repository.GameMath
+import app.everley.lifaos.data.repository.PET_ACTS
+import app.everley.lifaos.data.repository.markEventDone
+import app.everley.lifaos.data.repository.receiveAffirmation
+import app.everley.lifaos.data.repository.setMoodSticker
+import app.everley.lifaos.data.repository.togglePetCare
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.ChipOption
+import app.everley.lifaos.ui.components.ChoiceChipRow
+import app.everley.lifaos.ui.components.CrudSheet
+import app.everley.lifaos.ui.components.EmptyState
+import app.everley.lifaos.ui.components.FieldSpec
+import app.everley.lifaos.ui.components.IconCircleButton
+import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.ui.components.ListRow
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.components.PillToggle
+import app.everley.lifaos.ui.components.SectionHeader
+import app.everley.lifaos.ui.components.bool
+import app.everley.lifaos.ui.components.int
+import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.screens.common.AddHeader
+import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.Opts
+import app.everley.lifaos.ui.screens.common.ScreenList
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.growth.MonthGrid
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
+import app.everley.lifaos.widget.LifaQuickWidgetProvider
+import java.time.LocalDate
+
+/** 心情天氣貼紙：(id, 名稱, 圖示, 顏色) */
+val MOOD_STICKERS = listOf(
+    listOf("sunny", "晴朗", "sun", "#FFD66B"), listOf("cloudy", "多雲", "cloud", "#B9C7D3"), listOf("rainy", "下雨", "rain", "#7FCBEA"),
+    listOf("rainbow", "彩虹", "rainbow", "#F7A48B"), listOf("storm", "暴風", "storm", "#8B9DF2"), listOf("moon", "安靜的夜", "moon", "#B8A7E8"),
+)
+fun stickerOf(id: String) = MOOD_STICKERS.firstOrNull { it[0] == id }
+
+private val EVENT_KINDS = listOf(Option("custom", "一般"), Option("pet", "毛孩"), Option("care", "照顧自己"), Option("commission", "委託"), Option("social", "社交"), Option("moon", "月相"))
+
+// ───────────────────────────── 日曆 ─────────────────────────────
+
+/** 日曆：照護提醒、重複事件與每天的心情天氣貼紙。 */
+@Composable
+fun CalendarScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val events = vm.rows("events") { it.calendarEventDao().observeAll() }
+    val stickers = vm.rows("moodStickers") { it.moodStickerDao().observeAll() }
+    val pets = vm.rows("pets") { it.petDao().observeAll() }
+    var month by remember { mutableStateOf(TimeUtil.today().withDayOfMonth(1)) }
+    var day by remember { mutableStateOf(TimeUtil.today()) }
+    var editing by remember { mutableStateOf<CalendarEventEntity?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    val stickerByDay = stickers.associateBy { it.id }
+    val dayEvents = events.filter { GameMath.isDueOn(it, day) }.sortedBy { it.time.ifBlank { "99" } }
+    val isToday = day == TimeUtil.today()
+
+    ScreenList {
+        item {
+            LifaCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconCircleButton("back", "上個月", { month = month.minusMonths(1) }, background = p.surface2)
+                    Text("${month.year} 年 ${month.monthValue} 月", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    IconCircleButton("chev", "下個月", { month = month.plusMonths(1) }, background = p.surface2)
+                }
+                Spacer(Modifier.height(6.dp))
+                MonthGrid(month) { d ->
+                    val st = stickerOf(stickerByDay[d.toString()]?.sticker.orEmpty())
+                    val has = events.any { GameMath.isDueOn(it, d) }
+                    val sel = d == day
+                    Box(
+                        Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp).clip(CircleShape)
+                            .background(if (st != null) p.tint(hexColor(st[3]), 0.5f) else if (d == TimeUtil.today()) p.tint(p.mint) else p.surface)
+                            .then(if (sel) Modifier.border(2.dp, p.mint, CircleShape) else Modifier)
+                            .clickable(role = Role.Button) { day = d },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (st != null) LifaIcon(st[2], "${d.dayOfMonth} 日 ${st[1]}", size = 16.dp, tint = p.ink)
+                        else Text("${d.dayOfMonth}", style = MaterialTheme.typography.labelSmall, color = p.ink2)
+                        if (has) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).size(5.dp).clip(CircleShape).background(p.coral))
+                    }
+                }
+            }
+        }
+        item {
+            LifaCard {
+                Text("${day.monthValue}/${day.dayOfMonth} 的心情天氣", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                Spacer(Modifier.height(6.dp))
+                ChoiceChipRow(MOOD_STICKERS.map { ChipOption(it[0], it[1], it[2]) }, stickerByDay[day.toString()]?.sticker.orEmpty(), { s -> val d = day.toString(); vm.exec { setMoodSticker(d, s) } })
+                Hint("什麼天氣都可以，貼上去就好。")
+            }
+        }
+        item { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { creating = true }) }
+        if (dayEvents.isEmpty()) item { Hint("這天沒有安排。") }
+        dayEvents.forEach { e ->
+            item(key = "ev_" + e.id) {
+                val done = e.lastDoneDate == day.toString()
+                ListRow(
+                    e.title, subtitle = listOf(e.time, pets.firstOrNull { it.id == e.petId }?.name.orEmpty(), if (e.repeatDays > 0) "每 ${e.repeatDays} 天" else "", e.note).filter { it.isNotBlank() }.joinToString("・"),
+                    icon = when (e.kind) { "pet" -> "paw"; "care" -> "drop"; "commission" -> "brush"; "social" -> "chat"; "moon" -> "moon"; else -> "calendar" }, iconTint = hexColor(e.colorHex),
+                    onClick = { editing = e },
+                    trailing = {
+                        if (done) LifaIcon("check", "完成了", size = 22.dp, tint = p.leaf)
+                        else if (isToday) NookButton("完成", { val id = e.id; vm.act(e.title, "check") { markEventDone(id) } }, kind = ButtonKind.LEAF)
+                    },
+                )
+            }
+        }
+        val upcoming = (1..14).flatMap { i -> val d = TimeUtil.today().plusDays(i.toLong()); events.filter { GameMath.isDueOn(it, d) }.map { d to it } }.take(10)
+        if (upcoming.isNotEmpty()) {
+            item { SectionHeader("接下來兩週") }
+            upcoming.forEach { (d, e) -> item(key = "up_${d}_${e.id}") { ListRow(e.title, subtitle = "${d.monthValue}/${d.dayOfMonth}" + if (e.time.isNotBlank()) " ${e.time}" else "", icon = "calendar", iconTint = hexColor(e.colorHex), onClick = { day = d; month = d.withDayOfMonth(1) }) } }
+        }
+    }
+
+    if (creating || editing != null) {
+        val base = editing ?: CalendarEventEntity(id = TimeUtil.newId("ev"), title = "", date = day.toString())
+        CrudSheet(
+            title = if (editing == null) "新增事件" else "編輯事件",
+            fields = listOf(
+                FieldSpec.Text("title", "事件", required = true), FieldSpec.Pick("kind", "種類", EVENT_KINDS), FieldSpec.Date("date", "日期"), FieldSpec.Time("time", "時間（可空白）"),
+                FieldSpec.Number("repeatDays", "每幾天重複（0＝不重複）", max = 366.0), FieldSpec.Pick("petId", "相關毛孩", listOf(Option("", "（無）")) + pets.map { Option(it.id, it.name) }),
+                FieldSpec.Toggle("remind", "通知提醒"), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
+            ),
+            initial = mapOf("title" to base.title, "kind" to base.kind, "date" to base.date, "time" to base.time, "repeatDays" to base.repeatDays, "petId" to base.petId, "remind" to base.remind, "colorHex" to base.colorHex, "note" to base.note),
+            onDismiss = { creating = false; editing = null }, icon = "calendar", isNew = editing == null,
+            onSave = { v ->
+                if (v.str("date").isBlank()) return@CrudSheet "選一個日期"
+                vm.save(base.copy(title = v.str("title").trim(), kind = v.str("kind").ifBlank { "custom" }, date = v.str("date"), time = v.str("time"), repeatDays = v.int("repeatDays"), petId = v.str("petId"), remind = v.bool("remind"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, note = v.str("note")), v.str("title").trim())
+                null
+            },
+            onDelete = editing?.let { e -> { vm.delete(e) } },
+        )
+    }
+}
+
+// ───────────────────────────── 毛孩 ─────────────────────────────
+
+/** 毛孩照護：每隻（或每一群）今天的照護打勾。點錯再點一次就取消，不會扣任何東西。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PetsScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val pets = vm.rows("pets") { it.petDao().observeAll() }
+    val today = TimeUtil.todayKey()
+    val logs = vm.rows("petCare_$today") { it.petCareLogDao().observeDay(today) }
+    var editing by remember { mutableStateOf<PetEntity?>(null) }
+    var creating by remember { mutableStateOf(false) }
+
+    ScreenList {
+        item { AddHeader("毛孩 ${pets.sumOf { if (it.isGroup) it.count else 1 }}", { creating = true }) }
+        item { Hint("每做一件照護 +15 鈴錢，也會讓「馴獸」技能成長。全部做完那隻會得到一個小愛心。") }
+        if (pets.isEmpty()) item { EmptyState("還沒有毛孩資料。", icon = "paw") }
+        pets.forEach { pet ->
+            item(key = pet.id) {
+                val done = logs.filter { it.petId == pet.id }.map { it.act }.toSet()
+                val full = pet.careActs.isNotEmpty() && pet.careActs.all { it in done }
+                LifaCard(accent = if (full) p.leaf else hexColor(pet.colorHex)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LifaIcon(if (full) "heart" else "paw", null, size = 24.dp, tint = p.ink2)
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(pet.name + if (pet.isGroup) "（${pet.count} 隻）" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                            Text(listOf(speciesLabel(pet.species), pet.sex, pet.note).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2)
+                        }
+                        IconCircleButton("edit", "編輯 ${pet.name}", { editing = pet }, size = 40.dp, background = p.surface)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pet.careActs.forEach { act ->
+                            val meta = PET_ACTS.firstOrNull { it.first == act }
+                            PillToggle(meta?.second ?: act, act in done, {
+                                val id = pet.id
+                                vm.exec {
+                                    val o = togglePetCare(id, act)
+                                    if (o.done) LifaMessenger.banner(if (o.fullSet) "${pet.name} 今天的照護都做完了，謝謝你" else "${meta?.second ?: act}好了 +${o.gain.bells} 鈴錢", pet.name, "paw")
+                                }
+                            }, icon = meta?.third ?: "paw", accent = p.leaf)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (creating || editing != null) {
+        val base = editing ?: PetEntity(id = TimeUtil.newId("pet"), name = "")
+        CrudSheet(
+            title = if (editing == null) "新增毛孩" else "編輯毛孩",
+            fields = listOf(
+                FieldSpec.Text("name", "名字（或群組名）", required = true),
+                FieldSpec.Pick("species", "種類", listOf(Option("cat", "貓"), Option("dog", "狗"), Option("rabbit", "兔子"), Option("other", "其他"))),
+                FieldSpec.Text("sex", "性別"), FieldSpec.Toggle("isGroup", "這是一群（一起照顧）"), FieldSpec.Number("count", "幾隻", min = 1.0, max = 99.0),
+                FieldSpec.Chips("careActs", "每天的照護", PET_ACTS.map { Option(it.first, it.second) }), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
+            ),
+            initial = mapOf("name" to base.name, "species" to base.species, "sex" to base.sex, "isGroup" to base.isGroup, "count" to base.count, "careActs" to base.careActs, "colorHex" to base.colorHex, "note" to base.note),
+            onDismiss = { creating = false; editing = null }, icon = "paw", isNew = editing == null,
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), species = v.str("species").ifBlank { "cat" }, sex = v.str("sex"), isGroup = v.bool("isGroup"), count = v.int("count").coerceAtLeast(1), careActs = v.list("careActs"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, note = v.str("note")), v.str("name").trim()); null },
+            onDelete = editing?.let { e -> { vm.delete(e) } },
+        )
+    }
+}
+
+private fun speciesLabel(s: String) = when (s) { "cat" -> "貓"; "dog" -> "狗"; "rabbit" -> "兔子"; else -> s }
+
+// ───────────────────────────── 肯定語 ─────────────────────────────
+
+/** 肯定語：資料夾、收藏、接收打卡；可以選一句放在桌面小工具。推播時段在設定裡調。 */
+@Composable
+fun AffirmScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val folders = vm.rows("affFolders") { it.affirmationFolderDao().observeAll() }
+    val affs = vm.rows("affirmations") { it.affirmationDao().observeAll() }
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    var folder by rememberSaveable { mutableStateOf("") }
+    var editing by remember { mutableStateOf<AffirmationEntity?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    var editFolder by remember { mutableStateOf<AffirmationFolderEntity?>(null) }
+    var newFolder by remember { mutableStateOf(false) }
+    val shown = affs.filter { folder.isEmpty() || (folder == "fav" && it.fav) || it.folderId == folder }
+
+    ScreenList {
+        item { ChoiceChipRow(listOf(ChipOption("", "全部"), ChipOption("fav", "收藏", "heart")) + folders.map { ChipOption(it.id, it.name, it.icon) }, folder, { folder = it }) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NookButton("新增資料夾", { newFolder = true }, kind = ButtonKind.GHOST, icon = "plus")
+                folders.firstOrNull { it.id == folder }?.let { f -> NookButton("編輯資料夾", { editFolder = f }, kind = ButtonKind.GHOST, icon = "edit") }
+                NookButton("推播時段", { scope.open("settings/affirm") }, kind = ButtonKind.GHOST, icon = "bell")
+            }
+        }
+        item { AddHeader("肯定語 ${shown.size}", { creating = true }) }
+        if (shown.isEmpty()) item { EmptyState("這裡還沒有句子。", icon = "bubble") }
+        shown.sortedWith(compareByDescending<AffirmationEntity> { it.fav }.thenBy { it.receivedCount }).forEach { a ->
+            item(key = a.id) {
+                val f = folders.firstOrNull { it.id == a.folderId }
+                LifaCard(accent = f?.colorHex?.let { hexColor(it) }) {
+                    Text(a.text, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+                    Hint("接收過 ${a.receivedCount} 次" + if (prefs.widgetAffirmationId == a.id) "・在桌面小工具上" else "", Modifier.padding(top = 4.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        NookButton("接收", { val id = a.id; vm.act("接收肯定語", "sparkle") { receiveAffirmation(id) } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "sparkle")
+                        IconCircleButton(if (a.fav) "heart" else "star", if (a.fav) "取消收藏" else "收藏", { vm.save(a.copy(fav = !a.fav)) }, size = 44.dp, background = p.surface)
+                        IconCircleButton("pin", "放到桌面小工具", {
+                            vm.exec { vm.prefsStore.setWidgetAffirmation(a.id); LifaQuickWidgetProvider.refreshAll(context); LifaMessenger.banner("桌面小工具換成這句了", "肯定語", "pin") }
+                        }, size = 44.dp, background = p.surface)
+                        IconCircleButton("edit", "編輯", { editing = a }, size = 44.dp, background = p.surface)
+                    }
+                }
+            }
+        }
+    }
+
+    if (creating || editing != null) {
+        val base = editing ?: AffirmationEntity(id = TimeUtil.newId("af"), folderId = folder.takeIf { f -> folders.any { it.id == f } } ?: folders.firstOrNull()?.id.orEmpty(), text = "")
+        CrudSheet(
+            title = if (editing == null) "新增肯定語" else "編輯肯定語",
+            fields = listOf(FieldSpec.Text("text", "句子", required = true, multiline = true), FieldSpec.Pick("folderId", "資料夾", folders.map { Option(it.id, it.name) }), FieldSpec.Toggle("fav", "收藏")),
+            initial = mapOf("text" to base.text, "folderId" to base.folderId, "fav" to base.fav),
+            onDismiss = { creating = false; editing = null }, icon = "bubble", isNew = editing == null,
+            note = "用「我已經……」「我正在……」的語氣，會更像已經發生。",
+            onSave = { v ->
+                if (v.str("folderId").isBlank()) return@CrudSheet "先新增一個資料夾"
+                vm.save(base.copy(text = v.str("text").trim(), folderId = v.str("folderId"), fav = v.bool("fav")), "肯定語"); null
+            },
+            onDelete = editing?.let { e -> { vm.delete(e) } },
+        )
+    }
+    if (newFolder || editFolder != null) {
+        val base = editFolder ?: AffirmationFolderEntity(id = TimeUtil.newId("aff"), name = "")
+        CrudSheet(
+            title = if (editFolder == null) "新增資料夾" else "編輯資料夾",
+            fields = listOf(FieldSpec.Text("name", "名稱", required = true), FieldSpec.Pick("icon", "圖示", Opts.icons), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Toggle("pushEnabled", "加入隨機推播")),
+            initial = mapOf("name" to base.name, "icon" to base.icon, "colorHex" to base.colorHex, "pushEnabled" to base.pushEnabled),
+            onDismiss = { newFolder = false; editFolder = null }, icon = "folder", isNew = editFolder == null,
+            note = "放下資料夾會一併放下裡面的句子。",
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), icon = v.str("icon").ifBlank { "sparkle" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }, pushEnabled = v.bool("pushEnabled")), v.str("name").trim()); null },
+            onDelete = editFolder?.let { e -> { vm.delete(e); folder = "" } },
+        )
+    }
+}

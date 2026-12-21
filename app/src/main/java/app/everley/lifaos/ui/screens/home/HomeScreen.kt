@@ -76,6 +76,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val fragments by vm.fragments.collectAsStateWithLifecycle()
     val items by vm.itemDefs.collectAsStateWithLifecycle()
     val skills by vm.skills.collectAsStateWithLifecycle()
+    val unread by vm.unreadMail.collectAsStateWithLifecycle()
     val recent = remember(quests) { NavMemory.recent(context) }
     val hour = LocalTime.now().hour
     val greet = when (hour) { in 5..10 -> "早安"; in 11..16 -> "午安"; in 17..21 -> "晚上好"; else -> "夜深了" }
@@ -86,8 +87,15 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     ScreenList {
         item {
             Column(Modifier.padding(top = 8.dp)) {
-                Text("$greet，${player.nickname}", style = MaterialTheme.typography.headlineSmall, color = p.ink)
-                if (title.isNotBlank()) Text(title, style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("$greet，${player.nickname}", style = MaterialTheme.typography.headlineSmall, color = p.ink)
+                        if (title.isNotBlank()) Text(title, style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+                    }
+                    app.everley.lifaos.ui.components.IconCircleButton("umbrella", "逃離現實 3 分鐘", { scope.open("escape") }, background = p.tint(p.ice, 0.5f))
+                    Spacer(Modifier.width(8.dp))
+                    app.everley.lifaos.ui.components.IconCircleButton("sliders", "設定", { scope.open("settings") }, background = p.surface)
+                }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     MiniStat("bells", "%,d".format(player.bells), p.star)
@@ -232,6 +240,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                     val badge = when (h.id) {
                         "adventure" -> quests.count { it.tier == "daily" && it.status == QuestStatus.OPEN && it.id !in locks }
                         "growth" -> pass.claimable
+                        "letters" -> unread
                         else -> 0
                     }
                     AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, badge = badge, description = "${h.name}：${h.desc}")

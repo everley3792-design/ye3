@@ -47,6 +47,7 @@ import app.everley.lifaos.ui.components.Option
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.TabularNumbers
 import kotlinx.coroutines.delay
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** 每個 App 共用的捲動容器：左右留白、底部讓出膠囊列與快捷鈕。 */
 @Composable
@@ -173,3 +174,36 @@ fun rarityColorHex(r: String): String = when (r) { "SSR" -> "#FFB84D"; "SR" -> "
 
 /** 文字表單裡「一行一項」轉成清單。 */
 fun String.lines2(): List<String> = lines().map { it.trim() }.filter { it.isNotEmpty() }
+
+/** 讀一張資料表（Batch 4 畫面共用）。key 要全域唯一。 */
+@Composable
+fun <T> app.everley.lifaos.ui.LifaViewModel.rows(
+    key: String,
+    source: (app.everley.lifaos.data.local.LifaDatabase) -> kotlinx.coroutines.flow.Flow<List<T>>,
+): List<T> {
+    val list by table(key, source).collectAsStateWithLifecycle()
+    return list
+}
+
+/** 區塊標題＋右邊「新增」。 */
+@Composable
+fun AddHeader(title: String, onAdd: (() -> Unit)?, addText: String = "新增") {
+    app.everley.lifaos.ui.components.SectionHeader(title) {
+        if (onAdd != null) app.everley.lifaos.ui.components.NookButton(addText, onAdd, kind = app.everley.lifaos.ui.components.ButtonKind.GHOST, icon = "plus")
+    }
+}
+
+/** 一段說明小字。 */
+@Composable
+fun Hint(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = LifaTheme.colors.ink2, modifier = modifier)
+}
+
+/** 分鐘數 ↔「HH:mm」。 */
+fun minToHm(m: Int): String = "%02d:%02d".format((m / 60).coerceIn(0, 23), (m % 60).coerceIn(0, 59))
+fun hmToMin(s: String, fallback: Int): Int {
+    val parts = s.trim().split(':')
+    val h = parts.getOrNull(0)?.toIntOrNull() ?: return fallback
+    val mm = parts.getOrNull(1)?.toIntOrNull() ?: 0
+    return (h.coerceIn(0, 23) * 60 + mm.coerceIn(0, 59))
+}

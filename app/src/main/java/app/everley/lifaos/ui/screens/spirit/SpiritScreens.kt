@@ -1,0 +1,395 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/spirit/SpiritScreens.kt
+package app.everley.lifaos.ui.screens.spirit
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.data.local.entity.CrystalEntity
+import app.everley.lifaos.data.local.entity.ShiftLogEntity
+import app.everley.lifaos.data.local.entity.ShiftMethodEntity
+import app.everley.lifaos.data.local.entity.ShiftScriptEntity
+import app.everley.lifaos.data.local.entity.TarotCardEntity
+import app.everley.lifaos.data.local.entity.TarotDeckEntity
+import app.everley.lifaos.data.local.entity.TkLogEntity
+import app.everley.lifaos.data.repository.LifaTags
+import app.everley.lifaos.data.repository.TarotDraw
+import app.everley.lifaos.data.repository.cleanseCrystal
+import app.everley.lifaos.data.repository.logMoonRitual
+import app.everley.lifaos.data.repository.logShift
+import app.everley.lifaos.data.repository.logTk
+import app.everley.lifaos.data.repository.resonanceToday
+import app.everley.lifaos.data.repository.selectDeck
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.ChipOption
+import app.everley.lifaos.ui.components.ChoiceChipRow
+import app.everley.lifaos.ui.components.CrudSheet
+import app.everley.lifaos.ui.components.EmptyState
+import app.everley.lifaos.ui.components.FieldSpec
+import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.ListRow
+import app.everley.lifaos.ui.components.MoonGlyph
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.components.PillToggle
+import app.everley.lifaos.ui.components.SectionHeader
+import app.everley.lifaos.ui.components.Stepper
+import app.everley.lifaos.ui.components.TagChip
+import app.everley.lifaos.ui.components.int
+import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.screens.common.AddHeader
+import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.ScreenList
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
+
+// ───────────────────────────── 穿梭 ─────────────────────────────
+
+private val SHIFT_SIGNS = listOf("身體刺麻", "漂浮感", "聽到聲音", "看到光點", "心跳加快", "很想睡", "嗅到氣味", "時間感變慢")
+
+/** 穿梭（Reality Shifting）：腳本、方法與練習紀錄。每次練習都算數，有沒有成功不影響獎勵。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ShiftingScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val scripts = vm.rows("shiftScripts") { it.shiftScriptDao().observeAll() }
+    val methods = vm.rows("shiftMethods") { it.shiftMethodDao().observeAll() }
+    val logs = vm.rows("shiftLogs") { it.shiftLogDao().observeAll() }
+    var method by rememberSaveable { mutableStateOf("") }
+    var script by rememberSaveable { mutableStateOf("") }
+    var minutes by rememberSaveable { mutableIntStateOf(20) }
+    var depth by rememberSaveable { mutableIntStateOf(3) }
+    var signs by remember { mutableStateOf(setOf<String>()) }
+    var note by rememberSaveable { mutableStateOf("") }
+    var editScript by remember { mutableStateOf<ShiftScriptEntity?>(null) }
+    var newScript by remember { mutableStateOf(false) }
+    var editMethod by remember { mutableStateOf<ShiftMethodEntity?>(null) }
+    var newMethod by remember { mutableStateOf(false) }
+    val m = methods.firstOrNull { it.id == method }
+
+    ScreenList {
+        item {
+            LifaCard(accent = p.indigo) {
+                Text("記一次練習", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                Spacer(Modifier.height(6.dp))
+                ChoiceChipRow(listOf(ChipOption("", "不指定方法")) + methods.map { ChipOption(it.id, it.name) }, method, { method = it; methods.firstOrNull { x -> x.id == it }?.let { x -> minutes = x.defaultMinutes } })
+                m?.steps?.forEachIndexed { i, s -> Text("${i + 1}. $s", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
+                ChoiceChipRow(listOf(ChipOption("", "不指定腳本")) + scripts.map { ChipOption(it.id, it.title) }, script, { script = it })
+                Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 240, step = 5, label = "分鐘")
+                Stepper(depth, { depth = it }, Modifier.fillMaxWidth(), min = 0, max = 10, label = "放鬆深度（0–10）")
+                Text("感覺到的徵兆", style = MaterialTheme.typography.labelLarge, color = p.ink2)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SHIFT_SIGNS.forEach { s -> PillToggle(s, s in signs, { signs = if (s in signs) signs - s else signs + s }) }
+                }
+                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), minLines = 2, label = { Text("想記下的事（可空白）") })
+                Spacer(Modifier.height(8.dp))
+                NookButton("記下來", {
+                    val log = ShiftLogEntity(id = "", methodId = method, scriptId = script, minutes = minutes, signs = signs.toList(), depth = depth, note = note.trim())
+                    vm.act("穿梭練習 $minutes 分鐘", "swirl") { logShift(log) }
+                    note = ""; signs = emptySet()
+                }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "swirl")
+            }
+        }
+        item { AddHeader("腳本 ${scripts.size}", { newScript = true }) }
+        scripts.forEach { s -> item(key = s.id) { ListRow(s.title + if (s.favorite) " ★" else "", subtitle = s.kind + if (s.safeword.isNotBlank()) "・安全詞：${s.safeword}" else "", icon = "scroll", iconTint = p.indigo, onClick = { editScript = s }) } }
+        item { AddHeader("方法 ${methods.size}", { newMethod = true }) }
+        methods.forEach { x -> item(key = x.id) { ListRow(x.name, subtitle = "${x.steps.size} 步・預設 ${x.defaultMinutes} 分鐘", icon = "list", onClick = { editMethod = x }) } }
+        if (logs.isNotEmpty()) {
+            item { SectionHeader("練習紀錄 ${logs.size}") }
+            item {
+                LifaCard {
+                    Hint("累計 ${logs.sumOf { it.minutes }} 分鐘")
+                    logs.sortedByDescending { it.at }.take(15).forEach { l ->
+                        Column(Modifier.padding(vertical = 4.dp)) {
+                            Text("${TimeUtil.friendly(l.at)}・${l.minutes} 分鐘・深度 ${l.depth}", style = MaterialTheme.typography.bodyMedium, color = p.ink)
+                            if (l.signs.isNotEmpty() || l.note.isNotBlank()) Text((l.signs + listOfNotNull(l.note.takeIf { it.isNotBlank() })).joinToString("、"), style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (newScript || editScript != null) {
+        val base = editScript ?: ShiftScriptEntity(id = TimeUtil.newId("ss"), title = "")
+        CrudSheet(
+            title = if (editScript == null) "新增腳本" else "編輯腳本",
+            fields = listOf(
+                FieldSpec.Text("title", "腳本名稱", required = true), FieldSpec.Pick("kind", "種類", listOf(Option("DR", "目標現實 DR"), Option("WR", "等待室 WR"), Option("CR", "原本現實 CR"))),
+                FieldSpec.Text("body", "內容", multiline = true), FieldSpec.Lines("anchors", "錨點"), FieldSpec.Text("safeword", "安全詞"), FieldSpec.Toggle("favorite", "收藏"),
+            ),
+            initial = mapOf("title" to base.title, "kind" to base.kind, "body" to base.body, "anchors" to base.anchors, "safeword" to base.safeword, "favorite" to base.favorite),
+            onDismiss = { newScript = false; editScript = null }, icon = "scroll", isNew = editScript == null,
+            onSave = { v -> vm.save(base.copy(title = v.str("title").trim(), kind = v.str("kind").ifBlank { "DR" }, body = v.str("body"), anchors = v.list("anchors"), safeword = v.str("safeword"), favorite = v["favorite"] as? Boolean ?: false), v.str("title").trim()); null },
+            onDelete = editScript?.let { e -> { vm.delete(e) } },
+        )
+    }
+    if (newMethod || editMethod != null) {
+        val base = editMethod ?: ShiftMethodEntity(id = TimeUtil.newId("sm"), name = "")
+        CrudSheet(
+            title = if (editMethod == null) "新增方法" else "編輯方法",
+            fields = listOf(FieldSpec.Text("name", "方法名稱", required = true), FieldSpec.Lines("steps", "步驟"), FieldSpec.Number("defaultMinutes", "預設分鐘", min = 1.0, max = 240.0)),
+            initial = mapOf("name" to base.name, "steps" to base.steps, "defaultMinutes" to base.defaultMinutes),
+            onDismiss = { newMethod = false; editMethod = null }, icon = "list", isNew = editMethod == null,
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), steps = v.list("steps"), defaultMinutes = v.int("defaultMinutes").coerceAtLeast(1)), v.str("name").trim()); null },
+            onDelete = editMethod?.let { e -> { vm.delete(e) } },
+        )
+    }
+}
+
+// ───────────────────────────── 念力 ─────────────────────────────
+
+private val TK_TOOLS = listOf("Psi Wheel", "Psi Ball", "羽毛", "蠟燭火焰", "鐘擺", "其他")
+private val TK_RESULTS = listOf(Option("none", "沒動靜也很好"), Option("subtle", "好像有一點"), Option("moved", "有動了！"))
+
+/** 念力練習：工具、時間、結果。沒動靜也一樣有經驗。 */
+@Composable
+fun TelekinesisScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val logs = vm.rows("tkLogs") { it.tkLogDao().observeAll() }
+    var tool by rememberSaveable { mutableStateOf(TK_TOOLS.first()) }
+    var minutes by rememberSaveable { mutableIntStateOf(10) }
+    var result by rememberSaveable { mutableStateOf("none") }
+    var note by rememberSaveable { mutableStateOf("") }
+    var editing by remember { mutableStateOf<TkLogEntity?>(null) }
+
+    ScreenList {
+        item {
+            LifaCard(accent = p.ice) {
+                Text("記一次練習", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                ChoiceChipRow(TK_TOOLS.map { ChipOption(it, it) }, tool, { tool = it })
+                Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 120, step = 5, label = "分鐘")
+                ChoiceChipRow(TK_RESULTS.map { ChipOption(it.value, it.label) }, result, { result = it })
+                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("備註（可空白）") })
+                Spacer(Modifier.height(8.dp))
+                NookButton("記下來", {
+                    val log = TkLogEntity(id = "", tool = tool, minutes = minutes, result = result, note = note.trim())
+                    vm.act("念力 $tool $minutes 分鐘", "pinwheel") { logTk(log) }
+                    note = ""
+                }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "pinwheel")
+            }
+        }
+        item { SectionHeader("紀錄 ${logs.size}") }
+        if (logs.isEmpty()) item { EmptyState("還沒有紀錄。", icon = "pinwheel") }
+        logs.sortedByDescending { it.at }.take(30).forEach { l ->
+            item(key = l.id) {
+                ListRow("${l.tool}・${l.minutes} 分鐘", subtitle = "${TK_RESULTS.firstOrNull { it.value == l.result }?.label ?: l.result}・${TimeUtil.friendly(l.at)}" + if (l.note.isNotBlank()) "・${l.note}" else "", icon = "pinwheel", onClick = { editing = l })
+            }
+        }
+    }
+    editing?.let { e ->
+        CrudSheet(
+            title = "編輯紀錄",
+            fields = listOf(FieldSpec.Pick("tool", "工具", TK_TOOLS.map { Option(it, it) }), FieldSpec.Number("minutes", "分鐘", min = 1.0, max = 240.0), FieldSpec.Pick("result", "結果", TK_RESULTS), FieldSpec.Text("note", "備註", multiline = true)),
+            initial = mapOf("tool" to e.tool, "minutes" to e.minutes, "result" to e.result, "note" to e.note),
+            onDismiss = { editing = null }, icon = "pinwheel", isNew = false,
+            onSave = { v -> vm.save(e.copy(tool = v.str("tool"), minutes = v.int("minutes").coerceAtLeast(1), result = v.str("result"), note = v.str("note"))); null },
+            onDelete = { vm.delete(e) },
+        )
+    }
+}
+
+// ───────────────────────────── 塔羅 ─────────────────────────────
+
+/** 塔羅：抽一張牌，牌面會決定今天的共鳴類別（也會讓「塔羅」技能成長）。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TarotScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val decks = vm.rows("tarotDecks") { it.tarotDeckDao().observeAll() }
+    val cards = vm.rows("tarotCards") { it.tarotCardDao().observeAll() }
+    val readings = vm.rows("tarotReadings") { it.tarotReadingDao().observeAll() }
+    val player by vm.player.collectAsStateWithLifecycle()
+    var question by rememberSaveable { mutableStateOf("") }
+    var last by remember { mutableStateOf<TarotDraw?>(null) }
+    var editDeck by remember { mutableStateOf<TarotDeckEntity?>(null) }
+    var newDeck by remember { mutableStateOf(false) }
+    var editCard by remember { mutableStateOf<TarotCardEntity?>(null) }
+    var showCards by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { vm.tarotDraws.collect { last = it } }
+    val selected = decks.firstOrNull { it.selected } ?: decks.firstOrNull()
+
+    ScreenList {
+        item { ChoiceChipRow(decks.map { ChipOption(it.id, it.name, "cards") }, selected?.id.orEmpty(), { id -> vm.exec { selectDeck(id) } }) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NookButton("新增牌組", { newDeck = true }, kind = ButtonKind.GHOST, icon = "plus")
+                selected?.let { d -> NookButton("編輯牌組", { editDeck = d }, kind = ButtonKind.GHOST, icon = "edit") }
+            }
+        }
+        item {
+            LifaCard(accent = selected?.colorHex?.let { hexColor(it) } ?: p.indigo) {
+                OutlinedTextField(question, { question = it }, Modifier.fillMaxWidth(), label = { Text("想問的事（可空白）") })
+                Spacer(Modifier.height(8.dp))
+                NookButton("抽一張", { vm.tarot(question.trim()) }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "cards", big = true)
+                player.resonanceToday()?.let { Hint("今日共鳴：${LifaTags.name(it)}（${player.resonanceSrc}）", Modifier.padding(top = 6.dp)) }
+            }
+        }
+        last?.let { d ->
+            item(key = "draw_" + d.reading.id) {
+                LifaCard(accent = p.star) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LifaIcon("cards", null, size = 28.dp, tint = p.inkOf(p.star))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("${d.card.name}${if (d.reading.reversed) "（逆位）" else ""}", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                            Text(d.card.nameEn, style = MaterialTheme.typography.labelMedium, color = p.ink3)
+                        }
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 6.dp)) { d.card.keywords.forEach { TagChip(it) } }
+                    Text(if (d.reading.reversed) d.card.reversed else d.card.upright, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+                    Hint("今天的共鳴換成「${LifaTags.name(app.everley.lifaos.data.repository.tarotResonance(d.card.number, d.card.nameEn))}」了。", Modifier.padding(top = 6.dp))
+                }
+            }
+        }
+        if (readings.isNotEmpty()) {
+            item { SectionHeader("抽牌紀錄 ${readings.size}") }
+            readings.sortedByDescending { it.at }.take(20).forEach { r ->
+                item(key = r.id) {
+                    val c = cards.firstOrNull { it.id == r.cardId }
+                    ListRow((c?.name ?: "一張牌") + if (r.reversed) "（逆位）" else "", subtitle = TimeUtil.friendly(r.at) + if (r.question.isNotBlank()) "・${r.question}" else "", icon = "cards", iconTint = p.indigo)
+                }
+            }
+        }
+        item { SectionHeader("牌義 ${cards.size}") { NookButton(if (showCards) "收起" else "展開", { showCards = !showCards }, kind = ButtonKind.GHOST) } }
+        if (showCards) cards.sortedBy { it.number }.forEach { c -> item(key = c.id) { ListRow("${c.number}. ${c.name}", subtitle = c.keywords.joinToString("、"), icon = "cards", onClick = { editCard = c }) } }
+    }
+
+    if (newDeck || editDeck != null) {
+        val base = editDeck ?: TarotDeckEntity(id = TimeUtil.newId("td"), name = "")
+        CrudSheet(
+            title = if (editDeck == null) "新增牌組" else "編輯牌組",
+            fields = listOf(FieldSpec.Text("name", "牌組名稱", required = true), FieldSpec.Text("note", "備註"), FieldSpec.ColorPick("colorHex", "顏色")),
+            initial = mapOf("name" to base.name, "note" to base.note, "colorHex" to base.colorHex),
+            onDismiss = { newDeck = false; editDeck = null }, icon = "cards", isNew = editDeck == null,
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), note = v.str("note"), colorHex = v.str("colorHex").ifBlank { base.colorHex }), v.str("name").trim()); null },
+            onDelete = editDeck?.let { e -> { vm.delete(e) } },
+        )
+    }
+    editCard?.let { c ->
+        CrudSheet(
+            title = "編輯牌義",
+            fields = listOf(FieldSpec.Text("name", "名稱", required = true), FieldSpec.Text("nameEn", "英文名"), FieldSpec.Lines("keywords", "關鍵字"), FieldSpec.Text("upright", "正位", multiline = true), FieldSpec.Text("reversed", "逆位", multiline = true)),
+            initial = mapOf("name" to c.name, "nameEn" to c.nameEn, "keywords" to c.keywords, "upright" to c.upright, "reversed" to c.reversed),
+            onDismiss = { editCard = null }, icon = "cards", isNew = false,
+            onSave = { v -> vm.save(c.copy(name = v.str("name").trim(), nameEn = v.str("nameEn"), keywords = v.list("keywords"), upright = v.str("upright"), reversed = v.str("reversed")), v.str("name").trim()); null },
+        )
+    }
+}
+
+// ───────────────────────────── 水晶與月相 ─────────────────────────────
+
+/** 水晶與月相：今天的月相、淨化提醒，以及新月／滿月儀式紀錄。 */
+@Composable
+fun CrystalsScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val crystals = vm.rows("crystals") { it.crystalDao().observeAll() }
+    val rituals = vm.rows("moonRituals") { it.moonRitualDao().observeAll() }
+    var intention by rememberSaveable { mutableStateOf("") }
+    var ritual by rememberSaveable { mutableStateOf("") }
+    var editing by remember { mutableStateOf<CrystalEntity?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    val age = TimeUtil.moonAge()
+    val phase = TimeUtil.moonPhase(age)
+    val today = TimeUtil.today()
+
+    ScreenList {
+        item {
+            LifaCard(accent = p.indigo) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MoonGlyph(age, size = 56.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("今天是${phase.zh}", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                        Text("下一個新月 ${TimeUtil.nextPhaseDate(false)}・滿月 ${TimeUtil.nextPhaseDate(true)}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                    }
+                }
+                when {
+                    TimeUtil.isNewMoonWindow(age) -> Hint("新月前後適合許願、寫下新的意圖。", Modifier.padding(top = 6.dp))
+                    TimeUtil.isFullMoonWindow(age) -> Hint("滿月前後適合感謝、放下，也適合淨化水晶。", Modifier.padding(top = 6.dp))
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(intention, { intention = it }, Modifier.fillMaxWidth(), label = { Text("意圖") })
+                OutlinedTextField(ritual, { ritual = it }, Modifier.fillMaxWidth(), label = { Text("做了什麼小儀式") })
+                Spacer(Modifier.height(8.dp))
+                NookButton("記下這次儀式", {
+                    if (intention.isNotBlank() || ritual.isNotBlank()) {
+                        val i = intention.trim(); val r = ritual.trim()
+                        vm.exec { logMoonRitual(i, r) }
+                        intention = ""; ritual = ""
+                    }
+                }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon")
+            }
+        }
+        item { AddHeader("水晶 ${crystals.size}", { creating = true }) }
+        if (crystals.isEmpty()) item { EmptyState("還沒有水晶。", icon = "gem") }
+        crystals.forEach { c ->
+            item(key = c.id) {
+                val last = runCatching { java.time.LocalDate.parse(c.lastCleansedAt) }.getOrNull()
+                val dueIn = last?.let { c.cleanseEveryDays - TimeUtil.daysBetween(it, today).toInt() }
+                LifaCard(accent = hexColor(c.colorHex), onClick = { editing = c }) {
+                    Text(c.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    if (c.meaning.isNotBlank()) Hint(c.meaning)
+                    Text(
+                        when { last == null -> "還沒淨化過"; dueIn != null && dueIn <= 0 -> "可以淨化了"; else -> "$dueIn 天後再淨化" },
+                        style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    NookButton("淨化好了", { val id = c.id; vm.exec { cleanseCrystal(id) } }, kind = ButtonKind.SOFT, icon = "drop")
+                }
+            }
+        }
+        if (rituals.isNotEmpty()) {
+            item { SectionHeader("儀式紀錄") }
+            rituals.sortedByDescending { it.date }.take(20).forEach { r ->
+                item(key = r.id) { ListRow("${r.date}・${r.phase}", subtitle = listOf(r.intention, r.ritual).filter { it.isNotBlank() }.joinToString("・"), icon = "moon", iconTint = p.indigo) }
+            }
+        }
+    }
+    if (creating || editing != null) {
+        val base = editing ?: CrystalEntity(id = TimeUtil.newId("cy"), name = "", acquiredAt = TimeUtil.todayKey())
+        CrudSheet(
+            title = if (editing == null) "新增水晶" else "編輯水晶",
+            fields = listOf(
+                FieldSpec.Text("name", "名稱", required = true), FieldSpec.Text("meaning", "意義"), FieldSpec.ColorPick("colorHex", "顏色"),
+                FieldSpec.Text("size", "大小"), FieldSpec.Number("cleanseEveryDays", "幾天淨化一次", min = 1.0, max = 365.0),
+                FieldSpec.Date("acquiredAt", "入手日"), FieldSpec.Text("note", "備註", multiline = true),
+            ),
+            initial = mapOf("name" to base.name, "meaning" to base.meaning, "colorHex" to base.colorHex, "size" to base.size, "cleanseEveryDays" to base.cleanseEveryDays, "acquiredAt" to base.acquiredAt, "note" to base.note),
+            onDismiss = { creating = false; editing = null }, icon = "gem", isNew = editing == null,
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), meaning = v.str("meaning"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, size = v.str("size"), cleanseEveryDays = v.int("cleanseEveryDays").coerceAtLeast(1), acquiredAt = v.str("acquiredAt"), note = v.str("note")), v.str("name").trim()); null },
+            onDelete = editing?.let { e -> { vm.delete(e) } },
+        )
+    }
+}

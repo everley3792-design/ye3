@@ -83,6 +83,83 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
 
     private var lastLocks: Set<String>? = null
 
+    // ───────────────────────────── Batch 4：通用資料表、動作、鎖 ─────────────────────────────
+
+    /** 給畫面直接讀任何資料表（每張表只建一次 StateFlow，避免重組時重複訂閱）。 */
+    val database: app.everley.lifaos.data.local.LifaDatabase get() = db
+    private val tableCache = HashMap<String, StateFlow<List<*>>>()
+    @Suppress("UNCHECKED_CAST")
+    fun <T> table(key: String, source: (app.everley.lifaos.data.local.LifaDatabase) -> Flow<List<T>>): StateFlow<List<T>> =
+        tableCache.getOrPut(key) { source(db).state(emptyList()) } as StateFlow<List<T>>
+
+    /** 跑一個會給獎勵的動作；有獎勵就出橫幅。popup = true 時改用「獲得物品」彈窗。 */
+    fun act(who: String, icon: String = "check", popup: Boolean = false, title: String = "", block: suspend LifaRepository.() -> Gain?) {
+        launch {
+            val g = repo.block()
+            if (g != null) {
+                if (popup) _popup.tryEmit(RewardPopup(title.ifBlank { who }, "", icon, "#9DFFB0", g, who)) else gainBanner(g, who, icon)
+            }
+            refreshAfterChange()
+        }
+    }
+
+    /** 跑一個沒有獎勵的資料動作。 */
+    fun exec(block: suspend LifaRepository.() -> Unit) { launch { repo.block(); refreshAfterChange() } }
+
+    fun popup(p: RewardPopup) { _popup.tryEmit(p) }
+
+    /** 安全屋（私密空間）這次開啟 App 是否已經解鎖。 */
+    private val _havenUnlocked = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val havenUnlocked: StateFlow<Boolean> = _havenUnlocked
+    fun unlockHaven() { _havenUnlocked.value = true }
+    fun lockHaven() { _havenUnlocked.value = false }
+    suspend fun verifyPin(pin: String): Boolean = container.prefs.verifyPin(pin).also { if (it) _havenUnlocked.value = true }
+
+    val prefsStore get() = container.prefs
+    val backup get() = container.backup
+
+    /** 改了推播或提醒設定之後，重新排背景工作。 */
+    fun reschedule() { launch { app.everley.lifaos.worker.WorkScheduler.scheduleAll(ctx, container.prefs.current()) } }
+
+    fun tarot(question: String) {
+        launch {
+            val d = repo.drawTarot(question)
+            if (d == null) { LifaMessenger.banner("牌庫是空的，先新增幾張牌吧", "塔羅", "cards"); return@launch }
+            val tag = tarotResonance(d.card.number, d.card.nameEn)
+            repo.setResonance(tag, "塔羅：${d.card.name}")
+            SoundFx.play(Cue.CHORD)
+            _tarot.tryEmit(d)
+            refreshAfterChange()
+        }
+    }
+    private val _tarot = MutableSharedFlow<TarotDraw>(extraBufferCapacity = 2)
+    val tarotDraws: SharedFlow<TarotDraw> = _tarot.asSharedFlow()
+
+    fun sendExpedition(locationId: String, unitType: String, unitId: String, unitName: String, sleepTimer: Boolean) {
+        launch {
+            when (val o = repo.sendExpedition(locationId, unitType, unitId, unitName)) {
+                is ExpeditionOutcome.Sent -> {
+                    SoundFx.play(Cue.OPEN)
+                    app.everley.lifaos.worker.WorkScheduler.scheduleExpeditionReturn(ctx, o.run.id, o.run.endAt)
+                    if (sleepTimer) TimerController.startSleepExpedition(ctx, o.run.id, "$unitName 出發遠征", app.everley.lifaos.util.TimeUtil.parse(o.run.endAt)?.toEpochMilli() ?: System.currentTimeMillis())
+                    LifaMessenger.banner("$unitName 出發了，${app.everley.lifaos.util.TimeUtil.friendly(o.run.endAt)}回來", "遠征", "compass")
+                }
+                is ExpeditionOutcome.Busy -> LifaMessenger.banner("${o.unitName} 已經在路上了", "遠征", "compass")
+                else -> Unit
+            }
+        }
+    }
+    fun claimExpedition(runId: String) {
+        launch {
+            when (val o = repo.claimExpedition(runId)) {
+                is ExpeditionOutcome.Returned -> { SoundFx.play(Cue.FANFARE); _popup.tryEmit(RewardPopup("${o.run.unitName} 回來了！", o.loot.joinToString("\n"), "compass", "#81F1F7", null, "遠征")) }
+                ExpeditionOutcome.NotReady -> LifaMessenger.banner("還在路上，再等一下", "遠征", "compass")
+                else -> Unit
+            }
+            refreshAfterChange()
+        }
+    }
+
     init {
         TimerController.load(app)
         viewModelScope.launch {

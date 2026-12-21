@@ -36,7 +36,7 @@ object Hubs {
     fun get(id: String): HubDef? = byId[id]
 
     /** 底部膠囊列固定的四個區（其他從首頁進）。 */
-    val bottom = listOf("adventure", "market", "workshop", "growth")
+    val bottom = listOf("adventure", "manifest", "market", "life")
 }
 
 object Routes {
@@ -44,6 +44,9 @@ object Routes {
     const val HUB = "hub/{hubId}?tab={tab}"
     const val ARG_HUB = "hubId"
     const val ARG_TAB = "tab"
+    const val SETTINGS = "settings?sub={sub}"
+    const val ARG_SUB = "sub"
+    fun settings(sub: String = ""): String = if (sub.isEmpty()) "settings" else "settings?sub=$sub"
     fun hub(hubId: String, tab: String = ""): String = if (tab.isEmpty()) "hub/$hubId" else "hub/$hubId?tab=$tab"
 
     /**
@@ -53,6 +56,7 @@ object Routes {
     fun resolve(route: String): String {
         if (route.isBlank() || route == HOME) return HOME
         val app = route.substringBefore('/')
+        if (app == "settings") return settings(route.substringAfter('/', ""))
         if (Hubs.get(app) != null) return hub(app)
         val hubId = AppRegistry.hubOf(app) ?: return HOME
         return hub(hubId, route)

@@ -1,0 +1,298 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/settings/SettingsScreen.kt
+package app.everley.lifaos.ui.screens.settings
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.data.local.entity.ExcludedFoodEntity
+import app.everley.lifaos.data.preferences.ThemeMode
+import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.CrudSheet
+import app.everley.lifaos.ui.components.FieldSpec
+import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.ui.components.ListRow
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.PillToggle
+import app.everley.lifaos.ui.components.ScreenHeader
+import app.everley.lifaos.ui.components.SectionHeader
+import app.everley.lifaos.ui.components.ToggleRow
+import app.everley.lifaos.ui.components.bool
+import app.everley.lifaos.ui.components.int
+import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.num
+import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.screens.common.AddHeader
+import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.ScreenList
+import app.everley.lifaos.ui.screens.common.hmToMin
+import app.everley.lifaos.ui.screens.common.minToHm
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.util.TimeUtil
+import kotlinx.coroutines.launch
+
+/**
+ * 設定：主題（永遠免費）、低刺激、音效震動、肯定語推播時段、提醒、安全屋 PIN、
+ * 忌口清單、備份與匯入，以及「創世調校」（遊戲數值）。
+ * sub：從通知或其他畫面直接打開某一段（backup、affirm、genesis）。
+ */
+@Composable
+fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
+    val p = LifaTheme.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    val player by vm.player.collectAsStateWithLifecycle()
+    val foods = vm.rows("excludedFoods") { it.excludedFoodDao().observeAll() }
+    var affSheet by remember { mutableStateOf(sub == "affirm") }
+    var genesis by remember { mutableStateOf(sub == "genesis") }
+    var pinSheet by remember { mutableStateOf(false) }
+    var profileSheet by remember { mutableStateOf(false) }
+    var editFood by remember { mutableStateOf<ExcludedFoodEntity?>(null) }
+    var newFood by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    val store = vm.prefsStore
+
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            busy = true
+            runCatching { vm.backup.exportTo(uri) }
+                .onSuccess { LifaMessenger.banner("備份好了，$it 張資料表都在檔案裡", "備份", "download") }
+                .onFailure { LifaMessenger.banner("備份沒有成功：${it.message ?: "請換個位置再試一次"}", "備份", "download") }
+            busy = false
+        }
+    }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            busy = true
+            runCatching { vm.backup.importFrom(uri) }
+                .onSuccess { r -> LifaMessenger.banner("匯入完成（${if (r.kind == "stage1") "網頁版資料" else "Lifa OS 備份"}）：${r.tables} 張表、${r.rows} 筆", "備份", "upload"); vm.onResume() }
+                .onFailure { LifaMessenger.banner("匯入沒有成功：${it.message ?: "檔案格式看起來不對"}", "備份", "upload") }
+            busy = false
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader("設定", "sliders", onBack = onBack)
+        ScreenList {
+            item { SectionHeader("我") }
+            item { ListRow(player.nickname, subtitle = "簽名：${player.signature}", icon = "person", onClick = { profileSheet = true }) }
+
+            item { SectionHeader("外觀（全部免費）") }
+            item {
+                LifaCard {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ThemeMode.entries.forEach { t -> PillToggle(t.label.substringBefore(' '), prefs.theme == t, { vm.setTheme(t) }, Modifier.weight(1f), icon = when (t) { ThemeMode.NOOK -> "sun"; ThemeMode.SWITCH -> "gamepad"; ThemeMode.TWILIGHT -> "moon" }) }
+                    }
+                    ToggleRow("低刺激模式", prefs.lowStim, { vm.setLowStim(it) }, subtitle = "顏色變柔和、動畫全部停掉、按鈕變大、音效關閉", icon = "leaf")
+                    ToggleRow("音效", prefs.sound, { v -> vm.exec { store.setSound(v) } }, icon = "sound")
+                    ToggleRow("震動回饋", prefs.haptics, { v -> vm.exec { store.setHaptics(v) } }, icon = "bolt")
+                }
+            }
+
+            item { SectionHeader("通知與提醒") }
+            item {
+                LifaCard {
+                    ListRow(
+                        "肯定語推播", subtitle = if (prefs.affEnabled) "每 ${prefs.affIntervalMin} 分鐘・清醒 ${minToHm(prefs.wakeStartMin)}–${minToHm(prefs.wakeEndMin)}" + if (prefs.dndStartMin != prefs.dndEndMin) "・勿擾 ${minToHm(prefs.dndStartMin)}–${minToHm(prefs.dndEndMin)}" else "" else "關閉中",
+                        icon = "bubble", onClick = { affSheet = true },
+                    )
+                    ToggleRow("毛孩照護提醒", prefs.petReminders, { v -> vm.exec { store.setPetReminders(v) }; vm.reschedule() }, icon = "paw")
+                    ToggleRow("備份提醒", prefs.backupReminder, { v -> vm.exec { store.setBackupReminder(v) }; vm.reschedule() }, icon = "download")
+                }
+            }
+
+            item { SectionHeader("花錢的保護") }
+            item {
+                LifaCard {
+                    ToggleRow("所有花台幣的兌換都先冷靜", prefs.coolingLock, { v -> vm.exec { store.setCoolingLock(v) } }, subtitle = "打開後，每一項真實獎勵都會先進冷靜箱", icon = "lock")
+                    Hint("每週真實獎勵額度：NT\$${rules.weeklyBudgetTwd}（在「創世調校」可以改）。超過就自動等到下週一。")
+                }
+            }
+
+            item { SectionHeader("安全屋的鎖") }
+            item {
+                LifaCard {
+                    ListRow(if (prefs.hasPin) "已設定 PIN" else "還沒設定 PIN", subtitle = "安全屋與心情紀錄會先問 PIN", icon = "lock", onClick = { pinSheet = true })
+                    if (prefs.hasPin) {
+                        ToggleRow("也可以用指紋／臉部解鎖", prefs.biometricEnabled, { v -> vm.exec { store.setBiometric(v) } }, icon = "eye")
+                        NookButton("拿掉 PIN", { vm.exec { store.setPin(""); LifaMessenger.banner("PIN 拿掉了，安全屋不再上鎖", "設定", "unlock") } }, kind = ButtonKind.GHOST, icon = "unlock")
+                    }
+                }
+            }
+
+            item { AddHeader("忌口清單 ${foods.size}", { newFood = true }) }
+            item { Hint("轉盤和扭蛋會自動避開這些食物（也會比對別名）。") }
+            item {
+                LifaCard {
+                    foods.sortedBy { it.name }.forEach { f -> ListRow(f.name, subtitle = f.aliases.joinToString("、"), onClick = { editFood = f }) }
+                }
+            }
+
+            item { SectionHeader("備份") }
+            item {
+                LifaCard(accent = if (sub == "backup") p.star else null) {
+                    Text(if (prefs.lastBackupAt.isBlank()) "還沒備份過" else "上次備份：${TimeUtil.friendly(prefs.lastBackupAt)}", style = MaterialTheme.typography.bodyMedium, color = p.ink)
+                    Hint("備份是一個 JSON 檔，存到雲端硬碟或傳給自己都可以。也能匯入網頁版 Lifa OS 的資料。")
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NookButton("匯出備份", { exporter.launch(vm.backup.suggestedFileName()) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "download", enabled = !busy)
+                        NookButton("匯入", { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "upload", enabled = !busy)
+                    }
+                    Hint("匯入會用檔案裡的資料取代目前的資料，先匯出一份比較安心。", Modifier.padding(top = 6.dp))
+                }
+            }
+
+            item { SectionHeader("創世調校") }
+            item { ListRow("遊戲數值", subtitle = "倍率、每週額度、奇遇頻率、技能成長……", icon = "sliders", onClick = { genesis = true }) }
+
+            item { SectionHeader("關於") }
+            item {
+                val ver = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+                LifaCard {
+                    Text("Lifa OS $ver", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Hint("Everley 專屬版。所有資料只存在這支手機裡，離線也能用。零懲罰：沒有扣分、沒有斷簽、沒有過期。")
+                    NookButton("重看一次新手導覽", { vm.exec { store.setOnboarded(false) }; onBack() }, kind = ButtonKind.GHOST, icon = "book")
+                }
+            }
+        }
+    }
+
+    if (affSheet) {
+        CrudSheet(
+            title = "肯定語推播",
+            fields = listOf(
+                FieldSpec.Toggle("enabled", "開啟推播"),
+                FieldSpec.Number("interval", "每幾分鐘一句", min = 1.0, max = 1440.0, hint = "小於 15 分鐘會改用鬧鐘鏈，比較耗電"),
+                FieldSpec.Time("wakeStart", "清醒時段開始"), FieldSpec.Time("wakeEnd", "清醒時段結束"),
+                FieldSpec.Time("dndStart", "勿擾開始"), FieldSpec.Time("dndEnd", "勿擾結束"),
+            ),
+            initial = mapOf(
+                "enabled" to prefs.affEnabled, "interval" to prefs.affIntervalMin, "wakeStart" to minToHm(prefs.wakeStartMin), "wakeEnd" to minToHm(prefs.wakeEndMin),
+                "dndStart" to minToHm(prefs.dndStartMin), "dndEnd" to minToHm(prefs.dndEndMin),
+            ),
+            onDismiss = { affSheet = false }, icon = "bubble", isNew = false,
+            note = "勿擾開始和結束設成一樣，就是不設勿擾。",
+            onSave = { v ->
+                val iv = v.int("interval").coerceIn(1, 1440)
+                vm.exec {
+                    store.setAffirmationSchedule(v.bool("enabled"), iv, hmToMin(v.str("wakeStart"), prefs.wakeStartMin), hmToMin(v.str("wakeEnd"), prefs.wakeEndMin), hmToMin(v.str("dndStart"), prefs.dndStartMin), hmToMin(v.str("dndEnd"), prefs.dndEndMin))
+                }
+                vm.reschedule()
+                LifaMessenger.banner("推播時段更新了", "設定", "bell")
+                null
+            },
+        )
+    }
+    if (pinSheet) {
+        CrudSheet(
+            title = if (prefs.hasPin) "更換 PIN" else "設定 PIN",
+            fields = listOf(FieldSpec.Text("pin", "新的 PIN（4–8 位數字）", required = true), FieldSpec.Text("again", "再輸入一次", required = true)),
+            initial = mapOf("pin" to "", "again" to ""),
+            onDismiss = { pinSheet = false }, icon = "lock", isNew = false,
+            note = "忘記 PIN 的話，只能清除 App 資料（記得先備份）。",
+            onSave = { v ->
+                val pin = v.str("pin").trim()
+                if (!Regex("^\\d{4,8}$").matches(pin)) return@CrudSheet "PIN 要是 4 到 8 位數字"
+                if (pin != v.str("again").trim()) return@CrudSheet "兩次輸入的不一樣"
+                vm.exec { store.setPin(pin); LifaMessenger.banner("PIN 設好了", "設定", "lock") }
+                vm.unlockHaven()
+                null
+            },
+        )
+    }
+    if (profileSheet) {
+        CrudSheet(
+            title = "我的名片",
+            fields = listOf(FieldSpec.Text("nickname", "暱稱", required = true), FieldSpec.Text("signature", "簽名")),
+            initial = mapOf("nickname" to player.nickname, "signature" to player.signature),
+            onDismiss = { profileSheet = false }, icon = "person", isNew = false,
+            onSave = { v -> vm.save(player.copy(nickname = v.str("nickname").trim(), signature = v.str("signature").trim())); null },
+        )
+    }
+    if (newFood || editFood != null) {
+        val base = editFood ?: ExcludedFoodEntity(id = TimeUtil.newId("ef"), name = "")
+        CrudSheet(
+            title = if (editFood == null) "新增忌口" else "編輯忌口",
+            fields = listOf(FieldSpec.Text("name", "食物", required = true), FieldSpec.Lines("aliases", "別名", hint = "一行一個，例如「豆漿」「豆花」")),
+            initial = mapOf("name" to base.name, "aliases" to base.aliases),
+            onDismiss = { newFood = false; editFood = null }, icon = "noodle", isNew = editFood == null,
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), aliases = v.list("aliases")), v.str("name").trim()); null },
+            onDelete = editFood?.let { e -> { vm.delete(e) } },
+        )
+    }
+    if (genesis) {
+        CrudSheet(
+            title = "創世調校",
+            fields = listOf(
+                FieldSpec.Number("weeklyBudgetTwd", "每週真實獎勵額度（台幣）", max = 100_000.0),
+                FieldSpec.Number("autoCoolRatio", "本週支出達額度幾成時自動冷靜（0–1）", max = 1.0, decimals = 2),
+                FieldSpec.Number("bellsMult", "鈴錢倍率", max = 10.0, decimals = 2),
+                FieldSpec.Number("ticketMult", "扭蛋券倍率", max = 10.0, decimals = 2),
+                FieldSpec.Number("expMult", "經驗倍率", max = 10.0, decimals = 2),
+                FieldSpec.Number("dropMult", "掉落倍率", max = 10.0, decimals = 2),
+                FieldSpec.Number("critChance", "Boss 會心機率（0–1）", max = 1.0, decimals = 2),
+                FieldSpec.Number("dmgPerMin", "每分鐘專注傷害", max = 20.0, decimals = 1),
+                FieldSpec.Number("skillBase", "技能升級基礎經驗", min = 10.0, max = 10_000.0),
+                FieldSpec.Number("skillStep", "每級多需要的經驗", max = 10_000.0),
+                FieldSpec.Number("comebackDays", "幾天沒來算「休養歸來」", min = 1.0, max = 60.0),
+                FieldSpec.Number("comebackMult", "休養歸來獎勵倍率", min = 1.0, max = 5.0, decimals = 1),
+                FieldSpec.Toggle("fateEnabled", "突發奇遇"),
+                FieldSpec.Number("fateMinMin", "奇遇最短間隔（分鐘）", min = 10.0, max = 1440.0),
+                FieldSpec.Number("fateMaxMin", "奇遇最長間隔（分鐘）", min = 10.0, max = 1440.0),
+                FieldSpec.Number("wheelMin", "轉盤最少鈴錢", max = 1000.0),
+                FieldSpec.Number("wheelMax", "轉盤最多鈴錢", max = 1000.0),
+                FieldSpec.Number("omikujiRetry", "重抽籤詩的鈴錢", max = 1000.0),
+            ),
+            initial = mapOf(
+                "weeklyBudgetTwd" to rules.weeklyBudgetTwd, "autoCoolRatio" to rules.autoCoolRatio, "bellsMult" to rules.bellsMult, "ticketMult" to rules.ticketMult,
+                "expMult" to rules.expMult, "dropMult" to rules.dropMult, "critChance" to rules.critChance, "dmgPerMin" to rules.dmgPerMin, "skillBase" to rules.skillBase,
+                "skillStep" to rules.skillStep, "comebackDays" to rules.comebackDays, "comebackMult" to rules.comebackMult, "fateEnabled" to rules.fateEnabled,
+                "fateMinMin" to rules.fateMinMin, "fateMaxMin" to rules.fateMaxMin, "wheelMin" to rules.wheelMin, "wheelMax" to rules.wheelMax, "omikujiRetry" to rules.omikujiRetry,
+            ),
+            onDismiss = { genesis = false }, icon = "sliders", isNew = false,
+            note = "改壞了也沒關係，隨時可以調回來。預設：額度 500、倍率 1、會心 0.15。",
+            onSave = { v ->
+                val fMin = v.int("fateMinMin").coerceAtLeast(10)
+                val fMax = v.int("fateMaxMin").coerceAtLeast(fMin)
+                val wMin = v.int("wheelMin")
+                vm.save(
+                    rules.copy(
+                        weeklyBudgetTwd = v.int("weeklyBudgetTwd"), autoCoolRatio = v.num("autoCoolRatio").coerceIn(0.0, 1.0), bellsMult = v.num("bellsMult").coerceAtLeast(0.0),
+                        ticketMult = v.num("ticketMult").coerceAtLeast(0.0), expMult = v.num("expMult").coerceAtLeast(0.0), dropMult = v.num("dropMult").coerceAtLeast(0.0),
+                        critChance = v.num("critChance").coerceIn(0.0, 1.0), dmgPerMin = v.num("dmgPerMin").coerceAtLeast(0.1), skillBase = v.int("skillBase").coerceAtLeast(10),
+                        skillStep = v.int("skillStep"), comebackDays = v.int("comebackDays").coerceAtLeast(1), comebackMult = v.num("comebackMult").coerceAtLeast(1.0),
+                        fateEnabled = v.bool("fateEnabled"), fateMinMin = fMin, fateMaxMin = fMax, wheelMin = wMin, wheelMax = v.int("wheelMax").coerceAtLeast(wMin),
+                        omikujiRetry = v.int("omikujiRetry"),
+                    ),
+                    "遊戲數值",
+                )
+                null
+            },
+        )
+    }
+    LaunchedEffect(sub) { if (sub == "backup") LifaMessenger.banner("備份一下，資料會更安心", "設定", "download") }
+}

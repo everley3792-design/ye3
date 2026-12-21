@@ -54,6 +54,7 @@ import app.everley.lifaos.ui.components.QuickFab
 import app.everley.lifaos.ui.components.ScreenHeader
 import app.everley.lifaos.ui.components.TabItem
 import app.everley.lifaos.ui.screens.home.HomeScreen
+import app.everley.lifaos.ui.screens.settings.SettingsScreen
 import app.everley.lifaos.ui.screens.common.rememberNow
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
@@ -97,6 +98,12 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                         HomeScreen(AppScope(vm, openApp, { nav.popBackStack(Routes.HOME, false) }), onOpenHub = { go(Routes.hub(it)) })
                     }
                     composable(
+                        Routes.SETTINGS,
+                        arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
+                    ) { back ->
+                        SettingsScreen(vm, back.arguments?.getString(Routes.ARG_SUB).orEmpty(), onBack = { nav.popBackStack(Routes.HOME, false) })
+                    }
+                    composable(
                         Routes.HUB,
                         arguments = listOf(
                             navArgument(Routes.ARG_HUB) { type = NavType.StringType },
@@ -133,6 +140,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
         )
         BannerHost(Modifier.align(Alignment.TopCenter))
         PopupHost(vm)
+        OnboardingHost(vm)
     }
 }
 

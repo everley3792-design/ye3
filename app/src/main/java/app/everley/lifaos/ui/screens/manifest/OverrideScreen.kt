@@ -1,0 +1,232 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/manifest/OverrideScreen.kt
+package app.everley.lifaos.ui.screens.manifest
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.everley.lifaos.data.local.entity.OverrideMode
+import app.everley.lifaos.data.local.entity.RealityDomainEntity
+import app.everley.lifaos.data.local.entity.RealityOverrideEntity
+import app.everley.lifaos.data.repository.logSats
+import app.everley.lifaos.data.repository.overrideNow
+import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.ChipOption
+import app.everley.lifaos.ui.components.ChoiceChipRow
+import app.everley.lifaos.ui.components.CrudSheet
+import app.everley.lifaos.ui.components.EmptyState
+import app.everley.lifaos.ui.components.FieldSpec
+import app.everley.lifaos.ui.components.IconCircleButton
+import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.LifaProgressBar
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.components.PillToggle
+import app.everley.lifaos.ui.components.SectionHeader
+import app.everley.lifaos.ui.components.Stepper
+import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.num
+import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.screens.common.AddHeader
+import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.Opts
+import app.everley.lifaos.ui.screens.common.ScreenList
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
+
+private fun fmt(v: Double): String = if (v % 1.0 == 0.0) v.toLong().toString() else "%.1f".format(v)
+
+/**
+ * 現實覆寫：每個領域有幾條參數，從 3D 舊狀態滑向 4D 已實現。
+ * 「立即覆寫至現實」把目前值直接設成目標，留下一枚覆寫印記。
+ */
+@Composable
+fun OverrideScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val domains = vm.rows("domains") { it.realityDomainDao().observeAll() }
+    val overrides = vm.rows("overrides") { it.realityOverrideDao().observeAll() }
+    val logs = vm.rows("manifestLogs") { it.manifestLogDao().observeAll() }
+    var dom by rememberSaveable { mutableStateOf("") }
+    var satsMin by rememberSaveable { mutableIntStateOf(10) }
+    var editing by remember { mutableStateOf<RealityOverrideEntity?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    var editDomain by remember { mutableStateOf<RealityDomainEntity?>(null) }
+    var newDomain by remember { mutableStateOf(false) }
+    val shown = overrides.filter { dom.isEmpty() || it.domainId == dom }.sortedBy { it.sortOrder }
+
+    ScreenList {
+        item { ChoiceChipRow(listOf(ChipOption("", "全部")) + domains.map { ChipOption(it.id, it.name, it.icon) }, dom, { dom = it }) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NookButton("新增領域", { newDomain = true }, kind = ButtonKind.GHOST, icon = "plus")
+                domains.firstOrNull { it.id == dom }?.let { d -> NookButton("編輯「${d.name}」", { editDomain = d }, kind = ButtonKind.GHOST, icon = "edit") }
+            }
+        }
+        item { AddHeader("覆寫參數 ${shown.size}", { creating = true }) }
+        if (shown.isEmpty()) item { EmptyState("這個領域還沒有參數。", icon = "sliders") }
+        shown.forEach { o -> item(key = o.id) { OverrideCard(vm, o, domains.firstOrNull { it.id == o.domainId }, onEdit = { editing = o }) } }
+
+        item { SectionHeader("SATS 入睡想像") }
+        item {
+            LifaCard(accent = p.indigo) {
+                Hint("睡前用已經實現的畫面入睡。記一次就會讓 SATS 參數往前一格。")
+                Stepper(satsMin, { satsMin = it }, Modifier.fillMaxWidth(), min = 1, max = 120, step = 5, label = "分鐘")
+                NookButton("記一次 SATS", { val m = satsMin; vm.act("SATS $m 分鐘", "moon") { logSats(m) } }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon")
+            }
+        }
+        if (logs.isNotEmpty()) {
+            item { SectionHeader("覆寫印記") }
+            item {
+                LifaCard {
+                    logs.sortedByDescending { it.at }.take(20).forEach { l ->
+                        Column(Modifier.padding(vertical = 4.dp)) {
+                            Text("${l.label}：${l.fromValue} → ${l.toValue}", style = MaterialTheme.typography.bodyMedium, color = p.ink)
+                            Text(TimeUtil.friendly(l.at) + if (l.note.isNotBlank()) "・${l.note}" else "", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (creating || editing != null) OverrideEditor(vm, editing, domains, dom) { creating = false; editing = null }
+    if (newDomain || editDomain != null) {
+        val base = editDomain ?: RealityDomainEntity(id = TimeUtil.newId("rd"), name = "")
+        CrudSheet(
+            title = if (editDomain == null) "新增領域" else "編輯領域",
+            fields = listOf(FieldSpec.Text("name", "領域名稱", required = true), FieldSpec.Pick("icon", "圖示", Opts.icons), FieldSpec.ColorPick("colorHex", "顏色")),
+            initial = mapOf("name" to base.name, "icon" to base.icon, "colorHex" to base.colorHex),
+            onDismiss = { newDomain = false; editDomain = null }, icon = "sparkle", isNew = editDomain == null,
+            note = "放下領域會一併清掉裡面的參數。",
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), icon = v.str("icon").ifBlank { "sparkle" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }), v.str("name").trim()); null },
+            onDelete = editDomain?.let { e -> { vm.delete(e); dom = "" } },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: RealityDomainEntity?, onEdit: () -> Unit) {
+    val p = LifaTheme.colors
+    val c = d?.colorHex?.let { hexColor(it) } ?: p.indigo
+    var side by remember(o.id, o.showSide) { mutableStateOf(o.showSide) }
+    var cur by remember(o.id, o.current) { mutableFloatStateOf(o.current.toFloat()) }
+    LifaCard(accent = c) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(o.label, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                if (o.overriddenAt.isNotBlank()) Text("已覆寫・${TimeUtil.friendly(o.overriddenAt)}", style = MaterialTheme.typography.labelSmall, color = p.inkOf(c))
+            }
+            IconCircleButton("edit", "編輯 ${o.label}", onEdit, size = 40.dp, background = p.surface)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+            PillToggle("3D 舊故事", side == "3D", { side = "3D"; vm.save(o.copy(showSide = "3D")) }, Modifier.weight(1f))
+            PillToggle("4D 已實現", side == "4D", { side = "4D"; vm.save(o.copy(showSide = "4D")) }, Modifier.weight(1f), accent = c)
+        }
+        val story = if (side == "3D") o.story3d else o.story4d
+        if (story.isNotBlank()) Text(story, style = MaterialTheme.typography.bodyMedium, color = if (side == "3D") p.ink3 else p.ink)
+        if (o.mode == OverrideMode.CHOICE) {
+            Spacer(Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                o.options.forEach { opt -> PillToggle(opt, opt == o.choiceCurrent, { vm.save(o.copy(choiceCurrent = opt)) }, accent = c) }
+            }
+            if (o.choiceTarget.isNotBlank()) Hint("4D：${o.choiceTarget}", Modifier.padding(top = 4.dp))
+        } else {
+            Spacer(Modifier.height(6.dp))
+            val span = (o.target - o.baseline).takeIf { it != 0.0 } ?: 1.0
+            LifaProgressBar(((cur - o.baseline) / span).toFloat().coerceIn(0f, 1f), color = c, height = 8.dp)
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                Text("3D ${fmt(o.baseline)}${o.unit}", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f))
+                Text("現在 ${fmt(cur.toDouble())}${o.unit}", style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text("4D ${fmt(o.target)}${o.unit}", style = MaterialTheme.typography.labelSmall, color = p.inkOf(c), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            }
+            val lo = minOf(o.min, o.max).toFloat()
+            val hi = maxOf(o.min, o.max).toFloat().let { if (it <= lo) lo + 1f else it }
+            Slider(
+                value = cur.coerceIn(lo, hi), onValueChange = { cur = it }, valueRange = lo..hi,
+                onValueChangeFinished = {
+                    val st = o.step.takeIf { it > 0 } ?: 1.0
+                    val snapped = (Math.round(cur / st) * st)
+                    cur = snapped.toFloat()
+                    vm.save(o.copy(current = snapped))
+                },
+                colors = SliderDefaults.colors(thumbColor = c, activeTrackColor = c),
+            )
+        }
+        if (o.affirmation.isNotBlank()) Text("「${o.affirmation}」", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp))
+        Spacer(Modifier.height(8.dp))
+        NookButton("立即覆寫至現實", { val id = o.id; vm.act("覆寫：${o.label}", "wand") { overrideNow(id) } }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "wand")
+    }
+}
+
+@Composable
+private fun OverrideEditor(vm: LifaViewModel, o: RealityOverrideEntity?, domains: List<RealityDomainEntity>, defaultDomain: String, onClose: () -> Unit) {
+    val base = o ?: RealityOverrideEntity(id = TimeUtil.newId("ro"), domainId = defaultDomain.ifBlank { domains.firstOrNull()?.id.orEmpty() }, label = "")
+    CrudSheet(
+        title = if (o == null) "新增覆寫參數" else "編輯覆寫參數",
+        fields = listOf(
+            FieldSpec.Text("label", "參數名稱", required = true, placeholder = "例如：存款、作品數、睡眠品質"),
+            FieldSpec.Pick("domainId", "領域", domains.map { Option(it.id, it.name) }),
+            FieldSpec.Pick("mode", "形式", listOf(Option(OverrideMode.SLIDER, "數值滑桿"), Option(OverrideMode.CHOICE, "選項"))),
+            FieldSpec.Text("unit", "單位", placeholder = "%、元、張……"),
+            FieldSpec.Number("min", "最小值", min = -1_000_000_000.0, decimals = 1),
+            FieldSpec.Number("max", "最大值", min = -1_000_000_000.0, decimals = 1),
+            FieldSpec.Number("step", "每格", decimals = 1),
+            FieldSpec.Number("baseline", "3D 舊狀態", min = -1_000_000_000.0, decimals = 1),
+            FieldSpec.Number("current", "目前", min = -1_000_000_000.0, decimals = 1),
+            FieldSpec.Number("target", "4D 已實現", min = -1_000_000_000.0, decimals = 1),
+            FieldSpec.Lines("options", "選項（形式為選項時）"),
+            FieldSpec.Text("choiceTarget", "4D 選項"),
+            FieldSpec.Text("story3d", "3D 舊故事", multiline = true),
+            FieldSpec.Text("story4d", "4D 已實現的故事", multiline = true),
+            FieldSpec.Text("affirmation", "肯定語"),
+        ),
+        initial = mapOf(
+            "label" to base.label, "domainId" to base.domainId, "mode" to base.mode, "unit" to base.unit, "min" to base.min, "max" to base.max,
+            "step" to base.step, "baseline" to base.baseline, "current" to base.current, "target" to base.target, "options" to base.options,
+            "choiceTarget" to base.choiceTarget, "story3d" to base.story3d, "story4d" to base.story4d, "affirmation" to base.affirmation,
+        ),
+        onDismiss = onClose, icon = "sliders", isNew = o == null,
+        onSave = { v ->
+            if (v.str("domainId").isBlank()) return@CrudSheet "先新增一個領域"
+            val mode = v.str("mode").ifBlank { OverrideMode.SLIDER }
+            if (mode == OverrideMode.CHOICE && v.list("options").size < 2) return@CrudSheet "選項形式至少要兩個選項"
+            vm.save(
+                base.copy(
+                    label = v.str("label").trim(), domainId = v.str("domainId"), mode = mode, unit = v.str("unit"), min = v.num("min"), max = v.num("max"),
+                    step = v.num("step").takeIf { it > 0 } ?: 1.0, baseline = v.num("baseline"), current = v.num("current"), target = v.num("target"),
+                    options = v.list("options"), choiceTarget = v.str("choiceTarget"), choiceCurrent = base.choiceCurrent.ifBlank { v.list("options").firstOrNull().orEmpty() },
+                    story3d = v.str("story3d"), story4d = v.str("story4d"), affirmation = v.str("affirmation"),
+                ),
+                v.str("label").trim(),
+            )
+            null
+        },
+        onDelete = o?.let { e -> { vm.delete(e) } },
+    )
+}

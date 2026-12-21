@@ -1,0 +1,167 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/manifest/OcScreen.kt
+package app.everley.lifaos.ui.screens.manifest
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import app.everley.lifaos.data.local.entity.OcEntity
+import app.everley.lifaos.data.local.entity.OcIdeaEntity
+import app.everley.lifaos.data.local.entity.SpeciesEntity
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.ChipOption
+import app.everley.lifaos.ui.components.ChoiceChipRow
+import app.everley.lifaos.ui.components.CrudSheet
+import app.everley.lifaos.ui.components.EmptyState
+import app.everley.lifaos.ui.components.FieldSpec
+import app.everley.lifaos.ui.components.IconCircleButton
+import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.ListRow
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.components.TagChip
+import app.everley.lifaos.ui.components.bool
+import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.screens.common.AddHeader
+import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.ScreenList
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
+
+/** OC 工作室：物種、角色與靈感題（扭蛋與遠征帶回來的也會出現在這裡）。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun OcScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val species = vm.rows("species") { it.speciesDao().observeAll() }
+    val ocs = vm.rows("ocs") { it.ocDao().observeAll() }
+    val ideas = vm.rows("ocIdeas") { it.ocIdeaDao().observeAll() }
+    var tab by rememberSaveable { mutableStateOf("oc") }
+    var idea by rememberSaveable { mutableStateOf("") }
+    var editOc by remember { mutableStateOf<OcEntity?>(null) }
+    var newOc by remember { mutableStateOf(false) }
+    var editSp by remember { mutableStateOf<SpeciesEntity?>(null) }
+    var newSp by remember { mutableStateOf(false) }
+
+    ScreenList {
+        item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
+        when (tab) {
+            "oc" -> {
+                item { AddHeader("角色", { newOc = true }) }
+                if (ocs.isEmpty()) item { EmptyState("還沒有角色。", icon = "brush") }
+                ocs.sortedByDescending { it.fav }.forEach { o ->
+                    item(key = o.id) {
+                        LifaCard(onClick = { editOc = o }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(o.name + if (o.fav) " ★" else "", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                                o.palette.take(5).forEach { hx -> Box(Modifier.padding(start = 3.dp).size(16.dp).clip(CircleShape).background(hexColor(hx))) }
+                            }
+                            Text(listOf(species.firstOrNull { it.id == o.speciesId }?.name.orEmpty(), o.pronouns).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                            if (o.personality.isNotBlank()) Text(o.personality, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 3)
+                        }
+                    }
+                }
+            }
+            "species" -> {
+                item { AddHeader("物種", { newSp = true }) }
+                if (species.isEmpty()) item { EmptyState("還沒有物種。", icon = "leaf") }
+                species.forEach { s ->
+                    item(key = s.id) {
+                        LifaCard(accent = hexColor(s.colorHex), onClick = { editSp = s }) {
+                            Text(s.name + if (s.closedSpecies) "（封閉物種）" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                            if (s.description.isNotBlank()) Text(s.description, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 4)
+                            if (s.traits.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) { s.traits.forEach { TagChip(it) } }
+                            Hint("${ocs.count { it.speciesId == s.id }} 個角色")
+                        }
+                    }
+                }
+            }
+            else -> {
+                item {
+                    LifaCard {
+                        OutlinedTextField(idea, { idea = it }, Modifier.fillMaxWidth(), label = { Text("突然想到的點子") })
+                        Spacer(Modifier.height(8.dp))
+                        NookButton("收進靈感匣", {
+                            if (idea.isNotBlank()) { val now = TimeUtil.nowIso(); vm.save(OcIdeaEntity(id = TimeUtil.newId("oi"), title = idea.trim(), source = "manual", at = now, updatedAt = now)); idea = "" }
+                        }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "bulb")
+                    }
+                }
+                if (ideas.isEmpty()) item { EmptyState("靈感匣是空的。扭蛋和遠征會帶回靈感題。", icon = "bulb") }
+                ideas.sortedWith(compareByDescending<OcIdeaEntity> { it.fav }.thenByDescending { it.at }).forEach { i ->
+                    item(key = i.id) {
+                        ListRow(
+                            i.title, subtitle = when (i.source) { "gacha" -> "扭蛋"; "expedition" -> "遠征"; else -> "自己想到的" } + if (i.note.isNotBlank()) "・${i.note}" else "",
+                            icon = "bulb", iconTint = if (i.fav) p.star else p.line,
+                            trailing = {
+                                Row {
+                                    IconCircleButton(if (i.fav) "star" else "heart", if (i.fav) "取消收藏" else "收藏", { vm.save(i.copy(fav = !i.fav)) }, size = 40.dp, background = p.surface2)
+                                    Spacer(Modifier.width(6.dp))
+                                    IconCircleButton("trash", "放下這個點子", { vm.delete(i) }, size = 40.dp, background = p.surface2)
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (newOc || editOc != null) {
+        val base = editOc ?: OcEntity(id = TimeUtil.newId("oc"), name = "")
+        CrudSheet(
+            title = if (editOc == null) "新增角色" else "編輯角色",
+            fields = listOf(
+                FieldSpec.Text("name", "名字", required = true), FieldSpec.Pick("speciesId", "物種", listOf(Option("", "（未指定）")) + species.map { Option(it.id, it.name) }),
+                FieldSpec.Text("pronouns", "代稱"), FieldSpec.Text("personality", "個性", multiline = true), FieldSpec.Text("appearance", "外貌", multiline = true),
+                FieldSpec.Lines("palette", "配色", hint = "一行一個色碼，例如 #F7A48B"), FieldSpec.Text("note", "備註", multiline = true), FieldSpec.Toggle("fav", "收藏"),
+            ),
+            initial = mapOf("name" to base.name, "speciesId" to base.speciesId, "pronouns" to base.pronouns, "personality" to base.personality, "appearance" to base.appearance, "palette" to base.palette, "note" to base.note, "fav" to base.fav),
+            onDismiss = { newOc = false; editOc = null }, icon = "brush", isNew = editOc == null,
+            onSave = { v ->
+                val pal = v.list("palette").map { if (it.startsWith("#")) it else "#$it" }.filter { Regex("^#[0-9A-Fa-f]{6}$").matches(it) }
+                vm.save(base.copy(name = v.str("name").trim(), speciesId = v.str("speciesId"), pronouns = v.str("pronouns"), personality = v.str("personality"), appearance = v.str("appearance"), palette = pal, note = v.str("note"), fav = v.bool("fav")), v.str("name").trim())
+                null
+            },
+            onDelete = editOc?.let { e -> { vm.delete(e) } },
+        )
+    }
+    if (newSp || editSp != null) {
+        val base = editSp ?: SpeciesEntity(id = TimeUtil.newId("sp"), name = "")
+        CrudSheet(
+            title = if (editSp == null) "新增物種" else "編輯物種",
+            fields = listOf(FieldSpec.Text("name", "物種名稱", required = true), FieldSpec.Text("description", "介紹", multiline = true), FieldSpec.Lines("traits", "特徵"), FieldSpec.Toggle("closedSpecies", "封閉物種"), FieldSpec.ColorPick("colorHex", "代表色")),
+            initial = mapOf("name" to base.name, "description" to base.description, "traits" to base.traits, "closedSpecies" to base.closedSpecies, "colorHex" to base.colorHex),
+            onDismiss = { newSp = false; editSp = null }, icon = "leaf", isNew = editSp == null,
+            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), description = v.str("description"), traits = v.list("traits"), closedSpecies = v.bool("closedSpecies"), colorHex = v.str("colorHex").ifBlank { base.colorHex }), v.str("name").trim()); null },
+            onDelete = editSp?.let { e -> { vm.delete(e) } },
+        )
+    }
+}
