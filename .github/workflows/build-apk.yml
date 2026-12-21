@@ -33,11 +33,15 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      # API 37 平台在 runner 上還沒有正式套件，先用 36（compileSdk = 36、targetSdk = 36）
-      - name: Install SDK platform 36
+      # Compose BOM 2026.12 與 Navigation 2.10 要求 compileSdk 37；runner 預裝的只有 36，這裡補裝。
+      # （targetSdk 仍是 36，只影響編譯，不改變 App 在手機上的行為。）
+      - name: Install SDK platforms
         run: |
           yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --list 2>/dev/null | grep -o "platforms;android-3[6-9][^ |]*" | sort -u || true
           sdkmanager "platforms;android-36" "platform-tools" || true
+          sdkmanager "platforms;android-37" || sdkmanager "platforms;android-37.0" || true
+          ls "$ANDROID_SDK_ROOT/platforms" || ls "$ANDROID_HOME/platforms" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6

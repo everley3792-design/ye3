@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "app.everley.lifaos"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "app.everley.lifaos"
