@@ -12,6 +12,14 @@ adb shell settings put global animator_duration_scale 0
 adb shell settings put global hide_error_dialogs 1
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 sleep 20
+# 升級路徑：先裝 7.0.0（資料庫版本 1）跑一次，再覆蓋安裝新版，確認資料庫升級不會當機
+if [ -f LifaOS-native-7.0.0.apk ]; then
+  adb install -r LifaOS-native-7.0.0.apk
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+  adb shell am start -n $PKG/.MainActivity
+  sleep 25
+  adb shell am force-stop $PKG
+fi
 adb install -r LifaOS-native.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb logcat -c

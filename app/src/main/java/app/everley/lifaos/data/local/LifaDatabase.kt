@@ -94,8 +94,17 @@ import kotlinx.coroutines.launch
         BuffEntity::class,
         QuestChainEntity::class,
         PetCareLogEntity::class,
+        AchievementEntity::class,
+        MailRuleEntity::class,
+        CalCategoryEntity::class,
+        CalTemplateEntity::class,
+        OcTraitPoolEntity::class,
+        GenderImageEntity::class,
+        ShiftAnchorEntity::class,
+        RitualTemplateEntity::class,
+        LedgerCategoryEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -164,6 +173,15 @@ abstract class LifaDatabase : RoomDatabase() {
     abstract fun buffDao(): BuffDao
     abstract fun questChainDao(): QuestChainDao
     abstract fun petCareLogDao(): PetCareLogDao
+    abstract fun achievementDao(): AchievementDao
+    abstract fun mailRuleDao(): MailRuleDao
+    abstract fun calCategoryDao(): CalCategoryDao
+    abstract fun calTemplateDao(): CalTemplateDao
+    abstract fun ocTraitPoolDao(): OcTraitPoolDao
+    abstract fun genderImageDao(): GenderImageDao
+    abstract fun shiftAnchorDao(): ShiftAnchorDao
+    abstract fun ritualTemplateDao(): RitualTemplateDao
+    abstract fun ledgerCategoryDao(): LedgerCategoryDao
     abstract fun vocabCardDao(): VocabCardDao
     abstract fun bookDao(): BookDao
     abstract fun selfCareItemDao(): SelfCareItemDao
@@ -191,6 +209,7 @@ abstract class LifaDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(context.applicationContext, LifaDatabase::class.java, DB_NAME)
                     .addCallback(SeedCallback(context.applicationContext))
+                    .addMigrations(Migrations.MIGRATION_1_2)
                     .build()
                     .also { instance = it }
             }

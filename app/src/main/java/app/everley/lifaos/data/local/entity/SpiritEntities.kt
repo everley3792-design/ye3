@@ -49,6 +49,7 @@ data class WonderlandCardEntity(
     /** 五感細節，一行一個 */
     val senses: List<String> = emptyList(),
     val updatedAt: String = "",
+    val mood: String = "",
 )
 
 /** 和 Tulpa 的雙人日記。author：me｜tulpa */
@@ -75,6 +76,10 @@ data class ShiftScriptEntity(
     val safeword: String = "",
     val favorite: Boolean = false,
     val updatedAt: String = "",
+    /** v7：資料夾、世界觀、身分 */
+    val folder: String = "",
+    val world: String = "",
+    val identity: String = "",
 )
 
 /** 轉移法（Raven、Alice、Pillow…）與步驟。 */
@@ -115,6 +120,9 @@ data class TkLogEntity(
     val note: String = "",
     val at: String = "",
     val updatedAt: String = "",
+    /** v7：順時針／逆時針、手上的感覺 */
+    val direction: String = "",
+    val feeling: String = "",
 )
 
 @Serializable
@@ -140,6 +148,10 @@ data class TarotCardEntity(
     val upright: String = "",
     val reversed: String = "",
     val updatedAt: String = "",
+    /** v7：共鳴標籤、牌面圖示、是否小阿爾克那 */
+    val tag: String = "",
+    val art: String = "",
+    val minor: Boolean = false,
 )
 
 @Serializable
@@ -169,6 +181,8 @@ data class CrystalEntity(
     val cleanseEveryDays: Int = 30,
     val lastCleansedAt: String = "",
     val updatedAt: String = "",
+    /** v7：連動的覆寫領域 */
+    val linkedDomainId: String = "",
 )
 
 /** 月相儀式日誌。 */

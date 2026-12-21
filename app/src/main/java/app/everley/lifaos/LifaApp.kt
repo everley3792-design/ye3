@@ -1,7 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/LifaApp.kt
 package app.everley.lifaos
 
-import app.everley.lifaos.data.local.seed.ContentPackV6
+import app.everley.lifaos.data.local.seed.ContentPack
 import android.app.Application
 import android.content.Context
 import app.everley.lifaos.di.AppContainer
@@ -23,7 +23,7 @@ class LifaApp : Application() {
         LifaNotifications.ensureChannels(this)
         container.appScope.launch {
             container.repository.bootstrap()
-            ContentPackV6.apply(this@LifaApp, container.database)
+            ContentPack.apply(this@LifaApp, container.database)
             WorkScheduler.scheduleAll(this@LifaApp, container.prefs.current())
         }
     }

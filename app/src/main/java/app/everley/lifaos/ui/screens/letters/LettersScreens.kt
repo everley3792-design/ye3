@@ -2,6 +2,7 @@
 package app.everley.lifaos.ui.screens.letters
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,9 @@ import app.everley.lifaos.data.local.entity.TheaterLineEntity
 import app.everley.lifaos.data.repository.chatNpc
 import app.everley.lifaos.data.repository.generateChronicle
 import app.everley.lifaos.data.repository.readLetter
+import app.everley.lifaos.data.repository.achievementProgress
+import app.everley.lifaos.data.repository.markStampsSeen
+import app.everley.lifaos.data.repository.toggleManualStamp
 import app.everley.lifaos.data.repository.replyLetter
 import app.everley.lifaos.ui.RewardPopup
 import app.everley.lifaos.ui.components.ButtonKind
@@ -231,70 +235,73 @@ fun ChronicleScreen(scope: AppScope) {
 
 // ───────────────────────────── 護照 ─────────────────────────────
 
-/** 護照印章：(統計鍵, 名稱, 圖示, 門檻)。很多印章只要回來就會慢慢蓋滿。 */
-private data class PassportStamp(val key: String, val name: String, val icon: String, val need: Int)
-
-private val PASSPORT: List<PassportStamp> = buildList {
-    fun tier(key: String, icon: String, vararg pairs: Pair<Int, String>) = pairs.forEach { (n, name) -> add(PassportStamp(key, name, icon, n)) }
-    tier("days", "stamp", 1 to "第一次登島", 7 to "島上一週", 30 to "島民一個月", 100 to "百日島民", 365 to "一年的島")
-    tier("questsDone", "flag", 1 to "第一個章", 50 to "公會常客", 200 to "公會支柱", 500 to "傳說冒險者")
-    tier("focusMinutes", "timer", 25 to "第一顆番茄", 600 to "專注十小時", 3000 to "專注五十小時")
-    tier("bossesDefeated", "sword", 1 to "初次討伐", 5 to "Boss 獵人", 15 to "島的守護者")
-    tier("selfCare", "drop", 1 to "照顧自己", 30 to "溫柔的習慣", 100 to "自己的好朋友")
-    tier("petCares", "paw", 10 to "毛孩小幫手", 100 to "毛孩守護者", 500 to "毛孩之家")
-    tier("gachaPulls", "gacha", 1 to "第一顆扭蛋", 50 to "扭蛋收藏家")
-    tier("ssrPulls", "star", 1 to "金光閃閃")
-    tier("crafted", "hammer", 1 to "第一次合成", 20 to "工坊師傅")
-    tier("expeditionsDone", "compass", 1 to "第一張明信片", 20 to "旅行家")
-    tier("overrides", "wand", 1 to "第一次覆寫", 30 to "現實編輯者")
-    tier("affirmationsReceived", "sparkle", 10 to "聽見宇宙", 100 to "宇宙的頻道")
-    tier("tarotDraws", "cards", 1 to "第一張牌", 30 to "直覺的朋友")
-    tier("bountiesSealed", "seal", 1 to "第一枚蠟印", 10 to "接案職人", 50 to "工作室")
-    tier("coolingReleased", "leaf", 1 to "放下也很棒", 10 to "溫柔的取捨")
-    tier("chainsDone", "flag", 1 to "主線完成")
-    tier("perksUnlocked", "tree", 1 to "第一個被動", 10 to "技能大師")
-    tier("resonanceDays", "sparkle", 1 to "第一次共鳴", 30 to "共鳴之人")
-    tier("escapes", "umbrella", 1 to "去避難小島", 10 to "知道怎麼休息")
-    tier("vocabReviews", "feather", 20 to "單字學徒", 200 to "語言鍊金師")
-    tier("practice", "swirl", 1 to "第一次練習", 50 to "穩定的練習者")
-    tier("petFullDays", "heart", 1 to "毛孩滿分日", 30 to "毛孩的家人")
-}
-
-/** 成就印章護照：只會越蓋越多。 */
+/** 成就印章護照：統計值到了就自動蓋章（每枚附一點鈴錢），只會越蓋越多。沒有自動條件的印章可以自己蓋。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PassportScreen(scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val player by vm.player.collectAsStateWithLifecycle()
-    val stamps = vm.rows("loginStamps") { it.loginStampDao().observeAll() }
-    fun value(key: String): Int = if (key == "days") stamps.size else player.stats[key] ?: 0
-    val earned = PASSPORT.count { value(it.key) >= it.need }
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    val list = vm.rows("achievements") { it.achievementDao().observeAll() }
+    val progress by androidx.compose.runtime.produceState(emptyMap<String, Int>(), list.size, list.count { it.unlockedAt.isNotBlank() }) { value = vm.repo.achievementProgress() }
+    var filter by rememberSaveable { mutableStateOf("all") }
+    var editing by remember { mutableStateOf<app.everley.lifaos.data.local.entity.AchievementEntity?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.exec { markStampsSeen() } }
+    val earned = list.count { it.unlockedAt.isNotBlank() }
+    val shown = when (filter) { "got" -> list.filter { it.unlockedAt.isNotBlank() }; "next" -> list.filter { it.unlockedAt.isBlank() }.sortedByDescending { a -> if (a.gte <= 0) 0f else (progress[a.stat] ?: 0).toFloat() / a.gte }; else -> list }
 
     ScreenList {
         item {
             LifaCard(accent = p.wood) {
                 Text("${player.nickname} 的護照", style = MaterialTheme.typography.titleLarge, color = p.ink)
-                Text("已蓋 $earned / ${PASSPORT.size} 枚", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
-                LifaProgressBar(earned.toFloat() / PASSPORT.size, color = p.wood, modifier = Modifier.padding(top = 6.dp))
+                Text("已蓋 $earned / ${list.size} 枚・每枚 +${rules.stampBells} ${rules.bellsName}", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+                LifaProgressBar(if (list.isEmpty()) 0f else earned.toFloat() / list.size, color = p.wood, modifier = Modifier.padding(top = 6.dp))
             }
         }
+        item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption("next", "快蓋到了", "flag"), ChipOption("got", "已蓋", "stamp", earned)), filter, { filter = it }) }
+        item { AddHeader("印章", { creating = true }) }
         item {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 3) {
-                PASSPORT.forEach { s ->
-                    val v = value(s.key)
-                    val on = v >= s.need
+                shown.forEach { a ->
+                    val on = a.unlockedAt.isNotBlank()
+                    val v = progress[a.stat] ?: 0
+                    val c = hexColor(a.colorHex)
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (on) p.tint(p.wood, 0.35f) else p.surface).padding(10.dp),
+                        Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (on) p.tint(c, 0.35f) else p.surface)
+                            .clickable { if (a.stat.isBlank()) vm.exec { toggleManualStamp(a.id) } else editing = a }.padding(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        LifaIcon(if (on) s.icon else "lock", null, size = 26.dp, tint = if (on) p.inkOf(p.wood) else p.ink3)
-                        Text(s.name, style = MaterialTheme.typography.labelMedium, color = if (on) p.ink else p.ink3, textAlign = TextAlign.Center)
-                        Text(if (on) "已蓋章" else "${v.coerceAtMost(s.need)}/${s.need}", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+                        LifaIcon(if (on) a.icon else "lock", null, size = 26.dp, tint = if (on) p.inkOf(c) else p.ink3)
+                        Text(a.title, style = MaterialTheme.typography.labelMedium, color = if (on) p.ink else p.ink3, textAlign = TextAlign.Center, maxLines = 2)
+                        Text(
+                            when { on -> "已蓋章"; a.stat.isBlank() -> "點一下自己蓋"; else -> "${v.coerceAtMost(a.gte)}/${a.gte}" },
+                            style = MaterialTheme.typography.labelSmall, color = p.ink3,
+                        )
                     }
                 }
             }
         }
+        item { Hint("點印章可以看說明或編輯；沒有自動條件的印章，點一下就能自己蓋。") }
+    }
+
+    if (creating || editing != null) {
+        val base = editing ?: app.everley.lifaos.data.local.entity.AchievementEntity(id = TimeUtil.newId("ach"), title = "", sortOrder = list.size)
+        CrudSheet(
+            title = if (editing == null) "新增印章" else base.title,
+            fields = listOf(
+                FieldSpec.Text("title", "印章名稱", required = true), FieldSpec.Text("desc", "說明"),
+                FieldSpec.Pick("icon", "圖示", Opts.icons + app.everley.lifaos.ui.components.Option("stamp", "stamp")), FieldSpec.ColorPick("colorHex", "顏色"),
+                FieldSpec.Text("stat", "自動條件（統計名稱，留空就是自己蓋）", hint = "例如 questsDone、petCares、tarotDexAll、loginDays"),
+                FieldSpec.Number("gte", "達到多少", max = 100_000.0),
+            ),
+            initial = mapOf("title" to base.title, "desc" to base.desc, "icon" to base.icon, "colorHex" to base.colorHex, "stat" to base.stat, "gte" to base.gte),
+            onDismiss = { creating = false; editing = null }, icon = "stamp", isNew = editing == null,
+            note = if (base.unlockedAt.isNotBlank()) "${TimeUtil.friendly(base.unlockedAt)}蓋章" else "",
+            onSave = { v -> vm.save(base.copy(title = v.str("title").trim(), desc = v.str("desc"), icon = v.str("icon").ifBlank { "stamp" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }, stat = v.str("stat").trim(), gte = v.int("gte").coerceAtLeast(0)), v.str("title").trim()); null },
+            onDelete = editing?.let { e -> { vm.delete(e) } },
+        )
     }
 }
 

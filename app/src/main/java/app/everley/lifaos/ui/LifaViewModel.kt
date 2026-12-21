@@ -205,6 +205,16 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     /** 資料變動後：自動進度、桌面小工具一起更新。 */
     private suspend fun refreshAfterChange() {
         repo.trackSweep().forEach { LifaMessenger.banner("「$it」只差最後一步，去蓋章吧", "任務公會", "flag") }
+        val m = repo.milestoneSweep()
+        if (m.stamps.isNotEmpty()) {
+            SoundFx.play(Cue.STAMP)
+            val one = m.stamps.singleOrNull()
+            _popup.tryEmit(
+                if (one != null) RewardPopup("${one.title}印章", one.desc, one.icon, one.colorHex, m.gain, "印章護照")
+                else RewardPopup("蓋了 ${m.stamps.size} 枚新印章", m.stamps.take(6).joinToString("、") { it.title }, "stamp", "#C98F4E", m.gain, "印章護照"),
+            )
+        }
+        m.letters.forEach { (who, subject) -> LifaMessenger.banner("$who 寄來一封信：「$subject」", "神秘信箱", "mail") }
         LifaQuickWidgetProvider.refreshAll(ctx)
     }
 

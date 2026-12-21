@@ -244,6 +244,9 @@ data class TimerPresetEntity(
     val skillId: String = "",
     val sortOrder: Int = 0,
     val updatedAt: String = "",
+    /** v7：生活計時卡可以同時跑好幾張（0 = 沒在跑；pausedLeftMs ≥ 0 = 暫停中剩餘毫秒） */
+    val endAtMs: Long = 0,
+    val pausedLeftMs: Long = -1,
 )
 
 /** 每一次專注完成的紀錄（番茄鐘、起步鐘、手動補記）。 */

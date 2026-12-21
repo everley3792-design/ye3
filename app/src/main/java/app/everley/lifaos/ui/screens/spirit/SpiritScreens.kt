@@ -281,8 +281,14 @@ fun TarotScreen(scope: AppScope) {
                 }
             }
         }
-        item { SectionHeader("牌義 ${cards.size}") { NookButton(if (showCards) "收起" else "展開", { showCards = !showCards }, kind = ButtonKind.GHOST) } }
-        if (showCards) cards.sortedBy { it.number }.forEach { c -> item(key = c.id) { ListRow("${c.number}. ${c.name}", subtitle = c.keywords.joinToString("、"), icon = "cards", onClick = { editCard = c }) } }
+        val drawn = readings.map { it.cardId }.toSet()
+        item { SectionHeader("塔羅圖鑑 ${cards.count { it.id in drawn }}/${cards.size}") { NookButton(if (showCards) "收起" else "展開", { showCards = !showCards }, kind = ButtonKind.GHOST) } }
+        if (showCards) cards.sortedBy { it.number }.forEach { c ->
+            item(key = c.id) {
+                val got = c.id in drawn
+                ListRow(if (got) "${c.name}　${c.nameEn}" else "？？？（${if (c.minor) "小阿爾克那" else "大阿爾克那"}）", subtitle = if (got) c.upright else "抽到過一次就會收進圖鑑", icon = if (got) c.art.ifBlank { "cards" } else "lock", iconTint = if (got) p.indigo else p.line, onClick = { editCard = c })
+            }
+        }
     }
 
     if (newDeck || editDeck != null) {

@@ -102,6 +102,10 @@ data class CalendarEventEntity(
     val note: String = "",
     val colorHex: String = "#0CC6B8",
     val updatedAt: String = "",
+    /** v7：分類、結束時間、全天 */
+    val categoryId: String = "",
+    val endTime: String = "",
+    val allDay: Boolean = false,
 )
 
 /** 每日心情天氣貼紙。id = yyyy-MM-dd */
@@ -131,6 +135,7 @@ data class PetEntity(
     val updatedAt: String = "",
     // ── v6 毛孩照護打卡 ──,
     val careActs: List<String> = listOf("feed", "water", "clean", "play"),
+    val icon: String = "paw",
 )
 
 /** 劍橋式單字查核記憶卡（Leitner 盒子 1–5）。 */

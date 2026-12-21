@@ -240,7 +240,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                     val badge = when (h.id) {
                         "adventure" -> quests.count { it.tier == "daily" && it.status == QuestStatus.OPEN && it.id !in locks }
                         "growth" -> pass.claimable
-                        "letters" -> unread
+                        "letters" -> unread + player.unseenStamps
                         else -> 0
                     }
                     AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, badge = badge, description = "${h.name}：${h.desc}")

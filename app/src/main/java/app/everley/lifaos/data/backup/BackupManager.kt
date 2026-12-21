@@ -31,7 +31,7 @@ data class ImportReport(
 /**
  * 一鍵 JSON 備份／還原。
  * - 匯出：所有資料表 → {"app":"lifaos","schema":N,"exportedAt":...,"tables":{表名:[...]}}
- * - 匯入：原生備份可選「覆寫」或「合併」；也能直接讀階段一網頁原型匯出的 JSON（交給 [Stage1Importer]）。
+ * - 匯入：原生備份可選「覆寫」或「合併」；也能直接讀階段一網頁原型匯出的 JSON（交給 [WebStateConverter]，網頁版 v1–v6 都可以）。
  * 透過 Storage Access Framework 的 Uri 讀寫，完全不需要廣域檔案權限。
  */
 class BackupManager(private val context: Context, private val repo: LifaRepository) {
@@ -75,14 +75,52 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         val root = LifaJson.parseToJsonElement(text.trim().removePrefix("\uFEFF")).jsonObject
         val report = if (root["app"]?.jsonPrimitive?.content == APP_TAG && root["tables"] is JsonObject) {
             importNative(root, replace)
-        } else if (Stage1Importer.looksLikeStage1(root)) {
-            Stage1Importer(repo).import(root)
+        } else if (WebStateConverter.looksLikeWeb(root)) {
+            importWeb(root)
         } else {
             throw IllegalArgumentException("這不是 Lifa OS 的備份檔。")
         }
         EverleySeed.ensureCoreRows(repo.database)
         repo.rollover()
         return report
+    }
+
+    /** 網頁版存檔：所有系統依 id 覆蓋（任務進度、記帳、信件、印章……整個搬過來），原生版多出來的資料保留。 */
+    private suspend fun importWeb(root: JsonObject): ImportReport {
+        val w = WebStateConverter.convert(root)
+        val db = repo.database
+        var tables = 0
+        var rows = 0
+        suspend fun <T> put(list: List<T>, upsert: suspend (List<T>) -> Unit) { if (list.isNotEmpty()) { upsert(list); tables++; rows += list.size } }
+        db.withTransaction {
+            put(w.fragments) { db.fragmentDao().upsertAll(it) }; put(w.items) { db.itemDefDao().upsertAll(it) }; put(w.bag) { db.bagDao().upsertAll(it) }
+            put(w.skills) { db.lifeSkillDao().upsertAll(it) }; put(w.chains) { db.questChainDao().upsertAll(it) }; put(w.quests) { db.questDao().upsertAll(it) }
+            put(w.shop) { db.shopItemDao().upsertAll(it) }; put(w.machines) { db.gachaMachineDao().upsertAll(it) }; put(w.prizes) { db.gachaPrizeDao().upsertAll(it) }
+            put(w.recipes) { db.craftRecipeDao().upsertAll(it) }; put(w.expeditions) { db.expeditionLocationDao().upsertAll(it) }; put(w.fates) { db.fateDao().upsertAll(it) }
+            put(w.bosses) { db.bossDao().upsertAll(it) }; put(w.wheels) { db.wheelDao().upsertAll(it) }; put(w.slips) { db.omikujiSlipDao().upsertAll(it) }
+            put(w.titles) { db.titlePartDao().upsertAll(it) }; put(w.affFolders) { db.affirmationFolderDao().upsertAll(it) }; put(w.affirmations) { db.affirmationDao().upsertAll(it) }
+            put(w.chest) { db.chestRewardDao().upsertAll(it) }; put(w.passLevels) { db.passLevelDao().upsertAll(it) }; put(w.festivals) { db.festivalDao().upsertAll(it) }
+            put(w.milestones) { db.stampMilestoneDao().upsertAll(it) }; put(w.achievements) { db.achievementDao().upsertAll(it) }; put(w.mailRules) { db.mailRuleDao().upsertAll(it) }
+            put(w.npcs) { db.mailNpcDao().upsertAll(it) }; put(w.theater) { db.theaterLineDao().upsertAll(it) }; put(w.letters) { db.mailLetterDao().upsertAll(it) }
+            put(w.tulpas) { db.tulpaDao().upsertAll(it) }; put(w.wonderland) { db.wonderlandCardDao().upsertAll(it) }; put(w.duo) { db.duoJournalDao().upsertAll(it) }
+            put(w.scripts) { db.shiftScriptDao().upsertAll(it) }; put(w.anchors) { db.shiftAnchorDao().upsertAll(it) }; put(w.methods) { db.shiftMethodDao().upsertAll(it) }
+            put(w.rituals) { db.ritualTemplateDao().upsertAll(it) }; put(w.domains) { db.realityDomainDao().upsertAll(it) }; put(w.overrides) { db.realityOverrideDao().upsertAll(it) }
+            put(w.crystals) { db.crystalDao().upsertAll(it) }; put(w.pets) { db.petDao().upsertAll(it) }; put(w.calCategories) { db.calCategoryDao().upsertAll(it) }
+            put(w.events) { db.calendarEventDao().upsertAll(it) }; put(w.calTemplates) { db.calTemplateDao().upsertAll(it) }; put(w.ledgerCategories) { db.ledgerCategoryDao().upsertAll(it) }
+            put(w.bounties) { db.bountyDao().upsertAll(it) }; put(w.selfCare) { db.selfCareItemDao().upsertAll(it) }; put(w.genderImages) { db.genderImageDao().upsertAll(it) }
+            put(w.traitPools) { db.ocTraitPoolDao().upsertAll(it) }; put(w.ocIdeas) { db.ocIdeaDao().upsertAll(it) }; put(w.lifeTimers) { db.timerPresetDao().upsertAll(it) }
+            put(w.accounts) { db.accountDao().upsertAll(it) }; put(w.transactions) { db.transactionDao().upsertAll(it) }; put(w.redemptions) { db.redemptionDao().upsertAll(it) }
+            put(w.vault) { db.coolingVaultDao().upsertAll(it) }; put(w.pulls) { db.gachaPullDao().upsertAll(it) }; put(w.readings) { db.tarotReadingDao().upsertAll(it) }
+            put(w.shiftLogs) { db.shiftLogDao().upsertAll(it) }; put(w.tkLogs) { db.tkLogDao().upsertAll(it) }; put(w.manifestLogs) { db.manifestLogDao().upsertAll(it) }
+            put(w.stickers) { db.moodStickerDao().upsertAll(it) }; put(w.journals) { db.journalDao().upsertAll(it) }; put(w.stamps) { db.loginStampDao().upsertAll(it) }
+            put(w.chronicles) { db.chronicleDao().upsertAll(it) }
+            // 塔羅只補共鳴標籤與小阿爾克那，不覆蓋原生版較長的牌義
+            val cards = db.tarotCardDao().getAll().associateBy { it.id }
+            w.tarot.forEach { c -> val e = cards[c.id]; db.tarotCardDao().upsert(e?.copy(tag = e.tag.ifBlank { c.tag }, art = e.art.ifBlank { c.art }, minor = c.minor) ?: c) }
+            w.player?.let { f -> db.playerStateDao().getPlayer()?.let { p -> db.playerStateDao().upsert(f(p)); tables++ } }
+            w.rules?.let { f -> db.gameRulesDao().getRules()?.let { r -> db.gameRulesDao().upsert(f(r)) } }
+        }
+        return ImportReport("stage1", tables, rows)
     }
 
     private suspend fun importNative(root: JsonObject, replace: Boolean): ImportReport {
@@ -113,7 +151,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
 
     companion object {
         const val APP_TAG = "lifaos"
-        const val SCHEMA_VERSION = 1
+        const val SCHEMA_VERSION = 2
         const val MIME = "application/json"
     }
 }

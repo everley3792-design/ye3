@@ -58,6 +58,15 @@ data class PlayerStateEntity(
     val resonanceTag: String = "",
     val resonanceDay: String = "",
     val resonanceSrc: String = "",
+    // ── v7：與網頁版對齊 ──
+    val savingsGoalTwd: Long = 5000,
+    val genderSpectrum: Int = 50,
+    val genderImageId: String = "",
+    val mainQuestId: String = "",
+    val carryCrystalId: String = "",
+    val unseenStamps: Int = 0,
+    val guideStep: Int = 0,
+    val guideDone: Boolean = false,
 ) {
     companion object { const val PLAYER_ID = "me" }
 }
@@ -110,6 +119,14 @@ data class GameRulesEntity(
     /** 扭蛋 N/R/SR/SSR 權重倍率 */
     val rarityScale: Map<String, Double> = mapOf("N" to 1.0, "R" to 1.0, "SR" to 1.0, "SSR" to 1.0),
     val updatedAt: String = "",
+    // ── v7：貨幣名稱與花費保護（創世調校可改） ──
+    val bellsName: String = "鈴錢",
+    val ticketsName: String = "扭蛋券",
+    val sealsName: String = "星輝印章",
+    val weeklySpendLimitTwd: Int = 1200,
+    val defaultCoolingHours: Int = 24,
+    /** 每解鎖一枚護照印章的鈴錢 */
+    val stampBells: Int = 30,
 ) {
     companion object { const val RULES_ID = "rules" }
 }

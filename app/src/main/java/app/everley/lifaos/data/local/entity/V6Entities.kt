@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * v6 連動系統的資料表：道具定義、道具袋、生效中的增益、主線鏈、毛孩照護打卡。
- * 和網頁版 v6 同一套規則與內容（內容由 assets/content_v6.json 帶入）。
+ * 和網頁版 v6 同一套規則與內容（內容由 assets/web_default.json 帶入）。
  */
 
 /** 道具定義（可在工坊合成、扭蛋或寶箱取得）。fx 決定效果，v 是數值；hours 或 uses 決定持續多久。 */

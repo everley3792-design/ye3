@@ -128,5 +128,14 @@ object TableRegistry {
         table("buffs", BuffEntity.serializer(), db.buffDao(), { db.buffDao().getAll() }, { db.buffDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
         table("quest_chains", QuestChainEntity.serializer(), db.questChainDao(), { db.questChainDao().getAll() }, { db.questChainDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
         table("pet_care_logs", PetCareLogEntity.serializer(), db.petCareLogDao(), { db.petCareLogDao().getAll() }, { db.petCareLogDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("achievements", AchievementEntity.serializer(), db.achievementDao(), { db.achievementDao().getAll() }, { db.achievementDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("mail_rules", MailRuleEntity.serializer(), db.mailRuleDao(), { db.mailRuleDao().getAll() }, { db.mailRuleDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("cal_categories", CalCategoryEntity.serializer(), db.calCategoryDao(), { db.calCategoryDao().getAll() }, { db.calCategoryDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("cal_templates", CalTemplateEntity.serializer(), db.calTemplateDao(), { db.calTemplateDao().getAll() }, { db.calTemplateDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("oc_trait_pools", OcTraitPoolEntity.serializer(), db.ocTraitPoolDao(), { db.ocTraitPoolDao().getAll() }, { db.ocTraitPoolDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("gender_images", GenderImageEntity.serializer(), db.genderImageDao(), { db.genderImageDao().getAll() }, { db.genderImageDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("shift_anchors", ShiftAnchorEntity.serializer(), db.shiftAnchorDao(), { db.shiftAnchorDao().getAll() }, { db.shiftAnchorDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("ritual_templates", RitualTemplateEntity.serializer(), db.ritualTemplateDao(), { db.ritualTemplateDao().getAll() }, { db.ritualTemplateDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("ledger_categories", LedgerCategoryEntity.serializer(), db.ledgerCategoryDao(), { db.ledgerCategoryDao().getAll() }, { db.ledgerCategoryDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
     )
 }

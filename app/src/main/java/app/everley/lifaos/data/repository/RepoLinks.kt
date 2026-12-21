@@ -15,6 +15,7 @@ import app.everley.lifaos.data.local.entity.PlayerStateEntity
 import app.everley.lifaos.data.local.entity.QuestEntity
 import app.everley.lifaos.data.local.entity.QuestStatus
 import app.everley.lifaos.data.local.entity.QuestTier
+import app.everley.lifaos.data.local.entity.RunState
 import app.everley.lifaos.data.local.entity.ShiftScriptEntity
 import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.util.TimeUtil
@@ -143,7 +144,36 @@ internal class StatReader(private val repo: LifaRepository, private val p: Playe
             "txCount" -> db.transactionDao().getAll().size
             "affCount" -> db.affirmationDao().getAll().size
             "crafted" -> p.stats["crafted"] ?: db.craftRecipeDao().getAll().sumOf { it.crafted }
-            "tarotDexAll" -> p.stats["tarotDraws"] ?: db.tarotReadingDao().getAll().size
+            "tarotDexAll" -> db.tarotReadingDao().getAll().map { it.cardId }.distinct().size
+            "tarotDex" -> db.tarotCardDao().getAll().filter { !it.minor }.map { it.id }.toSet().let { majors -> db.tarotReadingDao().getAll().map { it.cardId }.distinct().count { it in majors } }
+            "affReceived" -> maxOf(p.stats["affReceived"] ?: 0, p.stats["affirmationsReceived"] ?: 0)
+            "assets", "savingsTWD" -> GameMath.ledger(db.accountDao().getAll(), db.transactionDao().getAll()).total.toInt()
+            "bossKinds" -> db.bossDao().getAll().count { it.defeatCount > 0 }
+            "careDone" -> db.selfCareLogDao().getAll().size
+            "lv1Done" -> db.selfCareLogDao().getAll().count { it.level <= 1 }
+            "commissionsDelivered" -> maxOf(p.stats["commissionsDelivered"] ?: 0, p.stats["bountiesSealed"] ?: 0)
+            "crystalsOwned" -> db.crystalDao().getAll().size
+            "diaryCount" -> db.journalDao().getAll().count { it.text.isNotBlank() }
+            "moodCount", "moodLogs" -> db.journalDao().getAll().size
+            "forcingMin" -> db.forcingSessionDao().getAll().sumOf { it.minutes }
+            "tulpaSessions" -> db.forcingSessionDao().getAll().size
+            "gachaUnique" -> db.gachaPullDao().getAll().map { it.prizeId }.distinct().size
+            "itemsGot" -> maxOf(p.stats["itemsGot"] ?: 0, db.bagDao().getAll().sumOf { it.count })
+            "lettersGot" -> db.mailLetterDao().getAll().size
+            "npcMaxAff" -> db.mailNpcDao().getAll().maxOfOrNull { it.affinity } ?: 0
+            "ocCount", "ocIdeas" -> db.ocIdeaDao().getAll().size
+            "passLevel" -> GameMath.passLevel(p.passExp, repo.loadRules().expPerLevel, 30)
+            "placesVisited" -> db.expeditionRunDao().getAll().filter { it.state == RunState.CLAIMED }.map { it.locationId }.distinct().size
+            "pomodoros" -> db.focusLogDao().getAll().count { it.source == "pomodoro" }
+            "starters" -> db.focusLogDao().getAll().count { it.source == "starter" }
+            "recipesTried" -> db.craftRecipeDao().getAll().count { it.crafted > 0 }
+            "shiftLogs" -> db.shiftLogDao().getAll().size
+            "tkLogs" -> db.tkLogDao().getAll().size
+            "skillLevels", "skillTotal" -> db.lifeSkillDao().getAll().sumOf { it.level }
+            "skillMax" -> db.lifeSkillDao().getAll().maxOfOrNull { it.level } ?: 0
+            "titlesUnlocked" -> db.titlePartDao().getAll().count { !it.locked && it.kind != "subjob" }
+            "questsDone" -> maxOf(p.stats["questsDone"] ?: 0, db.questDao().getAll().sumOf { maxOf(it.doneCount, if (it.status == QuestStatus.DONE) 1 else 0) })
+            "stampsGot" -> db.achievementDao().getAll().count { it.unlockedAt.isNotBlank() }
             else -> p.stats[key] ?: 0
         }
     }
