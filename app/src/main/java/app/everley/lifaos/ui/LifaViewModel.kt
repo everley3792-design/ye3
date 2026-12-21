@@ -14,6 +14,10 @@ import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.data.preferences.NoiseKind
 import app.everley.lifaos.data.preferences.ThemeMode
 import app.everley.lifaos.data.preferences.UserPrefs
+import app.everley.lifaos.data.repository.guideCheck
+import app.everley.lifaos.data.repository.guideEnsureInit
+import app.everley.lifaos.data.repository.guideSkip
+import app.everley.lifaos.data.repository.guideStart
 import app.everley.lifaos.data.repository.*
 import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.widget.LifaQuickWidgetProvider
@@ -184,7 +188,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
-        viewModelScope.launch { repo.rules.collect { app.everley.lifaos.data.repository.Currency.apply(it) } }
+        viewModelScope.launch { repo.rules.collect { Currency.apply(it) } }
         TimerController.load(app)
         viewModelScope.launch {
             prefs.collect { p ->
@@ -239,8 +243,24 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         m.letters.forEach { (who, subject) -> LifaMessenger.banner("$who 寄來一封信：「$subject」", "神秘信箱", "mail") }
+        guideAdvance()
         LifaQuickWidgetProvider.refreshAll(ctx)
     }
+
+    private suspend fun guideAdvance() {
+        val (step, gain) = repo.guideCheck() ?: return
+        if (gain != null) {
+            SoundFx.play(Cue.FANFARE)
+            _popup.tryEmit(RewardPopup("島嶼導覽完成！", "之後想重看，設定裡可以再開一次。", "compass", "#17C3AD", gain, IslandGuide.NPC))
+        } else {
+            val next = IslandGuide.steps.getOrNull(step)
+            LifaMessenger.banner("導覽 $step/${IslandGuide.steps.size} 完成！" + (next?.let { "下一步：${it.title}" } ?: ""), IslandGuide.NPC, "compass")
+        }
+    }
+
+    fun guideTick() = launch { guideAdvance() }
+    fun guideSkip() = launch { repo.guideSkip() }
+    fun guideRestart() = launch { repo.guideStart(); LifaMessenger.banner("島嶼導覽重新開始了，回首頁就能看到。", IslandGuide.NPC, "compass") }
 
     private fun gainBanner(g: Gain, who: String, icon: String = "check") {
         val lines = g.lines()
@@ -259,6 +279,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         repo.tickExpeditions()
         TimerController.reattach(ctx)
         runCatching { backup.snapshotIfNeeded() }
+        repo.guideEnsureInit()
         val p = repo.player.first()
         if (p.pendingWelcome.isNotBlank()) {
             _popup.tryEmit(RewardPopup(p.pendingWelcome, p.pendingWelcomeText, "leaf", "#9DFFB0", null, "島嶼"))

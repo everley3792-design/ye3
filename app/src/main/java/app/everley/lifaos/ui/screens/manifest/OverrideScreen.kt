@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -88,6 +89,7 @@ fun OverrideScreen(scope: AppScope) {
     val shown = overrides.filter { dom.isEmpty() || it.domainId == dom }.sortedBy { it.sortOrder }
     var seg by rememberSaveable { mutableStateOf("params") }
     var editLog by remember { mutableStateOf<ManifestLogEntity?>(null) }
+    var ritual by remember { mutableStateOf<RealityOverrideEntity?>(null) }
 
     ScreenList {
         item { ChoiceChipRow(listOf(ChipOption("params", "覆寫參數", "sliders"), ChipOption("log", "顯化日誌 ${logs.size}", "scroll"), ChipOption("sats", "SATS", "moon")), seg, { seg = it }) }
@@ -114,7 +116,7 @@ fun OverrideScreen(scope: AppScope) {
         }
         item { AddHeader("覆寫參數 ${shown.size}", { creating = true }) }
         if (shown.isEmpty()) item { EmptyState("這個領域還沒有參數。", icon = "sliders") }
-        shown.forEach { o -> item(key = o.id) { OverrideCard(vm, o, domains.firstOrNull { it.id == o.domainId }, onEdit = { editing = o }) } }
+        shown.forEach { o -> item(key = o.id) { OverrideCard(vm, o, domains.firstOrNull { it.id == o.domainId }, onEdit = { editing = o }, onRitual = { ritual = o }) } }
         }
         if (seg == "sats") item {
             LifaCard(accent = p.indigo) {
@@ -125,6 +127,7 @@ fun OverrideScreen(scope: AppScope) {
         }
     }
 
+    ritual?.let { o -> RitualDialog(o) { ritual = null } }
     editLog?.let { l ->
         val isNew = logs.none { it.id == l.id }
         CrudSheet(
@@ -158,7 +161,7 @@ fun OverrideScreen(scope: AppScope) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: RealityDomainEntity?, onEdit: () -> Unit) {
+private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: RealityDomainEntity?, onEdit: () -> Unit, onRitual: () -> Unit) {
     val p = LifaTheme.colors
     val c = d?.colorHex?.let { hexColor(it) } ?: p.indigo
     var side by remember(o.id, o.showSide) { mutableStateOf(o.showSide) }
@@ -222,7 +225,7 @@ private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: Reality
         }
         if (o.affirmation.isNotBlank()) Text("「${o.affirmation}」", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(8.dp))
-        NookButton("立即覆寫至現實", { val id = o.id; vm.act("覆寫：${o.label}", "wand") { overrideNow(id) } }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "wand")
+        NookButton("立即覆寫至現實", { val id = o.id; vm.act("覆寫：${o.label}", "wand") { overrideNow(id) }; onRitual() }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "wand")
     }
 }
 
@@ -271,4 +274,35 @@ private fun OverrideEditor(vm: LifaViewModel, o: RealityOverrideEntity?, domains
         },
         onDelete = o?.let { e -> { vm.delete(e) } },
     )
+}
+
+/** 「寫入完成」儀式：4D 印章蓋下、光芒展開。低刺激模式只淡入。 */
+@Composable
+private fun RitualDialog(o: RealityOverrideEntity, onClose: () -> Unit) {
+    val p = LifaTheme.colors
+    val motion = LifaTheme.motion
+    var shown by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { shown = true; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.STAMP) }
+    val sc by androidx.compose.animation.core.animateFloatAsState(if (shown || !motion.enabled) 1f else 2.2f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 320f), label = "seal")
+    val al by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(if (motion.enabled) 260 else 0), label = "a")
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.paper).padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (motion.enabled) app.everley.lifaos.ui.components.Sparkles(Modifier.size(180.dp))
+                app.everley.lifaos.ui.art.SealArt(size = 120.dp, modifier = Modifier.graphicsLayer { scaleX = sc; scaleY = sc; alpha = al })
+            }
+            Text("Reality Override・寫入完成", style = MaterialTheme.typography.labelMedium, color = p.ink3, modifier = Modifier.padding(top = 6.dp))
+            Text(o.label, style = MaterialTheme.typography.headlineSmall, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (o.mode != OverrideMode.CHOICE) Text("${fmt(o.target)} ${o.unit}", style = MaterialTheme.typography.titleLarge, color = p.inkOf(p.leaf))
+            else if (o.choiceTarget.isNotBlank()) Text(o.choiceTarget, style = MaterialTheme.typography.titleLarge, color = p.inkOf(p.leaf))
+            if (o.story4d.isNotBlank()) Text(o.story4d, style = MaterialTheme.typography.bodyMedium, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            if (o.affirmation.isNotBlank()) Text("「${o.affirmation}」", style = MaterialTheme.typography.titleSmall, color = p.inkOf(p.indigo), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            Text(TimeUtil.friendly(TimeUtil.nowIso()), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp))
+            Spacer(Modifier.height(12.dp))
+            NookButton("收下這個現實", onClose, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check", big = true)
+        }
+    }
 }

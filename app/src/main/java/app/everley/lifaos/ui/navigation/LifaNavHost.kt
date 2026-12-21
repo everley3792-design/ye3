@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/navigation/LifaNavHost.kt
 package app.everley.lifaos.ui.navigation
 
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -161,10 +162,22 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(app.name, app.icon, onBack = onHome, accent = hexColor(hub.colorHex))
         if (apps.size > 1) HubTabRow(apps.map { TabItem(it.id, it.name, it.icon) }, selected = current, onSelect = { current = it })
-        Box(Modifier.weight(1f)) {
-            app.content(
-                AppScope(vm, open = { id -> if (AppRegistry.hubOf(id.substringBefore('/')) == hubId) current = id.substringBefore('/') else openApp(id) }, home = onHome, sub = if (current == argApp) argSub else ""),
-            )
+        AppIntroCard(current)
+        val motion = LifaTheme.motion
+        androidx.compose.animation.AnimatedContent(
+            targetState = current, modifier = Modifier.weight(1f), label = "app",
+            transitionSpec = {
+                if (motion.enabled) (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(220), initialScale = 0.97f))
+                    .togetherWith(androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)))
+                else androidx.compose.animation.EnterTransition.None.togetherWith(androidx.compose.animation.ExitTransition.None)
+            },
+        ) { cur ->
+            val a = apps.firstOrNull { it.id == cur } ?: app
+            Box(Modifier.fillMaxSize()) {
+                a.content(
+                    AppScope(vm, open = { id -> if (AppRegistry.hubOf(id.substringBefore('/')) == hubId) current = id.substringBefore('/') else openApp(id) }, home = onHome, sub = if (cur == argApp) argSub else ""),
+                )
+            }
         }
     }
 }

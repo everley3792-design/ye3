@@ -423,8 +423,9 @@ fun EscapeScreen(scope: AppScope) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("逃離現實 3 分鐘", style = MaterialTheme.typography.titleLarge, color = p.ink)
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.size(260.dp), contentAlignment = Alignment.Center) {
-            BreathingHalo(color = p.ice, size = 240.dp)
+        app.everley.lifaos.ui.art.DreamRoomArt(Modifier.fillMaxWidth().widthIn(max = 420.dp).aspectRatio(340f / 230f).clip(RoundedCornerShape(24.dp)))
+        Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+            BreathingHalo(color = p.ice, size = 180.dp)
         }
         Text(TimeUtil.mmss(left), fontSize = 30.sp, color = p.ink)
         Text("這裡永遠是 23°C、乾淨又安靜。\n跟著光圈呼吸就好，什麼都不用做。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))

@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/quests/PassScreen.kt
 package app.everley.lifaos.ui.screens.quests
 
+import app.everley.lifaos.data.repository.guideMarkPassSeen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import app.everley.lifaos.ui.theme.LifaTheme
 @Composable
 fun PassScreen(scope: AppScope) {
     val vm = scope.vm
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.exec { guideMarkPassSeen() } }
     val p = LifaTheme.colors
     val info by vm.passInfo.collectAsStateWithLifecycle()
     val levels by vm.passLevels.collectAsStateWithLifecycle()

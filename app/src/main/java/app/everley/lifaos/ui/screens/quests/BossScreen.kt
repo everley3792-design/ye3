@@ -25,12 +25,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -96,7 +98,7 @@ fun BossScreen(scope: AppScope) {
                 val c = hexColor(b.colorHex)
                 LifaCard(accent = c) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        BossGlyph(b, Modifier.size(96.dp))
+                        BossGlyph(b, Modifier.size(116.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -210,52 +212,21 @@ private fun BossStepRow(s: BossStep, onHit: () -> Unit) {
     }
 }
 
-/** 原創小怪物：圓滾滾的身體、兩顆眼睛、頭上一撮；第二階段多一對小角。 */
+/** 原創 Q 版怪物（與網頁版同一套）：史萊姆、悶熱霧、雜亂迷宮、小幽靈、雲朵。受傷時會皺眉一下。 */
 @Composable
 fun BossGlyph(b: BossEntity, modifier: Modifier = Modifier, still: Boolean = false, asleep: Boolean = false) {
-    val p = LifaTheme.colors
-    val c = hexColor(b.colorHex)
-    val bounce = if (!still && LifaTheme.motion.enabled) {
-        rememberInfiniteTransition(label = "boss").animateFloat(0f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "b").value
-    } else 0f
-    val ink = p.ink
-    Canvas(modifier.semantics { contentDescription = b.name }) {
-        val w = size.width
-        val h = size.height
-        val squash = 1f - bounce * 0.06f
-        val bodyW = w * 0.82f * (2f - squash)
-        val bodyH = h * 0.62f * squash
-        val left = (w - bodyW) / 2
-        val top = h - bodyH - h * 0.06f
-        drawOval(Color.Black.copy(alpha = 0.08f), Offset(w * 0.18f, h * 0.9f), Size(w * 0.64f, h * 0.08f))
-        val body = Path().apply {
-            moveTo(left, top + bodyH)
-            cubicTo(left - bodyW * 0.05f, top + bodyH * 0.2f, left + bodyW * 0.25f, top - bodyH * 0.15f, w / 2, top)
-            cubicTo(left + bodyW * 0.75f, top - bodyH * 0.15f, left + bodyW * 1.05f, top + bodyH * 0.2f, left + bodyW, top + bodyH)
-            close()
-        }
-        drawPath(body, c)
-        drawPath(body, ink.copy(alpha = 0.55f), style = Stroke(width = w * 0.025f))
-        // 頭上一撮
-        drawCircle(c, w * 0.06f, Offset(w / 2, top - w * 0.04f))
-        if (b.phase2 || b.elite) {
-            val horn = Path().apply { moveTo(w * 0.36f, top + h * 0.05f); lineTo(w * 0.3f, top - h * 0.1f); lineTo(w * 0.43f, top + h * 0.02f); close() }
-            val horn2 = Path().apply { moveTo(w * 0.64f, top + h * 0.05f); lineTo(w * 0.7f, top - h * 0.1f); lineTo(w * 0.57f, top + h * 0.02f); close() }
-            drawPath(horn, ink.copy(alpha = 0.7f)); drawPath(horn2, ink.copy(alpha = 0.7f))
-        }
-        val eyeY = top + bodyH * 0.42f
-        if (asleep) {
-            drawLine(ink, Offset(w * 0.34f, eyeY), Offset(w * 0.44f, eyeY), strokeWidth = w * 0.03f)
-            drawLine(ink, Offset(w * 0.56f, eyeY), Offset(w * 0.66f, eyeY), strokeWidth = w * 0.03f)
-        } else {
-            drawCircle(Color.White, w * 0.075f, Offset(w * 0.39f, eyeY))
-            drawCircle(Color.White, w * 0.075f, Offset(w * 0.61f, eyeY))
-            drawCircle(ink, w * 0.04f, Offset(w * 0.4f, eyeY + w * 0.01f))
-            drawCircle(ink, w * 0.04f, Offset(w * 0.62f, eyeY + w * 0.01f))
-        }
-        drawCircle(p.sakura.copy(alpha = 0.6f), w * 0.045f, Offset(w * 0.3f, eyeY + bodyH * 0.2f))
-        drawCircle(p.sakura.copy(alpha = 0.6f), w * 0.045f, Offset(w * 0.7f, eyeY + bodyH * 0.2f))
+    var hit by remember(b.id) { mutableStateOf(false) }
+    var lastHp by remember(b.id) { androidx.compose.runtime.mutableIntStateOf(b.hp) }
+    LaunchedEffect(b.hp) {
+        if (b.hp < lastHp) { hit = true; kotlinx.coroutines.delay(650); hit = false }
+        lastHp = b.hp
     }
+    val mood = when { asleep || b.status != "active" -> "dead"; hit -> "hit"; else -> "idle" }
+    val svg = remember(b.shape, b.colorHex, mood) { app.everley.lifaos.ui.art.Art.monster(b.shape, b.colorHex, mood) }
+    val shake = if (hit && LifaTheme.motion.enabled) {
+        rememberInfiniteTransition(label = "shake").animateFloat(-4f, 4f, infiniteRepeatable(tween(70), RepeatMode.Reverse), label = "s").value
+    } else 0f
+    app.everley.lifaos.ui.art.SvgArt(svg, modifier.graphicsLayer { translationX = shake * density }, description = b.name, animated = !still && mood == "idle")
 }
 
 @Composable
@@ -264,6 +235,7 @@ private fun BossEditor(vm: LifaViewModel, b: BossEntity?, onClose: () -> Unit) {
     val fields = listOf(
         FieldSpec.Text("name", "Boss 名稱", required = true, placeholder = "例如：拖延史萊姆"),
         FieldSpec.Text("desc", "牠代表的那件事", multiline = true),
+        FieldSpec.Pick("shape", "長相", listOf(Option("slime", "史萊姆"), Option("fog", "悶熱霧"), Option("maze", "雜亂迷宮"), Option("ghost", "小幽靈"), Option("cloud", "雲朵"))),
         FieldSpec.ColorPick("colorHex", "顏色"),
         FieldSpec.Pick("unit", "怎麼打牠", listOf(Option(BossUnit.MINUTES, "專注分鐘"), Option(BossUnit.STEPS, "拆成小步驟"))),
         FieldSpec.Number("hpMax", "總血量（分鐘）", min = 1.0, max = 10_000.0, hint = "選「小步驟」時，血量就是步驟數"),
@@ -277,7 +249,7 @@ private fun BossEditor(vm: LifaViewModel, b: BossEntity?, onClose: () -> Unit) {
         FieldSpec.Toggle("elite", "菁英 Boss"),
     )
     val initial = mapOf(
-        "name" to base.name, "desc" to base.desc, "colorHex" to base.colorHex, "unit" to base.unit, "hpMax" to base.hpMax,
+        "name" to base.name, "desc" to base.desc, "colorHex" to base.colorHex, "shape" to base.shape, "unit" to base.unit, "hpMax" to base.hpMax,
         "steps" to base.steps.map { it.text }, "weak" to base.weak,
         "rewardBells" to base.rewardBells, "rewardTickets" to base.rewardTickets, "rewardSeals" to base.rewardSeals,
         "realReward" to base.realReward, "phaseLine" to base.phaseLine, "elite" to base.elite,
@@ -296,7 +268,7 @@ private fun BossEditor(vm: LifaViewModel, b: BossEntity?, onClose: () -> Unit) {
                 if (unit == BossUnit.STEPS) steps.count { !it.done } else base.hp.coerceAtMost(hpMax)
             vm.save(
                 base.copy(
-                    name = v.str("name").trim(), desc = v.str("desc"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, unit = unit,
+                    name = v.str("name").trim(), desc = v.str("desc"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, shape = v.str("shape").ifBlank { base.shape }, unit = unit,
                     hpMax = hpMax, hp = hp, steps = steps, weak = v.str("weak").split(',', '，').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(","),
                     rewardBells = v.int("rewardBells"), rewardTickets = v.int("rewardTickets"), rewardSeals = v.int("rewardSeals"),
                     realReward = v.str("realReward"), phaseLine = v.str("phaseLine"), elite = v.bool("elite"),

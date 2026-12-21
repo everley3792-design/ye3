@@ -466,8 +466,14 @@ fun CrystalsScreen(scope: AppScope) {
                 val last = runCatching { java.time.LocalDate.parse(c.lastCleansedAt) }.getOrNull()
                 val dueIn = last?.let { c.cleanseEveryDays - TimeUtil.daysBetween(it, today).toInt() }
                 LifaCard(accent = hexColor(c.colorHex), onClick = { editing = c }) {
-                    Text(c.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                    if (c.meaning.isNotBlank()) Hint(c.meaning)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        app.everley.lifaos.ui.art.GemArt(c.colorHex, size = 40.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(c.name + if (carry == c.id) "・今天帶著" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                            if (c.meaning.isNotBlank()) Hint(c.meaning)
+                        }
+                    }
                     Text(
                         when { last == null -> "還沒淨化過"; dueIn != null && dueIn <= 0 -> "可以淨化了"; else -> "$dueIn 天後再淨化" },
                         style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp),

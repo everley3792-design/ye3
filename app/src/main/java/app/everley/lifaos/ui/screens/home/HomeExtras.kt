@@ -151,3 +151,75 @@ fun SavingsCard(vm: LifaViewModel) {
         )
     }
 }
+
+
+/**
+ * 島嶼導覽卡：導覽員用打字機一句一句說（附一點點「說話聲」），下面是五個小點和「帶我去」。
+ * 低刺激模式整句直接出現、不出聲。
+ */
+@Composable
+fun GuideCard(scope: AppScope, step: Int) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val motion = LifaTheme.motion
+    val steps = app.everley.lifaos.data.repository.IslandGuide.steps
+    val st = steps.getOrNull(step) ?: return
+    var shown by remember(step) { mutableIntStateOf(0) }
+    var skipAsk by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(step) {
+        vm.guideTick()
+        if (!motion.enabled) { shown = st.npcLine.length; return@LaunchedEffect }
+        while (shown < st.npcLine.length) {
+            kotlinx.coroutines.delay(32)
+            shown++
+            if (shown % 4 == 0) app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.TAP)
+        }
+    }
+    LifaCard(accent = p.mint) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.padding(end = 10.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.tint(p.mint, 0.5f)).padding(8.dp),
+            ) { LifaIcon("compass", null, size = 26.dp, tint = p.inkOf(p.mint)) }
+            Column(Modifier.weight(1f)) {
+                Text(app.everley.lifaos.data.repository.IslandGuide.NPC, style = MaterialTheme.typography.labelLarge, color = p.inkOf(p.mint))
+                Text("島嶼導覽 $step/${steps.size}", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+            }
+            NookButton("略過", { skipAsk = true }, kind = ButtonKind.GHOST)
+        }
+        Spacer(Modifier.height(8.dp))
+        Column(
+            Modifier.fillMaxWidth().clip(LifaShape.bubble).background(p.note).clickable(role = Role.Button) { shown = st.npcLine.length }.padding(14.dp),
+        ) {
+            Text(st.npcLine.take(shown), style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.heightIn(min = 48.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            steps.forEachIndexed { i, _ ->
+                androidx.compose.foundation.layout.Box(
+                    Modifier.height(8.dp).width(if (i == step) 22.dp else 8.dp).clip(RoundedCornerShape(4.dp))
+                        .background(if (i < step) p.leaf else if (i == step) p.mint else p.line),
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LifaIcon(st.icon, null, size = 22.dp, tint = p.ink2)
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(st.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                Text(st.hint, style = MaterialTheme.typography.bodySmall, color = p.ink2)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        NookButton("帶我去", { if (st.route == "home") vm.guideTick() else scope.open(st.route) }, Modifier.fillMaxWidth(), icon = "chev")
+    }
+    if (skipAsk) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { skipAsk = false }, containerColor = p.paper,
+            title = { Text("略過導覽嗎？", color = p.ink) },
+            text = { Text("之後在「設定」裡隨時可以重新開始。", color = p.ink2) },
+            confirmButton = { NookButton("略過", { skipAsk = false; vm.guideSkip() }, kind = ButtonKind.PRIMARY) },
+            dismissButton = { NookButton("繼續導覽", { skipAsk = false }, kind = ButtonKind.GHOST) },
+        )
+    }
+}

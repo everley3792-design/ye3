@@ -97,6 +97,13 @@ fun MailboxScreen(scope: AppScope) {
     ScreenList {
         item { ChoiceChipRow(listOf(ChipOption("mail", "信件", "mail", letters.count { !it.read }), ChipOption("npc", "島上居民", "person")), tab, { tab = it }) }
         if (tab == "mail") {
+            if (letters.any { !it.read }) item {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
+                    app.everley.lifaos.ui.art.PigeonArt(size = 64.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("信鴿送來 ${letters.count { !it.read }} 封新信。", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                }
+            }
             item { NookButton("寫一封信", { writing = true }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "feather") }
             if (kinds.size > 1) item { ChoiceChipRow(listOf(ChipOption("", "全部")) + kinds.map { ChipOption(it, LETTER_KINDS[it] ?: it, letterIcon(it), letters.count { l -> l.kind == it && !l.read }) }, kindFilter, { kindFilter = it }) }
             if (letters.isEmpty()) item { EmptyState("信箱空空的。遠征回來、居民想你的時候都會寄信。", icon = "mail") }

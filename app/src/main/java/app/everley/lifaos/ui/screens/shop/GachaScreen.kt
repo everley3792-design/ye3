@@ -109,11 +109,24 @@ fun GachaScreen(scope: AppScope) {
                 val freeTotal = mc.freeDaily + if (mc.id == "gm_hint") Links.perkSum(skills, "freePull").roundToInt() else 0
                 val freeLeft = (freeTotal - if (mc.freeUsedDate == today) mc.freeUsedCount else 0).coerceAtLeast(0)
                 val pityEvery = (mc.pityEvery - Links.perkSum(skills, "pity").roundToInt()).coerceAtLeast(3)
-                val costText = when (mc.costType) { "bells" -> "${mc.cost} 鈴錢"; "free" -> "只有免費次數"; else -> "${mc.cost} 張扭蛋券" }
+                val costText = when (mc.costType) { "bells" -> "${mc.cost} ${app.everley.lifaos.data.repository.Currency.bells}"; "free" -> "只有免費次數"; else -> "${mc.cost} 張${app.everley.lifaos.data.repository.Currency.tickets}" }
+                var turns by remember(mc.id) { androidx.compose.runtime.mutableIntStateOf(0) }
+                val knob by androidx.compose.animation.core.animateFloatAsState(turns * 360f, androidx.compose.animation.core.tween(if (LifaTheme.motion.enabled) 700 else 0), label = "knob")
                 LifaCard(accent = c) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        app.everley.lifaos.ui.art.SvgArt(
+                            remember(mc.colorHex, mc.cost, mc.costType) { app.everley.lifaos.ui.art.Art.gacha(mc.colorHex, if (mc.costType == "bells") "${mc.cost}" else if (mc.costType == "free") "FREE" else "${mc.cost}券") },
+                            Modifier.size(180.dp, 216.dp), description = "${mc.name} 扭蛋機",
+                            anim = { cls, t ->
+                                when (cls) {
+                                    "knob" -> app.everley.lifaos.ui.art.SvgAnim(rotate = knob, pivot = androidx.compose.ui.geometry.Offset(110f, 194f))
+                                    "drop" -> { val f = (knob % 360f) / 360f; app.everley.lifaos.ui.art.SvgAnim(dy = if (f > 0f) -18f * (1f - f) else 0f, alpha = if (turns == 0) 0f else 1f) }
+                                    else -> app.everley.lifaos.ui.art.DefaultAnims.of(cls, t)
+                                }
+                            },
+                        )
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        GachaGlobe(c, Modifier.size(84.dp))
-                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(mc.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
                             if (mc.desc.isNotBlank()) Text(mc.desc, style = MaterialTheme.typography.bodySmall, color = p.ink2)
@@ -124,8 +137,8 @@ fun GachaScreen(scope: AppScope) {
                     Text("每抽 $costText" + (if (freeTotal > 0) "・今天免費還剩 $freeLeft 次" else "") + "・再 ${(pityEvery - mc.pityCounter).coerceAtLeast(1)} 抽保底 ${mc.pityRarity}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton(if (freeLeft > 0) "免費抽 1 次" else "抽 1 次", { vm.pull(mc.id, 1) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "gacha", big = true, cue = app.everley.lifaos.audio.Cue.GACHA)
-                        if (mc.costType != "free") NookButton("抽 10 次", { vm.pull(mc.id, 10) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "sparkle", big = true, cue = app.everley.lifaos.audio.Cue.GACHA)
+                        NookButton(if (freeLeft > 0) "免費抽 1 次" else "抽 1 次", { turns++; vm.pull(mc.id, 1) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "gacha", big = true, cue = app.everley.lifaos.audio.Cue.GACHA)
+                        if (mc.costType != "free") NookButton("抽 10 次", { turns += 3; vm.pull(mc.id, 10) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "sparkle", big = true, cue = app.everley.lifaos.audio.Cue.GACHA)
                     }
                 }
             }

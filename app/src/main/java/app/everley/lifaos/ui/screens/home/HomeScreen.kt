@@ -105,6 +105,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 }
             }
         }
+        if ((player.stats["g_active"] ?: 0) == 1 && !player.guideDone) item(key = "guide") { GuideCard(scope, player.guideStep) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 EnergyMode.entries.forEach { m ->
@@ -122,7 +123,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text("今日共鳴：${LifaTags.name(tag)}", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            Text("來自 ${player.resonanceSrc.ifBlank { "你的選擇" }}。這類任務技能經驗 +50%、鈴錢 +20%。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                            Text("來自 ${player.resonanceSrc.ifBlank { "你的選擇" }}。這類任務技能經驗 +50%、${app.everley.lifaos.data.repository.Currency.bells} +20%。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
                         }
                     }
                 }
@@ -137,7 +138,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
         item {
             LifaCard(accent = p.orange) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    LifaIcon("chest", null, size = 26.dp, tint = p.inkOf(p.orange))
+                    app.everley.lifaos.ui.art.ChestArt(size = 56.dp, animated = player.chestState == "ready")
                     Spacer(Modifier.width(8.dp))
                     Text("每日寶箱", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                     Text(when (player.chestState) { "ready" -> "挑一個"; "opened" -> "收好了"; else -> "等第一個章" }, style = MaterialTheme.typography.labelLarge, color = p.ink2)
@@ -164,7 +165,8 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 val left = TimeUtil.millisUntil(af.expireAt, java.time.Instant.ofEpochMilli(now))
                 LifaCard(accent = p.sakura) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LifaIcon(af.fate.kind.ifBlank { "balloon" }, null, size = 26.dp, tint = p.inkOf(p.sakura))
+                        if (af.fate.kind.isBlank() || af.fate.kind == "balloon") app.everley.lifaos.ui.art.BalloonArt(size = 44.dp)
+                        else LifaIcon(af.fate.kind, null, size = 26.dp, tint = p.inkOf(p.sakura))
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text("突發奇遇：${af.fate.title}", style = MaterialTheme.typography.titleMedium, color = p.ink)
