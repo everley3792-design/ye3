@@ -1,0 +1,175 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/common/Common.kt
+package app.everley.lifaos.ui.screens.common
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import app.everley.lifaos.data.local.entity.FragmentEntity
+import app.everley.lifaos.data.local.entity.ItemDefEntity
+import app.everley.lifaos.data.local.entity.LifeSkillEntity
+import app.everley.lifaos.data.local.entity.QuestTier
+import app.everley.lifaos.data.local.entity.RewardSpec
+import app.everley.lifaos.data.local.entity.RewardType
+import app.everley.lifaos.data.preferences.EnergyMode
+import app.everley.lifaos.data.repository.LifaTags
+import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.LifaProgressBar
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.TabularNumbers
+import kotlinx.coroutines.delay
+
+/** 每個 App 共用的捲動容器：左右留白、底部讓出膠囊列與快捷鈕。 */
+@Composable
+fun ScreenList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = LifaTheme.sizes.gutter, end = LifaTheme.sizes.gutter, top = 4.dp, bottom = 168.dp),
+        verticalArrangement = Arrangement.spacedBy(LifaTheme.sizes.gap),
+        content = content,
+    )
+}
+
+/** 每秒（或暫停時不動）更新一次的「現在」毫秒數，給倒數用。 */
+@Composable
+fun rememberNow(ticking: Boolean = true, periodMs: Long = 1000): Long {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(ticking, periodMs) {
+        now = System.currentTimeMillis()
+        while (ticking) { delay(periodMs); now = System.currentTimeMillis() }
+    }
+    return now
+}
+
+/** 一排小小的「花費／獎勵」數字：鈴錢、扭蛋券、星輝印章、台幣。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CostRow(bells: Int = 0, tickets: Int = 0, seals: Int = 0, twd: Int = 0, modifier: Modifier = Modifier, plus: Boolean = false) {
+    val p = LifaTheme.colors
+    val sign = if (plus) "+" else ""
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (bells != 0) MiniStat("bells", "$sign$bells", p.star)
+        if (tickets != 0) MiniStat("ticket", "$sign$tickets", p.sakura)
+        if (seals != 0) MiniStat("seal", "$sign$seals", p.indigo)
+        if (twd != 0) MiniStat("wallet", "NT\$$twd", p.wood)
+    }
+}
+
+@Composable
+fun MiniStat(icon: String, text: String, color: Color, modifier: Modifier = Modifier) {
+    val p = LifaTheme.colors
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(22.dp).clip(CircleShape).background(p.tint(color, 0.45f)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 14.dp, tint = p.inkOf(color)) }
+        Spacer(Modifier.width(4.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge.merge(TabularNumbers), color = p.ink)
+    }
+}
+
+/** 市集頂端固定的「本週真實獎勵額度」條：超過就自動進冷靜箱，下週一再亮。 */
+@Composable
+fun MarketBudgetStrip(used: Int, budget: Int, modifier: Modifier = Modifier) {
+    val p = LifaTheme.colors
+    val frac = if (budget <= 0) 0f else used.toFloat() / budget
+    val color = if (frac >= 1f) p.indigo else if (frac >= 0.8f) p.orange else p.leaf
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LifaIcon("wallet", null, size = 18.dp, tint = p.inkOf(color))
+            Spacer(Modifier.width(6.dp))
+            Text("本週真實獎勵", style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.weight(1f))
+            Text("NT\$$used / $budget", style = MaterialTheme.typography.labelLarge.merge(TabularNumbers), color = p.ink2)
+        }
+        Spacer(Modifier.height(6.dp))
+        LifaProgressBar(frac.coerceIn(0f, 1f), color = color, height = 8.dp)
+        if (frac >= 1f) {
+            Spacer(Modifier.height(4.dp))
+            Text("這週的額度用完了。想要的東西會先放進冷靜箱，下週一就能兌換。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+        }
+    }
+}
+
+/** 一個標籤（任務、技能、奇遇共用）。 */
+@Composable
+fun TagPill(tagId: String, modifier: Modifier = Modifier, glow: Boolean = false) {
+    val p = LifaTheme.colors
+    val t = LifaTags.get(tagId)
+    val c = t?.colorHex?.let { app.everley.lifaos.ui.theme.hexColor(it) } ?: p.mint
+    Row(
+        modifier.clip(RoundedCornerShape(50)).background(p.tint(c, if (glow) 0.55f else 0.25f)).padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LifaIcon(t?.icon ?: "tag", null, size = 12.dp, tint = p.inkOf(c))
+        Spacer(Modifier.width(3.dp))
+        Text(t?.name ?: tagId, style = MaterialTheme.typography.labelSmall, color = p.inkOf(c))
+    }
+}
+
+/** 共用的下拉選項。 */
+object Opts {
+    val tiers: List<Option> = QuestTier.pyramid.map { Option(it, QuestTier.label(it)) }
+    val energy: List<Option> = listOf(Option("any", "都可以")) + EnergyMode.entries.map { Option(it.name.lowercase(), it.label) }
+    val tags: List<Option> = LifaTags.all.map { Option(it.id, it.name) }
+    val rewardTypes: List<Option> = listOf(
+        Option(RewardType.BELLS, "鈴錢"), Option(RewardType.TICKETS, "扭蛋券"), Option(RewardType.SEALS, "星輝印章"),
+        Option(RewardType.FRAGMENT, "碎片"), Option(RewardType.REAL, "真實獎勵"), Option(RewardType.TITLE, "稱號詞彙"), Option(RewardType.ITEM, "道具"),
+    )
+    val rarities: List<Option> = listOf("N", "R", "SR", "SSR").map { Option(it, it) }
+    val icons: List<Option> = listOf(
+        "star", "flag", "leaf", "heart", "drop", "moon", "sun", "book", "brush", "feather", "wand", "gem", "cards", "paw", "home", "coffee",
+        "noodle", "bed", "gamepad", "timer", "bells", "gift", "tree", "chat", "bulb", "swirl", "sword", "hammer", "compass", "scroll",
+    ).map { Option(it, it) }
+
+    fun skills(list: List<LifeSkillEntity>): List<Option> = listOf(Option("", "（自動判斷）")) + list.map { Option(it.id, it.name) }
+    fun fragments(list: List<FragmentEntity>): List<Option> = listOf(Option("", "（不掉落）")) + list.map { Option(it.id, it.name) }
+    fun items(list: List<ItemDefEntity>): List<Option> = listOf(Option("", "（無）")) + list.map { Option(it.id, it.name) }
+}
+
+/** 獎勵描述（通行證、寶箱、扭蛋獎品共用）。 */
+fun rewardText(r: RewardSpec, fragments: List<FragmentEntity>, items: List<ItemDefEntity> = emptyList()): String = when (r.type) {
+    RewardType.BELLS -> "鈴錢 ×${r.amount}"
+    RewardType.TICKETS -> "扭蛋券 ×${r.amount}"
+    RewardType.SEALS -> "星輝印章 ×${r.amount}"
+    RewardType.FRAGMENT -> "${fragments.firstOrNull { it.id == r.fragmentId }?.name ?: "碎片"} ×${r.amount.coerceAtLeast(1)}"
+    RewardType.REAL -> r.text.ifBlank { r.label.ifBlank { "真實獎勵" } }
+    RewardType.TITLE -> "稱號詞彙：${r.text}"
+    RewardType.ITEM -> "${items.firstOrNull { it.id == r.itemId }?.name ?: "道具"} ×${r.amount.coerceAtLeast(1)}"
+    else -> r.label.ifBlank { r.text }
+}.let { if (r.label.isNotBlank() && r.type != RewardType.REAL) r.label else it }
+
+fun rewardIcon(type: String): String = when (type) {
+    RewardType.BELLS -> "bells"; RewardType.TICKETS -> "ticket"; RewardType.SEALS -> "seal"; RewardType.FRAGMENT -> "gem"
+    RewardType.REAL -> "gift"; RewardType.TITLE -> "crown"; RewardType.ITEM -> "chest"; else -> "star"
+}
+
+fun rarityColorHex(r: String): String = when (r) { "SSR" -> "#FFB84D"; "SR" -> "#B39CE6"; "R" -> "#7FCBEA"; else -> "#C9BFA8" }
+
+/** 文字表單裡「一行一項」轉成清單。 */
+fun String.lines2(): List<String> = lines().map { it.trim() }.filter { it.isNotEmpty() }

@@ -1,0 +1,188 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/timers/TimersScreen.kt
+package app.everley.lifaos.ui.screens.timers
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.audio.NoisePlayer
+import app.everley.lifaos.data.local.entity.TimerPresetEntity
+import app.everley.lifaos.data.preferences.NoiseKind
+import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.components.BigNumber
+import app.everley.lifaos.ui.components.BreathingHalo
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.CrudSheet
+import app.everley.lifaos.ui.components.FieldSpec
+import app.everley.lifaos.ui.components.IconCircleButton
+import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.ListRow
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.components.PillToggle
+import app.everley.lifaos.ui.components.RingProgress
+import app.everley.lifaos.ui.components.SectionHeader
+import app.everley.lifaos.ui.components.Stepper
+import app.everley.lifaos.ui.components.int
+import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.screens.common.Opts
+import app.everley.lifaos.ui.screens.common.ScreenList
+import app.everley.lifaos.ui.screens.common.rememberNow
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
+import app.everley.lifaos.worker.TimerSnapshot
+
+/**
+ * 計時器：5 分鐘起步鐘（只要開始就好）、番茄鐘（專注打 Boss、累積技能）、
+ * 生活計時（泡麵、曬衣服……）與白噪音。鎖定畫面的通知列也能暫停與完成。
+ */
+@Composable
+fun TimersScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val snap by vm.timer.collectAsStateWithLifecycle()
+    val presets by vm.presets.collectAsStateWithLifecycle()
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val noise by NoisePlayer.playing.collectAsStateWithLifecycle()
+    var work by rememberSaveable { mutableIntStateOf(25) }
+    var rest by rememberSaveable { mutableIntStateOf(5) }
+    var rounds by rememberSaveable { mutableIntStateOf(2) }
+    var editing by remember { mutableStateOf<TimerPresetEntity?>(null) }
+    var creating by remember { mutableStateOf(false) }
+
+    ScreenList {
+        if (snap.active) item { ActiveTimerCard(vm, snap) }
+        else item {
+            LifaCard(accent = p.ice) {
+                Text("只要開始就好", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                Text("5 分鐘後想停就停，停下來也算完成一次起步。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                Spacer(Modifier.height(10.dp))
+                NookButton("5 分鐘起步鐘", { vm.startStarter() }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "timer", big = true)
+            }
+        }
+
+        if (!snap.active) {
+            item { SectionHeader("番茄鐘") }
+            item {
+                LifaCard {
+                    Stepper(work, { work = it }, Modifier.fillMaxWidth(), min = 5, max = 90, step = 5, label = "專注（分鐘）")
+                    Stepper(rest, { rest = it }, Modifier.fillMaxWidth(), min = 0, max = 30, step = 1, label = "休息（分鐘）")
+                    Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "輪數")
+                    Spacer(Modifier.height(8.dp))
+                    Text("每分鐘專注都會打目前的 Boss，也會累積技能經驗。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                    Spacer(Modifier.height(8.dp))
+                    NookButton("開始 ${work} 分鐘 × $rounds", { vm.startPomodoro(work, rest, rounds) }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true)
+                }
+            }
+        }
+
+        item { SectionHeader("常用計時") { NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus") } }
+        presets.forEach { pr ->
+            item(key = pr.id) {
+                ListRow(
+                    pr.name,
+                    subtitle = if (pr.kind == "pomodoro") "番茄鐘 ${pr.workMin}+${pr.breakMin} 分 × ${pr.rounds}" else "生活計時 ${pr.workMin} 分鐘",
+                    icon = pr.icon, iconTint = hexColor(pr.colorHex),
+                    onClick = { editing = pr },
+                    trailing = { IconCircleButton("play", "開始 ${pr.name}", { vm.startPreset(pr) }, background = p.mint, tint = p.onMint, size = 44.dp) },
+                )
+            }
+        }
+
+        item { SectionHeader("白噪音") }
+        item {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NoiseKind.entries.forEach { n ->
+                    val on = noise == n
+                    PillToggle(n.label, on, { vm.setNoise(n) }, icon = when (n) {
+                        NoiseKind.OFF -> "mute"; NoiseKind.RAIN -> "rain"; NoiseKind.BREEZE -> "wind"; NoiseKind.STREAM -> "drop"
+                        NoiseKind.FOREST -> "tree"; NoiseKind.FIRE -> "flame"; NoiseKind.BROWN -> "cloud"
+                    })
+                }
+            }
+        }
+        if (prefs.lowStim) item { Text("低刺激模式中：計時器不會跑動畫，只保留數字。", style = MaterialTheme.typography.bodySmall, color = p.ink3) }
+    }
+
+    if (creating || editing != null) PresetEditor(vm, editing) { creating = false; editing = null }
+}
+
+@Composable
+private fun ActiveTimerCard(vm: LifaViewModel, snap: TimerSnapshot) {
+    val p = LifaTheme.colors
+    val now = rememberNow(snap.running, 500)
+    val left = snap.leftMs(now)
+    val isBreak = snap.phase == TimerSnapshot.PHASE_BREAK
+    val color = if (isBreak) p.sprout else p.ice
+    LifaCard(accent = color) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(snap.title(), style = MaterialTheme.typography.titleLarge, color = p.ink)
+            Text(snap.subtitle(), style = MaterialTheme.typography.bodySmall, color = p.ink2)
+            Spacer(Modifier.height(12.dp))
+            androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                if (isBreak && snap.running) BreathingHalo(color = color, size = 230.dp)
+                RingProgress(snap.progress(now), Modifier.widthIn(max = 220.dp).fillMaxWidth(0.7f), color = color, stroke = 14.dp) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        BigNumber(TimeUtil.mmss(left))
+                        Text(if (!snap.running) "暫停中" else if (isBreak) "休息一下" else "專注中", style = MaterialTheme.typography.labelLarge, color = p.ink2)
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (snap.running) NookButton("暫停", { vm.pauseTimer() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "pause")
+                else NookButton("繼續", { vm.resumeTimer() }, Modifier.weight(1f), kind = ButtonKind.PRIMARY, icon = "play")
+                NookButton(if (snap.kind == TimerSnapshot.KIND_STARTER) "我開始了！" else "完成", { vm.completeTimer() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
+            }
+            Spacer(Modifier.height(8.dp))
+            NookButton("先放下", { vm.stopTimer() }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "stop")
+            Text("提早結束也會記下已經專注的分鐘。", style = MaterialTheme.typography.bodySmall, color = p.ink3, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+@Composable
+private fun PresetEditor(vm: LifaViewModel, pr: TimerPresetEntity?, onClose: () -> Unit) {
+    val base = pr ?: TimerPresetEntity(id = TimeUtil.newId("tp"), name = "")
+    CrudSheet(
+        title = if (pr == null) "新增常用計時" else "編輯常用計時",
+        fields = listOf(
+            FieldSpec.Text("name", "名稱", required = true, placeholder = "例如：泡麵、曬衣服、畫圖衝刺"),
+            FieldSpec.Pick("kind", "種類", listOf(Option("life", "生活計時"), Option("pomodoro", "番茄鐘"))),
+            FieldSpec.Number("workMin", "分鐘數（番茄鐘＝專注）", min = 1.0, max = 600.0),
+            FieldSpec.Number("breakMin", "休息分鐘（番茄鐘）", max = 60.0),
+            FieldSpec.Number("rounds", "輪數（番茄鐘）", min = 1.0, max = 12.0),
+            FieldSpec.Pick("icon", "圖示", Opts.icons),
+            FieldSpec.ColorPick("colorHex", "顏色"),
+        ),
+        initial = mapOf("name" to base.name, "kind" to base.kind, "workMin" to base.workMin, "breakMin" to base.breakMin, "rounds" to base.rounds, "icon" to base.icon, "colorHex" to base.colorHex),
+        onDismiss = onClose, icon = "timer", isNew = pr == null,
+        onSave = { v ->
+            vm.save(base.copy(name = v.str("name").trim(), kind = v.str("kind").ifBlank { "life" }, workMin = v.int("workMin").coerceAtLeast(1), breakMin = v.int("breakMin"), rounds = v.int("rounds").coerceAtLeast(1), icon = v.str("icon").ifBlank { "timer" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }), v.str("name").trim())
+            null
+        },
+        onDelete = pr?.let { { vm.delete(it) } },
+    )
+}

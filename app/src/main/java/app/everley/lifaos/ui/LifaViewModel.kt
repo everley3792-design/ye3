@@ -1,0 +1,311 @@
+// File: app/src/main/java/app/everley/lifaos/ui/LifaViewModel.kt
+package app.everley.lifaos.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import app.everley.lifaos.LifaApp
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.Haptics
+import app.everley.lifaos.audio.NoisePlayer
+import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.data.local.entity.*
+import app.everley.lifaos.data.preferences.EnergyMode
+import app.everley.lifaos.data.preferences.NoiseKind
+import app.everley.lifaos.data.preferences.ThemeMode
+import app.everley.lifaos.data.preferences.UserPrefs
+import app.everley.lifaos.data.repository.*
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.widget.LifaQuickWidgetProvider
+import app.everley.lifaos.worker.TimerController
+import app.everley.lifaos.worker.TimerEvent
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** 需要畫面跳出來的回饋：獲得物品彈窗。（一般小訊息走 LifaMessenger 的橫幅。） */
+data class RewardPopup(val title: String, val subtitle: String = "", val icon: String = "gift", val colorHex: String = "#FFF563", val gain: Gain? = null, val who: String = "")
+
+class LifaViewModel(app: Application) : AndroidViewModel(app) {
+    private val container = LifaApp.container(app)
+    val repo: LifaRepository = container.repository
+    private val db = repo.db
+    private val ctx: Application get() = getApplication()
+
+    private fun <T> Flow<T>.state(initial: T): StateFlow<T> = stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
+
+    val prefs: StateFlow<UserPrefs> = container.prefs.prefs.state(UserPrefs())
+    val player: StateFlow<PlayerStateEntity> = repo.player.state(PlayerStateEntity())
+    val rules: StateFlow<GameRulesEntity> = repo.rules.state(GameRulesEntity())
+    val quests: StateFlow<List<QuestEntity>> = repo.quests.state(emptyList())
+    val skills: StateFlow<List<LifeSkillEntity>> = db.lifeSkillDao().observeAll().state(emptyList())
+    val chains: StateFlow<List<QuestChainEntity>> = db.questChainDao().observeAll().state(emptyList())
+    val passInfo: StateFlow<PassInfo> = repo.passInfo.state(PassInfo())
+    val passLevels: StateFlow<List<PassLevelEntity>> = db.passLevelDao().observeAll().state(emptyList())
+    val weekly: StateFlow<WeeklyProgress> = repo.weekly.state(WeeklyProgress())
+    val activeFate: StateFlow<ActiveFate?> = repo.activeFate.state(null)
+    val ledger: StateFlow<LedgerSummary> = repo.ledger.state(LedgerSummary())
+    val titleText: StateFlow<String> = repo.titleText.state("")
+    val unreadMail: StateFlow<Int> = repo.unreadMail.state(0)
+    val bosses: StateFlow<List<BossEntity>> = db.bossDao().observeAll().state(emptyList())
+    val chests: StateFlow<List<ChestRewardEntity>> = db.chestRewardDao().observeAll().state(emptyList())
+    val omikujiSlips: StateFlow<List<OmikujiSlipEntity>> = db.omikujiSlipDao().observeAll().state(emptyList())
+    val presets: StateFlow<List<TimerPresetEntity>> = db.timerPresetDao().observeAll().state(emptyList())
+    val shop: StateFlow<List<ShopItemEntity>> = db.shopItemDao().observeAll().state(emptyList())
+    val vault: StateFlow<List<CoolingVaultEntity>> = db.coolingVaultDao().observeAll().state(emptyList())
+    val redemptions: StateFlow<List<RedemptionEntity>> = db.redemptionDao().observeAll().state(emptyList())
+    val machines: StateFlow<List<GachaMachineEntity>> = db.gachaMachineDao().observeAll().state(emptyList())
+    val prizes: StateFlow<List<GachaPrizeEntity>> = db.gachaPrizeDao().observeAll().state(emptyList())
+    val pulls: StateFlow<List<GachaPullEntity>> = db.gachaPullDao().observeAll().state(emptyList())
+    val wheels: StateFlow<List<WheelEntity>> = db.wheelDao().observeAll().state(emptyList())
+    val recipes: StateFlow<List<CraftRecipeEntity>> = db.craftRecipeDao().observeAll().state(emptyList())
+    val fragments: StateFlow<List<FragmentEntity>> = db.fragmentDao().observeAll().state(emptyList())
+    val itemDefs: StateFlow<List<ItemDefEntity>> = db.itemDefDao().observeAll().state(emptyList())
+    val bag: StateFlow<List<BagEntity>> = db.bagDao().observeAll().state(emptyList())
+    val buffs: StateFlow<List<BuffEntity>> = db.buffDao().observeAll().state(emptyList())
+    val timer = TimerController.state
+
+    /** 有門檻的任務目前還鎖著的原因（任務、技能、玩家狀態變動時重新計算）。 */
+    val locks: StateFlow<Map<String, String>> = combine(repo.quests, db.lifeSkillDao().observeAll(), repo.player) { _, _, _ -> repo.questLocks() }.state(emptyMap())
+
+    /** 這週已兌換的真實獎勵金額（市集頂端的預算條）。 */
+    val rewardWeek: StateFlow<Int> = combine(db.redemptionDao().observeAll(), repo.rules) { _, _ -> repo.rewardWeekTwd() }.state(0)
+
+    private val _popup = MutableSharedFlow<RewardPopup>(extraBufferCapacity = 8)
+    val popups: SharedFlow<RewardPopup> = _popup.asSharedFlow()
+
+    private var lastLocks: Set<String>? = null
+
+    init {
+        TimerController.load(app)
+        viewModelScope.launch {
+            prefs.collect { p ->
+                SoundFx.enabled = p.sound && !p.lowStim
+                Haptics.enabled = p.haptics
+                if (p.noise != NoiseKind.OFF && NoisePlayer.playing.value != p.noise) NoisePlayer.play(p.noise)
+            }
+        }
+        viewModelScope.launch {
+            locks.collect { now ->
+                val prev = lastLocks
+                lastLocks = now.keys
+                if (prev == null) return@collect
+                val opened = prev - now.keys
+                if (opened.isNotEmpty()) {
+                    val titles = quests.value.filter { it.id in opened }.map { it.title }
+                    LifaMessenger.banner(if (titles.size == 1) "新任務解鎖：「${titles.first()}」" else "解鎖了 ${opened.size} 個新任務", "任務公會", "flag")
+                }
+            }
+        }
+        viewModelScope.launch {
+            TimerController.events.collect { e ->
+                when (e) {
+                    is TimerEvent.FocusDone -> {
+                        val hit = e.result.hit
+                        LifaMessenger.banner(
+                            "專注 ${e.minutes} 分鐘完成" + (hit?.let { "，${it.bossName} 受到 ${it.damage} 點傷害${if (it.crit) "（會心一擊！）" else ""}" } ?: ""),
+                            if (e.source == "starter") "起步鐘" else "番茄鐘", "timer",
+                        )
+                        if (hit?.defeated == true) _popup.tryEmit(RewardPopup("擊敗了 ${hit.bossName}！", hit.loot.joinToString("、"), "sword", "#FF7366", e.result.gain, "Boss 討伐"))
+                        refreshAfterChange()
+                    }
+                    is TimerEvent.Finished -> LifaMessenger.banner(e.text, e.title, "check")
+                    is TimerEvent.PhaseChanged -> Unit
+                }
+            }
+        }
+    }
+
+    private fun launch(block: suspend () -> Unit) = viewModelScope.launch { block() }
+
+    /** 資料變動後：自動進度、桌面小工具一起更新。 */
+    private suspend fun refreshAfterChange() {
+        repo.trackSweep().forEach { LifaMessenger.banner("「$it」只差最後一步，去蓋章吧", "任務公會", "flag") }
+        LifaQuickWidgetProvider.refreshAll(ctx)
+    }
+
+    private fun gainBanner(g: Gain, who: String, icon: String = "check") {
+        val lines = g.lines()
+        if (lines.isNotEmpty()) LifaMessenger.banner(lines.take(3).joinToString("、"), who, icon)
+        g.notes.filter { it.startsWith("解鎖被動") || it.startsWith("主線鏈完成") || it.contains("第二階段") }.forEach { n ->
+            _popup.tryEmit(RewardPopup(n.substringBefore("（"), n.substringAfter("（", "").removeSuffix("）"), if (n.startsWith("主線鏈")) "flag" else if (n.contains("第二階段")) "sword" else "tree", "#9DFFB0", null, if (n.startsWith("主線鏈")) "任務公會" else "技能樹"))
+        }
+        if (g.chestUnlocked) LifaMessenger.banner("今天的第一個章！每日寶箱打開了", "島嶼", "chest")
+        if (g.passLevelUp > 0) LifaMessenger.banner("季節通行證升到 Lv.${g.passLevelUp}", "通行證", "star")
+    }
+
+    /** 回到前景：跨日整理、奇遇刷新、遠征檢查；有歡迎訊息就播一次。 */
+    fun onResume() = launch {
+        repo.rollover()
+        repo.tickFate()
+        repo.tickExpeditions()
+        TimerController.reattach(ctx)
+        val p = repo.player.first()
+        if (p.pendingWelcome.isNotBlank()) {
+            _popup.tryEmit(RewardPopup(p.pendingWelcome, p.pendingWelcomeText, "leaf", "#9DFFB0", null, "島嶼"))
+            repo.consumeWelcome()
+        }
+        refreshAfterChange()
+    }
+
+    // ───────────────────────────── 任務 ─────────────────────────────
+
+    fun completeQuest(id: String) = launch {
+        when (val o = repo.completeQuest(id)) {
+            is QuestOutcome.Completed -> { SoundFx.play(Cue.STAMP); Haptics.stamp(ctx); gainBanner(o.gain, "蓋章成功：${o.quest.title}", "stamp") }
+            is QuestOutcome.Progressed -> { SoundFx.play(Cue.XYLO); LifaMessenger.banner("${o.quest.progress}/${o.quest.target}，一步一步來", o.quest.title, "flag") }
+            is QuestOutcome.Locked -> LifaMessenger.banner("這個任務還鎖著：${o.reason}", "任務公會", "lock")
+            QuestOutcome.AlreadyDone, QuestOutcome.NotFound -> Unit
+        }
+        refreshAfterChange()
+    }
+    fun undoQuest(id: String) = launch { repo.undoQuest(id); SoundFx.play(Cue.BACK) }
+    fun laterQuest(id: String) = launch { repo.setQuestStatus(id, QuestStatus.LATER); LifaMessenger.banner("放進「改天再試籃」了，想做再拿回來", "零懲罰", "leaf") }
+    fun reviveQuest(id: String) = launch { repo.setQuestStatus(id, QuestStatus.OPEN) }
+    fun toggleSubtask(q: String, s: String) = launch { repo.toggleSubtask(q, s); SoundFx.play(Cue.POP) }
+    fun setEnergy(m: EnergyMode) = launch { repo.setEnergy(m); SoundFx.play(Cue.CHORD) }
+    fun quickInput(text: String) = launch {
+        when (val o = repo.applyQuickInput(text)) {
+            is QuickOutcome.Logged -> LifaMessenger.banner(o.message, "快速輸入", "wallet")
+            is QuickOutcome.QuestDone -> gainBanner(o.gain, o.message, "stamp")
+            is QuickOutcome.Search -> LifaMessenger.banner("找不到可以直接處理的指令，試試「奶茶 65」或「完成 喝水」", "快速輸入", "search")
+        }
+        refreshAfterChange()
+    }
+
+    // ───────────────────────────── 寶箱、通行證、奇遇、Boss ─────────────────────────────
+
+    fun openChest(index: Int) = launch {
+        when (val o = repo.openDailyChest(index)) {
+            is ClaimOutcome.Claimed -> _popup.tryEmit(RewardPopup("每日寶箱", "今天的你值得這份小禮物", "chest", "#FFB84D", o.gain, "島嶼"))
+            is ClaimOutcome.NotYet -> LifaMessenger.banner(o.reason, "每日寶箱", "chest")
+            else -> Unit
+        }
+    }
+    fun claimWeekly(id: String) = launch { (repo.claimWeeklyChest(id) as? ClaimOutcome.Claimed)?.let { _popup.tryEmit(RewardPopup("週寶箱", "這週辛苦了", "chest", "#C98A3F", it.gain, "每週進度")) } }
+    fun claimPass(id: String) = launch { (repo.claimPassLevel(id) as? ClaimOutcome.Claimed)?.let { gainBanner(it.gain, "通行證獎勵", "star") } }
+    fun claimAllPass() = launch { val g = repo.claimAllPass(); if (!g.isEmpty) _popup.tryEmit(RewardPopup("一次領完通行證獎勵", "", "star", "#FFF563", g, "季節通行證")) }
+    fun acceptFate() = launch { repo.acceptFate(); SoundFx.play(Cue.POP) }
+    fun dismissFate() = launch { repo.dismissFate() }
+    fun completeFate() = launch { repo.completeFate()?.let { gainBanner(it, "奇遇完成", "balloon") }; refreshAfterChange() }
+    fun bossStep(bossId: String, stepId: String) = launch {
+        val hit = repo.bossStep(bossId, stepId) ?: return@launch
+        SoundFx.play(Cue.STAMP)
+        if (hit.defeated) _popup.tryEmit(RewardPopup("擊敗了 ${hit.bossName}！", hit.loot.joinToString("、"), "sword", "#FF7366", null, "Boss 討伐"))
+        else LifaMessenger.banner("${hit.bossName} 還剩 ${hit.hpLeft}/${hit.hpMax}", "Boss 討伐", "sword")
+    }
+    fun setTargetBoss(id: String) = launch { repo.setTargetBoss(id); LifaMessenger.banner("鎖定新的目標了，專注與相關任務都會打牠", "Boss 討伐", "sword") }
+    fun rematchBoss(id: String) = launch { repo.rematchBoss(id) }
+
+    // ───────────────────────────── 計時器 ─────────────────────────────
+
+    fun startStarter(questId: String = "") { TimerController.startStarter(ctx, questId); SoundFx.play(Cue.OPEN) }
+    fun startPomodoro(work: Int, rest: Int, rounds: Int, questId: String = "", label: String = "") { TimerController.startPomodoro(ctx, work, rest, rounds, questId, label); SoundFx.play(Cue.OPEN) }
+    fun startPreset(p: TimerPresetEntity) {
+        if (p.kind == "pomodoro") startPomodoro(p.workMin, p.breakMin, p.rounds, label = p.name)
+        else { TimerController.startLife(ctx, p.name, p.workMin); SoundFx.play(Cue.OPEN) }
+    }
+    fun pauseTimer() = TimerController.pause(ctx)
+    fun resumeTimer() = TimerController.resume(ctx)
+    fun stopTimer() = TimerController.stop(ctx)
+    fun completeTimer() = TimerController.complete(ctx)
+
+    // ───────────────────────────── 市集 ─────────────────────────────
+
+    fun buy(item: ShopItemEntity) = launch {
+        when (val o = repo.buyItem(item.id)) {
+            is BuyOutcome.Redeemed -> { SoundFx.play(Cue.COIN); _popup.tryEmit(RewardPopup(o.title, "兌換券放進口袋了，想用的時候再用", "gift", "#FDC0C7", null, "商城")) }
+            is BuyOutcome.Cooling -> LifaMessenger.banner(
+                if (o.reason == "budget") "這週的獎勵額度到了，「${item.title}」先放進冷靜箱，下週一亮起來" else "「${item.title}」先放進冷靜箱，${app.everley.lifaos.util.TimeUtil.friendly(o.unlockAt)}可以兌換",
+                "冷靜箱", "lock",
+            )
+            is BuyOutcome.NeedBells -> LifaMessenger.banner("鈴錢還差 ${o.missing}，再蓋幾個章就到了", "商城", "bells")
+            is BuyOutcome.NeedSeals -> LifaMessenger.banner("星輝印章還差 ${o.missing} 枚", "商城", "star")
+            is BuyOutcome.NeedDeposit -> LifaMessenger.banner("要先存到 ${GameMath.formatNt(o.goal)}（現在 ${GameMath.formatNt(o.have)}），慢慢來", "商城", "bells")
+            is BuyOutcome.LedgerShort -> LifaMessenger.banner("帳本可用餘額 ${GameMath.formatNt(o.available)}，先不急", "商城", "wallet")
+            BuyOutcome.AlreadyCooling -> LifaMessenger.banner("它已經在冷靜箱裡等你了", "冷靜箱", "lock")
+            is BuyOutcome.StillCooling -> LifaMessenger.banner("還在冷靜中，${app.everley.lifaos.util.TimeUtil.friendly(o.unlockAt)}可以兌換", "冷靜箱", "lock")
+            BuyOutcome.NotFound -> Unit
+        }
+    }
+    fun redeemVault(v: CoolingVaultEntity) = launch {
+        when (val o = repo.redeemVault(v.id)) {
+            is BuyOutcome.Redeemed -> { SoundFx.play(Cue.COIN); _popup.tryEmit(RewardPopup(o.title, "等過了還是想要，那就安心兌換", "gift", "#FDC0C7", null, "冷靜箱")) }
+            is BuyOutcome.StillCooling -> LifaMessenger.banner("還在冷靜中，${app.everley.lifaos.util.TimeUtil.friendly(o.unlockAt)}可以兌換", "冷靜箱", "lock")
+            is BuyOutcome.NeedBells -> LifaMessenger.banner("鈴錢還差 ${o.missing}", "冷靜箱", "bells")
+            else -> LifaMessenger.banner("現在還不能兌換這一項", "冷靜箱", "lock")
+        }
+    }
+    fun releaseVault(v: CoolingVaultEntity) = launch { val g = repo.releaseVault(v.id); gainBanner(g, "放下也很棒：${v.title}", "leaf") }
+    fun useRedemption(r: RedemptionEntity, used: Boolean) = launch { repo.markRedemptionUsed(r.id, used); if (used) SoundFx.play(Cue.CHORD) }
+
+    private val _pullResult = MutableSharedFlow<PullOutcome.Pulled>(extraBufferCapacity = 2)
+    val pullResults: SharedFlow<PullOutcome.Pulled> = _pullResult.asSharedFlow()
+    fun pull(machineId: String, count: Int) = launch {
+        when (val o = repo.pullGacha(machineId, count)) {
+            is PullOutcome.Pulled -> { SoundFx.play(Cue.GACHA); _pullResult.tryEmit(o) }
+            is PullOutcome.NotEnough -> LifaMessenger.banner(o.reason, "扭蛋機", "gacha")
+        }
+        refreshAfterChange()
+    }
+
+    private val _spin = MutableSharedFlow<SpinOutcome.Spun>(extraBufferCapacity = 2)
+    val spins: SharedFlow<SpinOutcome.Spun> = _spin.asSharedFlow()
+    fun spin(wheelId: String) = launch {
+        when (val o = repo.spinWheel(wheelId)) {
+            is SpinOutcome.Spun -> _spin.tryEmit(o)
+            is SpinOutcome.Empty -> LifaMessenger.banner(o.reason, "命運轉盤", "wheel")
+        }
+    }
+    fun omikuji() = launch {
+        when (val o = repo.drawOmikuji()) {
+            is OmikujiOutcome.Drawn -> _popup.tryEmit(RewardPopup("${o.slip.rank}：${o.slip.text}", o.slip.advice, "scroll", o.slip.colorHex, null, "神社籤詩"))
+            is OmikujiOutcome.NeedBells -> LifaMessenger.banner("再抽一次需要 ${o.cost} 鈴錢", "神社籤詩", "bells")
+            OmikujiOutcome.Empty -> LifaMessenger.banner("籤筒是空的，先新增幾張籤詩吧", "神社籤詩", "scroll")
+        }
+    }
+
+    // ───────────────────────────── 工坊與道具 ─────────────────────────────
+
+    fun craft(id: String) = launch {
+        when (val o = repo.craft(id)) {
+            is CraftOutcome.Crafted -> { SoundFx.play(Cue.CHORD); _popup.tryEmit(RewardPopup(o.recipe.name, "合成成功！", "hammer", "#D98F3E", o.gain, "鍊金工坊")) }
+            is CraftOutcome.Missing -> LifaMessenger.banner(o.lines.joinToString("、"), "鍊金工坊", "hammer")
+            is CraftOutcome.NeedDeposit -> LifaMessenger.banner("要先存到 ${GameMath.formatNt(o.goal)}", "鍊金工坊", "bells")
+            CraftOutcome.NotFound -> Unit
+        }
+        refreshAfterChange()
+    }
+
+    private val _needTag = MutableSharedFlow<ItemDefEntity>(extraBufferCapacity = 1)
+    val needTag: SharedFlow<ItemDefEntity> = _needTag.asSharedFlow()
+    fun useItem(id: String, tag: String = "") = launch {
+        when (val o = repo.useItem(id, tag)) {
+            is ItemUseOutcome.Used -> { SoundFx.play(Cue.CHORD); _popup.tryEmit(RewardPopup("使用了「${o.item.name}」", o.item.desc, o.item.icon, o.item.colorHex, o.gain, "道具袋")) }
+            is ItemUseOutcome.NeedTag -> _needTag.tryEmit(o.item)
+            ItemUseOutcome.Empty -> LifaMessenger.banner("這個道具用完了", "道具袋", "gift")
+        }
+    }
+    fun setResonance(tag: String, source: String) = launch {
+        repo.setResonance(tag, source)
+        LifaMessenger.banner("今日共鳴：${LifaTags.name(tag)}（$source）。這類任務今天技能經驗 +50%、鈴錢 +20%", "今日共鳴", LifaTags.get(tag)?.icon ?: "sparkle")
+    }
+
+    // ───────────────────────────── 萬用 CRUD ─────────────────────────────
+
+    fun save(item: Any, label: String = "") { launch { repo.save(item); if (label.isNotEmpty()) LifaMessenger.banner("收好了：$label", "", "check"); refreshAfterChange() } }
+    fun delete(item: Any) { launch { repo.delete(item); SoundFx.play(Cue.BACK) } }
+
+    // ───────────────────────────── 設定（主題永遠免費） ─────────────────────────────
+
+    fun setTheme(t: ThemeMode) = launch { container.prefs.setTheme(t) }
+    fun setLowStim(v: Boolean) = launch { container.prefs.setLowStim(v) }
+    fun setNoise(n: NoiseKind) = launch { container.prefs.setNoise(n); if (n == NoiseKind.OFF) NoisePlayer.stop() else NoisePlayer.play(n) }
+}

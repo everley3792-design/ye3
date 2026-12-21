@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/RepoEconomy.kt
 package app.everley.lifaos.data.repository
 
+import kotlin.math.roundToInt
 import androidx.room.withTransaction
 import app.everley.lifaos.data.local.entity.*
 import app.everley.lifaos.data.preferences.EnergyMode
