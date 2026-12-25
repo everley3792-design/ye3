@@ -228,7 +228,7 @@ fun OftenRow(scope: AppScope, onSearch: () -> Unit, onArrange: () -> Unit) {
                 val c = hexColor(a.colorHex)
                 Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(c, 0.16f)).clickable(role = Role.Button) { SoundFx.play(Cue.TAP); scope.open(a.id) }.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     LifaIcon(a.icon, null, size = 18.dp, tint = p.mix(c, 0.7f, p.ink)); Spacer(Modifier.width(5.dp))
-                    Text(a.name, style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1)
+                    Text(a.name, style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }

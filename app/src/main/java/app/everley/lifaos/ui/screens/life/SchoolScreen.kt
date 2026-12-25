@@ -153,7 +153,7 @@ private fun RoomWindow(r: RecordEntity, can: Boolean, next: Boolean, modifier: M
     Box(modifier.aspectRatio(4f / 3f).clip(RoundedCornerShape(8.dp)).then(if (can && !done) Modifier.border(3.dp, p.sel, RoundedCornerShape(8.dp)) else Modifier).clickable(role = Role.Button, onClick = onClick)) {
         Crossfade(done, animationSpec = tween(if (LifaTheme.motion.enabled) 700 else 0), label = "room") { d -> Pic(if (d) "art:school/${r.refId}" else "art:school/${r.refId}_old", Modifier.fillMaxWidth().aspectRatio(4f / 3f), edge = 480, description = r.title + if (d) "" else "，還沒修") }
         if (!done) Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0x99FFFDF4)).padding(horizontal = 6.dp, vertical = 4.dp)) {
-            Text(r.title, style = MaterialTheme.typography.labelSmall, color = Color(0xFF5B4636), maxLines = 1)
+            Text(r.title, style = MaterialTheme.typography.labelSmall, color = Color(0xFF5B4636), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (f > 0f) LifaProgressBar(f, Modifier.padding(top = 2.dp), color = p.leaf, height = 5.dp)
         }
         if (can && !done) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).clip(RoundedCornerShape(50)).background(p.sel).padding(5.dp)) { LifaIcon("hammer", "可以放材料", size = 16.dp) }

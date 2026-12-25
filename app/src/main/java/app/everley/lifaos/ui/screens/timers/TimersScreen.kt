@@ -241,7 +241,7 @@ private fun LifeTimerGrid(vm: LifaViewModel, cards: List<TimerPresetEntity>, onE
                     val total = t.workMin * 60_000L
                     val left = when { running -> (t.endAtMs - now).coerceAtLeast(0); paused -> t.pausedLeftMs; else -> total }
                     LifaCard(Modifier.weight(1f), accent = if (running) c else null, onClick = { onEdit(t) }) {
-                        Text(t.name, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1)
+                        Text(t.name, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(TimeUtil.mmss(left), style = MaterialTheme.typography.headlineSmall, color = if (running) p.inkOf(c) else p.ink)
                         app.everley.lifaos.ui.components.LifaProgressBar(if (total <= 0) 0f else 1f - left.toFloat() / total, color = c, height = 6.dp)
                         Spacer(Modifier.height(6.dp))

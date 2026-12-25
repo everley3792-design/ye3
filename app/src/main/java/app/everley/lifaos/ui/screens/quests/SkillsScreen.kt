@@ -143,7 +143,7 @@ fun SkillsScreen(scope: AppScope) {
                             log.forEach { l ->
                                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("+${l.exp}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.inkOf(c), modifier = Modifier.width(46.dp))
-                                    Text(l.why.ifBlank { "練習" }, style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.weight(1f), maxLines = 1)
+                                    Text(l.why.ifBlank { "練習" }, style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     Text(TimeUtil.friendly(l.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
                                 }
                             }

@@ -257,7 +257,7 @@ fun TeaTop(title: String, d: TeaData, modifier: Modifier = Modifier, icon: Strin
         RoundBack { if (!d.nav.back()) d.exit() }
         Spacer(Modifier.width(10.dp))
         if (icon.isNotEmpty()) { LifaIcon(icon, null, size = 26.dp); Spacer(Modifier.width(6.dp)) }
-        Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f), maxLines = 1)
+        Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         trailing()
     }
 }
@@ -391,10 +391,10 @@ private fun MemoryCard(m: SocialPostEntity, d: TeaData) {
     val y = TimeUtil.dateOf(m.at) ?: return
     val gap = java.time.Period.between(y, TimeUtil.today())
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.note).clickable { d.nav.go("post/${m.id}") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        PostMedia(m, Modifier.size(74.dp).clip(RoundedCornerShape(18.dp)), onTap = { d.nav.go("post/${m.id}") }, edge = 220)
+        PostThumb(m, 74.dp)
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
             Text(if (gap.years > 0) "${gap.years} 年前的今天" else "${gap.months} 個月前的今天", style = MaterialTheme.typography.titleSmall, color = p.ink)
-            Text(m.text, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2)
+            Text(m.text, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }
@@ -482,10 +482,10 @@ private fun TeaNotif(d: TeaData) {
                     FaceDot(f, 42.dp); Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("${f.name}留言了", style = MaterialTheme.typography.titleSmall, color = p.ink)
-                        Text(c.text.ifBlank { "（貼圖）" }, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2)
+                        Text(c.text.ifBlank { "（貼圖）" }, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(teaAgo(c.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
                     }
-                    if (post != null) PostMedia(post, Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)), onTap = { d.nav.go("post/${c.postId}") }, edge = 220)
+                    if (post != null) PostThumb(post, 52.dp)
                 }
             }
         }

@@ -429,7 +429,7 @@ private fun StampPage(scope: AppScope, tabs: @Composable () -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         LifaIcon(if (on) a.icon else "lock", null, size = 26.dp, tint = if (on) p.inkOf(c) else p.ink3)
-                        Text(if (sec) "？？？" else a.title, style = MaterialTheme.typography.labelMedium, color = if (on) p.ink else p.ink3, textAlign = TextAlign.Center, maxLines = 2)
+                        Text(if (sec) "？？？" else a.title, style = MaterialTheme.typography.labelMedium, color = if (on) p.ink else p.ink3, textAlign = TextAlign.Center, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(
                             when { on -> "已蓋章"; sec -> "隱藏"; a.stat.isBlank() -> "點一下自己蓋"; else -> "${v.coerceAtMost(a.gte)}/${a.gte}" },
                             style = MaterialTheme.typography.labelSmall, color = p.ink3,

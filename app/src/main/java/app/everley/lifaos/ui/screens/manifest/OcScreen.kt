@@ -109,7 +109,7 @@ fun OcScreen(scope: AppScope) {
                             }
                             val line = listOf(species.firstOrNull { it.id == o.speciesId }?.name.orEmpty(), o.pronouns).filter { it.isNotBlank() }.joinToString("・")
                             if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                            if (o.personality.isNotBlank()) Text(o.personality, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 3)
+                            if (o.personality.isNotBlank()) Text(o.personality, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             WorkStrip(works.filter { it.d("oc") == o.id }) { id -> scope.open("art/$id") }
                         }
                     }
@@ -123,7 +123,7 @@ fun OcScreen(scope: AppScope) {
                     item(key = s.id) {
                         LifaCard(accent = hexColor(s.colorHex), onClick = { editSp = s }) {
                             Text(s.name + if (s.closedSpecies) "（封閉物種）" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            if (s.description.isNotBlank()) Text(s.description, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 4)
+                            if (s.description.isNotBlank()) Text(s.description, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             if (s.traits.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) { s.traits.forEach { TagChip(it) } }
                             WorkStrip(works.filter { it.d("species") == s.id }) { id -> scope.open("art/$id") }
                             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

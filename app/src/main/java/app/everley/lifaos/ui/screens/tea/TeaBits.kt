@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaBits.kt
 package app.everley.lifaos.ui.screens.tea
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -167,12 +169,22 @@ fun GridCell(x: SocialPostEntity, modifier: Modifier = Modifier, onClick: () -> 
     val p = LifaTheme.colors
     Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(18.dp)).background(app.everley.lifaos.ui.theme.hexColor(x.bg.ifBlank { "#FFE9A8" })).clickable(onClick = onClick)) {
         if (x.images.isNotEmpty()) Pic(x.images.first(), Modifier.fillMaxSize(), edge = 220, description = x.text.take(20))
-        else Text(x.text, Modifier.align(Alignment.Center).padding(10.dp), style = if (x.text.length <= 6) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.labelMedium, color = Color(0xFF5B4636), maxLines = 5)
+        else Text(x.text, Modifier.align(Alignment.Center).padding(10.dp), style = if (x.text.length <= 6) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.labelMedium, color = Color(0xFF5B4636), maxLines = 5, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         if (x.images.size > 1) LifaIcon("grid", null, Modifier.align(Alignment.TopEnd).padding(7.dp), size = 18.dp)
         if (x.kind == "live") LifaIcon("two", null, Modifier.align(Alignment.TopEnd).padding(7.dp), size = 20.dp)
         if (x.pinned) LifaIcon("pin", null, Modifier.align(Alignment.TopStart).padding(7.dp), size = 18.dp)
         if (x.author == TeaWho.HER) Box(Modifier.align(Alignment.BottomStart).padding(6.dp)) { FaceDot(LocalCast.current.her, 22.dp) }
         Spacer(Modifier.width(1.dp).background(p.line))
+    }
+}
+
+/** 很小的貼文縮圖：有圖放圖；只有字的放開頭幾個字，不會變成一塊空白。 */
+@Composable
+fun PostThumb(x: SocialPostEntity, size: Dp, modifier: Modifier = Modifier) {
+    val t = x.text.trim()
+    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.26f)).background(app.everley.lifaos.ui.theme.hexColor(x.bg.ifBlank { "#FFE9A8" })), contentAlignment = Alignment.Center) {
+        if (x.images.isNotEmpty()) Pic(x.images.first(), Modifier.fillMaxSize(), edge = 220, description = t.take(20))
+        else Text(t.take(if (size < 60.dp) 6 else 10), Modifier.padding(5.dp), style = MaterialTheme.typography.labelSmall, color = Color(0xFF5B4636), maxLines = 2, textAlign = TextAlign.Center)
     }
 }
 
@@ -196,7 +208,7 @@ fun TeaSaved(d: TeaData) {
                 Column(Modifier.clip(RoundedCornerShape(22.dp)).background(LifaTheme.colors.surface).padding(8.dp)) {
                     GridCell(x) { d.nav.go("post/${x.id}") }
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(x.saved, style = MaterialTheme.typography.labelMedium, color = LifaTheme.colors.ink2, modifier = Modifier.weight(1f).padding(start = 6.dp), maxLines = 1)
+                        Text(x.saved, style = MaterialTheme.typography.labelMedium, color = LifaTheme.colors.ink2, modifier = Modifier.weight(1f).padding(start = 6.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         NookButton("換籃子", { naming = x }, kind = ButtonKind.GHOST, small = true)
                     }
                 }

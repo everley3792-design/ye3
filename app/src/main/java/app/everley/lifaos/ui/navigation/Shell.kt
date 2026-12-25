@@ -123,7 +123,7 @@ private fun MiniTag(text: String, color: Color, icon: String? = null) {
     val p = LifaTheme.colors
     Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(color, 0.30f)).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { LifaIcon(icon, null, size = 10.dp, tint = p.inkOf(color)); Spacer(Modifier.width(3.dp)) }
-        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = p.inkOf(color), maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = p.inkOf(color), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

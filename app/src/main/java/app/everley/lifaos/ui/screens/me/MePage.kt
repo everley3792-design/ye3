@@ -172,8 +172,8 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Portrait(l.images.firstOrNull().orEmpty(), size = 64.dp, background = p.surface) { LifaIcon("shirt", null, size = 40.dp) }
-                            Text(l.title, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 6.dp), maxLines = 1)
-                            Text(listOf(l.tag, l.d("temper")).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1)
+                            Text(l.title, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 6.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Text(listOf(l.tag, l.d("temper")).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             Text("編輯", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.clickable { editLook = l }.padding(6.dp))
                         }
                     }

@@ -153,7 +153,7 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("back", "返回", onClose)
-                Text(w.title.ifBlank { "沒有名字的一張" }, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 10.dp), maxLines = 1)
+                Text(w.title.ifBlank { "沒有名字的一張" }, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 10.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 IconCircleButton("star", if (w.fav) "從作品集拿掉" else "放進作品集", { SoundFx.play(Cue.XYLO); vm.save(w.copy(fav = !w.fav)) }, tint = if (w.fav) p.star else p.ink3)
                 IconCircleButton("edit", "編輯", onEdit, Modifier.padding(start = 6.dp))
             }
@@ -307,7 +307,7 @@ fun BatchScreen(scope: AppScope) {
                         mine.forEach { d ->
                             Column(Modifier.width(118.dp).clip(RoundedCornerShape(22.dp)).background(p.paper).clickable { editD = d }.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (d.images.isNotEmpty()) Pic(d.images.first(), Modifier.size(102.dp).clip(RoundedCornerShape(16.dp)), edge = 220) else Box(Modifier.size(102.dp).clip(RoundedCornerShape(16.dp)).background(p.surface2), contentAlignment = Alignment.Center) { LifaIcon("rabbit", null, size = 54.dp) }
-                                Text(d.title.ifBlank { "第 ${d.sortOrder + 1} 隻" }, style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+                                Text(d.title.ifBlank { "第 ${d.sortOrder + 1} 隻" }, style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                                 Text(d.state + if (d.num2 > 0) "・${GameMath.formatNt(d.num2.toLong())}" else "", style = MaterialTheme.typography.labelSmall, color = if (d.state == "賣出") p.inkOf(p.leaf) else p.ink2, textAlign = TextAlign.Center)
                                 val i = D_STATES.indexOf(d.state)
                                 if (i in 0..3) NookButton("→ ${D_STATES[if (i == 3) 5 else i + 1]}", { if (i == 3) editD = d.copy(state = "賣出") else vm.save(d.copy(state = D_STATES[i + 1])) }, kind = ButtonKind.GHOST, small = true)

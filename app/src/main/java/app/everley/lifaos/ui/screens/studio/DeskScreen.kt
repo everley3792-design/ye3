@@ -369,7 +369,7 @@ fun CommissionFlow(vm: LifaViewModel, b: BountyEntity, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("back", "返回", onClose)
-                Column(Modifier.weight(1f).padding(start = 12.dp)) { Text(b.title, style = MaterialTheme.typography.titleLarge, color = p.ink, maxLines = 1); Text(listOf(b.client, b.platform, if (b.due.isNotBlank()) "交件 ${b.due}" else "").filter { it.isNotBlank() }.joinToString("・").ifBlank { "委託流程" }, style = MaterialTheme.typography.labelMedium, color = p.ink2) }
+                Column(Modifier.weight(1f).padding(start = 12.dp)) { Text(b.title, style = MaterialTheme.typography.titleLarge, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis); Text(listOf(b.client, b.platform, if (b.due.isNotBlank()) "交件 ${b.due}" else "").filter { it.isNotBlank() }.joinToString("・").ifBlank { "委託流程" }, style = MaterialTheme.typography.labelMedium, color = p.ink2) }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 flow.chunked(4).forEachIndexed { r, row ->

@@ -206,7 +206,7 @@ fun Chip(
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) { LifaIcon(icon, null, size = 19.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
-        Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         if (count > 0) {
             Spacer(Modifier.width(5.dp))
             Text(

@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaChat.kt
 package app.everley.lifaos.ui.screens.tea
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
@@ -156,7 +157,7 @@ fun TeaChat(d: TeaData) {
                 Column {
                     Text(cast.her.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
                     val hour = remember { java.time.LocalTime.now().hour }
-                    Text(remember { RainneDay.now(hour, TimeUtil.today().toEpochDay()) }.let { "${it.first}・${it.second}" }, style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1)
+                    Text(remember { RainneDay.now(hour, TimeUtil.today().toEpochDay()) }.let { "${it.first}・${it.second}" }, style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             TeaIcon("palette", "換信紙") { tray = if (tray == "paper") "" else "paper" }
@@ -304,7 +305,7 @@ private fun SharedPost(post: SocialPostEntity?, modifier: Modifier) {
     Column(modifier.width(210.dp).padding(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) { FaceDot(f, 24.dp); Text("　${f.name}", style = MaterialTheme.typography.labelLarge, color = p.ink) }
         if (post.images.isNotEmpty()) Pic(post.images.first(), Modifier.size(194.dp).clip(RoundedCornerShape(16.dp)), edge = 480)
-        Text(post.text, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 3, modifier = Modifier.padding(6.dp))
+        Text(post.text, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(6.dp))
     }
 }
 

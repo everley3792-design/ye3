@@ -338,7 +338,7 @@ private fun LazyListScope.letterBox(list: List<RecordEntity>, onOpen: (RecordEnt
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (l.images.isNotEmpty()) Pic(l.images.first(), Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)), edge = 220) else LifaIcon("mail", null, Modifier.padding(10.dp), size = 34.dp)
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text(l.body.lineSequence().firstOrNull().orEmpty().ifBlank { "一張照片" }, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 2); Hint("給${l.tag}・${TimeUtil.friendly(l.at)}") }
+                    Column(Modifier.weight(1f)) { Text(l.body.lineSequence().firstOrNull().orEmpty().ifBlank { "一張照片" }, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis); Hint("給${l.tag}・${TimeUtil.friendly(l.at)}") }
                 }
             }
         }

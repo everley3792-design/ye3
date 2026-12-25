@@ -214,7 +214,7 @@ private fun StayTab(scope: AppScope, tabs: @Composable () -> Unit) {
                             val on = t in did
                             val src = remember { MutableInteractionSource() }
                             Row(Modifier.weight(1f).height(66.dp).squish(src, 0.95f).clip(RoundedCornerShape(24.dp)).background(if (on) p.mix(p.star, 0.42f) else p.surface).clickable(src, null, role = Role.Checkbox) { SoundFx.step(did.size); Haptics.tick(ctx); did = if (on) did - t else did + t }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                LifaIcon(if (on) "check" else ic, null, size = 26.dp); Text(t, style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(start = 8.dp), maxLines = 2)
+                                LifaIcon(if (on) "check" else ic, null, size = 26.dp); Text(t, style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(start = 8.dp), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                         }
                     }

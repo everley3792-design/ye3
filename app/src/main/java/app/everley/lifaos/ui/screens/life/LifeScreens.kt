@@ -376,7 +376,7 @@ fun PetsScreen(scope: AppScope) {
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(pet.name + if (pet.isGroup) "（${pet.count} 隻）" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            Text(listOf(speciesLabel(pet.species), pet.sex, pet.note).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2)
+                            Text(listOf(speciesLabel(pet.species), pet.sex, pet.note).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                         IconCircleButton("edit", "編輯 ${pet.name}", { editing = pet }, size = 40.dp, background = p.surface)
                     }

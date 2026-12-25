@@ -552,7 +552,7 @@ private fun RpgTile(icon: String, title: String, sub: String, modifier: Modifier
         LifaIcon(icon, null, size = 32.dp, tint = when { on -> p.leaf; ready -> p.inkOf(p.star); else -> p.ink2 }, modifier = Modifier.graphicsLayer { translationY = -bob.value * 3.dp.toPx() })
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = if (dim) p.ink2 else p.ink, maxLines = 1)
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = if (dim) p.ink2 else p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(sub, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (bar != null) LifaProgressBar(bar, color = p.star, height = 6.dp, modifier = Modifier.padding(top = 3.dp))
         }

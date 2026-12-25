@@ -103,7 +103,7 @@ fun TeaExplore(d: TeaData) {
                         val n = feed.count { it.place == c.title }
                         Column(Modifier.width(132.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(hexColor(c.colorHex), 0.34f)).clickable { SoundFx.play(Cue.TAP); d.nav.go("place/${c.title}") }.padding(14.dp)) {
                             LifaIcon("compass", null, size = 30.dp)
-                            Text(c.title, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+                            Text(c.title, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                             Text(if (n > 0) "$n 則回憶" else "還沒打卡", style = MaterialTheme.typography.labelSmall, color = p.ink2)
                         }
                     }
@@ -179,7 +179,7 @@ fun TeaProfile(d: TeaData, who: String) {
                     val c = l.maxBy { it.at }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { SoundFx.play(Cue.POP); d.nav.go("story/hl:$name") }) {
                         Box(Modifier.size(70.dp).clip(CircleShape).background(p.surface).padding(4.dp).clip(CircleShape)) { if (c.images.isNotEmpty()) Pic(c.images.first(), Modifier.fillMaxSize(), edge = 220) else Box(Modifier.fillMaxSize().background(hexColor(c.bg.ifBlank { "#FFE9A8" })), contentAlignment = Alignment.Center) { Text(c.text.take(1), style = MaterialTheme.typography.titleLarge, color = Color(0xFF5B4636)) } }
-                        Text(name, style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                        Text(name, style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { LifaMessenger.banner("打開一則貼文或限時動態，按右上角的「更多」，選「收進精選」", d.meta.name, "star") }) {
