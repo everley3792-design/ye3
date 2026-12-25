@@ -82,6 +82,7 @@ suspend fun LifaRepository.harvest(plotId: String): Harvest? = db.withTransactio
     if (shiny) p = addSeals(p, r, 1, g, raw = true).bump("harvestShiny_${s.id}").bump("harvestShiny")
     grantFragment(s.fragmentId, s.fragmentQty * m, g)
     p = addPassExp(p, r, 3, g)
+    if (first) p = p.bump("harvestKinds")
     storePlayer(p.bump("harvests").bump("harvest_${s.id}"))
     db.gardenPlotDao().upsert(plot.copy(seedId = "", growth = 0, plantedAt = "", wateredDay = "", harvests = plot.harvests + 1, updatedAt = TimeUtil.nowIso()))
     Harvest(s, shiny, first, g)

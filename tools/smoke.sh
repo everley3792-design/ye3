@@ -58,7 +58,7 @@ adb exec-out screencap -p > "$OUT/02_home_scrolled.png"
 i=10
 for r in guild timers bounty boss shop gacha vault pockets fortune craft bag expedition skills pass dex stamps titles vocab books \
          override shifting telekinesis tarot tulpa crystals oc calendar wallet pets affirm mailbox chronicle passport slipList \
-         sanctuary moodHistory escape settings; do
+         sanctuary moodHistory escape garden room genesis settings; do
   adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE "$r" >/dev/null
   sleep 4
   adb exec-out screencap -p > "$OUT/${i}_$r.png"
@@ -68,6 +68,31 @@ for r in guild timers bounty boss shop gacha vault pockets fortune craft bag exp
   if ! adb shell pidof $PKG >/dev/null; then echo "CRASH after opening $r"; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 8; fi
   i=$((i+1))
 done
+
+# 9.0 互動：每一步都拍一張
+go() { adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE "$1" >/dev/null; sleep 3; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+act() { go "$2"; [ -n "$3" ] && { tap_text "$3" || echo "MISS $2 $3"; }; sleep "${4:-2}"; shot "$1"; }
+act 70_fate guild "突發奇遇" 2
+tap_text "現在放一顆氣球"; sleep 3; shot 70_fate_b
+act 71_pass_fest pass "慶典" 2
+act 72_garden garden "空地" 3
+tap_text "幸運草"; sleep 3; shot 72_garden_planted
+tap_text "澆水"; sleep 2; shot 72_garden_watered
+act 73_room_edit room "開始佈置" 2
+adb shell input swipe 330 1050 560 1150 600; sleep 2; shot 73_room_dragged
+act 74_omikuji fortune "抽今日籤" 2; sleep 1; shot 74_omikuji_b
+tap_text "收下籤詩（+10 鈴錢）" || adb shell input tap 540 300; sleep 1
+act 75_gacha gacha "免費抽 1 次" 1; sleep 3; shot 75_gacha_b
+act 76_week calendar "週" 2
+act 77_day calendar "日" 2
+act 78_mail mailbox "好感度" 2
+act 79_wallet wallet "圖表" 2
+act 80_wallet_comm wallet "接案" 2
+act 81_craft_log craft "合成紀錄" 2
+act 82_skill skills "繪藝鍛造" 2
+act 83_chron chronicle "翻開本週的冒險紀" 3
+adb shell pidof $PKG >/dev/null || { echo "CRASH in 9.0 interactions"; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 6; }
 
 # 幾個互動：公會第一張任務蓋章、捷徑動作（起步鐘前景服務、低電量模式）
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE guild >/dev/null; sleep 3

@@ -76,6 +76,7 @@ import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.DexProgress
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.theme.LifaTheme
@@ -113,6 +114,7 @@ fun ShiftingScreen(scope: AppScope) {
     val folders = scripts.map { it.folder }.filter { it.isNotBlank() }.distinct().sorted()
 
     ScreenList {
+        item(key = "dex_progress") { DexProgress(vm, "穿梭練習", "次", logs.size, "sk_shift", listOf(10, 30, 100), "記一次練習就算，不需要成功。") }
         item { ChoiceChipRow(listOf(ChipOption("practice", "練習", "swirl"), ChipOption("scripts", "腳本 ${scripts.size}", "scroll"), ChipOption("anchors", "錨點 ${anchors.size}", "anchor")), seg, { seg = it }) }
         if (seg == "practice") item {
             LifaCard(accent = p.indigo) {
@@ -238,6 +240,7 @@ fun TelekinesisScreen(scope: AppScope) {
     val total = logs.sumOf { it.minutes }
 
     ScreenList {
+        item(key = "dex_progress") { DexProgress(vm, "念力練習", "次", logs.size, "sk_shift", listOf(10, 30, 100), "重點是放鬆和專注，記一次就算一次。") }
         item {
             LifaCard(accent = p.ice) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -331,6 +334,7 @@ fun TarotScreen(scope: AppScope) {
     val selected = decks.firstOrNull { it.selected } ?: decks.firstOrNull()
 
     ScreenList {
+        item(key = "dex_progress") { DexProgress(vm, "塔羅圖鑑", "張", readings.map { it.cardId }.distinct().size, "sk_witch", listOf(22, 39, 78), "每日一牌和三張牌陣抽到的牌都會收進來。", total = cards.size) }
         item { ChoiceChipRow(decks.map { ChipOption(it.id, it.name, "cards") }, selected?.id.orEmpty(), { id -> vm.exec { selectDeck(id) } }) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -455,6 +459,7 @@ fun CrystalsScreen(scope: AppScope) {
     val today = TimeUtil.today()
 
     ScreenList {
+        item(key = "dex_progress") { DexProgress(vm, "水晶收藏", "顆", crystals.size, "sk_star", listOf(5, 10, 20), "新增一顆水晶，觀星技能也會一起成長。") }
         item {
             LifaCard(accent = p.indigo) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

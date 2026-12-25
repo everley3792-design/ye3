@@ -29,6 +29,7 @@ import app.everley.lifaos.data.local.entity.DuoJournalEntity
 import app.everley.lifaos.data.local.entity.TulpaEntity
 import app.everley.lifaos.data.local.entity.WonderlandCardEntity
 import app.everley.lifaos.data.repository.logForcing
+import app.everley.lifaos.ui.components.LifaIcon
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.ChipOption
 import app.everley.lifaos.ui.components.ChoiceChipRow
@@ -47,6 +48,7 @@ import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.DexProgress
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.theme.LifaTheme
@@ -77,6 +79,7 @@ fun TulpaScreen(scope: AppScope) {
     val t = tulpas.firstOrNull { it.id == sel } ?: tulpas.firstOrNull()
 
     ScreenList {
+        item(key = "dex_progress") { DexProgress(vm, "陪伴時光", "次", sessions.size, "sk_shift", listOf(10, 30, 100), "陪伴超過 1 分鐘就算一次，會帶來好感度與技能 EXP。") }
         item { AddHeader("夥伴 ${tulpas.size}", { newTulpa = true }) }
         if (t == null) item { EmptyState("還沒有夥伴。新增一位一起生活的朋友吧。", icon = "companion") }
         else {
