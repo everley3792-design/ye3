@@ -285,6 +285,8 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             p = p.copy(comebackRemaining = p.comebackRemaining - 1)
             g.comebackApplied = true
         }
+        // 低電量的日子還做得到最小版任務：鈴錢多 25%
+        if (q.tier == QuestTier.LOW && prefs.current().energy == EnergyMode.LOW) { mult *= 1.25; g.notes += "低電量也做到了，額外加碼" }
         p = award(p, r, (q.rewardBells * mult).roundToInt(), (q.rewardTickets * mult).roundToInt(), g)
         val tierSeals = when (q.tier) {
             QuestTier.MONTHLY -> r.sealMonthly

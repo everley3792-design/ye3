@@ -32,6 +32,34 @@ suspend fun LifaRepository.overrideTo(id: String, value: Double?, note: String):
     g
 }
 
+/** 圖鑑頁的收藏總覽：（名稱、已收集、總數）。 */
+suspend fun LifaRepository.collectionOverview(): List<Triple<String, Int, Int>> {
+    val p = loadPlayer()
+    val pulls = db.gachaPullDao().getAll().map { it.prizeId }.toSet()
+    val prizes = db.gachaPrizeDao().getAll()
+    val cards = db.tarotCardDao().getAll()
+    val read = db.tarotReadingDao().getAll().map { it.cardId }.toSet()
+    val places = db.expeditionLocationDao().getAll()
+    val visited = db.expeditionRunDao().getAll().filter { it.state == app.everley.lifaos.data.local.entity.RunState.CLAIMED }.map { it.locationId }.toSet()
+    val bosses = db.bossDao().getAll()
+    val recipes = db.craftRecipeDao().getAll()
+    val stamps = db.achievementDao().getAll()
+    val slips = db.omikujiSlipDao().getAll()
+    val drawn = db.omikujiDrawDao().getAll().map { it.slipId }.toSet()
+    val furniture = db.roomItemDao().getAll().map { it.defId }.toSet()
+    return listOf(
+        Triple("扭蛋獎項", prizes.count { it.id in pulls }, prizes.size),
+        Triple("合成過的配方", recipes.count { it.crafted > 0 }, recipes.size),
+        Triple("去過的遠征地點", places.count { it.id in visited }, places.size),
+        Triple("擊敗過的 Boss", bosses.count { it.defeatCount > 0 }, bosses.size),
+        Triple("塔羅牌", cards.count { it.id in read }, cards.size),
+        Triple("花草", GardenCatalog.seeds.count { (p.stats["harvest_${it.id}"] ?: 0) > 0 }, GardenCatalog.seeds.size),
+        Triple("家具", RoomCatalog.items.count { it.id in furniture }, RoomCatalog.items.size),
+        Triple("籤詩", slips.count { it.id in drawn }, slips.size),
+        Triple("印章", stamps.count { it.unlockedAt.isNotBlank() }, stamps.size),
+    )
+}
+
 // ───────────────────────────── 花園 ─────────────────────────────
 
 /** 第一次打開花園時整理出四塊地。 */

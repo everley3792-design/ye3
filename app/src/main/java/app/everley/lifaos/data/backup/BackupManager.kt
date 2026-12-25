@@ -96,6 +96,48 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         return repo.tables.size
     }
 
+    /** 分享用匯出：只留任務、商城、扭蛋、規則這些模板；日記、心情、帳本、對話、角色等私人紀錄全部拿掉。 */
+    suspend fun exportTemplateTo(uri: Uri): Int {
+        val exported = repo.tables.filter { it.name !in PRIVATE_TABLES }.map { it.name to it.exportJson() }
+        val root = buildJsonObject {
+            put("app", APP_TAG); put("schema", SCHEMA_VERSION); put("appVersion", BuildConfig.VERSION_NAME); put("exportedAt", TimeUtil.nowIso()); put("template", true)
+            put("tables", buildJsonObject { exported.forEach { (name, element) -> put(name, element) } })
+        }
+        val text = LifaJson.encodeToString(JsonObject.serializer(), root)
+        withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: throw IllegalStateException("無法寫入這個位置")
+        }
+        return exported.size
+    }
+
+    /** 清空紀錄重新開始：先存一份快照，再把紀錄與進度歸零；任務、商城、扭蛋、角色、毛孩、帳戶這些設定都留著。 */
+    suspend fun resetRecords() {
+        val before = exportJson()
+        withContext(Dispatchers.IO) { java.io.File(snapDir, "snap-${TimeUtil.todayKey()}-reset.json").writeText(before, Charsets.UTF_8) }
+        val db = repo.database
+        val now = TimeUtil.nowIso()
+        db.withTransaction {
+            val empty = kotlinx.serialization.json.JsonArray(emptyList())
+            repo.tables.filter { it.name in LOG_TABLES }.forEach { it.importJson(empty, replace = true) }
+            val p = db.playerStateDao().getPlayer()
+            db.playerStateDao().upsert(app.everley.lifaos.data.local.entity.PlayerStateEntity(nickname = p?.nickname ?: "Everley", signature = p?.signature ?: "", avatar = p?.avatar ?: "", genderImageId = p?.genderImageId ?: "", savingsGoalTwd = p?.savingsGoalTwd ?: 5000, updatedAt = now))
+            db.questDao().upsertAll(db.questDao().getAll().map { q -> q.copy(status = "todo", doneAt = "", progress = 0, carried = 0, rollDays = 0, doneCount = 0, trackBase = -1, subtasks = q.subtasks.map { it.copy(done = false) }) })
+            db.questChainDao().upsertAll(db.questChainDao().getAll().map { it.copy(completedAt = "") })
+            db.bossDao().upsertAll(db.bossDao().getAll().map { b -> b.copy(status = "active", hp = b.hpMax, defeatCount = 0, defeatedAt = "", phase2 = false, steps = b.steps.map { it.copy(done = false) }) })
+            db.lifeSkillDao().upsertAll(db.lifeSkillDao().getAll().map { it.copy(level = 1, exp = 0) })
+            db.fragmentDao().upsertAll(db.fragmentDao().getAll().map { it.copy(count = 0) })
+            db.craftRecipeDao().upsertAll(db.craftRecipeDao().getAll().map { it.copy(crafted = 0) })
+            db.gachaMachineDao().upsertAll(db.gachaMachineDao().getAll().map { it.copy(pityCounter = 0, freeUsedCount = 0, freeUsedDate = "") })
+            db.achievementDao().upsertAll(db.achievementDao().getAll().map { it.copy(unlockedAt = "", seen = false) })
+            db.stampMilestoneDao().upsertAll(db.stampMilestoneDao().getAll().map { it.copy(claimed = false) })
+            db.mailRuleDao().upsertAll(db.mailRuleDao().getAll().map { it.copy(sentAt = "") })
+            db.mailNpcDao().upsertAll(db.mailNpcDao().getAll().map { it.copy(affinity = 5, lastLetterDate = "", lastChatDate = "") })
+            db.wheelDao().upsertAll(db.wheelDao().getAll().map { it.copy(spins = 0) })
+        }
+        EverleySeed.ensureCoreRows(db)
+        repo.rollover()
+    }
+
     suspend fun importFrom(uri: Uri, replace: Boolean = true): ImportReport {
         val text = withContext(Dispatchers.IO) {
             context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
@@ -183,6 +225,14 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         "LifaOS-backup-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")) + ".json"
 
     companion object {
+        /** 純紀錄（清空重來時會清掉） */
+        private val LOG_TABLES = setOf(
+            "season_history", "boss_hits", "skill_logs", "focus_logs", "cooling_vault", "redemptions", "gacha_pulls", "wheel_spins", "omikuji_draws", "manifest_logs", "forcing_sessions", "duo_journal",
+            "shift_logs", "tk_logs", "tarot_readings", "moon_rituals", "expedition_runs", "mail_letters", "transactions", "mood_stickers", "self_care_logs", "journal", "login_stamps", "chronicles", "bag", "buffs",
+            "pet_care_logs", "garden_plots", "room_items", "oc_ideas",
+        )
+        /** 分享時要拿掉的私人內容：紀錄＋角色、毛孩、帳戶、行程、劇本 */
+        private val PRIVATE_TABLES = LOG_TABLES + setOf("player_state", "calendar_events", "tulpas", "ocs", "species", "wonderland_cards", "shift_scripts", "pets", "accounts", "bounties", "crystals", "books", "vocab_cards", "reality_overrides", "mail_npcs", "theater_lines", "affirmations", "affirmation_folders")
         const val APP_TAG = "lifaos"
         const val SCHEMA_VERSION = 2
         const val KEEP_SNAPSHOTS = 7

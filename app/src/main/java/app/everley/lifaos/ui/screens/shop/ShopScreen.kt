@@ -120,7 +120,7 @@ fun ShopScreen(scope: AppScope) {
             }
         }
         if (shown.isEmpty()) item { EmptyState("這一類還沒有商品。", icon = "bag") }
-        val groups = if (cat.isEmpty()) cats.map { c -> c to shown.filter { it.category == c } } + listOf("其他" to shown.filter { it.category.isBlank() }) else listOf("" to shown)
+        val groups = if (cat.isEmpty()) cats.map { c -> c to shown.filter { it.category == c } } + listOf("未分類" to shown.filter { it.category.isBlank() }) else listOf("" to shown)
         groups.filter { it.second.isNotEmpty() }.forEach { (name, list) ->
             if (name.isNotEmpty()) item(key = "cat_$name") { SectionHeader(name) { app.everley.lifaos.ui.screens.common.Hint("${list.size} 項") } }
             list.forEach { it ->

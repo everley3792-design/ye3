@@ -94,6 +94,14 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
     val snaps by produceState(emptyList<app.everley.lifaos.data.backup.BackupManager.Snapshot>(), snapTick, busy) { value = runCatching { vm.backup.snapshots() }.getOrDefault(emptyList()) }
     val store = vm.prefsStore
 
+    val templateExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            runCatching { vm.backup.exportTemplateTo(uri) }
+                .onSuccess { LifaMessenger.banner("分享用的檔案做好了，私人紀錄都拿掉了", "備份", "upload") }
+                .onFailure { LifaMessenger.banner("沒有成功：${it.message ?: "請換個位置再試一次"}", "備份", "upload") }
+        }
+    }
+    var wipeAsk by remember { mutableStateOf(false) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
             busy = true
@@ -196,6 +204,17 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                     }
                     Spacer(Modifier.height(6.dp))
                     NookButton("現在存一份", { scope.launch { runCatching { vm.backup.snapshotIfNeeded(force = true) }; snapTick++; LifaMessenger.banner("快照存好了", "備份", "download") } }, kind = ButtonKind.GHOST, icon = "download", enabled = !busy)
+                }
+            }
+
+            item {
+                LifaCard {
+                    Text("分享與重新開始", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Hint("「分享用匯出」只留下任務、商城、扭蛋、規則這些模板，日記、心情、帳本、角色等私人內容都會拿掉。「清空紀錄」會先自動存一份快照，再把進度歸零。")
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NookButton("分享用匯出", { templateExporter.launch("LifaOS-template.json") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "upload", small = true)
+                        NookButton("清空紀錄重新開始", { wipeAsk = true }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "refresh", small = true)
+                    }
                 }
             }
 
@@ -380,8 +399,14 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             onDelete = if (isNew) null else ({ vm.delete(c) }),
         )
     }
+    if (wipeAsk) {
+        ConfirmDialog("清空紀錄，重新開始？", "所有紀錄、進度與貨幣會歸零，任務、商城、扭蛋、角色、毛孩與帳戶設定都會留著。會先自動存一份快照，後悔了隨時能還原。", "清空並重新開始", { wipeAsk = false }) {
+            wipeAsk = false
+            scope.launch { runCatching { vm.backup.resetRecords() }.onSuccess { snapTick++; LifaMessenger.say("全新的島嶼準備好了。", "你還是你，只是行李變輕了。", who = "Lifa") }.onFailure { LifaMessenger.banner("沒有成功：${it.message}", "設定", "refresh") } }
+        }
+    }
     if (resetAsk) {
-        ConfirmDialog("數值回到預設？", "倍率、每週額度、奇遇與技能成長回到出廠值。貨幣名稱、任務、紀錄都不會變。", "回到預设".replace("设", "設"), { resetAsk = false }) {
+        ConfirmDialog("數值回到預設？", "倍率、每週額度、奇遇與技能成長回到出廠值。貨幣名稱、任務、紀錄都不會變。", "回到預設", { resetAsk = false }) {
             val r = rules
             vm.save(app.everley.lifaos.data.local.entity.GameRulesEntity(bellsName = r.bellsName, ticketsName = r.ticketsName, sealsName = r.sealsName, passExp = r.passExp), "遊戲數值")
             resetAsk = false

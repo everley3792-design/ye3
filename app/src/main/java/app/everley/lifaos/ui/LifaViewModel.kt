@@ -204,6 +204,15 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
                 if (p.noise != NoiseKind.OFF && NoisePlayer.playing.value != p.noise) NoisePlayer.play(p.noise)
             }
         }
+        // 好感度升級時說一聲
+        viewModelScope.launch {
+            var prev: Map<String, Int>? = null
+            db.mailNpcDao().observeAll().collect { list ->
+                val now = list.associate { it.id to (it.affinity / 20 + 1).coerceIn(1, 5) }
+                prev?.let { old -> list.filter { (now[it.id] ?: 0) > (old[it.id] ?: 99) }.forEach { LifaMessenger.banner("${it.name} 的好感度升到 Lv.${now[it.id]}", "神秘信箱", "heart") } }
+                prev = now
+            }
+        }
         viewModelScope.launch {
             locks.collect { now ->
                 val prev = lastLocks
@@ -323,7 +332,12 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     fun undoQuest(id: String) = launch { repo.undoQuest(id); SoundFx.play(Cue.BACK) }
     fun laterQuest(id: String) = launch { repo.setQuestStatus(id, QuestStatus.LATER); LifaMessenger.banner("放進「改天再試籃」了，想做再拿回來", "零懲罰", "leaf") }
     fun reviveQuest(id: String) = launch { repo.setQuestStatus(id, QuestStatus.OPEN) }
-    fun toggleSubtask(q: String, s: String) = launch { repo.toggleSubtask(q, s); SoundFx.play(Cue.POP) }
+    fun toggleSubtask(q: String, s: String) = launch {
+        repo.toggleSubtask(q, s); SoundFx.play(Cue.POP)
+        val quest = db.questDao().getById(q) ?: return@launch
+        if (quest.status == QuestStatus.OPEN && quest.subtasks.isNotEmpty() && quest.subtasks.all { it.done })
+            LifaMessenger.ask("「${quest.title}」的小步驟都勾完了！要把整個任務蓋上完成章嗎？", listOf("蓋章！", "再等等"), who = "任務公會") { k -> if (k == 0) completeQuest(q) }
+    }
     fun setEnergy(m: EnergyMode) = launch { repo.setEnergy(m); SoundFx.play(Cue.CHORD) }
     fun quickInput(text: String) = launch {
         when (val o = repo.applyQuickInput(text)) {
@@ -385,7 +399,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             is BuyOutcome.Cooling -> LifaMessenger.banner(
                 if (o.reason == "budget") "這週的獎勵額度到了，「${item.title}」先放進冷靜箱，下週一亮起來" else "「${item.title}」先放進冷靜箱，${app.everley.lifaos.util.TimeUtil.friendly(o.unlockAt)}可以兌換",
                 "冷靜箱", "lock",
-            )
+            ).also { app.everley.lifaos.worker.WorkScheduler.scheduleVaultUnlock(ctx, item.title, o.unlockAt) }
             is BuyOutcome.NeedBells -> LifaMessenger.banner("鈴錢還差 ${o.missing}，再蓋幾個章就到了", "商城", "bells")
             is BuyOutcome.NeedSeals -> LifaMessenger.banner("星輝印章還差 ${o.missing} 枚", "商城", "star")
             is BuyOutcome.NeedDeposit -> LifaMessenger.banner("要先存到 ${GameMath.formatNt(o.goal)}（現在 ${GameMath.formatNt(o.have)}），慢慢來", "商城", "bells")
@@ -403,7 +417,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             else -> LifaMessenger.banner("現在還不能兌換這一項", "冷靜箱", "lock")
         }
     }
-    fun releaseVault(v: CoolingVaultEntity) = launch { val g = repo.releaseVault(v.id); gainBanner(g, "放下也很棒：${v.title}", "leaf") }
+    fun releaseVault(v: CoolingVaultEntity) = launch { app.everley.lifaos.worker.WorkScheduler.cancelVaultUnlock(ctx, v.title); val g = repo.releaseVault(v.id); gainBanner(g, "放下也很棒：${v.title}", "leaf") }
     fun useRedemption(r: RedemptionEntity, used: Boolean) = launch { repo.markRedemptionUsed(r.id, used); if (used) SoundFx.play(Cue.CHORD) }
 
     private val _pullResult = MutableSharedFlow<PullOutcome.Pulled>(extraBufferCapacity = 2)

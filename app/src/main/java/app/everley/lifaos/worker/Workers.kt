@@ -83,6 +83,14 @@ class ExpeditionWorker(context: Context, params: WorkerParameters) : CoroutineWo
     }
 }
 
+/** 冷靜期結束：輕輕說一聲，不催促。 */
+class VaultWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        LifaNotifications.postTimerDone(applicationContext, "冷靜期結束了", "「${inputData.getString("title").orEmpty()}」：如果還想要，就去兌換吧；不想要了也很棒。", "vault")
+        return Result.success()
+    }
+}
+
 /**
  * 頻率小於 15 分鐘時（WorkManager 週期任務的系統下限），改用 AlarmManager 單次鏈接：
  * 每次響完再排下一次。用 setAndAllowWhileIdle，不需要「精準鬧鐘」特殊權限；省電模式下可能晚幾分鐘。
@@ -147,6 +155,13 @@ object WorkScheduler {
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(WORK_EXPEDITION + runId, ExistingWorkPolicy.REPLACE, req)
     }
+
+    fun scheduleVaultUnlock(context: Context, title: String, unlockAtIso: String) {
+        val req = OneTimeWorkRequestBuilder<VaultWorker>().setInitialDelay(TimeUtil.millisUntil(unlockAtIso).coerceAtLeast(0L) + 5_000L, TimeUnit.MILLISECONDS).setInputData(workDataOf("title" to title)).build()
+        WorkManager.getInstance(context).enqueueUniqueWork("lifa_vault_$title", ExistingWorkPolicy.REPLACE, req)
+    }
+
+    fun cancelVaultUnlock(context: Context, title: String) { WorkManager.getInstance(context).cancelUniqueWork("lifa_vault_$title") }
 
     fun cancelExpeditionReturn(context: Context, runId: String) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_EXPEDITION + runId)

@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/home/HomeScreen.kt
 package app.everley.lifaos.ui.screens.home
 
+import app.everley.lifaos.util.TimeUtil
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -286,7 +288,7 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
                 }
             },
         )
-        if (energy == EnergyMode.LOW && LifaTheme.motion.enabled) RainFx(Modifier.fillMaxSize())
+        if (LifaTheme.motion.enabled) { if (energy == EnergyMode.LOW) RainFx(Modifier.fillMaxSize()) else SeasonFx(TimeUtil.seasonOf().id, ph == "night", Modifier.fillMaxSize()) }
         val chipBg = p.surface.copy(alpha = 0.88f)
         // 天氣（點了看稱號）
         Row(
@@ -339,12 +341,38 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
 
 @Composable
 private fun RainFx(modifier: Modifier) {
-    val t = rememberInfiniteTransition(label = "rain").animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "r").value
+    val time = rememberInfiniteTransition(label = "rain").animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "r")
     Canvas(modifier) {
+        val t = time.value
         for (i in 0 until 14) {
             val x = size.width * (0.04f + i * 0.07f)
             val y = ((t + i * 0.13f) % 1f) * (size.height + 20.dp.toPx()) - 20.dp.toPx()
             drawLine(Color.White.copy(alpha = 0.7f), Offset(x, y), Offset(x - 3.dp.toPx(), y + 12.dp.toPx()), strokeWidth = 2.dp.toPx())
+        }
+    }
+}
+
+/** 跟著季節飄的東西：冬天的雪、春天的花瓣、夏夜的螢火蟲、秋天的葉子。 */
+@Composable
+private fun SeasonFx(season: String, night: Boolean, modifier: Modifier) {
+    if (season == "summer" && !night) return
+    val time = rememberInfiniteTransition(label = "season").animateFloat(0f, 1f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "s")
+    val color = when (season) { "winter" -> Color.White; "spring" -> Color(0xFFFBC6D4); "autumn" -> Color(0xFFF0A868); else -> Color(0xFFFFF29A) }
+    Canvas(modifier) {
+        val t = time.value
+        for (i in 0 until 16) {
+            val seed = (i * 0.618f) % 1f
+            val sway = kotlin.math.sin((t * 4 + seed * 6) * Math.PI * 2 / 2).toFloat()
+            if (season == "summer") {
+                val a = (kotlin.math.sin((t * 5 + seed * 7) * Math.PI * 2).toFloat() * 0.5f + 0.5f)
+                if (i < 9) drawCircle(color.copy(alpha = a * 0.9f), 2.2.dp.toPx(), Offset(size.width * ((seed + sway * 0.02f + 1f) % 1f), size.height * (0.45f + (i * 0.37f % 1f) * 0.5f)))
+                continue
+            }
+            val speed = 1 + i % 3
+            val y = ((t * speed + seed) % 1f) * (size.height + 16.dp.toPx()) - 8.dp.toPx()
+            val x = size.width * ((i * 0.377f) % 1f) + sway * 10.dp.toPx()
+            if (season == "winter") drawCircle(color.copy(alpha = 0.85f), (1.4f + i % 3 * 0.7f).dp.toPx(), Offset(x, y))
+            else rotate((t * 360f * speed + i * 40f) % 360f, Offset(x, y)) { drawOval(color.copy(alpha = 0.9f), Offset(x - 3.5.dp.toPx(), y - 2.dp.toPx()), androidx.compose.ui.geometry.Size(7.dp.toPx(), 4.dp.toPx())) }
         }
     }
 }

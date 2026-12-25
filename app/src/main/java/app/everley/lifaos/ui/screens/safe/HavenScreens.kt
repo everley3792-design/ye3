@@ -63,6 +63,7 @@ import app.everley.lifaos.data.repository.setGenderImageId
 import app.everley.lifaos.data.repository.setGenderSpectrum
 import app.everley.lifaos.data.repository.setSocialBattery
 import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.components.BarChart
 import app.everley.lifaos.ui.components.BarDatum
 import app.everley.lifaos.ui.components.BreathingHalo
@@ -235,6 +236,9 @@ private fun SanctuaryContent(scope: AppScope) {
                             PillToggle(m[0], todayMood?.mood == m[0], {
                                 val now = TimeUtil.nowIso()
                                 vm.save(JournalEntity(id = TimeUtil.newId("jn"), at = now, mood = m[0], moodLevel = m[3].toInt(), genderFlow = player.genderImageId, updatedAt = now), "情緒：${m[0]}")
+                                val e = vm.prefs.value.energy
+                                if (m[3] == "1" && e != app.everley.lifaos.data.preferences.EnergyMode.LOW) LifaMessenger.ask("記下來了。今天只要照顧最基本的就好，Lv.1 清潔也是滿分。\n要切到低電量模式嗎？任務會只推薦 1～5 分鐘的，做到還有加碼。", listOf("切到低電量", "維持現在"), who = "Lifa") { k -> if (k == 0) vm.setEnergy(app.everley.lifaos.data.preferences.EnergyMode.LOW) }
+                                if (m[3].toInt() >= 3 && e != app.everley.lifaos.data.preferences.EnergyMode.SURGE) LifaMessenger.ask("能量多的日子，記得喝水。\n要切到能量導流嗎？推薦會換成創作任務，花台幣的獎勵會先進冷靜箱。", listOf("切到導流", "維持現在"), who = "Lifa") { k -> if (k == 0) vm.setEnergy(app.everley.lifaos.data.preferences.EnergyMode.SURGE) }
                             }, Modifier.weight(1f), icon = m[1], accent = hexColor(m[2]))
                         }
                     }

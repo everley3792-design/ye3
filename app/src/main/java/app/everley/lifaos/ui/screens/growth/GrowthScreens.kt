@@ -4,6 +4,7 @@ package app.everley.lifaos.ui.screens.growth
 import app.everley.lifaos.ui.components.bool
 import androidx.compose.foundation.border
 import app.everley.lifaos.data.repository.resonanceToday
+import app.everley.lifaos.data.repository.collectionOverview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,8 +89,26 @@ fun DexScreen(scope: AppScope) {
     val fragments by vm.fragments.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf("gacha") }
     val got = pulls.map { it.prizeId }.toSet()
+    val overview by androidx.compose.runtime.produceState(emptyList<Triple<String, Int, Int>>(), pulls.size, fragments, bag) { value = vm.repo.collectionOverview() }
 
     ScreenList {
+        if (overview.isNotEmpty()) item(key = "overview") {
+            LifaCard(accent = p.star) {
+                Text("收藏總覽", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                Hint("每一格都只會增加，不會減少。慢慢收就好。", Modifier.padding(bottom = 8.dp))
+                overview.chunked(2).forEach { row ->
+                    Row(Modifier.padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        row.forEach { (name, n, total) ->
+                            Column(Modifier.weight(1f)) {
+                                Row { Text(name, style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.weight(1f)); Text("$n/$total", style = MaterialTheme.typography.labelMedium, color = p.ink2) }
+                                LifaProgressBar(if (total == 0) 0f else n.toFloat() / total, Modifier.padding(top = 4.dp), color = if (n >= total && total > 0) p.leaf else p.orange, height = 7.dp)
+                            }
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
         item { ChoiceChipRow(listOf(ChipOption("gacha", "扭蛋獎品", "gacha"), ChipOption("items", "道具", "gift"), ChipOption("frag", "碎片", "gem")), tab, { tab = it }) }
         when (tab) {
             "gacha" -> machines.forEach { m ->

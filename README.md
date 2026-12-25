@@ -18,6 +18,13 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 9.0 有什麼
+
+- 每一頁都和網頁版逐項對過：公會（奇遇卡池、即將解鎖、其他季節）、通行證三分頁、討伐名單與打擊紀錄、技能練習、工坊配方式子、公會木板揭榜／蠟印動畫、神社籤筒、依權重分格的轉盤、信紙與好感度、冒險紀週／月／年報、帳戶隔離牆與圖表、日曆月／週／日、創世調校整頁。
+- 新系統：**小花園**（13 種花草）、**我的小屋**（41 件家具、13 種壁紙地板，拖曳佈置）、**節日活動**（8 種，限定家具）、季節天氣、立繪與頭像。
+- 休息存摺與日常 EXP 軟上限（都在創世調校裡可改）。
+- 內容包 v8：任務 239、奇遇 89、Boss 15、配方 53、遠征 22、扭蛋獎品 170、印章 147。
+
 ## 建置環境
 
 | 項目 | 版本 |
@@ -28,7 +35,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24（versionName 7.3.0，資料庫版本 2） |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 9.0.0，資料庫版本 3） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |
