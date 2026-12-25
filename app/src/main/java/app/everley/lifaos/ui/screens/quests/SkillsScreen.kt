@@ -50,6 +50,7 @@ import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.Opts
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.TagPill
+import app.everley.lifaos.ui.theme.calmer
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -79,7 +80,7 @@ fun SkillsScreen(scope: AppScope) {
                     app.everley.lifaos.ui.components.TagChip("總等級 ${skills.sumOf { it.level }}", accent = p.star)
                 }
                 app.everley.lifaos.ui.components.RadarChart(
-                    skills.map { it.level.toFloat() }, skills.map { app.everley.lifaos.ui.theme.hexColor(it.colorHex) },
+                    skills.map { it.level.toFloat() }, skills.map { app.everley.lifaos.ui.theme.hexColor(it.colorHex).calmer() },
                     Modifier.fillMaxWidth().padding(vertical = 6.dp), maxValue = maxOf(10f, skills.maxOf { it.level }.toFloat()), labels = skills.map { "${it.level}" },
                 )
                 Text("任務會依標籤同時餵好幾項技能；Lv.3、5、8、10 會解鎖真的有效果的被動。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -90,7 +91,7 @@ fun SkillsScreen(scope: AppScope) {
         if (skills.isEmpty()) item { EmptyState("還沒有技能，新增一個你想慢慢養大的能力。", icon = "tree") }
         skills.forEach { s ->
             item(key = s.id) {
-                val c = hexColor(s.colorHex)
+                val c = hexColor(s.colorHex).calmer()
                 val need = GameMath.skillNeed(s.level, rules)
                 val open = expanded == s.id
                 LifaCard(accent = if (open) c else null, onClick = { expanded = if (open) "" else s.id }) {

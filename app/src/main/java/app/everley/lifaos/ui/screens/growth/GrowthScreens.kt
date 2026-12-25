@@ -69,6 +69,7 @@ import app.everley.lifaos.ui.screens.common.rarityColorHex
 import app.everley.lifaos.ui.screens.common.rewardIcon
 import app.everley.lifaos.ui.screens.common.rewardText
 import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.theme.calmer
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -117,12 +118,12 @@ fun DexCollection(scope: AppScope, tabs: @Composable () -> Unit) {
                 val pool = prizes.filter { it.machineId == m.id }
                 val n = pool.count { it.id in got }
                 item(key = "dex_" + m.id) {
-                    LifaCard(accent = hexColor(m.colorHex)) {
+                    LifaCard(accent = hexColor(m.colorHex).calmer()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(m.name, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                             Text("$n/${pool.size}", style = MaterialTheme.typography.labelLarge, color = p.ink2)
                         }
-                        LifaProgressBar(if (pool.isEmpty()) 0f else n.toFloat() / pool.size, color = hexColor(m.colorHex), height = 8.dp, modifier = Modifier.padding(vertical = 6.dp))
+                        LifaProgressBar(if (pool.isEmpty()) 0f else n.toFloat() / pool.size, color = hexColor(m.colorHex).calmer(), height = 8.dp, modifier = Modifier.padding(vertical = 6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             pool.sortedByDescending { listOf("N", "R", "SR", "SSR").indexOf(it.rarity) }.forEach { pz ->
                                 val has = pz.id in got
@@ -140,12 +141,12 @@ fun DexCollection(scope: AppScope, tabs: @Composable () -> Unit) {
                 items.forEach { d ->
                     item(key = d.id) {
                         val has = d.id in seen
-                        ListRow(if (has) d.name else "？？？", subtitle = if (has) d.desc else "還沒遇到。合成、扭蛋或遠征可能會拿到。", icon = if (has) d.icon else "eye", iconTint = hexColor(d.colorHex))
+                        ListRow(if (has) d.name else "？？？", subtitle = if (has) d.desc else "還沒遇到。合成、扭蛋或遠征可能會拿到。", icon = if (has) d.icon else "eye", iconTint = hexColor(d.colorHex).calmer())
                     }
                 }
             }
             else -> fragments.forEach { f ->
-                item(key = f.id) { ListRow(f.name, subtitle = f.desc.ifBlank { "目前 ${f.count} 個" }, icon = f.icon, iconTint = hexColor(f.colorHex), trailing = { Text("×${f.count}", style = MaterialTheme.typography.labelLarge, color = p.ink) }) }
+                item(key = f.id) { ListRow(f.name, subtitle = f.desc.ifBlank { "目前 ${f.count} 個" }, icon = f.icon, iconTint = hexColor(f.colorHex).calmer(), trailing = { Text("×${f.count}", style = MaterialTheme.typography.labelLarge, color = p.ink) }) }
             }
         }
     }
@@ -372,7 +373,7 @@ private fun WeatherCard(vm: app.everley.lifaos.ui.LifaViewModel) {
         player.resonanceToday()?.let { add(Triple("sparkle", "共鳴：${app.everley.lifaos.data.repository.LifaTags.name(it)}", p.leaf)) }
         if (TimeUtil.isNewMoonWindow()) add(Triple("moon", "新月播種", p.indigo))
         if (TimeUtil.isFullMoonWindow()) add(Triple("moon", "滿月收成", p.star))
-        buffs.filter { it.uses != 0 && (it.until.isBlank() || !TimeUtil.isPast(it.until)) }.forEach { b -> defs.firstOrNull { it.id == b.itemId }?.let { d -> add(Triple(d.icon, d.name, hexColor(d.colorHex))) } }
+        buffs.filter { it.uses != 0 && (it.until.isBlank() || !TimeUtil.isPast(it.until)) }.forEach { b -> defs.firstOrNull { it.id == b.itemId }?.let { d -> add(Triple(d.icon, d.name, hexColor(d.colorHex).calmer())) } }
     }
     LifaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {

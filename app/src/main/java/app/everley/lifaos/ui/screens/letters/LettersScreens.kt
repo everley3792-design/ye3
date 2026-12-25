@@ -80,6 +80,7 @@ import app.everley.lifaos.ui.screens.common.Hint
 import app.everley.lifaos.ui.screens.common.Opts
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.theme.calmer
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -142,7 +143,7 @@ fun MailboxScreen(scope: AppScope) {
                 item(key = l.id) {
                     val n = npcs.firstOrNull { it.id == l.npcId }
                     ListRow(
-                        l.subject, subtitle = "${n?.name ?: l.fromName.ifBlank { "夥伴" }}・${TimeUtil.friendly(l.at)}", icon = letterIcon(l.kind), iconTint = n?.colorHex?.let { hexColor(it) } ?: p.sakura,
+                        l.subject, subtitle = "${n?.name ?: l.fromName.ifBlank { "夥伴" }}・${TimeUtil.friendly(l.at)}", icon = letterIcon(l.kind), iconTint = n?.colorHex?.let { hexColor(it).calmer() } ?: p.sakura,
                         onClick = { open = l.id; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.OPEN); if (!l.read) { val id = l.id; vm.exec { readLetter(id) } } },
                         trailing = { if (!l.read) Box(Modifier.size(12.dp).clip(RoundedCornerShape(6.dp)).background(p.coral)) else if (l.reply.isNotBlank()) LifaIcon("send", "已回信", size = 16.dp, tint = p.ink3) else LifaIcon("chev", null, size = 18.dp, tint = p.ink3) },
                     )
@@ -151,7 +152,7 @@ fun MailboxScreen(scope: AppScope) {
             item { AddTile("寫一張明信片（給自己或夥伴）", { writing = true }) }
         } else if (npc == null) item { EmptyState("還沒有居民。", icon = "heart") }
         else {
-            val c = hexColor(npc.colorHex)
+            val c = hexColor(npc.colorHex).calmer()
             val canChat = npc.lastChatDate != TimeUtil.todayKey()
             item(key = "npc_" + npc.id) {
                 LifaCard(accent = c) {
@@ -247,7 +248,7 @@ fun MailboxScreen(scope: AppScope) {
 @Composable
 private fun NpcAvatar(n: MailNpcEntity, on: Boolean, unread: Boolean, onClick: () -> Unit) {
     val p = LifaTheme.colors
-    val c = hexColor(n.colorHex)
+    val c = hexColor(n.colorHex).calmer()
     Column(Modifier.width(64.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
             app.everley.lifaos.ui.components.Portrait(n.avatar, size = 54.dp, background = if (on) c else p.mix(c, 0.35f)) { LifaIcon(n.icon, null, size = 28.dp, tint = if (on) androidx.compose.ui.graphics.Color.White else p.inkOf(c)) }
@@ -265,7 +266,7 @@ private fun NpcAvatar(n: MailNpcEntity, on: Boolean, unread: Boolean, onClick: (
 @Composable
 private fun LetterSheet(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, onReply: (String) -> Unit) {
     val p = LifaTheme.colors
-    val c = n?.colorHex?.let { hexColor(it) } ?: p.sakura
+    val c = n?.colorHex?.let { hexColor(it).calmer() } ?: p.sakura
     var own by remember(l.id) { mutableStateOf(false) }
     var text by remember(l.id) { mutableStateOf("") }
     StageOverlay(onClose) {
@@ -420,7 +421,7 @@ private fun StampPage(scope: AppScope, tabs: @Composable () -> Unit) {
                 shown.forEach { a ->
                     val on = a.unlockedAt.isNotBlank()
                     val v = progress[a.stat] ?: 0
-                    val c = hexColor(a.colorHex)
+                    val c = hexColor(a.colorHex).calmer()
                     val sec = secret(a)
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (on) p.tint(c, 0.35f) else p.surface)
@@ -477,14 +478,14 @@ fun SlipListScreen(scope: AppScope) {
         when (tab) {
             "book" -> {
                 item { Hint("籤筒裡有 ${slips.size} 支籤，抽到過 ${slips.count { it.id in got }} 支。") }
-                slips.forEach { sl -> item(key = sl.id) { ListRow(sl.rank + (got[sl.id]?.let { "　×$it" } ?: ""), subtitle = sl.text, icon = "sparkle", iconTint = hexColor(sl.colorHex), onClick = { editing = sl }) } }
+                slips.forEach { sl -> item(key = sl.id) { ListRow(sl.rank + (got[sl.id]?.let { "　×$it" } ?: ""), subtitle = sl.text, icon = "sparkle", iconTint = hexColor(sl.colorHex).calmer(), onClick = { editing = sl }) } }
                 item { AddTile("新增籤詩", { creating = true }) }
             }
             "slip" -> {
                 if (draws.isEmpty()) item { EmptyState("還沒抽過籤。", icon = "scroll", action = { NookButton("去抽一支", { scope.open("fortune") }, icon = "sparkle") }) }
                 draws.sortedByDescending { it.at }.take(80).forEach { d -> item(key = d.id) {
                     val sl = slips.firstOrNull { it.id == d.slipId }
-                    ListRow(d.rank + (sl?.text?.let { "　$it" } ?: ""), subtitle = TimeUtil.friendly(d.at), icon = "scroll", iconTint = sl?.colorHex?.let { hexColor(it) } ?: LifaTheme.colors.star)
+                    ListRow(d.rank + (sl?.text?.let { "　$it" } ?: ""), subtitle = TimeUtil.friendly(d.at), icon = "scroll", iconTint = sl?.colorHex?.let { hexColor(it).calmer() } ?: LifaTheme.colors.star)
                 } }
             }
             else -> {

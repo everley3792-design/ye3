@@ -60,6 +60,7 @@ import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.Opts
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rememberNow
+import app.everley.lifaos.ui.theme.calmer
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -138,7 +139,7 @@ fun TimersScreen(scope: AppScope) {
                 ListRow(
                     pr.name,
                     subtitle = if (pr.kind == "pomodoro") "番茄鐘 ${pr.workMin}+${pr.breakMin} 分 × ${pr.rounds}" else "生活計時 ${pr.workMin} 分鐘",
-                    icon = pr.icon, iconTint = hexColor(pr.colorHex),
+                    icon = pr.icon, iconTint = hexColor(pr.colorHex).calmer(),
                     onClick = { editing = pr },
                     trailing = { IconCircleButton("play", "開始 ${pr.name}", { vm.startPreset(pr) }, background = p.mint, tint = p.onMint, size = 44.dp) },
                 )
@@ -234,7 +235,7 @@ private fun LifeTimerGrid(vm: LifaViewModel, cards: List<TimerPresetEntity>, onE
         cards.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { t ->
-                    val c = hexColor(t.colorHex)
+                    val c = hexColor(t.colorHex).calmer()
                     val running = t.endAtMs > 0
                     val paused = t.pausedLeftMs >= 0
                     val total = t.workMin * 60_000L
