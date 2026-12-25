@@ -78,6 +78,7 @@ tap_text "現在放一顆氣球"; sleep 3; shot 70_fate_b
 act 71_pass_fest pass "慶典" 2
 act 72_garden garden "空地" 3
 tap_text "幸運草　新" || echo "MISS seed"; sleep 3; shot 72_garden_planted
+tap_text "收下"; sleep 2
 tap_text "澆水"; sleep 2; shot 72_garden_watered
 act 73_room_edit room "開始佈置" 2
 adb shell input swipe 330 1050 560 1150 600; sleep 2; shot 73_room_dragged
@@ -111,15 +112,17 @@ adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE hom
 adb exec-out screencap -p > "$OUT/94_home_after.png"
 
 # 往下捲到指定文字再點
-scroll_tap() { for _ in 1 2 3 4 5 6 7 8 9; do tap_text "$1" && return 0; adb shell input swipe 540 1800 540 800 300; sleep 1; done; echo "MISS scroll $1"; return 1; }
+scroll_tap() { for _ in $(seq 1 24); do tap_text "$1" && return 0; adb shell input swipe 540 1800 540 800 300; sleep 1; done; echo "MISS scroll $1"; return 1; }
 adb shell input swipe 540 1700 540 900 300; sleep 2; shot 95_home_grid
 adb shell input swipe 540 1700 540 700 300; sleep 2; shot 96_home_more
 go dex; shot 97_dex_overview
-go sanctuary; tap_text "鬱期" || echo "MISS mood"; sleep 4; shot 98_mood_ask
-adb shell input tap 540 300; sleep 1
+go sanctuary; for _ in 1 2 3 4 5 6; do adb shell input tap 540 330; sleep 0.7; done; tap_text "收下"; sleep 1; tap_text "鬱期" || echo "MISS mood"; sleep 4; shot 98_mood_ask
+tap_text "維持現在"; sleep 2; tap_text "收下"; sleep 1
 go settings; scroll_tap "清空紀錄重新開始"; sleep 2; shot 99_wipe_ask
 tap_text "清空並重新開始" || echo "MISS wipe"; sleep 6; shot 99_wipe_done
+for _ in 1 2 3; do adb shell input tap 540 330; sleep 1; done
 go home; sleep 2; shot 99_wipe_home
+go mailbox; shot 99_wipe_mail; go guild; shot 99_wipe_guild
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true

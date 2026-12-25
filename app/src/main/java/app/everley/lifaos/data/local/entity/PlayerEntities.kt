@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
 data class PlayerStateEntity(
     @PrimaryKey val id: String = PLAYER_ID,
     val nickname: String = "Everley",
-    val signature: String = "Everley",
+    val signature: String = "埃verley",
     val bells: Int = 0,
     val tickets: Int = 0,
     val starSeals: Int = 0,
