@@ -127,6 +127,10 @@ private fun CornerTab(vm: LifaViewModel) {
     var after by rememberSaveable { mutableStateOf("") }
     val now = rememberNow(start > 0)
     val left = if (start == 0L) 300L else (300 - (now - start) / 1000).coerceAtLeast(0)
+    // 手機放在旁邊、螢幕暗掉，五分鐘到了也會叫一聲
+    val ctx = LocalContext.current
+    fun hush() = app.everley.lifaos.worker.PingReceiver.cancel(ctx, "corner")
+    androidx.compose.runtime.LaunchedEffect(start, left == 0L) { if (start > 0L && left == 0L) { hush(); SoundFx.play(Cue.CHORD); app.everley.lifaos.audio.Haptics.success(ctx) } }
     val pickBefore = rememberPhotoPick { before = it }
     val pickAfter = rememberPhotoPick { after = it }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -143,13 +147,16 @@ private fun CornerTab(vm: LifaViewModel) {
             Hint("照片只留在你的手機，不拍也可以。", Modifier.padding(top = 6.dp))
             Text("%d:%02d".format(left / 60, left % 60), style = MaterialTheme.typography.displayMedium, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
             LifaProgressBar(1f - left / 300f, color = p.leaf, height = 10.dp, modifier = Modifier.padding(vertical = 8.dp))
-            if (start == 0L) NookButton("開始五分鐘", { start = System.currentTimeMillis(); SoundFx.play(Cue.CHORD) }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true)
+            if (start == 0L) NookButton("開始五分鐘", {
+                start = System.currentTimeMillis(); SoundFx.play(Cue.CHORD)
+                app.everley.lifaos.worker.PingReceiver.at(ctx, "corner", start + 300_000L, "五分鐘到了", "停在這裡就好，沒弄完也算完成。", "house/corner")
+            }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true)
             else NookButton(if (left == 0L) "時間到，收工" else "先到這裡", {
-                val t = pick; val b = before; val a = after
+                val t = pick; val b = before; val a = after; hush()
                 vm.exec { val g = cornerDone(t, b, a); SoundFx.play(Cue.STAMP); vm.popup(RewardPopup("${t}好了", "五分鐘就是五分鐘，其他的明天再說。", "broom", "#A5D68A", g, "家")) }
                 pick = ""; start = 0L
             }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check", big = true)
-            NookButton("換一個角落", { pick = ""; start = 0L }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST)
+            NookButton("換一個角落", { hush(); pick = ""; start = 0L }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST)
         }
         if (done.isNotEmpty()) {
             SectionHeader("整理過的 ${done.size} 個角落")

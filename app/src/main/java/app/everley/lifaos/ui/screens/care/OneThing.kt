@@ -102,7 +102,8 @@ fun OneThingCard(scope: AppScope) {
     val quests by vm.quests.collectAsStateWithLifecycle()
     val locks by vm.locks.collectAsStateWithLifecycle()
     val days = vm.rows("rec_daydone") { it.recordDao().observeKind(Rec.DAYDONE) }
-    val over = days.any { it.tag == TimeUtil.todayKey() }
+    val night = TimeUtil.nightDay().toString()
+    val over = days.any { it.tag == night }
     var skip by rememberSaveable { mutableIntStateOf(0) }
     var start by remember { mutableStateOf(false) }
     var rest by remember { mutableStateOf(false) }

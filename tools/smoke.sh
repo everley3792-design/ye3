@@ -190,7 +190,7 @@ pad() {
   go home 3; calm 6; take; dpad DOWN DOWN DOWN RIGHT; sleep 1; shot 155_pad_focus
   # 工具輪自己接方向鍵；關掉之後，框要回到剛剛那一格
   adb shell input gamepad keyevent KEYCODE_BUTTON_Y; sleep 2; shot 155_pad_ring; dpad RIGHT RIGHT; shot 155_pad_ring_turn; adb shell input gamepad keyevent KEYCODE_BUTTON_B; sleep 2; shot 155_pad_back
-  adb shell input gamepad keyevent KEYCODE_BUTTON_B; sleep 2; if adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q "$PKG"; then echo "PAD B on home: stays"; else echo "PAD B on home: LEFT THE APP"; fi
+  adb shell input gamepad keyevent KEYCODE_BUTTON_B; sleep 2; FOCUS=$(adb shell dumpsys window 2>/dev/null | grep mCurrentFocus || true); case "$FOCUS" in *"$PKG"*) echo "PAD B on home: stays";; *) echo "PAD B on home: LEFT THE APP ($FOCUS)";; esac
   # 有人說話的時候：A 是下一句，上下選、A 決定，框不會跑到後面
   go sanctuary 3; calm 8; tap_text "鬱期" || echo "MISS mood pad"; sleep 1; A 1; A 1; A 1; dpad DOWN; shot 155_pad_talk; A 2; shot 155_pad_talk_done; calm 4; take
   # 按住 A 叫出快速選單

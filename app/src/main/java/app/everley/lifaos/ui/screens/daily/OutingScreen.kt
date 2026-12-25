@@ -191,8 +191,8 @@ private fun StayTab(scope: AppScope, tabs: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val co = rememberCoroutineScope()
     val all = vm.recs(KitRec.STAY).sortedByDescending { it.at }
-    val now = all.firstOrNull { it.state == "in" }
-    val past = all.filter { it.state == "out" }
+    val now = all.firstOrNull { it.state == "in" && !stayOver(it) }
+    val past = all.filter { it.state == "out" || (it.state == "in" && it.id != now?.id) }
     var own by rememberSaveable { mutableStateOf("") }
     var did by rememberSaveable { mutableStateOf(setOf<String>()) }
     val shot = app.everley.lifaos.ui.components.rememberPhotoShot(1.5f) { ref -> now?.let { vm.save(it.copy(images = it.images + ref)) } }

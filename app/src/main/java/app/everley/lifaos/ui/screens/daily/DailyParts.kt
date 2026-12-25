@@ -79,6 +79,13 @@ fun agoText(iso: String): String {
     return when (val n = TimeUtil.daysBetween(d, TimeUtil.today())) { 0L -> "今天"; 1L -> "昨天"; else -> "$n 天前" }
 }
 
+/** 在家住飯店：退房時間是隔天中午，過了就自動算退房，不用記得按。 */
+fun stayOver(r: app.everley.lifaos.data.local.entity.RecordEntity): Boolean {
+    val at = TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalDateTime() ?: return true
+    val out = (if (at.hour < 5) at.toLocalDate() else at.toLocalDate().plusDays(1)).atTime(12, 0)
+    return java.time.LocalDateTime.now().isAfter(out)
+}
+
 /** 首頁的小紙條：熱天模式、今天的節氣、快吃完的飼料。沒有事情就什麼都不顯示。 */
 @Composable
 fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
@@ -89,7 +96,7 @@ fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
     val meta = vm.recs("meta")
     val shrooms = meta.firstOrNull { it.id == app.everley.lifaos.data.repository.LAMP_NOW && it.state == "on" }?.let { app.everley.lifaos.data.repository.lampCount(app.everley.lifaos.data.repository.lampMinutes(it)) } ?: 0
     val soon = vm.recs(app.everley.lifaos.data.repository.KitRec.FRIDGE).filter { (daysLeft(it) ?: 9L) in 0L..1L }.minByOrNull { daysLeft(it) ?: 9L }
-    val stay = vm.recs(app.everley.lifaos.data.repository.KitRec.STAY).firstOrNull { it.state == "in" }
+    val stay = vm.recs(app.everley.lifaos.data.repository.KitRec.STAY).firstOrNull { it.state == "in" && !stayOver(it) }
     val term = androidx.compose.runtime.remember(today) { app.everley.lifaos.data.content.SolarTerms.on(TimeUtil.today()) }
     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         if (heat) LyingCard(vm)

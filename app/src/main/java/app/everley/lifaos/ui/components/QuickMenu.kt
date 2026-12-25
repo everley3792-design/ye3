@@ -236,7 +236,8 @@ private fun QuickMenuBody(spec: QuickSpec, remind: (String, Int) -> Unit, toTea:
     val list = if (page == "remind") buildList {
         listOf(10 to "10 分鐘後", 30 to "30 分鐘後", 60 to "1 小時後").forEach { (m, l) -> add(QuickItem(l, "clock", p.star) { remind(spec.title, m); QuickMenu.close() }) }
         if (hour < 19 * 60 + 30) add(QuickItem("今天晚上 8 點", "moon", p.indigo) { remind(spec.title, 20 * 60 - hour); QuickMenu.close() })
-        add(QuickItem("明天早上 10 點", "sun", p.orange) { remind(spec.title, 24 * 60 - hour + 600); QuickMenu.close() })
+        val (word, dawn) = app.everley.lifaos.util.TimeUtil.nextMorning()
+        add(QuickItem("$word 10 點", "sun", p.orange) { remind(spec.title, java.time.Duration.between(java.time.LocalDateTime.now(), dawn).toMinutes().toInt().coerceAtLeast(1)); QuickMenu.close() })
     } else spec.items.map { i -> QuickItem(i.label, i.icon, i.color) { QuickMenu.close(); i.action() } } + common
 
     // 手把：上下選、A 決定、B 回上一層

@@ -162,7 +162,7 @@ object WeekMath {
 /** 今天先這樣：這一天就算過完了。給一點點鈴錢，沒有任何條件。 */
 suspend fun LifaRepository.dayDone(): Gain = db.withTransaction {
     val g = Gain()
-    val d = TimeUtil.todayKey()
+    val d = TimeUtil.nightDay().toString()
     if (db.recordDao().getById("day_$d") != null) return@withTransaction g
     db.recordDao().upsert(RecordEntity("day_$d", Rec.DAYDONE, title = "今天先這樣", tag = d, at = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()))
     val early = java.time.LocalTime.now().hour in 6..17

@@ -5,6 +5,7 @@ import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -55,6 +56,10 @@ object TimeUtil {
 
     fun today(): LocalDate = LocalDate.now(zone)
     fun todayKey(): String = today().toString()
+    /** 半夜還沒睡的時候，凌晨五點以前都還算前一天。「今天先這樣」和「明天早上」照這個算，睡醒才是新的一天。 */
+    fun nightDay(): LocalDate = OffsetDateTime.now(zone).let { if (it.hour < 5) it.toLocalDate().minusDays(1) else it.toLocalDate() }
+    /** 下一個早上十點，還有它該叫什麼。 */
+    fun nextMorning(): Pair<String, LocalDateTime> = (if (nightDay() == today()) "明天早上" else "早上") to nightDay().plusDays(1).atTime(10, 0)
     fun dateOf(iso: String): LocalDate? = parse(iso)?.atZone(zone)?.toLocalDate()
     fun startOfDayIso(d: LocalDate): String = isoAt(d.atStartOfDay(zone).toInstant())
 

@@ -249,7 +249,8 @@ private fun times(): List<Pair<String, Int>> {
     val now = LocalDateTime.now()
     fun until(t: LocalDateTime) = Duration.between(now, t).toMinutes().toInt().coerceAtLeast(1)
     val eight = now.toLocalDate().atTime(LocalTime.of(20, 0))
-    return listOfNotNull("一小時後" to 60, if (now.isBefore(eight.minusMinutes(30))) "今晚八點" to until(eight) else null, "明天早上十點" to until(now.toLocalDate().plusDays(1).atTime(10, 0)), "三天後" to until(now.toLocalDate().plusDays(3).atTime(14, 0)))
+    val dawn = TimeUtil.nextMorning()
+    return listOfNotNull("一小時後" to 60, if (now.isBefore(eight.minusMinutes(30))) "今晚八點" to until(eight) else null, "${dawn.first}十點" to until(dawn.second), "三天後" to until(now.toLocalDate().plusDays(3).atTime(14, 0)))
 }
 private fun remind(ctx: android.content.Context, vm: LifaViewModel, title: String, minutes: Int) { vm.save(Reminders.once(title, minutes)); app.everley.lifaos.ui.screens.care.remindSaid(ctx, title, "到時候叫你") }
 
