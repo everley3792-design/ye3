@@ -216,14 +216,16 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     val argId = tabArg.substringBefore('/')
     // 收起來的 App 從搜尋打開時，還是照樣顯示
     val apps = NavMemory.ordered(context, hubId).let { l -> if (argId.isNotBlank() && l.none { it.id == argId }) l + listOfNotNull(AppRegistry.get(argId)?.takeIf { it.hubId == hubId }) else l }
-    if (hub == null || apps.isEmpty()) { LaunchedEffect(hubId) { onHome() }; return }
+    // 這一區只剩全螢幕的 App（或全收起來了）：直接打開它，沒有就回首頁
+    val first = apps.firstOrNull { !it.full }
+    if (hub == null || first == null) { LaunchedEffect(hubId) { onHome(); apps.firstOrNull()?.let { openApp(it.id) } }; return }
     val argApp = tabArg.substringBefore('/')
     val argSub = if (tabArg.contains('/')) tabArg.substringAfter('/') else ""
     var current by rememberSaveable(hubId, tabArg) {
-        mutableStateOf(argApp.takeIf { a -> apps.any { it.id == a && !it.full } } ?: NavMemory.hubLast(context, hubId).takeIf { a -> apps.any { it.id == a && !it.full } } ?: apps.first { !it.full }.id)
+        mutableStateOf(argApp.takeIf { a -> apps.any { it.id == a && !it.full } } ?: NavMemory.hubLast(context, hubId).takeIf { a -> apps.any { it.id == a && !it.full } } ?: first.id)
     }
     LaunchedEffect(current) { NavMemory.noteOpen(context, current); onShown(current) }
-    val app = apps.first { it.id == current }
+    val app = apps.firstOrNull { it.id == current } ?: first
     val badges by vm.badges.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(app.header, app.icon, onBack = onHome)
@@ -243,7 +245,7 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
             val a = apps.firstOrNull { it.id == cur } ?: app
             Box(Modifier.fillMaxSize()) {
                 a.content(
-                    AppScope(vm, open = { id -> if (AppRegistry.hubOf(id.substringBefore('/')) == hubId && '/' !in id && AppRegistry.get(id)?.full != true) current = id.substringBefore('/') else openApp(id) }, home = onHome, sub = if (cur == argApp) argSub else ""),
+                    AppScope(vm, open = { id -> if (apps.any { it.id == id && !it.full }) current = id else openApp(id) }, home = onHome, sub = if (cur == argApp) argSub else ""),
                 )
             }
         }

@@ -296,7 +296,11 @@ private fun FolioTool(scope: AppScope, favs: List<RecordEntity>) {
             "prices_en" to cfg.d("prices_en").lines().filter { it.isNotBlank() }.ifEmpty { ArtDesk.PRICE_ROWS.map { "${it.first} | " } }, "terms_en" to cfg.d("terms_en").lines().filter { it.isNotBlank() }.ifEmpty { ArtDesk.TERMS_EN },
         ),
         onDismiss = { edit = false }, icon = "wallet", isNew = false,
-        onSave = { v -> fun j(k: String) = v.list(k).filter { !it.trim().endsWith("|") }.joinToString("\n"); vm.save(cfg.with("prices" to j("prices"), "terms" to j("terms"), "prices_en" to j("prices_en"), "terms_en" to j("terms_en"))); null },
+        onSave = { v ->
+            val j = { k: String -> v.list(k).filter { !it.trim().endsWith("|") }.joinToString("\n") }
+            vm.save(cfg.with("prices" to j("prices"), "terms" to j("terms"), "prices_en" to j("prices_en"), "terms_en" to j("terms_en")))
+            null
+        },
     )
 }
 
