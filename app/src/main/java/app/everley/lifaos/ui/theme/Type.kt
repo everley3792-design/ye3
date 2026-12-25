@@ -34,6 +34,8 @@ fun lifaTypography(scale: Float = 1f): Typography {
     fun s(size: Double, weight: FontWeight, line: Double, track: Double = 0.0) = TextStyle(
         fontFamily = f, fontWeight = weight, fontSize = (size * scale).sp, lineHeight = (line * scale).sp,
         letterSpacing = if (track == 0.0) TextUnit.Unspecified else track.sp,
+        // 粉圓的字框比較矮：行高上下都保留、字放正中間，標題和小字才不會黏在一起
+        lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None),
     )
     return Typography(
         displayLarge = s(58.0, FontWeight.Bold, 60.0, 1.0),

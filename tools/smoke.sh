@@ -111,6 +111,8 @@ adb exec-out screencap -p > "$OUT/93_low_energy.png"
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE home >/dev/null; sleep 3
 adb exec-out screencap -p > "$OUT/94_home_after.png"
 
+# 黃昏主題與大字，確認新配色在深色也清楚
+go settings; tap_text "黃昏星空"; sleep 2; go home; sleep 1; shot 69_dusk_home; go guild; shot 69_dusk_guild; go shop; shot 69_dusk_shop; go settings; tap_text "島嶼晨光"; sleep 1
 # 往下捲到指定文字再點
 scroll_tap() { for _ in $(seq 1 24); do tap_text "$1" && return 0; adb shell input swipe 540 1800 540 800 300; sleep 1; done; echo "MISS scroll $1"; return 1; }
 adb shell input swipe 540 1700 540 900 300; sleep 2; shot 95_home_grid

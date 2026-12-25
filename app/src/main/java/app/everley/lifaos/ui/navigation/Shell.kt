@@ -105,13 +105,13 @@ fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifi
                 }
             }
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(5.dp))
         CurrencyPill("bells", player.bells, p.orange, p.inkOf(p.wood), Currency.bells)
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(5.dp))
         CurrencyPill("ticket", player.tickets, p.indigo, p.inkOf(p.indigo), Currency.tickets)
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(5.dp))
         SmallRound(if (prefs.sound) "sound" else "mute", if (prefs.sound) "關閉音效" else "開啟音效", p.surface, p.ink) { vm.exec { vm.prefsStore.setSound(!prefs.sound) } }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(5.dp))
         SmallRound("umbrella", "逃離現實 3 分鐘", p.mix(p.ice, 0.22f), p.inkOf(p.ice), onEscape)
     }
 }
@@ -119,7 +119,7 @@ fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifi
 @Composable
 private fun MiniTag(text: String, color: Color, icon: String? = null) {
     val p = LifaTheme.colors
-    Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(color, 0.30f)).padding(horizontal = 7.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(color, 0.30f)).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) { LifaIcon(icon, null, size = 10.dp, tint = p.inkOf(color)); Spacer(Modifier.width(3.dp)) }
         Text(text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = p.inkOf(color), maxLines = 1)
     }
@@ -136,10 +136,10 @@ private fun CurrencyPill(icon: String, value: Int, iconColor: Color, textColor: 
     }
     Row(
         Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }.clip(RoundedCornerShape(50)).background(p.surface)
-            .padding(start = 6.dp, end = 9.dp, top = 5.dp, bottom = 5.dp).semantics { contentDescription = "$label $value" },
+            .padding(start = 6.dp, end = 8.dp, top = 5.dp, bottom = 5.dp).semantics { contentDescription = "$label $value" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LifaIcon(icon, null, size = 20.dp, tint = iconColor)
+        LifaIcon(icon, null, size = 18.dp, tint = iconColor)
         Spacer(Modifier.width(3.dp))
         val shown by androidx.compose.animation.core.animateIntAsState(value, tween(if (motion) 650 else 0), label = "roll")
         Text("%,d".format(shown), style = MaterialTheme.typography.labelLarge.copy(fontFamily = Fredoka), color = textColor)
@@ -149,7 +149,7 @@ private fun CurrencyPill(icon: String, value: Int, iconColor: Color, textColor: 
 @Composable
 private fun SmallRound(icon: String, label: String, bg: Color, tint: Color, onClick: () -> Unit) {
     Box(
-        Modifier.size(36.dp).clip(CircleShape).background(bg).pressable(onClick).semantics { contentDescription = label },
+        Modifier.size(34.dp).clip(CircleShape).background(bg).pressable(onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { LifaIcon(icon, null, size = 22.dp, tint = tint) }
 }

@@ -305,7 +305,7 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
     val delays = mapOf("cl1" to -8f, "cl2" to -30f, "bd1" to -4f, "bd2" to -9f)
     Box(Modifier.fillMaxWidth().height(134.dp).clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 34.dp)).background(p.surface).padding(4.dp).clip(RoundedCornerShape(topStart = 36.dp, topEnd = 32.dp, bottomEnd = 38.dp, bottomStart = 30.dp))) {
         SvgArt(
-            sky, Modifier.fillMaxSize(), periodMs = 13_000, fill = true,
+            sky, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(heroColors(ph).let { listOf(hexColor(it.first), hexColor(it.second)) })), periodMs = 13_000, fill = true,
             anim = { cls, t ->
                 when (cls) {
                     "sunb" -> { val k = 1f + 0.10f * (kotlin.math.sin(t / 6.5f * Math.PI * 2).toFloat() * 0.5f + 0.5f); SvgAnim(scaleX = k, scaleY = k) }
@@ -416,19 +416,19 @@ private fun SeasonFx(season: String, night: Boolean, modifier: Modifier) {
 }
 
 /** 網頁版 heroScene 的同一張 SVG（358×122）。 */
+/** 天空由上到下的兩個顏色。 */
+private fun heroColors(ph: String): Pair<String, String> = when (ph) { "dawn" -> "#FFCFB2" to "#FFE9C8"; "day" -> "#93DBF3" to "#DDF6F6"; "dusk" -> "#F9A285" to "#FFD6A0"; else -> "#2B3066" to "#555CA4" }
+
 private fun heroSky(hr: Float, ph: String): String {
     val day = hr >= 6 && hr < 18
-    val (top, low) = when (ph) { "dawn" -> "#FFCFB2" to "#FFE9C8"; "day" -> "#93DBF3" to "#D3F3F6"; "dusk" -> "#F9A285" to "#FFD6A0"; else -> "#2B3066" to "#555CA4" }
+    val top = heroColors(ph).first
     val tt = if (day) (hr - 6) / 12 else ((if (hr >= 18) hr - 18 else hr + 6) / 12)
     val fx = "%.1f".format(java.util.Locale.US, 36 + tt * 286)
     val fy = "%.1f".format(java.util.Locale.US, minOf(78f, (100 - kotlin.math.sin(Math.PI * tt) * 72).toFloat()))
     val stars = if (day) "" else listOf(40 to 24, 98 to 12, 160 to 34, 230 to 16, 300 to 30, 330 to 52, 70 to 48, 190 to 14, 268 to 46).joinToString("") { (a, b) -> """<circle class="tw" cx="$a" cy="$b" r="1.7" fill="#FFF6C8"/>""" }
     val orb = if (day) """<g transform="translate($fx $fy)"><circle r="29" fill="#FFF0B5" opacity=".5"/><circle class="sunb" r="17" fill="#FFD65E"/></g>"""
     else """<g transform="translate($fx $fy)"><circle r="26" fill="#FFF6C8" opacity=".16"/><circle r="15" fill="#FFF3C0"/><circle cx="6" cy="-4" r="13" fill="$top"/></g>"""
-    // 天空分四層，從上到下慢慢變亮
-    val c = { a: Float -> val x = androidx.compose.ui.graphics.lerp(hexColor(top), hexColor(low), a); "#%02X%02X%02X".format((x.red * 255).toInt(), (x.green * 255).toInt(), (x.blue * 255).toInt()) }
-    val bands = (0 until 12).joinToString("") { """<rect x="-20" y="${-20 + it * 10}" width="400" height="${if (it == 11) 60 else 11}" fill="${c(it / 11f)}"/>""" }
-    return """<svg viewBox="0 0 358 122">$bands$stars$orb</svg>"""
+    return """<svg viewBox="0 0 358 122">$stars$orb</svg>"""
 }
 
 private fun heroMove(ph: String): String {

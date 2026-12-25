@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -83,7 +84,8 @@ fun Modifier.focusRing(source: InteractionSource, radius: Dp, gap: Dp = 4.dp): M
 class PillMotion {
     val left = Animatable(0f)
     val right = Animatable(0f)
-    var ready = false
+    /** 已經就位、可以畫了（用 State，就位的那一刻會自動重畫） */
+    var ready by androidx.compose.runtime.mutableStateOf(false)
 }
 
 @Composable

@@ -38,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
@@ -215,5 +216,13 @@ fun Chip(
 @Composable
 fun chipOnColor(): Color {
     val p = LifaTheme.colors
-    return if (p.isDark) p.sel else androidx.compose.ui.graphics.lerp(LifaTheme.app, Color(0xFF3F5A3A), 0.34f)
+    if (p.isDark) return p.sel
+    val app = LifaTheme.app
+    return remember(app) {
+        // 保持原本的色相，一點一點壓深，直到白字看得清楚
+        var c = app
+        var i = 0
+        while (i < 14 && 1.05f / (c.luminance() + 0.05f) < 3.3f) { c = Color(c.red * 0.94f, c.green * 0.93f, c.blue * 0.94f); i++ }
+        c
+    }
 }
