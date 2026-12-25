@@ -69,6 +69,7 @@ object AppRegistry {
         AppDef("art", "作品", "palette", "#F08FA8", "workshop", "作品") { app.everley.lifaos.ui.screens.studio.ArtScreen(it) },
         AppDef("batch", "設計批次", "grid", "#8B9DF2", "workshop", "設計批次") { app.everley.lifaos.ui.screens.studio.BatchScreen(it) },
         AppDef("desk", "接案桌", "desk", "#C98F4E", "workshop", "接案桌") { app.everley.lifaos.ui.screens.studio.DeskScreen(it) },
+        AppDef("kit", "創作工具箱", "bulb", "#F49AB5", "workshop", "創作工具箱") { app.everley.lifaos.ui.screens.studio.KitScreen(it) },
         AppDef("craft", "鍊金工坊", "hammer", "#D98F3E", "workshop", "鍊金工坊") { CraftScreen(it) },
         AppDef("bag", "道具袋", "gift", "#E0A048", "workshop", "道具袋") { BagScreen(it) },
         AppDef("expedition", "心靈遠征", "compass", "#4FB6E8", "workshop", "心靈遠征") { ExpeditionScreen(it) },

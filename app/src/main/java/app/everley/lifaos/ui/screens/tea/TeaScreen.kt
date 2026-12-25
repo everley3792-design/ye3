@@ -168,7 +168,7 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
     CompositionLocalProvider(LocalCast provides cast) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                val bare = nav.top.startsWith("story/") || nav.top.startsWith("compose") || nav.top == "chat" || nav.top.startsWith("together")
+                val bare = nav.top.startsWith("story/") || nav.top.startsWith("compose") || nav.top == "chat" || nav.top.startsWith("together") || nav.top.startsWith("corner/")
                 val motion = LifaTheme.motion.enabled
                 AnimatedContent(
                     nav.top, Modifier.weight(1f).fillMaxWidth(), label = "tea",
@@ -206,6 +206,7 @@ private fun TeaRoute(r: String, d: TeaData) {
         "story" -> TeaStory(d, arg)
         "notif" -> TeaNotif(d)
         "together" -> TeaTogether(d)
+        "corner" -> TeaCorner(d, arg)
         "forms" -> TeaForms(d)
         "voices" -> TeaVoices(d)
         "book" -> TeaBookPage(d)
@@ -344,6 +345,7 @@ private fun StoryRow(d: TeaData) {
         }
         item { StoryDot(cast.her.name, { Wreath(76.dp, cast.her.color, hers.any { !it.seen }) { FaceDot(cast.her, 60.dp) } }) { if (hers.isNotEmpty()) d.nav.go("story/${TeaWho.HER}") else d.nav.go("her") } }
         item { StoryDot("一起待著", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.star, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon("two", null, size = 46.dp) } }) { d.nav.go("together") } }
+        item { StoryDot("角落", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.leaf, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon("desk", null, size = 44.dp) } }) { d.nav.go("corner") } }
         item { StoryDot("形象卡", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.indigo, 0.24f)), contentAlignment = Alignment.Center) { LifaIcon("feather", null, size = 44.dp) } }) { d.nav.go("forms") } }
         item { StoryDot("回憶月冊", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.sakura, 0.28f)), contentAlignment = Alignment.Center) { LifaIcon("book", null, size = 44.dp) } }) { d.nav.go("book") } }
     }

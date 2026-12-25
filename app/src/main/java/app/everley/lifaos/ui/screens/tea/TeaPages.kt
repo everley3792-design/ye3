@@ -163,9 +163,16 @@ fun TeaProfile(d: TeaData, who: String) {
                 if (mine) NookButton("編輯檔案", { d.openApp("passport") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit") else NookButton("傳訊息", { d.nav.go("chat") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "chat")
                 NookButton(if (mine) "看${cast.her.name}的頁面" else "回到我的頁面", { SoundFx.play(Cue.XYLO); d.nav.go(if (mine) "her" else "me") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
             }
+            if (!mine) d.vm.rows("rec_herwear") { it.recordDao().observeKind("herwear") }.firstOrNull { it.id == d.meta.r.d("wear") }?.let { w ->
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(f.color, 0.18f)).clickable { d.nav.go("corner/closet") }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Pic(w.images.firstOrNull().orEmpty(), Modifier.size(54.dp).clip(RoundedCornerShape(17.dp)), edge = 220)
+                    Column(Modifier.padding(start = 12.dp)) { Text("今天穿：${w.title}", style = MaterialTheme.typography.titleSmall, color = p.ink); Text("你畫給她的", style = MaterialTheme.typography.labelSmall, color = p.ink2) }
+                }
+            }
             if (!mine) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton("替她貼一則", { d.nav.go("compose/her") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus")
                 NookButton("形象卡", { d.nav.go("forms") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather")
+                NookButton("角落", { d.nav.go("corner") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "desk")
             }
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 highlights.forEach { (name, l) ->
