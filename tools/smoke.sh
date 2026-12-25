@@ -184,6 +184,9 @@ part12() {
 part122() {
   go home 3; calm 14; take; go guild; calm 4; take; dump; find_at text "今天三件"; adb shell input swipe 540 1500 540 1500 900; sleep 2; shot 150_quick_card; tap_text "等一下提醒我" || echo "MISS quick remind"; sleep 2; shot 150_quick_remind; tap_text "10 分鐘後" || echo "MISS 10min"; sleep 2; shot 150_quick_done
   go remind; shot 150_remind_once
+  echo "ALARM: $(adb shell dumpsys alarm | grep -A4 'lifaos/.worker.RemindReceiver' | grep -m1 -oE 'window=[^ ]*|exactAllowReason=[^ ]*' | tr '\n' ' ')"
+  # 上船之後離開，十五分鐘後要自己通知
+  go boat 3; for _ in 1 2 3; do tap_text "上船，坐十五分鐘" && break; up 1600 1200; done; sleep 2; shot 150_boat_on
   go guild; hold_text "計時器" || echo "MISS hold tab"; sleep 2; shot 151_tab_menu; tap_text "放進首頁的資料夾" || echo "MISS folder pick"; sleep 2; shot 151_folder_pick; tap_text "開一個新的"; sleep 2
   go home; for _ in 1 2 3; do up 1700 1100; tap_desc "整理 App" && break; done; sleep 2; shot 152_arrange; tap_text "資料夾"; sleep 2; shot 152_folders; tap_text "新的資料夾"; sleep 2; shot 152_folder_new; back; back
   go home 2; up 1700 900; shot 153_home_folder; for _ in 1 2; do tap_desc "資料夾 計時器" && break; up 1700 1200; done; sleep 2; shot 153_folder_open; back
@@ -300,6 +303,8 @@ wrap() {
   up 1700 1250; shot 118_one_thing; dump
   if find_at content-desc "按住三秒開始"; then adb shell input swipe $X $Y $X $Y 3500; shot 118_countdown; sleep 5; shot 118_two_min; adb shell input keyevent 4; else echo "MISS hold"; fi
   sleep 1; scroll_tap "今天先這樣" 3; sleep 4; shot 118_daydone; adb shell input tap 540 300; sleep 2; shot 118_after; tap_text "今天有電了"; sleep 2
+  # 十分鐘後的提醒、小船靠岸，這時候都應該響過了
+  echo "RANG:"; adb shell dumpsys notification --noredact | grep -oE 'android.title=String \([^)]*\)' | sort | uniq -c
   # 黃昏主題，確認新配色在深色也清楚
   go settings; tap_text "黃昏星空"; sleep 2; go home; sleep 1; shot 69_dusk_home; go guild; shot 69_dusk_guild; go shop; shot 69_dusk_shop; go tea; shot 69_dusk_tea; go settings; tap_text "島嶼晨光"; sleep 1
   # 冷啟動時間（三次）與啟動過程取樣
