@@ -51,7 +51,7 @@ class MainActivity : FragmentActivity() {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
             LaunchedEffect(prefs.hideRecents) { hideFromRecents(prefs.hideRecents) }
             LaunchedEffect(prefs.padSwap, prefs.anim) { app.everley.lifaos.ui.pad.PadBus.swapAB = prefs.padSwap; app.everley.lifaos.ui.pad.PadBus.motion = prefs.anim }
-            QuickHide(prefs.quickHide) { vm.lockHaven(); moveTaskToBack(true) }
+            QuickHide(prefs.quickHide) { app.everley.lifaos.audio.VoiceNotes.stopPlay(); app.everley.lifaos.audio.Speak.stop(); vm.lockHaven(); moveTaskToBack(true) }
             LifaTheme(mode = prefs.theme, lowStim = prefs.lowStim, fontScale = prefs.fontScale, anim = prefs.anim) {
                 app.everley.lifaos.ui.components.BarsTone(LifaTheme.colors.isDark)
                 NotificationPermissionOnce()
