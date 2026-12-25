@@ -75,6 +75,7 @@ import app.everley.lifaos.ui.components.rememberSnapper
 import app.everley.lifaos.ui.components.snap
 import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.theme.calmer
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -101,7 +102,7 @@ fun TeaExplore(d: TeaData) {
                 if (places.isNotEmpty()) Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     places.forEach { c ->
                         val n = feed.count { it.place == c.title }
-                        Column(Modifier.width(132.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(hexColor(c.colorHex), 0.34f)).clickable { SoundFx.play(Cue.TAP); d.nav.go("place/${c.title}") }.padding(14.dp)) {
+                        Column(Modifier.width(132.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(hexColor(c.colorHex).calmer(), 0.34f)).clickable { SoundFx.play(Cue.TAP); d.nav.go("place/${c.title}") }.padding(14.dp)) {
                             LifaIcon("compass", null, size = 30.dp)
                             Text(c.title, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                             Text(if (n > 0) "$n 則回憶" else "還沒打卡", style = MaterialTheme.typography.labelSmall, color = p.ink2)

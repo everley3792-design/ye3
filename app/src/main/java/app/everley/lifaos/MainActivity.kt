@@ -38,7 +38,14 @@ class MainActivity : FragmentActivity() {
     private lateinit var pad: app.everley.lifaos.ui.pad.PadFocus
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // 下面的導覽列整條透明，紙的花紋一路鋪到底；字和圖示的深淺由 BarsTone 決定。
+        // Android 7 的圖示只有白色，墊一層半透明的深色才看得到
+        val clear = android.graphics.Color.TRANSPARENT
+        enableEdgeToEdge(
+            androidx.activity.SystemBarStyle.auto(clear, clear),
+            if (Build.VERSION.SDK_INT >= 26) androidx.activity.SystemBarStyle.auto(clear, clear) else androidx.activity.SystemBarStyle.dark(0x801B1B1B.toInt()),
+        )
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         app.everley.lifaos.ui.art.IconArt.warmUp(this)
         app.everley.lifaos.ui.art.HeroArt.warmUp(this)
         super.onCreate(savedInstanceState)
