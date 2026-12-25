@@ -80,6 +80,7 @@ fun CropDialog(uri: Uri, aspect: Float, round: Boolean, onDone: (String) -> Unit
     var busy by remember { mutableStateOf(false) }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        BarsTone(true)
         Column(Modifier.fillMaxSize().background(Color(0xFF2B2318)).statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("拖一拖、捏一捏，放到剛好的位置", style = MaterialTheme.typography.titleMedium, color = Color(0xFFFFF6DC), modifier = Modifier.padding(top = 18.dp, bottom = 10.dp))
             Box(Modifier.fillMaxWidth().weight(1f).onSizeChanged { box = it }.clipToBounds(), contentAlignment = Alignment.Center) {

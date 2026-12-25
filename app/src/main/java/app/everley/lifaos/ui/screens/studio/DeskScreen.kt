@@ -365,6 +365,7 @@ fun CommissionFlow(vm: LifaViewModel, b: BountyEntity, onClose: () -> Unit) {
     val due = b.due.ifBlank { if (en) "(date)" else "（日期）" }
     fun fill(t: String) = ArtDesk.fill(t, b.title, GameMath.formatNt(b.priceTwd), GameMath.formatNt(if (b.depositTwd > 0) b.depositTwd else b.priceTwd / 2), GameMath.formatNt((b.priceTwd - if (b.depositPaid) b.depositTwd else 0).coerceAtLeast(0)), due)
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        app.everley.lifaos.ui.components.BarsTone(p.isDark)
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("back", "返回", onClose)

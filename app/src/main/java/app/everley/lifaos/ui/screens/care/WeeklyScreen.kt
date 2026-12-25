@@ -204,6 +204,7 @@ private fun DoctorPage(vm: LifaViewModel, f: List<DayFacts>, notes: List<RecordE
     val reminds = vm.rows("rec_remind") { it.recordDao().observeKind(Rec.REMIND) }.filter { it.tag == "med" }
     val ink = Color(0xFF4A3A2C); val soft = Color(0xFF86725E)
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        app.everley.lifaos.ui.components.BarsTone(p.isDark)
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("back", "返回", onClose); Text("給醫師的一頁", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f).padding(start = 10.dp))

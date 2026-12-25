@@ -53,6 +53,7 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(prefs.padSwap, prefs.anim) { app.everley.lifaos.ui.pad.PadBus.swapAB = prefs.padSwap; app.everley.lifaos.ui.pad.PadBus.motion = prefs.anim }
             QuickHide(prefs.quickHide) { vm.lockHaven(); moveTaskToBack(true) }
             LifaTheme(mode = prefs.theme, lowStim = prefs.lowStim, fontScale = prefs.fontScale, anim = prefs.anim) {
+                app.everley.lifaos.ui.components.BarsTone(LifaTheme.colors.isDark)
                 NotificationPermissionOnce()
                 val host: @Composable () -> Unit = { LifaNavHost(vm, pendingRoute.value, onRouteHandled = { pendingRoute.value = null }) }
                 if (prefs.lockAll) app.everley.lifaos.ui.components.PaperBackground { app.everley.lifaos.ui.screens.safe.PinGate(vm, host) } else host()

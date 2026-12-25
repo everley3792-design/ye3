@@ -64,6 +64,24 @@ fun Modifier.squish(source: InteractionSource, to: Float = 0.94f, enabled: Boole
     return graphicsLayer { scaleX = s.value; scaleY = s.value }
 }
 
+/** 狀態列與導覽列的字：底色暗就用亮字。放在 Dialog 裡就改 Dialog 的視窗，不然改整個畫面的；離開時換回原本的。 */
+@Composable
+fun BarsTone(dark: Boolean) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val window = remember(view) {
+        (view as? androidx.compose.ui.window.DialogWindowProvider ?: view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+            ?: generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()?.window
+    }
+    androidx.compose.runtime.DisposableEffect(window, dark) {
+        val c = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView) }
+        val a = c?.isAppearanceLightStatusBars ?: true
+        val b = c?.isAppearanceLightNavigationBars ?: true
+        c?.isAppearanceLightStatusBars = !dark
+        c?.isAppearanceLightNavigationBars = !dark
+        onDispose { c?.isAppearanceLightStatusBars = a; c?.isAppearanceLightNavigationBars = b }
+    }
+}
+
 /** 按住時浮出的黃色選取框（掌機游標的感覺）。 */
 @Composable
 fun Modifier.focusRing(source: InteractionSource, radius: Dp, gap: Dp = 4.dp): Modifier {

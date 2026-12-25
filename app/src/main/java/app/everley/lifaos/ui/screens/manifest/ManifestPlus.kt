@@ -133,7 +133,7 @@ fun EvidenceScreen(scope: AppScope) {
 
 // ───────────────────────────── 夢想家 ─────────────────────────────
 
-private val PLACES = listOf("臥室" to "bed", "浴室" to "drop", "畫室" to "palette", "廚房" to "bowl", "客廳" to "sofa", "窗戶" to "window", "冷氣" to "snow", "陽台" to "flower", "毛孩房" to "paw", "門口" to "door")
+private val PLACES = listOf("臥室" to "bed", "浴室" to "drop", "畫室" to "palette", "廚房" to "teapot", "客廳" to "sofa", "窗戶" to "window", "冷氣" to "snow", "陽台" to "flower", "毛孩房" to "paw", "門口" to "door")
 
 /** 夢想家設計簿：一間一間用文字和圖片拼出來，睡前可以直接走進去。 */
 @Composable
@@ -220,7 +220,7 @@ fun SatsScreen(scope: AppScope) {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(p.indigo, 0.26f) else p.surface).clickable(role = Role.RadioButton) { pick = s.title; SoundFx.play(Cue.TAP) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (s.pic.isNotBlank()) Pic(s.pic, Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)), edge = 220) else LifaIcon("lotus", null, Modifier.padding(12.dp), size = 40.dp)
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text(s.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(s.body.replace("\n", " ").take(48)) }
+                    Column(Modifier.weight(1f)) { Text(s.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(s.body.replaceFirst("\n", "").replace("\n", "、").let { if (it.length > 46) it.take(45) + "……" else it }) }
                     if (on) LifaIcon("check", null, size = 22.dp, tint = p.leaf)
                 }
             }
@@ -233,6 +233,7 @@ fun SatsScreen(scope: AppScope) {
 private fun NightRun(vm: LifaViewModel, s: NightScene, line: String, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val view = LocalView.current
+        app.everley.lifaos.ui.components.BarsTone(true)
         DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
         BackHandler { onClose() }
         var phase by remember { mutableStateOf(0) }

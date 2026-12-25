@@ -148,6 +148,7 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
     val sps = vm.rows("species") { it.speciesDao().observeAll() }
     val bts = vm.rows("bounties") { it.bountyDao().observeAll() }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        app.everley.lifaos.ui.components.BarsTone(p.isDark)
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("back", "返回", onClose)

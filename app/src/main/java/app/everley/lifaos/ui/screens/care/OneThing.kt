@@ -189,6 +189,7 @@ fun StartStage(title: String, onClose: () -> Unit, onDone: () -> Unit) {
     val view = LocalView.current
     androidx.compose.runtime.DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        app.everley.lifaos.ui.components.BarsTone(p.isDark && n <= 0)
         Column(Modifier.fillMaxSize().background(if (n > 0) p.star else p.paper).statusBarsPadding().navigationBarsPadding().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             if (n > 0) {
                 Text("$n", fontFamily = Fredoka, fontSize = 190.sp, color = p.onStar, modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value })
@@ -218,6 +219,7 @@ fun DayDoneStage(vm: LifaViewModel, already: Boolean, onClose: () -> Unit) {
     val fade = remember { Animatable(0f) }
     LaunchedEffect(Unit) { SoundFx.play(Cue.SOFT); if (!already) vm.act("今天先這樣", "moon") { dayDone() }; fade.animateTo(1f, tween(1400)) }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        app.everley.lifaos.ui.components.BarsTone(true)
         Box(Modifier.fillMaxSize().background(Color(0xFF2E2A45)).clickable(role = Role.Button, onClick = onClose)) {
             Pic("art:lamp_only", Modifier.align(Alignment.Center).size(320.dp).clip(CircleShape).graphicsLayer { alpha = fade.value }, edge = 820, background = Color.Transparent)
             Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 34.dp, vertical = 54.dp).graphicsLayer { alpha = fade.value }, horizontalAlignment = Alignment.CenterHorizontally) {

@@ -128,7 +128,12 @@ fun DexArt(r: RecordEntity, size: Dp, modifier: Modifier = Modifier) {
     if (uri.isBlank()) { Box(modifier.size(size), contentAlignment = Alignment.Center) { LifaIcon(r.tag.ifBlank { "leaf" }, null, size = size * 0.6f, tint = if (seen) p.ink else p.ink3) }; return }
     val img = rememberPic(uri, if (size > 120.dp) 480 else 220)
     Box(modifier.size(size).then(if (art.isBlank()) Modifier.clip(RoundedCornerShape(size * 0.22f)) else Modifier)) {
-        if (img != null) Image(img, r.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (seen) null else ColorFilter.tint(p.mix(p.ink, 0.22f)))
+        // 天氣是整張圓角小圖，塗成影子會變一塊方塊，所以改成淡淡的灰階
+        val whole = art.startsWith("s") && art.drop(1).all { it.isDigit() }
+        if (img != null) Image(
+            img, r.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (!seen && whole) 0.4f else 1f,
+            colorFilter = when { seen -> null; whole -> ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0.08f) }); else -> ColorFilter.tint(p.mix(p.ink, 0.22f)) },
+        )
     }
 }
 

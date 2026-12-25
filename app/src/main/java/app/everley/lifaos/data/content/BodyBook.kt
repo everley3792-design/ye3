@@ -8,7 +8,7 @@ object BodyBook {
     data class Clean(val id: String, val name: String, val icon: String, val colorHex: String, val steps: List<String>, val lazy: String, val warn: String = "")
 
     val cleans = listOf(
-        Clean("towel", "濕毛巾擦澡", "bubble", "#8CD3E6", listOf("毛巾沾溫水擰乾，先擦臉和脖子", "換一面，擦腋下、背後、手和腳", "最後擦私密處，毛巾直接丟進洗衣籃"), "只擦臉和腋下"),
+        Clean("towel", "濕毛巾擦澡", "drop", "#8CD3E6", listOf("毛巾沾溫水擰乾，先擦臉和脖子", "換一面，擦腋下、背後、手和腳", "最後擦私密處，毛巾直接丟進洗衣籃"), "只擦臉和腋下"),
         Clean("dry", "乾洗髮", "wind", "#D9C6F2", listOf("離頭皮大約 20 公分，分區噴在髮根", "等 2 分鐘，讓它把油吸走", "用手指抓鬆，再梳開"), "只噴瀏海和頭頂", "噴霧不要靠近火源，毛孩先到別的房間。"),
         Clean("face", "只洗臉", "drop", "#CFE8F5", listOf("臉打濕，洗面乳搓出泡再上臉", "停 20 秒，用水沖乾淨", "趁臉還有一點濕，擦一層保濕"), "濕紙巾擦一遍，再擦乳液"),
         Clean("feet", "只洗腳", "soap", "#CDEBE4", listOf("臉盆裝溫水，泡 3 分鐘", "腳趾中間也洗一下", "擦乾，腳趾中間要最乾"), "濕毛巾擦腳底和腳趾中間"),

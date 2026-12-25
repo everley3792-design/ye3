@@ -78,6 +78,7 @@ fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> U
 fun StageOverlay(onDismiss: () -> Unit, tint: Color = Color(0xFF2B2640), hold: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     if (hold) HoldPopups()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        BarsTone(true)
         val inn = remember { Animatable(0f) }
         val motion = LifaTheme.motion
         LaunchedEffect(Unit) { if (motion.enabled) inn.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)) else inn.snapTo(1f) }

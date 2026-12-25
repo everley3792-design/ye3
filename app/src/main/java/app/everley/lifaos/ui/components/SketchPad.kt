@@ -158,6 +158,7 @@ fun DoodleDialog(ref: String, onDone: (String) -> Unit, onDismiss: () -> Unit, a
     var busy by remember { mutableStateOf(false) }
     val paper = Color(0xFFFFF8E4)
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        BarsTone(p.isDark)
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("x", "取消", onDismiss); Text("手寫", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f).padding(start = 12.dp))

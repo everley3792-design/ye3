@@ -78,7 +78,10 @@ fun OcScreen(scope: AppScope) {
     val ocs = vm.rows("ocs") { it.ocDao().observeAll() }
     val ideas = vm.rows("ocIdeas") { it.ocIdeaDao().observeAll() }
     val works = vm.rows("rec_artwork") { it.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.ARTWORK) }.filter { it.images.isNotEmpty() }
-    var tab by rememberSaveable { mutableStateOf("oc") }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub == "map" -> "map"; scope.sub.startsWith("pass") || scope.sub == "species" -> "species"; scope.sub == "ideas" -> "ideas"; else -> "oc" }) }
+    var pass by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringAfter("pass/", "")) }
+    val passport = species.firstOrNull { it.id == pass }
+    if (passport != null) { SpeciesPassport(scope, passport) { pass = "" }; return }
     var idea by rememberSaveable { mutableStateOf("") }
     var editOc by remember { mutableStateOf<OcEntity?>(null) }
     var newOc by remember { mutableStateOf(false) }
@@ -90,7 +93,7 @@ fun OcScreen(scope: AppScope) {
 
     ScreenList {
         item(key = "dex_progress") { DexProgress(vm, "OC 靈感收藏", "張", ideas.size, "sk_art", listOf(5, 10, 30), "扭蛋、遠征、骰子抽到的靈感都算。") }
-        item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
+        item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("map", "關係圖", "heart"), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
         when (tab) {
             "oc" -> {
                 item { AddHeader("角色", { newOc = true }) }
@@ -112,6 +115,7 @@ fun OcScreen(scope: AppScope) {
                     }
                 }
             }
+            "map" -> item(key = "map") { OcBoard(vm, ocs) { newOc = true } }
             "species" -> {
                 item { AddHeader("物種", { newSp = true }) }
                 if (species.isEmpty()) item { EmptyState("還沒有物種。", icon = "leaf") }
@@ -122,7 +126,10 @@ fun OcScreen(scope: AppScope) {
                             if (s.description.isNotBlank()) Text(s.description, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 4)
                             if (s.traits.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) { s.traits.forEach { TagChip(it) } }
                             WorkStrip(works.filter { it.d("species") == s.id }) { id -> scope.open("art/$id") }
-                            Hint("${ocs.count { it.speciesId == s.id }} 個角色")
+                            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Hint("${ocs.count { it.speciesId == s.id }} 個角色", Modifier.weight(1f))
+                                NookButton("護照和公開規則", { pass = s.id }, kind = ButtonKind.SOFT, icon = "book", small = true)
+                            }
                         }
                     }
                 }

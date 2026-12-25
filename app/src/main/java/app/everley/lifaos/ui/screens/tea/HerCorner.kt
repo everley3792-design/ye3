@@ -108,6 +108,7 @@ import app.everley.lifaos.ui.components.RingProgress
 import app.everley.lifaos.ui.components.quickHold
 import app.everley.lifaos.ui.components.rememberLoop
 import app.everley.lifaos.ui.components.rememberPhotoPick
+import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.components.squish
 import app.everley.lifaos.ui.screens.common.rememberNow
 import app.everley.lifaos.ui.screens.daily.recs
@@ -528,6 +529,7 @@ private fun NightReader(n: HerCornerBook.Night, music: Boolean, onClose: () -> U
     // 亮度跟著畫面一起降，一格一格，不會突然變黑
     LaunchedEffect(Unit) { while (true) { val v = dark.value; if (v > 0f) { val b = (0.35f * (1 - v)).coerceAtLeast(0.01f); if (kotlin.math.abs(b - bright) > 0.01f) { bright = b; act?.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = b } } } }; delay(250) } }
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { if (dark.value > 0f) onClose() else if (shown < n.lines.size) shown++ }) {
+        app.everley.lifaos.ui.components.BarsTone(true)
         Pic("art:${n.art}", Modifier.fillMaxSize().bleedBars(), edge = 1200)
         Box(Modifier.fillMaxSize().bleedBars().background(Color(0xB3171527)))
         Column(Modifier.fillMaxSize().padding(horizontal = 34.dp), verticalArrangement = Arrangement.Center) {
@@ -606,6 +608,7 @@ private fun Ringing(c: HerCornerBook.Call, her: Face, onYes: () -> Unit, onNo: (
     val wave = rememberLoop(0f, 1f, 2200, reverse = false, linear = true)
     LaunchedEffect(Unit) { repeat(8) { SoundFx.play(Cue.CHORD); Haptics.success(ctx); delay(2300) } }
     Box(Modifier.fillMaxSize()) {
+        app.everley.lifaos.ui.components.BarsTone(true)
         Pic("art:${c.art}", Modifier.fillMaxSize().bleedBars(), edge = 820)
         Box(Modifier.fillMaxSize().bleedBars().background(Color(0x99221F3A)))
         Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -649,6 +652,7 @@ private fun InCall(d: TeaData, c: HerCornerBook.Call, her: Face, onEnd: () -> Un
         SoundFx.play(Cue.SOFT)
     }
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClickLabel = "下一句") { if (!bye) { i = if (i < all.lastIndex) i + 1 else 1; SoundFx.play(Cue.TAP) } }) {
+        app.everley.lifaos.ui.components.BarsTone(true)
         Pic("art:${c.art}", Modifier.fillMaxSize().bleedBars(), edge = 820)
         Box(Modifier.fillMaxSize().bleedBars().background(Color(if (c.id == "night") 0xCC171527 else 0xA6221F3A)))
         Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
