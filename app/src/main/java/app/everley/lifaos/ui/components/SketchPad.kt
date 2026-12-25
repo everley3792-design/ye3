@@ -168,7 +168,7 @@ fun DoodleDialog(ref: String, onDone: (String) -> Unit, onDismiss: () -> Unit, a
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 // 直的格子先看高度夠不夠，小手機上才不會超出畫面
-                Box(Modifier.aspectRatio(aspect, matchHeightConstraintsFirst = aspect < 0.75f).clip(RoundedCornerShape(22.dp)).background(paper)) {
+                Box(Modifier.aspectRatio(aspect, matchHeightConstraintsFirst = aspect < 0.75f).clip(RoundedCornerShape(22.dp)).background(paper).border(2.dp, p.line2, RoundedCornerShape(22.dp))) {
                     bg?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                     SketchCanvas(st, Modifier.fillMaxSize())
                 }
