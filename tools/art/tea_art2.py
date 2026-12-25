@@ -5,7 +5,7 @@ from tea_parts import *
 import tea_art
 N={}
 def bamboo(x,h,c='#8DB77A',c2='#A6CB92',w=16): return ''.join(R(x,y,w,66,6,c)+R(x+3,y+4,4,56,2,c2) for y in range(int(h),-70,-70))
-def hanger(x,y,s=1): return G(L('M0-34q0-20 14-20t12 16-12 12v14','#8E6240',6)+L('M0-12L-92 34H92z','#C9975E',12),x,y,s)
+def hanger(x,y,s=1): return G(L('M-14-34q0-20 14-20t12 16-12 12v14','#8E6240',6)+L('M0-12L-92 34H92z','#C9975E',12),x,y,s)
 def lampost(x,y,s=1): return glow(x,y-300*s,190*s,'#FFE6A8',.8)+G(R(-6,-300,12,320,5,'#5B5A74')+P('M-34-300H34L22-352H-22z','#FFE4A0')+R(-38,-306,76,10,5,'#5B5A74')+R(-14,-366,28,16,6,'#5B5A74'),x,y,s)
 def note(x,y,s=1,c='#8E6240'): return G(E(-14,30,17,12,c,'transform="rotate(-20 -14 30)"')+L('M1 26V-34',c,6)+P('M1-34Q30-26 26 2 18-14 1-14z',c),x,y,s)
 # 靠窗的書桌：窗外竹子，層板三格放茶葉罐，桌面留白給羽毛和標本

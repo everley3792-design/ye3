@@ -185,7 +185,8 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
                     if (from != null && e != null) { val a = at(from); drawPath(Path().apply { moveTo(a.x, a.y); quadraticTo((a.x + e.x) / 2, (a.y + e.y) / 2 + 30.dp.toPx(), e.x, e.y) }, p.sel2, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round)) }
                 }
                 here.forEach { o ->
-                    val c = o.palette.firstOrNull()?.let { hexColor(it) } ?: p.sakura
+                    // 還沒有配色的角色，各自分到一種底色才認得出來
+                    val c = o.palette.firstOrNull()?.let { hexColor(it) } ?: listOf(p.sakura, p.mint, p.star, p.ice, p.leaf, p.indigo)[ocs.indexOf(o).coerceAtLeast(0) % 6]
                     val sel = o.id == on
                     val now by rememberUpdatedState(at(o))
                     Column(

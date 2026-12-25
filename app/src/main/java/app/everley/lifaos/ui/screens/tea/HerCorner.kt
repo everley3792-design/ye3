@@ -387,6 +387,7 @@ private fun HerCloset(d: TeaData) {
     var draw by remember { mutableStateOf(false) }
     var ref by rememberSaveable { mutableStateOf("") }
     var say by remember { mutableStateOf("") }
+    var idea by rememberSaveable { mutableStateOf(HerCornerBook.wearIdeas.random()) }
     val pick = rememberPhotoPick(0.8f) { ref = it }
     Column(Modifier.fillMaxSize()) {
         TeaTop("${her.name}的衣櫃", d, icon = "shirt")
@@ -403,6 +404,11 @@ private fun HerCloset(d: TeaData) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (say.isNotBlank()) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(her.color, 0.18f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) { FaceDot(her, 34.dp); Spacer(Modifier.width(12.dp)); Text(say, style = MaterialTheme.typography.bodyLarge, color = p.ink) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("畫一件", { draw = true }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "brush"); NookButton("放圖片", pick, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image") }
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.POP); idea = HerCornerBook.wearIdeas.filter { it != idea }.random() }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LifaIcon("bulb", null, size = 28.dp)
+                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text("不知道畫什麼的話", style = MaterialTheme.typography.labelSmall, color = p.ink3); Text(idea, style = MaterialTheme.typography.titleSmall, color = p.ink) }
+                        LifaIcon("refresh", "換一題", size = 18.dp, tint = p.ink3)
+                    }
                 }
             }
             items(list, key = { it.id }) { w ->
