@@ -28,4 +28,5 @@
     <string name="widget_today_desc">不用打開 App，點圈圈就蓋章</string>
     <string name="widget_pets_label">毛孩清單</string>
     <string name="widget_pets_desc">水、飼料、貓砂，做了就勾</string>
+    <string name="drop_label">Lifa OS 籃子</string>
 </resources>

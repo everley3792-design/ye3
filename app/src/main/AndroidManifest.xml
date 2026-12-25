@@ -62,6 +62,27 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- 從別的 App 分享文字、照片、截圖過來：直接掉進「先丟進來」 -->
+        <activity
+            android:name=".DropInActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:label="@string/drop_label"
+            android:theme="@style/Theme.LifaOS.Drop">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
         <!-- 番茄鐘／起步鐘／睡眠遠征：鎖定畫面通知列可暫停、繼續、完成領獎 -->
         <service
             android:name=".worker.TimerForegroundService"

@@ -177,6 +177,10 @@ internal class StatReader(private val repo: LifaRepository, private val p: Playe
             "dexSeen" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.DEX).count { it.state == "seen" }
             "schoolRooms" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.SCHOOL).count { it.tag == "room" && it.state == "built" }
             "stampsGot" -> db.achievementDao().getAll().count { it.unlockedAt.isNotBlank() }
+            "petCards" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.PETREC).count { it.tag == "card" }
+            "dexOwn" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.DEX).count { it.d("mine") == "1" }
+            "mushKinds" -> db.recordDao().getKind(KitRec.LAMP).flatMap { it.d("kinds").split(',') }.filter { it.isNotBlank() }.distinct().size
+            "sameDigits" -> if (p.bells >= 111 && p.bells.toString().toSet().size == 1) 1 else 0
             else -> p.stats[key] ?: 0
         }
     }

@@ -9,4 +9,6 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:colorAccent">@color/lifa_mint</item>
     </style>
+    <!-- 分享進來時用的透明畫面，只會看到一句提示 -->
+    <style name="Theme.LifaOS.Drop" parent="android:Theme.Translucent.NoTitleBar" />
 </resources>

@@ -187,6 +187,9 @@ private data class NightScene(val title: String, val body: String, val pic: Stri
 @Composable
 fun SatsScreen(scope: AppScope) {
     val vm = scope.vm
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(if (scope.sub == "lamp") "lamp" else "run") }
+    val tabs: @Composable () -> Unit = { app.everley.lifaos.ui.components.SegTabs(listOf(app.everley.lifaos.ui.components.ChipOption("run", "睡前流程", "moon"), app.everley.lifaos.ui.components.ChipOption("lamp", "睡眠小燈", "mushroom")), tab, { tab = it }) }
+    if (tab == "lamp") { LampTab(scope, tabs); return }
     val p = LifaTheme.colors
     val homes = vm.recs(Rec.DREAMHOME)
     val cards = vm.rows("wonderland") { it.wonderlandCardDao().observeAll() }
@@ -199,6 +202,7 @@ fun SatsScreen(scope: AppScope) {
     var line by rememberSaveable(meta?.updatedAt) { mutableStateOf(meta?.d("line").orEmpty()) }
     var run by remember { mutableStateOf(false) }
     ScreenList {
+        item { tabs() }
         item(key = "lead") {
             LeadCard("moon", "睡前", "躺好再按。流程跑完螢幕會自己變暗，睡著了就算完成。", p.indigo) {
                 NookButton("開始，大約五分鐘", { if (line.isNotBlank()) vm.save(RecordEntity("sats_meta", "meta", data = mapOf("line" to line.trim()))); run = true }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.INDIGO, icon = "moon", big = true)

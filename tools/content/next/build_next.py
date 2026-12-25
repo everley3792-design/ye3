@@ -23,8 +23,8 @@ def pack1():
     return {'gacha_prizes': prizes, 'shop_items': shop}
 
 if __name__ == '__main__':
-    sys.path.insert(0, HERE); import next12
-    PACKS = {1: pack1, 2: next12.pack2, 3: next12.pack3}
+    sys.path.insert(0, HERE); import next12, next123
+    PACKS = {1: pack1, 2: next12.pack2, 3: next12.pack3, 4: next123.pack4}
     for n, f in PACKS.items():
         p = f(); json.dump(p, open(os.path.join(OUT, f'{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print(n, {k: len(v) for k, v in p.items()})

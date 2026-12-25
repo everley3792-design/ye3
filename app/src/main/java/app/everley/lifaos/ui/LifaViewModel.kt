@@ -321,6 +321,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         repo.tickFate()
         repo.tickExpeditions()
         runCatching { repo.teaTick() }
+        runCatching { repo.peek() }
         TimerController.reattach(ctx)
         viewModelScope.launch { kotlinx.coroutines.delay(8_000); runCatching { backup.snapshotIfNeeded() }; runCatching { backup.folderBackupIfNeeded() }; runCatching { if (app.everley.lifaos.util.TimeUtil.today().dayOfWeek == java.time.DayOfWeek.MONDAY) backup.cleanMedia() } }  // 每日快照等畫面穩了再寫
         repo.guideEnsureInit()
@@ -490,8 +491,12 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
 
     // ───────────────────────────── 萬用 CRUD ─────────────────────────────
 
-    fun save(item: Any, label: String = "") { launch { repo.save(item); if (label.isNotEmpty()) LifaMessenger.banner("收好了：$label", "", "check"); refreshAfterChange() } }
-    fun delete(item: Any) { launch { repo.delete(item); SoundFx.play(Cue.BACK) } }
+    fun save(item: Any, label: String = "") { launch { repo.save(item); alarms(item); if (label.isNotEmpty()) LifaMessenger.banner("收好了：$label", "", "check"); refreshAfterChange() } }
+    fun delete(item: Any) { launch { repo.delete(item); alarms(item); SoundFx.play(Cue.BACK) } }
+    /** 提醒改了就重新排下一次的鬧鈴，不管是從哪一頁改的。 */
+    private suspend fun alarms(item: Any) {
+        if (item is app.everley.lifaos.data.local.entity.RecordEntity && item.kind == app.everley.lifaos.data.local.entity.Rec.REMIND) runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
+    }
 
     // ───────────────────────────── 設定（主題永遠免費） ─────────────────────────────
 

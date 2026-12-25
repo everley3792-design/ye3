@@ -47,3 +47,62 @@ suspend fun LifaRepository.lessonDone(id: String, title: String): Gain? = db.wit
     if (db.recordDao().getKind(KitRec.LESSON).size % 5 == 0) giveSticker("school", g)
     g
 }
+
+/** 凌晨三點到五點之間打開過 App，一個晚上記一次。 */
+suspend fun LifaRepository.peek() {
+    if (java.time.LocalTime.now().hour !in 3..4) return
+    val id = "kit_deep_${TimeUtil.todayKey()}"
+    db.withTransaction {
+        if (db.recordDao().getById(id) != null) return@withTransaction
+        db.recordDao().upsert(RecordEntity(id, "kitday", tag = "deep", at = TimeUtil.nowIso()))
+        storePlayer(loadPlayer().bump("deepNight"))
+    }
+}
+
+/** 吃過了：記下日期和次數，用完的食材從冰箱拿掉。 */
+suspend fun LifaRepository.ate(dish: RecordEntity, usedUp: List<RecordEntity>): Gain = db.withTransaction {
+    db.recordDao().upsert(dish.copy(until = TimeUtil.todayKey(), updatedAt = TimeUtil.nowIso()).with("times" to "${(dish.d("times").toIntOrNull() ?: 0) + 1}"))
+    usedUp.forEach { db.recordDao().deleteById(it.id) }
+    db.recordDao().deleteById(FOOD_NOW)
+    kitDone("food", 40, "sk_home", 6, "home", "吃飯")
+}
+const val FOOD_NOW = "food_now"
+
+/** 補上收據的金額：記進帳本，收據和那筆帳連在一起。 */
+suspend fun LifaRepository.receiptDone(r: RecordEntity, amount: Long, category: String, note: String) = db.withTransaction {
+    val tx = addExpense(amount, note.ifBlank { r.title.ifBlank { "收據" } }, category)
+    val at = r.at.ifBlank { tx.at }
+    db.transactionDao().upsert(tx.copy(at = at))
+    db.recordDao().upsert(r.copy(state = "done", refId = tx.id, num = amount.toDouble(), updatedAt = TimeUtil.nowIso()))
+}
+
+// ───────────────────────────── 睡眠小燈 ─────────────────────────────
+
+const val LAMP_NOW = "lamp_now"
+class LampNight(val minutes: Int, val kinds: List<String>, val fresh: List<String>, val gain: Gain)
+
+fun lampMinutes(r: RecordEntity?): Int {
+    val from = r?.at?.let { runCatching { java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() } ?: return 0
+    return ((System.currentTimeMillis() - from) / 60_000L).toInt().coerceIn(0, 16 * 60)
+}
+/** 每 45 分鐘一朵，最多 12 朵。中途拿起手機不會少。 */
+fun lampCount(minutes: Int): Int = (minutes / 45).coerceIn(0, 12)
+
+suspend fun LifaRepository.lampOn() {
+    if (db.recordDao().getById(LAMP_NOW)?.state == "on") return
+    db.recordDao().upsert(RecordEntity(LAMP_NOW, "meta", state = "on", at = TimeUtil.nowIso()))
+}
+
+/** 起床收蘑菇：第一朵盡量是沒見過的。 */
+suspend fun LifaRepository.lampCollect(): LampNight? = db.withTransaction {
+    val now = db.recordDao().getById(LAMP_NOW)?.takeIf { it.state == "on" } ?: return@withTransaction null
+    val min = lampMinutes(now)
+    val n = lampCount(min)
+    val seen = db.recordDao().getKind(KitRec.LAMP).flatMap { it.d("kinds").split(',') }.filter { it.isNotBlank() }.toSet()
+    val all = app.everley.lifaos.data.content.LivingBook.mushrooms.map { it.id }
+    val kinds = List(n) { i -> if (i == 0) (all - seen).randomOrNull(random) ?: all.random(random) else all.random(random) }
+    db.recordDao().deleteById(LAMP_NOW)
+    if (n == 0) return@withTransaction LampNight(min, emptyList(), emptyList(), Gain())
+    db.recordDao().upsert(RecordEntity(TimeUtil.newId("nl"), KitRec.LAMP, title = TimeUtil.todayKey(), num = n.toDouble(), num2 = min.toDouble(), at = now.at, updatedAt = TimeUtil.nowIso()).with("kinds" to kinds.joinToString(",")))
+    LampNight(min, kinds, kinds.distinct().filter { it !in seen }, kitDone("lamp", 50, "sk_heal", 8, "light", "睡眠小燈"))
+}

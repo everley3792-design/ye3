@@ -1,0 +1,43 @@
+// File: app/src/main/java/app/everley/lifaos/DropInActivity.kt
+package app.everley.lifaos
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.core.content.IntentCompat
+import app.everley.lifaos.data.local.entity.RecordEntity
+import app.everley.lifaos.data.repository.KitRec
+import app.everley.lifaos.ui.components.PicStore
+import app.everley.lifaos.util.TimeUtil
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** 從別的 App 按「分享」過來：文字和圖片直接掉進「先丟進來」的籃子，不會打開整個 Lifa OS。 */
+class DropInActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) { finish(); return }
+        val c = LifaApp.container(this)
+        val text = listOf(intent.getStringExtra(Intent.EXTRA_SUBJECT), intent.getStringExtra(Intent.EXTRA_TEXT)).mapNotNull { it?.trim()?.takeIf { t -> t.isNotEmpty() } }.distinct().joinToString("\n").take(4000)
+        val uris: List<Uri> = when (intent.action) {
+            Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
+            Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+            else -> emptyList()
+        }.filter { it.scheme == "content" && it.authority != "$packageName.files" }.take(20)
+        c.appScope.launch {
+            // 圖片要在這個畫面關掉之前讀完，不然就沒有權限了
+            val pics = withContext(Dispatchers.IO) { uris.mapNotNull { u -> runCatching { PicStore.load(applicationContext, u, PicStore.maxEdge)?.let { PicStore.saveBitmap(it) } }.getOrNull() } }
+            val dao = c.database.recordDao()
+            if (pics.isEmpty() && text.isNotEmpty()) dao.upsert(RecordEntity(TimeUtil.newId("in"), KitRec.INBOX, body = text, at = TimeUtil.nowIso()))
+            pics.forEachIndexed { i, ref -> dao.upsert(RecordEntity(TimeUtil.newId("in") + i, KitRec.INBOX, body = if (i == 0) text else "", images = listOf(ref), at = TimeUtil.nowIso())) }
+            val got = maxOf(pics.size, if (text.isNotEmpty()) 1 else 0)
+            withContext(Dispatchers.Main) {
+                Toast.makeText(applicationContext, if (got == 0) "這個讀不到，換一個試試" else "丟進籃子了，想到再分類", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        }
+    }
+}

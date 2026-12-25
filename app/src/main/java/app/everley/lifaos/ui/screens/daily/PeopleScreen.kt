@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -167,6 +168,7 @@ private fun ReplyCard(vm: LifaViewModel, r: RecordEntity, onEdit: () -> Unit) {
     LifaCard(onClick = onEdit) {
         Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
         if (r.d("what").isNotBlank()) Hint("「${r.d("what").take(60)}」")
+        if (r.images.isNotEmpty()) app.everley.lifaos.ui.components.Pic(r.images.first(), Modifier.padding(top = 8.dp).fillMaxWidth().aspectRatio(1.8f).clip(RoundedCornerShape(20.dp)), edge = 820)
         Text(r.body, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 6.dp))
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NookButton("複製", { ShareOut.copy(ctx, r.body, "慢慢回") }, kind = ButtonKind.SOFT, icon = "copy", small = true)

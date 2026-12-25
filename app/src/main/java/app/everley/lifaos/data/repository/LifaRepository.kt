@@ -161,6 +161,15 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             }
         }
 
+        // 隱藏印章用的：什麼都沒做也還在的天數、離開很多天又回來
+        if (last != null) {
+            val gap = TimeUtil.daysBetween(last, today)
+            val run = if (gap == 1L && p.stampedToday == 0) (p.stats["stillRun"] ?: 0) + 1 else 0
+            p = p.copy(stats = p.stats + ("stillRun" to run))
+            if (run == 3) p = p.bump("still3")
+            if (gap >= 14) p = p.bump("backAgain")
+        }
+
         // 3) 任務週期
         val weekKey = TimeUtil.weekKey(today)
         val monthKey = TimeUtil.monthKey(today)

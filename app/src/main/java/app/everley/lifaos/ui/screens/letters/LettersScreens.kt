@@ -399,7 +399,10 @@ private fun StampPage(scope: AppScope, tabs: @Composable () -> Unit) {
     var creating by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(Unit) { vm.exec { markStampsSeen() } }
     val earned = list.count { it.unlockedAt.isNotBlank() }
-    val shown = when (filter) { "got" -> list.filter { it.unlockedAt.isNotBlank() }; "next" -> list.filter { it.unlockedAt.isBlank() }.sortedByDescending { a -> if (a.gte <= 0) 0f else (progress[a.stat] ?: 0).toFloat() / a.gte }; else -> list }
+    // 隱藏的印章：沒蓋上之前只看得到「？？？」，而且排在最後面
+    fun secret(a: app.everley.lifaos.data.local.entity.AchievementEntity) = a.id.startsWith("hd_") && a.unlockedAt.isBlank()
+    val hiddenLeft = list.count { secret(it) }
+    val shown = when (filter) { "got" -> list.filter { it.unlockedAt.isNotBlank() }; "next" -> list.filter { it.unlockedAt.isBlank() && !secret(it) }.sortedByDescending { a -> if (a.gte <= 0) 0f else (progress[a.stat] ?: 0).toFloat() / a.gte }; else -> list.filterNot { secret(it) } + list.filter { secret(it) } }
 
     ScreenList {
         item { tabs() }
@@ -418,22 +421,23 @@ private fun StampPage(scope: AppScope, tabs: @Composable () -> Unit) {
                     val on = a.unlockedAt.isNotBlank()
                     val v = progress[a.stat] ?: 0
                     val c = hexColor(a.colorHex)
+                    val sec = secret(a)
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (on) p.tint(c, 0.35f) else p.surface)
-                            .clickable { if (a.stat.isBlank()) vm.exec { toggleManualStamp(a.id) } else editing = a }.padding(10.dp),
+                            .clickable { if (sec) LifaMessenger.banner("不知道什麼時候會蓋上。它自己知道。", "隱藏的印章", "seal") else if (a.stat.isBlank()) vm.exec { toggleManualStamp(a.id) } else editing = a }.padding(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         LifaIcon(if (on) a.icon else "lock", null, size = 26.dp, tint = if (on) p.inkOf(c) else p.ink3)
-                        Text(a.title, style = MaterialTheme.typography.labelMedium, color = if (on) p.ink else p.ink3, textAlign = TextAlign.Center, maxLines = 2)
+                        Text(if (sec) "？？？" else a.title, style = MaterialTheme.typography.labelMedium, color = if (on) p.ink else p.ink3, textAlign = TextAlign.Center, maxLines = 2)
                         Text(
-                            when { on -> "已蓋章"; a.stat.isBlank() -> "點一下自己蓋"; else -> "${v.coerceAtMost(a.gte)}/${a.gte}" },
+                            when { on -> "已蓋章"; sec -> "隱藏"; a.stat.isBlank() -> "點一下自己蓋"; else -> "${v.coerceAtMost(a.gte)}/${a.gte}" },
                             style = MaterialTheme.typography.labelSmall, color = p.ink3,
                         )
                     }
                 }
             }
         }
-        item { Hint("點印章可以看說明或編輯；沒有自動條件的印章，點一下就能自己蓋。") }
+        item { Hint("點印章可以看說明或編輯；沒有自動條件的印章，點一下就能自己蓋。" + if (hiddenLeft > 0) "還有 $hiddenLeft 枚隱藏的，會在某一天自己出現。" else "") }
     }
 
     if (creating || editing != null) {

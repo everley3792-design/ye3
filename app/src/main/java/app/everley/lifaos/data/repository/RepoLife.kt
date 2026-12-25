@@ -165,7 +165,8 @@ suspend fun LifaRepository.dayDone(): Gain = db.withTransaction {
     val d = TimeUtil.todayKey()
     if (db.recordDao().getById("day_$d") != null) return@withTransaction g
     db.recordDao().upsert(RecordEntity("day_$d", Rec.DAYDONE, title = "今天先這樣", tag = d, at = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()))
-    storePlayer(award(loadPlayer(), loadRules(), 30, 0, g, raw = true).bump("restDays"))
+    val early = java.time.LocalTime.now().hour in 6..17
+    storePlayer(award(loadPlayer(), loadRules(), 30, 0, g, raw = true).bump("restDays").let { if (early) it.bump("earlyDone") else it })
     skillGain("sk_heal", 6, "今天先這樣", g)
     restStep(g)
     g

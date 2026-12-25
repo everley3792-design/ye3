@@ -156,6 +156,7 @@ fun LedgerScreen(scope: AppScope) {
         item { app.everley.lifaos.ui.screens.shop.BudgetCard(vm) }
         item { SegTabs(listOf(ChipOption("log", "收支"), ChipOption("detail", "圖表"), ChipOption("comm", "接案"), ChipOption("cats", "分類")), seg, { seg = it }, Modifier.padding(top = 4.dp)) }
         if (seg == "log") item { NookButton(if (logging) "收起記帳卡" else "記一筆", { logging = !logging }, Modifier.fillMaxWidth(), kind = if (logging) ButtonKind.GHOST else ButtonKind.PRIMARY, icon = if (logging) "x" else "plus", big = !logging) }
+        if (seg == "log" && !logging) item(key = "receipt") { ReceiptCard(vm, expenseCats) }
         if (seg == "log" && logging) item {
             LifaCard {
                 ChoiceChipRow(listOf(ChipOption(TxType.EXPENSE, "支出", "wallet"), ChipOption(TxType.INCOME, "收入", "bells"), ChipOption(TxType.TRANSFER, "轉帳", "refresh")), type, {
