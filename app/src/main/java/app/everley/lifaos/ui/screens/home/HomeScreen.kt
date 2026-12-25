@@ -455,6 +455,16 @@ private fun SeasonFx(season: String, night: Boolean, modifier: Modifier) {
 
 private fun hexOf(c: Color) = "#%02X%02X%02X".format(java.util.Locale.US, (c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt())
 
+/** 月亮亮著的那一塊：外圈半圓，加上明暗交界的半個橢圓。f 是月相，0 是新月、0.5 是滿月；滿月之前右邊亮，之後左邊亮。 */
+internal fun moonPath(f: Float, r: Float = 15f): String {
+    val c = kotlin.math.cos(2 * Math.PI * f).toFloat()
+    val rx = "%.2f".format(java.util.Locale.US, (r * kotlin.math.abs(c)).coerceAtLeast(0.3f))
+    val waxing = f < 0.5f
+    val limb = if (waxing) 1 else 0
+    val back = if (waxing == (c > 0)) 0 else 1
+    return "M0 ${-r}A$r $r 0 0 $limb 0 ${r}A$rx $r 0 0 $back 0 ${-r}Z"
+}
+
 /** 太陽、月亮和星星（358×122）。月亮照今天真正的月相畫。 */
 private fun heroSky(hr: Float, light: HeroArt.Light): String {
     val day = hr >= 6 && hr < 18
@@ -464,10 +474,9 @@ private fun heroSky(hr: Float, light: HeroArt.Light): String {
     val stars = if (light.night < 0.15f) "" else """<g opacity="%.2f">""".format(java.util.Locale.US, light.night) + listOf(40 to 24, 98 to 12, 160 to 34, 230 to 16, 300 to 30, 330 to 52, 70 to 48, 190 to 14, 268 to 46, 20 to 58, 128 to 50, 212 to 40).joinToString("") { (a, b) -> """<circle class="tw" cx="$a" cy="$b" r="1.7" fill="#FFF6C8"/>""" } + "</g>"
     val orb = if (day) """<g transform="translate($fx $fy)"><circle r="29" fill="#FFF0B5" opacity=".5"/><circle class="sunb" r="17" fill="${hexOf(androidx.compose.ui.graphics.lerp(Color(0xFFFFD65E), Color(0xFFFF9E57), (kotlin.math.abs(hr - 12f) / 6f).let { it * it * it * it }))}"/></g>"""
     else {
-        // 上弦前影子從右往左退，滿月之後從右邊再蓋回來
         val f = (TimeUtil.moonAge() / 29.530588853).toFloat()
-        val dx = if (f < 0.5f) -f * 2 * 31 else (1 - f) * 2 * 31
-        """<g transform="translate($fx $fy)"><circle r="26" fill="#FFF6C8" opacity=".16"/><circle r="15" fill="#FFF3C0"/>${if (kotlin.math.abs(dx) > 29.5f) "" else """<circle cx="%.1f" r="15.4" fill="${hexOf(androidx.compose.ui.graphics.lerp(light.top, light.bottom, 0.25f))}" opacity=".93"/>""".format(java.util.Locale.US, dx)}</g>"""
+        val lit = ((1 - kotlin.math.cos(2 * Math.PI * f)) / 2).toFloat()
+        """<g transform="translate($fx $fy)"><circle r="26" fill="#FFF6C8" opacity="${"%.3f".format(java.util.Locale.US, 0.04f + 0.13f * lit)}"/><circle r="15" fill="#FFF3C0" opacity=".12"/><path d="${moonPath(f)}" fill="#FFF3C0"/></g>"""
     }
     return """<svg viewBox="0 0 358 122">$stars$orb</svg>"""
 }
