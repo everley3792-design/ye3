@@ -329,7 +329,7 @@ private val HELP = listOf(
     HelpCard("1980 張老師", "1980", "家庭、感情、對未來的煩惱。", "中午和傍晚會休息。", "週一到週六 9:00–21:30，週日 9:00–17:00", icon = "chat"),
     HelpCard("113 保護專線", "113", "家裡有人讓你害怕、受傷，或你擔心家人的安全。", "免付費，可以匿名。正在發生危險就打 110。", "24 小時", icon = "shield"),
     HelpCard("1957 福利諮詢專線", "1957", "急難紓困、低收與中低收、各種補助怎麼申請。", "家裡主要賺錢的人失蹤或沒辦法工作、生活陷入困境，就在急難紓困的範圍，核定後是 1 到 3 萬元。可以直接說：「家裡的收入中斷了，想問急難紓困怎麼申請。」", "每天 8:00–22:00", icon = "wallet"),
-    HelpCard("15–45 歲心理健康支持方案", "", "3 次免費的心理諮商。", "2026 年有辦，直接跟合作的醫院、診所或諮商所預約，帶健保卡和身分證。2027 年要再確認有沒有續辦：到衛福部心理健康司網站搜尋「心理健康支持方案」。", "照各機構時間", icon = "leaf"),
+    HelpCard("15–45 歲心理健康支持方案", "", "每年 3 次免費的心理諮商。", "直接跟合作的醫院、診所或諮商所預約，帶健保卡和身分證。衛福部 2026 年 12 月說 2027 年打算繼續，年齡還會往下放寬到 12 歲，開始的日子要等公告。合作名單到衛福部心理健康司網站搜尋「心理健康支持方案」。", "照各機構時間", checked = "2026-12-26", icon = "leaf"),
     HelpCard("酒癮治療費用補助", "", "健保沒有給付的酒癮治療費用。", "2026 年每人最高 4 萬元，要有低收、中低收或經濟困難的證明，由治療機構幫忙申請。先掛身心科或成癮科，跟醫師說想減酒，問有沒有這個補助。", "照各醫院門診", icon = "cup"),
     HelpCard("高中學力鑑定考試", "", "不用回學校，也能拿到高中同等學力。", "滿 20 歲可以報考普通型，免報名費，一次考不完可以分科累積。2026 年是 8 月報名、10 月考試，2027 年的日期要等教育部公告。", "一年一次", icon = "school"),
 )
@@ -340,7 +340,7 @@ fun HelpScreen(scope: AppScope) {
     val p = LifaTheme.colors
     val ctx = LocalContext.current
     ScreenList {
-        item { Hint("有危險的時候：119（救護）、110（報案）。這裡的內容查證於 2026 年 12 月 25 日，日期和金額可能會變，打電話時再問一次最準。") }
+        item { Hint("有危險的時候：119（救護）、110（報案）。這裡的內容查證於 2026 年 12 月下旬，日期和金額可能會變，打電話時再問一次最準。") }
         HELP.forEach { h ->
             item(key = h.title) {
                 LifaCard {
@@ -350,7 +350,8 @@ fun HelpScreen(scope: AppScope) {
                     }
                     Text(h.gives, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
                     Text(h.know, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
-                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${h.checked.replace('-', '/')} 查的", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp))
+                    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (h.tel.isNotBlank()) NookButton("撥打 ${h.tel}", { ShareOut.dial(ctx, h.tel) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "phone")
                         NookButton("先抄下來", { ShareOut.copy(ctx, listOf(h.title, h.tel, h.hours, h.gives, h.know).filter { it.isNotBlank() }.joinToString("\n"), "資源") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "memo")
                     }
