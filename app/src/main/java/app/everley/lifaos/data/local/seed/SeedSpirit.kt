@@ -4,15 +4,8 @@ package app.everley.lifaos.data.local.seed
 import app.everley.lifaos.data.local.entity.*
 import java.time.LocalDate
 
-/** 超自然工作台種子：Tulpa、幻境卡、Shifting 劇本與方法、塔羅、水晶。 */
+/** 超自然工作台種子：幻境卡、Shifting 劇本與方法、塔羅、水晶。 */
 internal object SeedSpirit {
-
-    fun tulpas(now: String, today: LocalDate): List<TulpaEntity> = listOf(
-        TulpaEntity("tp_lumi", "露米 Lumi", "奶油白長髮、薄荷色眼睛，身上有淡淡的雨後青草香。", "溫柔、話不多，總是先問「你今天累不累」。",
-            "像遠處的木琴聲，輕輕的。", "雨天、熱可可、陪你畫線稿。", "#81F1F7", "", 42, today.minusDays(120).toString(), "", now),
-        TulpaEntity("tp_kuri", "阿栗 Kuri", "栗子色短髮、圓眼鏡、穿著大一號的毛衣。", "開朗愛吐槽，但很會安慰人。",
-            "帶笑意的清亮少年音。", "整理書架、星露谷、幫你想 OC 名字。", "#C48D3F", "", 38, today.minusDays(45).toString(), "", now),
-    )
 
     fun wonderland(now: String): List<WonderlandCardEntity> = listOf(
         WonderlandCardEntity("wl_cabin", "23°C 的森林小屋", "木頭地板、窗外是杉木林。冷氣安靜地吹，桌上有一杯冰紅茶。", "#9DFFB0",
@@ -35,7 +28,7 @@ internal object SeedSpirit {
             listOf("早上醒來精神很好", "存款很充足", "家人都平安"), "我想回家", false, now),
         ShiftScriptEntity("ss_cr", "CR", "原現實錨點",
             "這是我回到原現實的方式。在這裡，我一樣被照顧，Momo 和 Lingo 在等我。",
-            listOf("Momo 和 Lingo 的體溫", "我的繪圖板", "Lumi 的聲音"), "Lifa 回家", false, now),
+            listOf("Momo 和 Lingo 的體溫", "我的繪圖板", "霖蘅的聲音"), "Lifa 回家", false, now),
     )
 
     fun shiftMethods(now: String): List<ShiftMethodEntity> = listOf(

@@ -71,6 +71,12 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         return true
     }
 
+    /** 改動資料結構或內建內容之前先留一份，檔名帶標籤，不會蓋掉當天的自動快照。 */
+    suspend fun snapshotTagged(tag: String) {
+        val text = withContext(Dispatchers.Default) { exportJson() }
+        withContext(Dispatchers.IO) { java.io.File(snapDir, "snap-${TimeUtil.todayKey()}-$tag.json").writeText(text, Charsets.UTF_8) }
+    }
+
     suspend fun snapshots(): List<Snapshot> = withContext(Dispatchers.IO) {
         snapDir.listFiles { x -> x.name.startsWith("snap-") }?.sortedByDescending { it.name }?.map { Snapshot(it.name, it.name.removePrefix("snap-").removeSuffix(".json"), it.length()) }.orEmpty()
     }
@@ -156,6 +162,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
             throw IllegalArgumentException("這不是 Lifa OS 的備份檔。")
         }
         EverleySeed.ensureCoreRows(repo.database)
+        app.everley.lifaos.data.local.seed.ContentPack.afterImport(context, repo.database)
         repo.rollover()
         return report
     }

@@ -89,7 +89,7 @@ import app.everley.lifaos.util.TimeUtil
 private fun letterIcon(kind: String) = when (kind) { "postcard" -> "image"; "word" -> "feather"; "self" -> "send"; "milestone" -> "crown"; else -> "mail" }
 
 private fun affLevel(a: Int): Int = (a / 20 + 1).coerceIn(1, 5)
-private fun npcKind(k: String) = when (k) { "future" -> "4D 未來的自己"; "tulpa" -> "Tulpa 夥伴"; "pets" -> "毛孩守護隊"; else -> "島上居民" }
+private fun npcKind(k: String) = when (k) { "future" -> "4D 未來的自己"; "tulpa" -> "Tulpa 夥伴"; "wonder" -> "仙境居民"; "pets" -> "毛孩守護隊"; else -> "島上居民" }
 
 /** 神秘信箱（網頁版）：上排居民頭像與好感點點，信件與好感度兩頁；信打開是一張信紙，聊天用對話框說。 */
 @OptIn(ExperimentalLayoutApi::class)
@@ -217,9 +217,9 @@ fun MailboxScreen(scope: AppScope) {
             title = if (editNpc == null) "新增居民" else "編輯居民",
             fields = listOf(
                 FieldSpec.Text("name", "名字", required = true),
-                FieldSpec.Pick("kind", "類型", listOf("future" to "未來的自己", "tulpa" to "Tulpa", "pets" to "毛孩", "custom" to "自訂").map { app.everley.lifaos.ui.components.Option(it.first, it.second) }),
+                FieldSpec.Pick("kind", "類型", listOf("future" to "未來的自己", "tulpa" to "Tulpa", "wonder" to "仙境居民", "pets" to "毛孩", "custom" to "自訂").map { app.everley.lifaos.ui.components.Option(it.first, it.second) }),
                 FieldSpec.Pick("tulpaId", "對應 Tulpa（可選）", listOf(app.everley.lifaos.ui.components.Option("", "（無）")) + tulpas.map { app.everley.lifaos.ui.components.Option(it.id, it.name) }),
-                FieldSpec.Pick("icon", "圖示", Opts.icons + listOf("companion", "person", "crown").map { app.everley.lifaos.ui.components.Option(it, it) }), FieldSpec.ColorPick("colorHex", "代表色"),
+                FieldSpec.Pick("icon", "圖示", Opts.icons + listOf("companion", "fan", "person", "crown").map { app.everley.lifaos.ui.components.Option(it, it) }), FieldSpec.ColorPick("colorHex", "代表色"),
                 FieldSpec.Number("affinity", "好感度（0～100）", max = 100.0), FieldSpec.Toggle("autoLetters", "每天自動寄一張小紙條"), FieldSpec.Lines("pool", "小紙條語錄", hint = "一行一則，每天隨機寄一則"),
             ),
             initial = mapOf("name" to base.name, "kind" to base.kind, "tulpaId" to base.tulpaId, "icon" to base.icon, "colorHex" to base.colorHex, "affinity" to base.affinity, "autoLetters" to base.autoLetters, "pool" to base.pool),

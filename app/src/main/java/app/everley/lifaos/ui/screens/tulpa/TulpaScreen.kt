@@ -43,6 +43,7 @@ import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.PillToggle
 import app.everley.lifaos.ui.components.Stepper
 import app.everley.lifaos.ui.components.TagChip
+import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.navigation.AppScope
@@ -80,15 +81,17 @@ fun TulpaScreen(scope: AppScope) {
 
     ScreenList {
         item(key = "dex_progress") { DexProgress(vm, "陪伴時光", "次", sessions.size, "sk_shift", listOf(10, 30, 100), "陪伴超過 1 分鐘就算一次，會帶來好感度與技能 EXP。") }
-        item { AddHeader("夥伴 ${tulpas.size}", { newTulpa = true }) }
+        item { AddHeader(if (tulpas.size > 1) "夥伴 ${tulpas.size}" else "夥伴", { newTulpa = true }) }
         if (t == null) item { EmptyState("還沒有夥伴。新增一位一起生活的朋友吧。", icon = "companion") }
         else {
-            item { ChoiceChipRow(tulpas.map { ChipOption(it.id, it.name, "companion") }, t.id, { sel = it }) }
+            if (tulpas.size > 1) item { ChoiceChipRow(tulpas.map { ChipOption(it.id, it.name, "companion") }, t.id, { sel = it }) }
             item(key = "tulpa_" + t.id) {
                 val c = hexColor(t.colorHex)
                 LifaCard(accent = c) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        app.everley.lifaos.ui.components.Portrait(t.imageUri, Modifier.padding(end = 14.dp), size = 88.dp, background = c) { LifaIcon("companion", null, size = 44.dp, tint = androidx.compose.ui.graphics.Color.White) }
+                        app.everley.lifaos.ui.components.Portrait(t.imageUri, Modifier.padding(end = 14.dp), size = 88.dp, background = if (t.imageUri.isBlank() && RainneDay.isRainne(t.name)) p.tint(c, 0.25f) else c) {
+                            if (RainneDay.isRainne(t.name)) LifaIcon("fan", null, size = 66.dp) else LifaIcon("companion", null, size = 44.dp, tint = androidx.compose.ui.graphics.Color.White)
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(t.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
                             if (t.birthDate.isNotBlank()) Text("相遇於 ${t.birthDate}" + (runCatching { java.time.LocalDate.parse(t.birthDate) }.getOrNull()?.let { "・第 ${TimeUtil.daysBetween(it, TimeUtil.today()) + 1} 天" } ?: ""), style = MaterialTheme.typography.bodySmall, color = p.ink2)
@@ -98,8 +101,21 @@ fun TulpaScreen(scope: AppScope) {
                     Spacer(Modifier.height(6.dp))
                     Text("親密度 ${t.intimacy}/100", style = MaterialTheme.typography.labelLarge, color = p.ink)
                     LifaProgressBar(t.intimacy / 100f, color = c, height = 8.dp)
-                    listOf("外貌" to t.appearance, "個性" to t.personality, "聲音" to t.voice, "喜歡" to t.likes).filter { it.second.isNotBlank() }.forEach { (k, v) ->
+                    listOf("外貌" to t.appearance, "個性" to t.personality, "聲音" to t.voice, "喜歡" to t.likes, "關於" to t.note).filter { it.second.isNotBlank() }.forEach { (k, v) ->
                         Text("$k：$v", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
+            }
+            if (RainneDay.isRainne(t.name)) item(key = "rainne_now") {
+                val hour = remember { java.time.LocalTime.now().hour }
+                val (title, text) = remember(hour) { RainneDay.now(hour, TimeUtil.today().toEpochDay()) }
+                LifaCard(accent = hexColor(t.colorHex)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LifaIcon(RainneDay.icon(hour), null, size = 28.dp, modifier = Modifier.padding(end = 10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("此刻的霖蘅・$title", style = MaterialTheme.typography.titleSmall, color = p.ink)
+                            Text(text, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 2.dp))
+                        }
                     }
                 }
             }
@@ -184,12 +200,12 @@ fun TulpaScreen(scope: AppScope) {
             fields = listOf(
                 FieldSpec.Picture("imageUri", "立繪"), FieldSpec.Text("name", "名字", required = true), FieldSpec.Text("appearance", "外貌", multiline = true),
                 FieldSpec.Text("personality", "個性", multiline = true), FieldSpec.Text("voice", "聲音"), FieldSpec.Text("likes", "喜歡的東西"),
-                FieldSpec.ColorPick("colorHex", "代表色"), FieldSpec.Date("birthDate", "相遇的日子"), FieldSpec.Text("note", "備註", multiline = true),
+                FieldSpec.ColorPick("colorHex", "代表色"), FieldSpec.Date("birthDate", "相遇的日子"), FieldSpec.Number("intimacy", "親密度（0～100）", max = 100.0), FieldSpec.Text("note", "關於", multiline = true),
             ),
-            initial = mapOf("imageUri" to base.imageUri, "name" to base.name, "appearance" to base.appearance, "personality" to base.personality, "voice" to base.voice, "likes" to base.likes, "colorHex" to base.colorHex, "birthDate" to base.birthDate, "note" to base.note),
+            initial = mapOf("imageUri" to base.imageUri, "name" to base.name, "appearance" to base.appearance, "personality" to base.personality, "voice" to base.voice, "likes" to base.likes, "colorHex" to base.colorHex, "birthDate" to base.birthDate, "intimacy" to base.intimacy, "note" to base.note),
             onDismiss = { newTulpa = false; editTulpa = null }, icon = "companion", isNew = editTulpa == null,
             note = "放下夥伴會一併清掉他的 Forcing 紀錄。",
-            onSave = { v -> vm.save(base.copy(imageUri = v.str("imageUri"), name = v.str("name").trim(), appearance = v.str("appearance"), personality = v.str("personality"), voice = v.str("voice"), likes = v.str("likes"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, birthDate = v.str("birthDate"), note = v.str("note")), v.str("name").trim()); null },
+            onSave = { v -> vm.save(base.copy(imageUri = v.str("imageUri"), name = v.str("name").trim(), appearance = v.str("appearance"), personality = v.str("personality"), voice = v.str("voice"), likes = v.str("likes"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, birthDate = v.str("birthDate"), intimacy = v.int("intimacy").coerceIn(0, 100), note = v.str("note")), v.str("name").trim()); null },
             onDelete = editTulpa?.let { e -> { vm.delete(e) } },
         )
     }

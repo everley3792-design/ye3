@@ -61,7 +61,7 @@ fun ExpeditionScreen(scope: AppScope) {
     var sendTo by remember { mutableStateOf<ExpeditionLocationEntity?>(null) }
     var editing by remember { mutableStateOf<ExpeditionLocationEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
-    val travelers = tulpas.map { Traveler("tulpa", it.id, it.name, it.colorHex) } + ocs.map { Traveler("oc", it.id, it.name, it.palette.firstOrNull() ?: "#FDC0C7") }
+    val travelers = tulpas.map { Traveler("tulpa", it.id, it.name, it.colorHex) } + ocs.filter { o -> tulpas.none { it.name == o.name } }.map { Traveler("oc", it.id, it.name, it.palette.firstOrNull() ?: "#FDC0C7") }
     val busy = active.map { it.unitType + ":" + it.unitId }.toSet()
     val lastRun = remember(runs) { runs.filter { it.state == RunState.CLAIMED }.groupBy { it.locationId }.mapValues { e -> e.value.maxBy { it.endAt } } }
     fun endMs(r: ExpeditionRunEntity) = TimeUtil.parse(r.endAt)?.toEpochMilli() ?: 0L

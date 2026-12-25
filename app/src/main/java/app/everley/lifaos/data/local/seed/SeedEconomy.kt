@@ -121,7 +121,7 @@ internal object SeedEconomy {
 
     fun wheels(now: String): List<WheelEntity> = listOf(
         WheelEntity("wh_food", "今天吃什麼", listOf("拉麵", "生魚片", "披薩", "火鍋", "小籠湯包", "韓式拌飯", "日式咖哩", "鹹酥雞", "麥當勞", "肯德基", "熱壓吐司", "泡麵加蛋"), true, updatedAt = now),
-        WheelEntity("wh_draw", "先畫哪張圖", listOf("Sylvie Winters", "Arlo Wintergreen", "Rainne", "霖蘅", "Yves Bai", "Zero", "汐尾絨兔新設計", "雲隙游龍速寫"), false, updatedAt = now),
+        WheelEntity("wh_draw", "先畫哪張圖", listOf("Sylvie Winters", "Arlo Wintergreen", RainneSetup.NAME, "Yves Bai", "Zero", "汐尾絨兔新設計", "雲隙游龍速寫"), false, updatedAt = now),
         WheelEntity("wh_game", "玩哪款遊戲", listOf("斯普拉遁 3", "寶可夢", "Toram Online", "星露谷物語", "集合啦！動物森友會", "Minecraft", "薩爾達傳說：曠野之息", "The Sims 4", "柏德之門 3", "FFXIV"), false, updatedAt = now),
         WheelEntity("wh_low", "低電量先做哪個", listOf("喝兩口水", "濕紙巾擦臉", "乾洗髮", "吹 1 分鐘風", "摸一下兔兔", "畫一條線"), false, updatedAt = now),
     )

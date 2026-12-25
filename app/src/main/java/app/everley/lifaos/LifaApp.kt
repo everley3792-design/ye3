@@ -23,6 +23,8 @@ class LifaApp : Application() {
         LifaNotifications.ensureChannels(this)
         container.appScope.launch {
             container.repository.bootstrap()
+            val pack = ContentPack.applied(this@LifaApp)
+            if (pack in 1 until ContentPack.VERSION) runCatching { container.backup.snapshotTagged("v$pack") }
             ContentPack.apply(this@LifaApp, container.database)
             WorkScheduler.scheduleAll(this@LifaApp, container.prefs.current())
         }

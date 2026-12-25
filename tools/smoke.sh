@@ -12,21 +12,6 @@ adb shell settings put global animator_duration_scale 0
 adb shell settings put global hide_error_dialogs 1
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 sleep 20
-# 升級路徑：先裝 7.0.0（資料庫版本 1）跑一次，再覆蓋安裝新版，確認資料庫升級不會當機
-if [ -f LifaOS-native-7.0.0.apk ]; then
-  adb install -r LifaOS-native-7.0.0.apk
-  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
-  adb shell am start -n $PKG/.MainActivity
-  sleep 25
-  adb shell am force-stop $PKG
-fi
-adb install -r LifaOS-native.apk
-adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
-adb logcat -c
-adb shell am start -n $PKG/.MainActivity
-sleep 25
-adb exec-out screencap -p > "$OUT/00_onboarding.png"
-
 tap_text() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
@@ -39,6 +24,37 @@ tap_text() {
   fi
   return 1
 }
+
+# 升級路徑：先裝 7.0.0（資料庫版本 1）跑一次，再覆蓋安裝新版，確認資料庫升級不會當機
+if [ -f LifaOS-native-7.0.0.apk ]; then
+  adb install -r LifaOS-native-7.0.0.apk
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+  adb shell am start -n $PKG/.MainActivity
+  sleep 25
+  adb shell am force-stop $PKG
+fi
+# 再經過 10.0.0（內容包第 8 版），打開夥伴頁記一次陪伴，確認紀錄會跟著換到霖蘅
+if [ -f LifaOS-native-10.0.0.apk ]; then
+  adb install -r LifaOS-native-10.0.0.apk
+  adb shell am start -n $PKG/.MainActivity
+  sleep 30
+  for k in $(seq 1 20); do adb shell input tap 540 640; sleep 0.8; done
+  for k in 1 2 3; do tap_text "收下" && sleep 2; done
+  adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE tulpa >/dev/null
+  sleep 6
+  adb exec-out screencap -p > "$OUT/00_before_tulpa.png"
+  for k in 1 2 3 4; do tap_text "記下來" && break; adb shell input swipe 540 1700 540 1100 300; sleep 1; done
+  sleep 3
+  adb exec-out screencap -p > "$OUT/00_before_tulpa_logged.png"
+  adb shell am force-stop $PKG
+fi
+adb install -r LifaOS-native.apk
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+adb logcat -c
+adb shell am start -n $PKG/.MainActivity
+sleep 25
+adb exec-out screencap -p > "$OUT/00_onboarding.png"
+
 
 # 開機的 Lifa 對話框：先拍一張，再點畫面上半部（時鐘附近，對話框不在時點了也沒事）把對話一頁一頁點掉；
 # 中間如果跳出「收下」的獎勵彈窗也一起收掉。
@@ -95,6 +111,12 @@ act 81_craft_log craft "合成紀錄" 2
 act 82_skill skills "繪藝鍛造" 2
 act 83_chron chronicle "翻開本週的冒險紀" 3
 adb shell pidof $PKG >/dev/null || { echo "CRASH in 9.0 interactions"; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 6; }
+
+# 10.1：霖蘅
+go tulpa; adb shell input swipe 540 1700 540 1000 300; sleep 1; shot 84_rainne_mid; adb shell input swipe 540 1800 540 500 300; sleep 1; adb shell input swipe 540 1800 540 500 300; sleep 1; shot 84_rainne_cards
+go tulpa; tap_text "新增" ; sleep 2; shot 84_tulpa_add; adb shell input keyevent 4; sleep 1
+go mailbox; tap_text "好感度"; sleep 2; adb shell input swipe 540 1800 540 700 300; sleep 1; shot 85_mail_folk; adb shell input swipe 540 1800 540 700 300; sleep 1; shot 85_mail_folk2
+go oc; shot 86_oc
 
 # 幾個互動：公會第一張任務蓋章、捷徑動作（起步鐘前景服務、低電量模式）
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE guild >/dev/null; sleep 3

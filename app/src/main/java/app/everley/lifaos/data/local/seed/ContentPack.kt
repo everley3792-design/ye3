@@ -3,6 +3,7 @@ package app.everley.lifaos.data.local.seed
 
 import android.content.Context
 import androidx.room.withTransaction
+import app.everley.lifaos.data.backup.WebData
 import app.everley.lifaos.data.backup.WebStateConverter
 import app.everley.lifaos.data.local.LifaDatabase
 import app.everley.lifaos.data.local.LifaJson
@@ -14,36 +15,53 @@ import kotlinx.serialization.json.jsonObject
  * 合併規則：
  *  - 只補上沒有的項目（看 id，也看名稱，避免同一件事出現兩次）；你改過、刪過的不會被蓋回來。
  *  - 技能、扭蛋機、塔羅只補空白欄位（標籤、被動、牌面共鳴），不動等級與你寫的內容。
- *  - 每個版本只套用一次；之後再改內容只要把 VERSION 加一。
+ *  - 每個版本只套用一次；已經套過第 8 版的，第 9 版只補 [SINCE_9] 列的新內容，你刪掉的舊項目不會跑回來。
  */
 object ContentPack {
-    const val VERSION = 8
+    const val VERSION = 9
     private const val PREFS = "lifa_content"
     private const val KEY = "pack_version"
     private const val ASSET = "web_default.json"
+    private val SINCE_9 = setOf(
+        "np_rainne", "np_arlo", "np_morel", "th_r1", "th_r2", "th_r3", "th_r4", "th_r5", "th_r6", "th_a1", "th_a2", "th_a3", "th_m1", "th_m2", "th_m3",
+        "mr10_1", "mr10_2", "mr10_3", "wl_04", "wl_05", "dg_r1", "gb10_1",
+    )
 
     fun applied(context: Context): Int = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY, 0)
 
     private fun norm(s: String): String = s.lowercase().filter { it.isLetterOrDigit() }
 
-    /** 啟動時呼叫；已經套用過就什麼都不做。回傳這次新增的筆數。 */
-    suspend fun apply(context: Context, db: LifaDatabase): Int {
-        if (applied(context) >= VERSION) return 0
+    private fun load(context: Context): WebData {
         val text = context.assets.open(ASSET).use { it.readBytes().toString(Charsets.UTF_8) }
         val root: JsonObject = LifaJson.parseToJsonElement(text).jsonObject
-        val w = WebStateConverter.convert(root)
+        return WebStateConverter.convert(root)
+    }
+
+    /** 匯入或還原舊備份之後呼叫：把舊的範例夥伴換成霖蘅。 */
+    suspend fun afterImport(context: Context, db: LifaDatabase) {
+        val w = load(context)
+        db.withTransaction { RainneSetup.apply(db, w, first = false) }
+    }
+
+    /** 啟動時呼叫；已經套用過就什麼都不做。回傳這次新增的筆數。 */
+    suspend fun apply(context: Context, db: LifaDatabase): Int {
+        val from = applied(context)
+        if (from >= VERSION) return 0
+        val w = load(context)
+        val only: Set<String>? = if (from >= 8) SINCE_9 else null
         var added = 0
 
         /** 依 id 與名稱補上缺的項目 */
         suspend fun <T> merge(incoming: List<T>, existing: List<T>, id: (T) -> String, name: (T) -> String, put: suspend (List<T>) -> Unit) {
             val ids = existing.map(id).toHashSet()
             val names = existing.map { norm(name(it)) }.filter { it.isNotEmpty() }.toHashSet()
-            val fresh = incoming.filter { id(it) !in ids && (norm(name(it)).isEmpty() || norm(name(it)) !in names) }
+            val fresh = incoming.filter { (only == null || id(it) in only) && id(it) !in ids && (norm(name(it)).isEmpty() || norm(name(it)) !in names) }
                 .distinctBy { id(it) }
             if (fresh.isNotEmpty()) { put(fresh); added += fresh.size }
         }
 
         db.withTransaction {
+            val rainneNpc = RainneSetup.apply(db, w, first = true)
             merge(w.fragments, db.fragmentDao().getAll(), { it.id }, { it.name }) { db.fragmentDao().upsertAll(it) }
             merge(w.items, db.itemDefDao().getAll(), { it.id }, { it.name }) { db.itemDefDao().upsertAll(it) }
 
@@ -71,7 +89,7 @@ object ContentPack {
             val prizes = db.gachaPrizeDao().getAll()
             val prizeKey = prizes.map { it.machineId + "|" + norm(it.title) }.toHashSet()
             val prizeIds = prizes.map { it.id }.toHashSet()
-            w.prizes.filter { it.id !in prizeIds && (it.machineId + "|" + norm(it.title)) !in prizeKey }.let { if (it.isNotEmpty()) { db.gachaPrizeDao().upsertAll(it); added += it.size } }
+            w.prizes.filter { only == null && it.id !in prizeIds && (it.machineId + "|" + norm(it.title)) !in prizeKey }.let { if (it.isNotEmpty()) { db.gachaPrizeDao().upsertAll(it); added += it.size } }
 
             merge(w.recipes, db.craftRecipeDao().getAll(), { it.id }, { it.name }) { db.craftRecipeDao().upsertAll(it) }
             merge(w.expeditions, db.expeditionLocationDao().getAll(), { it.id }, { it.name }) { db.expeditionLocationDao().upsertAll(it) }
@@ -91,9 +109,8 @@ object ContentPack {
             merge(w.npcs, db.mailNpcDao().getAll(), { it.id }, { it.name }) { db.mailNpcDao().upsertAll(it) }
             val npcIds = db.mailNpcDao().getAll().map { it.id }.toHashSet()
             merge(w.theater.filter { it.npcId in npcIds }, db.theaterLineDao().getAll(), { it.id }, { it.text }) { db.theaterLineDao().upsertAll(it) }
-            merge(w.mailRules.map { it.copy(sentAt = "") }, db.mailRuleDao().getAll(), { it.id }, { it.subject + it.npcId }) { db.mailRuleDao().upsertAll(it) }
+            merge(w.mailRules.map { it.copy(sentAt = "", npcId = if (it.npcId == "np_rainne") rainneNpc else it.npcId) }, db.mailRuleDao().getAll(), { it.id }, { it.subject + it.npcId }) { db.mailRuleDao().upsertAll(it) }
             merge(w.letters, db.mailLetterDao().getAll(), { it.id }, { it.subject + it.body }) { db.mailLetterDao().upsertAll(it) }
-            merge(w.tulpas, db.tulpaDao().getAll(), { it.id }, { it.name }) { db.tulpaDao().upsertAll(it) }
             val tulpaIds = db.tulpaDao().getAll().map { it.id }.toHashSet()
             merge(w.wonderland, db.wonderlandCardDao().getAll(), { it.id }, { it.title }) { db.wonderlandCardDao().upsertAll(it) }
             merge(w.duo.filter { it.tulpaId in tulpaIds }, db.duoJournalDao().getAll(), { it.id }, { it.text }) { db.duoJournalDao().upsertAll(it) }
@@ -121,7 +138,7 @@ object ContentPack {
             val cards = db.tarotCardDao().getAll().associateBy { it.id }
             w.tarot.forEach { c ->
                 val e = cards[c.id]
-                if (e == null) { db.tarotCardDao().upsert(c); added++ }
+                if (e == null) { if (only == null) { db.tarotCardDao().upsert(c); added++ } }
                 else db.tarotCardDao().upsert(e.copy(tag = e.tag.ifBlank { c.tag }, art = e.art.ifBlank { c.art }, minor = c.minor))
             }
         }

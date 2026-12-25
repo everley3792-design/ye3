@@ -29,8 +29,7 @@ internal object SeedWorld {
     fun ocs(now: String): List<OcEntity> = listOf(
         OcEntity("oc_sylvie", "Sylvie Winters", fav = true, updatedAt = now),
         OcEntity("oc_arlo", "Arlo Wintergreen", fav = true, updatedAt = now),
-        OcEntity("oc_rainne", "Rainne", updatedAt = now),
-        OcEntity("oc_linheng", "霖蘅", updatedAt = now),
+        OcEntity("oc_rainne", RainneSetup.NAME, updatedAt = now),
         OcEntity("oc_yves", "Yves Bai", updatedAt = now),
         OcEntity("oc_zero", "Zero", updatedAt = now),
     )
@@ -62,9 +61,9 @@ internal object SeedWorld {
     fun npcs(now: String): List<MailNpcEntity> = listOf(
         MailNpcEntity("np_future", "2028 年的 Everley", "future", "", "#FFF563", "star", 20, true, "", "",
             listOf("我現在住在很涼的房間裡，熱水澡很舒服。你正在往這裡走。", "那時候覺得撐不下去的日子，後來都變成故事了。", "你畫的那些角色，後來被很多人喜歡。", "媽媽和阿姨回來那天，我們一起吃了火鍋。", "謝謝你沒有放棄自己。"), now),
-        MailNpcEntity("np_lumi", "露米 Lumi", "tulpa", "tp_lumi", "#81F1F7", "companion", 42, true, "", "",
+        MailNpcEntity("np_lumi", "露米 Lumi", "wonder", "", "#81F1F7", "companion", 42, false, "", "",
             listOf("今天累不累？累的話就躺一下，我陪你。", "我很喜歡看你畫線稿的樣子。", "外面下雨了，好適合待在室內。", "記得喝水喔。"), now),
-        MailNpcEntity("np_kuri", "阿栗 Kuri", "tulpa", "tp_kuri", "#C48D3F", "companion", 38, true, "", "",
+        MailNpcEntity("np_kuri", "阿栗 Kuri", "wonder", "", "#C48D3F", "companion", 38, false, "", "",
             listOf("欸，你今天有沒有好好吃飯？", "我幫你想了三個 OC 名字，等等跟你說。", "書架我整理好了，你那本讀到一半的放在最上面。", "不想回訊息就不要回，我幫你擋著。"), now),
         MailNpcEntity("np_pets", "毛孩守護隊（Momo 與 Lingo 領隊）", "pets", "", "#F7B267", "paw", 50, true, "", "",
             listOf("（Momo 用鼻子推了推你的手）今天的牧草很香。", "（Lingo 在你腳邊躺平）我們都很好，你也要好好的。", "守護隊報告：大家都吃飽了，沒有人打架。", "（一排貓咪排排坐）今天也謝謝你。"), now),
@@ -75,8 +74,8 @@ internal object SeedWorld {
         TheaterLineEntity("th_f2", "np_future", 30, "偷偷告訴你，飯店那晚的熱水澡，真的跟想像的一樣好。", now),
         TheaterLineEntity("th_f3", "np_future", 60, "我現在有一張好大的繪圖桌，窗外看得到樹。你會喜歡的。", now),
         TheaterLineEntity("th_l1", "np_lumi", 0, "（Lumi 遞給你一杯熱可可）先喝一口，其他的等等再說。", now),
-        TheaterLineEntity("th_l2", "np_lumi", 40, "我們去雨後圖書館吧，你可以靠著我看書。", now),
-        TheaterLineEntity("th_l3", "np_lumi", 70, "不管你今天是什麼樣子，我都很喜歡。", now),
+        TheaterLineEntity("th_l2", "np_lumi", 40, "「仙境今天下小雨。我把木屋的燈都點起來了。」", now),
+        TheaterLineEntity("th_l3", "np_lumi", 70, "露米把一片乾掉的薄荷葉夾進你的本子：「這樣你就記得回來的路了。」", now),
         TheaterLineEntity("th_k1", "np_kuri", 0, "又在想太多了吧？來，先跟我玩一場星露谷。", now),
         TheaterLineEntity("th_k2", "np_kuri", 40, "你知道嗎，你設計的物種我每一隻都記得名字。", now),
         TheaterLineEntity("th_k3", "np_kuri", 70, "累的時候就讓我來吐槽世界，你負責笑就好。", now),

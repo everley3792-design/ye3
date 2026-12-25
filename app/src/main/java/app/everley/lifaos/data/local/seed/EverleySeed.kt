@@ -51,7 +51,6 @@ object EverleySeed {
             db.affirmationFolderDao().upsertAll(SeedManifest.affirmationFolders(now))
             db.affirmationDao().upsertAll(SeedManifest.affirmations(now))
 
-            db.tulpaDao().upsertAll(SeedSpirit.tulpas(now, today))
             db.wonderlandCardDao().upsertAll(SeedSpirit.wonderland(now))
             db.shiftScriptDao().upsertAll(SeedSpirit.shiftScripts(now))
             db.shiftMethodDao().upsertAll(SeedSpirit.shiftMethods(now))
