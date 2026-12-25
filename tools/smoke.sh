@@ -164,7 +164,7 @@ part11() {
 part12() {
   go dex; shot 130_dex; go dex/bird; shot 130_dex_bird; up; for _ in 1 2 3; do tap_text "我看到了" && break; up 1700 1100; done; sleep 3; shot 130_dex_seen; tap_text "收下"; sleep 1
   for t in stickers events items; do go "dex/$t"; shot "131_dex_$t"; up; shot "131_dex_${t}_b"; done
-  go school; shot 132_school; adb shell input tap 540 1000; sleep 2; shot 132_school_room; back; up; shot 132_school_b
+  go school; shot 132_school; up 1700 900; shot 132_school_b; adb shell input tap 540 1420; sleep 2; shot 132_school_room; back
   go boss; up; shot 133_boss; for _ in 1 2 3; do tap_text "折一小角" && break; up 1700 1100; done; sleep 2; shot 133_boss_fold; tap_text "換我站前面"; sleep 2; shot 133_boss_guard
   for t in 牆面 窗外 想要; do go room; for _ in 1 2; do tap_text "$t" && break; up 1600 1100; done; sleep 2; shot "134_room_$t"; done
   act 135_pass_rest pass "休息" 2; up; shot 135_pass_rest_b
