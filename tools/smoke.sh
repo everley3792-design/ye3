@@ -25,6 +25,16 @@ tap_text() {
   return 1
 }
 
+# 用無障礙標籤找按鈕（只有圖示、沒有字的那種）
+tap_desc() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+  local b
+  b=$(grep -o "content-desc=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/ui.xml" | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
+  if [ -n "$b" ]; then set -- $b; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); return 0; fi
+  return 1
+}
+
 # 升級路徑：先裝 7.0.0（資料庫版本 1）跑一次，再覆蓋安裝新版，確認資料庫升級不會當機
 if [ -f LifaOS-native-7.0.0.apk ]; then
   adb install -r LifaOS-native-7.0.0.apk
@@ -43,9 +53,25 @@ if [ -f LifaOS-native-10.0.0.apk ]; then
   adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE tulpa >/dev/null
   sleep 6
   adb exec-out screencap -p > "$OUT/00_before_tulpa.png"
-  for k in 1 2 3 4; do tap_text "記下來" && break; adb shell input swipe 540 1700 540 1100 300; sleep 1; done
+  OK=0; for k in 1 2 3 4 5 6 7 8 9 10; do if tap_text "記下來"; then OK=1; break; fi; adb shell input swipe 540 1600 540 1150 250; sleep 1; done
+  echo "logged forcing in 10.0.0: $OK"
   sleep 3
   adb exec-out screencap -p > "$OUT/00_before_tulpa_logged.png"
+  adb shell am force-stop $PKG
+fi
+# 再經過 10.1.0（資料庫版本 3），寫一篇雙人日記，確認會搬進茶話
+if [ -f LifaOS-native-10.1.0.apk ]; then
+  adb install -r LifaOS-native-10.1.0.apk
+  adb shell am start -n $PKG/.MainActivity
+  sleep 25
+  for k in $(seq 1 14); do adb shell input tap 540 640; sleep 0.7; done
+  for k in 1 2 3; do tap_text "收下" && sleep 2; done
+  adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE tulpa >/dev/null
+  sleep 5
+  adb exec-out screencap -p > "$OUT/00_before11_tulpa.png"
+  adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE wallet >/dev/null
+  sleep 4
+  adb exec-out screencap -p > "$OUT/00_before11_wallet.png"
   adb shell am force-stop $PKG
 fi
 adb install -r LifaOS-native.apk
@@ -74,7 +100,7 @@ adb exec-out screencap -p > "$OUT/02_home_scrolled.png"
 i=10
 for r in guild timers bounty boss shop gacha vault pockets fortune craft bag expedition skills pass dex stamps titles vocab books \
          override shifting telekinesis tarot tulpa crystals oc calendar wallet pets affirm mailbox chronicle passport slipList \
-         sanctuary moodHistory escape garden room genesis settings; do
+         sanctuary moodHistory escape garden room genesis settings safety weekly remind boat help; do
   adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE "$r" >/dev/null
   sleep 4
   adb exec-out screencap -p > "$OUT/${i}_$r.png"
@@ -118,6 +144,31 @@ go tulpa; tap_text "新增" ; sleep 2; shot 84_tulpa_add; adb shell input keyeve
 go mailbox; tap_text "好感度"; sleep 2; adb shell input swipe 540 1800 540 700 300; sleep 1; shot 85_mail_folk; adb shell input swipe 540 1800 540 700 300; sleep 1; shot 85_mail_folk2
 go oc; shot 86_oc
 
+# 11：茶話、個人檔案、低電量、錢
+go tea; sleep 3; shot 100_tea_feed
+go tea/feed+drafts; sleep 2; shot 101_drafts
+tap_text "貼出去" || echo "MISS approve"; sleep 3; tap_text "貼出去"; sleep 3; tap_text "貼出去"; sleep 3; shot 101_drafts_b
+tap_text "改一下"; sleep 2; shot 101_drafts_edit; adb shell input keyevent 4; sleep 1
+go tea; sleep 2; shot 102_feed; adb shell input swipe 540 1700 540 700 300; sleep 2; shot 102_feed_b
+go tea/compose/post; sleep 2; shot 103_compose
+tap_text "插畫" || echo "MISS art"; sleep 3; shot 103_compose_art; adb shell input tap 220 1500; sleep 3; shot 103_compose_pic
+adb shell input swipe 540 1700 540 1000 300; sleep 1; shot 103_compose_more
+go tea/compose/post; sleep 1; tap_text "今天發生了什麼？也可以只寫一個字。" || echo "MISS field"; sleep 1; adb shell input text "tea"; sleep 1; shot 104_word; adb shell input keyevent 4; sleep 1; tap_text "貼出去" || echo "MISS post"; sleep 4; shot 104_posted
+adb shell input swipe 540 1700 540 1000 300; sleep 1; shot 104_posted_b; tap_text "讓她說" || echo "MISS let her"; sleep 2; shot 104_said
+go tea/chat; sleep 2; shot 105_chat; tap_text "說點什麼" || echo "MISS chat field"; sleep 1; adb shell input text "hello"; sleep 1; tap_desc "送出" || echo "MISS send"; sleep 3; shot 105_chat_reply; adb shell input keyevent 4; sleep 1; shot 105_chat_c
+for r in her me explore saved notif forms voices book set; do go "tea/$r"; sleep 2; shot "106_tea_$r"; done
+go tea/together; sleep 1; shot 107_together; tap_text "坐下來" || echo "MISS sit"; sleep 4; shot 107_sitting; tap_text "先到這裡"; sleep 2; shot 107_finish; tap_text "貼在牆上"; sleep 3; shot 107_wall
+go tea/compose/story; sleep 1; shot 108_story_compose; tap_text "投票"; sleep 1; shot 108_story_poll; tap_text "貼出去"; sleep 3; go tea/story/me; sleep 2; shot 108_story_view
+go passport; sleep 1; shot 110_me; adb shell input swipe 540 1700 540 800 300; sleep 1; shot 110_me_b
+go passport/avatar; sleep 2; shot 111_avatar; adb shell input keyevent 4; sleep 1
+go passport/card; sleep 2; shot 112_card; tap_text "給別人看"; sleep 1; shot 112_card_pub; adb shell input keyevent 4; sleep 1
+go home; sleep 1; for _ in 1 2 3; do adb shell input swipe 540 1700 540 1100 300; sleep 1; tap_desc "搜尋" && break; done; sleep 2; shot 113_search; adb shell input text "tarot"; sleep 1; adb shell input keyevent 4; sleep 1; shot 113_search_b; adb shell input keyevent 4; sleep 1
+tap_desc "整理 App" || echo "MISS arrange"; sleep 2; shot 114_arrange; adb shell input keyevent 4; sleep 1
+go vault; tap_text "想買的東西，先放進來" || echo "MISS slow"; sleep 2; shot 115_slow; adb shell input keyevent 4; sleep 1
+go weekly; adb shell input swipe 540 1700 540 700 300; sleep 1; shot 116_weekly_b; for _ in 1 2 3; do tap_text "排成一頁給醫師" && break; adb shell input swipe 540 1700 540 900 300; sleep 1; done; sleep 2; shot 116_doctor; adb shell input keyevent 4; sleep 1
+go boat; for _ in 1 2 3; do tap_text "上船，坐十五分鐘" && break; adb shell input swipe 540 1600 540 1200 300; sleep 1; done; sleep 4; go boat; shot 117_boat
+adb shell pidof $PKG >/dev/null || { echo "CRASH in 11 interactions"; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 6; }
+
 # 幾個互動：公會第一張任務蓋章、捷徑動作（起步鐘前景服務、低電量模式）
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE guild >/dev/null; sleep 3
 tap_text "蓋章" || adb shell input tap 375 1899
@@ -132,6 +183,12 @@ adb shell am start -a app.everley.lifaos.action.LOW_ENERGY -p $PKG >/dev/null; s
 adb exec-out screencap -p > "$OUT/93_low_energy.png"
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE home >/dev/null; sleep 3
 adb exec-out screencap -p > "$OUT/94_home_after.png"
+# 低電量首頁：按住三秒 → 倒數 → 兩分鐘；今天先這樣
+adb shell input swipe 540 1700 540 1250 300; sleep 1; shot 118_one_thing
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+B=$(grep -o 'content-desc="按住三秒開始"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
+if [ -n "$B" ]; then set -- $B; X=$(( ($1+$3)/2 )); Y=$(( ($2+$4)/2 )); adb shell input swipe $X $Y $X $Y 3500; shot 118_countdown; sleep 5; shot 118_two_min; adb shell input keyevent 4; else echo "MISS hold"; fi
+sleep 1; tap_text "今天先這樣" || echo "MISS daydone"; sleep 4; shot 118_daydone; adb shell input tap 540 300; sleep 2; shot 118_after; tap_text "今天有電了"; sleep 2
 
 # 黃昏主題與大字，確認新配色在深色也清楚
 go settings; tap_text "黃昏星空"; sleep 2; go home; sleep 1; shot 69_dusk_home; go guild; shot 69_dusk_guild; go shop; shot 69_dusk_shop; go settings; tap_text "島嶼晨光"; sleep 1

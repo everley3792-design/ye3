@@ -111,6 +111,10 @@ jobs:
           if ! gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null | grep -qx 'LifaOS-native-10.0.0.apk'; then
             if gh release download native-latest -p LifaOS-native.apk -O LifaOS-native-10.0.0.apk 2>/dev/null; then gh release upload native-latest LifaOS-native-10.0.0.apk; fi
           fi
+          # 保留 10.1.0（資料庫版本 3）測 11 版的資料庫升級
+          if ! gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null | grep -qx 'LifaOS-native-10.1.0.apk'; then
+            if gh release download native-latest -p LifaOS-native.apk -O LifaOS-native-10.1.0.apk 2>/dev/null; then gh release upload native-latest LifaOS-native-10.1.0.apk; fi
+          fi
           cp app/build/outputs/apk/release/app-release.apk LifaOS-native.apk
           if ! gh release view native-latest >/dev/null 2>&1; then
             gh release create native-latest --target lifa-os-native --prerelease \
@@ -143,6 +147,7 @@ jobs:
           gh release download native-latest -p LifaOS-native.apk
           gh release download native-latest -p LifaOS-native-7.0.0.apk || true
           gh release download native-latest -p LifaOS-native-10.0.0.apk || true
+          gh release download native-latest -p LifaOS-native-10.1.0.apk || true
 
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
