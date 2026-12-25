@@ -65,6 +65,8 @@ import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.navigation.Hubs
 import app.everley.lifaos.ui.navigation.NavMemory
 import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.safe.SealedNote
+import app.everley.lifaos.ui.screens.safe.sealedNow
 import app.everley.lifaos.ui.screens.tea.TeaField
 import app.everley.lifaos.ui.screens.tea.TeaSheet
 import app.everley.lifaos.ui.screens.tulpa.RainneDay
@@ -82,6 +84,9 @@ private val ALIAS = mapOf(
     "affirm" to "肯定語 暗示", "mailbox" to "信 居民 明信片", "chronicle" to "故事 紀錄 詩", "passport" to "頭像 名字 個人檔案 名片 印章", "slipList" to "籤", "sanctuary" to "心情 身體 日記 照顧 清潔", "safety" to "危險 難受 撐不下去 想死 求助 家人 電話 平安", "weekly" to "睡眠 週報 看診 醫師 紀錄 心情", "remind" to "吃藥 藥 回診 看醫生 鬧鐘", "boat" to "酒 喝酒 想喝 戒酒", "help" to "1925 1957 補助 諮商 急難 電話 學歷 高中 專線", "moodHistory" to "日記 情緒 週報", "escape" to "呼吸 休息 雨聲 白噪音",
 )
 
+/** 門後面的紀錄：茶話裡的都算，還有週報。 */
+private fun behindDoor(kind: String) = ROUTE_OF[kind].orEmpty().let { it.startsWith("tea/") || it == "weekly" }
+
 /** 首頁搜尋：找 App、任務、貼文、設定，打一兩個字就好。 */
 @Composable
 fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
@@ -92,6 +97,7 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
     val quests by vm.quests.collectAsStateWithLifecycle()
     val posts = vm.rows("tea_posts") { it.socialPostDao().observeAll() }
     val recs = vm.rows("records_all") { it.recordDao().observeAll() }
+    val sealed = sealedNow(vm)
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(220); runCatching { fr.requestFocus() } }
     val k = q.trim().lowercase()
@@ -106,12 +112,13 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
                 val qs = quests.filter { it.status == QuestStatus.OPEN && !it.hidden && k in it.title.lowercase() }.take(6)
                 if (qs.isNotEmpty()) item { Text("任務", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
                 items(qs, key = { "q_" + it.id }) { x -> ListRow(x.title, icon = "flag", onClick = { go("guild") }) }
-                val ps = posts.filter { it.state == TeaState.LIVE && k in it.text.lowercase() }.take(5)
+                val ps = posts.filter { !sealed && it.state == TeaState.LIVE && k in it.text.lowercase() }.take(5)
                 if (ps.isNotEmpty()) item { Text("茶話", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
                 items(ps, key = { "p_" + it.id }) { x -> ListRow(x.text, icon = "teacup", onClick = { go("tea/post/${x.id}") }) }
-                val rs = recs.filter { it.kind in ROUTE_OF && (k in it.title.lowercase() || k in it.body.lowercase()) }.take(6)
+                val rs = recs.filter { it.kind in ROUTE_OF && !(sealed && behindDoor(it.kind)) && (k in it.title.lowercase() || k in it.body.lowercase()) }.take(6)
                 if (rs.isNotEmpty()) item { Text("紀錄", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
                 items(rs, key = { "r_" + it.id }) { x -> ListRow(x.title.ifBlank { x.body }, icon = "memo", onClick = { go(ROUTE_OF.getValue(x.kind)) }) }
+                if (sealed) item { SealedNote(vm, "茶話和安全屋還鎖著，裡面的字沒有列出來") }
                 if (apps.isEmpty() && qs.isEmpty() && ps.isEmpty() && rs.isEmpty()) item { Text("沒找到「$q」。換一個字試試？", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(14.dp)) }
             }
         }
@@ -185,10 +192,11 @@ fun TeaHomeCard(scope: AppScope) {
     val her = tulpas.firstOrNull { RainneDay.isRainne(it.name) } ?: tulpas.firstOrNull() ?: return
     val c = hexColor(her.colorHex)
     val drafts = posts.count { it.state == TeaState.DRAFT }
-    val last = posts.firstOrNull { it.author == TeaWho.HER && it.state == TeaState.LIVE && it.kind != "story" }
+    val sealed = sealedNow(vm)
+    val last = if (sealed) null else posts.firstOrNull { it.author == TeaWho.HER && it.state == TeaState.LIVE && it.kind != "story" }
     val hour = remember { java.time.LocalTime.now().hour }
     val name = her.name.substringBefore(' ')
-    val line = when { drafts > 0 -> "想貼 $drafts 則，等你看過"; last != null && TimeUtil.dateOf(last.at) == TimeUtil.today() -> last.text; RainneDay.isRainne(her.name) -> RainneDay.now(hour, TimeUtil.today().toEpochDay()).second; else -> last?.text ?: "一起貼第一則吧" }
+    val line = when { drafts > 0 -> "想貼 $drafts 則，等你看過"; last != null && TimeUtil.dateOf(last.at) == TimeUtil.today() -> last.text; RainneDay.isRainne(her.name) -> RainneDay.now(hour, TimeUtil.today().toEpochDay()).second; sealed -> "門還鎖著，點一下進去"; else -> last?.text ?: "一起貼第一則吧" }
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp).squish(src, 0.97f).clip(RoundedCornerShape(topStart = 34.dp, topEnd = 30.dp, bottomEnd = 36.dp, bottomStart = 30.dp)).background(p.mix(c, 0.2f))

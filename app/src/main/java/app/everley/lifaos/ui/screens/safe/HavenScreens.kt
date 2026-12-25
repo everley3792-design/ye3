@@ -118,6 +118,30 @@ private fun Context.findActivity(): FragmentActivity? {
     return null
 }
 
+/** 私密的地方還鎖著嗎？鎖著的時候，茶話、日記、安全屋的內容也不能出現在首頁、搜尋和別的頁面。 */
+@Composable
+fun sealedNow(vm: LifaViewModel): Boolean {
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val open by vm.havenUnlocked.collectAsStateWithLifecycle()
+    return prefs.lockEnabled && prefs.hasPin && !open
+}
+
+/** 頁面裡的一小塊私密內容：鎖著就只放一行字，按「打開」才問 PIN。 */
+@Composable
+fun SealedNote(vm: LifaViewModel, text: String, modifier: Modifier = Modifier) {
+    val p = LifaTheme.colors
+    var ask by remember { mutableStateOf(false) }
+    Row(modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        LifaIcon("lock", null, Modifier.padding(horizontal = 10.dp), size = 22.dp)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.weight(1f))
+        NookButton("打開", { ask = true }, Modifier.padding(start = 8.dp), kind = ButtonKind.SOFT, small = true)
+    }
+    if (ask) androidx.compose.ui.window.Dialog({ ask = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        app.everley.lifaos.ui.components.BarsTone(p.isDark)
+        Box(Modifier.fillMaxSize().background(p.paper)) { PinGate(vm) { LaunchedEffect(Unit) { ask = false } } }
+    }
+}
+
 /** 安全屋的門：有設 PIN 時要先輸入（或用生物辨識），解開後這次開啟 App 都不用再輸入。 */
 @Composable
 fun PinGate(vm: LifaViewModel, content: @Composable () -> Unit) {

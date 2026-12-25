@@ -52,6 +52,8 @@ import app.everley.lifaos.ui.screens.common.Hint
 import app.everley.lifaos.ui.screens.common.DexProgress
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.safe.SealedNote
+import app.everley.lifaos.ui.screens.safe.sealedNow
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -65,6 +67,7 @@ fun TulpaScreen(scope: AppScope) {
     val tulpas = vm.rows("tulpas") { it.tulpaDao().observeAll() }
     val sessions = vm.rows("forcing") { it.forcingSessionDao().observeAll() }
     val duo = vm.rows("duo") { it.duoJournalDao().observeAll() }
+    val sealed = sealedNow(vm)
     val cards = vm.rows("wonderland") { it.wonderlandCardDao().observeAll() }
     var sel by rememberSaveable { mutableStateOf("") }
     var mode by rememberSaveable { mutableStateOf("active") }
@@ -165,7 +168,9 @@ fun TulpaScreen(scope: AppScope) {
                             duoText = ""
                         }
                     }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "feather")
-                    duo.filter { it.tulpaId == t.id }.sortedBy { it.at }.takeLast(20).forEach { d ->
+                    val lines = duo.filter { it.tulpaId == t.id }
+                    if (sealed && lines.isNotEmpty()) SealedNote(vm, "以前寫的 ${lines.size} 則鎖著")
+                    if (!sealed) lines.sortedBy { it.at }.takeLast(20).forEach { d ->
                         val mine = d.author == "me"
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                             Column(

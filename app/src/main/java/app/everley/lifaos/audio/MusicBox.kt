@@ -51,6 +51,8 @@ object MusicBox {
         private set
     @Volatile private var want = ""
     @Volatile private var stopAt = 0L
+    /** 時間到自己停的：收尾要很慢；自己按停的一秒就安靜 */
+    @Volatile private var soft = false
     private var thread: Thread? = null
 
     private class Hit(val at: Double, val freq: Double, val amp: Double, val decay: Double)
@@ -103,13 +105,13 @@ object MusicBox {
     }
 
     fun play(id: String, minutes: Int = 0) {
-        want = id; _playing.value = id
+        soft = false; want = id; _playing.value = id
         stopAt = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
         if (thread?.isAlive == true) return
         thread = Thread({ loop() }, "lifa-musicbox").apply { isDaemon = true; start() }
     }
 
-    fun stop() { want = ""; _playing.value = "" }
+    fun stop() { soft = false; want = ""; _playing.value = "" }
     fun toggle(id: String, minutes: Int = 0) = if (_playing.value == id) stop() else play(id, minutes)
 
     private fun loop() {
@@ -128,9 +130,9 @@ object MusicBox {
         try {
             track.play()
             while (true) {
-                if (stopAt > 0 && System.currentTimeMillis() > stopAt && want.isNotBlank()) stop()
+                if (stopAt > 0 && System.currentTimeMillis() > stopAt && want.isNotBlank()) { soft = true; want = ""; _playing.value = "" }
                 val w = want
-                val slow = if (w.isBlank() && stopAt > 0) 0.00001 else 0.00022   // 睡前定時的收尾要很慢
+                val slow = if (w.isBlank() && soft) 0.00001 else 0.00022
                 val goal = if (w == cur && w.isNotBlank()) 0.7 else 0.0
                 for (i in 0 until CHUNK) { gain += (goal - gain) * slow; out[i] = (pcm[pos] * gain).toInt().toShort(); pos = (pos + 1) % pcm.size }
                 progress = pos.toFloat() / pcm.size
