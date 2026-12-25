@@ -191,11 +191,11 @@ private fun HerDesk(d: TeaData) {
                 // 桌面：左邊羽毛、中間葉子標本、右邊手札和折扇
                 feathers.take(5).forEachIndexed { i, f -> put("art:dex/${f.d("art")}", 86 + i * 44, 520 + (i % 2) * 20, 126, -28f + i * 13) }
                 leaves.take(4).forEachIndexed { i, l ->
-                    Box(Modifier.offset(u * (300 + i % 2 * 112), u * (474 + i / 2 * 112)).size(u * 104).graphicsLayer { rotationZ = if (i % 2 == 0) -3f else 4f }.clip(RoundedCornerShape(u * 12)).background(Color(0xFFFFFBEF)), contentAlignment = Alignment.Center) { Pic("art:dex/${l.d("art")}", Modifier.size(u * 84), edge = 220, background = Color.Transparent) }
+                    Box(Modifier.offset(u * (300 + i % 2 * 112), u * (490 + i / 2 * 108)).size(u * 104).graphicsLayer { rotationZ = if (i % 2 == 0) -3f else 4f }.clip(RoundedCornerShape(u * 12)).background(Color(0xFFFFFBEF)), contentAlignment = Alignment.Center) { Pic("art:dex/${l.d("art")}", Modifier.size(u * 84), edge = 220, background = Color.Transparent) }
                 }
                 Box(Modifier.offset(u * 566, u * 470).size(u * 120)) { LifaIcon("fan", null, size = u * 116) }
                 if (notes.isNotEmpty()) Box(Modifier.offset(u * 560, u * 590).size(u * 110)) { LifaIcon("book", null, size = u * 100) }
-                Box(Modifier.offset(u * 470, u * 354).size(u * 96)) { LifaIcon("lamp", null, size = u * 92) }
+                Box(Modifier.offset(u * 494, u * 356).size(u * 96)) { LifaIcon("lamp", null, size = u * 92) }
             }
             AnimatedVisibility(line >= 0) {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(her.color, 0.18f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) { FaceDot(her, 34.dp); Spacer(Modifier.width(12.dp)); Text(says.getOrElse(line.coerceAtLeast(0)) { says[0] }, style = MaterialTheme.typography.bodyLarge, color = p.ink) }
