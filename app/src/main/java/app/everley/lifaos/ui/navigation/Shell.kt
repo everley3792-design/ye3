@@ -121,9 +121,15 @@ fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifi
 @Composable
 private fun MiniTag(text: String, color: Color, icon: String? = null) {
     val p = LifaTheme.colors
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current
+    // 字放不下就只留圖示，不會剩下半個詞
+    var cut by androidx.compose.runtime.remember(text, conf.screenWidthDp, conf.fontScale) { androidx.compose.runtime.mutableStateOf(false) }
     Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(color, 0.30f)).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) { LifaIcon(icon, null, size = 10.dp, tint = p.inkOf(color)); Spacer(Modifier.width(3.dp)) }
-        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = p.inkOf(color), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        if (icon != null) LifaIcon(icon, if (cut) text else null, size = if (cut) 13.dp else 10.dp, tint = p.inkOf(color))
+        if (!cut) Text(
+            text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = p.inkOf(color), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = if (icon != null) 3.dp else 0.dp), onTextLayout = { if (icon != null && it.hasVisualOverflow) cut = true },
+        )
     }
 }
 
