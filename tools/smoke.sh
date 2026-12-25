@@ -5,7 +5,7 @@ set -u
 PKG=app.everley.lifaos
 OUT=smoke
 mkdir -p "$OUT"
-W113=; W121=
+W113=; W121=; ZIPS=0
 MODE=full
 case "${SMOKE_MSG:-}" in *"[smoke:new]"*) MODE=new;; esac
 echo "smoke mode: $MODE"
@@ -252,6 +252,23 @@ widgets() {
   go home 3; alive "widgets"
 }
 
+# 每天自動備份到資料夾：用系統的畫面選一個資料夾，看檔案有沒有真的進去
+folder() {
+  for d in LifaTest Documents/LifaTest Download/LifaTest; do adb shell mkdir -p "/sdcard/$d"; done
+  go settings 3; scroll_tap "選資料夾" 14 || return 0; sleep 6; shot 173_folder_pick
+  for _ in 1 2 3; do tap_text "LifaTest" && break; tap_text "Documents" || { tap_desc "Show roots"; sleep 2; tap_text "sdk_gphone64_x86_64" || tap_text "Android SDK built for x86_64" || true; }; sleep 3; done
+  sleep 3; shot 173_folder_in; tap_text "USE THIS FOLDER" || tap_text "Use this folder" || echo "MISS use folder"; sleep 3; tap_text "ALLOW" || tap_text "Allow" || echo "MISS allow"; sleep 14; shot 173_folder_done
+  ZIPS=$(adb shell "ls -la /sdcard/LifaTest /sdcard/Documents/LifaTest /sdcard/Download/LifaTest 2>/dev/null" | grep -c "\.zip"); echo "FOLDER backup files: $ZIPS"
+  adb shell "ls -la /sdcard/LifaTest /sdcard/Documents/LifaTest /sdcard/Download/LifaTest 2>/dev/null" | grep "\.zip"
+}
+# 清空之後，用剛剛那份備份還原，貼文要回來
+restore() {
+  [ "${ZIPS:-0}" -gt 0 ] || { echo "RESTORE: skipped, no backup file"; return 0; }
+  go settings 3; scroll_tap "匯入" 14 || return 0; sleep 6; shot 174_import_pick; dump
+  for _ in 1 2 3; do find_at text 'LifaOS-[^"]*zip' && { adb shell input tap $X $Y; break; }; tap_text "LifaTest" || tap_text "Documents" || { tap_desc "Show roots"; sleep 2; tap_text "sdk_gphone64_x86_64"; }; sleep 3; dump; done
+  sleep 15; shot 174_import_done; go tea 4; calm 6; for _ in 1 2 3; do has stayme && break; up 1700 700; done; if has stayme; then echo "RESTORE: ok, the post is back"; else echo "RESTORE: LOST"; fi; shot 174_after_import; go home 3; shot 174_after_import_home; alive "restore"
+}
+
 # 把時間往後調七小時：小燈真的會長蘑菇，日子也真的會換
 night() {
   go sats/lamp 3; for _ in 1 2; do tap_text "開燈，去睡" && break; up 1700 1200; done; sleep 3; back; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2
@@ -281,9 +298,11 @@ wrap() {
   adb shell am profile stop $PKG; sleep 4; adb pull /data/local/tmp/cold.trace "$OUT/cold.trace" >/dev/null 2>&1 || true
   up 1700 900; sleep 1; shot 95_home_grid; up 1700 700; sleep 1; shot 96_home_more
   go sanctuary; hush 6; go sanctuary; tap_text "鬱期" || echo "MISS mood"; sleep 4; shot 98_mood_ask; tap_text "維持現在"; sleep 2; tap_text "收下"; sleep 1
-  if [ "$MODE" = full ]; then
+  folder
+  if true; then
     go settings; scroll_tap "清空紀錄重新開始"; sleep 2; shot 99_wipe_ask; tap_text "清空並重新開始" || echo "MISS wipe"; sleep 6; shot 99_wipe_done
-    hush 3; go home; sleep 2; shot 99_wipe_home; go mailbox; shot 99_wipe_mail; go guild; shot 99_wipe_guild
+    hush 3; go home; sleep 2; shot 99_wipe_home; go mailbox; shot 99_wipe_mail; go guild; shot 99_wipe_guild; go tea 3; if has stayme; then echo "WIPE: posts still there"; else echo "WIPE: posts cleared"; fi
+    restore
   fi
 }
 

@@ -170,6 +170,7 @@ fun DialogueHost(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { LifaMessenger.says.collect { queue.addLast(it); tick++ } }
     LaunchedEffect(tick, cur) { if (cur == null && queue.isNotEmpty()) { cur = queue.removeFirst(); page = 0; shown = 0 } }
     LaunchedEffect(cur) { LifaMessenger.talking.value = cur != null }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { LifaMessenger.talking.value = false } }
     val msg = cur ?: return
     val text = msg.pages.getOrElse(page) { "" }
     val last = page >= msg.pages.size - 1
