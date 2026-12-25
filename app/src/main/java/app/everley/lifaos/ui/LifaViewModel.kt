@@ -315,6 +315,16 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         if (g.passLevelUp > 0) LifaMessenger.banner("季節通行證升到 Lv.${g.passLevelUp}", "通行證", "star")
     }
 
+    /** 匯入或還原之後：提醒、冷靜箱、遠征照新的資料重新排好，換手機的第一天也會準時叫。 */
+    fun afterImport() = launch {
+        val w = app.everley.lifaos.worker.WorkScheduler
+        fun ahead(iso: String) = app.everley.lifaos.util.TimeUtil.millisUntil(iso) > 0
+        runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
+        runCatching { repo.database.coolingVaultDao().getAll().filter { it.status == app.everley.lifaos.data.local.entity.VaultStatus.COOLING && ahead(it.unlockAt) }.forEach { w.scheduleVaultUnlock(ctx, it.title, it.unlockAt) } }
+        runCatching { repo.database.expeditionRunDao().getAll().filter { it.state == app.everley.lifaos.data.local.entity.RunState.AWAY && ahead(it.endAt) }.forEach { w.scheduleExpeditionReturn(ctx, it.id, it.endAt) } }
+        onResume()
+    }
+
     /** 回到前景：跨日整理、奇遇刷新、遠征檢查；有歡迎訊息就播一次。 */
     fun onResume() = launch {
         Speak.retry()

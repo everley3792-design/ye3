@@ -62,6 +62,7 @@ object News {
         New("folder", "長按看看", "長按任何一張卡片或 App，會跳出選單，也能放進首頁的資料夾。", ""),
         New("gamepad", "手把和橫放", "接上藍牙手把，方向鍵移動、A 確認、B 返回；把手機轉橫會變成左右兩欄。", "settings"),
         New("grid", "桌面小工具", "霖蘅、今天三件、毛孩清單，在設定裡可以直接放到桌面。", "settings"),
+        New("calendar", "日曆會準時叫", "寫了時間的事：毛孩和照顧自己準時叫，其他行程提早一小時。不想要的，在設定關掉。", "calendar"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

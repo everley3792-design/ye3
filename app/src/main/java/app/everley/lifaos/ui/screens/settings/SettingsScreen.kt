@@ -115,7 +115,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
         if (uri != null) scope.launch {
             busy = true
             runCatching { vm.backup.importFrom(uri) }
-                .onSuccess { r -> LifaMessenger.banner("匯入完成（${if (r.kind == "stage1") "網頁版資料" else "Lifa OS 備份"}）：${r.tables} 張表、${r.rows} 筆", "備份", "upload"); vm.onResume() }
+                .onSuccess { r -> LifaMessenger.banner("匯入完成（${if (r.kind == "stage1") "網頁版資料" else "Lifa OS 備份"}）：${r.tables} 張表、${r.rows} 筆", "備份", "upload"); vm.afterImport() }
                 .onFailure { LifaMessenger.banner("匯入沒有成功：${it.message ?: "檔案格式看起來不對"}", "備份", "upload") }
             busy = false
         }
@@ -505,7 +505,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             scope.launch {
                 busy = true
                 runCatching { vm.backup.restoreSnapshot(name) }
-                    .onSuccess { r -> LifaMessenger.banner("還原好了：${r.tables} 張表", "備份", "refresh"); vm.onResume() }
+                    .onSuccess { r -> LifaMessenger.banner("還原好了：${r.tables} 張表", "備份", "refresh"); vm.afterImport() }
                     .onFailure { LifaMessenger.banner("還原沒有成功：${it.message ?: ""}", "備份", "refresh") }
                 busy = false
             }
