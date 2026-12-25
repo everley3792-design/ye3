@@ -55,10 +55,14 @@ object BountyStage {
     const val ACCEPTED = "accepted"
     const val DEPOSIT = "deposit"
     const val DRAWING = "drawing"
+    const val CONFIRM = "confirm"
+    const val FINAL = "final"
+    const val PAID = "paid"
     const val DELIVERED = "delivered"
-    val flow = listOf(POSTED, ACCEPTED, DEPOSIT, DRAWING, DELIVERED)
+    /** 詢問 → 報價 → 訂金 → 草稿 → 確認 → 完稿 → 收款 → 結案 */
+    val flow = listOf(POSTED, ACCEPTED, DEPOSIT, DRAWING, CONFIRM, FINAL, PAID, DELIVERED)
     fun label(s: String) = when (s) {
-        POSTED -> "待揭榜"; ACCEPTED -> "已接單"; DEPOSIT -> "已收定金"; DRAWING -> "繪製中"; DELIVERED -> "蠟印交件"; else -> s
+        POSTED -> "詢問"; ACCEPTED -> "報價"; DEPOSIT -> "訂金"; DRAWING -> "草稿"; CONFIRM -> "確認"; FINAL -> "完稿"; PAID -> "收款"; DELIVERED -> "結案"; else -> s
     }
 }
 

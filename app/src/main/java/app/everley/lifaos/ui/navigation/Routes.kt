@@ -31,7 +31,7 @@ object Hubs {
     val all: List<HubDef> = listOf(
         HubDef("adventure", "冒險", "flag", "#3CC7B5", "任務、計時、委託與 Boss"),
         HubDef("market", "市集", "bag", "#77C35B", "商城、扭蛋、冷靜箱與口袋"),
-        HubDef("workshop", "工坊", "hammer", "#D98F3E", "合成、道具與遠征"),
+        HubDef("workshop", "工坊", "hammer", "#D98F3E", "畫畫、接案、合成與遠征"),
         HubDef("growth", "成長", "tree", "#5CC24E", "技能、通行證、圖鑑與稱號"),
         HubDef("manifest", "顯化", "wand", "#A58BE8", "覆寫、穿梭、塔羅與夥伴"),
         HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、記帳、花園與小屋"),

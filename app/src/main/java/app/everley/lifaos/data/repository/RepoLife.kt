@@ -178,3 +178,12 @@ suspend fun LifaRepository.boatLand(start: Int, end: Int, result: String, trigge
     skillGain("sk_heal", if (result == "passed") 12 else 8, "小船", g)
     g
 }
+
+/** 畫畫相關的小事：繪藝 EXP，加上有機會掉一點顏料碎片。 */
+suspend fun LifaRepository.artPractice(exp: Int, why: String): Gain = db.withTransaction {
+    val g = Gain()
+    storePlayer(award(loadPlayer(), loadRules(), exp * 3, 0, g).bump("artPractices"))
+    skillGain("sk_art", exp, why, g)
+    db.fragmentDao().getAll().firstOrNull { "顏料" in it.name || "靈感" in it.name }?.let { if (random.nextInt(100) < 45) grantFragment(it.id, 1, g) }
+    g
+}

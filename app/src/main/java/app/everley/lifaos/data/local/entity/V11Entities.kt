@@ -31,6 +31,7 @@ object Rec {
     const val PHRASE = "phrase"         // 自己存的句子
     const val SOCIALPOST = "socialpost" // 每週一則的發文紀錄
     const val PRACTICE = "practice"     // 三條線練習
+    const val COMMX = "commx"           // 委託的時數、語言
     // 遊戲
     const val SCHOOL = "school"         // 學堂重建的房間
     const val DEX = "dex"               // 五本圖鑑

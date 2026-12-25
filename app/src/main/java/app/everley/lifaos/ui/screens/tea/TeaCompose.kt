@@ -76,6 +76,9 @@ import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.Chip
 import app.everley.lifaos.ui.components.ChipOption
 import app.everley.lifaos.ui.components.CropDialog
+import app.everley.lifaos.ui.components.DoodleDialog
+import app.everley.lifaos.ui.components.Portrait
+import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.ui.components.LifaIcon
 import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.components.NookButton
@@ -148,9 +151,12 @@ fun TeaCompose(d: TeaData, arg: String) {
     var poll by rememberSaveable { mutableStateOf(listOf<String>()) }
     var extra by rememberSaveable { mutableStateOf("") }
     var temp by rememberSaveable { mutableFloatStateOf(60f) }
+    var card by rememberSaveable { mutableStateOf("") }
     var artOpen by remember { mutableStateOf(false) }
     var stickerOpen by remember { mutableStateOf(false) }
     var crop by remember { mutableStateOf<Int?>(null) }
+    var draw by remember { mutableStateOf<Int?>(null) }
+    var bring by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var shot by remember { mutableStateOf<Uri?>(null) }
 
@@ -170,7 +176,7 @@ fun TeaCompose(d: TeaData, arg: String) {
             val post = SocialPostEntity(
                 id = TimeUtil.newId("sp"), author = if (asHer) TeaWho.HER else TeaWho.ME, kind = kind, text = text.trim(), images = done, place = place, mood = mood,
                 tags = tags.split(' ', '　', ',', '，', '#').map { it.trim() }.filter { it.isNotBlank() }.distinct(), people = people, bg = if (done.isEmpty()) bg else "",
-                card = when (extra) { "temp" -> "temp|今天的心情溫度|${temp.toInt()}"; "ask" -> "ask|${poll.firstOrNull().orEmpty().ifBlank { "想問什麼都可以" }}"; "count" -> "count|${poll.getOrElse(0) { "倒數" }}|${poll.getOrElse(1) { "" }}"; else -> "" },
+                card = when (extra) { "temp" -> "temp|今天的心情溫度|${temp.toInt()}"; "ask" -> "ask|${poll.firstOrNull().orEmpty().ifBlank { "想問什麼都可以" }}"; "count" -> "count|${poll.getOrElse(0) { "倒數" }}|${poll.getOrElse(1) { "" }}"; else -> card },
                 poll = if (extra == "poll") poll.map { it.trim() }.filter { it.isNotBlank() }.takeIf { it.size >= 3 }.orEmpty() else emptyList(), stickers = stickers,
                 state = TeaState.LIVE, source = if (asHer) "proxy" else "me", seen = true, at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "",
             )
@@ -206,7 +212,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                             FilteredPic(ref, TEA_FILTERS[filter], Modifier.size(if (kind == "story") 250.dp else 280.dp, if (kind == "story") 400.dp else 280.dp).clip(RoundedCornerShape(26.dp)).clickable { if (ref.startsWith("pic:")) crop = i })
                             Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(36.dp).clip(CircleShape).background(Color(0xCCFFFDF4)).clickable { pics = pics.filterIndexed { k, _ -> k != i } }, contentAlignment = Alignment.Center) { LifaIcon("x", "拿掉這張", size = 18.dp, tint = p.ink) }
                             if (i > 0) Box(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(50)).background(Color(0xCCFFFDF4)).clickable { pics = pics.toMutableList().also { l -> val t = l[i]; l[i] = l[i - 1]; l[i - 1] = t } }.padding(horizontal = 12.dp, vertical = 6.dp)) { Text("往前移", style = MaterialTheme.typography.labelMedium, color = Color(0xFF5B4636)) }
-                            if (ref.startsWith("pic:")) Text("點圖裁切", Modifier.align(Alignment.BottomEnd).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0x99503E24)).padding(horizontal = 10.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = Color.White)
+                            if (ref.startsWith("pic:")) Row(Modifier.align(Alignment.BottomEnd).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("寫字" to { draw = i }, "裁切" to { crop = i }).forEach { (n, f) -> Text(n, Modifier.clip(RoundedCornerShape(50)).background(Color(0xB3503E24)).clickable { f() }.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = Color.White) } }
                         }
                     }
                 }
@@ -217,6 +223,8 @@ fun TeaCompose(d: TeaData, arg: String) {
                 NookButton("拍照", { runCatching { shotUri(ctx).also { shot = it; camera.launch(it) } }.onFailure { LifaMessenger.banner("這台手機沒有可以用的相機", d.meta.name, "camera") } }, kind = ButtonKind.SOFT, icon = "camera", small = true)
                 NookButton("插畫", { artOpen = true }, kind = ButtonKind.SOFT, icon = "palette", small = true)
                 NookButton("貼圖", { stickerOpen = !stickerOpen }, kind = ButtonKind.SOFT, icon = "sticker", small = true)
+                NookButton("手寫", { draw = -1 }, kind = ButtonKind.SOFT, icon = "feather", small = true)
+                if (!asHer) NookButton("從生活裡拿", { bring = true }, kind = ButtonKind.SOFT, icon = "basket", small = true)
             }
             if (stickerOpen) StickerTray { s -> stickers = (stickers + s).distinct().takeLast(3); stickerOpen = false }
             if (pics.any { it.startsWith("pic:") }) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -229,6 +237,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 }
             }
             if (pics.isEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) { PAPER_COLORS.forEach { c -> Box(Modifier.size(38.dp).clip(CircleShape).background(hexColor(c)).border(if (c == bg) 3.dp else 1.dp, if (c == bg) p.sel2 else p.line2, CircleShape).clickable { bg = c }) } }
+            if (card.isNotBlank()) { val c = card.split('|'); Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.mix(p.star, 0.24f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("star", null, size = 26.dp); Text("　${c.getOrElse(1) { "" }}", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f)); LifaIcon("x", "拿掉", Modifier.clickable { card = "" }.padding(6.dp), size = 16.dp, tint = p.ink3) } }
             TeaField(text, { text = it }, if (asHer) "她想說什麼？" else "今天發生了什麼？也可以只寫一個字。", Modifier.fillMaxWidth(), lines = 3)
 
             if (kind == "story") {
@@ -256,6 +265,8 @@ fun TeaCompose(d: TeaData, arg: String) {
         }
     }
     crop?.let { i -> pics.getOrNull(i)?.let { ref -> CropDialog(Uri.fromFile(PicStore.file(ref)), if (kind == "story") 0.62f else 1f, false, { r -> pics = pics.toMutableList().also { it[i] = r }; crop = null }, { crop = null }) } }
+    draw?.let { i -> DoodleDialog(pics.getOrNull(i).orEmpty(), { r -> pics = if (i >= 0 && i < pics.size) pics.toMutableList().also { it[i] = r } else if (kind == "story") listOf(r) else (pics + r).take(10); draw = null }, { draw = null }, if (kind == "story") 0.62f else 1f) }
+    if (bring) BringSheet(d, { bring = false }) { b -> if (b.pic.isNotBlank()) pics = if (kind == "story") listOf(b.pic) else (pics + b.pic).take(10); if (text.isBlank()) text = b.text; card = b.card; if (b.who.isNotBlank()) people = (people + b.who).distinct(); bring = false }
     if (artOpen) TeaSheet({ artOpen = false }) {
         Text("內建插畫", style = MaterialTheme.typography.titleLarge, color = p.ink)
         LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxWidth().height(460.dp).padding(top = 10.dp), contentPadding = PaddingValues(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -271,4 +282,42 @@ private fun Label(t: String) = Text(t, style = MaterialTheme.typography.labelLar
 private fun FilteredPic(ref: String, f: TeaFilter, modifier: Modifier = Modifier, edge: Int = 820) {
     val img = rememberPic(ref, edge)
     Box(modifier.background(LifaTheme.colors.surface2)) { if (img != null) Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (f.name == "原本") null else remember(f) { ColorFilter.colorMatrix(ColorMatrix(f.m)) }) }
+}
+
+/** 可以直接帶進貼文的東西。 */
+class Bring(val title: String, val sub: String, val icon: String, val pic: String, val text: String, val card: String, val who: String = "")
+
+/** 從生活裡拿：畫好的作品、今天抽到的牌、毛孩、OC、剛做完的事，一鍵變成貼文。 */
+@Composable
+private fun BringSheet(d: TeaData, onDismiss: () -> Unit, onPick: (Bring) -> Unit) {
+    val p = LifaTheme.colors
+    val works = d.vm.rows("rec_artwork") { it.recordDao().observeKind(Rec.ARTWORK) }
+    val reads = d.vm.rows("tea_reads") { it.tarotReadingDao().observeAll() }
+    val cards = d.vm.rows("tea_cards") { it.tarotCardDao().observeAll() }
+    val pets = d.vm.rows("pets") { it.petDao().observeAll() }
+    val ocs = d.vm.rows("ocs") { it.ocDao().observeAll() }
+    val bounties = d.vm.rows("bounties") { it.bountyDao().observeAll() }
+    val letters = d.vm.rows("letters") { it.mailLetterDao().observeAll() }
+    val today = TimeUtil.todayKey()
+    val list = buildList {
+        works.sortedByDescending { it.at }.take(8).forEach { w -> add(Bring(w.title.ifBlank { "一張作品" }, "作品", "palette", w.images.firstOrNull().orEmpty(), w.title, "art|${w.title.ifBlank { "作品" }}|${w.body.take(40)}")) }
+        reads.filter { TimeUtil.dateOf(it.at)?.toString() == today }.take(3).forEach { r -> cards.firstOrNull { it.id == r.cardId }?.let { c -> val n = c.name + if (r.reversed) "（逆位）" else ""; add(Bring(n, "今天抽到的牌", "cards", "", "今天抽到$n。", "tarot|$n|${r.question.take(40)}")) } }
+        bounties.filter { TimeUtil.dateOf(it.sealedAt)?.toString() == today }.forEach { b -> add(Bring(b.title, "今天交出去的稿子", "seal", "", "交稿了。", "bounty|${b.title}|今天結案")) }
+        pets.filter { it.photo.isNotBlank() }.forEach { x -> add(Bring(x.name, "毛孩", "paw", x.photo, "", "pet|${x.name}|${x.note.take(30)}", x.name)) }
+        ocs.sortedByDescending { it.fav }.take(12).forEach { o -> add(Bring(o.name, "OC", "bulb", o.imageUri, "", "oc|${o.name}|${o.personality.take(40)}", o.name)) }
+        letters.filter { it.kind == "postcard" }.take(4).forEach { l -> add(Bring(l.subject, "明信片", "mail", "", "", "travel|${l.subject}|${l.body.take(40)}")) }
+    }
+    TeaSheet(onDismiss) {
+        Text("從生活裡拿", style = MaterialTheme.typography.titleLarge, color = p.ink)
+        if (list.isEmpty()) Text("還沒有可以帶進來的東西。畫一張、抽一張牌，或幫毛孩放張照片。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(vertical = 14.dp))
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().height(430.dp).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(list.size) { i ->
+                val b = list[i]
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.surface).clickable { SoundFx.play(Cue.POP); onPick(b) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Portrait(b.pic, size = 54.dp, shape = RoundedCornerShape(16.dp), background = p.surface2) { LifaIcon(b.icon, null, size = 32.dp) }
+                    Spacer(Modifier.width(12.dp)); Column { Text(b.title, style = MaterialTheme.typography.titleSmall, color = p.ink); Text(b.sub, style = MaterialTheme.typography.labelSmall, color = p.ink3) }
+                }
+            }
+        }
+    }
 }

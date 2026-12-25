@@ -57,6 +57,7 @@ fun BountyScreen(scope: AppScope) {
     var sealing by remember { mutableStateOf<BountyEntity?>(null) }
     val posted = list.filter { it.stage == BountyStage.POSTED && it.sealedAt.isBlank() }.sortedBy { it.due.ifBlank { "9999" } }
     val doing = list.filter { it.stage != BountyStage.POSTED && it.sealedAt.isBlank() }.sortedBy { it.due.ifBlank { "9999" } }
+    var flow by rememberSaveable { mutableStateOf(scope.sub) }
     val sealed = list.filter { it.sealedAt.isNotBlank() }.sortedByDescending { it.sealedAt }
 
     ScreenList {
@@ -79,7 +80,7 @@ fun BountyScreen(scope: AppScope) {
         item { SectionHeader("公告欄（待揭榜）") { Hint("${posted.size} 張") } }
         item { Board(posted, "木板空空的，貼一張新的吧。") { b, i -> Notice(vm, b, i, { editing = b }, onTear = { tearing = b }, onSeal = {}) } }
         item { SectionHeader("進行中") { Hint("${doing.size} 張") } }
-        item { Board(doing, "還沒有接下的委託。") { b, i -> Notice(vm, b, i, { editing = b }, onTear = {}, onSeal = { sealing = b }) } }
+        item { Board(doing, "還沒有接下的委託。") { b, i -> Notice(vm, b, i, { editing = b }, onTear = {}, onSeal = { sealing = b }, onFlow = { flow = b.id }) } }
         item { AddTile("貼一張新委託單", { creating = true }) }
         if (sealed.isNotEmpty()) {
             item { SectionHeader("蠟印存檔") { Hint("累計 ${sealed.size} 件") } }
@@ -87,6 +88,7 @@ fun BountyScreen(scope: AppScope) {
         }
     }
 
+    list.firstOrNull { it.id == flow }?.let { b -> app.everley.lifaos.ui.screens.studio.CommissionFlow(vm, b) { flow = "" } }
     tearing?.let { b -> TearStage(b.title) { tearing = null; vm.exec { acceptBounty(b.id); LifaMessenger.banner("接下「${b.title}」，加油，慢慢來", "公會木板", "pin") } } }
     sealing?.let { b -> WaxStage { sealing = null; vm.act("蠟印交件：${b.title}", "seal", popup = true, title = "蠟印送達！") { sealBounty(b.id) } } }
     if (creating || editing != null) BountyEditor(vm, editing) { creating = false; editing = null }
@@ -109,7 +111,7 @@ private fun Board(list: List<BountyEntity>, empty: String, note: @Composable (Bo
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Notice(vm: LifaViewModel, b: BountyEntity, i: Int, onEdit: () -> Unit, onTear: () -> Unit, onSeal: () -> Unit) {
+private fun Notice(vm: LifaViewModel, b: BountyEntity, i: Int, onEdit: () -> Unit, onTear: () -> Unit, onSeal: () -> Unit, onFlow: () -> Unit = {}) {
     val p = LifaTheme.colors
     val rot = ((i * 37) % 7 - 3) * 0.7f
     val done = b.sealedAt.isNotBlank()
@@ -125,7 +127,7 @@ private fun Notice(vm: LifaViewModel, b: BountyEntity, i: Int, onEdit: () -> Uni
             TagChip("${b.rewardBells}", icon = "bells", accent = p.wood)
             if (b.rewardSeals > 0) TagChip("${b.rewardSeals}", icon = "star", accent = p.star)
             if (b.depositPaid && !done) TagChip("定金已收", icon = "check", accent = p.leaf)
-            if (b.stage == BountyStage.DRAWING) TagChip("畫圖中", icon = "brush", accent = p.sakura)
+            if (!done && b.stage != BountyStage.POSTED) TagChip("${BountyStage.flow.indexOf(b.stage) + 1}/8", icon = "brush", accent = p.sakura)
         }
         Spacer(Modifier.height(8.dp))
         when {
@@ -133,7 +135,7 @@ private fun Notice(vm: LifaViewModel, b: BountyEntity, i: Int, onEdit: () -> Uni
             b.stage == BountyStage.POSTED -> NookButton("揭榜", onTear, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "check", small = true, cue = Cue.STAMP)
             else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (b.depositTwd > 0 && !b.depositPaid) NookButton("收到定金", { vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("定金 ${GameMath.formatNt(n)} 入帳", "公會木板", "wallet") } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "wallet", small = true)
-                if (b.stage != BountyStage.DRAWING) NookButton("開始畫", { vm.exec { setBountyStage(b.id, BountyStage.DRAWING) } }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "brush", small = true)
+                NookButton("${BountyStage.label(b.stage)}・看下一步", onFlow, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "chat", small = true)
                 NookButton("交件・蓋蠟印", onSeal, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "seal", small = true)
             }
         }
