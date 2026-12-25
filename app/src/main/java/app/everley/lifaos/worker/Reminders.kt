@@ -57,6 +57,12 @@ object Reminders {
 
     fun logId(r: RecordEntity, at: LocalDateTime) = "md_${r.id}_${at.toLocalDate()}_${"%02d%02d".format(at.hour, at.minute)}"
 
+    /** 這筆紀錄是哪一天的提醒。半夜十二點過後才記的，還是算在它原本那一天。 */
+    fun dayOf(logId: String): LocalDate? = if (!logId.startsWith("md_")) null else runCatching { LocalDate.parse(logId.substringBeforeLast('_').substringAfterLast('_')) }.getOrNull()
+
+    /** 「還沒睡之前都算今天」的一天：當天早上五點到隔天凌晨五點以前。 */
+    fun awake(r: RecordEntity, d: LocalDate): List<LocalDateTime> = on(r, d).filter { it.hour >= 5 } + on(r, d.plusDays(1)).filter { it.hour < 5 }
+
     private fun intent(c: Context) = PendingIntent.getBroadcast(c, RC, Intent(c, RemindReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     suspend fun reschedule(c: Context) {

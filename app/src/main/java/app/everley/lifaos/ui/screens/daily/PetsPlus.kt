@@ -84,7 +84,7 @@ fun SharedChores(vm: LifaViewModel, list: List<RecordEntity>) {
     val p = LifaTheme.colors
     var who by rememberSaveable { mutableStateOf("我") }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
-    val today = TimeUtil.todayKey()
+    val today = TimeUtil.nightDay().toString()
     LifaCard(accent = p.leaf) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Text("一次照顧全部", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("做了就勾，誰做都算。明天會自己清空。") }

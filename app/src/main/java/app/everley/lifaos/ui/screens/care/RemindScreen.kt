@@ -60,12 +60,14 @@ fun RemindScreen(scope: AppScope) {
     LaunchedEffect(list) { Reminders.reschedule(ctx) }
     val mute = rememberNotifyOff()
     val today = TimeUtil.today()
-    val due = remember(list, today) { list.filter { it.tag != "visit" }.flatMap { r -> Reminders.on(r, today).map { r to it } }.sortedBy { it.second } }
+    // 過了十二點還沒睡：昨晚那一次還在這裡，記下去算昨晚的，今天晚上照樣會提醒
+    val night = TimeUtil.nightDay()
+    val due = remember(list, night) { list.filter { it.tag != "visit" }.flatMap { r -> Reminders.awake(r, night).map { r to it } }.sortedBy { it.second } }
     val done = logs.map { it.id }.toSet()
     val visits = list.filter { it.tag == "visit" }.mapNotNull { r -> runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.let { r to it } }.sortedBy { it.second }
     ScreenList {
         if (mute) item(key = "gate") { NotifyOffCard() }
-        item { AddHeader("今天", { edit = RecordEntity(TimeUtil.newId("rm"), Rec.REMIND, tag = "med", at = TimeUtil.nowIso()) }) }
+        item { AddHeader(if (night == today) "今天" else "昨晚到現在", { edit = RecordEntity(TimeUtil.newId("rm"), Rec.REMIND, tag = "med", at = TimeUtil.nowIso()) }) }
         if (due.isEmpty()) item { EmptyState("今天沒有要記的。", icon = "bell") }
         due.forEach { (r, at) ->
             val key = Reminders.logId(r, at)
@@ -73,7 +75,7 @@ fun RemindScreen(scope: AppScope) {
                 Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).clip(RoundedCornerShape(30.dp)).background(p.surface).padding(start = 10.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     QCheck(key in done) { if (key in done) logs.firstOrNull { it.id == key }?.let { vm.delete(it) } else vm.exec { Reminders.done(this, key) } }
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Text("%02d:%02d".format(at.hour, at.minute) + if (r.body.isNotBlank()) "・${r.body}" else "", style = MaterialTheme.typography.labelMedium, color = p.ink2) }
+                    Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Text((if (at.toLocalDate() < today) "昨天 " else if (at.toLocalDate() > today) "明天 " else "") + "%02d:%02d".format(at.hour, at.minute) + if (r.body.isNotBlank()) "・${r.body}" else "", style = MaterialTheme.typography.labelMedium, color = p.ink2) }
                     LifaIcon(if (r.tag == "med") "pill" else "bell", null, size = 28.dp)
                 }
             }

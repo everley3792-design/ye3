@@ -41,7 +41,8 @@ suspend fun LifaRepository.cornerDone(title: String, before: String, after: Stri
 /** 毛孩共用清單的一件事，誰做都算。再點一次是取消。 */
 suspend fun LifaRepository.petChore(id: String, who: String): Gain? = db.withTransaction {
     val r = db.recordDao().getById(id) ?: return@withTransaction null
-    val today = TimeUtil.todayKey()
+    // 半夜補的水算昨天的，早上打開還是空的清單，不會有人以為已經餵過了
+    val today = TimeUtil.nightDay().toString()
     val now = TimeUtil.nowIso()
     if (r.d("day") == today) { db.recordDao().upsert(r.with("day" to "", "who" to "").copy(updatedAt = now)); return@withTransaction null }
     db.recordDao().upsert(r.with("day" to today, "who" to who, "at" to now).copy(num = r.num + 1, updatedAt = now))

@@ -5,7 +5,9 @@ import androidx.room.withTransaction
 import app.everley.lifaos.data.local.entity.*
 import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.util.TimeUtil
+import app.everley.lifaos.worker.Reminders
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.math.roundToInt
 
 /*
@@ -100,8 +102,14 @@ object WeekMath {
         val sleep = records.filter { it.kind == Rec.SLEEP }.associateBy { it.tag }
         val energy = records.filter { it.kind == Rec.ENERGY }.associateBy { it.tag }
         val waves = records.filter { it.kind == Rec.CRAVE }.groupBy { TimeUtil.dateOf(it.at) }
-        val meds = records.filter { it.kind == Rec.CARE && it.tag == "med" }.groupBy { TimeUtil.dateOf(it.at) }
+        val meds = records.filter { it.kind == Rec.CARE && it.tag == "med" }.groupBy { Reminders.dayOf(it.id) ?: TimeUtil.dateOf(it.at) }
         val plan = records.filter { it.kind == Rec.REMIND && it.tag == "med" && it.state != "off" }
+        val now = LocalDateTime.now()
+        // 那一天真的響過幾次：還沒建立的、沒選的星期、還沒到的時間都不算，給醫師看的數字才公平
+        fun rang(d: LocalDate) = plan.sumOf { r ->
+            val since = TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalDateTime() ?: LocalDateTime.MIN
+            Reminders.on(r, d).count { it.isAfter(since) && it.isBefore(now) }
+        }
         val byJ = journals.groupBy { TimeUtil.dateOf(it.at) }
         val out = txs.filter { it.type == TxType.EXPENSE && it.scope != "home" }.groupBy { TimeUtil.dateOf(it.at) }
         val doneBy = quests.filter { it.doneAt.isNotBlank() }.groupBy { TimeUtil.dateOf(it.doneAt) }
@@ -112,7 +120,7 @@ object WeekMath {
             val j = byJ[d].orEmpty().maxByOrNull { it.at }
             DayFacts(
                 d, s?.num, s?.num2?.toInt()?.takeIf { it > 0 }, j?.moodLevel, j?.mood.orEmpty(), energy[d.toString()]?.state.orEmpty(), out[d].orEmpty().sumOf { it.amount },
-                maxOf(doneBy[d].orEmpty().size, logBy[d].orEmpty().size), meds[d].orEmpty().size, plan.sumOf { it.d("times").split(',').count { t -> t.isNotBlank() } }, waves[d].orEmpty().size,
+                maxOf(doneBy[d].orEmpty().size, logBy[d].orEmpty().size), meds[d].orEmpty().size, rang(d), waves[d].orEmpty().size,
                 listOfNotNull(s?.body?.takeIf { it.isNotBlank() }),
             )
         }
@@ -131,8 +139,8 @@ object WeekMath {
         if (en.isNotEmpty()) add("電量：" + en.groupingBy { it.energy }.eachCount().entries.sortedByDescending { it.value }.joinToString("、") { "${energyName(it.key)} ${it.value} 天" } + "。")
         val sp = f.sumOf { it.spent }
         if (sp > 0) add("花了 ${GameMath.formatNt(sp)}，最多的一天是 ${md(f.maxBy { it.spent }.day)}（${GameMath.formatNt(f.maxOf { it.spent })}）。")
-        val plan = f.maxOf { it.medsPlan }
-        if (plan > 0) add("吃藥提醒：記了 ${f.sumOf { it.meds }} 次，這段時間一共提醒 ${plan * f.size} 次。")
+        val plan = f.sumOf { it.medsPlan }
+        if (plan > 0) add("吃藥提醒：記了 ${f.sumOf { it.meds }} 次，這段時間一共提醒 $plan 次。")
         val wv = f.sumOf { it.waves }
         if (wv > 0) add("上船 $wv 次。")
         val done = f.sumOf { it.done }

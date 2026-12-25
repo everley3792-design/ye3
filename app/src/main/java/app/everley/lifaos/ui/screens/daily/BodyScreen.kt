@@ -67,7 +67,7 @@ fun BodyScreen(scope: AppScope) {
     var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "clean" }) }
     val logs = vm.recs(Rec.CARE)
     val metas = vm.recs("meta")
-    val heatOn = metas.firstOrNull { it.id == "heat" }?.d("day") == TimeUtil.todayKey()
+    val heatOn = metas.firstOrNull { it.id == "heat" }?.d("day") == TimeUtil.nightDay().toString()
     ScreenList {
         item { ChoiceChipRow(listOf(ChipOption("clean", "不用浴室", "soap"), ChipOption("water", "溫水", "drop"), ChipOption("route", "三條路線", "tooth"), ChipOption("move", "動一動", "wind"), ChipOption("heat", "熱天", "sun")), tab, { tab = it }) }
         when (tab) {
@@ -255,7 +255,7 @@ private fun HeatTab(scope: AppScope, vm: LifaViewModel, on: Boolean) {
     var ticked by rememberSaveable { mutableStateOf(listOf<Int>()) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadCard("sun", "熱天模式", if (on) "今天開著，首頁只放躺著能做的事" else "房間悶熱的時候打開，明天會自己關掉", p.orange) {
-            ToggleRow("今天很熱", on, { v -> vm.save(RecordEntity("heat", "meta", data = mapOf("day" to if (v) TimeUtil.todayKey() else "")), "熱天模式") }, Modifier.padding(top = 6.dp), icon = "sun")
+            ToggleRow("今天很熱", on, { v -> vm.save(RecordEntity("heat", "meta", data = mapOf("day" to if (v) TimeUtil.nightDay().toString() else "")), "熱天模式") }, Modifier.padding(top = 6.dp), icon = "sun")
         }
         LifaCard {
             Text("先降溫", style = MaterialTheme.typography.titleMedium, color = p.ink)

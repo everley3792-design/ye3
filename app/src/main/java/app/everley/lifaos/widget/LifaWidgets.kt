@@ -206,7 +206,7 @@ class TodayWidget : LiveWidget() {
 /** 毛孩清單：水、飼料、貓砂，做了就勾；再按一次可以取消。 */
 class PetsWidget : LiveWidget() {
     override suspend fun build(c: Context, repo: LifaRepository): RemoteViews {
-        val today = TimeUtil.todayKey()
+        val today = TimeUtil.nightDay().toString()
         val all = repo.database.recordDao().getKind(Rec.PETREC).filter { it.tag == "chore" }.sortedBy { it.sortOrder }
         val rows = (all.filter { it.d("day") != today } + all.filter { it.d("day") == today }).take(4)
             .map { Row(it.id, it.title, if (it.d("day") == today) "${it.d("who")} ${TimeUtil.hm(it.d("at"))}" else "", it.d("day") == today) }

@@ -91,7 +91,7 @@ fun stayOver(r: app.everley.lifaos.data.local.entity.RecordEntity): Boolean {
 fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
     val vm = scope.vm
     val today = TimeUtil.todayKey()
-    val heat = vm.recs("meta").any { it.id == "heat" && it.d("day") == today }
+    val heat = vm.recs("meta").any { it.id == "heat" && it.d("day") == TimeUtil.nightDay().toString() }
     val low = vm.recs(app.everley.lifaos.data.local.entity.Rec.FEED).mapNotNull { f -> app.everley.lifaos.data.repository.feedDays(f)?.takeIf { it <= 5 }?.let { f to it } }
     val meta = vm.recs("meta")
     val shrooms = meta.firstOrNull { it.id == app.everley.lifaos.data.repository.LAMP_NOW && it.state == "on" }?.let { app.everley.lifaos.data.repository.lampCount(app.everley.lifaos.data.repository.lampMinutes(it)) } ?: 0
