@@ -283,6 +283,13 @@ restore() {
   sleep 15; shot 174_import_done; go tea 4; calm 6; for _ in 1 2 3; do has stayme && break; up 1700 700; done; if has stayme; then echo "RESTORE: ok, the post is back"; else echo "RESTORE: LOST"; fi; shot 174_after_import; go home 3; shot 174_after_import_home; alive "restore"
 }
 
+# 字級放到最大的時候，按鈕和標題還放不放得下
+bigtext() {
+  adb shell settings put system font_scale 1.3; sleep 3
+  for r in home guild food inbox outing/stay tea tea/corner tea/her kit/color oc/map wallet sats/lamp remind desk/price; do go "$r" 4; shot "177_big_${r//\//_}"; done
+  adb shell settings put system font_scale 1.0; sleep 2; go home 3; alive "big text"
+}
+
 # 十分鐘後的提醒、十五分鐘的小船，這時候都應該自己響過了（還沒動過時鐘）
 rang() { echo "RANG:"; adb shell dumpsys notification --noredact | grep -oE 'android.title=String \([^)]*\)' | sort | uniq -c; adb shell cmd statusbar expand-notifications; sleep 2; shot 176_rang; adb shell cmd statusbar collapse; sleep 1; }
 
@@ -344,6 +351,7 @@ part122
 part123
 widgets
 intake
+bigtext
 rang
 night
 wrap
