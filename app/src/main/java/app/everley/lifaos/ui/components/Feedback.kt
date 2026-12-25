@@ -68,7 +68,9 @@ import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.data.repository.Gain
 import app.everley.lifaos.ui.theme.LifaShape
-import app.everley.lifaos.ui.pad.padTrap
+import app.everley.lifaos.ui.pad.PadGrip
+import app.everley.lifaos.ui.pad.PadMove
+import app.everley.lifaos.ui.pad.padMode
 import app.everley.lifaos.ui.theme.LifaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -194,8 +196,21 @@ fun DialogueHost(modifier: Modifier = Modifier) {
         }
     }
     // 返回鍵先收起對話，不會連畫面一起離開；有選項的就當作先不選
-    androidx.activity.compose.BackHandler { if (!done) shown = text.length else { SoundFx.play(Cue.BACK); cur = null; tick++ } }
+    val leave: () -> Unit = { if (!done) shown = text.length else { SoundFx.play(Cue.BACK); cur = null; tick++ } }
+    androidx.activity.compose.BackHandler { leave() }
     val asking = done && last && msg.choices.isNotEmpty()
+    val choose: (Int) -> Unit = { i -> SoundFx.play(Cue.POP); val m = msg; cur = null; tick++; m.onPick(i) }
+    // 手把：A 是下一句；有選項時上下選、A 決定
+    val byPad = padMode()
+    var pick by remember(msg.id) { mutableIntStateOf(0) }
+    PadGrip { m ->
+        when {
+            m == PadMove.BACK -> leave()
+            !asking -> if (m == PadMove.OK) advance()
+            m == PadMove.OK -> choose(pick.coerceIn(msg.choices.indices))
+            else -> { pick = (pick + (if (m == PadMove.NEXT) 1 else -1) + msg.choices.size) % msg.choices.size; SoundFx.play(Cue.TAP) }
+        }
+    }
     val bob = rememberLoop(0f, 1f, 400)
     val c = whoColor(msg.who)
     // 對話框從下面彈上來；換頁時輕輕壓一下，像翻過一頁
@@ -203,7 +218,7 @@ fun DialogueHost(modifier: Modifier = Modifier) {
     LaunchedEffect(msg.id) { rise.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 420f)) }
     val nod = remember { Animatable(1f) }
     LaunchedEffect(page) { if (motion.enabled && page > 0) { nod.snapTo(0.975f); nod.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 600f)) } }
-    Box(modifier.fillMaxSize().padTrap(msg.id to asking)) {
+    Box(modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxSize().focusProperties { canFocus = false }
                 .background(androidx.compose.ui.graphics.Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0x42281E46)))
@@ -223,7 +238,8 @@ fun DialogueHost(modifier: Modifier = Modifier) {
                             label, style = MaterialTheme.typography.titleMedium, color = p.ink,
                             modifier = Modifier.graphicsLayer { val v = show.value; alpha = v.coerceIn(0f, 1f); translationX = (1 - v) * 26.dp.toPx() }
                                 .defaultMinSize(minWidth = 150.dp, minHeight = 46.dp).squish(source, 0.95f).focusRing(source, 23.dp, 0.dp).clip(RoundedCornerShape(50))
-                                .clickable(source, null) { SoundFx.play(Cue.POP); val m = msg; cur = null; tick++; m.onPick(i) }
+                                .background(if (byPad && i == pick) p.sel else Color.Transparent)
+                                .clickable(source, null) { choose(i) }
                                 .padding(horizontal = 18.dp, vertical = 11.dp),
                         )
                     }

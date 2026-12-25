@@ -1,6 +1,11 @@
 // File: app/src/main/java/app/everley/lifaos/ui/pad/PadFocus.kt
 package app.everley.lifaos.ui.pad
 
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
@@ -44,6 +49,9 @@ import kotlin.math.sin
 /** 手把上除了方向、A、B 以外的按鍵，對應到底部按鍵指引的動作。 */
 enum class PadKey { RING, ESCAPE, PREV, NEXT, HOME, SEARCH, LEFT, RIGHT }
 
+/** 蓋在最上面的東西收到的動作：上一個、下一個、確認、返回。 */
+enum class PadMove { PREV, NEXT, OK, BACK }
+
 object PadBus {
     private val _keys = MutableSharedFlow<PadKey>(extraBufferCapacity = 8)
     val keys = _keys.asSharedFlow()
@@ -54,6 +62,9 @@ object PadBus {
     /** 低刺激時選取框直接跳過去，不滑動。 */
     @Volatile var motion = true
     internal var greeted = false
+
+    /** 對話、工具輪、快速選單打開時自己接方向鍵。後面的焦點留在原地，關掉之後剛好回到同一格。 */
+    internal val grips = mutableListOf<(PadMove) -> Unit>()
 }
 
 /**
@@ -110,7 +121,7 @@ class PadFocus(private val act: ComponentActivity) {
         last = ns; clock += dt
         val root = top()
         if (root !== decor && Build.VERSION.SDK_INT >= 28 && hooked.put(root, true) == null) root.addOnUnhandledKeyEventListener { v, e -> onKey(v, e) }
-        val found = locate(root)
+        val found = !(root === decor && PadBus.grips.isNotEmpty()) && locate(root)
         if (host !== root) {
             host?.let { it.overlay.remove(ring); it.invalidate() }
             host = root; ring.shown = 0f
@@ -139,6 +150,30 @@ class PadFocus(private val act: ComponentActivity) {
         if (rect.width() >= f.width && rect.height() >= f.height) return false
         if (f !== root) runCatching { (root as ViewGroup).offsetDescendantRectToMyCoords(f, rect) }.onFailure { return false }
         goal.set(rect)
+        return true
+    }
+
+    /** 已經交給蓋在上面的東西的鍵：放開以前都算它的，不會漏到後面再按一次。 */
+    private val eaten = HashSet<Int>()
+
+    /** 有東西蓋在上面時，方向、確認、返回先交給它。 */
+    fun grab(e: KeyEvent): Boolean {
+        val code = e.keyCode
+        if (e.action == KeyEvent.ACTION_UP) return eaten.remove(code)
+        if (e.action != KeyEvent.ACTION_DOWN) return false
+        if (e.repeatCount == 0) eaten.remove(code)
+        val to = PadBus.grips.lastOrNull() ?: return code in eaten
+        val yes = if (PadBus.swapAB) KeyEvent.KEYCODE_BUTTON_B else KeyEvent.KEYCODE_BUTTON_A
+        val no = if (PadBus.swapAB) KeyEvent.KEYCODE_BUTTON_A else KeyEvent.KEYCODE_BUTTON_B
+        val m = when (code) {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_LEFT -> PadMove.PREV
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT -> PadMove.NEXT
+            yes, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> PadMove.OK
+            no, KeyEvent.KEYCODE_ESCAPE -> PadMove.BACK
+            else -> return false
+        }
+        eaten += code
+        if (e.repeatCount == 0 || (m == PadMove.PREV || m == PadMove.NEXT) && e.repeatCount % 4 == 0) to(m)
         return true
     }
 
@@ -231,12 +266,28 @@ private class RingDrawable(private val d: Float) : Drawable() {
     @Deprecated("Deprecated in Java") override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
 
-/** 蓋在畫面上的東西（工具輪、對話框、快速選單）打開時，焦點留在裡面，不會跑到後面去。 */
+/** 現在是不是用手把或鍵盤在操作；手指一碰螢幕就不是了。 */
+@Composable
+fun padMode(): Boolean = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+
+/** 對話、工具輪、快速選單這種一次只選一個的東西：打開的時候自己接方向鍵。 */
+@Composable
+fun PadGrip(onMove: (PadMove) -> Unit) {
+    val go by rememberUpdatedState(onMove)
+    DisposableEffect(Unit) {
+        val g: (PadMove) -> Unit = { go(it) }
+        PadBus.grips += g
+        onDispose { PadBus.grips -= g }
+    }
+}
+
+/** 裡面有很多東西可以選的（資料夾）：打開時把焦點帶進去，也不會跑到後面。 */
 @Composable
 fun Modifier.padTrap(key: Any? = Unit): Modifier {
     val fr = remember { FocusRequester() }
-    val mode = LocalInputModeManager.current
-    val keys = mode.inputMode == InputMode.Keyboard
-    LaunchedEffect(keys, key) { if (keys) runCatching { fr.requestFocus() } }
-    return this.focusRequester(fr).focusProperties { onExit = { cancelFocusChange() } }.focusGroup()
+    val inside = remember { booleanArrayOf(false) }
+    val keys = padMode()
+    // 剛出現的那一格還沒排好位置，要等畫面畫過一次才接得到焦點
+    LaunchedEffect(keys, key) { if (keys) for (i in 0 until 20) { withFrameNanos { }; runCatching { fr.requestFocus() }; if (inside[0]) break } }
+    return this.onFocusChanged { inside[0] = it.hasFocus }.focusRequester(fr).focusProperties { onExit = { cancelFocusChange() } }.focusGroup()
 }

@@ -132,7 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || '["full"]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || contains(github.event.head_commit.message, '[smoke:last]') && '["last"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -157,7 +157,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           SMOKE_PART: ${{ matrix.part }}
-          SMOKE_ZIP: ${{ contains(github.event.head_commit.message, '[smoke:all]') && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
+          SMOKE_ZIP: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
         with:
           api-level: ${{ matrix.part == 'aged' && 28 || 34 }}
           arch: x86_64
@@ -171,7 +171,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          Z: ${{ contains(github.event.head_commit.message, '[smoke:all]') && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
+          Z: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
         run: |
           [ -f "$Z" ] || { [ -d smoke ] && zip -qr "$Z" smoke; } || true
           if [ -f "$Z" ]; then gh release upload native-latest "$Z" --clobber; fi

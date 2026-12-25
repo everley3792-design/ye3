@@ -2,6 +2,7 @@
 # 在 CI 模擬器上安裝 APK、逐一打開每個 App 截圖，並收集當機紀錄。
 # 提交訊息寫 [smoke] 跑全部；寫 [smoke:new] 只跑升級、首頁和最近一版的新東西（省時間）；
 # 寫 [smoke:all] 會開三台模擬器同時跑：old 舊頁面、new 新東西、aged 舊手機（Android 9）。
+# 寫 [smoke:last] 只看上一輪沒過的和剛改的（備份、清空、還原、手把、看大圖、全新安裝）。
 set -u
 PKG=app.everley.lifaos
 OUT=smoke
@@ -56,12 +57,12 @@ hush() { for _ in $(seq 1 "${1:-14}"); do adb shell input tap 540 640; sleep 0.7
 
 # ───────── 升級路徑：一路從舊版裝上來，資料要留著 ─────────
 upgrade() {
-  if [ -f LifaOS-native-7.0.0.apk ]; then   # 資料庫版本 1
+  if [ "$MODE" != last ] && [ -f LifaOS-native-7.0.0.apk ]; then   # 資料庫版本 1
     adb install -r LifaOS-native-7.0.0.apk
     adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
     adb shell am start -n $PKG/.MainActivity; sleep 25; adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != new ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
+  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
     adb install -r LifaOS-native-10.0.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 30; hush 20
     go tulpa 6; shot 00_before_tulpa
@@ -69,13 +70,13 @@ upgrade() {
     echo "logged forcing in 10.0.0: $OK"; sleep 3; shot 00_before_tulpa_logged
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != new ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
+  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
     adb install -r LifaOS-native-10.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14
     go tulpa 5; shot 00_before101_tulpa; go wallet 4; shot 00_before101_wallet
     adb shell am force-stop $PKG
   fi
-  if [ -f LifaOS-native-11.3.0.apk ]; then   # 資料庫版本 4：寫一則貼文，更新後要還在
+  if [ "$MODE" != last ] && [ -f LifaOS-native-11.3.0.apk ]; then   # 資料庫版本 4：寫一則貼文，更新後要還在
     adb install -r LifaOS-native-11.3.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 26
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "keepme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
@@ -181,6 +182,23 @@ part12() {
   alive "12 interactions"
 }
 
+top() { for _ in 1 2 3; do adb shell input swipe 540 700 540 2000 200; done; sleep 1; }
+A() { adb shell input gamepad keyevent KEYCODE_BUTTON_A; sleep "${1:-2}"; }
+dpad() { for k in "$@"; do adb shell input keyevent KEYCODE_DPAD_$k; sleep 0.6; done; }
+# 手把：方向鍵移動焦點，A 確認，B 返回，Y 工具輪，R 換分頁
+pad() {
+  go home 3; calm 6; take; dpad DOWN DOWN DOWN RIGHT; sleep 1; shot 155_pad_focus
+  # 工具輪自己接方向鍵；關掉之後，框要回到剛剛那一格
+  adb shell input gamepad keyevent KEYCODE_BUTTON_Y; sleep 2; shot 155_pad_ring; dpad RIGHT RIGHT; shot 155_pad_ring_turn; adb shell input gamepad keyevent KEYCODE_BUTTON_B; sleep 2; shot 155_pad_back
+  adb shell input gamepad keyevent KEYCODE_BUTTON_B; sleep 2; if adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q "$PKG"; then echo "PAD B on home: stays"; else echo "PAD B on home: LEFT THE APP"; fi
+  # 有人說話的時候：A 是下一句，上下選、A 決定，框不會跑到後面
+  go sanctuary 3; calm 8; tap_text "鬱期" || echo "MISS mood pad"; sleep 1; A 1; A 1; A 1; dpad DOWN; shot 155_pad_talk; A 2; shot 155_pad_talk_done; calm 4; take
+  # 按住 A 叫出快速選單
+  go guild 3; dpad DOWN DOWN DOWN; adb shell input gamepad keyevent --longpress KEYCODE_BUTTON_A; sleep 2; shot 155_pad_menu; dpad DOWN; shot 155_pad_menu_b; adb shell input gamepad keyevent KEYCODE_BUTTON_B; sleep 2
+  adb shell input gamepad keyevent KEYCODE_BUTTON_R1; sleep 2; shot 155_pad_next; dpad DOWN DOWN DOWN DOWN; shot 155_pad_guild; A; shot 155_pad_a
+  alive "pad"
+}
+
 # 12.2：長按選單、資料夾、橫放、手把、桌面小工具
 part122() {
   go home 3; calm 14; take; go guild; calm 4; take; dump; find_at text "今天三件"; adb shell input swipe 540 1500 540 1500 900; sleep 2; shot 150_quick_card; tap_text "等一下提醒我" || echo "MISS quick remind"; sleep 2; shot 150_quick_remind; tap_text "10 分鐘後" || echo "MISS 10min"; sleep 2; shot 150_quick_done
@@ -192,16 +210,7 @@ part122() {
   go home; for _ in 1 2 3; do up 1700 1100; tap_desc "整理 App" && break; done; sleep 2; shot 152_arrange; tap_text "資料夾"; sleep 2; shot 152_folders; tap_text "新的資料夾"; sleep 2; shot 152_folder_new; back; back
   go home 2; up 1700 900; shot 153_home_folder; for _ in 1 2; do tap_desc "資料夾 計時器" && break; up 1700 1200; done; sleep 2; shot 153_folder_open; back
   go home 2; OK=; for _ in 1 2 3 4; do hold_desc "冒險：任務、計時、委託與 Boss" && { OK=1; break; }; up 1700 1200; done; [ -n "$OK" ] || echo "MISS hub hold"; sleep 2; shot 154_hub_menu; back
-  # 手把：方向鍵移動焦點，A 確認，B 返回，Y 工具輪，R 換分頁
-  go home 3; for k in DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT; do adb shell input keyevent KEYCODE_$k; sleep 0.6; done; sleep 1; shot 155_pad_focus
-  adb shell input gamepad keyevent KEYCODE_BUTTON_Y; sleep 2; shot 155_pad_ring; adb shell input gamepad keyevent KEYCODE_BUTTON_B; sleep 2; shot 155_pad_back
-  adb shell input gamepad keyevent KEYCODE_BUTTON_B; sleep 2; if adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q "$PKG"; then echo "PAD B on home: stays"; else echo "PAD B on home: LEFT THE APP"; fi
-  # 有人說話的時候：A 是下一句，框不會跑到後面
-  go home 2; OK=; for _ in 1 2 3 4; do tap_text "每日寶箱" && { OK=1; break; }; up 1700 1200; done; [ -n "$OK" ] || echo "MISS chest"; sleep 3
-  adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; shot 155_pad_talk; for _ in 1 2 3; do adb shell input gamepad keyevent KEYCODE_BUTTON_A; sleep 2; done; shot 155_pad_talk_done; take
-  go guild 3; adb shell input gamepad keyevent KEYCODE_BUTTON_R1; sleep 2; shot 155_pad_next; for k in DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN; do adb shell input keyevent KEYCODE_$k; sleep 0.5; done; shot 155_pad_guild
-  adb shell input gamepad keyevent KEYCODE_BUTTON_A; sleep 2; shot 155_pad_a
-  alive "pad"
+  pad
   # 橫放：左右分欄
   adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4
   go home 4; shot 156_wide_home; for r in guild tea room wallet dex settings; do go "$r" 4; shot "156_wide_$r"; done; alive "landscape"
@@ -209,12 +218,16 @@ part122() {
   alive "12.2 interactions"
 }
 
+# 看大圖：貼一張有圖的，點進貼文，再點一下看整張
+viewer() {
+  go tea/compose/post 3; calm 3; tap_text "插畫" || echo "MISS art pick"; sleep 3; adb shell input tap 220 1500; sleep 3; tap_text "貼出去" || echo "MISS post with art"; sleep 4; shot 178_pic_feed
+  adb shell input tap 540 1400; sleep 3; shot 178_pic_post; adb shell input tap 540 1000; sleep 3; shot 178_pic_view; dump; find_at content-desc "關掉" && echo "VIEWER: opens" || echo "VIEWER: MISS"; back; shot 178_pic_back; alive "viewer"
+}
+
 # 12.3 點子庫：霖蘅的角落、創作工具箱、日常
 part123() {
   calm 4; take
-  # 看大圖：貼一張有圖的，點進貼文，再點一下看整張
-  go tea/compose/post 3; calm 3; tap_text "插畫" || echo "MISS art pick"; sleep 3; adb shell input tap 220 1500; sleep 3; tap_text "貼出去" || echo "MISS post with art"; sleep 4; shot 178_pic_feed
-  adb shell input tap 540 1000; sleep 3; shot 178_pic_post; adb shell input tap 540 900; sleep 3; shot 178_pic_view; dump; find_at content-desc "關掉" && echo "VIEWER: opens" || echo "VIEWER: MISS"; back; shot 178_pic_back; alive "viewer"
+  viewer
   go tea/corner 4; shot 160_corner; for r in desk brew notes closet book night box call; do go "tea/corner/$r" 3; shot "160_corner_$r"; done
   go tea/corner/desk 3; adb shell input tap 540 900; sleep 2; shot 160_desk_say
   go tea/corner/brew 3; for _ in 1 2; do tap_text "開始，三分鐘" && break; up 1700 1100; done; sleep 6; shot 160_brew_run; back
@@ -257,6 +270,7 @@ widgets() {
   done
   adb shell input keyevent KEYCODE_HOME; sleep 4; shot 170_launcher
   for i in b c d; do adb shell input swipe 900 1200 200 1200 300; sleep 2; shot "170_launcher_$i"; done
+  for i in e f; do adb shell input swipe 200 1200 900 1200 300; sleep 2; shot "170_launcher_$i"; done
   go home 3; alive "widgets"
 }
 
@@ -335,7 +349,7 @@ wrap() {
   adb shell am start -S -W --start-profiler /data/local/tmp/cold.trace --sampling 1000 -n $PKG/.MainActivity >/dev/null; sleep 9
   adb shell am profile stop $PKG; sleep 4; adb pull /data/local/tmp/cold.trace "$OUT/cold.trace" >/dev/null 2>&1 || true
   up 1700 900; sleep 1; shot 95_home_grid; up 1700 700; sleep 1; shot 96_home_more
-  go sanctuary; hush 6; go sanctuary; tap_text "鬱期" || echo "MISS mood"; sleep 4; shot 98_mood_ask; tap_text "維持現在"; sleep 2; tap_text "收下"; sleep 1
+  go sanctuary; hush 6; go sanctuary; tap_text "鬱期" || echo "MISS mood"; sleep 4; calm 6; shot 98_mood_ask; tap_text "維持現在" || tap_text "切到低電量"; sleep 2; calm 4; take
   if [ "$MODE" != old ]; then
     folder
     go settings; scroll_tap "清空紀錄重新開始"; sleep 2; shot 99_wipe_ask; tap_text "清空並重新開始" || echo "MISS wipe"; sleep 6; shot 99_wipe_done
@@ -380,6 +394,8 @@ case "$MODE" in
   old)  upgrade; boot; olds; wrap;;
   new)  upgrade; boot; news; wrap; fresh;;
   aged) aged;;
+  # 上一輪沒過的、還有這次改到的，快速再看一遍
+  last) upgrade; boot; viewer; pad; go food 3; shot 200_food; go sats/lamp 2; tap_text "開燈，去睡"; sleep 4; shot 200_lamp_stage; back; go sats/lamp 2; shot 200_lamp_on; go practice 3; shot 200_practice; go shop 3; shot 200_shop; go tarot 3; up; shot 200_tarot; go closet/clothes 3; scroll_tap "放一件衣服進來" 2; sleep 2; shot 200_sheet; back; widgets; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;
 esac
 

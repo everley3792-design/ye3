@@ -58,7 +58,9 @@ import app.everley.lifaos.ui.components.CountBadge
 import app.everley.lifaos.ui.components.LifaIcon
 import app.everley.lifaos.ui.components.rememberTapFeedback
 import app.everley.lifaos.ui.theme.Fredoka
-import app.everley.lifaos.ui.pad.padTrap
+import app.everley.lifaos.ui.pad.PadGrip
+import app.everley.lifaos.ui.pad.PadMove
+import app.everley.lifaos.ui.pad.padMode
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.ui.screens.common.rows
@@ -272,6 +274,15 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true; SoundFx.play(Cue.POP) }
     androidx.activity.compose.BackHandler { onClose() }
+    val byPad = padMode()
+    PadGrip { m ->
+        when (m) {
+            PadMove.NEXT -> { sel = (sel + 1) % items.size.coerceAtLeast(1); SoundFx.play(Cue.TAP) }
+            PadMove.PREV -> { sel = (sel - 1 + items.size) % items.size.coerceAtLeast(1); SoundFx.play(Cue.TAP) }
+            PadMove.OK -> { onClose(); items.getOrNull(sel)?.action?.invoke() }
+            PadMove.BACK -> { SoundFx.play(Cue.BACK); onClose() }
+        }
+    }
     val open by animateFloatAsState(if (shown || !motion.enabled) 1f else 0f, if (motion.enabled) spring(dampingRatio = 0.55f, stiffness = 380f) else tween(0), label = "ring")
     Box(
         Modifier.fillMaxSize().background(p.scrim.copy(alpha = 0.25f * open))
@@ -280,7 +291,7 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
     ) {
         val ring: Dp = 318.dp
         Box(
-            Modifier.size(ring).graphicsLayer { scaleX = open; scaleY = open; alpha = open.coerceIn(0f, 1f) }.clip(CircleShape).background(p.surface.copy(alpha = 0.9f)).padTrap(),
+            Modifier.size(ring).graphicsLayer { scaleX = open; scaleY = open; alpha = open.coerceIn(0f, 1f) }.clip(CircleShape).background(p.surface.copy(alpha = 0.9f)),
             contentAlignment = Alignment.Center,
         ) {
             items.forEachIndexed { i, it ->
@@ -301,7 +312,7 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Text(items.getOrNull(sel)?.label.orEmpty(), style = MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center)
-                Text("再點一次就打開", style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Medium), color = p.ink3, textAlign = TextAlign.Center)
+                Text(if (byPad) "按 A 打開" else "再點一次就打開", style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Medium), color = p.ink3, textAlign = TextAlign.Center)
             }
         }
     }

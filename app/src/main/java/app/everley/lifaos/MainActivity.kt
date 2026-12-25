@@ -107,7 +107,7 @@ class MainActivity : FragmentActivity() {
     override fun onPause() { pad.pause(); super.onPause() }
 
     /** 畫面自己沒有用到的手把按鍵，交給 PadFocus（A 確認、B 返回、Y 工具輪、X 避難、L／R 換分頁）。 */
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean = super.dispatchKeyEvent(event) || pad.onKey(window.decorView, event)
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean = pad.grab(event) || super.dispatchKeyEvent(event) || pad.onKey(window.decorView, event)
 
     /** 把 action／路由換成要打開的 App；有些 action 會順手做一件事（例如直接開起步鐘）。 */
     private fun handleIntent(intent: Intent?) {

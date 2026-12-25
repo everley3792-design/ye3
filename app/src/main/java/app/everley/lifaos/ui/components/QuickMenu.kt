@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/components/QuickMenu.kt
 package app.everley.lifaos.ui.components
 
+import androidx.compose.runtime.mutableIntStateOf
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.View
@@ -76,7 +77,9 @@ import androidx.compose.ui.unit.sp
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Haptics
 import app.everley.lifaos.audio.SoundFx
-import app.everley.lifaos.ui.pad.padTrap
+import app.everley.lifaos.ui.pad.PadGrip
+import app.everley.lifaos.ui.pad.PadMove
+import app.everley.lifaos.ui.pad.padMode
 import app.everley.lifaos.ui.theme.LifaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -236,6 +239,19 @@ private fun QuickMenuBody(spec: QuickSpec, remind: (String, Int) -> Unit, toTea:
         add(QuickItem("明天早上 10 點", "sun", p.orange) { remind(spec.title, 24 * 60 - hour + 600); QuickMenu.close() })
     } else spec.items.map { i -> QuickItem(i.label, i.icon, i.color) { QuickMenu.close(); i.action() } } + common
 
+    // 手把：上下選、A 決定、B 回上一層
+    val byPad = padMode()
+    var pick by remember(page) { mutableIntStateOf(0) }
+    val roll = rememberScrollState()
+    LaunchedEffect(pick) { if (byPad) roll.animateScrollTo(with(dens) { ((pick - 2).coerceAtLeast(0) * 50).dp.roundToPx() }) }
+    PadGrip { m ->
+        when (m) {
+            PadMove.BACK -> { SoundFx.play(Cue.BACK); if (page.isBlank()) QuickMenu.close() else page = "" }
+            PadMove.OK -> if (page == "big") page = "" else list.getOrNull(pick)?.let { SoundFx.step(pick); it.action() }
+            else -> if (page != "big" && list.isNotEmpty()) { pick = (pick + (if (m == PadMove.NEXT) 1 else -1) + list.size) % list.size; SoundFx.play(Cue.TAP) }
+        }
+    }
+
     BoxWithConstraints(
         Modifier.fillMaxSize().graphicsLayer { alpha = rise.value.coerceIn(0f, 1f) }.background(p.scrim.copy(alpha = 0.42f))
             .clickable(remember { MutableInteractionSource() }, null) { QuickMenu.close() },
@@ -262,15 +278,15 @@ private fun QuickMenuBody(spec: QuickSpec, remind: (String, Int) -> Unit, toTea:
         Column(
             Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(menuW).heightIn(max = with(dens) { menuH.toDp() })
                 .graphicsLayer { val k = 0.86f + 0.14f * rise.value; scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, if (below) 0f else 1f) }
-                .clip(RoundedCornerShape(30.dp)).background(p.surface).clickable(remember { MutableInteractionSource() }, null) { }.padding(9.dp).verticalScroll(rememberScrollState()).padTrap(page),
+                .clip(RoundedCornerShape(30.dp)).background(p.surface).clickable(remember { MutableInteractionSource() }, null) { }.padding(9.dp).verticalScroll(roll),
         ) {
-            list.forEachIndexed { i, it -> key(page, i) { QuickRow(it, i, motion) } }
+            list.forEachIndexed { i, it -> key(page, i) { QuickRow(it, i, motion, byPad && i == pick) } }
         }
     }
 }
 
 @Composable
-private fun QuickRow(item: QuickItem, index: Int, motion: Boolean) {
+private fun QuickRow(item: QuickItem, index: Int, motion: Boolean, on: Boolean = false) {
     val p = LifaTheme.colors
     val src = remember { MutableInteractionSource() }
     val show = remember { Animatable(if (motion) 0f else 1f) }
@@ -278,7 +294,7 @@ private fun QuickRow(item: QuickItem, index: Int, motion: Boolean) {
     val c = if (item.color == Color.Unspecified) LifaTheme.app else item.color
     Row(
         Modifier.fillMaxWidth().graphicsLayer { val v = show.value; alpha = v.coerceIn(0f, 1f); translationY = (1 - v) * 10.dp.toPx() }
-            .defaultMinSize(minHeight = 50.dp).squish(src, 0.96f).focusRing(src, 25.dp, 0.dp).clip(RoundedCornerShape(50))
+            .defaultMinSize(minHeight = 50.dp).squish(src, 0.96f).focusRing(src, 25.dp, 0.dp).clip(RoundedCornerShape(50)).background(if (on) p.sel.copy(alpha = 0.55f) else Color.Transparent)
             .clickable(src, null, role = Role.Button) { SoundFx.step(index); item.action() }.padding(start = 7.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -293,7 +309,7 @@ private fun QuickRow(item: QuickItem, index: Int, motion: Boolean) {
 private fun BigWords(spec: QuickSpec, onClose: () -> Unit) {
     val p = LifaTheme.colors
     Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(p.note).clickable(remember { MutableInteractionSource() }, null) { }.padding(24.dp).padTrap("big")) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(p.note).clickable(remember { MutableInteractionSource() }, null) { }.padding(24.dp)) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 spec.text.lines().forEach { Text(it, style = MaterialTheme.typography.titleLarge.copy(fontSize = 25.sp, lineHeight = 40.sp), color = p.ink) }
             }
