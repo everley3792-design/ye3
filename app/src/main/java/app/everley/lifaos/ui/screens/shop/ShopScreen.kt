@@ -2,6 +2,11 @@
 package app.everley.lifaos.ui.screens.shop
 
 import app.everley.lifaos.data.repository.addExpense
+import app.everley.lifaos.data.repository.ledgerNow
+import app.everley.lifaos.data.repository.slowBuy
+import app.everley.lifaos.data.repository.slowBuyDone
+import app.everley.lifaos.data.repository.slowBuyLater
+import app.everley.lifaos.data.repository.transfer
 import app.everley.lifaos.ui.components.LifaMessenger
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -225,6 +230,8 @@ fun VaultScreen(scope: AppScope) {
     val now = rememberNow(anyCooling, 1_000)
     val cooling = vault.filter { it.status == VaultStatus.COOLING }.sortedBy { it.unlockAt }
     val history = vault.filter { it.status != VaultStatus.COOLING }.sortedByDescending { it.resolvedAt }.take(20)
+    var slow by rememberSaveable { mutableStateOf(false) }
+    if (slow) SlowSheet(vm) { slow = false }
 
     ScreenList {
         item { MarketHeader(vm) }
@@ -240,9 +247,10 @@ fun VaultScreen(scope: AppScope) {
                 }
             }
         }
+        item(key = "slow") { NookButton("想買的東西，先放進來", { slow = true }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "camera", big = true) }
         if (cooling.isNotEmpty()) item { SectionHeader("冷靜中 ${cooling.size}") { app.everley.lifaos.ui.screens.common.Hint("預算 ${GameMath.formatNt(cooling.sumOf { it.realMoneyTwd }.toLong())}") } }
         if (cooling.isEmpty()) item { EmptyState("冷靜箱是空的。現在的你很穩。", icon = "hourglass") }
-        cooling.forEach { v -> item(key = v.id) { VaultCard(v, now, onRedeem = { vm.redeemVault(v) }, onRelease = { vm.releaseVault(v) }) } }
+        cooling.forEach { v -> item(key = v.id) { if (v.reason == "slow") SlowCard(v, now, vm) else VaultCard(v, now, onRedeem = { vm.redeemVault(v) }, onRelease = { vm.releaseVault(v) }) } }
         if (history.isNotEmpty()) {
             item { SectionHeader("冷靜紀錄") { app.everley.lifaos.ui.screens.common.Hint("放下 ${vault.count { it.status == VaultStatus.RELEASED }} 次，守住 ${GameMath.formatNt(vault.filter { it.status == VaultStatus.RELEASED }.sumOf { it.realMoneyTwd }.toLong())}") } }
             history.forEach { v ->
@@ -251,6 +259,58 @@ fun VaultScreen(scope: AppScope) {
                     app.everley.lifaos.ui.components.ListRow(v.title, subtitle = (if (got) "冷靜後兌換" else "決定先不要，存款守住了") + "・" + TimeUtil.friendly(v.resolvedAt), icon = if (got) "gift" else "leaf", iconTint = if (got) p.sakura else p.leaf)
                 }
             }
+        }
+    }
+}
+
+/** 慢慢買：拍下來、寫價錢，放一天（高能量時三天）。 */
+@Composable
+private fun SlowSheet(vm: LifaViewModel, onClose: () -> Unit) {
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    val h = if (prefs.energy == app.everley.lifaos.data.preferences.EnergyMode.SURGE) rules.surgeCoolingHours else 24
+    app.everley.lifaos.ui.components.CrudSheet(
+        "想買的東西", listOf(
+            app.everley.lifaos.ui.components.FieldSpec.Picture("pic", "照片", hint = "拍架上的、截圖都可以"), app.everley.lifaos.ui.components.FieldSpec.Text("title", "是什麼", required = true),
+            app.everley.lifaos.ui.components.FieldSpec.Number("price", "多少錢", max = 1_000_000.0), app.everley.lifaos.ui.components.FieldSpec.Text("note", "在哪裡看到、為什麼想要", multiline = true),
+        ), emptyMap(), onDismiss = onClose, icon = "camera", note = "會先放 $h 小時，時間到再問你一次。",
+        onSave = { v -> vm.exec { val x = slowBuy(v.str("title").trim(), v.int("price"), v.str("pic"), v.str("note").trim()); app.everley.lifaos.worker.WorkScheduler.scheduleVaultUnlock(vm.getApplication(), x.title, x.unlockAt) }; LifaMessenger.banner("放好了，$h 小時後再問你", "慢慢買", "hourglass"); null },
+    )
+}
+
+@Composable
+private fun SlowCard(v: CoolingVaultEntity, now: Long, vm: LifaViewModel) {
+    val p = LifaTheme.colors
+    val start = TimeUtil.parse(v.lockedAt)?.toEpochMilli() ?: now
+    val end = TimeUtil.parse(v.unlockAt)?.toEpochMilli() ?: now
+    val ready = now >= end
+    LifaCard(accent = if (ready) p.leaf else p.ice) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (v.image.isNotBlank()) { app.everley.lifaos.ui.components.Pic(v.image, Modifier.size(84.dp).clip(RoundedCornerShape(20.dp)), edge = 220); Spacer(Modifier.width(12.dp)) }
+            Column(Modifier.weight(1f)) {
+                Text(v.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                if (v.realMoneyTwd > 0) Text(GameMath.formatNt(v.realMoneyTwd.toLong()), style = MaterialTheme.typography.titleSmall, color = p.ink2)
+                Text(if (ready) "時間到了。現在還想要嗎？" else "${TimeUtil.friendly(v.unlockAt)}再問你", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+            }
+        }
+        if (v.itemId.isNotBlank()) app.everley.lifaos.ui.screens.common.Hint(v.itemId, Modifier.padding(top = 6.dp))
+        Spacer(Modifier.height(8.dp))
+        LifaProgressBar(if (end <= start) 1f else ((now - start).toFloat() / (end - start)).coerceIn(0f, 1f), color = if (ready) p.leaf else p.ice, height = 8.dp)
+        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (ready) {
+                NookButton("買", { LifaMessenger.ask("買「${v.title}」，記一筆 ${GameMath.formatNt(v.realMoneyTwd.toLong())} 的支出？", listOf("買，順便記帳", "再想想"), who = "慢慢買") { i -> if (i == 0) vm.exec { slowBuyDone(v.id) } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
+                NookButton("再放一放", { vm.exec { slowBuyLater(v.id) } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "hourglass")
+            }
+            NookButton("不買了", {
+                vm.releaseVault(v)
+                if (v.realMoneyTwd > 0) LifaMessenger.ask("省下了 ${GameMath.formatNt(v.realMoneyTwd.toLong())}。要不要把它放進夢想的罐子？", listOf("放進去", "留在原本的地方"), who = "慢慢買") { i ->
+                    if (i == 0) vm.exec {
+                        val acc = database.accountDao().getAll(); val to = acc.firstOrNull { it.kind == "hotel" || it.name == "夢想" }; val from = acc.firstOrNull { it.kind == "fun" }
+                        if (to != null && from != null && ledgerNow().balances[from.id]?.let { it >= v.realMoneyTwd } == true) { transfer(from.id, to.id, v.realMoneyTwd.toLong(), "沒買「${v.title}」省下的"); LifaMessenger.banner("放進「${to.name}」了", "記帳本", "jar") }
+                        else LifaMessenger.banner("${from?.name ?: "生活"}的罐子裡沒那麼多，先記在心裡就好", "記帳本", "jar")
+                    }
+                }
+            }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "leaf")
         }
     }
 }

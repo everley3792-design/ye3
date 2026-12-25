@@ -21,7 +21,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
             ACTION_TIMER_RESUME -> TimerController.resume(app)
             ACTION_TIMER_COMPLETE -> TimerController.complete(app)
             ACTION_TIMER_STOP -> TimerController.stop(app)
-            ACTION_AFF_RECEIVE, ACTION_CARE_DONE, ACTION_BACKUP_LATER -> {
+            ACTION_AFF_RECEIVE, ACTION_CARE_DONE, ACTION_BACKUP_LATER, ACTION_REMIND_DONE, ACTION_REMIND_LATER -> {
                 val pending = goAsync()
                 val c = LifaApp.container(app)
                 c.appScope.launch {
@@ -34,6 +34,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
                             }
                             ACTION_CARE_DONE -> if (id.isNotEmpty()) c.repository.markEventDone(id)
                             ACTION_BACKUP_LATER -> CareMemo.snoozeBackup(app, days = 3)
+                            ACTION_REMIND_DONE -> if (id.isNotEmpty()) Reminders.done(c.repository, id)
+                            ACTION_REMIND_LATER -> WorkScheduler.remindLater(app, 30)
                         }
                         if (notifId != 0) LifaNotifications.cancel(app, notifId)
                     } finally {
@@ -50,6 +52,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val ACTION_AFF_RECEIVE = "app.everley.lifaos.notif.AFF_RECEIVE"
         const val ACTION_CARE_DONE = "app.everley.lifaos.notif.CARE_DONE"
         const val ACTION_BACKUP_LATER = "app.everley.lifaos.notif.BACKUP_LATER"
+        const val ACTION_REMIND_DONE = "app.everley.lifaos.notif.REMIND_DONE"
+        const val ACTION_REMIND_LATER = "app.everley.lifaos.notif.REMIND_LATER"
         const val ACTION_TIMER_PAUSE = "app.everley.lifaos.notif.TIMER_PAUSE"
         const val ACTION_TIMER_RESUME = "app.everley.lifaos.notif.TIMER_RESUME"
         const val ACTION_TIMER_COMPLETE = "app.everley.lifaos.notif.TIMER_COMPLETE"

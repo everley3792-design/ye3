@@ -74,6 +74,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".worker.RemindReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".worker.BootReceiver"
             android:exported="false">
             <intent-filter>

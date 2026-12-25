@@ -292,3 +292,23 @@ suspend fun LifaRepository.teaImportDuo(): Int = db.withTransaction {
     teaSet("duo" to "1")
     list.size
 }
+
+/** 茶話想說的一句消息；沒有新的就是 null。 */
+object TeaNotice {
+    suspend fun LifaRepository.next(): String? {
+        val m = teaMeta()
+        if (!m.started || m.r.d("notify") == "0") return null
+        teaTick()
+        val said = m.r.d("said").split(',').filter { it.isNotBlank() }
+        val today = TimeUtil.today()
+        val posts = db.socialPostDao().getAll()
+        val memory = posts.firstOrNull { p -> p.state == TeaState.LIVE && p.kind != "story" && TimeUtil.dateOf(p.at)?.let { it != today && (it == today.minusMonths(1) || it.year < today.year && it.monthValue == today.monthValue && it.dayOfMonth == today.dayOfMonth) } == true }
+        val pick = listOfNotNull(
+            memory?.let { "mem_$today" to "以前的今天，你們在這裡留了一則" },
+            posts.filter { it.state == TeaState.DRAFT }.maxByOrNull { it.at }?.let { it.id to "她想貼一則新的，等你看過" },
+            db.socialCommentDao().getAll().lastOrNull { it.author != TeaWho.ME && it.state == TeaState.LIVE && it.at > m.seenAt && TimeUtil.isPast(it.at) }?.let { it.id to "有人在你的貼文留言" },
+        ).firstOrNull { it.first !in said } ?: return null
+        teaSet("said" to (said + pick.first).takeLast(12).joinToString(","))
+        return pick.second
+    }
+}

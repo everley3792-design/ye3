@@ -181,7 +181,8 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             item {
                 LifaCard {
                     ToggleRow("最近使用裡不顯示畫面", prefs.hideRecents, { v -> vm.exec { store.setHideRecents(v) } }, subtitle = "切換 App 的時候，別人看不到你開著什麼", icon = "eye")
-                    ToggleRow("通知不顯示內容", prefs.quietNotify, { v -> vm.exec { store.setQuietNotify(v) } }, subtitle = "只寫「有新消息」", icon = "bell")
+                    ToggleRow("私密的通知不寫內容", prefs.privateNotify, { v -> vm.exec { store.setPrivateNotify(v) } }, subtitle = "茶話、回診和吃藥提醒，只寫「有一封信」", icon = "mail")
+                    ToggleRow("所有通知都不寫內容", prefs.quietNotify, { v -> vm.exec { store.setQuietNotify(v) } }, subtitle = "肯定語、行程、計時器也一樣，只寫「有新消息」", icon = "bell")
                     Text("快速藏起來", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("off" to "不用", "flip" to "翻面蓋住", "shake" to "搖一搖").forEach { (m, l) -> PillToggle(l, prefs.quickHide == m, { vm.exec { store.setQuickHide(m) } }, Modifier.weight(1f)) } }
                     Hint("動作做了就會回到手機桌面，並且重新上鎖。", Modifier.padding(top = 6.dp))

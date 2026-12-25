@@ -315,6 +315,7 @@ fun TeaSettings(d: TeaData) {
             Text("所有句子都是事先寫好、放在 App 裡的，依時間、天氣、月相和你生活裡發生的事去挑，不連網。哪一句是她，由你決定。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(horizontal = 6.dp))
             ToggleRow("艾洛會來留言", m.arlo, { d.vm.exec { teaSet("arlo" to if (it) "1" else "0") } }, icon = "wand")
             ToggleRow("摩爾國王會來留言", m.morel, { d.vm.exec { teaSet("morel" to if (it) "1" else "0") } }, icon = "mushroom")
+            ToggleRow("有新消息時通知我", m.r.d("notify") != "0", { d.vm.exec { teaSet("notify" to if (it) "1" else "0") } }, subtitle = "一天最多兩則，深夜不會響", icon = "bell")
             ListRow("社群的名字", subtitle = m.name, icon = "teacup", onClick = { name = true })
             ListRow("我們的紀念日", subtitle = m.birthday.replace('-', '/') + "，那天她會多說一點", icon = "gift", onClick = { day = true })
             ListRow("${her.name}的照片與設定", subtitle = "到夥伴頁換她的立繪、顏色、個性", icon = "companion", onClick = { d.openApp("tulpa") })

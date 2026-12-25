@@ -63,6 +63,7 @@ class PetReminderWorker(context: Context, params: WorkerParameters) : CoroutineW
             CareMemo.markBackupReminded(ctx)
         }
         ExpeditionWorker.checkNow(ctx)
+        runCatching { Reminders.reschedule(ctx); Reminders.tea(ctx) }
         LifaQuickWidgetProvider.refreshAll(ctx)
         return Result.success()
     }
@@ -89,6 +90,11 @@ class VaultWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         LifaNotifications.postTimerDone(applicationContext, "冷靜期結束了", "「${inputData.getString("title").orEmpty()}」：如果還想要，就去兌換吧；不想要了也很棒。", "vault")
         return Result.success()
     }
+}
+
+/** 吃藥提醒按了「晚點再說」之後，再提醒一次。 */
+class RemindLaterWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result { Reminders.fire(applicationContext); return Result.success() }
 }
 
 /**
@@ -167,6 +173,11 @@ object WorkScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_EXPEDITION + runId)
     }
 
+    /** 「晚點再說」：過 [min] 分鐘再看一次還有沒有沒記的。 */
+    fun remindLater(context: Context, min: Long) {
+        WorkManager.getInstance(context).enqueueUniqueWork("lifa_remind_later", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<RemindLaterWorker>().setInitialDelay(min, TimeUnit.MINUTES).build())
+    }
+
     private fun chainIntent(context: Context): PendingIntent =
         PendingIntent.getBroadcast(
             context, ALARM_RC, Intent(context, AlarmChainReceiver::class.java),
@@ -197,6 +208,7 @@ class BootReceiver : BroadcastReceiver() {
                 WorkScheduler.scheduleAll(app, c.prefs.current())
                 TimerController.reattach(app)
                 ExpeditionWorker.checkNow(app)
+                Reminders.reschedule(app)
                 LifaQuickWidgetProvider.refreshAll(app)
             } finally {
                 pending.finish()

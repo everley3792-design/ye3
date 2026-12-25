@@ -115,11 +115,43 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     if (search) HomeSearch(scope) { search = false }
     if (arrange) ArrangeSheet { arrange = false }
 
+    // 低電量：首頁只留一句話、一件小事、一個「今天先這樣」
+    var whole by rememberSaveable { mutableStateOf(false) }
+    val quiet = prefs.energy == EnergyMode.LOW && !whole
+    val facts = app.everley.lifaos.ui.screens.care.rememberFacts(vm, 21)
+    val lampRows = vm.rows("rec_lamp") { it.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.LAMP) }
+    val lamp = remember(facts, lampRows, prefs.energy, prefs.coolingLock) {
+        val asked = lampRows.maxOfOrNull { it.tag }.orEmpty()
+        if (prefs.coolingLock || asked.isNotBlank() && asked > TimeUtil.today().minusDays(3).toString()) emptyList() else app.everley.lifaos.data.repository.WeekMath.lamp(facts, prefs.energy)
+    }
+    fun lampSeen(state: String) = vm.exec { val d = TimeUtil.todayKey(); save(app.everley.lifaos.data.local.entity.RecordEntity("lamp_$d", app.everley.lifaos.data.local.entity.Rec.LAMP, tag = d, state = state, at = TimeUtil.nowIso())) }
+
     ScreenList {
         item { HeroScene(scope, player.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
         item { ClockBox(dt) }
         item { AffCard(scope, player.appCall.ifBlank { player.nickname }, dt.hour) }
         item(key = "tea") { TeaHomeCard(scope) }
+        if (lamp.isNotEmpty()) item(key = "lamp") {
+            app.everley.lifaos.ui.screens.care.LampCard(lamp, onLock = { lampSeen("lock"); vm.exec { vm.prefsStore.setCoolingLock(true) }; LifaMessenger.banner("冷靜鎖打開了，想買的先放三天", "冷靜箱", "lock") }, onNo = { lampSeen("no") })
+        }
+        if (quiet) {
+            item(key = "one") { app.everley.lifaos.ui.screens.care.OneThingCard(scope) }
+            item(key = "quiet_row") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NookButton("平安卡", { scope.open("safety") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "buoy")
+                    NookButton("避難小島", { scope.open("escape") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "umbrella")
+                }
+            }
+            item(key = "often_low") { OftenRow(scope, { search = true }, { arrange = true }) }
+            item(key = "whole") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    NookButton("打開完整的首頁", { whole = true }, kind = ButtonKind.GHOST, small = true)
+                    NookButton("今天有電了", { vm.setEnergy(EnergyMode.STEADY) }, kind = ButtonKind.GHOST, icon = "leaf", small = true)
+                }
+            }
+            return@ScreenList
+        }
+        if (prefs.energy == EnergyMode.LOW) item(key = "fold") { NookButton("收回去，只看一件事", { whole = false }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "moon") }
         if ((player.stats["g_active"] ?: 0) == 1 && !player.guideDone) item(key = "guide") { GuideCard(scope, player.guideStep) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -142,6 +174,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 }
             }
         }
+        item(key = "safe") { app.everley.lifaos.ui.screens.life.SafeSpendCard(vm, compact = true) }
         fate?.takeIf { it.accepted }?.let { af ->
             item {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(12.dp)) {

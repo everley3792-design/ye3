@@ -311,6 +311,7 @@ private fun SanctuaryContent(scope: AppScope) {
         val diary = journals.filter { it.text.isNotBlank() }.sortedByDescending { it.at }
         if (diary.isEmpty()) item { Hint("寫給自己看的，誰都看不到。") }
         diary.take(30).forEach { j -> item(key = j.id) { ListRow(j.text.lines().first().take(30), subtitle = "${TimeUtil.friendly(j.at)}・${j.mood}", icon = "book", iconTint = p.wood, onClick = { editJournal = j }) } }
+        item { NookButton("我的平安卡", { scope.open("safety") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "buoy", big = true) }
         item { NookButton("逃離現實 3 分鐘", { scope.open("escape") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "umbrella", big = true) }
         if (prefs.lockEnabled && prefs.hasPin) item { NookButton("重新上鎖", { vm.lockHaven() }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "lock") }
     }
@@ -327,7 +328,7 @@ private fun SanctuaryContent(scope: AppScope) {
             onDelete = editItem?.let { e -> { vm.delete(e) } },
         )
     }
-    if (newJournal || editJournal != null) JournalEditor(vm, editJournal, player.genderImageId) { newJournal = false; editJournal = null }
+    if (newJournal || editJournal != null) JournalEditor(vm, editJournal, player.genderImageId, scope.open) { newJournal = false; editJournal = null }
     if (editImages) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { editImages = false }) {
             Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().clip(app.everley.lifaos.ui.theme.LifaShape.card).background(p.paper).padding(16.dp)) {
@@ -352,7 +353,8 @@ private fun SanctuaryContent(scope: AppScope) {
 }
 
 @Composable
-private fun JournalEditor(vm: LifaViewModel, j: JournalEntity?, gender: String, onClose: () -> Unit) {
+private fun JournalEditor(vm: LifaViewModel, j: JournalEntity?, gender: String, open: (String) -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
     val base = j ?: JournalEntity(id = TimeUtil.newId("jn"), at = TimeUtil.nowIso(), genderFlow = gender)
     CrudSheet(
         title = if (j == null) "寫一篇" else "日記",
@@ -366,6 +368,7 @@ private fun JournalEditor(vm: LifaViewModel, j: JournalEntity?, gender: String, 
         onSave = { v ->
             val mood = v.str("mood").ifBlank { "平穩" }
             vm.save(base.copy(text = v.str("text"), mood = mood, moodLevel = MOOD_STATES.firstOrNull { it[0] == mood }?.get(3)?.toInt() ?: 2, bodyKindness = v.str("bodyKindness")))
+            if (app.everley.lifaos.data.repository.TeaBook.needsCare(v.str("text"))) app.everley.lifaos.ui.screens.tea.careAsk(ctx, open)
             null
         },
         onDelete = j?.let { e -> { vm.delete(e) } },
@@ -402,7 +405,7 @@ fun MoodHistoryScreen(scope: AppScope) {
                 }
             }
         }
-        if (creating || editing != null) JournalEditor(vm, editing, player.genderImageId) { creating = false; editing = null }
+        if (creating || editing != null) JournalEditor(vm, editing, player.genderImageId, scope.open) { creating = false; editing = null }
     }
 }
 

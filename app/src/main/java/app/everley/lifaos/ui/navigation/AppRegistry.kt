@@ -95,6 +95,11 @@ object AppRegistry {
         AppDef("passport", "護照", "stamp", "#C98F4E", "letters", "我的護照") { PassportScreen(it) },
         AppDef("slipList", "籤詩", "list", "#8E7BEF", "letters", "籤詩列表") { SlipListScreen(it) },
         AppDef("sanctuary", "安全屋", "shield", "#5FBF8F", "haven", "身心安全屋") { SanctuaryScreen(it) },
+        AppDef("safety", "平安卡", "buoy", "#6FBF8A", "haven", "我的平安卡") { app.everley.lifaos.ui.screens.care.SafetyScreen(it) },
+        AppDef("weekly", "週報", "chart", "#8B9DF2", "haven", "週報") { app.everley.lifaos.ui.screens.care.WeeklyScreen(it) },
+        AppDef("remind", "提醒", "bell", "#F2B23A", "haven", "回診與吃藥提醒") { app.everley.lifaos.ui.screens.care.RemindScreen(it) },
+        AppDef("boat", "小船", "boat", "#5EB9E8", "haven", "想喝一杯的時候") { app.everley.lifaos.ui.screens.care.BoatScreen(it) },
+        AppDef("help", "資源", "phone", "#F28F7F", "haven", "真的能用的資源") { app.everley.lifaos.ui.screens.care.HelpScreen(it) },
         AppDef("moodHistory", "心情紀錄", "heart", "#5FBF8F", "haven", "情緒紀錄") { MoodHistoryScreen(it) },
         AppDef("escape", "避難小島", "umbrella", "#4CC4C9", "haven", "避難小島") { EscapeScreen(it) },
     )

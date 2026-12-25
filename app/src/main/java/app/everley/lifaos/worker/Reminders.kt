@@ -1,0 +1,134 @@
+// File: app/src/main/java/app/everley/lifaos/worker/Reminders.kt
+package app.everley.lifaos.worker
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import app.everley.lifaos.LifaApp
+import app.everley.lifaos.R
+import app.everley.lifaos.data.local.entity.Rec
+import app.everley.lifaos.data.local.entity.RecordEntity
+import app.everley.lifaos.data.repository.LifaRepository
+import app.everley.lifaos.util.TimeUtil
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+
+/** 回診與吃藥提醒：只負責提醒和記錄。鬧鐘一次只排最近的一個，響完再排下一個。 */
+object Reminders {
+    const val CH = "lifa_remind"
+    const val CH_TEA = "lifa_tea"
+    private const val RC = 7702
+    private const val ID_BASE = 6000
+    private const val ID_TEA = 6900
+
+    class Due(val r: RecordEntity, val at: LocalDateTime)
+
+    private fun times(r: RecordEntity): List<LocalTime> = r.d("times").split(',', '\n').mapNotNull { t -> runCatching { LocalTime.parse(t.trim().padStart(5, '0')) }.getOrNull() }.distinct().sorted()
+
+    /** 某一天要提醒的時間點。回診會在前一天晚上和當天早上各提醒一次。 */
+    fun on(r: RecordEntity, d: LocalDate): List<LocalDateTime> {
+        if (r.state == "off") return emptyList()
+        if (r.tag == "visit") {
+            val day = runCatching { LocalDate.parse(r.d("date")) }.getOrNull() ?: return emptyList()
+            return when (d) { day.minusDays(1) -> listOf(d.atTime(20, 0)); day -> listOf(d.atTime((times(r).firstOrNull() ?: LocalTime.of(11, 0)).minusHours(2).let { if (it.hour < 7) LocalTime.of(7, 0) else it })); else -> emptyList() }
+        }
+        val days = r.d("days").split(',').filter { it.isNotBlank() }
+        if (days.isNotEmpty() && d.dayOfWeek.value.toString() !in days) return emptyList()
+        return times(r).map { d.atTime(it) }
+    }
+
+    fun next(list: List<RecordEntity>, from: LocalDateTime): Due? = (0L..60L).firstNotNullOfOrNull { i -> val d = from.toLocalDate().plusDays(i); list.flatMap { r -> on(r, d).filter { it.isAfter(from) }.map { Due(r, it) } }.minByOrNull { it.at } }
+
+    fun logId(r: RecordEntity, at: LocalDateTime) = "md_${r.id}_${at.toLocalDate()}_${"%02d%02d".format(at.hour, at.minute)}"
+
+    private fun intent(c: Context) = PendingIntent.getBroadcast(c, RC, Intent(c, RemindReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    suspend fun reschedule(c: Context) {
+        val am = c.getSystemService(AlarmManager::class.java) ?: return
+        val due = next(LifaApp.container(c).database.recordDao().getKind(Rec.REMIND), LocalDateTime.now())
+        if (due == null) { am.cancel(intent(c)); return }
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due.at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), intent(c))
+    }
+
+    fun channels(c: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
+        c.getSystemService(NotificationManager::class.java)?.createNotificationChannels(listOf(
+            NotificationChannel(CH, "回診與吃藥提醒", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "你自己設定的提醒" },
+            NotificationChannel(CH_TEA, "茶話", NotificationManager.IMPORTANCE_LOW).apply { description = "一天最多兩則，深夜不會響"; setShowBadge(false) },
+        ))
+    }
+
+    /** 響鈴：把剛到時間、還沒記的發出去。 */
+    suspend fun fire(c: Context) {
+        channels(c)
+        val k = LifaApp.container(c)
+        val now = LocalDateTime.now()
+        val hide = k.prefs.current().privateNotify
+        val dao = k.database.recordDao()
+        dao.getKind(Rec.REMIND).forEach { r ->
+            on(r, now.toLocalDate()).filter { !it.isAfter(now) && it.isAfter(now.minusMinutes(90)) }.forEach { at ->
+                val id = logId(r, at)
+                if (dao.getById(id) == null) post(c, r, at, hide)
+            }
+        }
+    }
+
+    private fun post(c: Context, r: RecordEntity, at: LocalDateTime, hide: Boolean) {
+        val id = ID_BASE + (r.id.hashCode() and 0x1FF)
+        val visit = r.tag == "visit"
+        val key = logId(r, at)
+        val b = NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentTitle(if (hide) "Lifa" else if (visit) "回診提醒" else r.title)
+            .setContentText(if (hide) "有一件小事要記得" else if (visit) "${if (r.d("date") == at.toLocalDate().toString()) "今天" else "明天"} ${r.d("times")}　${r.title}" else r.body.ifBlank { "時間到了" })
+            .setVisibility(if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
+            .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = "remind", requestCode = id))
+        if (!visit) {
+            b.addAction(0, "記好了", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_DONE, id, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))
+            b.addAction(0, "晚點再說", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_LATER, id + 1000, notifId = id))
+        }
+        LifaNotifications.notify(c, id, b)
+    }
+
+    suspend fun done(repo: LifaRepository, key: String) {
+        val rid = key.removePrefix("md_").substringBeforeLast('_').substringBeforeLast('_')
+        val r = repo.database.recordDao().getById(rid)
+        repo.save(RecordEntity(key, Rec.CARE, title = r?.title.orEmpty(), refId = rid, tag = if (r?.tag == "med") "med" else "remind", at = TimeUtil.nowIso()))
+    }
+
+    /** 茶話的消息：白天才說、一天最多兩則，預設不寫內容。 */
+    suspend fun tea(c: Context) {
+        val k = LifaApp.container(c)
+        val h = LocalTime.now().hour
+        if (h < 10 || h >= 22) return
+        val box = c.getSharedPreferences("lifa_nav", Context.MODE_PRIVATE)
+        val today = TimeUtil.todayKey()
+        val n = if (box.getString("tea_day", "") == today) box.getInt("tea_n", 0) else 0
+        if (n >= 2) return
+        val text = with(app.everley.lifaos.data.repository.TeaNotice) { k.repository.next() } ?: return
+        channels(c)
+        val hide = k.prefs.current().privateNotify
+        val b = NotificationCompat.Builder(c, CH_TEA).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setSilent(true)
+            .setContentTitle(if (hide) "Lifa" else "茶話").setContentText(if (hide) "有一封信" else text)
+            .setVisibility(if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
+            .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = "tea", requestCode = ID_TEA))
+        LifaNotifications.notify(c, ID_TEA, b)
+        box.edit().putString("tea_day", today).putInt("tea_n", n + 1).apply()
+    }
+}
+
+class RemindReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        LifaApp.container(app).appScope.launch { try { Reminders.fire(app); Reminders.reschedule(app) } finally { pending.finish() } }
+    }
+}

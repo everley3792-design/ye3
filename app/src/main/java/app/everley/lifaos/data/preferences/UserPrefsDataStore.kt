@@ -66,6 +66,8 @@ data class UserPrefs(
     val hideRecents: Boolean = false,
     /** 通知只說「有新消息」，不顯示內容 */
     val quietNotify: Boolean = false,
+    /** 茶話、回診與吃藥這些私密的通知，只寫「有一封信」 */
+    val privateNotify: Boolean = true,
     /** 快速藏起來：off｜flip（翻面）｜shake（搖一搖） */
     val quickHide: String = "off",
     /** 離開幾分鐘後重新上鎖；0 是馬上 */
@@ -102,6 +104,7 @@ class UserPrefsDataStore(private val context: Context) {
         val fontScale = floatPreferencesKey("font_scale")
         val hideRecents = booleanPreferencesKey("hide_recents")
         val quietNotify = booleanPreferencesKey("quiet_notify")
+        val privateNotify = booleanPreferencesKey("private_notify")
         val quickHide = stringPreferencesKey("quick_hide")
         val relockMin = intPreferencesKey("relock_min")
         val legacyFolders = stringSetPreferencesKey("aff_folders")
@@ -135,6 +138,7 @@ class UserPrefsDataStore(private val context: Context) {
             fontScale = p[K.fontScale] ?: 1f,
             hideRecents = p[K.hideRecents] ?: false,
             quietNotify = p[K.quietNotify] ?: false,
+            privateNotify = p[K.privateNotify] ?: true,
             quickHide = p[K.quickHide] ?: "off",
             relockMin = p[K.relockMin] ?: 5,
         )
@@ -153,6 +157,7 @@ class UserPrefsDataStore(private val context: Context) {
     suspend fun setBiometric(v: Boolean) = context.lifaPrefs.edit { it[K.biometric] = v }
     suspend fun setFontScale(v: Float) = context.lifaPrefs.edit { it[K.fontScale] = v.coerceIn(0.85f, 1.4f) }
     suspend fun setHideRecents(v: Boolean) = context.lifaPrefs.edit { it[K.hideRecents] = v }
+    suspend fun setPrivateNotify(v: Boolean) = context.lifaPrefs.edit { it[K.privateNotify] = v }
     suspend fun setQuietNotify(v: Boolean) = context.lifaPrefs.edit { it[K.quietNotify] = v }
     suspend fun setQuickHide(v: String) = context.lifaPrefs.edit { it[K.quickHide] = v }
     suspend fun setRelockMin(v: Int) = context.lifaPrefs.edit { it[K.relockMin] = v }

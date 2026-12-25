@@ -29,7 +29,9 @@ class LifaApp : Application() {
             val pack = ContentPack.applied(this@LifaApp)
             if (pack in 1 until ContentPack.VERSION) runCatching { container.backup.snapshotTagged("v$pack") }
             ContentPack.apply(this@LifaApp, container.database)
+            runCatching { app.everley.lifaos.data.local.seed.PackNext.apply(this@LifaApp, container.repository) }
             WorkScheduler.scheduleAll(this@LifaApp, container.prefs.current())
+            runCatching { app.everley.lifaos.worker.Reminders.reschedule(this@LifaApp) }
         }
     }
 
