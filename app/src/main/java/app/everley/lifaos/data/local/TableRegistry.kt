@@ -137,5 +137,7 @@ object TableRegistry {
         table("shift_anchors", ShiftAnchorEntity.serializer(), db.shiftAnchorDao(), { db.shiftAnchorDao().getAll() }, { db.shiftAnchorDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
         table("ritual_templates", RitualTemplateEntity.serializer(), db.ritualTemplateDao(), { db.ritualTemplateDao().getAll() }, { db.ritualTemplateDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
         table("ledger_categories", LedgerCategoryEntity.serializer(), db.ledgerCategoryDao(), { db.ledgerCategoryDao().getAll() }, { db.ledgerCategoryDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("garden_plots", GardenPlotEntity.serializer(), db.gardenPlotDao(), { db.gardenPlotDao().getAll() }, { db.gardenPlotDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
+        table("room_items", RoomItemEntity.serializer(), db.roomItemDao(), { db.roomItemDao().getAll() }, { db.roomItemDao().clear() }) { e, ts -> e.copy(updatedAt = ts) },
     )
 }

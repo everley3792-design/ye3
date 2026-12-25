@@ -346,7 +346,11 @@ suspend fun LifaRepository.useItem(itemId: String, chosenTag: String = ""): Item
     val now = TimeUtil.nowIso()
     when (def.fx) {
         "resonance" -> p = p.copy(resonanceTag = chosenTag, resonanceDay = TimeUtil.todayKey(), resonanceSrc = def.name).let { if (p.resonanceDay != TimeUtil.todayKey()) it.bump("resonanceDays") else it }
-        "rested" -> p = addPassExp(p, r, (def.v / 2).roundToInt().coerceAtLeast(10), g)
+        "rested" -> {
+            val cap = r.restedMax + Links.perkSum(db.lifeSkillDao().getAll(), "restedMax").roundToInt()
+            p = p.copy(restedExp = kotlin.math.max(p.restedExp, kotlin.math.min(cap, p.restedExp + def.v.roundToInt())))
+            g.notes += "休息存摺現在有 ${p.restedExp} 點"
+        }
         "bells" -> p = award(p, r, def.v.roundToInt(), 0, g, raw = true)
         "affinity" -> {
             val npc = db.mailNpcDao().getAll().let { list -> list.firstOrNull { it.id == def.npcId } ?: list.firstOrNull { it.kind == "pets" } ?: list.firstOrNull() }

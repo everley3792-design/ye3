@@ -251,14 +251,17 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
 
 /** 完成圈（網頁版 .qcheck）：44dp 奶油色圓圈，完成後變成綠底白勾。 */
 @Composable
-fun QCheck(done: Boolean, onClick: () -> Unit) {
+fun QCheck(done: Boolean, onClick: () -> Unit, count: String = "") {
     val p = LifaTheme.colors
     Box(
         Modifier.size(44.dp).clip(CircleShape).background(if (done) p.leaf else p.paper)
             .then(if (done) Modifier else Modifier.border(3.dp, p.line2, CircleShape))
             .clickable(role = Role.Checkbox, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { if (done) LifaIcon("check", null, size = 24.dp, tint = Color.White) }
+    ) {
+        if (done) LifaIcon("check", null, size = 24.dp, tint = Color.White)
+        else if (count.isNotEmpty()) Text(count, style = MaterialTheme.typography.titleMedium.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink2)
+    }
 }
 
 /** 時間風景（網頁版 heroScene）：依現在的時段換天色、太陽／月亮的位置，雲與鳥慢慢飛過。 */

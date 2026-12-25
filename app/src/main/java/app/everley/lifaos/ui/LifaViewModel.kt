@@ -179,7 +179,11 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     fun claimExpedition(runId: String) {
         launch {
             when (val o = repo.claimExpedition(runId)) {
-                is ExpeditionOutcome.Returned -> { SoundFx.play(Cue.FANFARE); _popup.tryEmit(RewardPopup("${o.run.unitName} 回來了！", o.loot.joinToString("\n"), "compass", "#81F1F7", null, "遠征")) }
+                is ExpeditionOutcome.Returned -> {
+                    SoundFx.play(Cue.FANFARE)
+                    val place = db.expeditionLocationDao().getById(o.run.locationId)?.name ?: "遠方"
+                    LifaMessenger.say("${o.run.unitName} 揉著眼睛回來了：「我回來囉！」", "這趟「$place」帶回了：\n" + o.loot.joinToString("\n") { "・$it" }, who = o.run.unitName)
+                }
                 ExpeditionOutcome.NotReady -> LifaMessenger.banner("還在路上，再等一下", "遠征", "compass")
                 else -> Unit
             }
@@ -336,6 +340,11 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     fun claimPass(id: String) = launch { (repo.claimPassLevel(id) as? ClaimOutcome.Claimed)?.let { gainBanner(it.gain, "通行證獎勵", "star") } }
     fun claimAllPass() = launch { val g = repo.claimAllPass(); if (!g.isEmpty) _popup.tryEmit(RewardPopup("一次領完通行證獎勵", "", "star", "#FFF563", g, "季節通行證")) }
     fun acceptFate() = launch { repo.acceptFate(); SoundFx.play(Cue.POP) }
+    fun spawnFate() = launch {
+        val f = repo.spawnFateNow()
+        if (f == null) LifaMessenger.banner("奇遇卡池是空的，先新增或啟用一個吧", "突發奇遇", "balloon")
+        else { SoundFx.play(Cue.OPEN); LifaMessenger.banner("一${if (f.kind == "pigeon") "隻信鴿" else "顆氣球"}飄過來了：「${f.title}」", "突發奇遇", if (f.kind == "pigeon") "send" else "balloon") }
+    }
     fun dismissFate() = launch { repo.dismissFate() }
     fun completeFate() = launch { repo.completeFate()?.let { gainBanner(it, "奇遇完成", "balloon") }; refreshAfterChange() }
     fun bossStep(bossId: String, stepId: String) = launch {
@@ -407,9 +416,11 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             is SpinOutcome.Empty -> LifaMessenger.banner(o.reason, "命運轉盤", "wheel")
         }
     }
+    private val _omikuji = MutableSharedFlow<OmikujiOutcome.Drawn>(extraBufferCapacity = 1)
+    val omikujiDraws: SharedFlow<OmikujiOutcome.Drawn> = _omikuji.asSharedFlow()
     fun omikuji() = launch {
         when (val o = repo.drawOmikuji()) {
-            is OmikujiOutcome.Drawn -> _popup.tryEmit(RewardPopup("${o.slip.rank}：${o.slip.text}", o.slip.advice, "scroll", o.slip.colorHex, null, "神社籤詩"))
+            is OmikujiOutcome.Drawn -> _omikuji.tryEmit(o)
             is OmikujiOutcome.NeedBells -> LifaMessenger.banner("再抽一次需要 ${o.cost} 鈴錢", "神社籤詩", "bells")
             OmikujiOutcome.Empty -> LifaMessenger.banner("籤筒是空的，先新增幾張籤詩吧", "神社籤詩", "scroll")
         }

@@ -1,6 +1,20 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/letters/LettersScreens.kt
 package app.everley.lifaos.ui.screens.letters
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
+import app.everley.lifaos.ui.components.dashedBorder
+import app.everley.lifaos.ui.components.AddTile
+import app.everley.lifaos.ui.components.StageOverlay
+import app.everley.lifaos.ui.components.SegTabs
+import app.everley.lifaos.data.local.entity.OmikujiSlipEntity
+import app.everley.lifaos.data.local.entity.MailLetterEntity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -72,10 +86,13 @@ import app.everley.lifaos.util.TimeUtil
 
 // ───────────────────────────── 信箱 ─────────────────────────────
 
-private val LETTER_KINDS = mapOf("letter" to "居民來信", "postcard" to "明信片", "word" to "單字卡", "self" to "我寫的", "milestone" to "紀念信", "system" to "島務通知")
 private fun letterIcon(kind: String) = when (kind) { "postcard" -> "image"; "word" -> "feather"; "self" -> "send"; "milestone" -> "crown"; else -> "mail" }
 
-/** 神秘信箱：居民寄來的信、遠征明信片與單字卡；可以回信、和居民聊天。 */
+private fun affLevel(a: Int): Int = (a / 20 + 1).coerceIn(1, 5)
+private fun npcKind(k: String) = when (k) { "future" -> "4D 未來的自己"; "tulpa" -> "Tulpa 夥伴"; "pets" -> "毛孩守護隊"; else -> "島上居民" }
+
+/** 神秘信箱（網頁版）：上排居民頭像與好感點點，信件與好感度兩頁；信打開是一張信紙，聊天用對話框說。 */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MailboxScreen(scope: AppScope) {
     val vm = scope.vm
@@ -83,104 +100,115 @@ fun MailboxScreen(scope: AppScope) {
     val letters = vm.rows("letters") { it.mailLetterDao().observeAll() }
     val npcs = vm.rows("npcs") { it.mailNpcDao().observeAll() }
     val lines = vm.rows("theaterLines") { it.theaterLineDao().observeAll() }
-    var tab by rememberSaveable { mutableStateOf("mail") }
+    val tulpas = vm.rows("tulpas") { it.tulpaDao().observeAll() }
+    var tab by rememberSaveable { mutableStateOf("inbox") }
+    var sel by rememberSaveable { mutableStateOf("") }
+    var kind by rememberSaveable { mutableStateOf("all") }
     var open by rememberSaveable { mutableStateOf("") }
-    var reply by rememberSaveable { mutableStateOf("") }
     var editNpc by remember { mutableStateOf<MailNpcEntity?>(null) }
     var newNpc by remember { mutableStateOf(false) }
     var editLine by remember { mutableStateOf<TheaterLineEntity?>(null) }
     var newLineFor by remember { mutableStateOf<String?>(null) }
-    var kindFilter by rememberSaveable { mutableStateOf("") }
     var writing by remember { mutableStateOf(false) }
-    val kinds = letters.map { it.kind }.distinct()
+    var editLetter by remember { mutableStateOf<MailLetterEntity?>(null) }
+    val unreadBy = remember(letters) { letters.filter { !it.read }.groupingBy { it.npcId }.eachCount() }
+    val unread = letters.count { !it.read }
+    val npc = npcs.firstOrNull { it.id == sel } ?: npcs.firstOrNull()
 
     ScreenList {
-        item { ChoiceChipRow(listOf(ChipOption("mail", "信件", "mail", letters.count { !it.read }), ChipOption("npc", "島上居民", "person")), tab, { tab = it }) }
-        if (tab == "mail") {
-            if (letters.any { !it.read }) item {
+        item {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                npcs.forEach { n -> NpcAvatar(n, tab == "npc" && npc?.id == n.id, (unreadBy[n.id] ?: 0) > 0) { sel = n.id; tab = "npc" } }
+                Column(Modifier.width(64.dp).clickable { newNpc = true }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(54.dp).dashedBorder(p.line2, 27.dp), contentAlignment = Alignment.Center) { LifaIcon("plus", "新增居民", size = 22.dp, tint = p.ink3) }
+                    Text("新增", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+        }
+        item { SegTabs(listOf(ChipOption("inbox", "信件", "mail", unread), ChipOption("npc", "好感度", "heart")), tab, { tab = it }) }
+        if (tab == "inbox") {
+            if (unread > 0) item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    app.everley.lifaos.ui.art.PigeonArt(size = 64.dp)
+                    app.everley.lifaos.ui.art.PigeonArt(size = 58.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("信鴿送來 ${letters.count { !it.read }} 封新信。", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Text("信鴿送來 $unread 封新信。", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                    NookButton("全部讀過", { vm.exec { letters.filter { !it.read }.forEach { l -> readLetter(l.id) } } }, kind = ButtonKind.GHOST, small = true)
                 }
             }
-            item { NookButton("寫一封信", { writing = true }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "feather") }
-            if (kinds.size > 1) item { ChoiceChipRow(listOf(ChipOption("", "全部")) + kinds.map { ChipOption(it, LETTER_KINDS[it] ?: it, letterIcon(it), letters.count { l -> l.kind == it && !l.read }) }, kindFilter, { kindFilter = it }) }
-            if (letters.isEmpty()) item { EmptyState("信箱空空的。遠征回來、居民想你的時候都會寄信。", icon = "mail") }
-            letters.filter { kindFilter.isBlank() || it.kind == kindFilter }.sortedWith(compareBy<app.everley.lifaos.data.local.entity.MailLetterEntity> { it.read }.thenByDescending { it.at }).forEach { l ->
+            item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption("letter", "信與明信片", "mail"), ChipOption("word", "單字卡", "book")), kind, { kind = it }) }
+            val shown = letters.filter { kind == "all" || (it.kind == "word") == (kind == "word") }.sortedWith(compareBy<MailLetterEntity> { it.read }.thenByDescending { it.at })
+            if (shown.isEmpty()) item { EmptyState("信箱空空的，信會慢慢飄來。", icon = "mail") }
+            shown.forEach { l ->
                 item(key = l.id) {
-                    val npc = npcs.firstOrNull { it.id == l.npcId }
-                    val isOpen = open == l.id
-                    LifaCard(accent = if (!l.read) npc?.colorHex?.let { hexColor(it) } ?: p.sakura else null, onClick = {
-                        open = if (isOpen) "" else l.id
-                        reply = l.reply
-                        if (!l.read) { val id = l.id; vm.exec { readLetter(id) } }
-                    }) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            LifaIcon(letterIcon(l.kind), null, size = 22.dp, tint = p.ink2)
-                            Spacer(Modifier.width(8.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(l.subject, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                                Text("${l.fromName.ifBlank { npc?.name ?: "某人" }}・${TimeUtil.friendly(l.at)}", style = MaterialTheme.typography.labelSmall, color = p.ink3)
-                            }
-                            if (!l.read) Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(p.coral))
-                        }
-                        if (isOpen) {
-                            Spacer(Modifier.height(8.dp))
-                            Text(l.body, style = MaterialTheme.typography.bodyMedium, color = p.ink)
-                            if (l.kind == "letter") {
-                                Spacer(Modifier.height(8.dp))
-                                OutlinedTextField(reply, { reply = it }, Modifier.fillMaxWidth(), minLines = 2, label = { Text("回信") })
-                                Spacer(Modifier.height(6.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    NookButton("寄出", { val id = l.id; val r = reply.trim(); vm.exec { replyLetter(id, r); LifaMessenger.banner("回信寄出了", l.fromName, "send") } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "send", enabled = reply.isNotBlank())
-                                    NookButton("收起來", { vm.delete(l); open = "" }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "trash")
-                                }
-                            } else NookButton("收起來", { vm.delete(l); open = "" }, kind = ButtonKind.GHOST, icon = "trash")
-                        }
-                    }
+                    val n = npcs.firstOrNull { it.id == l.npcId }
+                    ListRow(
+                        l.subject, subtitle = "${n?.name ?: l.fromName.ifBlank { "夥伴" }}・${TimeUtil.friendly(l.at)}", icon = letterIcon(l.kind), iconTint = n?.colorHex?.let { hexColor(it) } ?: p.sakura,
+                        onClick = { open = l.id; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.OPEN); if (!l.read) { val id = l.id; vm.exec { readLetter(id) } } },
+                        trailing = { if (!l.read) Box(Modifier.size(12.dp).clip(RoundedCornerShape(6.dp)).background(p.coral)) else if (l.reply.isNotBlank()) LifaIcon("send", "已回信", size = 16.dp, tint = p.ink3) else LifaIcon("chev", null, size = 18.dp, tint = p.ink3) },
+                    )
                 }
             }
-        } else {
-            item { AddHeader("居民 ${npcs.size}", { newNpc = true }) }
-            npcs.forEach { n ->
-                item(key = n.id) {
-                    val c = hexColor(n.colorHex)
-                    val mine = lines.filter { it.npcId == n.id }.sortedBy { it.need }
-                    LifaCard(accent = c) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            LifaIcon(n.icon, null, size = 26.dp, tint = p.inkOf(c))
-                            Spacer(Modifier.width(8.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(n.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                                Text("好感度 ${n.affinity}/100" + if (n.autoLetters) "・會主動寫信" else "", style = MaterialTheme.typography.labelSmall, color = p.ink2)
-                            }
-                            IconCircleButton("edit", "編輯 ${n.name}", { editNpc = n }, size = 40.dp, background = p.surface)
+            item { AddTile("寫一張明信片（給自己或夥伴）", { writing = true }) }
+        } else if (npc == null) item { EmptyState("還沒有居民。", icon = "heart") }
+        else {
+            val c = hexColor(npc.colorHex)
+            val canChat = npc.lastChatDate != TimeUtil.todayKey()
+            item(key = "npc_" + npc.id) {
+                LifaCard(accent = c) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c), contentAlignment = Alignment.Center) { LifaIcon(npc.icon, null, size = 34.dp, tint = androidx.compose.ui.graphics.Color.White) }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(npc.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
+                            Hint("${npcKind(npc.kind)}・好感度 Lv.${affLevel(npc.affinity)}")
                         }
-                        LifaProgressBar(n.affinity / 100f, color = c, height = 6.dp, modifier = Modifier.padding(vertical = 6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            NookButton("聊聊", { val id = n.id; vm.exec { val t = chatNpc(id); if (t.isNotBlank()) LifaMessenger.banner(t, n.name, n.icon) } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "chat")
-                            NookButton("新增台詞", { newLineFor = n.id }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "plus")
-                        }
-                        mine.forEach { ln ->
-                            ListRow(if (n.affinity >= ln.need) ln.text else "好感度 ${ln.need} 解鎖", subtitle = "需要好感 ${ln.need}", onClick = { editLine = ln }, modifier = Modifier.padding(top = 4.dp))
-                        }
+                        IconCircleButton("edit", "編輯 ${npc.name}", { editNpc = npc }, size = 40.dp, background = p.surface)
                     }
+                    LifaProgressBar(npc.affinity / 100f, color = c, modifier = Modifier.padding(top = 10.dp))
+                    Row(Modifier.padding(top = 4.dp)) { Text("${npc.affinity}/100", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.weight(1f)); Hint("回信、聊天、遠征都會增加好感度") }
+                    NookButton(if (canChat) "聊聊天（今日 +2）" else "今天聊過了，再聽一段小劇場", {
+                        val id = npc.id; val who = npc.name
+                        vm.exec { val t = chatNpc(id); if (t.isNotBlank()) LifaMessenger.say(t, who = who) }
+                    }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = if (canChat) ButtonKind.PRIMARY else ButtonKind.SOFT, icon = "chat")
+                }
+            }
+            item { SectionHeader("小劇場語錄") { NookButton("新增", { newLineFor = npc.id }, kind = ButtonKind.SOFT, icon = "plus", small = true) } }
+            val mine = lines.filter { it.npcId == npc.id }.sortedBy { it.need }
+            if (mine.isEmpty()) item { EmptyState("還沒有小劇場語錄。", icon = "chat") }
+            mine.forEach { ln ->
+                item(key = ln.id) {
+                    val ok = npc.affinity >= ln.need
+                    ListRow(
+                        if (ok) ln.text else "好感度 ${ln.need} 解鎖", subtitle = "需要好感度 ${ln.need}", icon = if (ok) "chat" else "lock", iconTint = if (ok) c else p.ink3,
+                        onClick = { if (ok) LifaMessenger.say(ln.text, who = npc.name) else editLine = ln }, trailing = { IconCircleButton("edit", "編輯台詞", { editLine = ln }, size = 36.dp, background = androidx.compose.ui.graphics.Color.Transparent, tint = p.ink3) },
+                    )
                 }
             }
         }
     }
 
-    if (writing) {
+    letters.firstOrNull { it.id == open }?.let { l ->
+        LetterSheet(l, npcs.firstOrNull { it.id == l.npcId }, onClose = { open = "" }, onEdit = { open = ""; editLetter = l }, onDelete = { open = ""; vm.delete(l) }) { r ->
+            val id = l.id
+            vm.exec { replyLetter(id, r); LifaMessenger.banner("回信送出了", "神秘信箱", "send") }
+        }
+    }
+    if (writing || editLetter != null) {
+        val e = editLetter
         CrudSheet(
-            title = "寫一封信",
-            fields = listOf(
+            title = if (e == null) "寫一張明信片" else "編輯信件",
+            fields = if (e == null) listOf(
                 FieldSpec.Pick("to", "寄給", listOf(app.everley.lifaos.ui.components.Option("", "未來的自己")) + npcs.map { app.everley.lifaos.ui.components.Option(it.name, it.name) }),
                 FieldSpec.Text("subject", "標題"), FieldSpec.Text("body", "內容", multiline = true, required = true),
-            ),
-            initial = mapOf("to" to "", "subject" to "", "body" to ""), onDismiss = { writing = false }, icon = "feather",
-            note = "寫給未來的自己的信會收在信箱裡，想看的時候再打開。",
-            onSave = { v -> val to = v.str("to"); val sub = v.str("subject").trim(); val body = v.str("body").trim(); vm.exec { writeLetter(to, sub, body); LifaMessenger.banner("信寫好了", to.ifBlank { "給未來的自己" }, "send") }; null },
+            ) else listOf(FieldSpec.Text("subject", "標題", required = true), FieldSpec.Text("body", "內容", multiline = true)),
+            initial = mapOf("to" to "", "subject" to (e?.subject ?: ""), "body" to (e?.body ?: "")), onDismiss = { writing = false; editLetter = null }, icon = "feather", isNew = e == null,
+            note = if (e == null) "寫給未來的自己的信會收在信箱裡，想看的時候再打開。" else "",
+            onSave = { v ->
+                val sub = v.str("subject").trim(); val body = v.str("body").trim(); val to = v.str("to")
+                if (e != null) vm.save(e.copy(subject = sub, body = body), sub) else vm.exec { writeLetter(to, sub, body); LifaMessenger.banner("信寫好了", to.ifBlank { "給未來的自己" }, "send") }
+                null
+            },
+            onDelete = e?.let { l -> { vm.delete(l) } },
         )
     }
     if (newNpc || editNpc != null) {
@@ -188,13 +216,18 @@ fun MailboxScreen(scope: AppScope) {
         CrudSheet(
             title = if (editNpc == null) "新增居民" else "編輯居民",
             fields = listOf(
-                FieldSpec.Text("name", "名字", required = true), FieldSpec.Pick("icon", "圖示", Opts.icons), FieldSpec.ColorPick("colorHex", "顏色"),
-                FieldSpec.Toggle("autoLetters", "會主動寫信"), FieldSpec.Lines("pool", "信件內容", hint = "一行一封，會隨機寄出"),
+                FieldSpec.Text("name", "名字", required = true),
+                FieldSpec.Pick("kind", "類型", listOf("future" to "未來的自己", "tulpa" to "Tulpa", "pets" to "毛孩", "custom" to "自訂").map { app.everley.lifaos.ui.components.Option(it.first, it.second) }),
+                FieldSpec.Pick("tulpaId", "對應 Tulpa（可選）", listOf(app.everley.lifaos.ui.components.Option("", "（無）")) + tulpas.map { app.everley.lifaos.ui.components.Option(it.id, it.name) }),
+                FieldSpec.Pick("icon", "圖示", Opts.icons + listOf("companion", "person", "crown").map { app.everley.lifaos.ui.components.Option(it, it) }), FieldSpec.ColorPick("colorHex", "代表色"),
+                FieldSpec.Number("affinity", "好感度（0～100）", max = 100.0), FieldSpec.Toggle("autoLetters", "每天自動寄一張小紙條"), FieldSpec.Lines("pool", "小紙條語錄", hint = "一行一則，每天隨機寄一則"),
             ),
-            initial = mapOf("name" to base.name, "icon" to base.icon, "colorHex" to base.colorHex, "autoLetters" to base.autoLetters, "pool" to base.pool),
-            onDismiss = { newNpc = false; editNpc = null }, icon = "person", isNew = editNpc == null,
-            note = "放下居民會一併清掉他的台詞。",
-            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), icon = v.str("icon").ifBlank { "star" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }, autoLetters = v.bool("autoLetters"), pool = v.list("pool")), v.str("name").trim()); null },
+            initial = mapOf("name" to base.name, "kind" to base.kind, "tulpaId" to base.tulpaId, "icon" to base.icon, "colorHex" to base.colorHex, "affinity" to base.affinity, "autoLetters" to base.autoLetters, "pool" to base.pool),
+            onDismiss = { newNpc = false; editNpc = null }, icon = "person", isNew = editNpc == null, note = "放下居民會一併清掉他的台詞。",
+            onSave = { v ->
+                vm.save(base.copy(name = v.str("name").trim(), kind = v.str("kind").ifBlank { "custom" }, tulpaId = v.str("tulpaId"), icon = v.str("icon").ifBlank { "star" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }, affinity = v.int("affinity").coerceIn(0, 100), autoLetters = v.bool("autoLetters"), pool = v.list("pool")), v.str("name").trim())
+                null
+            },
             onDelete = editNpc?.let { e -> { vm.delete(e) } },
         )
     }
@@ -202,7 +235,7 @@ fun MailboxScreen(scope: AppScope) {
         val base = editLine ?: TheaterLineEntity(id = TimeUtil.newId("tl"), npcId = newLineFor.orEmpty(), text = "")
         CrudSheet(
             title = if (editLine == null) "新增台詞" else "編輯台詞",
-            fields = listOf(FieldSpec.Text("text", "台詞", required = true, multiline = true), FieldSpec.Number("need", "需要好感度", max = 100.0)),
+            fields = listOf(FieldSpec.Text("text", "台詞／小劇場", required = true, multiline = true), FieldSpec.Number("need", "解鎖所需好感度", max = 100.0)),
             initial = mapOf("text" to base.text, "need" to base.need),
             onDismiss = { newLineFor = null; editLine = null }, icon = "chat", isNew = editLine == null,
             onSave = { v -> vm.save(base.copy(text = v.str("text").trim(), need = v.int("need").coerceIn(0, 100))); null },
@@ -211,52 +244,131 @@ fun MailboxScreen(scope: AppScope) {
     }
 }
 
+@Composable
+private fun NpcAvatar(n: MailNpcEntity, on: Boolean, unread: Boolean, onClick: () -> Unit) {
+    val p = LifaTheme.colors
+    val c = hexColor(n.colorHex)
+    Column(Modifier.width(64.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box {
+            Box(Modifier.size(54.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (on) c else p.mix(c, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(n.icon, null, size = 28.dp, tint = if (on) androidx.compose.ui.graphics.Color.White else p.inkOf(c)) }
+            if (unread) Box(Modifier.align(Alignment.TopEnd).size(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.coral))
+        }
+        Text(n.name.substringBefore(' '), style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+        Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            repeat(5) { i -> Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (i < affLevel(n.affinity)) c else p.line2)) }
+        }
+    }
+}
+
+/** 一張攤開的信紙：橫線、署名、三個快速回信，也能自己寫。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LetterSheet(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, onReply: (String) -> Unit) {
+    val p = LifaTheme.colors
+    val c = n?.colorHex?.let { hexColor(it) } ?: p.sakura
+    var own by remember(l.id) { mutableStateOf(false) }
+    var text by remember(l.id) { mutableStateOf("") }
+    StageOverlay(onClose) {
+        val rule = p.mix(c, 0.22f)
+        Column(
+            Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(max = 600.dp).clip(RoundedCornerShape(26.dp)).background(p.paper).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
+                .border(4.dp, p.mix(c, 0.5f), RoundedCornerShape(26.dp)).verticalScroll(rememberScrollState()).padding(22.dp),
+        ) {
+            Hint("${n?.name ?: l.fromName.ifBlank { "夥伴" }}・${TimeUtil.friendly(l.at)}")
+            Text(l.subject, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
+            Text(
+                l.body, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 32.sp), color = p.ink,
+                modifier = Modifier.fillMaxWidth().drawBehind { val h = 32.sp.toPx(); var y = h; while (y <= size.height + 1f) { drawLine(rule, androidx.compose.ui.geometry.Offset(0f, y - 3.dp.toPx()), androidx.compose.ui.geometry.Offset(size.width, y - 3.dp.toPx()), 1.5.dp.toPx()); y += h } },
+            )
+            Text("— ${n?.name ?: l.fromName.ifBlank { "夥伴" }}", style = MaterialTheme.typography.labelLarge, color = p.inkOf(c), textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            Spacer(Modifier.height(12.dp))
+            if (l.reply.isNotBlank()) Text("你回了：${l.reply}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+            else if (l.kind != "word") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("謝謝你，我收到了", "我會好好的", "我也想你").forEach { t -> NookButton(t, { onReply(t); onClose() }, kind = ButtonKind.SOFT, small = true, cue = app.everley.lifaos.audio.Cue.POP) }
+                    NookButton("自己寫", { own = !own }, kind = ButtonKind.GHOST, icon = "feather", small = true)
+                }
+                if (own) {
+                    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 2, label = { Text("回信") })
+                    NookButton("寄出", { onReply(text.trim()); onClose() }, Modifier.padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "send", enabled = text.isNotBlank())
+                }
+            }
+            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                NookButton("編輯", onEdit, kind = ButtonKind.GHOST, icon = "edit", small = true)
+                NookButton("丟掉", onDelete, kind = ButtonKind.GHOST, icon = "trash", small = true)
+                Spacer(Modifier.weight(1f))
+                NookButton("收好", onClose, kind = ButtonKind.SOFT, icon = "check", small = true)
+            }
+        }
+    }
+}
+
 // ───────────────────────────── 吟遊詩人 ─────────────────────────────
 
-/** 吟遊詩人：把一週、一個月、一年的高光寫成詩。只寫做到的事。 */
+/** 吟遊詩人（網頁版冒險紀）：週報、月報、年報。只記錄高光與累積，沒有缺點欄。 */
 @Composable
 fun ChronicleScreen(scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val list = vm.rows("chronicles") { it.chronicleDao().observeAll() }
-    var open by rememberSaveable { mutableStateOf("") }
+    var kind by rememberSaveable { mutableStateOf("week") }
+    val mine = list.filter { it.kind == kind }.sortedByDescending { it.at }
 
     ScreenList {
         item {
-            LifaCard(accent = p.sakura) {
-                Text("請詩人寫一篇", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                Hint("詩人只記得你做到的事。")
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("week" to "這週", "month" to "這個月", "year" to "今年").forEach { (k, label) ->
-                        NookButton(label, {
-                            vm.exec {
-                                val c = generateChronicle(k)
-                                vm.popup(RewardPopup(c.title, c.best, "feather", "#F28FB0", null, "吟遊詩人"))
-                            }
-                        }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather")
+            LifaCard(accent = p.star) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LifaIcon("scroll", null, size = 28.dp, tint = p.inkOf(p.wood))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("冒險紀", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        Hint("吟遊詩人只記錄你的高光與累積，沒有缺點欄，也沒有「沒做到」。")
                     }
                 }
             }
         }
-        item { SectionHeader("詩集 ${list.size}") }
-        if (list.isEmpty()) item { EmptyState("還沒有詩篇。", icon = "feather") }
-        list.sortedByDescending { it.at }.forEach { c ->
-            item(key = c.id) {
-                val isOpen = open == c.id
-                LifaCard(onClick = { open = if (isOpen) "" else c.id }) {
-                    Text(c.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                    Text(TimeUtil.friendly(c.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
-                    if (isOpen) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(c.poem, style = MaterialTheme.typography.bodyLarge, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(8.dp))
-                        c.highlights.forEach { h -> Text("・$h", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
-                        Spacer(Modifier.height(6.dp))
-                        NookButton("收起來", { vm.delete(c) }, kind = ButtonKind.GHOST, icon = "trash")
-                    } else Text(c.best, style = MaterialTheme.typography.bodySmall, color = p.ink2)
+        item { SegTabs(listOf(ChipOption("week", "週報"), ChipOption("month", "月報"), ChipOption("year", "年報")), kind, { kind = it }) }
+        item {
+            val label = when (kind) { "month" -> "本月"; "year" -> "今年"; else -> "本週" }
+            NookButton("翻開${label}的冒險紀", { vm.exec { generateChronicle(kind); LifaMessenger.banner("詩人寫好了，你今天也值得被好好記錄", "吟遊詩人", "scroll") } }, Modifier.fillMaxWidth(), icon = "scroll", big = true, cue = app.everley.lifaos.audio.Cue.OPEN)
+        }
+        if (mine.isEmpty()) item { EmptyState("還沒有這一類的紀錄，按上面的按鈕讓詩人寫一篇。", icon = "scroll") }
+        mine.firstOrNull()?.let { c -> item(key = c.id) { ChronCard(c, true) { vm.delete(c) } } }
+        if (mine.size > 1) {
+            item { SectionHeader("往期") { Hint("${mine.size - 1} 篇") } }
+            mine.drop(1).take(24).forEach { c -> item(key = c.id) { ChronCard(c, false) { vm.delete(c) } } }
+        }
+    }
+}
+
+private fun hlIcon(t: String): String = when {
+    "專注" in t -> "timer"; "任務" in t || "蓋" in t -> "flag"; "Boss" in t || "擊敗" in t -> "sword"; "肯定" in t || "覆寫" in t -> "sparkle"; "信" in t -> "mail"
+    "扭蛋" in t -> "gacha"; "遠征" in t -> "compass"; "毛孩" in t || "照顧" in t -> "paw"; "存" in t || "收入" in t || "入帳" in t -> "wallet"; "塔羅" in t -> "cards"; "技能" in t -> "tree"; else -> "star"
+}
+
+@Composable
+private fun ChronCard(c: app.everley.lifaos.data.local.entity.ChronicleEntity, startOpen: Boolean, onDelete: () -> Unit) {
+    val p = LifaTheme.colors
+    var open by rememberSaveable(c.id) { mutableStateOf(startOpen) }
+    LifaCard(accent = if (open) p.wood else null, onClick = { open = !open }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Hint(c.periodKey.ifBlank { TimeUtil.friendly(c.at) })
+                Text(c.title, style = MaterialTheme.typography.titleLarge, color = p.ink)
+            }
+            IconCircleButton("trash", "刪除 ${c.title}", onDelete, size = 38.dp, background = androidx.compose.ui.graphics.Color.Transparent, tint = p.ink3)
+        }
+        if (c.best.isNotBlank()) Text("「${c.best}」", style = MaterialTheme.typography.titleMedium, color = p.inkOf(p.wood), modifier = Modifier.padding(top = 6.dp))
+        if (open) {
+            Spacer(Modifier.height(8.dp))
+            c.highlights.forEach { h ->
+                Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(10.dp)).background(p.mix(p.star, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(hlIcon(h), null, size = 16.dp, tint = p.inkOf(p.wood)) }
+                    Spacer(Modifier.width(10.dp))
+                    Text(h, style = MaterialTheme.typography.bodyMedium, color = p.ink)
                 }
             }
+            if (c.poem.isNotBlank()) Text(c.poem, style = MaterialTheme.typography.bodyLarge, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
         }
     }
 }
@@ -335,27 +447,47 @@ fun PassportScreen(scope: AppScope) {
 
 // ───────────────────────────── 籤詩與轉盤紀錄 ─────────────────────────────
 
+/** 籤詩列表：整本籤詩（可新增、編輯），另外兩頁是抽籤與轉盤的紀錄。 */
 @Composable
 fun SlipListScreen(scope: AppScope) {
     val vm = scope.vm
-    val p = LifaTheme.colors
     val draws = vm.rows("omikujiDraws") { it.omikujiDrawDao().observeAll() }
     val slips by vm.omikujiSlips.collectAsStateWithLifecycle()
     val spins = vm.rows("wheelSpins") { it.wheelSpinDao().observeAll() }
-    var tab by rememberSaveable { mutableStateOf("slip") }
+    var tab by rememberSaveable { mutableStateOf("book") }
+    var editing by remember { mutableStateOf<OmikujiSlipEntity?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    val got = remember(draws) { draws.groupingBy { it.slipId }.eachCount() }
     ScreenList {
-        item { ChoiceChipRow(listOf(ChipOption("slip", "籤詩", "scroll", draws.size), ChipOption("wheel", "轉盤", "wheel", spins.size)), tab, { tab = it }) }
-        if (tab == "slip") {
-            if (draws.isEmpty()) item { EmptyState("還沒抽過籤。", icon = "scroll", action = { NookButton("去抽一支", { scope.open("fortune") }, icon = "scroll") }) }
-            draws.sortedByDescending { it.at }.take(60).forEach { d ->
-                item(key = d.id) {
-                    val s = slips.firstOrNull { it.id == d.slipId }
-                    ListRow("${d.rank}" + (s?.text?.let { "　$it" } ?: ""), subtitle = TimeUtil.friendly(d.at) + (s?.advice?.takeIf { it.isNotBlank() }?.let { "・$it" } ?: ""), icon = "scroll", iconTint = s?.colorHex?.let { hexColor(it) } ?: p.star)
-                }
+        item { SegTabs(listOf(ChipOption("book", "籤詩本", "book"), ChipOption("slip", "抽到的", "scroll"), ChipOption("wheel", "轉盤", "wheel")), tab, { tab = it }) }
+        when (tab) {
+            "book" -> {
+                item { Hint("籤筒裡有 ${slips.size} 支籤，抽到過 ${slips.count { it.id in got }} 支。") }
+                slips.forEach { sl -> item(key = sl.id) { ListRow(sl.rank + (got[sl.id]?.let { "　×$it" } ?: ""), subtitle = sl.text, icon = "sparkle", iconTint = hexColor(sl.colorHex), onClick = { editing = sl }) } }
+                item { AddTile("新增籤詩", { creating = true }) }
             }
-        } else {
-            if (spins.isEmpty()) item { EmptyState("還沒轉過轉盤。", icon = "wheel", action = { NookButton("去轉一下", { scope.open("fortune") }, icon = "wheel") }) }
-            spins.sortedByDescending { it.at }.take(60).forEach { s -> item(key = s.id) { ListRow(s.result, subtitle = "${s.wheelName}・${TimeUtil.friendly(s.at)}", icon = "wheel", iconTint = p.star) } }
+            "slip" -> {
+                if (draws.isEmpty()) item { EmptyState("還沒抽過籤。", icon = "scroll", action = { NookButton("去抽一支", { scope.open("fortune") }, icon = "sparkle") }) }
+                draws.sortedByDescending { it.at }.take(80).forEach { d -> item(key = d.id) {
+                    val sl = slips.firstOrNull { it.id == d.slipId }
+                    ListRow(d.rank + (sl?.text?.let { "　$it" } ?: ""), subtitle = TimeUtil.friendly(d.at), icon = "scroll", iconTint = sl?.colorHex?.let { hexColor(it) } ?: LifaTheme.colors.star)
+                } }
+            }
+            else -> {
+                if (spins.isEmpty()) item { EmptyState("還沒轉過轉盤。", icon = "wheel", action = { NookButton("去轉一下", { scope.open("fortune") }, icon = "wheel") }) }
+                spins.sortedByDescending { it.at }.take(80).forEach { r -> item(key = r.id) { ListRow(r.result, subtitle = "${r.wheelName}・${TimeUtil.friendly(r.at)}", icon = "wheel", iconTint = LifaTheme.colors.star) } }
+            }
         }
+    }
+    if (creating || editing != null) {
+        val base = editing ?: OmikujiSlipEntity(id = TimeUtil.newId("os"), rank = "吉")
+        CrudSheet(
+            title = if (editing == null) "新增籤詩" else "編輯籤詩",
+            fields = listOf(FieldSpec.Text("rank", "籤等", required = true, placeholder = "大吉／中吉／星吉"), FieldSpec.Text("text", "籤詩", multiline = true), FieldSpec.Text("advice", "今日小建議", multiline = true), FieldSpec.ColorPick("colorHex", "顏色")),
+            initial = mapOf("rank" to base.rank, "text" to base.text, "advice" to base.advice, "colorHex" to base.colorHex),
+            onDismiss = { creating = false; editing = null }, icon = "sparkle", isNew = editing == null,
+            onSave = { v -> vm.save(base.copy(rank = v.str("rank").trim(), text = v.str("text"), advice = v.str("advice"), colorHex = v.str("colorHex").ifBlank { base.colorHex }), v.str("rank").trim()); null },
+            onDelete = editing?.let { e -> { vm.delete(e) } },
+        )
     }
 }

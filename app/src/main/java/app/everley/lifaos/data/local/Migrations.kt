@@ -60,4 +60,20 @@ object Migrations {
             db.execSQL("CREATE TABLE IF NOT EXISTS `ledger_categories` (`id` TEXT NOT NULL, `kind` TEXT NOT NULL, `name` TEXT NOT NULL, `sortOrder` INTEGER NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
         }
     }
+
+    /** 8.x（版本 2）→ 9.0（版本 3）：賽季節奏、休息存摺、花園、小屋。 */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            fun col(table: String, def: String) = db.execSQL("ALTER TABLE `$table` ADD COLUMN $def")
+            col("player_state", "`passDayExp` INTEGER NOT NULL DEFAULT 0")
+            col("player_state", "`restedExp` INTEGER NOT NULL DEFAULT 0")
+            col("player_state", "`eventFlags` TEXT NOT NULL DEFAULT ''")
+            col("game_rules", "`passDailySoft` INTEGER NOT NULL DEFAULT 60")
+            col("game_rules", "`passOverflowRate` REAL NOT NULL DEFAULT 0.4")
+            col("game_rules", "`restedPerDay` INTEGER NOT NULL DEFAULT 30")
+            col("game_rules", "`restedMax` INTEGER NOT NULL DEFAULT 240")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `garden_plots` (`id` TEXT NOT NULL, `seedId` TEXT NOT NULL, `growth` INTEGER NOT NULL, `plantedAt` TEXT NOT NULL, `wateredDay` TEXT NOT NULL, `harvests` INTEGER NOT NULL, `sortOrder` INTEGER NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `room_items` (`id` TEXT NOT NULL, `defId` TEXT NOT NULL, `placed` INTEGER NOT NULL, `x` REAL NOT NULL, `y` REAL NOT NULL, `flip` INTEGER NOT NULL, `z` INTEGER NOT NULL, `obtainedAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
+        }
+    }
 }

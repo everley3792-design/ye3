@@ -6,6 +6,11 @@ import app.everley.lifaos.data.repository.GameMath
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.graphicsLayer
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.ui.screens.common.rewardText
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -79,6 +84,10 @@ import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 
+private val TIER_ICON = mapOf(
+    QuestTier.FATE to "balloon", QuestTier.DAILY to "sun", QuestTier.WEEKLY to "sword", QuestTier.MONTHLY to "moon",
+    QuestTier.SEASONAL to "leaf", QuestTier.YEARLY to "crown", QuestTier.MAIN to "flag", QuestTier.LOW to "bed",
+)
 private const val TAB_CHAINS = "chains"
 private const val TAB_LATER = "later"
 
@@ -99,10 +108,15 @@ fun GuildScreen(scope: AppScope) {
     var tab by rememberSaveable { mutableStateOf(QuestTier.DAILY) }
     var editing by remember { mutableStateOf<QuestEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
-    var showDone by rememberSaveable { mutableStateOf(false) }
+    val fates = vm.rows("fates") { it.fateDao().observeAll() }
+    val activeFate by vm.activeFate.collectAsStateWithLifecycle()
+    val fragments by vm.fragments.collectAsStateWithLifecycle()
+    var editFate by remember { mutableStateOf<app.everley.lifaos.data.local.entity.FateEntity?>(null) }
+    var newFate by remember { mutableStateOf(false) }
+    val seasonId = remember { TimeUtil.seasonOf().id }
 
-    val tierOptions = QuestTier.pyramid.filter { it != QuestTier.FATE }.map { t ->
-        ChipOption(t, QuestTier.label(t), count = quests.count { it.tier == t && it.status == QuestStatus.OPEN && it.id !in locks })
+    val tierOptions = QuestTier.pyramid.map { t ->
+        ChipOption(t, QuestTier.label(t), TIER_ICON[t], count = if (t == QuestTier.FATE) fates.count { it.enabled } else quests.count { it.tier == t && it.status == QuestStatus.OPEN && it.id !in locks })
     } + ChipOption(TAB_CHAINS, "主線鏈", "flag", chains.count { it.completedAt.isBlank() }) +
         ChipOption(TAB_LATER, "改天再試", "leaf", quests.count { it.status == QuestStatus.LATER })
 
@@ -110,9 +124,10 @@ fun GuildScreen(scope: AppScope) {
         ScreenList {
             item { EnergyCard(vm, prefs.energy) }
             item { ChoiceChipRow(tierOptions, tab, { tab = it }) }
-            if (player.resonanceToday() == null && tab != TAB_LATER) item { ResonancePicker(vm) }
+            if (player.resonanceToday() == null && tab != TAB_LATER && tab != QuestTier.FATE) item { ResonancePicker(vm) }
             when (tab) {
                 TAB_CHAINS -> chainSection(quests, chains, locks, vm) { editing = it }
+                QuestTier.FATE -> fateSection(vm, fates, activeFate, player.fateNextAt, player.stats["fatesDone"] ?: 0, { newFate = true }) { editFate = it }
                 TAB_LATER -> {
                     val later = quests.filter { it.status == QuestStatus.LATER }
                     if (later.isEmpty()) item { EmptyState("改天再試籃是空的。放進來的任務不會過期，也不會扣任何東西。", icon = "leaf") }
@@ -131,7 +146,10 @@ fun GuildScreen(scope: AppScope) {
                     }
                 }
                 else -> {
-                    val inTier = quests.filter { it.tier == tab }
+                    val whole = quests.filter { it.tier == tab }
+                    val otherSeason = if (tab == QuestTier.SEASONAL) whole.filter { it.season.isNotBlank() && it.season != seasonId } else emptyList()
+                    val inTier = if (otherSeason.isEmpty()) whole else whole - otherSeason.toSet()
+                    val later = inTier.filter { it.status == QuestStatus.LATER }
                     val open = inTier.filter { it.status == QuestStatus.OPEN && it.id !in locks }
                     val locked = inTier.filter { it.status == QuestStatus.OPEN && it.id in locks }
                     val done = inTier.filter { it.status == QuestStatus.DONE }
@@ -147,20 +165,30 @@ fun GuildScreen(scope: AppScope) {
                             QuestCard(
                                 q, skills, player, null, onStamp = { vm.completeQuest(q.id) }, onLater = { vm.laterQuest(q.id) }, onToggleSub = { vm.toggleSubtask(q.id, it) }, onEdit = { editing = q },
                                 chainName = chains.firstOrNull { it.id == q.chainId }?.name, recommended = if (q.id in recIds) recLabel else null,
-                                onStarter = { vm.startStarter(q.id); scope.open("timers") },
+                                onStarter = { vm.startStarter(q.id); scope.open("timers") }, dropName = fragments.firstOrNull { it.id == q.dropFragmentId }?.name,
                             )
                         }
                     }
                     item { app.everley.lifaos.ui.components.AddTile("新增${QuestTier.label(tab)}", { creating = true }) }
+                    if (done.isNotEmpty()) {
+                        item { SectionHeader("已蓋章 ${done.size}") { Text("點圓圈可以取消", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
+                        done.forEach { q -> item(key = q.id) { DoneQuestRow(q, onUndo = { vm.undoQuest(q.id) }, onEdit = { editing = q }) } }
+                    }
+                    if (later.isNotEmpty()) {
+                        item { SectionHeader("改天再試籃") { Text("零懲罰・想做再拿回來", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
+                        later.forEach { q -> item(key = q.id) {
+                            app.everley.lifaos.ui.components.ListRow(q.title, subtitle = "${q.durationMin} 分・+${q.rewardBells} 鈴錢", icon = "leaf", iconTint = p.leaf, onClick = { editing = q }, trailing = { NookButton("放回清單", { vm.reviveQuest(q.id) }, kind = ButtonKind.SOFT, icon = "refresh", small = true) })
+                        } }
+                    }
                     if (locked.isNotEmpty()) {
-                        item { SectionHeader("還沒解鎖") }
+                        item { SectionHeader("即將解鎖") { Text("${locked.size} 個・只會打開，不會關上", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
                         locked.forEach { q -> item(key = q.id) { LockedQuestCard(q, locks[q.id].orEmpty(), onEdit = { editing = q }) } }
                     }
-                    if (done.isNotEmpty()) {
-                        item {
-                            SectionHeader("已蓋章 ${done.size}") { NookButton(if (showDone) "收起" else "展開", { showDone = !showDone }, kind = ButtonKind.GHOST) }
-                        }
-                        if (showDone) done.forEach { q -> item(key = q.id) { DoneQuestRow(q, onUndo = { vm.undoQuest(q.id) }, onEdit = { editing = q }) } }
+                    if (otherSeason.isNotEmpty()) {
+                        item { SectionHeader("其他季節的慶典") { Text("輪到那個季節才會亮起來", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
+                        otherSeason.sortedBy { it.season }.forEach { q -> item(key = q.id) {
+                            app.everley.lifaos.ui.components.ListRow(q.title, subtitle = seasonName(q.season), icon = seasonIcon(q.season), iconTint = hexColor(seasonHex(q.season)), onClick = { editing = q })
+                        } }
                     }
                 }
             }
@@ -168,8 +196,9 @@ fun GuildScreen(scope: AppScope) {
     }
 
     if (creating || editing != null) {
-        QuestEditor(vm, editing, if (tab == TAB_CHAINS || tab == TAB_LATER) QuestTier.DAILY else tab, skills, onClose = { creating = false; editing = null })
+        QuestEditor(vm, editing, if (tab == TAB_CHAINS || tab == TAB_LATER || tab == QuestTier.FATE) QuestTier.DAILY else tab, skills, onClose = { creating = false; editing = null })
     }
+    if (newFate || editFate != null) FateEditor(vm, editFate) { newFate = false; editFate = null }
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.chainSection(
@@ -236,6 +265,7 @@ fun QuestCard(
     chainName: String? = null,
     recommended: String? = null,
     onStarter: (() -> Unit)? = null,
+    dropName: String? = null,
 ) {
     val p = LifaTheme.colors
     val plan = remember(q, skills) { Links.skillPlan(q, skills) }
@@ -246,7 +276,7 @@ fun QuestCard(
     Box(Modifier.fillMaxWidth().then(if (recommended != null) Modifier.border(3.dp, p.sel, shape) else Modifier).clip(shape).background(if (res != null && res in plan.tags) p.mix(p.star, 0.14f) else p.surface)) {
         Box(Modifier.padding(top = 14.dp).width(6.dp).height(48.dp).clip(RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)).background(strip.copy(alpha = 0.9f)))
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Top) {
-            if (lockReason == null) app.everley.lifaos.ui.screens.home.QCheck(false, onStamp)
+            if (lockReason == null) app.everley.lifaos.ui.screens.home.QCheck(false, onStamp, if (q.target > 1) "${q.progress}" else "")
             else Box(Modifier.size(44.dp).clip(CircleShape).background(p.paper), contentAlignment = Alignment.Center) { LifaIcon("lock", null, size = 20.dp, tint = p.ink3) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -258,6 +288,13 @@ fun QuestCard(
                     TagChip("+${q.rewardBells}", icon = "bells", accent = p.star)
                     if (q.rewardTickets > 0) TagChip("+${q.rewardTickets}", icon = "ticket", accent = p.indigo)
                     if (q.rewardSeals > 0) TagChip("+${q.rewardSeals}", icon = "star", accent = p.orange)
+                    if (q.category.isNotBlank()) TagChip(q.category)
+                    if (q.tier == QuestTier.SEASONAL && q.season.isNotBlank()) TagChip(seasonName(q.season), icon = seasonIcon(q.season), accent = hexColor(seasonHex(q.season)))
+                    if (q.moon != "any" && q.moon.isNotBlank()) TagChip((if (q.moon == "new") "新月" else "滿月") + if (moonMatches(q.moon)) "・現在就是！" else "", icon = "moon", accent = p.indigo)
+                    if (q.rolling) TagChip("滾動" + if (q.rollDays > 0) " 第 ${q.rollDays + 1} 天" else "", icon = "refresh")
+                    if (q.carried > 0) TagChip("已繼承 ${q.carried} 個月", icon = "leaf", accent = p.leaf)
+                    if (res != null && res in plan.tags) TagChip("共鳴", icon = "sparkle", accent = p.leaf)
+                    if (dropName != null) TagChip("可能掉落$dropName", icon = "gem", accent = p.sakura)
                     plan.tags.forEach { TagPill(it, glow = it == res) }
                     if (skill != null) TagChip("${skill.name} Lv.${skill.level}", icon = "tree", accent = p.leaf)
                 }
@@ -322,17 +359,19 @@ private fun LockedQuestCard(q: QuestEntity, reason: String, onEdit: () -> Unit) 
 @Composable
 private fun DoneQuestRow(q: QuestEntity, onUndo: () -> Unit, onEdit: () -> Unit) {
     val p = LifaTheme.colors
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface).clickable(role = Role.Button, onClick = onEdit).padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LifaIcon("stamp", null, size = 20.dp, tint = p.leaf)
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(q.title, style = MaterialTheme.typography.bodyMedium, color = p.ink2)
-            if (q.doneAt.isNotBlank()) Text(TimeUtil.friendly(q.doneAt), style = MaterialTheme.typography.bodySmall, color = p.ink3)
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(p.leaf, 0.1f)).clickable(role = Role.Button, onClick = onEdit)) {
+        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            app.everley.lifaos.ui.screens.home.QCheck(true, onUndo)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f).padding(end = 92.dp)) {
+                Text(q.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), color = p.ink2)
+                Text("+${q.rewardBells} 鈴錢" + if (q.rewardTickets > 0) "・+${q.rewardTickets} 券" else "", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+            }
         }
-        NookButton("取消", onUndo, kind = ButtonKind.GHOST, icon = "back")
+        // 斜斜蓋上去的完成章
+        Box(
+            Modifier.align(Alignment.CenterEnd).padding(end = 14.dp).graphicsLayer { rotationZ = -9f }.border(2.5.dp, p.leaf, RoundedCornerShape(12.dp)).padding(horizontal = 9.dp, vertical = 5.dp),
+        ) { Text("完成 " + if (q.doneAt.isNotBlank()) TimeUtil.friendly(q.doneAt) else "", style = MaterialTheme.typography.labelSmall, color = p.leaf, maxLines = 1) }
     }
 }
 
@@ -362,8 +401,9 @@ private fun ResonancePicker(vm: LifaViewModel) {
 
 /** 任務的新增／編輯表單。 */
 @Composable
-private fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String, skills: List<LifeSkillEntity>, onClose: () -> Unit) {
+internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String, skills: List<LifeSkillEntity>, onClose: () -> Unit) {
     val fragments by vm.fragments.collectAsStateWithLifecycle()
+    val overrides = vm.rows("overrides") { it.realityOverrideDao().observeAll() }
     val fields = listOf(
         FieldSpec.Text("title", "任務名稱", required = true, placeholder = "例如：喝一杯水"),
         FieldSpec.Pick("tier", "放在哪一階", Opts.tiers.filter { it.value != QuestTier.FATE }),
@@ -380,16 +420,20 @@ private fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String,
         FieldSpec.Pick("dropFragmentId", "可能掉落的碎片", Opts.fragments(fragments)),
         FieldSpec.Number("dropChance", "掉落機率（%）", max = 100.0),
         FieldSpec.Text("category", "分類", placeholder = "例如：創作、家務、身體"),
-        FieldSpec.Toggle("rolling", "滾動任務（完成後隔幾天再出現）"),
-        FieldSpec.Number("rollDays", "滾動間隔天數", max = 365.0),
+        FieldSpec.Number("dropQty", "掉落數量", min = 1.0, max = 99.0),
+        FieldSpec.Number("progress", "目前進度", max = 999.0),
+        FieldSpec.Toggle("rolling", "滾動任務（沒做完自動留到明天）"),
+        FieldSpec.Pick("moon", "月相標記（每月遠征）", listOf(Option("any", "不限"), Option("new", "新月"), Option("full", "滿月"))),
+        FieldSpec.Pick("season", "所屬季節（每季慶典）", SEASON_OPTIONS),
+        FieldSpec.Pick("linkedOverrideId", "綁定顯化參數加成", listOf(Option("", "（不綁定）")) + overrides.map { Option(it.id, it.label) }, hint = "完成任務時，這個參數會往目標走一小步"),
     )
-    val base = q ?: QuestEntity(id = TimeUtil.newId("q"), title = "", tier = defaultTier, createdAt = TimeUtil.nowIso())
+    val base = q ?: QuestEntity(id = TimeUtil.newId("q"), title = "", tier = defaultTier, createdAt = TimeUtil.nowIso(), season = if (defaultTier == QuestTier.SEASONAL) TimeUtil.seasonOf().id else "")
     val initial: FormValues = mapOf(
         "title" to base.title, "tier" to base.tier, "note" to base.note, "durationMin" to base.durationMin, "energy" to base.energy,
         "tags" to base.tags, "skillId" to base.skillId, "target" to base.target, "subtasks" to base.subtasks.map { it.text },
         "rewardBells" to base.rewardBells, "rewardTickets" to base.rewardTickets, "rewardSeals" to base.rewardSeals,
         "dropFragmentId" to base.dropFragmentId, "dropChance" to base.dropChance, "category" to base.category,
-        "rolling" to base.rolling, "rollDays" to base.rollDays,
+        "rolling" to base.rolling, "dropQty" to base.dropQty, "progress" to base.progress, "moon" to base.moon, "season" to base.season, "linkedOverrideId" to base.linkedOverrideId,
     )
     CrudSheet(
         title = if (q == null) "新增任務" else "編輯任務",
@@ -407,7 +451,8 @@ private fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String,
                     energy = v.str("energy").ifBlank { "any" }, tags = v.list("tags"), skillId = v.str("skillId"), target = v.int("target").coerceAtLeast(1),
                     subtasks = subs, rewardBells = v.int("rewardBells"), rewardTickets = v.int("rewardTickets"), rewardSeals = v.int("rewardSeals"),
                     dropFragmentId = v.str("dropFragmentId"), dropChance = v.int("dropChance"), category = v.str("category"),
-                    rolling = v.bool("rolling"), rollDays = v.int("rollDays"),
+                    rolling = v.bool("rolling"), dropQty = v.int("dropQty").coerceAtLeast(1), progress = v.int("progress").coerceIn(0, v.int("target").coerceAtLeast(1)),
+                    moon = v.str("moon").ifBlank { "any" }, season = v.str("season"), linkedOverrideId = v.str("linkedOverrideId"),
                 ),
                 title,
             )
@@ -427,6 +472,8 @@ private fun TierHeader(tier: String, scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val player by vm.player.collectAsStateWithLifecycle()
+    val frs by vm.fragments.collectAsStateWithLifecycle()
+    val its by vm.itemDefs.collectAsStateWithLifecycle()
     when (tier) {
         QuestTier.DAILY -> LifaCard(accent = p.leaf) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -441,7 +488,16 @@ private fun TierHeader(tier: String, scope: AppScope) {
                     Text("今日保底印章", style = MaterialTheme.typography.titleMedium, color = p.ink)
                     Text(if (on) "今天已蓋 ${player.stampedToday} 枚。寶箱${when (player.chestState) { "ready" -> "等你挑"; "opened" -> "收好了"; else -> "" }}。" else "任意完成 1 件任務（任何分類都算）就蓋章，並打開每日寶箱。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
                 }
-                if (player.chestState == "ready") NookButton("開寶箱", { scope.home() }, kind = ButtonKind.WOOD, icon = "chest")
+                NookButton(
+                    when (player.chestState) { "ready" -> "開寶箱"; "opened" -> "已開"; else -> "鎖著" },
+                    {
+                        when (player.chestState) {
+                            "ready" -> LifaMessenger.ask("今天的寶箱打開了，三樣裡挑一樣帶走。", player.chestOptions.map { rewardText(it, frs, its) }, who = "每日寶箱") { i -> vm.openChest(i) }
+                            "opened" -> LifaMessenger.banner("今天的寶箱收好了，明天再來", "每日寶箱", "chest")
+                            else -> LifaMessenger.banner("先蓋一個章就會打開，哪個任務都算", "每日寶箱", "chest")
+                        }
+                    }, kind = if (player.chestState == "ready") ButtonKind.STAR else ButtonKind.SOFT, icon = "chest", small = true,
+                )
             }
             Text("沒做完的日課會自動留到明天，不用補，也沒有期限。", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp))
         }
@@ -456,16 +512,7 @@ private fun TierHeader(tier: String, scope: AppScope) {
                 }
                 Spacer(Modifier.height(6.dp))
                 LifaProgressBar(weekly.pct / 100f, color = p.orange, marks = wk.map { it.pct / 100f })
-                if (wk.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        wk.forEach { c ->
-                            val claimed = c.id in player.weekClaimed
-                            val ok = weekly.pct >= c.pct
-                            NookButton(if (claimed) "${c.pct}% 已領" else "${c.pct}%", { vm.claimWeekly(c.id) }, kind = if (ok && !claimed) ButtonKind.WOOD else ButtonKind.SOFT, icon = if (claimed) "check" else "chest", enabled = ok && !claimed)
-                        }
-                    }
-                }
+                if (wk.isNotEmpty()) WeeklyMilestones(vm, wk, player.weekClaimed, weekly.pct)
                 Text("每週一重新開始。沒領的寶箱不會消失，每週各領一次。", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp))
             }
         }

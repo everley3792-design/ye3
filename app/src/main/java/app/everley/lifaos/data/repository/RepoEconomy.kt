@@ -386,7 +386,7 @@ suspend fun LifaRepository.sealBounty(id: String): Gain = db.withTransaction {
     val r = loadRules()
     p = award(p, r, b.rewardBells, b.rewardTickets, g)
     p = addSeals(p, r, if (b.rewardSeals > 0) b.rewardSeals else r.sealBounty, g)
-    p = addPassExp(p, r, r.passExp["bounty"] ?: 50, g)
+    p = addPassExp(p, r, r.passExp["bounty"] ?: 50, g, milestone = true)
     p = stamp(p, g).bump("bountiesSealed")
     storePlayer(p)
     skillGain("sk_art", 20, "交件", g)

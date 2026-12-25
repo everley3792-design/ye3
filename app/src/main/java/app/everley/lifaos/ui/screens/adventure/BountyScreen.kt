@@ -1,164 +1,218 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/adventure/BountyScreen.kt
 package app.everley.lifaos.ui.screens.adventure
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.everley.lifaos.data.local.entity.BountyEntity
-import app.everley.lifaos.data.local.entity.BountyStage
-import app.everley.lifaos.data.repository.GameMath
-import app.everley.lifaos.data.repository.acceptBounty
-import app.everley.lifaos.data.repository.receiveDeposit
-import app.everley.lifaos.data.repository.sealBounty
-import app.everley.lifaos.data.repository.setBountyStage
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.data.local.entity.*
+import app.everley.lifaos.data.repository.*
 import app.everley.lifaos.ui.LifaViewModel
-import app.everley.lifaos.ui.components.ButtonKind
-import app.everley.lifaos.ui.components.CrudSheet
-import app.everley.lifaos.ui.components.EmptyState
-import app.everley.lifaos.ui.components.FieldSpec
-import app.everley.lifaos.ui.components.IconCircleButton
-import app.everley.lifaos.ui.components.LifaCard
-import app.everley.lifaos.ui.components.LifaMessenger
-import app.everley.lifaos.ui.components.LifaProgressBar
-import app.everley.lifaos.ui.components.NookButton
-import app.everley.lifaos.ui.components.Option
-import app.everley.lifaos.ui.components.SectionHeader
-import app.everley.lifaos.ui.components.bool
-import app.everley.lifaos.ui.components.int
-import app.everley.lifaos.ui.components.long
-import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.*
 import app.everley.lifaos.ui.navigation.AppScope
-import app.everley.lifaos.ui.screens.common.AddHeader
-import app.everley.lifaos.ui.screens.common.CostRow
-import app.everley.lifaos.ui.screens.common.Hint
-import app.everley.lifaos.ui.screens.common.ScreenList
-import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.common.*
+import app.everley.lifaos.ui.theme.Fredoka
+import app.everley.lifaos.ui.theme.LifaShape
 import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 
 /**
- * 委託告示板：接案從揭榜、收定金、繪製到蠟印交件。
- * 交件時尾款自動入帳（依三帳戶比例分配），並發鈴錢、印章。
+ * 公會木板（網頁版）：釘在軟木板上的委託單。揭榜時紙會撕開，交件時蓋上蠟印，
+ * 尾款自動記進帳本、發放星輝印章。原生版多了定金與「畫圖中」兩個階段。
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BountyScreen(scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val list = vm.rows("bounties") { it.bountyDao().observeAll() }
-    val accounts = vm.rows("accounts") { it.accountDao().observeAll() }
+    val player by vm.player.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<BountyEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
-    val active = list.filter { it.sealedAt.isBlank() }.sortedWith(compareBy({ BountyStage.flow.indexOf(it.stage) }, { it.due.ifBlank { "9999" } }))
+    var tearing by remember { mutableStateOf<BountyEntity?>(null) }
+    var sealing by remember { mutableStateOf<BountyEntity?>(null) }
+    val posted = list.filter { it.stage == BountyStage.POSTED && it.sealedAt.isBlank() }.sortedBy { it.due.ifBlank { "9999" } }
+    val doing = list.filter { it.stage != BountyStage.POSTED && it.sealedAt.isBlank() }.sortedBy { it.due.ifBlank { "9999" } }
     val sealed = list.filter { it.sealedAt.isNotBlank() }.sortedByDescending { it.sealedAt }
 
     ScreenList {
-        item { AddHeader("進行中的委託 ${active.size}", { creating = true }) }
-        item { Hint("每往前一步都會記下來；交件時尾款自動入帳。截止日只是提醒，不會扣任何東西。") }
-        if (active.isEmpty()) item { EmptyState("告示板空空的。有新委託就貼上來。", icon = "scroll") }
-        active.forEach { b -> item(key = b.id) { BountyCard(vm, b, onEdit = { editing = b }) } }
-        if (sealed.isNotEmpty()) {
-            item { SectionHeader("已蠟印交件 ${sealed.size}") }
-            item {
-                LifaCard {
-                    sealed.take(20).forEach { b ->
-                        Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(b.title, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
-                            Text(GameMath.formatNt(b.priceTwd), style = MaterialTheme.typography.labelMedium, color = p.ink2)
-                        }
+        item {
+            LifaCard(accent = p.wood) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LifaIcon("pin", null, size = 26.dp, tint = p.inkOf(p.wood))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("真實接案與創作的木板", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        Hint("揭榜接下委託，完成後蓋上蠟印，會同步記帳本收入並發放${Currency.seals}。截止日只是提醒，不會扣任何東西。")
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Hint("累計收入 ${GameMath.formatNt(sealed.sumOf { it.priceTwd })}")
+                }
+                if (sealed.isNotEmpty()) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TagChip("累計 ${player.stats["bountiesSealed"] ?: sealed.size} 件", icon = "seal", accent = p.sakura)
+                    TagChip("累計收入 ${GameMath.formatNt(sealed.sumOf { it.priceTwd })}", icon = "wallet", accent = p.leaf)
                 }
             }
         }
+        item { SectionHeader("公告欄（待揭榜）") { Hint("${posted.size} 張") } }
+        item { Board(posted, "木板空空的，貼一張新的吧。") { b, i -> Notice(vm, b, i, { editing = b }, onTear = { tearing = b }, onSeal = {}) } }
+        item { SectionHeader("進行中") { Hint("${doing.size} 張") } }
+        item { Board(doing, "還沒有接下的委託。") { b, i -> Notice(vm, b, i, { editing = b }, onTear = {}, onSeal = { sealing = b }) } }
+        item { AddTile("貼一張新委託單", { creating = true }) }
+        if (sealed.isNotEmpty()) {
+            item { SectionHeader("蠟印存檔") { Hint("累計 ${sealed.size} 件") } }
+            item { Board(sealed.take(12), "") { b, i -> Notice(vm, b, i, { editing = b }, onTear = {}, onSeal = {}) } }
+        }
     }
 
-    if (creating || editing != null) {
-        val base = editing ?: BountyEntity(id = TimeUtil.newId("bt"), title = "")
-        CrudSheet(
-            title = if (editing == null) "貼一張委託" else "編輯委託",
-            fields = listOf(
-                FieldSpec.Text("title", "委託內容", required = true, placeholder = "例如：半身 Q 版角色設計"),
-                FieldSpec.Text("client", "委託人"),
-                FieldSpec.Pick("kind", "種類", listOf(Option("commission", "委託繪"), Option("adopt", "領養／設計"), Option("species", "物種設計"), Option("other", "其他"))),
-                FieldSpec.Text("platform", "平台", placeholder = "賣貨便、duidui……"),
-                FieldSpec.Number("priceTwd", "總價（台幣）", max = 1_000_000.0),
-                FieldSpec.Number("depositTwd", "定金（台幣）", max = 1_000_000.0),
-                FieldSpec.Date("due", "希望交件日"),
-                FieldSpec.Pick("accountId", "入帳帳戶", listOf(Option("", "預設帳戶")) + accounts.map { Option(it.id, it.name) }),
-                FieldSpec.Number("rewardBells", "交件鈴錢", max = 99_999.0),
-                FieldSpec.Number("rewardSeals", "交件星輝印章", max = 99.0),
-                FieldSpec.Toggle("depositPaid", "定金已收"),
-                FieldSpec.Text("note", "備註", multiline = true),
-            ),
-            initial = mapOf(
-                "title" to base.title, "client" to base.client, "kind" to base.kind, "platform" to base.platform, "priceTwd" to base.priceTwd,
-                "depositTwd" to base.depositTwd, "due" to base.due, "accountId" to base.accountId, "rewardBells" to base.rewardBells,
-                "rewardSeals" to base.rewardSeals, "depositPaid" to base.depositPaid, "note" to base.note,
-            ),
-            onDismiss = { creating = false; editing = null }, icon = "scroll", isNew = editing == null,
-            onSave = { v ->
-                vm.save(
-                    base.copy(
-                        title = v.str("title").trim(), client = v.str("client"), kind = v.str("kind").ifBlank { "commission" }, platform = v.str("platform"),
-                        priceTwd = v.long("priceTwd"), depositTwd = v.long("depositTwd"), due = v.str("due"), accountId = v.str("accountId"),
-                        rewardBells = v.int("rewardBells"), rewardSeals = v.int("rewardSeals"), depositPaid = v.bool("depositPaid"), note = v.str("note"),
-                    ),
-                    v.str("title").trim(),
-                )
-                null
-            },
-            onDelete = editing?.let { e -> { vm.delete(e) } },
-        )
+    tearing?.let { b -> TearStage(b.title) { tearing = null; vm.exec { acceptBounty(b.id); LifaMessenger.banner("接下「${b.title}」，加油，慢慢來", "公會木板", "pin") } } }
+    sealing?.let { b -> WaxStage { sealing = null; vm.act("蠟印交件：${b.title}", "seal", popup = true, title = "蠟印送達！") { sealBounty(b.id) } } }
+    if (creating || editing != null) BountyEditor(vm, editing) { creating = false; editing = null }
+}
+
+/** 軟木板：兩欄釘滿紙條。 */
+@Composable
+private fun Board(list: List<BountyEntity>, empty: String, note: @Composable (BountyEntity, Int) -> Unit) {
+    val p = LifaTheme.colors
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(p.wood, if (p.isDark) 0.35f else 0.42f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (list.isEmpty()) Text(empty, style = MaterialTheme.typography.bodySmall, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
+        list.chunked(2).forEachIndexed { r, row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEachIndexed { c, b -> Box(Modifier.weight(1f)) { note(b, r * 2 + c) } }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BountyCard(vm: LifaViewModel, b: BountyEntity, onEdit: () -> Unit) {
+private fun Notice(vm: LifaViewModel, b: BountyEntity, i: Int, onEdit: () -> Unit, onTear: () -> Unit, onSeal: () -> Unit) {
     val p = LifaTheme.colors
-    val idx = BountyStage.flow.indexOf(b.stage).coerceAtLeast(0)
-    LifaCard(accent = if (b.stage == BountyStage.DRAWING) p.wood else null) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(b.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                Text(
-                    listOf(b.client, b.platform, if (b.due.isNotBlank()) "希望 ${b.due} 交件" else "").filter { it.isNotBlank() }.joinToString("・"),
-                    style = MaterialTheme.typography.bodySmall, color = p.ink2,
-                )
-            }
-            IconCircleButton("edit", "編輯 ${b.title}", onEdit, size = 40.dp, background = p.surface2)
+    val rot = ((i * 37) % 7 - 3) * 0.7f
+    val done = b.sealedAt.isNotBlank()
+    val paper = if (p.isDark) p.surface else if (b.kind == "commission") Color(0xFFFFFBF0) else Color(0xFFFFF3F7)
+    Column(Modifier.graphicsLayer { rotationZ = rot }.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(paper).clickable(role = Role.Button, onClick = onEdit).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Box(Modifier.align(Alignment.CenterHorizontally).size(14.dp).clip(CircleShape).background(if (done) p.leaf else p.coral)) { Box(Modifier.padding(3.dp).size(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.7f))) }
+        Text(if (b.kind == "commission") "委託" else if (b.kind == "adopt") "領養" else if (b.kind == "species") "物種" else "創作", style = MaterialTheme.typography.labelSmall, color = p.inkOf(p.wood))
+        Text(b.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 20.sp), color = p.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        val meta = listOf(b.client, b.platform, if (b.due.isNotBlank()) "截止 ${b.due.drop(5)}" else "").filter { it.isNotBlank() }.joinToString("・")
+        if (meta.isNotBlank()) Hint(meta, Modifier.padding(top = 2.dp))
+        FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (b.priceTwd > 0) TagChip(GameMath.formatNt(b.priceTwd), icon = "wallet", accent = p.leaf)
+            TagChip("${b.rewardBells}", icon = "bells", accent = p.wood)
+            if (b.rewardSeals > 0) TagChip("${b.rewardSeals}", icon = "star", accent = p.star)
+            if (b.depositPaid && !done) TagChip("定金已收", icon = "check", accent = p.leaf)
+            if (b.stage == BountyStage.DRAWING) TagChip("畫圖中", icon = "brush", accent = p.sakura)
         }
         Spacer(Modifier.height(8.dp))
-        LifaProgressBar((idx + 1f) / BountyStage.flow.size, color = p.wood, height = 8.dp)
-        Text("目前：${BountyStage.label(b.stage)}", style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(top = 4.dp))
-        Text("總價 ${GameMath.formatNt(b.priceTwd)}" + if (b.depositTwd > 0) "・定金 ${GameMath.formatNt(b.depositTwd)}${if (b.depositPaid) "（已收）" else ""}" else "", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-        CostRow(b.rewardBells, b.rewardTickets, b.rewardSeals, plus = true, modifier = Modifier.padding(top = 4.dp))
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            when (b.stage) {
-                BountyStage.POSTED -> NookButton("揭榜接單", { vm.exec { acceptBounty(b.id) } }, Modifier.weight(1f), kind = ButtonKind.WOOD, icon = "check")
-                BountyStage.ACCEPTED -> {
-                    if (b.depositTwd > 0 && !b.depositPaid) NookButton("收到定金", {
-                        vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("定金 ${GameMath.formatNt(n)} 入帳", "委託", "wallet") }
-                    }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "wallet")
-                    NookButton("開始畫", { vm.exec { setBountyStage(b.id, BountyStage.DRAWING) } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "brush")
-                }
-                BountyStage.DEPOSIT -> NookButton("開始畫", { vm.exec { setBountyStage(b.id, BountyStage.DRAWING) } }, Modifier.weight(1f), kind = ButtonKind.WOOD, icon = "brush")
-                else -> NookButton("蠟印交件", { vm.act("蠟印交件：${b.title}", "seal", popup = true, title = "交件完成！") { sealBounty(b.id) } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "seal")
+        when {
+            done -> Row(verticalAlignment = Alignment.CenterVertically) { app.everley.lifaos.ui.art.SealArt(size = 34.dp); Spacer(Modifier.width(6.dp)); Hint("已送達\n${TimeUtil.friendly(b.sealedAt)}") }
+            b.stage == BountyStage.POSTED -> NookButton("揭榜", onTear, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "check", small = true, cue = Cue.STAMP)
+            else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (b.depositTwd > 0 && !b.depositPaid) NookButton("收到定金", { vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("定金 ${GameMath.formatNt(n)} 入帳", "公會木板", "wallet") } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "wallet", small = true)
+                if (b.stage != BountyStage.DRAWING) NookButton("開始畫", { vm.exec { setBountyStage(b.id, BountyStage.DRAWING) } }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "brush", small = true)
+                NookButton("交件・蓋蠟印", onSeal, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "seal", small = true)
             }
         }
     }
+}
+
+/** 揭榜：紙從中間撕開。 */
+@Composable
+private fun TearStage(title: String, onDone: () -> Unit) {
+    val p = LifaTheme.colors
+    val t = remember { Animatable(0f) }
+    val on = LifaTheme.motion.enabled
+    LaunchedEffect(Unit) { SoundFx.play(Cue.STAMP); if (on) { kotlinx.coroutines.delay(320); t.animateTo(1f, tween(760, easing = FastOutSlowInEasing)); kotlinx.coroutines.delay(260) } else kotlinx.coroutines.delay(500); onDone() }
+    StageOverlay({}) {
+        Row(Modifier.width(240.dp).height(170.dp)) {
+            listOf(-1f, 1f).forEach { side ->
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().graphicsLayer { translationX = side * t.value * 90.dp.toPx(); rotationZ = side * t.value * 16f; alpha = 1f - t.value * 0.6f }
+                        .clip(if (side < 0) RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp) else RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp)).background(Color(0xFFFFF7E3)),
+                    contentAlignment = if (side < 0) Alignment.CenterEnd else Alignment.CenterStart,
+                ) { Text(title, style = MaterialTheme.typography.titleLarge, color = Color(0xFF5A4520), maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp)) }
+            }
+        }
+        Text("揭榜！", style = MaterialTheme.typography.displaySmall, color = p.star, modifier = Modifier.padding(top = 18.dp))
+    }
+}
+
+/** 交件：蠟印從上面落下來，啪一聲壓在信封上。 */
+@Composable
+private fun WaxStage(onDone: () -> Unit) {
+    val p = LifaTheme.colors
+    val t = remember { Animatable(0f) }
+    val on = LifaTheme.motion.enabled
+    LaunchedEffect(Unit) {
+        if (on) { kotlinx.coroutines.delay(260); t.animateTo(1f, tween(420, easing = FastOutLinearInEasing)); SoundFx.play(Cue.STAMP); kotlinx.coroutines.delay(850) } else { t.snapTo(1f); SoundFx.play(Cue.STAMP); kotlinx.coroutines.delay(700) }
+        onDone()
+    }
+    StageOverlay({}) {
+        Box(Modifier.size(260.dp, 180.dp), contentAlignment = Alignment.Center) {
+            app.everley.lifaos.ui.art.SvgArt("""<svg viewBox="0 0 260 180"><rect x="6" y="10" width="248" height="160" rx="16" fill="#FFF7E3"/><path d="M8 26l122 76L252 26" fill="none" stroke="#E9D2B1" stroke-width="5" stroke-linejoin="round"/><path d="M8 162l88-74M252 162l-88-74" stroke="#F2E2C6" stroke-width="4"/></svg>""", Modifier.fillMaxSize(), animated = false)
+            app.everley.lifaos.ui.art.SealArt(WAX_SIZE, Modifier.graphicsLayer { val v = t.value; scaleX = 2.6f - 1.6f * v; scaleY = scaleX; alpha = v; rotationZ = (1f - v) * -40f })
+        }
+        Text("蓋下蠟印，交件完成", style = MaterialTheme.typography.titleLarge, color = p.star, modifier = Modifier.padding(top = 18.dp))
+    }
+}
+private val WAX_SIZE = 84.dp
+
+@Composable
+private fun BountyEditor(vm: LifaViewModel, b: BountyEntity?, onClose: () -> Unit) {
+    val accounts = vm.rows("accounts") { it.accountDao().observeAll() }
+    val base = b ?: BountyEntity(id = TimeUtil.newId("bt"), title = "")
+    CrudSheet(
+        title = if (b == null) "貼一張委託" else "編輯委託",
+        fields = listOf(
+            FieldSpec.Text("title", "委託名稱", required = true, placeholder = "例如：半身 Q 版角色設計"),
+            FieldSpec.Text("client", "委託人／來源", placeholder = "客人名字或「自己」"),
+            FieldSpec.Pick("kind", "類型", listOf(Option("commission", "接案委託"), Option("adopt", "領養／設計"), Option("species", "物種設計"), Option("creative", "自發創作"), Option("other", "其他"))),
+            FieldSpec.Text("platform", "平台", placeholder = "賣貨便、duidui……"),
+            FieldSpec.Number("priceTwd", "總價（台幣）", max = 1_000_000.0), FieldSpec.Number("depositTwd", "定金（台幣）", max = 1_000_000.0),
+            FieldSpec.Toggle("depositPaid", "定金已收"), FieldSpec.Date("due", "希望交件日"),
+            FieldSpec.Pick("accountId", "入帳帳戶", listOf(Option("", "預設帳戶")) + accounts.map { Option(it.id, it.name) }),
+            FieldSpec.Number("rewardBells", "獎勵鈴錢", max = 99_999.0), FieldSpec.Number("rewardTickets", "獎勵扭蛋券", max = 99.0), FieldSpec.Number("rewardSeals", "獎勵星輝印章", max = 99.0),
+            FieldSpec.Text("note", "備註", multiline = true),
+        ),
+        initial = mapOf(
+            "title" to base.title, "client" to base.client, "kind" to base.kind, "platform" to base.platform, "priceTwd" to base.priceTwd, "depositTwd" to base.depositTwd, "due" to base.due,
+            "accountId" to base.accountId, "rewardBells" to base.rewardBells, "rewardTickets" to base.rewardTickets, "rewardSeals" to base.rewardSeals, "depositPaid" to base.depositPaid, "note" to base.note,
+        ),
+        onDismiss = onClose, icon = "pin", isNew = b == null,
+        onSave = { v ->
+            vm.save(
+                base.copy(
+                    title = v.str("title").trim(), client = v.str("client"), kind = v.str("kind").ifBlank { "commission" }, platform = v.str("platform"), priceTwd = v.long("priceTwd"), depositTwd = v.long("depositTwd"),
+                    due = v.str("due"), accountId = v.str("accountId"), rewardBells = v.int("rewardBells"), rewardTickets = v.int("rewardTickets"), rewardSeals = v.int("rewardSeals"), depositPaid = v.bool("depositPaid"), note = v.str("note"),
+                ),
+                v.str("title").trim(),
+            )
+            null
+        },
+        onDelete = b?.let { { vm.delete(it) } },
+    )
 }

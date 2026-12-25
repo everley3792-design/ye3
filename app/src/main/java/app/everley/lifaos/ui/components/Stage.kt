@@ -1,0 +1,80 @@
+// File: app/src/main/java/app/everley/lifaos/ui/components/Stage.kt
+package app.everley.lifaos.ui.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import app.everley.lifaos.ui.theme.LifaTheme
+
+/** 等寬分頁（網頁版 .seg）：一整條淺色膠囊，選到的那格浮起來變黃。 */
+@Composable
+fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    val p = LifaTheme.colors
+    val feedback = rememberTapFeedback()
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(LifaTheme.app, if (p.isDark) 0.24f else 0.14f)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        options.forEach { o ->
+            val on = o.value == selected
+            val bg by animateColorAsState(if (on) p.sel else Color.Transparent, tween(LifaTheme.motion.ms(180)), label = "seg")
+            val fg = if (on) Color(0xFF5A4520) else p.ink2
+            Row(
+                Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).clip(RoundedCornerShape(22.dp)).background(bg)
+                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Tab) { feedback(); onSelect(o.value) }.semantics { this.selected = on },
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (o.icon != null) { LifaIcon(o.icon, null, size = 16.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
+                Text(o.label + if (o.count > 0) " ${o.count}" else "", style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** 全螢幕小舞台：揭榜、蠟印、籤筒、收成這些儀式動畫都在這裡演。點空白處或按返回就收起來。 */
+@Composable
+fun StageOverlay(onDismiss: () -> Unit, tint: Color = Color(0xFF2B2640), content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val inn = remember { Animatable(0f) }
+        val motion = LifaTheme.motion
+        LaunchedEffect(Unit) { if (motion.enabled) inn.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow)) else inn.snapTo(1f) }
+        Box(Modifier.fillMaxSize().background(tint.copy(alpha = 0.78f)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.padding(24.dp).graphicsLayer { val v = inn.value; scaleX = 0.8f + 0.2f * v; scaleY = 0.8f + 0.2f * v; alpha = v.coerceIn(0f, 1f) },
+                horizontalAlignment = Alignment.CenterHorizontally, content = content,
+            )
+        }
+    }
+}

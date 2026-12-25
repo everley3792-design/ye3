@@ -148,6 +148,15 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             welcomeText = "歡迎回來。你不用解釋，也不用補回什麼。接下來 ${r.comebackQuests} 個任務的獎勵都是 ${fmtMult(r.comebackMult)} 倍。"
         }
 
+        // 休息存摺：沒打開的每一天都存一點，不是懲罰而是禮物
+        if (last != null) {
+            val gap = TimeUtil.daysBetween(last, today)
+            if (gap >= 2 && r.restedPerDay > 0) {
+                val cap = r.restedMax + Links.perkSum(db.lifeSkillDao().getAll(), "restedMax").roundToInt()
+                p = p.copy(restedExp = max(p.restedExp, min(cap, p.restedExp + ((gap - 1).coerceAtMost(60).toInt() * r.restedPerDay))))
+            }
+        }
+
         // 3) 任務週期
         val weekKey = TimeUtil.weekKey(today)
         val monthKey = TimeUtil.monthKey(today)
@@ -206,7 +215,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
 
         // 5) 每日狀態
         p = p.copy(
-            dayKey = tk, stampedToday = 0, chestState = "locked", chestOptions = emptyList(),
+            dayKey = tk, stampedToday = 0, passDayExp = 0, chestState = "locked", chestOptions = emptyList(),
             weekKey = weekKey, weekClaimed = if (newWeek) emptyList() else p.weekClaimed,
             monthKey = monthKey, lastOpenDate = tk, loginTotal = total,
             pendingWelcome = welcome, pendingWelcomeText = welcomeText,
@@ -280,7 +289,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             else -> 0
         }
         p = addSeals(p, r, tierSeals + q.rewardSeals, g)
-        p = addPassExp(p, r, r.passExp[q.tier] ?: 10, g)
+        p = addPassExp(p, r, r.passExp[q.tier] ?: 10, g, milestone = q.tier in setOf(QuestTier.MONTHLY, QuestTier.SEASONAL, QuestTier.YEARLY, QuestTier.MAIN))
         linkedSkillGain(q, max(5, (q.durationMin * r.skillPerMin).roundToInt()), p, g)
         if (q.dropFragmentId.isNotBlank() && random.nextDouble() * 100 < q.dropChance * r.dropMult) {
             grantFragment(q.dropFragmentId, q.dropQty.coerceAtLeast(1), g)
@@ -345,7 +354,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         p = applyReward(p, r, chest.toSpec(), "chest", g)
         if (chest.pct >= 100) {
             p = addSeals(p, r, r.sealWeeklyFull, g)
-            p = addPassExp(p, r, r.passExp["weekly"] ?: 20, g)
+            p = addPassExp(p, r, r.passExp["weekly"] ?: 20, g, milestone = true)
         }
         storePlayer(p.copy(weekClaimed = p.weekClaimed + chest.id).bump("chestsOpened"))
         ClaimOutcome.Claimed(g)
@@ -470,6 +479,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         p = addPassExp(p2, r, max(3, m / 3), g)
         val q = if (questId.isNotBlank()) db.questDao().getById(questId) else null
         skillGain(q?.let { it.skillId.ifBlank { guessSkill(it) } } ?: "sk_art", (m * r.skillPerMin).roundToInt(), "專注 $m 分鐘", g)
+        db.gardenPlotDao().growAll(max(1, m / 10))
         storePlayer(p.bump("focusMinutes", m).bump("focusSessions"))
         FocusResult(g, hit)
     }
@@ -537,7 +547,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         if (b.rewardSeals > 0) { p = addSeals(p, r, b.rewardSeals, g); loot += "星輝印章 ×${b.rewardSeals}" }
         if (b.dropFragmentId.isNotBlank()) grantFragment(b.dropFragmentId, b.dropQty.coerceAtLeast(1), g)?.let { loot += "${it.name} ×${b.dropQty}" }
         if (b.realReward.isNotBlank()) { grantReal(b.realReward, "boss", g); loot += b.realReward }
-        p = addPassExp(p, r, r.passExp["boss"] ?: 80, g)
+        p = addPassExp(p, r, r.passExp["boss"] ?: 80, g, milestone = true)
         p = p.bump("bossesDefeated").copy(targetBossId = nextActiveBossId(exclude = b.id))
         g.notes += "擊敗了「${b.name}」！"
         return p to loot
@@ -617,17 +627,29 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         return p.copy(starSeals = p.starSeals + s, sealsLifetime = p.sealsLifetime + s).bump("sealsEarned", s)
     }
 
-    internal suspend fun addPassExp(p: PlayerStateEntity, r: GameRulesEntity, base: Int, g: Gain): PlayerStateEntity {
+    /**
+     * 賽季 EXP。日常來源每天前 passDailySoft 點全額，之後按 passOverflowRate 折算（至少 1 點）；
+     * 月／季／年任務、主線、Boss、交件這些大里程碑（milestone）不受限。休息存摺裡的 EXP 會讓拿到的量加倍，直到用完。
+     */
+    internal suspend fun addPassExp(p: PlayerStateEntity, r: GameRulesEntity, base: Int, g: Gain, milestone: Boolean = false): PlayerStateEntity {
         if (base <= 0) return p
         val season = TimeUtil.seasonOf()
         val bonus = db.festivalDao().getById(season.id)?.expBonus ?: 0
-        val amount = max(1, (base * r.expMult * (1 + bonus / 100.0)).roundToInt())
+        var n = base * r.expMult * (1 + bonus / 100.0)
+        var day = p.passDayExp
+        if (!milestone && r.passDailySoft > 0) {
+            val full = min(n, (r.passDailySoft - day).toDouble().coerceAtLeast(0.0))
+            day += n.roundToInt()
+            n = full + (n - full) * r.passOverflowRate
+        }
+        val rest = min(p.restedExp.toDouble(), n)
+        val amount = max(1, (n + rest).roundToInt())
         val maxLv = db.passLevelDao().getAll().maxOfOrNull { it.lv } ?: 30
         val before = GameMath.passLevel(p.passExp, r.expPerLevel, maxLv)
         val after = GameMath.passLevel(p.passExp + amount, r.expPerLevel, maxLv)
         if (after > before) g.passLevelUp = after
         g.passExp += amount
-        return p.copy(passExp = p.passExp + amount)
+        return p.copy(passExp = p.passExp + amount, passDayExp = day, restedExp = (p.restedExp - rest.roundToInt()).coerceAtLeast(0))
     }
 
     internal suspend fun grantFragment(id: String, qty: Int, g: Gain?): FragmentEntity? {
@@ -718,6 +740,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
     /** 蓋章：今天第一個章會解鎖每日 3 選 1 寶箱。 */
     internal suspend fun stamp(p: PlayerStateEntity, g: Gain): PlayerStateEntity {
         val first = p.stampedToday == 0
+        db.gardenPlotDao().growAll(1)
         var q = p.copy(stampedToday = p.stampedToday + 1)
         if (first && p.chestState == "locked") {
             q = q.copy(chestState = "ready", chestOptions = rollChest())

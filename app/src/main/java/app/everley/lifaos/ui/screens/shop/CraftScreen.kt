@@ -1,6 +1,13 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/shop/CraftScreen.kt
 package app.everley.lifaos.ui.screens.shop
 
+import androidx.compose.ui.unit.sp
+import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.components.dashedBorder
+import app.everley.lifaos.ui.components.TagChip
+import app.everley.lifaos.ui.components.ChoiceChipRow
+import app.everley.lifaos.ui.components.ChipOption
+import app.everley.lifaos.ui.components.SegTabs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,23 +74,21 @@ import app.everley.lifaos.util.TimeUtil
 import kotlin.math.roundToInt
 
 /** 碎片小格：圖示＋數量，點一下可以編輯。 */
+/** 素材背包的一格：圓形素材、數量、名字。 */
 @Composable
-private fun FragmentChip(f: FragmentEntity, onClick: () -> Unit) {
+private fun FragmentTile(f: FragmentEntity, modifier: Modifier, onClick: () -> Unit) {
     val p = LifaTheme.colors
     val c = hexColor(f.colorHex)
-    Row(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(p.tint(c, 0.3f)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LifaIcon(f.icon, null, size = 18.dp, tint = p.inkOf(c))
-        Spacer(Modifier.width(6.dp))
-        Text("${f.name} ×${f.count}", style = MaterialTheme.typography.labelLarge, color = p.ink)
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(if (f.count > 0) p.mix(c, 0.18f) else p.paper).clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (f.count > 0) c else p.line2), contentAlignment = Alignment.Center) { LifaIcon(f.icon, null, size = 22.dp, tint = androidx.compose.ui.graphics.Color.White) }
+        Text("${f.count}", style = MaterialTheme.typography.titleMedium.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink)
+        Text(f.name, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp), color = p.ink2, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
 /**
- * 鍊金工坊：任務、遠征、扭蛋重複掉的碎片在這裡合成兌換券、扭蛋券或道具。
- * 有些配方要先把相關技能練到某個等級。
+ * 鍊金工坊（網頁版）：上面是素材背包，下面分「配方」和「合成紀錄」。
+ * 配方卡直接排出「素材＋素材 → 成品」，夠了就亮起來。有些配方要先把相關技能練到某個等級。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,58 +103,101 @@ fun CraftScreen(scope: AppScope) {
     var creating by remember { mutableStateOf(false) }
     var editFrag by remember { mutableStateOf<FragmentEntity?>(null) }
     var newFrag by remember { mutableStateOf(false) }
-    val fragById = fragments.associateBy { it.id }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("recipes") }
+    var only by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("all") }
+    val fragById = remember(fragments) { fragments.associateBy { it.id } }
+    fun enough(rc: CraftRecipeEntity) = rc.inputs.all { (fragById[it.fragmentId]?.count ?: 0) >= it.qty }
+    fun ok(rc: CraftRecipeEntity) = enough(rc) && Links.skillGateOk(rc.needSkill, skills)
+    val ready = recipes.count { ok(it) }
 
     ScreenList {
-        item { SectionHeader("我的碎片") { NookButton("新增碎片", { newFrag = true }, kind = ButtonKind.GHOST, icon = "plus") } }
         item {
-            if (fragments.isEmpty()) EmptyState("還沒有碎片。蓋章、遠征和扭蛋重複都會掉。", icon = "gem")
-            else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                fragments.forEach { f -> FragmentChip(f) { editFrag = f } }
+            LifaCard {
+                Text("素材背包", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                Hint("小任務、Boss、遠征、花園、扭蛋重複物都會掉落。點一格可以編輯。", Modifier.padding(bottom = 10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (fragments.map { it as FragmentEntity? } + null).chunked(4).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { f ->
+                                if (f != null) FragmentTile(f, Modifier.weight(1f)) { editFrag = f }
+                                else Column(Modifier.weight(1f).dashedBorder(p.line2, 18.dp).clip(RoundedCornerShape(18.dp)).clickable { newFrag = true }.padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    LifaIcon("plus", "新增素材", size = 22.dp, tint = p.ink3); Hint("新素材")
+                                }
+                            }
+                            repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
             }
         }
-        item { SectionHeader("配方 ${recipes.size}") { NookButton("新增配方", { creating = true }, kind = ButtonKind.GHOST, icon = "plus") } }
-        val sorted = recipes.sortedByDescending { rc -> rc.inputs.all { (fragById[it.fragmentId]?.count ?: 0) >= it.qty } && Links.skillGateOk(rc.needSkill, skills) }
-        sorted.forEach { rc ->
-            item(key = rc.id) {
-                val gateOk = Links.skillGateOk(rc.needSkill, skills)
-                val enough = rc.inputs.all { (fragById[it.fragmentId]?.count ?: 0) >= it.qty }
-                val outText = when (rc.outType) {
-                    RecipeOut.ITEM -> "道具：${items.firstOrNull { it.id == rc.outItemId }?.name ?: rc.outTitle}"
-                    RecipeOut.TICKETS -> "扭蛋券 ×${rc.outAmount}"
-                    RecipeOut.BELLS -> "鈴錢 ×${rc.outAmount}"
-                    RecipeOut.SEALS -> "星輝印章 ×${rc.outAmount}"
-                    RecipeOut.FRAGMENT -> "${fragById[rc.outFragmentId]?.name ?: "碎片"} ×${rc.outAmount}"
-                    else -> "兌換券：${rc.outTitle}"
-                }
-                LifaCard(accent = if (enough && gateOk) p.wood else null) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1f)) {
-                            Text(rc.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            if (rc.desc.isNotBlank()) Text(rc.desc, style = MaterialTheme.typography.bodySmall, color = p.ink2)
+        item { SegTabs(listOf(ChipOption("recipes", "配方", "hammer", ready), ChipOption("log", "合成紀錄", "clock")), tab, { tab = it }) }
+        if (tab == "recipes") {
+            item { ChoiceChipRow(listOf(ChipOption("all", "全部", count = recipes.size), ChipOption("ready", "現在能合", "check", ready), ChipOption("real", "兌換券", "gift"), ChipOption("item", "道具", "chest"), ChipOption("coin", "貨幣與素材", "bells")), only, { only = it }) }
+            val shown = recipes.filter {
+                when (only) { "ready" -> ok(it); "real" -> it.outType == RecipeOut.REAL; "item" -> it.outType == RecipeOut.ITEM; "coin" -> it.outType != RecipeOut.REAL && it.outType != RecipeOut.ITEM; else -> true }
+            }.sortedByDescending { if (ok(it)) 2 else if (enough(it)) 1 else 0 }
+            if (shown.isEmpty()) item { EmptyState(if (only == "ready") "素材再收集一下，很快就能合了。" else "還沒有配方。", icon = "hammer") }
+            shown.forEach { rc ->
+                item(key = rc.id) {
+                    val gateOk = Links.skillGateOk(rc.needSkill, skills)
+                    val can = enough(rc) && gateOk
+                    LifaCard(accent = if (can) p.star else null) {
+                        Row(verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1f)) {
+                                Text(rc.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                                if (rc.desc.isNotBlank()) Hint(rc.desc)
+                            }
+                            IconCircleButton("edit", "編輯 ${rc.name}", { editing = rc }, size = 38.dp, background = androidx.compose.ui.graphics.Color.Transparent, tint = p.ink3)
                         }
-                        IconCircleButton("edit", "編輯 ${rc.name}", { editing = rc }, size = 40.dp, background = p.surface2)
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        rc.inputs.forEach { inp ->
-                            val f = fragById[inp.fragmentId]
-                            val have = f?.count ?: 0
-                            Text("${f?.name ?: inp.fragmentId} $have/${inp.qty}", style = MaterialTheme.typography.labelLarge, color = if (have >= inp.qty) p.inkOf(p.leaf) else p.ink3)
+                        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                            rc.inputs.forEachIndexed { i, inp ->
+                                val f = fragById[inp.fragmentId]
+                                val have = f?.count ?: 0
+                                val fc = f?.colorHex?.let { hexColor(it) } ?: p.ink3
+                                if (i > 0) Text("＋", style = MaterialTheme.typography.titleMedium, color = p.ink3)
+                                Row(Modifier.clip(RoundedCornerShape(50)).background(if (have >= inp.qty) p.mix(fc, 0.32f) else p.paper).padding(start = 5.dp, end = 10.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(fc), contentAlignment = Alignment.Center) { LifaIcon(f?.icon ?: "gem", null, size = 16.dp, tint = androidx.compose.ui.graphics.Color.White) }
+                                    Spacer(Modifier.width(6.dp))
+                                    Column {
+                                        Text("$have/${inp.qty}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = if (have >= inp.qty) p.ink else p.ink3)
+                                        Text(f?.name ?: "？", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp, lineHeight = 11.sp), color = p.ink2)
+                                    }
+                                }
+                            }
+                            LifaIcon("chev", "合成出", size = 18.dp, tint = p.ink3)
+                            TagChip(outText(rc, fragById, items), icon = outIcon(rc, items), accent = p.star)
                         }
+                        NookButton(
+                            if (!gateOk) "${Links.skillGateText(rc.needSkill, skills)} 解鎖" else if (can) "合成" else "素材還不夠", { vm.craft(rc.id) }, Modifier.fillMaxWidth().padding(top = 12.dp),
+                            kind = if (can) ButtonKind.PRIMARY else ButtonKind.SOFT, icon = if (gateOk) "hammer" else "lock", enabled = can,
+                        )
                     }
-                    Text("→ $outText", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp))
-                    if (rc.crafted > 0) Text("合成過 ${rc.crafted} 次", style = MaterialTheme.typography.labelSmall, color = p.ink3)
-                    if (!gateOk) Text("需要 ${Links.skillGateText(rc.needSkill, skills)}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                    Spacer(Modifier.height(8.dp))
-                    NookButton("合成", { vm.craft(rc.id) }, kind = ButtonKind.WOOD, icon = "hammer", enabled = enough && gateOk)
                 }
             }
+            item { app.everley.lifaos.ui.components.AddTile("新增配方", { creating = true }) }
+        } else {
+            val made = recipes.filter { it.crafted > 0 }.sortedByDescending { it.updatedAt }
+            if (made.isEmpty()) item { EmptyState("還沒合成過任何東西。", icon = "hammer") }
+            else item { Hint("一共合成了 ${made.sumOf { it.crafted }} 次，解開 ${made.size}/${recipes.size} 種配方。") }
+            made.forEach { rc -> item(key = "log_" + rc.id) { app.everley.lifaos.ui.components.ListRow(rc.name, subtitle = "共合成 ${rc.crafted} 次・${outText(rc, fragById, items)}", icon = outIcon(rc, items), iconTint = p.wood) } }
         }
     }
 
     if (creating || editing != null) RecipeEditor(vm, editing, fragments, items, skills.map { Option(it.id, it.name) }) { creating = false; editing = null }
     if (newFrag || editFrag != null) FragmentEditor(vm, editFrag) { newFrag = false; editFrag = null }
+}
+
+private fun outText(rc: CraftRecipeEntity, fr: Map<String, FragmentEntity>, items: List<ItemDefEntity>): String = when (rc.outType) {
+    RecipeOut.ITEM -> "${items.firstOrNull { it.id == rc.outItemId }?.name ?: rc.outTitle.ifBlank { "道具" }} ×${rc.outAmount}"
+    RecipeOut.TICKETS -> "扭蛋券 ×${rc.outAmount}"
+    RecipeOut.BELLS -> "${rc.outAmount} 鈴錢"
+    RecipeOut.SEALS -> "星輝印章 ×${rc.outAmount}"
+    RecipeOut.FRAGMENT -> "${fr[rc.outFragmentId]?.name ?: "碎片"} ×${rc.outAmount}"
+    else -> rc.outTitle.ifBlank { rc.name }
+}
+
+private fun outIcon(rc: CraftRecipeEntity, items: List<ItemDefEntity>): String = when (rc.outType) {
+    RecipeOut.ITEM -> items.firstOrNull { it.id == rc.outItemId }?.icon ?: "chest"; RecipeOut.TICKETS -> "ticket"; RecipeOut.BELLS -> "bells"; RecipeOut.SEALS -> "star"; RecipeOut.FRAGMENT -> "gem"; else -> "gift"
 }
 
 @Composable

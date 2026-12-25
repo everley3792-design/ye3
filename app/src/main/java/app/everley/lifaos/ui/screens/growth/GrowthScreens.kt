@@ -1,6 +1,9 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/growth/GrowthScreens.kt
 package app.everley.lifaos.ui.screens.growth
 
+import app.everley.lifaos.ui.components.bool
+import androidx.compose.foundation.border
+import app.everley.lifaos.data.repository.resonanceToday
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,9 +141,54 @@ fun StampsScreen(scope: AppScope) {
     val milestones = vm.rows("milestones") { it.stampMilestoneDao().observeAll() }
     val fragments by vm.fragments.collectAsStateWithLifecycle()
     var month by remember { mutableStateOf(TimeUtil.today().withDayOfMonth(1)) }
-    val days = stamps.map { it.id }.toSet()
+    val player by vm.player.collectAsStateWithLifecycle()
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    var editMs by remember { mutableStateOf<app.everley.lifaos.data.local.entity.StampMilestoneEntity?>(null) }
+    var newMs by remember { mutableStateOf(false) }
+    val days = remember(stamps) { stamps.map { it.id }.toSet() }
+    val next = milestones.filter { stamps.size < it.atDays }.minByOrNull { it.atDays }
+    val today = remember { TimeUtil.today() }
 
     ScreenList {
+        item {
+            LifaCard(accent = p.star) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${stamps.size}", style = MaterialTheme.typography.displayMedium.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.inkOf(p.wood))
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("累計登入天數", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        Hint("只增不減。中斷幾天不會歸零，下次回來照樣蓋上今天的章。")
+                    }
+                    LifaIcon("stamp", null, size = 34.dp, tint = p.inkOf(p.wood))
+                }
+            }
+        }
+        if (player.comebackRemaining > 0) item {
+            LifaCard(accent = p.sakura) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LifaIcon("cup", null, size = 28.dp, tint = p.inkOf(p.sakura))
+                    Spacer(Modifier.width(10.dp))
+                    Column { Text("休養歸來 Buff", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("接下來 ${player.comebackRemaining} 個任務的鈴錢與扭蛋券 ×${rules.comebackMult}。") }
+                }
+            }
+        }
+        item {
+            LifaCard {
+                // 最近 8 週的小章格
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    (7 downTo 0).forEach { wk ->
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            (0..6).forEach { d ->
+                                val day = today.minusDays((wk * 7 + 6 - d).toLong())
+                                val on = day.toString() in days
+                                Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(6.dp)).background(if (on) p.wood else p.paper).then(if (day == today) Modifier.border(2.dp, p.coral, RoundedCornerShape(6.dp)) else Modifier))
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.padding(top = 8.dp)) { Hint("最近 8 週", Modifier.weight(1f)); Hint(next?.let { "下一個里程碑：第 ${it.atDays} 天（還差 ${it.atDays - stamps.size} 天）" } ?: "所有里程碑都達成了") }
+            }
+        }
         item {
             LifaCard(accent = p.wood) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -158,13 +206,13 @@ fun StampsScreen(scope: AppScope) {
                 Hint("累計 ${stamps.size} 天。中間休息多久都沒關係，章只會越來越多。", Modifier.padding(top = 6.dp))
             }
         }
-        item { SectionHeader("集章里程碑") }
+        item { SectionHeader("里程碑獎勵") { NookButton("新增", { newMs = true }, kind = ButtonKind.SOFT, icon = "plus", small = true) } }
         milestones.sortedBy { it.atDays }.forEach { m ->
             item(key = m.id) {
                 val reach = stamps.size >= m.atDays
                 ListRow(
                     "累計 ${m.atDays} 天", subtitle = rewardText(RewardSpec(type = m.rewardType, amount = m.amount, text = m.text), fragments),
-                    icon = rewardIcon(m.rewardType), iconTint = if (reach) p.star else p.line,
+                    icon = rewardIcon(m.rewardType), iconTint = if (reach) p.star else p.line, onClick = { editMs = m },
                     trailing = {
                         when {
                             m.claimed -> LifaIcon("check", "已領取", size = 22.dp, tint = p.leaf)
@@ -183,6 +231,22 @@ fun StampsScreen(scope: AppScope) {
                 )
             }
         }
+        item { Hint("想知道回歸 Buff 怎麼觸發？離開超過 ${rules.comebackDays} 天再打開，就會有一杯溫柔茶飲等你。") }
+    }
+    if (newMs || editMs != null) {
+        val base = editMs ?: app.everley.lifaos.data.local.entity.StampMilestoneEntity(id = TimeUtil.newId("lm"), atDays = 50, amount = 300)
+        CrudSheet(
+            title = if (editMs == null) "新增里程碑" else "編輯里程碑",
+            fields = listOf(
+                FieldSpec.Number("atDays", "累計登入天數", min = 1.0, max = 10_000.0),
+                FieldSpec.Pick("rewardType", "獎勵類型", Opts.rewardTypes.filter { it.value in setOf("bells", "tickets", "seals", "real") }),
+                FieldSpec.Number("amount", "數量", max = 99_999.0), FieldSpec.Text("text", "現實獎勵內容（類型為現實時）"),
+            ),
+            initial = mapOf("atDays" to base.atDays, "rewardType" to base.rewardType, "amount" to base.amount, "text" to base.text),
+            onDismiss = { newMs = false; editMs = null }, icon = "stamp", isNew = editMs == null,
+            onSave = { v -> vm.save(base.copy(atDays = v.int("atDays").coerceAtLeast(1), rewardType = v.str("rewardType").ifBlank { "bells" }, amount = v.int("amount"), text = v.str("text")), "里程碑"); null },
+            onDelete = editMs?.let { e -> { vm.delete(e) } },
+        )
     }
 }
 
@@ -218,18 +282,27 @@ fun TitlesScreen(scope: AppScope) {
     val title by vm.titleText.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<TitlePartEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var newKind by remember { mutableStateOf("prefix") }
 
     ScreenList {
         item {
             LifaCard(accent = p.star) {
-                Text("現在的稱號", style = MaterialTheme.typography.labelMedium, color = p.ink2)
-                Text(title.ifBlank { player.nickname }, style = MaterialTheme.typography.headlineSmall, color = p.ink)
+                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    LifaIcon("crown", null, size = 28.dp, tint = p.inkOf(p.star))
+                    Text(title.ifBlank { player.nickname }, style = MaterialTheme.typography.headlineMedium, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                        val job = parts.firstOrNull { it.id == player.subJobId }
+                        if (job != null) { LifaIcon(job.icon, null, size = 16.dp, tint = p.ink2); Spacer(Modifier.width(4.dp)); Text("${job.text}　·　", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
+                        Text(player.nickname, style = MaterialTheme.typography.labelLarge, color = p.ink2)
+                    }
+                }
             }
         }
+        item { WeatherCard(vm) }
         listOf("prefix" to "前綴", "suffix" to "後綴", "subjob" to "副職業").forEach { (kind, label) ->
             val list = parts.filter { it.kind == kind }
             val selected = when (kind) { "prefix" -> player.titlePrefixId; "suffix" -> player.titleSuffixId; else -> player.subJobId }
-            item { AddHeader("$label ${list.count { !it.locked }}/${list.size}", if (kind == "prefix") ({ creating = true }) else null) }
+            item { AddHeader("$label ${list.count { !it.locked }}/${list.size}", { newKind = kind; creating = true }) }
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     list.forEach { t ->
@@ -244,15 +317,50 @@ fun TitlesScreen(scope: AppScope) {
     }
 
     if (creating || editing != null) {
-        val base = editing ?: TitlePartEntity(id = TimeUtil.newId("tp"), kind = "prefix", text = "")
+        val base = editing ?: TitlePartEntity(id = TimeUtil.newId("tp"), kind = newKind, text = "")
         CrudSheet(
             title = if (editing == null) "新增稱號詞彙" else "編輯稱號詞彙",
-            fields = listOf(FieldSpec.Text("text", "詞彙", required = true), FieldSpec.Pick("kind", "放在哪裡", listOf(Option("prefix", "前綴"), Option("suffix", "後綴"), Option("subjob", "副職業"))), FieldSpec.Pick("icon", "圖示", Opts.icons)),
-            initial = mapOf("text" to base.text, "kind" to base.kind, "icon" to base.icon),
+            fields = listOf(FieldSpec.Text("text", "詞彙", required = true), FieldSpec.Pick("kind", "放在哪裡", listOf(Option("prefix", "前綴"), Option("suffix", "後綴"), Option("subjob", "副職業"))), FieldSpec.Pick("icon", "圖示", Opts.icons), FieldSpec.Toggle("locked", "設為上鎖（需要解鎖）"), FieldSpec.Text("hint", "解鎖方式說明")),
+            initial = mapOf("text" to base.text, "kind" to base.kind, "icon" to base.icon, "locked" to base.locked, "hint" to base.hint),
             onDismiss = { creating = false; editing = null }, icon = "crown", isNew = editing == null,
-            onSave = { v -> vm.save(base.copy(text = v.str("text").trim(), kind = v.str("kind").ifBlank { "prefix" }, icon = v.str("icon").ifBlank { "star" }, locked = false), v.str("text").trim()); null },
+            onSave = { v -> vm.save(base.copy(text = v.str("text").trim(), kind = v.str("kind").ifBlank { "prefix" }, icon = v.str("icon").ifBlank { "star" }, locked = v.bool("locked"), hint = v.str("hint")), v.str("text").trim()); null },
             onDelete = editing?.let { e -> { vm.delete(e) } },
         )
+    }
+}
+
+/** 天氣 Buff：依能量檔位、社交電量和目前狀態自動變化，沒有任何批評。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WeatherCard(vm: app.everley.lifaos.ui.LifaViewModel) {
+    val p = LifaTheme.colors
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val player by vm.player.collectAsStateWithLifecycle()
+    val buffs by vm.buffs.collectAsStateWithLifecycle()
+    val defs by vm.itemDefs.collectAsStateWithLifecycle()
+    val (icon, label) = when (prefs.energy) {
+        app.everley.lifaos.data.preferences.EnergyMode.LOW -> "rain" to "毛毛雨・適合窩著"
+        app.everley.lifaos.data.preferences.EnergyMode.SURGE -> "rainbow" to "彩虹・靈感很多，先存起來"
+        else -> if (player.socialBattery < 20) "cloud" to "薄雲・今天少說一點話也可以" else "sun" to "晴時多雲・照自己的節奏"
+    }
+    val tags = buildList {
+        if (player.comebackRemaining > 0) add(Triple("cup", "歸來茶飲 ×${player.comebackRemaining}", p.sakura))
+        if (player.restedExp > 0) add(Triple("bed", "休息存摺 ${player.restedExp}", p.star))
+        if (player.socialBattery >= 70) add(Triple("chat", "社交電量充足", p.leaf))
+        if (player.socialBattery < 20) add(Triple("shield", "獨處保護中", p.indigo))
+        player.resonanceToday()?.let { add(Triple("sparkle", "共鳴：${app.everley.lifaos.data.repository.LifaTags.name(it)}", p.leaf)) }
+        if (TimeUtil.isNewMoonWindow()) add(Triple("moon", "新月播種", p.indigo))
+        if (TimeUtil.isFullMoonWindow()) add(Triple("moon", "滿月收成", p.star))
+        buffs.filter { it.uses != 0 && (it.until.isBlank() || !TimeUtil.isPast(it.until)) }.forEach { b -> defs.firstOrNull { it.id == b.itemId }?.let { d -> add(Triple(d.icon, d.name, hexColor(d.colorHex))) } }
+    }
+    LifaCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LifaIcon(icon, null, size = 28.dp, tint = p.ink)
+            Spacer(Modifier.width(10.dp))
+            Column { Text(label, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("依你的能量檔位、社交電量與目前狀態自動變化，沒有任何批評。") }
+        }
+        if (tags.isEmpty()) Hint("目前沒有額外 Buff。", Modifier.padding(top = 8.dp))
+        else FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { tags.forEach { (i, t, c) -> app.everley.lifaos.ui.components.TagChip(t, icon = i, accent = c) } }
     }
 }
 

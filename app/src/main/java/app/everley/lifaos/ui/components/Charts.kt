@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.TabularNumbers
@@ -148,8 +149,10 @@ fun RingProgress(
 
 /** 技能雷達圖：任意數量的軸（14 項技能也排得下）。 */
 @Composable
-fun RadarChart(values: List<Float>, colors: List<Color>, modifier: Modifier = Modifier, maxValue: Float = 10f) {
+fun RadarChart(values: List<Float>, colors: List<Color>, modifier: Modifier = Modifier, maxValue: Float = 10f, labels: List<String> = emptyList()) {
     val p = LifaTheme.colors
+    val tm = androidx.compose.ui.text.rememberTextMeasurer()
+    val measured = labels.map { tm.measure(it, MaterialTheme.typography.labelSmall.copy(color = Color.White, fontFamily = app.everley.lifaos.ui.theme.Fredoka)) }
     val accent = p.mint
     Canvas(modifier.aspectRatio(1.1f)) {
         val n = values.size.coerceAtLeast(3)
@@ -165,7 +168,11 @@ fun RadarChart(values: List<Float>, colors: List<Color>, modifier: Modifier = Mo
         val poly = Path().apply { values.forEachIndexed { i, v -> val q = pt(i, (v / m).coerceIn(0.04f, 1f)); if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y) }; close() }
         drawPath(poly, accent.copy(alpha = 0.32f))
         drawPath(poly, accent, style = Stroke(3.dp.toPx()))
-        values.indices.forEach { i -> drawCircle(colors.getOrElse(i) { accent }, 9.dp.toPx(), pt(i, 1.16f)) }
+        values.indices.forEach { i ->
+            val q = pt(i, 1.17f)
+            drawCircle(colors.getOrElse(i) { accent }, 11.dp.toPx(), q)
+            measured.getOrNull(i)?.let { l -> drawText(l, topLeft = Offset(q.x - l.size.width / 2f, q.y - l.size.height / 2f)) }
+        }
     }
 }
 

@@ -64,9 +64,11 @@ import app.everley.lifaos.ui.components.SectionHeader
 import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.common.Opts
 import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.navigation.AppScope
-import app.everley.lifaos.ui.screens.common.CostRow
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.components.TagChip
 import app.everley.lifaos.ui.theme.LifaTheme
@@ -87,19 +89,32 @@ fun BossScreen(scope: AppScope) {
     var creating by remember { mutableStateOf(false) }
     var manual by remember { mutableStateOf(false) }
     val target = bosses.firstOrNull { it.id == player.targetBossId && it.status == "active" } ?: bosses.firstOrNull { it.status == "active" }
-    val others = bosses.filter { it.status == "active" && it.id != target?.id }
+    val hits = vm.rows("bossHits") { it.bossHitDao().observeAll() }
+    val rules by vm.rules.collectAsStateWithLifecycle()
     val defeated = bosses.filter { it.status != "active" }
 
     ScreenList {
-        item { SectionHeader("正在討伐") { NookButton("新增 Boss", { creating = true }, kind = ButtonKind.GHOST, icon = "plus") } }
-        if (target == null) item { EmptyState("目前沒有 Boss。把一件拖很久的大事變成 Boss，用專注慢慢磨牠。", icon = "sword") }
+        if (target == null) item {
+            LifaCard(accent = p.star) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    app.everley.lifaos.ui.art.ChestArt(size = 84.dp)
+                    Text(if (bosses.isEmpty()) "還沒有 Boss" else "所有 Boss 都已被擊敗", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
+                    Text("召喚下一隻，或重新挑戰以前的 Boss。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                }
+            }
+        }
         target?.let { b ->
             item(key = "target_" + b.id) {
                 val c = hexColor(b.colorHex)
                 LifaCard(accent = c) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TagChip("永不回血", accent = p.leaf)
+                        if (b.elite) TagChip("菁英", Modifier.padding(start = 4.dp), icon = "crown", accent = p.star)
                         Spacer(Modifier.weight(1f))
+                        TagChip("${b.rewardBells}", icon = "bells", accent = p.wood)
+                        if (b.rewardTickets > 0) TagChip("${b.rewardTickets}", Modifier.padding(start = 4.dp), icon = "ticket", accent = p.indigo)
+                        if (b.rewardSeals > 0) TagChip("${b.rewardSeals}", Modifier.padding(start = 4.dp), icon = "star", accent = p.star)
+                        Spacer(Modifier.width(6.dp))
                         IconCircleButton("edit", "編輯 ${b.name}", { editing = b }, size = 36.dp, background = p.surface)
                     }
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -126,7 +141,7 @@ fun BossScreen(scope: AppScope) {
                         Spacer(Modifier.height(8.dp))
                         b.steps.forEach { s -> BossStepRow(s) { if (!s.done) vm.bossStep(b.id, s.id) } }
                     } else {
-                        Text("用番茄鐘或起步鐘專注，每分鐘都會造成傷害（偶爾會心一擊）。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+                        Text("每次專注有 ${(rules.critChance * 100).toInt()}% 機率「靈感爆擊」（傷害 ×${fmtNum(rules.critMult)}）。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
                         Spacer(Modifier.height(8.dp))
                         NookButton("5 分鐘起步鐘（5 傷害）", { vm.startStarter(); scope.open("timers") }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "bolt")
                         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,33 +149,38 @@ fun BossScreen(scope: AppScope) {
                             NookButton("我專注過了", { manual = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true)
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text("擊敗後獲得", style = MaterialTheme.typography.labelMedium, color = p.ink2)
-                    CostRow(b.rewardBells, b.rewardTickets, b.rewardSeals, plus = true)
-                    if (b.realReward.isNotBlank()) Text("真實獎勵：${b.realReward}", style = MaterialTheme.typography.bodySmall, color = p.ink)
+                    if (b.realReward.isNotBlank()) TagChip("擊敗後：${b.realReward}", Modifier.padding(top = 8.dp), icon = "gift", accent = p.sakura)
+                    // 最近的打擊紀錄
+                    val log = hits.filter { it.bossId == b.id }.take(4)
+                    if (log.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        log.forEach { h -> TagChip((if (h.crit) "爆擊 " else "") + "-${h.dmg}・${TimeUtil.friendly(h.at)}", icon = if (h.crit) "bolt" else "sword", accent = if (h.crit) p.star else p.coral) }
+                    }
                 }
             }
         }
-        if (others.isNotEmpty()) {
-            item { SectionHeader("排隊中的 Boss") }
-            others.forEach { b ->
-                item(key = b.id) {
-                    LifaCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            BossGlyph(b, Modifier.size(52.dp), still = true)
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(b.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                                Text("${b.hp}/${b.hpMax}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                            }
-                            NookButton("設為目標", { vm.setTargetBoss(b.id) }, kind = ButtonKind.SOFT, icon = "target")
+        item { SectionHeader("討伐名單") { NookButton("召喚新 Boss", { creating = true }, kind = ButtonKind.SOFT, icon = "plus", small = true) } }
+        val active = bosses.filter { it.status == "active" }
+        if (active.isEmpty()) item { EmptyState("目前沒有討伐中的 Boss。把一件拖很久的大事變成 Boss，用專注慢慢磨牠。", icon = "sword") }
+        active.forEach { b ->
+            item(key = b.id) {
+                val on = b.id == target?.id
+                LifaCard(accent = if (on) p.star else null, padding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BossGlyph(b, Modifier.size(50.dp), still = true)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(b.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                            Text("HP ${b.hp}/${b.hpMax}${if (b.unit == BossUnit.MINUTES) " 分" else " 步"}", style = MaterialTheme.typography.labelSmall, color = p.ink2)
+                            LifaProgressBar(b.hp.toFloat() / b.hpMax.coerceAtLeast(1), Modifier.padding(top = 4.dp, end = 8.dp), color = p.coral, height = 6.dp)
                         }
+                        if (on) TagChip("出戰中", icon = "sword", accent = p.star) else NookButton("設為目標", { vm.setTargetBoss(b.id) }, kind = ButtonKind.SOFT, small = true)
+                        IconCircleButton("edit", "編輯 ${b.name}", { editing = b }, size = 38.dp, background = Color.Transparent)
                     }
                 }
             }
         }
         if (defeated.isNotEmpty()) {
-            item { SectionHeader("已擊敗") }
+            item { SectionHeader("戰勝紀念") { Text("累計擊敗 ${player.stats["bossesDefeated"] ?: 0} 次", style = MaterialTheme.typography.labelSmall, color = p.ink3) } }
             defeated.forEach { b ->
                 item(key = b.id) {
                     LifaCard(onClick = { editing = b }) {
@@ -169,9 +189,9 @@ fun BossScreen(scope: AppScope) {
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(b.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                                Text("擊敗 ${b.defeatCount} 次" + if (b.defeatedAt.isNotBlank()) "・${TimeUtil.friendly(b.defeatedAt)}" else "", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                                Text((if (b.defeatedAt.isNotBlank()) "${TimeUtil.friendly(b.defeatedAt)}・" else "") + "第 ${b.defeatCount} 次擊敗", style = MaterialTheme.typography.bodySmall, color = p.ink2)
                             }
-                            NookButton("再戰", { vm.rematchBoss(b.id) }, kind = ButtonKind.GHOST, icon = "refresh")
+                            NookButton("再挑戰", { vm.rematchBoss(b.id); LifaMessenger.banner("「${b.name}」又出現了，這次你更強了", "Boss 討伐", "sword") }, kind = ButtonKind.SOFT, icon = "refresh", small = true)
                         }
                     }
                 }
@@ -189,13 +209,15 @@ fun BossScreen(scope: AppScope) {
                 val m = v.int("min"); val n = v.str("note")
                 vm.exec {
                     val hit = manualBossHit(m, n)
-                    if (hit != null) app.everley.lifaos.ui.components.LifaMessenger.banner(if (hit.defeated) "擊敗了 ${hit.bossName}！" else "${hit.bossName} 受到 ${hit.damage} 點傷害${if (hit.crit) "（會心一擊！）" else ""}", "Boss 討伐", "sword")
+                    if (hit != null) LifaMessenger.banner(if (hit.defeated) "擊敗了 ${hit.bossName}！" else "${hit.bossName} 受到 ${hit.damage} 點傷害${if (hit.crit) "（會心一擊！）" else ""}", "Boss 討伐", "sword")
                 }
                 null
             },
         )
     }
 }
+
+private fun fmtNum(d: Double): String = if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
 
 @Composable
 private fun BossStepRow(s: BossStep, onHit: () -> Unit) {
@@ -232,6 +254,7 @@ fun BossGlyph(b: BossEntity, modifier: Modifier = Modifier, still: Boolean = fal
 @Composable
 private fun BossEditor(vm: LifaViewModel, b: BossEntity?, onClose: () -> Unit) {
     val base = b ?: BossEntity(id = TimeUtil.newId("boss"), name = "")
+    val fragments by vm.fragments.collectAsStateWithLifecycle()
     val fields = listOf(
         FieldSpec.Text("name", "Boss 名稱", required = true, placeholder = "例如：拖延史萊姆"),
         FieldSpec.Text("desc", "牠代表的那件事", multiline = true),
@@ -244,6 +267,8 @@ private fun BossEditor(vm: LifaViewModel, b: BossEntity?, onClose: () -> Unit) {
         FieldSpec.Number("rewardBells", "鈴錢", max = 99_999.0),
         FieldSpec.Number("rewardTickets", "扭蛋券", max = 99.0),
         FieldSpec.Number("rewardSeals", "星輝印章", max = 99.0),
+        FieldSpec.Pick("dropFragmentId", "掉落碎片", Opts.fragments(fragments)),
+        FieldSpec.Number("dropQty", "碎片數量", min = 1.0, max = 99.0),
         FieldSpec.Text("realReward", "真實獎勵（可空白）"),
         FieldSpec.Text("phaseLine", "第二階段台詞（可空白）"),
         FieldSpec.Toggle("elite", "菁英 Boss"),
@@ -252,10 +277,10 @@ private fun BossEditor(vm: LifaViewModel, b: BossEntity?, onClose: () -> Unit) {
         "name" to base.name, "desc" to base.desc, "colorHex" to base.colorHex, "shape" to base.shape, "unit" to base.unit, "hpMax" to base.hpMax,
         "steps" to base.steps.map { it.text }, "weak" to base.weak,
         "rewardBells" to base.rewardBells, "rewardTickets" to base.rewardTickets, "rewardSeals" to base.rewardSeals,
-        "realReward" to base.realReward, "phaseLine" to base.phaseLine, "elite" to base.elite,
+        "dropFragmentId" to base.dropFragmentId, "dropQty" to base.dropQty, "realReward" to base.realReward, "phaseLine" to base.phaseLine, "elite" to base.elite,
     )
     CrudSheet(
-        title = if (b == null) "新增 Boss" else "編輯 Boss",
+        title = if (b == null) "召喚新 Boss" else "編輯 Boss",
         fields = fields, initial = initial, onDismiss = onClose, icon = "sword", isNew = b == null,
         note = "Boss 永遠不會回血。打不動的日子，牠也只是在原地等你。",
         onSave = { v ->
@@ -271,7 +296,7 @@ private fun BossEditor(vm: LifaViewModel, b: BossEntity?, onClose: () -> Unit) {
                     name = v.str("name").trim(), desc = v.str("desc"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, shape = v.str("shape").ifBlank { base.shape }, unit = unit,
                     hpMax = hpMax, hp = hp, steps = steps, weak = v.str("weak").split(',', '，').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(","),
                     rewardBells = v.int("rewardBells"), rewardTickets = v.int("rewardTickets"), rewardSeals = v.int("rewardSeals"),
-                    realReward = v.str("realReward"), phaseLine = v.str("phaseLine"), elite = v.bool("elite"),
+                    dropFragmentId = v.str("dropFragmentId"), dropQty = v.int("dropQty").coerceAtLeast(1), realReward = v.str("realReward"), phaseLine = v.str("phaseLine"), elite = v.bool("elite"),
                 ),
                 v.str("name").trim(),
             )

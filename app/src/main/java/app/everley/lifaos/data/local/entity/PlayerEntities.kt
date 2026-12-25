@@ -67,6 +67,13 @@ data class PlayerStateEntity(
     val unseenStamps: Int = 0,
     val guideStep: Int = 0,
     val guideDone: Boolean = false,
+    // ── v9 ──
+    /** 今天已經拿到的日常賽季 EXP（換日歸零） */
+    val passDayExp: Int = 0,
+    /** 休息存摺：沒打開 App 的日子存進來，之後拿到的 EXP 會加倍直到用完 */
+    val restedExp: Int = 0,
+    /** 今天換到的肯定語／抽到的占卜等一次性旗標（逗號分隔），例如節日活動進度 */
+    val eventFlags: String = "",
 ) {
     companion object { const val PLAYER_ID = "me" }
 }
@@ -127,6 +134,14 @@ data class GameRulesEntity(
     val defaultCoolingHours: Int = 24,
     /** 每解鎖一枚護照印章的鈴錢 */
     val stampBells: Int = 30,
+    // ── v9 賽季節奏 ──
+    /** 每天日常來源前幾點 EXP 全額計（0＝不限） */
+    val passDailySoft: Int = 60,
+    /** 超過之後的折算比例 */
+    val passOverflowRate: Double = 0.4,
+    /** 每個沒打開的日子存進休息存摺的 EXP */
+    val restedPerDay: Int = 30,
+    val restedMax: Int = 240,
 ) {
     companion object { const val RULES_ID = "rules" }
 }

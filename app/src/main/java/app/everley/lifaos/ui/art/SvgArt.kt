@@ -266,18 +266,17 @@ fun SvgArt(
     val doc = remember(svg) { SvgParser.parse(svg) }
     val tm = rememberTextMeasurer()
     val run = animated && motion.enabled
-    val t = if (run) {
-        val tr = rememberInfiniteTransition(label = "svg")
-        val v by tr.animateFloat(0f, periodMs / 1000f, infiniteRepeatable(tween(periodMs, easing = LinearEasing), RepeatMode.Restart), label = "t")
-        v
-    } else 0f
+    // 時間只在繪製階段讀：動畫每一格只重畫這張圖，不會讓整個畫面重組
+    val time = if (run) {
+        rememberInfiniteTransition(label = "svg").animateFloat(0f, periodMs / 1000f, infiniteRepeatable(tween(periodMs, easing = LinearEasing), RepeatMode.Restart), label = "t")
+    } else null
     Canvas(modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         val vb = doc.viewBox
         val sc = if (fill) maxOf(size.width / vb.width, size.height / vb.height) else minOf(size.width / vb.width, size.height / vb.height)
         val ox = (size.width - vb.width * sc) / 2f - vb.left * sc
         val oy = (size.height - vb.height * sc) / 2f - vb.top * sc
         withTransform({ translate(ox, oy); scale(sc, sc, Offset.Zero) }) {
-            drawNode(doc.root, Style(), 1f, Ctx(doc, p, tm, t, anim, colorOverride))
+            drawNode(doc.root, Style(), 1f, Ctx(doc, p, tm, time?.value ?: 0f, anim, colorOverride))
         }
     }
 }
@@ -296,6 +295,7 @@ object DefaultAnims {
         "lid" -> SvgAnim(rotate = (wave(t, 2f) * 0.5f + 0.5f).let { if (it > 0.85f) -(it - 0.85f) * 40f else 0f })
         "knob" -> null
         "twinkle" -> SvgAnim(alpha = 0.55f + 0.45f * (wave(t, 1.6f) * 0.5f + 0.5f))
+        "sway" -> SvgAnim(rotate = wave(t, 4f) * 2.2f, pivot = Offset(40f, 88f))
         "bob" -> SvgAnim(dy = wave(t, 3f) * 2f)
         else -> null
     }

@@ -31,11 +31,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.everley.lifaos.data.local.entity.LifeSkillEntity
 import app.everley.lifaos.data.repository.GameMath
 import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.components.int
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.data.repository.practiceSkill
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.CrudSheet
 import app.everley.lifaos.ui.components.EmptyState
 import app.everley.lifaos.ui.components.FieldSpec
-import app.everley.lifaos.ui.components.IconCircleButton
 import app.everley.lifaos.ui.components.LifaCard
 import app.everley.lifaos.ui.components.LifaIcon
 import app.everley.lifaos.ui.components.LifaProgressBar
@@ -62,6 +65,8 @@ fun SkillsScreen(scope: AppScope) {
     val p = LifaTheme.colors
     val skills by vm.skills.collectAsStateWithLifecycle()
     val rules by vm.rules.collectAsStateWithLifecycle()
+    val logs = vm.rows("skillLogs") { it.skillLogDao().observeAll() }
+    val overrides = vm.rows("overrides") { it.realityOverrideDao().observeAll() }
     var editing by remember { mutableStateOf<LifeSkillEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf("") }
@@ -75,12 +80,12 @@ fun SkillsScreen(scope: AppScope) {
                 }
                 app.everley.lifaos.ui.components.RadarChart(
                     skills.map { it.level.toFloat() }, skills.map { app.everley.lifaos.ui.theme.hexColor(it.colorHex) },
-                    Modifier.fillMaxWidth().padding(vertical = 6.dp), maxValue = maxOf(10f, skills.maxOf { it.level }.toFloat()),
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp), maxValue = maxOf(10f, skills.maxOf { it.level }.toFloat()), labels = skills.map { "${it.level}" },
                 )
                 Text("任務會依標籤同時餵好幾項技能；Lv.3、5、8、10 會解鎖真的有效果的被動。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
-        item { SectionHeader("生活技能 ${skills.size}") { NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus", small = true) } }
+        item { SectionHeader("生活技能 ${skills.size}") { Text("點開看被動、記練習", style = MaterialTheme.typography.labelSmall, color = p.ink3) } }
         item { Text("蓋章時依任務標籤分經驗：主技能全額，相關技能也會分到一點。點卡片看被動。", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
         if (skills.isEmpty()) item { EmptyState("還沒有技能，新增一個你想慢慢養大的能力。", icon = "tree") }
         skills.forEach { s ->
@@ -90,24 +95,34 @@ fun SkillsScreen(scope: AppScope) {
                 val open = expanded == s.id
                 LifaCard(accent = if (open) c else null, onClick = { expanded = if (open) "" else s.id }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(p.tint(c, 0.4f)), contentAlignment = Alignment.Center) {
-                            LifaIcon(s.icon, null, size = 24.dp, tint = p.inkOf(c))
+                        Box(Modifier.size(54.dp)) {
+                            Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(p.mix(c, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(s.icon, null, size = 26.dp, tint = p.inkOf(c)) }
+                            Box(Modifier.align(Alignment.BottomEnd).size(24.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c), contentAlignment = Alignment.Center) {
+                                Text("${s.level}", style = MaterialTheme.typography.labelSmall.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = androidx.compose.ui.graphics.Color.White)
+                            }
                         }
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("${s.name}　Lv.${s.level}", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            Text(if (s.level >= rules.skillMax) "已達上限" else "${s.exp}/$need EXP", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                            Text(s.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                            LifaProgressBar(if (s.level >= rules.skillMax) 1f else s.exp.toFloat() / need.coerceAtLeast(1), Modifier.padding(vertical = 5.dp), color = c, height = 8.dp)
+                            Text(if (s.level >= rules.skillMax) "已達上限" else "${s.exp}/$need EXP", style = MaterialTheme.typography.labelSmall, color = p.ink2)
                         }
-                        IconCircleButton("edit", "編輯 ${s.name}", { editing = s }, size = 40.dp, background = p.surface2)
+                        Spacer(Modifier.width(6.dp))
+                        LifaIcon(if (open) "down" else "chev", null, size = 18.dp, tint = p.ink3)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    LifaProgressBar(if (s.level >= rules.skillMax) 1f else s.exp.toFloat() / need.coerceAtLeast(1), color = c, height = 8.dp)
-                    if (s.tags.isNotEmpty()) {
+                    if (open && s.tags.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { s.tags.forEach { TagPill(it) } }
                     }
                     if (open) {
                         if (s.desc.isNotBlank()) Text(s.desc, style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+                        val ov = overrides.firstOrNull { it.id == s.linkedOverrideId }
+                        if (s.perk.isNotBlank() || ov != null) Text("升級加成：${s.perk.ifBlank { "推進綁定的現實覆寫參數" }}" + (ov?.let { "（連動：${it.label}）" } ?: ""), style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.padding(top = 6.dp))
+                        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            NookButton("記一次練習 +10", { vm.act(s.name, s.icon) { practiceSkill(s.id, 10) } }, kind = ButtonKind.PRIMARY, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.XYLO)
+                            NookButton("長練習 +30", { vm.act(s.name, s.icon) { practiceSkill(s.id, 30) } }, kind = ButtonKind.SOFT, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.XYLO)
+                            NookButton("編輯", { editing = s }, kind = ButtonKind.GHOST, icon = "edit", small = true)
+                        }
                         Spacer(Modifier.height(8.dp))
                         if (s.perks.isEmpty()) Text(s.perk.ifBlank { "這個技能沒有被動。" }, style = MaterialTheme.typography.bodySmall, color = p.ink3)
                         s.perks.sortedBy { it.lv }.forEach { pk ->
@@ -121,10 +136,22 @@ fun SkillsScreen(scope: AppScope) {
                                 }
                             }
                         }
+                        val log = logs.filter { it.skillId == s.id }.take(5)
+                        if (log.isNotEmpty()) {
+                            Text("最近的練習", style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
+                            log.forEach { l ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("+${l.exp}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.inkOf(c), modifier = Modifier.width(46.dp))
+                                    Text(l.why.ifBlank { "練習" }, style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.weight(1f), maxLines = 1)
+                                    Text(TimeUtil.friendly(l.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
+        item { app.everley.lifaos.ui.components.AddTile("新增自訂技能", { creating = true }) }
     }
 
     if (creating || editing != null) SkillEditor(vm, editing) { creating = false; editing = null }
@@ -132,6 +159,7 @@ fun SkillsScreen(scope: AppScope) {
 
 @Composable
 private fun SkillEditor(vm: LifaViewModel, s: LifeSkillEntity?, onClose: () -> Unit) {
+    val overrides = vm.rows("overrides") { it.realityOverrideDao().observeAll() }
     val base = s ?: LifeSkillEntity(id = TimeUtil.newId("sk"), name = "")
     CrudSheet(
         title = if (s == null) "新增技能" else "編輯技能",
@@ -140,13 +168,17 @@ private fun SkillEditor(vm: LifaViewModel, s: LifeSkillEntity?, onClose: () -> U
             FieldSpec.Pick("icon", "圖示", Opts.icons),
             FieldSpec.ColorPick("colorHex", "顏色"),
             FieldSpec.Text("desc", "說明", multiline = true),
+            FieldSpec.Number("level", "等級", min = 1.0, max = 200.0),
+            FieldSpec.Number("exp", "目前經驗", max = 100_000.0),
+            FieldSpec.Text("perk", "升級加成說明"),
+            FieldSpec.Pick("linkedOverrideId", "綁定現實覆寫參數（升級自動前進一步）", listOf(Option("", "（不綁定）")) + overrides.map { Option(it.id, it.label) }),
             FieldSpec.Chips("tags", "連動標籤", Opts.tags, hint = "有這些標籤的任務會給這個技能經驗"),
             FieldSpec.Lines("keywords", "關鍵字", hint = "任務名稱含這些字時也會算進來，一行一個"),
         ),
-        initial = mapOf("name" to base.name, "icon" to base.icon, "colorHex" to base.colorHex, "desc" to base.desc, "tags" to base.tags, "keywords" to base.keywords),
+        initial = mapOf("name" to base.name, "icon" to base.icon, "colorHex" to base.colorHex, "desc" to base.desc, "level" to base.level, "exp" to base.exp, "perk" to base.perk, "linkedOverrideId" to base.linkedOverrideId, "tags" to base.tags, "keywords" to base.keywords),
         onDismiss = onClose, icon = "tree", isNew = s == null,
         onSave = { v ->
-            vm.save(base.copy(name = v.str("name").trim(), icon = v.str("icon").ifBlank { "star" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }, desc = v.str("desc"), tags = v.list("tags"), keywords = v.list("keywords")), v.str("name").trim())
+            vm.save(base.copy(name = v.str("name").trim(), icon = v.str("icon").ifBlank { "star" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }, desc = v.str("desc"), level = v.int("level").coerceAtLeast(1), exp = v.int("exp"), perk = v.str("perk"), linkedOverrideId = v.str("linkedOverrideId"), tags = v.list("tags"), keywords = v.list("keywords")), v.str("name").trim())
             null
         },
         onDelete = s?.let { { vm.delete(it) } },
