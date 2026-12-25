@@ -167,9 +167,11 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
             repo.tables.filter { it.name in LOG_TABLES }.forEach { it.importJson(empty, replace = true) }
             val p = db.playerStateDao().getPlayer()
             db.playerStateDao().upsert(app.everley.lifaos.data.local.entity.PlayerStateEntity(nickname = p?.nickname ?: "Everley", signature = p?.signature ?: "", avatar = p?.avatar ?: "", genderImageId = p?.genderImageId ?: "", savingsGoalTwd = p?.savingsGoalTwd ?: 5000, cover = p?.cover ?: "", bio = p?.bio ?: "", herCall = p?.herCall ?: "Everley", appCall = p?.appCall ?: "", avatarFrame = p?.avatarFrame ?: "", pronoun = p?.pronoun ?: "", lookId = p?.lookId ?: "", updatedAt = now))
-            db.recordDao().getAll().filter { it.kind in RESET_KINDS || it.id == app.everley.lifaos.data.repository.SCHOOL_BAG }.forEach { db.recordDao().delete(it) }
+            db.recordDao().getAll().filter { it.kind in RESET_KINDS || it.id in setOf(app.everley.lifaos.data.repository.SCHOOL_BAG, app.everley.lifaos.data.repository.LAMP_NOW, app.everley.lifaos.data.repository.FOOD_NOW) }.forEach { db.recordDao().delete(it) }
             // 手札和學堂的內容留著，只把「看見了」「修好了」收回去
             db.recordDao().getAll().filter { it.kind == "dex" || it.kind == "school" }.forEach { db.recordDao().upsert(it.copy(state = "", num = 0.0, at = "", until = "", images = emptyList(), data = it.data - setOf("note", "how", "put"))) }
+            // 菜單和地方留著，吃過、去過幾次重新算
+            db.recordDao().getAll().filter { it.kind == "dish" || it.kind == "place" }.forEach { db.recordDao().upsert(it.copy(until = "", data = it.data - setOf("times", "quiet"))) }
             db.questDao().upsertAll(db.questDao().getAll().map { q -> q.copy(status = "todo", doneAt = "", progress = 0, carried = 0, rollDays = 0, doneCount = 0, trackBase = -1, subtasks = q.subtasks.map { it.copy(done = false) }) })
             db.questChainDao().upsertAll(db.questChainDao().getAll().map { it.copy(completedAt = "") })
             db.bossDao().upsertAll(db.bossDao().getAll().map { b -> b.copy(status = "active", hp = b.hpMax, defeatCount = 0, defeatedAt = "", phase2 = false, steps = b.steps.map { it.copy(done = false) }) })
