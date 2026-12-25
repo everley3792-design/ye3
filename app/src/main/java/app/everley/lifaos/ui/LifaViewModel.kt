@@ -433,6 +433,9 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             else -> LifaMessenger.banner("現在還不能兌換這一項", "冷靜箱", "lock")
         }
     }
+    /** 慢慢買：從哪一頁放進冷靜箱都一樣，時間到會通知一次。 */
+    fun putSlow(title: String, price: Int, image: String, note: String) = exec { val x = slowBuy(title, price, image, note); app.everley.lifaos.worker.WorkScheduler.scheduleVaultUnlock(ctx, x.title, x.unlockAt) }
+    fun slowAgain(id: String) = exec { slowBuyLater(id); database.coolingVaultDao().getById(id)?.let { app.everley.lifaos.worker.WorkScheduler.scheduleVaultUnlock(ctx, it.title, it.unlockAt) } }
     fun releaseVault(v: CoolingVaultEntity) = launch { app.everley.lifaos.worker.WorkScheduler.cancelVaultUnlock(ctx, v.title); val g = repo.releaseVault(v.id); gainBanner(g, "放下也很棒：${v.title}", "leaf") }
     fun useRedemption(r: RedemptionEntity, used: Boolean) = launch { repo.markRedemptionUsed(r.id, used); if (used) SoundFx.play(Cue.CHORD) }
 

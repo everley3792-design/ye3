@@ -88,6 +88,9 @@ class ExpeditionWorker(context: Context, params: WorkerParameters) : CoroutineWo
 /** 冷靜期結束：輕輕說一聲，不催促。 */
 class VaultWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        // 已經決定不買、或整個清空重來了，就不用再問
+        val t = inputData.getString("title").orEmpty()
+        if (LifaApp.container(applicationContext).database.coolingVaultDao().getAll().none { it.title == t && it.status == app.everley.lifaos.data.local.entity.VaultStatus.COOLING }) return Result.success()
         LifaNotifications.postTimerDone(applicationContext, "冷靜期結束了", "「${inputData.getString("title").orEmpty()}」：如果還想要，就去兌換吧；不想要了也很棒。", "vault")
         return Result.success()
     }

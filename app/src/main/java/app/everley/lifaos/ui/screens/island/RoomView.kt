@@ -38,7 +38,6 @@ import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.data.repository.GameMath
 import app.everley.lifaos.data.repository.roomSet
-import app.everley.lifaos.data.repository.slowBuy
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.art.SvgArt
 import app.everley.lifaos.ui.components.*
@@ -265,7 +264,7 @@ fun WishList(scope: AppScope, list: List<RecordEntity>, onEdit: (RecordEntity) -
                     }
                 }
                 if (w.state != "done") Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (w.num > 0) NookButton("放進慢慢買", { vm.exec { slowBuy(w.title, w.num.toInt(), w.images.firstOrNull().orEmpty(), w.body); LifaMessenger.banner("放進冷靜箱了，明天再問你一次", "慢慢買", "hourglass") } }, kind = ButtonKind.SOFT, icon = "hourglass", small = true)
+                    if (w.num > 0) NookButton("放進慢慢買", { vm.putSlow(w.title, w.num.toInt(), w.images.firstOrNull().orEmpty(), w.body); LifaMessenger.banner("放進冷靜箱了，時間到再問你一次", "慢慢買", "hourglass") }, kind = ButtonKind.SOFT, icon = "hourglass", small = true)
                     NookButton("已經有了", { vm.save(w.copy(state = "done"), w.title); SoundFx.play(Cue.FANFARE) }, kind = ButtonKind.LEAF, icon = "check", small = true)
                 }
             }

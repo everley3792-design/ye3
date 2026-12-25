@@ -63,7 +63,6 @@ import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.data.repository.KitRec
 import app.everley.lifaos.data.repository.createMicroQuest
 import app.everley.lifaos.data.repository.kitDone
-import app.everley.lifaos.data.repository.slowBuy
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.Chip
@@ -201,7 +200,7 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
                 else vm.exec { val b = withContext(Dispatchers.IO) { PicStore.decode(now.images.first(), 480) }; if (b != null) save(RecordEntity(TimeUtil.newId("pl"), KitRec.PALETTE, title = word.trim().ifBlank { "從截圖來的" }, body = fiveColors(b.asSoft()).mapIndexed { i, h -> "第 ${i + 1} 多的顏色|$h" }.joinToString("\n"), images = now.images, at = TimeUtil.nowIso())) }
                 close(if (now.images.isEmpty()) "放進靈感匣" else "放進配色")
             }
-            "want" -> { vm.exec { slowBuy(word.trim().ifBlank { "想買的那個" }.take(30), 0, now.images.firstOrNull().orEmpty(), "") }; close("放進冷靜箱") }
+            "want" -> { vm.putSlow(word.trim().ifBlank { "想買的那個" }.take(30), 0, now.images.firstOrNull().orEmpty(), ""); close("放進冷靜箱") }
             "reply" -> { vm.save(RecordEntity(TimeUtil.newId("rl"), Rec.REPLYLATER, title = title.take(20), body = app.everley.lifaos.data.content.PeopleBook.openers.random(), images = now.images, at = TimeUtil.nowIso()).with("what" to if (title.length > 20) title else "")); close("放到慢慢回") }
             "tea" -> { close("貼到茶話"); TeaShare.put(word.trim(), now.images); scope.open("tea/compose/share") }
             "keep" -> close("留在這裡")

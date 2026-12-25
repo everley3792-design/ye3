@@ -3,9 +3,7 @@ package app.everley.lifaos.ui.screens.shop
 
 import app.everley.lifaos.data.repository.addExpense
 import app.everley.lifaos.data.repository.ledgerNow
-import app.everley.lifaos.data.repository.slowBuy
 import app.everley.lifaos.data.repository.slowBuyDone
-import app.everley.lifaos.data.repository.slowBuyLater
 import app.everley.lifaos.data.repository.transfer
 import app.everley.lifaos.ui.components.LifaMessenger
 import androidx.compose.foundation.clickable
@@ -274,7 +272,7 @@ private fun SlowSheet(vm: LifaViewModel, onClose: () -> Unit) {
             app.everley.lifaos.ui.components.FieldSpec.Picture("pic", "照片", hint = "拍架上的、截圖都可以", round = false), app.everley.lifaos.ui.components.FieldSpec.Text("title", "是什麼", required = true),
             app.everley.lifaos.ui.components.FieldSpec.Number("price", "多少錢", max = 1_000_000.0), app.everley.lifaos.ui.components.FieldSpec.Text("note", "在哪裡看到、為什麼想要", multiline = true),
         ), emptyMap(), onDismiss = onClose, icon = "camera", note = "會先放 $h 小時，時間到再問你一次。",
-        onSave = { v -> vm.exec { val x = slowBuy(v.str("title").trim(), v.int("price"), v.str("pic"), v.str("note").trim()); app.everley.lifaos.worker.WorkScheduler.scheduleVaultUnlock(vm.getApplication(), x.title, x.unlockAt) }; LifaMessenger.banner("放好了，$h 小時後再問你", "慢慢買", "hourglass"); null },
+        onSave = { v -> vm.putSlow(v.str("title").trim(), v.int("price"), v.str("pic"), v.str("note").trim()); LifaMessenger.banner("放好了，$h 小時後再問你", "慢慢買", "hourglass"); null },
     )
 }
 
@@ -299,7 +297,7 @@ private fun SlowCard(v: CoolingVaultEntity, now: Long, vm: LifaViewModel) {
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (ready) {
                 NookButton("買", { LifaMessenger.ask("買「${v.title}」，記一筆 ${GameMath.formatNt(v.realMoneyTwd.toLong())} 的支出？", listOf("買，順便記帳", "再想想"), who = "慢慢買") { i -> if (i == 0) vm.exec { slowBuyDone(v.id) } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
-                NookButton("再放一放", { vm.exec { slowBuyLater(v.id) } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "hourglass")
+                NookButton("再放一放", { vm.slowAgain(v.id) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "hourglass")
             }
             NookButton("不買了", {
                 vm.releaseVault(v)
