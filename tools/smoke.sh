@@ -283,6 +283,9 @@ restore() {
   sleep 15; shot 174_import_done; go tea 4; calm 6; for _ in 1 2 3; do has stayme && break; up 1700 700; done; if has stayme; then echo "RESTORE: ok, the post is back"; else echo "RESTORE: LOST"; fi; shot 174_after_import; go home 3; shot 174_after_import_home; alive "restore"
 }
 
+# 十分鐘後的提醒、十五分鐘的小船，這時候都應該自己響過了（還沒動過時鐘）
+rang() { echo "RANG:"; adb shell dumpsys notification --noredact | grep -oE 'android.title=String \([^)]*\)' | sort | uniq -c; adb shell cmd statusbar expand-notifications; sleep 2; shot 176_rang; adb shell cmd statusbar collapse; sleep 1; }
+
 # 把時間往後調七小時：小燈真的會長蘑菇，日子也真的會換
 night() {
   go sats/lamp 3; for _ in 1 2; do tap_text "開燈，去睡" && break; up 1700 1200; done; sleep 3; back; sleep 1; adb shell input keyevent KEYCODE_HOME; sleep 2
@@ -303,8 +306,6 @@ wrap() {
   up 1700 1250; shot 118_one_thing; dump
   if find_at content-desc "按住三秒開始"; then adb shell input swipe $X $Y $X $Y 3500; shot 118_countdown; sleep 5; shot 118_two_min; adb shell input keyevent 4; else echo "MISS hold"; fi
   sleep 1; scroll_tap "今天先這樣" 3; sleep 4; shot 118_daydone; adb shell input tap 540 300; sleep 2; shot 118_after; tap_text "今天有電了"; sleep 2
-  # 十分鐘後的提醒、小船靠岸，這時候都應該響過了
-  echo "RANG:"; adb shell dumpsys notification --noredact | grep -oE 'android.title=String \([^)]*\)' | sort | uniq -c
   # 黃昏主題，確認新配色在深色也清楚
   go settings; tap_text "黃昏星空"; sleep 2; go home; sleep 1; shot 69_dusk_home; go guild; shot 69_dusk_guild; go shop; shot 69_dusk_shop; go tea; shot 69_dusk_tea; go settings; tap_text "島嶼晨光"; sleep 1
   # 冷啟動時間（三次）與啟動過程取樣
@@ -343,6 +344,7 @@ part122
 part123
 widgets
 intake
+rang
 night
 wrap
 fresh
