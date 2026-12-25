@@ -483,8 +483,11 @@ private fun heroSky(hr: Float, light: HeroArt.Light): String {
 
 private fun heroMove(night: Float): String {
     val tone = hexOf(androidx.compose.ui.graphics.lerp(Color.White, Color(0xFF6A70B4), night))
+    // 整朵雲是同一條路徑：半透明的時候才不會看到一顆一顆疊在一起
+    fun ball(x: Int, y: Int, r: Int) = "M${x - r} ${y}a$r $r 0 1 1 ${2 * r} 0a$r $r 0 1 1 ${-2 * r} 0Z"
+    val puff = "M-20.5 0H20.5a7.5 7.5 0 0 1 0 15H-20.5a7.5 7.5 0 0 1 0 -15Z" + ball(-13, 1, 11) + ball(3, -4, 14) + ball(17, 3, 9)
     fun cloud(cls: String, cx: Int, cy: Int, k: Float) =
-        """<g class="$cls"><g transform="translate($cx $cy) scale($k)" fill="$tone" opacity="${"%.2f".format(java.util.Locale.US, 0.96f - 0.34f * night)}"><rect x="-28" y="0" width="56" height="15" rx="7.5"/><circle cx="-13" cy="1" r="11"/><circle cx="3" cy="-4" r="14"/><circle cx="17" cy="3" r="9"/></g></g>"""
+        """<g class="$cls"><g transform="translate($cx $cy) scale($k)" fill="$tone" opacity="${"%.2f".format(java.util.Locale.US, 0.96f - 0.34f * night)}"><path d="$puff"/></g></g>"""
     fun bird(cls: String, yy: Int) = """<g class="$cls"><g transform="translate(0 $yy)"><path class="fl" d="M0 0q5 -7 10 0q5 -7 10 0" fill="none" stroke="#8A6E58" stroke-width="2.2" stroke-linecap="round"/></g></g>"""
     return """<svg viewBox="0 0 358 122">${cloud("cl1", 40, 30, 1f)}${cloud("cl2", 220, 46, .75f)}${if (night > 0.5f) "" else bird("bd1", 40) + bird("bd2", 62)}</svg>"""
 }
