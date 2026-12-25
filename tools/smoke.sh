@@ -210,7 +210,11 @@ part122() {
 
 # 12.3 點子庫：霖蘅的角落、創作工具箱、日常
 part123() {
-  calm 4; take; go tea/corner 4; shot 160_corner; for r in desk brew notes closet book night box call; do go "tea/corner/$r" 3; shot "160_corner_$r"; done
+  calm 4; take
+  # 看大圖：貼一張有圖的，點進貼文，再點一下看整張
+  go tea/compose/post 3; calm 3; tap_text "插畫" || echo "MISS art pick"; sleep 3; adb shell input tap 220 1500; sleep 3; tap_text "貼出去" || echo "MISS post with art"; sleep 4; shot 178_pic_feed
+  adb shell input tap 540 1000; sleep 3; shot 178_pic_post; adb shell input tap 540 900; sleep 3; shot 178_pic_view; dump; find_at content-desc "關掉" && echo "VIEWER: opens" || echo "VIEWER: MISS"; back; shot 178_pic_back; alive "viewer"
+  go tea/corner 4; shot 160_corner; for r in desk brew notes closet book night box call; do go "tea/corner/$r" 3; shot "160_corner_$r"; done
   go tea/corner/desk 3; adb shell input tap 540 900; sleep 2; shot 160_desk_say
   go tea/corner/brew 3; for _ in 1 2; do tap_text "開始，三分鐘" && break; up 1700 1100; done; sleep 6; shot 160_brew_run; back
   go tea/corner/book 3; tap_text "《貨幣制度概論》" || adb shell input tap 540 700; sleep 2; shot 160_book_open; back
