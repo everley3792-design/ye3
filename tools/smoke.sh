@@ -349,6 +349,8 @@ fresh() {
   adb uninstall $PKG >/dev/null; adb install LifaOS-native.apk; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
   adb shell am start -n $PKG/.MainActivity; sleep 28; shot 180_fresh; hush 22; take; go home 3; calm 4; shot 180_fresh_home
   for r in guild tea food outing kit school dex; do go "$r" 4; shot "180_fresh_$r"; done; alive "fresh install"
+  # 換幾個時區：看白天、傍晚、早上的風景，也順便看換時區會不會出事
+  for z in America/Los_Angeles America/New_York Asia/Tokyo; do adb shell cmd alarm set-timezone $z; sleep 4; go home 5; calm 5; take; go home 3; shot "181_${z##*/}"; done; adb shell cmd alarm set-timezone Asia/Taipei; sleep 2; alive "time zones"
 }
 
 PAGES="guild timers bounty boss shop gacha vault pockets fortune craft bag expedition skills pass dex stamps titles vocab books \
