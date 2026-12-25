@@ -232,12 +232,13 @@ fun ChoiceChipRow(
     val spots = remember { androidx.compose.runtime.mutableStateMapOf<String, Pair<Int, Int>>() }
     val spot = spots[selected]
     val seen = remember { booleanArrayOf(false) }
-    // 選中的那一格如果在畫面外，自動捲到看得見的地方
+    // 選中的那一格如果在畫面外、或碰到兩端淡出的地方，自動捲到中間
+    val rim = with(androidx.compose.ui.platform.LocalDensity.current) { 26.dp.roundToPx() }
     LaunchedEffect(selected, spot, scroll.maxValue) {
         val (x, w) = spot ?: return@LaunchedEffect
         val view = scroll.viewportSize
         if (view <= 0 || scroll.maxValue == Int.MAX_VALUE) return@LaunchedEffect
-        if (x < scroll.value || x + w > scroll.value + view) {
+        if ((scroll.value > 0 && x - rim < scroll.value) || (scroll.value < scroll.maxValue && x + w + rim > scroll.value + view)) {
             val to = (x + w / 2 - view / 2).coerceIn(0, scroll.maxValue)
             if (seen[0]) scroll.animateScrollTo(to) else scroll.scrollTo(to)
         }
