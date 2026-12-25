@@ -22,6 +22,8 @@
 
 - **茶話**（`ui/screens/tea/`）：只有 Everley 和霖蘅兩個帳號的社群。貼文、限時、私訊、聲音筆記、一起待著、形象卡、回憶月冊。她的話只有兩種來源：代寫（proxy）與草稿（先看過才貼）。內容在 `assets/tea.json`，原稿是 `tools/content/tea_*.txt`，改完跑 `python3 tools/content/build_tea.py`。
 - **霖蘅的角落**（`HerCorner.kt`）：書桌、泡茶、共筆手札、衣櫃、課本、睡前一頁、八音盒（`audio/MusicBox.kt`，五首自製小曲）、來電。
+- **帶舊貼文進來**（`TeaImport.kt`、`data/content/TeaIntake.kt`）：貼上的文字，或 OCircle 等社群匯出的 .json／.txt／.zip。只認「有內文，而且有日期或作者」的東西，作者可以挑，匯入的能一次拿掉。
+- **上鎖時不外露**（`sealedNow`／`SealedNote`）：茶話、日記、安全屋鎖著的時候，首頁、搜尋和 Tulpa 頁都不顯示裡面的字。
 - **照顧**（`ui/screens/care/`）：一件事模式、兩分鐘、平安卡、週報與給醫師的一頁、回診吃藥提醒、小船、資源卡（每張附查證日期）。
 - **接案與畫畫**（`ui/screens/studio/`）：作品、三條線、設計批次、接案桌、創作工具箱（配色抽籤與照片取色、四格漫畫、小說進度、年度畫冊）。
 - **日常**（`ui/screens/daily/`）：身體小站、衣櫃、家、人際、毛孩卡、先丟進來（`DropInActivity` 接系統分享）、吃什麼與冰箱、去哪裡與在家住飯店。
