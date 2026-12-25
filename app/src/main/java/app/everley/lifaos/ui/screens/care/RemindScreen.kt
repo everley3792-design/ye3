@@ -45,6 +45,7 @@ import app.everley.lifaos.ui.screens.home.QCheck
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.util.TimeUtil
 import app.everley.lifaos.worker.Reminders
+import app.everley.lifaos.worker.LifaNotifications
 import java.time.LocalDate
 
 /** 回診與吃藥提醒：只負責提醒和記錄，不給任何建議。沒記到就是空著，不會累積、不會變紅。 */
@@ -57,11 +58,13 @@ fun RemindScreen(scope: AppScope) {
     val logs = vm.rows("rec_care") { it.recordDao().observeKind(Rec.CARE) }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     LaunchedEffect(list) { Reminders.reschedule(ctx) }
+    val mute = rememberNotifyOff()
     val today = TimeUtil.today()
     val due = remember(list, today) { list.filter { it.tag != "visit" }.flatMap { r -> Reminders.on(r, today).map { r to it } }.sortedBy { it.second } }
     val done = logs.map { it.id }.toSet()
     val visits = list.filter { it.tag == "visit" }.mapNotNull { r -> runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.let { r to it } }.sortedBy { it.second }
     ScreenList {
+        if (mute) item(key = "gate") { NotifyOffCard() }
         item { AddHeader("今天", { edit = RecordEntity(TimeUtil.newId("rm"), Rec.REMIND, tag = "med", at = TimeUtil.nowIso()) }) }
         if (due.isEmpty()) item { EmptyState("今天沒有要記的。", icon = "bell") }
         due.forEach { (r, at) ->
@@ -111,4 +114,37 @@ fun RemindScreen(scope: AppScope) {
             onDelete = if (isNew) null else ({ vm.delete(r) }),
         )
     }
+}
+
+/** 通知是不是關著；從系統設定回來的時候會再看一次。 */
+@Composable
+fun rememberNotifyOff(): Boolean {
+    val ctx = LocalContext.current
+    var off by remember { mutableStateOf(!LifaNotifications.canPost(ctx)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { off = !LifaNotifications.canPost(ctx); onPauseOrDispose { } }
+    return off
+}
+
+/** 通知沒打開的話，所有提醒都不會響，先說清楚。 */
+@Composable
+fun NotifyOffCard() {
+    val p = LifaTheme.colors
+    val ctx = LocalContext.current
+    app.everley.lifaos.ui.components.LifaCard(accent = p.coral) {
+        Text("通知沒有打開，到時間不會響", style = MaterialTheme.typography.titleMedium, color = p.ink)
+        Hint("吃藥、回診和「等一下提醒我」都要靠通知。只有你設定的才會響。")
+        NookButton("去打開通知", { openNotifySettings(ctx) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "bell")
+    }
+}
+
+fun openNotifySettings(ctx: android.content.Context) {
+    val i = if (android.os.Build.VERSION.SDK_INT >= 26) android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+    else android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))
+    runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+/** 排好一個提醒之後說一聲；通知沒打開就老實講，直接問要不要去開。 */
+fun remindSaid(ctx: android.content.Context, title: String, text: String) {
+    if (LifaNotifications.canPost(ctx)) app.everley.lifaos.ui.components.LifaMessenger.banner(text, title, "bell")
+    else app.everley.lifaos.ui.components.LifaMessenger.ask("提醒排好了，可是通知沒有打開，到時候不會響。要現在去打開嗎？", listOf("去打開", "先不用")) { if (it == 0) openNotifySettings(ctx) }
 }

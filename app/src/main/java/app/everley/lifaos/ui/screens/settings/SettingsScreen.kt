@@ -135,6 +135,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
         }
     }
 
+    val mute = app.everley.lifaos.ui.screens.care.rememberNotifyOff()
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("設定", "sliders", onBack = onBack)
         ScreenList {
@@ -188,6 +189,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             }
 
             item { SectionHeader("通知與提醒") }
+            if (mute) item(key = "mute") { app.everley.lifaos.ui.screens.care.NotifyOffCard() }
             item {
                 LifaCard {
                     ListRow(

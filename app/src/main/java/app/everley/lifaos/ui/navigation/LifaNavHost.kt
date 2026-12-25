@@ -230,11 +230,12 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
             app.everley.lifaos.ui.screens.home.FolderPickHost(vm)
             app.everley.lifaos.ui.components.LauncherHost()
             val co = androidx.compose.runtime.rememberCoroutineScope()
+            val here = androidx.compose.ui.platform.LocalContext.current
             app.everley.lifaos.ui.components.QuickMenuHost(
                 remind = { t, m ->
                     vm.save(app.everley.lifaos.worker.Reminders.once(t, m))
                     val at = java.time.LocalDateTime.now().plusMinutes(m.toLong())
-                    app.everley.lifaos.ui.components.LifaMessenger.banner((if (at.toLocalDate() == TimeUtil.today()) "" else "明天 ") + "%d:%02d 會提醒你".format(at.hour, at.minute), "提醒", "bell")
+                    app.everley.lifaos.ui.screens.care.remindSaid(here, "提醒", (if (at.toLocalDate() == TimeUtil.today()) "" else "明天 ") + "%d:%02d 會提醒你".format(at.hour, at.minute))
                 },
                 toTea = { t, b ->
                     co.launch {

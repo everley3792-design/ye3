@@ -224,7 +224,7 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
             LifaCard(accent = p.star) {
                 Text("什麼時候叫你？", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    times().forEach { (l, m) -> Chip(l, false, { remind(vm, title, m); close("$l 提醒") ; whenAsk = false }) }
+                    times().forEach { (l, m) -> Chip(l, false, { remind(ctx, vm, title, m); close("$l 提醒") ; whenAsk = false }) }
                     Chip("先不要", false, { whenAsk = false })
                 }
             }
@@ -250,6 +250,6 @@ private fun times(): List<Pair<String, Int>> {
     val eight = now.toLocalDate().atTime(LocalTime.of(20, 0))
     return listOfNotNull("一小時後" to 60, if (now.isBefore(eight.minusMinutes(30))) "今晚八點" to until(eight) else null, "明天早上十點" to until(now.toLocalDate().plusDays(1).atTime(10, 0)), "三天後" to until(now.toLocalDate().plusDays(3).atTime(14, 0)))
 }
-private fun remind(vm: LifaViewModel, title: String, minutes: Int) { vm.save(Reminders.once(title, minutes)); LifaMessenger.banner("到時候叫你", title, "bell") }
+private fun remind(ctx: android.content.Context, vm: LifaViewModel, title: String, minutes: Int) { vm.save(Reminders.once(title, minutes)); app.everley.lifaos.ui.screens.care.remindSaid(ctx, title, "到時候叫你") }
 
 private fun androidx.compose.ui.graphics.ImageBitmap.asSoft(): android.graphics.Bitmap { val b = asAndroidBitmap(); return if (b.config == android.graphics.Bitmap.Config.ARGB_8888) b else b.copy(android.graphics.Bitmap.Config.ARGB_8888, false) }
