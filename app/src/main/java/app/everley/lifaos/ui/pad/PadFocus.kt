@@ -42,7 +42,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /** 手把上除了方向、A、B 以外的按鍵，對應到底部按鍵指引的動作。 */
-enum class PadKey { RING, ESCAPE, PREV, NEXT, HOME, SEARCH }
+enum class PadKey { RING, ESCAPE, PREV, NEXT, HOME, SEARCH, LEFT, RIGHT }
 
 object PadBus {
     private val _keys = MutableSharedFlow<PadKey>(extraBufferCapacity = 8)
@@ -142,7 +142,7 @@ class PadFocus(private val act: ComponentActivity) {
         return true
     }
 
-    /** 沒有被畫面吃掉的手把按鍵都到這裡。 */
+    /** 沒有被畫面吃掉的手把按鍵都到這裡。前面開著紙片或照片時，工具輪、找找看、換分頁不會跑到後面去動。 */
     fun onKey(root: View, e: KeyEvent): Boolean {
         val code = e.keyCode
         if (!KeyEvent.isGamepadButton(code)) return false
@@ -160,12 +160,12 @@ class PadFocus(private val act: ComponentActivity) {
         when (code) {
             yes -> confirm(root, e)
             no -> if (e.action == KeyEvent.ACTION_UP) back(root)
-            ringKey -> if (first) PadBus.send(PadKey.RING)
+            ringKey -> if (first && root === decor) PadBus.send(PadKey.RING)
             hideKey -> if (first) PadBus.send(PadKey.ESCAPE)
-            KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2 -> if (first) PadBus.send(PadKey.PREV)
-            KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2 -> if (first) PadBus.send(PadKey.NEXT)
+            KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2 -> if (first) PadBus.send(if (root === decor) PadKey.PREV else PadKey.LEFT)
+            KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2 -> if (first) PadBus.send(if (root === decor) PadKey.NEXT else PadKey.RIGHT)
             KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_MODE -> if (first) PadBus.send(PadKey.HOME)
-            KeyEvent.KEYCODE_BUTTON_SELECT -> if (first) PadBus.send(PadKey.SEARCH)
+            KeyEvent.KEYCODE_BUTTON_SELECT -> if (first && root === decor) PadBus.send(PadKey.SEARCH)
             else -> return false
         }
         return true

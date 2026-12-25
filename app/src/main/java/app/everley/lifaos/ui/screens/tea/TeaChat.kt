@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaChat.kt
 package app.everley.lifaos.ui.screens.tea
 
+import app.everley.lifaos.ui.components.Viewer
 import app.everley.lifaos.data.repository.teaSet
 import android.Manifest
 import android.content.pm.PackageManager
@@ -265,7 +266,7 @@ private fun Bubble(m: SocialMessageEntity, d: TeaData, first: Boolean, onLong: (
         if (!mine) { if (first) FaceDot(f, 32.dp) else Spacer(Modifier.width(32.dp)); Spacer(Modifier.width(8.dp)) }
         Box {
             val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (mine) 22.dp else 6.dp, bottomEnd = if (mine) 6.dp else 22.dp)
-            val tap = Modifier.combinedClickable(onClick = { if (m.postId.isNotBlank()) d.nav.go("post/${m.postId}") }, onLongClick = onLong)
+            val tap = Modifier.combinedClickable(onClick = { if (m.postId.isNotBlank()) d.nav.go("post/${m.postId}") else if (m.image.isNotBlank()) Viewer.show(listOf(m.image), title = m.text) }, onLongClick = onLong)
             when {
                 m.sticker.isNotBlank() -> StickerArt(m.sticker, 118.dp, Modifier.clip(RoundedCornerShape(30.dp)).then(tap))
                 m.image.isNotBlank() -> Pic(m.image, Modifier.size(210.dp).clip(shape).then(tap), edge = 480)

@@ -58,9 +58,9 @@ fun PhotoStrip(images: List<String>, onChange: (List<String>) -> Unit, modifier:
     val pick = rememberPhotoPick { onChange(images + it) }
     val shoot = rememberPhotoShot { onChange(images + it) }
     Row(modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        images.forEach { i ->
+        images.forEachIndexed { n, i ->
             Box(Modifier.size(size)) {
-                Pic(i, Modifier.size(size).clip(RoundedCornerShape(20.dp)), edge = 480, description = "照片")
+                Pic(i, Modifier.size(size).clip(RoundedCornerShape(20.dp)).viewable(images, n), edge = 480, description = "照片")
                 Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.86f)).clickable(role = Role.Button) { onChange(images - i) }, contentAlignment = Alignment.Center) { LifaIcon("x", "拿掉這張", size = 14.dp, tint = p.ink3) }
             }
         }

@@ -127,7 +127,7 @@ private fun Paper(x: SocialPostEntity) {
     val p = LifaTheme.colors
     val her = LocalCast.current.her
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(12.dp)) {
-        PostMedia(x, Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)))
+        PostMedia(x, Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)), zoom = true)
         Row(Modifier.padding(start = 6.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             FaceDot(her, 34.dp); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {

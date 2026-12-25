@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaParts.kt
 package app.everley.lifaos.ui.screens.tea
 
+import app.everley.lifaos.ui.components.Viewer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -220,7 +221,7 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
             }
             // 照片區：拍立得的白邊
             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-                PostMedia(post, Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)), onTap = { if (!full) act.open(post.id) }, onDouble = { like(true) })
+                PostMedia(post, Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)), onTap = { if (!full) act.open(post.id) }, onDouble = { like(true) }, zoom = full)
                 LeafPop(pop)
             }
             Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 10.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -273,9 +274,10 @@ fun TeaIcon(icon: String, label: String, dim: Boolean = false, mono: Boolean = f
 
 /** 照片（多張可以左右滑）、只有文字的彩色紙、或「一起待著」的回憶。 */
 @Composable
-fun PostMedia(post: SocialPostEntity, modifier: Modifier = Modifier, onTap: () -> Unit = {}, onDouble: () -> Unit = {}, edge: Int = 820) {
+fun PostMedia(post: SocialPostEntity, modifier: Modifier = Modifier, onTap: () -> Unit = {}, onDouble: () -> Unit = {}, edge: Int = 820, zoom: Boolean = false) {
     val p = LifaTheme.colors
-    val tap = Modifier.pointerInput(post.id, post.likedMe) { detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDouble() }) }
+    val pager = rememberPagerState { post.images.size.coerceAtLeast(1) }
+    val tap = Modifier.pointerInput(post.id, post.likedMe) { detectTapGestures(onTap = { if (zoom && post.images.isNotEmpty()) Viewer.show(post.images, pager.currentPage, post.text) else onTap() }, onDoubleTap = { onDouble() }) }
     if (post.images.isEmpty()) {
         val bg = hexColor(post.bg.ifBlank { "#FFE9A8" })
         val short = post.text.length <= 6
@@ -284,7 +286,6 @@ fun PostMedia(post: SocialPostEntity, modifier: Modifier = Modifier, onTap: () -
         }
         return
     }
-    val pager = rememberPagerState { post.images.size }
     Box(modifier.then(tap)) {
         HorizontalPager(pager, Modifier.fillMaxWidth().aspectRatio(1f)) { i -> Pic(post.images[i], Modifier.fillMaxSize(), edge = edge, description = post.text.take(30)) }
         if (post.kind == "live") Row(Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0xCC5B4636)).padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {

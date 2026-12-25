@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/daily/PetsPlus.kt
 package app.everley.lifaos.ui.screens.daily
 
+import app.everley.lifaos.ui.components.viewable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -173,7 +174,7 @@ fun PetCardSheet(vm: LifaViewModel, c: RecordEntity, all: List<RecordEntity>, on
     TeaSheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(112.dp).clip(RoundedCornerShape(34.dp)).background(p.mix(p.leaf, 0.2f)), contentAlignment = Alignment.Center) { if (c.images.isNotEmpty()) Pic(c.images.first(), Modifier.fillMaxSize(), edge = 480) else LifaIcon(speciesIcon(c.d("species")), null, size = 64.dp) }
+                Box(Modifier.size(112.dp).clip(RoundedCornerShape(34.dp)).background(p.mix(p.leaf, 0.2f)), contentAlignment = Alignment.Center) { if (c.images.isNotEmpty()) Pic(c.images.first(), Modifier.fillMaxSize().viewable(c.images, 0, c.title), edge = 480) else LifaIcon(speciesIcon(c.d("species")), null, size = 64.dp) }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(c.title, style = MaterialTheme.typography.headlineSmall, color = p.ink)
@@ -256,7 +257,7 @@ fun VetSheet(vm: LifaViewModel, v0: RecordEntity, pet: RecordEntity?, all: List<
                 Text(v.title, style = MaterialTheme.typography.titleLarge, color = ink, modifier = Modifier.padding(top = 12.dp))
                 Text("記錄日期　${TimeUtil.dateOf(v.at) ?: TimeUtil.today()}", style = MaterialTheme.typography.bodyMedium, color = ink2)
                 VET_Q.filter { v.d(it.first).isNotBlank() }.forEach { (k, n) -> Row(Modifier.padding(top = 8.dp)) { Text(n, style = MaterialTheme.typography.labelLarge, color = ink2, modifier = Modifier.width(112.dp)); Text(v.d(k), style = MaterialTheme.typography.bodyLarge, color = ink, modifier = Modifier.weight(1f)) } }
-                v.images.chunked(2).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { Pic(it, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp)), edge = 820) }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
+                v.images.chunked(2).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { Pic(it, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp)).viewable(v.images, v.images.indexOf(it), v.title), edge = 820) }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
             }
             PhotoStrip(v.images, { vm.save(v.copy(images = it)) }, Modifier.padding(top = 12.dp))
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

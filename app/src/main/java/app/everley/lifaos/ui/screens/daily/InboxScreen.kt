@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/daily/InboxScreen.kt
 package app.everley.lifaos.ui.screens.daily
 
+import app.everley.lifaos.ui.components.viewable
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -213,7 +214,7 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
         item(key = "card") {
             AnimatedContent(now, transitionSpec = { if (!motion) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None else (slideInVertically { it / 5 } + fadeIn() + scaleIn(initialScale = 0.94f)) togetherWith (slideOutHorizontally { it / 2 } + fadeOut() + scaleOut(targetScale = 0.8f)) }, contentKey = { it.id }, label = "sort") { r ->
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(p.note).padding(14.dp)) {
-                    if (r.images.isNotEmpty()) Pic(r.images.first(), Modifier.fillMaxWidth().heightIn(max = 380.dp).aspectRatio(1f).clip(RoundedCornerShape(26.dp)), edge = 820, contentScale = ContentScale.Fit)
+                    if (r.images.isNotEmpty()) Pic(r.images.first(), Modifier.fillMaxWidth().heightIn(max = 380.dp).aspectRatio(1f).clip(RoundedCornerShape(26.dp)).viewable(r.images), edge = 820, contentScale = ContentScale.Fit)
                     if (r.d("audio").isNotBlank()) VoicePill(r.d("audio"), r.d("sec").toIntOrNull() ?: 0, p.coral, Modifier.fillMaxWidth())
                     TeaField(word, { word = it }, if (r.d("audio").isNotBlank()) "聽一下，寫幾個字（可以不寫）" else "補幾個字（可以不寫）", Modifier.fillMaxWidth().padding(top = 10.dp), lines = 2)
                     Text(TimeUtil.friendly(r.at), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp, start = 6.dp))

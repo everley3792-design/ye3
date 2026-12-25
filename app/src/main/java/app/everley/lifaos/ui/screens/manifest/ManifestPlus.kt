@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/manifest/ManifestPlus.kt
 package app.everley.lifaos.ui.screens.manifest
 
+import app.everley.lifaos.ui.components.viewable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -101,13 +102,13 @@ fun EvidenceScreen(scope: AppScope) {
                 }
             }
         }
-        flip?.let { f -> item(key = "flip") { LifaCard(accent = p.sakura) { if (f.images.isNotEmpty()) Pic(f.images.first(), Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(22.dp)), edge = 1080); Text(f.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 8.dp)); Hint("${TimeUtil.friendly(f.at)}，這件事真的發生過。") } } }
+        flip?.let { f -> item(key = "flip") { LifaCard(accent = p.sakura) { if (f.images.isNotEmpty()) Pic(f.images.first(), Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(22.dp)).viewable(f.images, 0, f.title), edge = 1080); Text(f.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 8.dp)); Hint("${TimeUtil.friendly(f.at)}，這件事真的發生過。") } } }
         item { ChoiceChipRow(listOf(ChipOption("", "全部 ${all.size}")) + DOMAINS.map { ChipOption(it.first, it.first, it.second) }, tag, { tag = it }) }
         if (list.isEmpty()) item { EmptyState("還沒有證據。從今天發生的一件好事開始。", icon = "sparkle") }
         list.forEachIndexed { i, e ->
             item(key = e.id) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp).rotate(if (i % 2 == 0) -0.7f else 0.7f).clip(RoundedCornerShape(18.dp)).background(p.surface).clickable(role = Role.Button) { edit = e }.padding(12.dp)) {
-                    if (e.images.isNotEmpty()) Pic(e.images.first(), Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(12.dp)), edge = 1080, description = e.title)
+                    if (e.images.isNotEmpty()) Pic(e.images.first(), Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(12.dp)).viewable(e.images, 0, e.title), edge = 1080, description = e.title)
                     Row(Modifier.padding(top = if (e.images.isEmpty()) 0.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         LifaIcon(DOMAINS.firstOrNull { it.first == e.tag }?.second ?: "sparkle", null, size = 26.dp); Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) { Text(e.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(TimeUtil.friendly(e.at) + if (e.d("from").isNotBlank()) "・原本假設：${e.d("from")}" else "") }

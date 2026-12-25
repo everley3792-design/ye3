@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/daily/HouseScreen.kt
 package app.everley.lifaos.ui.screens.daily
 
+import app.everley.lifaos.ui.components.viewable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -229,7 +230,7 @@ private fun RepairSheet(vm: LifaViewModel, r: RecordEntity, onEdit: () -> Unit, 
                 Text(r.title, style = MaterialTheme.typography.headlineSmall, color = Color(0xFF4A3A2C))
                 Text(listOf(r.d("where"), "第一次發現：${TimeUtil.dateOf(r.at)}", "目前：${STATES.firstOrNull { it.first == r.state }?.second.orEmpty()}").filter { it.isNotBlank() }.joinToString("\n"), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF7A6650), modifier = Modifier.padding(top = 4.dp))
                 if (r.body.isNotBlank()) Text(r.body, style = MaterialTheme.typography.bodyLarge, color = Color(0xFF4A3A2C), modifier = Modifier.padding(top = 10.dp))
-                r.images.chunked(2).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { Pic(it, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp)), edge = 820) }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
+                r.images.chunked(2).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { Pic(it, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(14.dp)).viewable(r.images, r.images.indexOf(it), r.title), edge = 820) }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
                 if (log.isNotEmpty()) { Text("經過", style = MaterialTheme.typography.titleMedium, color = Color(0xFF4A3A2C), modifier = Modifier.padding(top = 12.dp)); log.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A3A2C)) } }
             }
             PhotoStrip(r.images, { vm.save(r.copy(images = it)) }, Modifier.padding(top = 12.dp))

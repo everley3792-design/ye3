@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/care/SafetyScreens.kt
 package app.everley.lifaos.ui.screens.care
 
+import app.everley.lifaos.ui.components.viewable
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -159,7 +160,7 @@ fun SafetyScreen(scope: AppScope) {
             Column {
                 SectionHeader("看著他們") { NookButton("加照片", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, kind = ButtonKind.GHOST, icon = "image", small = true) }
                 if (c.images.isEmpty()) Hint("放幾張會讓你想留下來的照片。") else Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    c.images.forEach { ref -> Box { Pic(ref, Modifier.size(150.dp).clip(RoundedCornerShape(24.dp)), edge = 480); IconCircleButton("x", "拿掉", { vm.save(c.copy(images = c.images - ref)) }, Modifier.align(Alignment.TopEnd).padding(6.dp), size = 32.dp) } }
+                    c.images.forEach { ref -> Box { Pic(ref, Modifier.size(150.dp).clip(RoundedCornerShape(24.dp)).viewable(c.images, c.images.indexOf(ref)), edge = 480); IconCircleButton("x", "拿掉", { vm.save(c.copy(images = c.images - ref)) }, Modifier.align(Alignment.TopEnd).padding(6.dp), size = 32.dp) } }
                 }
             }
         }

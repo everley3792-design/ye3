@@ -245,6 +245,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                     }
                 },
             )
+            app.everley.lifaos.ui.components.ViewerHost()
             DialogueHost()
             PopupHost(vm)
             OnboardingHost(vm)

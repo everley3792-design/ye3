@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/studio/ArtScreens.kt
 package app.everley.lifaos.ui.screens.studio
 
+import app.everley.lifaos.ui.components.viewable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -157,7 +158,7 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
                 IconCircleButton("edit", "編輯", onEdit, Modifier.padding(start = 6.dp))
             }
             val pager = rememberPagerState { w.images.size.coerceAtLeast(1) }
-            HorizontalPager(pager, Modifier.fillMaxWidth().padding(top = 14.dp).height(400.dp).clip(RoundedCornerShape(28.dp))) { i -> Pic(w.images.getOrElse(i) { "" }, Modifier.fillMaxSize(), edge = 1440, contentScale = ContentScale.Fit, background = p.surface) }
+            HorizontalPager(pager, Modifier.fillMaxWidth().padding(top = 14.dp).height(400.dp).clip(RoundedCornerShape(28.dp))) { i -> Pic(w.images.getOrElse(i) { "" }, Modifier.fillMaxSize().viewable(w.images, i, w.title), edge = 1440, contentScale = ContentScale.Fit, background = p.surface) }
             if (w.images.size > 1) Text("${pager.currentPage + 1} / ${w.images.size}", style = MaterialTheme.typography.labelMedium, color = p.ink3, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
             FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TagChip(w.tag, accent = p.sakura)
@@ -263,7 +264,7 @@ fun PracticeScreen(scope: AppScope) {
         item { NookButton("我畫在別的地方，三條畫完了", { vm.act("今天的三條線", "brush") { save(RecordEntity(TimeUtil.newId("pr"), Rec.PRACTICE, title = q.name, num = 3.0, at = TimeUtil.nowIso())); artPractice(10, "三條線") }; skip++ }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST) }
         if (logs.isNotEmpty()) {
             item { SectionHeader("畫過 ${logs.size} 次・這個月 ${month.size} 次") }
-            item { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { logs.filter { it.images.isNotEmpty() }.take(30).forEach { r -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Pic(r.images.first(), Modifier.size(104.dp).clip(RoundedCornerShape(20.dp)), edge = 220); Text(r.title, style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp)) } } } }
+            item { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { logs.filter { it.images.isNotEmpty() }.take(30).forEach { r -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Pic(r.images.first(), Modifier.size(104.dp).clip(RoundedCornerShape(20.dp)).viewable(r.images, 0, r.title), edge = 220); Text(r.title, style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp)) } } } }
         }
     }
 }
