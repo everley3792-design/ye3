@@ -410,6 +410,8 @@ touchups() {
   go home 3; calm 4; for _ in 1 2 3; do up 1700 1100; tap_desc "搜尋" && break; done; sleep 2; adb shell input text "tarot"; sleep 2; shot 201_search; back; back
   # 剛換分鐘的那一秒，大時鐘也要換
   go home 2; up 900 1900; SS=$(adb shell date +%S | tr -d '\r'); sleep $((61 - 10#$SS)); shot 201_clock; echo "clock shot at $(adb shell date +%H:%M:%S)"
+  # 字放大的時候，上面的小標籤只留圖示
+  adb shell settings put system font_scale 1.3; sleep 4; go home 4; shot 201_big_home; adb shell settings put system font_scale 1.0; sleep 3
 }
 
 case "$MODE" in
