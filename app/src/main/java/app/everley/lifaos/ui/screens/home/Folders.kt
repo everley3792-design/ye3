@@ -233,8 +233,8 @@ fun FolderShelf(vm: LifaViewModel) {
             NookButton("先放三個試試看：早上、畫畫、沒力氣", {
                 listOf(
                     newFolder("早上", listOf("body", "pets", "closet", "timers"), "#F5A951", 0),
-                    newFolder("畫畫", listOf("art", "practice", "batch", "desk"), "#F28FB0", 1),
-                    newFolder("沒力氣", listOf("escape", "safety", "remind", "body"), "#5EB9E8", 2),
+                    newFolder("畫畫", listOf("art", "practice", "kit", "batch", "desk"), "#F28FB0", 1),
+                    newFolder("沒力氣", listOf("inbox", "food", "escape", "safety"), "#5EB9E8", 2),
                 ).forEach { vm.save(it) }
             }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "folder")
         }

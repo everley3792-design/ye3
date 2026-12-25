@@ -310,7 +310,7 @@ fun PostExtras(post: SocialPostEntity, act: PostActions) {
     val cast = LocalCast.current
     if (post.card.isNotBlank()) {
         val c = post.card.split('|')
-        val icon = when (c[0]) { "tarot" -> "cards"; "bounty" -> "seal"; "art" -> "palette"; "pet" -> "paw"; "quest" -> "stamp"; "travel" -> "compass"; "oc" -> "bulb"; else -> "star" }
+        val icon = when (c[0]) { "tarot" -> "cards"; "bounty" -> "seal"; "art" -> "palette"; "pet" -> "paw"; "quest" -> "stamp"; "travel" -> "compass"; "oc" -> "bulb"; "mush" -> "mushroom"; "stay" -> "key"; "novel" -> "train"; "note" -> "feather"; else -> "star" }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(p.mix(p.star, 0.2f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             LifaIcon(icon, null, size = 30.dp); Spacer(Modifier.width(10.dp))
             Column { Text(c.getOrElse(1) { "" }, style = MaterialTheme.typography.titleSmall, color = p.ink); if (c.getOrElse(2) { "" }.isNotBlank()) Text(c[2], style = MaterialTheme.typography.bodySmall, color = p.ink2) }

@@ -70,6 +70,8 @@ import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.data.local.entity.SocialPostEntity
 import app.everley.lifaos.data.local.entity.TeaState
 import app.everley.lifaos.data.local.entity.TeaWho
+import app.everley.lifaos.data.content.LivingBook
+import app.everley.lifaos.data.repository.KitRec
 import app.everley.lifaos.data.repository.TeaBook
 import app.everley.lifaos.data.repository.teaCompany
 import app.everley.lifaos.data.repository.teaReact
@@ -277,7 +279,7 @@ fun TeaCompose(d: TeaData, arg: String) {
     }
     crop?.let { i -> pics.getOrNull(i)?.let { ref -> CropDialog(Uri.fromFile(PicStore.file(ref)), if (kind == "story") 0.62f else 1f, false, { r -> pics = pics.toMutableList().also { it[i] = r }; crop = null }, { crop = null }) } }
     draw?.let { i -> DoodleDialog(pics.getOrNull(i).orEmpty(), { r -> pics = if (i >= 0 && i < pics.size) pics.toMutableList().also { it[i] = r } else if (kind == "story") listOf(r) else (pics + r).take(10); draw = null }, { draw = null }, if (kind == "story") 0.62f else 1f) }
-    if (bring) BringSheet(d, { bring = false }) { b -> if (b.pic.isNotBlank()) pics = if (kind == "story") listOf(b.pic) else (pics + b.pic).take(10); if (text.isBlank()) text = b.text; card = b.card; if (b.who.isNotBlank()) people = (people + b.who).distinct(); bring = false }
+    if (bring) BringSheet(d, { bring = false }) { b -> if (b.pic.isNotBlank()) pics = if (kind == "story") listOf(b.pic) else (pics + b.pic + b.more).take(10); if (text.isBlank()) text = b.text; card = b.card; if (b.who.isNotBlank()) people = (people + b.who).distinct(); bring = false }
     if (artOpen) TeaSheet({ artOpen = false }) {
         Text("內建插畫", style = MaterialTheme.typography.titleLarge, color = p.ink)
         LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxWidth().height(460.dp).padding(top = 10.dp), contentPadding = PaddingValues(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -296,7 +298,7 @@ private fun FilteredPic(ref: String, f: TeaFilter, modifier: Modifier = Modifier
 }
 
 /** 可以直接帶進貼文的東西。 */
-class Bring(val title: String, val sub: String, val icon: String, val pic: String, val text: String, val card: String, val who: String = "")
+class Bring(val title: String, val sub: String, val icon: String, val pic: String, val text: String, val card: String, val who: String = "", val more: List<String> = emptyList())
 
 /** 從生活裡拿：畫好的作品、今天抽到的牌、毛孩、OC、剛做完的事，一鍵變成貼文。 */
 @Composable
@@ -310,12 +312,20 @@ private fun BringSheet(d: TeaData, onDismiss: () -> Unit, onPick: (Bring) -> Uni
     val bounties = d.vm.rows("bounties") { it.bountyDao().observeAll() }
     val letters = d.vm.rows("letters") { it.mailLetterDao().observeAll() }
     val today = TimeUtil.todayKey()
+    val kit = d.vm.rows("records_all") { it.recordDao().observeAll() }
+    fun recent(kind: String, n: Int) = kit.filter { it.kind == kind }.sortedByDescending { it.at }.take(n)
     val list = buildList {
+        // 今天剛發生的放最前面
+        recent(KitRec.LAMP, 1).filter { it.title == today }.forEach { r -> val names = r.d("kinds").split(',').distinct().map { LivingBook.mush(it).name }; add(Bring("床邊長了 ${r.num.toInt()} 朵蘑菇", "昨晚的睡眠小燈", "mushroom", "", "", "mush|床邊長了 ${r.num.toInt()} 朵蘑菇|${names.joinToString("、").take(40)}")) }
+        recent(KitRec.STAY, 1).filter { TimeUtil.dateOf(it.at)?.toString() == today }.forEach { r -> add(Bring(r.title, "今晚的房卡", "key", r.images.lastOrNull().orEmpty(), "今晚住自己家。", "stay|${r.title}|${r.body}")) }
         works.sortedByDescending { it.at }.take(8).forEach { w -> add(Bring(w.title.ifBlank { "一張作品" }, "作品", "palette", w.images.firstOrNull().orEmpty(), w.title, "art|${w.title.ifBlank { "作品" }}|${w.body.take(40)}")) }
         reads.filter { TimeUtil.dateOf(it.at)?.toString() == today }.take(3).forEach { r -> cards.firstOrNull { it.id == r.cardId }?.let { c -> val n = c.name + if (r.reversed) "（逆位）" else ""; add(Bring(n, "今天抽到的牌", "cards", "", "今天抽到$n。", "tarot|$n|${r.question.take(40)}")) } }
         bounties.filter { TimeUtil.dateOf(it.sealedAt)?.toString() == today }.forEach { b -> add(Bring(b.title, "今天交出去的稿子", "seal", "", "交稿了。", "bounty|${b.title}|今天結案")) }
         pets.filter { it.photo.isNotBlank() }.forEach { x -> add(Bring(x.name, "毛孩", "paw", x.photo, "", "pet|${x.name}|${x.note.take(30)}", x.name)) }
         ocs.sortedByDescending { it.fav }.take(12).forEach { o -> add(Bring(o.name, "OC", "bulb", o.imageUri, "", "oc|${o.name}|${o.personality.take(40)}", o.name)) }
+        recent(KitRec.COMIC, 4).filter { c -> c.images.any { it.isNotBlank() } }.forEach { c -> val pics = c.images.filter { it.isNotBlank() }; add(Bring(c.title.ifBlank { "一張四格" }, "四格漫畫", "comic", pics.first(), c.title, "art|${c.title.ifBlank { "四格漫畫" }}|${pics.size} 格", more = pics.drop(1))) }
+        recent(KitRec.CONOTE, 4).forEach { n -> add(Bring("手札：${n.title.ifBlank { "一頁" }}", "你畫的，她寫的", "feather", n.images.firstOrNull().orEmpty(), "", "note|共筆手札|${n.body.take(60)}")) }
+        recent(KitRec.NOVEL, 3).filter { TimeUtil.dateOf(it.updatedAt.ifBlank { it.at })?.toString() == today }.forEach { n -> add(Bring(n.title, "今天寫的小說", "train", "", "", "novel|${n.title}|寫到第 ${n.num.toInt()} 段")) }
         letters.filter { it.kind == "postcard" }.take(4).forEach { l -> add(Bring(l.subject, "明信片", "mail", "", "", "travel|${l.subject}|${l.body.take(40)}")) }
     }
     TeaSheet(onDismiss) {
