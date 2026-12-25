@@ -102,7 +102,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
         }
     }
     var wipeAsk by remember { mutableStateOf(false) }
-    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) scope.launch {
             busy = true
             runCatching { vm.backup.exportTo(uri) }
@@ -163,14 +163,26 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                 }
             }
 
-            item { SectionHeader("安全屋的鎖") }
+            item { SectionHeader("鎖與隱私") }
             item {
                 LifaCard {
-                    ListRow(if (prefs.hasPin) "已設定 PIN" else "還沒設定 PIN", subtitle = "安全屋與心情紀錄會先問 PIN", icon = "lock", onClick = { pinSheet = true })
+                    ListRow(if (prefs.hasPin) "已設定 PIN" else "還沒設定 PIN", subtitle = "安全屋、日記、茶話會先問 PIN；其他地方不用", icon = "lock", onClick = { pinSheet = true })
                     if (prefs.hasPin) {
                         ToggleRow("也可以用指紋／臉部解鎖", prefs.biometricEnabled, { v -> vm.exec { store.setBiometric(v) } }, icon = "eye")
+                        Text("離開多久之後重新上鎖", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(0 to "馬上", 5 to "5 分鐘", 60 to "1 小時").forEach { (m, l) -> PillToggle(l, prefs.relockMin == m, { vm.exec { store.setRelockMin(m) } }, Modifier.weight(1f)) } }
                         NookButton("拿掉 PIN", { vm.exec { store.setPin(""); LifaMessenger.banner("PIN 拿掉了，安全屋不再上鎖", "設定", "unlock") } }, kind = ButtonKind.GHOST, icon = "unlock")
                     }
+                }
+            }
+
+            item {
+                LifaCard {
+                    ToggleRow("最近使用裡不顯示畫面", prefs.hideRecents, { v -> vm.exec { store.setHideRecents(v) } }, subtitle = "切換 App 的時候，別人看不到你開著什麼", icon = "eye")
+                    ToggleRow("通知不顯示內容", prefs.quietNotify, { v -> vm.exec { store.setQuietNotify(v) } }, subtitle = "只寫「有新消息」", icon = "bell")
+                    Text("快速藏起來", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("off" to "不用", "flip" to "翻面蓋住", "shake" to "搖一搖").forEach { (m, l) -> PillToggle(l, prefs.quickHide == m, { vm.exec { store.setQuickHide(m) } }, Modifier.weight(1f)) } }
+                    Hint("動作做了就會回到手機桌面，並且重新上鎖。", Modifier.padding(top = 6.dp))
                 }
             }
 
@@ -186,11 +198,11 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             item {
                 LifaCard(accent = if (sub == "backup") p.star else null) {
                     Text(if (prefs.lastBackupAt.isBlank()) "還沒備份過" else "上次備份：${TimeUtil.friendly(prefs.lastBackupAt)}", style = MaterialTheme.typography.bodyMedium, color = p.ink)
-                    Hint("備份是一個 JSON 檔，存到雲端硬碟或傳給自己都可以。也能匯入網頁版 Lifa OS 的資料。")
+                    Hint("備份是一個 .zip 檔，照片和錄音都在裡面，存到雲端硬碟或傳給自己都可以。舊的 .json 備份、網頁版 Lifa OS 的資料也能匯入。")
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NookButton("匯出備份", { exporter.launch(vm.backup.suggestedFileName()) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "download", enabled = !busy)
-                        NookButton("匯入", { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "upload", enabled = !busy)
+                        NookButton("匯入", { importer.launch(arrayOf("application/zip", "application/json", "text/plain", "*/*")) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "upload", enabled = !busy)
                     }
                     Hint("匯入會用檔案裡的資料取代目前的資料，先匯出一份比較安心。", Modifier.padding(top = 6.dp))
                 }

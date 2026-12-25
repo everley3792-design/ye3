@@ -1,12 +1,6 @@
 package app.everley.lifaos.ui.art
 
 import android.util.Xml
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -297,9 +291,7 @@ fun SvgArt(
     val tm = rememberTextMeasurer()
     val run = animated && motion.enabled
     // 時間只在繪製階段讀：動畫每一格只重畫這張圖，不會讓整個畫面重組
-    val time = if (run) {
-        rememberInfiniteTransition(label = "svg").animateFloat(0f, periodMs / 1000f, infiniteRepeatable(tween(periodMs, easing = LinearEasing), RepeatMode.Restart), label = "t")
-    } else null
+    val time = if (run) remember(periodMs) { androidx.compose.runtime.derivedStateOf { (app.everley.lifaos.ui.components.Idle.ms.longValue % periodMs) / 1000f } } else null
     Canvas((if (run) modifier.graphicsLayer {} else modifier).then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         val doc = loaded ?: return@Canvas
         val vb = doc.viewBox

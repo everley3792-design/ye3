@@ -62,6 +62,14 @@ data class UserPrefs(
     val widgetAffirmationId: String = "",
     /** 1.0 標準、1.15 大、1.3 特大 */
     val fontScale: Float = 1f,
+    /** 最近使用的 App 畫面裡不顯示內容 */
+    val hideRecents: Boolean = false,
+    /** 通知只說「有新消息」，不顯示內容 */
+    val quietNotify: Boolean = false,
+    /** 快速藏起來：off｜flip（翻面）｜shake（搖一搖） */
+    val quickHide: String = "off",
+    /** 離開幾分鐘後重新上鎖；0 是馬上 */
+    val relockMin: Int = 5,
 ) {
     val hasPin: Boolean get() = pinHash.isNotBlank()
 }
@@ -92,6 +100,10 @@ class UserPrefsDataStore(private val context: Context) {
         val onboarded = booleanPreferencesKey("onboarded")
         val widgetAff = stringPreferencesKey("widget_aff")
         val fontScale = floatPreferencesKey("font_scale")
+        val hideRecents = booleanPreferencesKey("hide_recents")
+        val quietNotify = booleanPreferencesKey("quiet_notify")
+        val quickHide = stringPreferencesKey("quick_hide")
+        val relockMin = intPreferencesKey("relock_min")
         val legacyFolders = stringSetPreferencesKey("aff_folders")
     }
 
@@ -121,6 +133,10 @@ class UserPrefsDataStore(private val context: Context) {
             onboarded = p[K.onboarded] ?: false,
             widgetAffirmationId = p[K.widgetAff] ?: "",
             fontScale = p[K.fontScale] ?: 1f,
+            hideRecents = p[K.hideRecents] ?: false,
+            quietNotify = p[K.quietNotify] ?: false,
+            quickHide = p[K.quickHide] ?: "off",
+            relockMin = p[K.relockMin] ?: 5,
         )
     }
 
@@ -136,6 +152,10 @@ class UserPrefsDataStore(private val context: Context) {
     suspend fun setLockEnabled(v: Boolean) = context.lifaPrefs.edit { it[K.lockEnabled] = v }
     suspend fun setBiometric(v: Boolean) = context.lifaPrefs.edit { it[K.biometric] = v }
     suspend fun setFontScale(v: Float) = context.lifaPrefs.edit { it[K.fontScale] = v.coerceIn(0.85f, 1.4f) }
+    suspend fun setHideRecents(v: Boolean) = context.lifaPrefs.edit { it[K.hideRecents] = v }
+    suspend fun setQuietNotify(v: Boolean) = context.lifaPrefs.edit { it[K.quietNotify] = v }
+    suspend fun setQuickHide(v: String) = context.lifaPrefs.edit { it[K.quickHide] = v }
+    suspend fun setRelockMin(v: Int) = context.lifaPrefs.edit { it[K.relockMin] = v }
     suspend fun setOnboarded(v: Boolean) = context.lifaPrefs.edit { it[K.onboarded] = v }
     suspend fun setPetReminders(v: Boolean) = context.lifaPrefs.edit { it[K.petReminders] = v }
     suspend fun setBackupReminder(v: Boolean) = context.lifaPrefs.edit { it[K.backupReminder] = v }

@@ -46,6 +46,8 @@ data class TransactionEntity(
     val tags: List<String> = emptyList(),
     val at: String = "",
     val updatedAt: String = "",
+    /** me：我的錢；home：家裡的錢（不算進「這週還能花」） */
+    val scope: String = "me",
 )
 
 object BountyStage {
@@ -138,6 +140,7 @@ data class PetEntity(
     // ── v6 毛孩照護打卡 ──,
     val careActs: List<String> = listOf("feed", "water", "clean", "play"),
     val icon: String = "paw",
+    val photo: String = "",
 )
 
 /** 劍橋式單字查核記憶卡（Leitner 盒子 1–5）。 */

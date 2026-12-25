@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.ui.LifaViewModel
@@ -46,6 +47,8 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
+            LaunchedEffect(prefs.hideRecents) { hideFromRecents(prefs.hideRecents) }
+            QuickHide(prefs.quickHide) { vm.lockHaven(); moveTaskToBack(true) }
             LifaTheme(mode = prefs.theme, lowStim = prefs.lowStim, fontScale = prefs.fontScale) {
                 NotificationPermissionOnce()
                 LifaNavHost(vm, pendingRoute.value, onRouteHandled = { pendingRoute.value = null })
@@ -61,6 +64,20 @@ class MainActivity : FragmentActivity() {
             val best = d.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }.maxByOrNull { it.refreshRate } ?: return
             window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
         }
+    }
+
+    /** 最近使用的畫面不留縮圖。Android 13 以上不影響平常截圖；更舊的系統會連截圖一起關掉。 */
+    private fun hideFromRecents(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!on)
+        else if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    private var leftAt = 0L
+    override fun onStop() { super.onStop(); leftAt = android.os.SystemClock.elapsedRealtime() }
+    override fun onStart() {
+        super.onStart()
+        val p = vm.prefs.value
+        if (leftAt > 0 && p.lockEnabled && !isChangingConfigurations && android.os.SystemClock.elapsedRealtime() - leftAt > p.relockMin * 60_000L) vm.lockHaven()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -89,6 +106,38 @@ class MainActivity : FragmentActivity() {
         }
         val target = route.ifBlank { fromAction }
         if (target.isNotBlank()) pendingRoute.value = target
+    }
+}
+
+/** 把手機翻面蓋著，或搖一搖，就馬上回到桌面並重新上鎖。 */
+@Composable
+private fun QuickHide(mode: String, onHide: () -> Unit) {
+    val context = LocalContext.current
+    val hide by androidx.compose.runtime.rememberUpdatedState(onHide)
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(mode, owner) {
+        if (mode == "off") return@LaunchedEffect
+        val sm = context.getSystemService(android.content.Context.SENSOR_SERVICE) as? android.hardware.SensorManager ?: return@LaunchedEffect
+        val acc = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) ?: return@LaunchedEffect
+        owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            var down = 0L; var hits = 0; var lastHit = 0L; var up = false
+            val l = object : android.hardware.SensorEventListener {
+                override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) = Unit
+                override fun onSensorChanged(e: android.hardware.SensorEvent) {
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (mode == "flip") {
+                        if (e.values[2] > 4f) up = true
+                        // 要先正面朝上看過，再蓋下去 0.5 秒才算，避免躺著用手機時誤觸
+                        if (up && e.values[2] < -8.5f) { if (down == 0L) down = now else if (now - down > 500) { up = false; down = 0; hide() } } else down = 0
+                    } else {
+                        val g = kotlin.math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]) / 9.81f
+                        if (g > 2.6f && now - lastHit > 120) { hits = if (now - lastHit < 700) hits + 1 else 1; lastHit = now; if (hits >= 4) { hits = 0; hide() } }
+                    }
+                }
+            }
+            sm.registerListener(l, acc, android.hardware.SensorManager.SENSOR_DELAY_UI)
+            try { kotlinx.coroutines.awaitCancellation() } finally { sm.unregisterListener(l) }
+        }
     }
 }
 

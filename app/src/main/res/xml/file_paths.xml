@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- File: app/src/main/res/xml/file_paths.xml -->
+<!-- 只開放暫存的 share 資料夾：分享出去的圖片、拍照用的暫存檔。 -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

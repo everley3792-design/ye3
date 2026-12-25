@@ -4,11 +4,6 @@ package app.everley.lifaos.ui.screens.home
 import app.everley.lifaos.util.TimeUtil
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -79,7 +74,6 @@ import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.SectionHeader
 import app.everley.lifaos.ui.navigation.AppRegistry
 import app.everley.lifaos.ui.navigation.AppScope
-import app.everley.lifaos.ui.navigation.NavMemory
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.screens.common.rememberNow
@@ -111,17 +105,21 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val items by vm.itemDefs.collectAsStateWithLifecycle()
     val unread by vm.unreadMail.collectAsStateWithLifecycle()
     val badges by vm.badges.collectAsStateWithLifecycle()
-    val recent = remember(quests) { NavMemory.recent(context) }
     val recommended = remember(quests, prefs.energy, locks) {
         GameMath.recommended(quests.filter { it.id !in locks && !it.hidden }, prefs.energy, 3)
     }
     val now = rememberNow(true, 15_000)
     val dt = remember(now / 60_000) { LocalDateTime.now() }
+    var search by rememberSaveable { mutableStateOf(false) }
+    var arrange by rememberSaveable { mutableStateOf(false) }
+    if (search) HomeSearch(scope) { search = false }
+    if (arrange) ArrangeSheet { arrange = false }
 
     ScreenList {
         item { HeroScene(scope, player.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
         item { ClockBox(dt) }
-        item { AffCard(scope, player.nickname, dt.hour) }
+        item { AffCard(scope, player.appCall.ifBlank { player.nickname }, dt.hour) }
+        item(key = "tea") { TeaHomeCard(scope) }
         if ((player.stats["g_active"] ?: 0) == 1 && !player.guideDone) item(key = "guide") { GuideCard(scope, player.guideStep) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -194,30 +192,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 }
             }
         }
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val apps = recent.mapNotNull { AppRegistry.get(it) }.take(4)
-                    if (apps.isEmpty()) Text("打開過的 App 會出現在這裡，方便直接回去。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3)
-                    else {
-                        Text("最近用過", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3)
-                        apps.forEach { a ->
-                            val c = hexColor(a.colorHex)
-                            Row(
-                                Modifier.clip(RoundedCornerShape(50)).background(p.mix(c, 0.16f)).clickable(role = Role.Button) { scope.open(a.id) }.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                LifaIcon(a.icon, null, size = 16.dp, tint = p.mix(c, 0.7f, p.ink))
-                                Spacer(Modifier.width(5.dp))
-                                Text(a.name, style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1)
-                            }
-                        }
-                    }
-                }
-                app.everley.lifaos.ui.components.IconCircleButton("sliders", "創世調校", { scope.open("genesis") }, size = 36.dp, background = Color.Transparent)
-                app.everley.lifaos.ui.components.IconCircleButton("dots", "設定", { scope.open("settings") }, size = 36.dp, background = Color.Transparent)
-            }
-        }
+        item(key = "often") { OftenRow(scope, { search = true }, { arrange = true }) }
 
         item(key = "events") { app.everley.lifaos.ui.screens.island.EventCards(scope) }
         item(key = "island") { app.everley.lifaos.ui.screens.island.IslandTiles(scope) }
@@ -381,7 +356,7 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
 
 @Composable
 private fun RainFx(modifier: Modifier) {
-    val time = rememberInfiniteTransition(label = "rain").animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "r")
+    val time = app.everley.lifaos.ui.components.rememberLoop(0f, 1f, 900, reverse = false, linear = true)
     Canvas(modifier) {
         val t = time.value
         for (i in 0 until 14) {
@@ -396,7 +371,7 @@ private fun RainFx(modifier: Modifier) {
 @Composable
 private fun SeasonFx(season: String, night: Boolean, modifier: Modifier) {
     if (season == "summer" && !night) return
-    val time = rememberInfiniteTransition(label = "season").animateFloat(0f, 1f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "s")
+    val time = app.everley.lifaos.ui.components.rememberLoop(0f, 1f, 14_000, reverse = false, linear = true)
     val color = when (season) { "winter" -> Color.White; "spring" -> Color(0xFFFBC6D4); "autumn" -> Color(0xFFF0A868); else -> Color(0xFFFFF29A) }
     Canvas(modifier) {
         val t = time.value

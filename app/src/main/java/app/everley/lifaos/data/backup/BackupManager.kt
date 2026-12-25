@@ -91,12 +91,21 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         return importText(text, replace = true)
     }
 
-    /** @return 匯出的資料表數 */
+    private val picDir get() = java.io.File(context.filesDir, "pics").apply { mkdirs() }
+    private val voiceDir get() = java.io.File(context.filesDir, "voice").apply { mkdirs() }
+
+    /** 完整備份：一個 zip，裡面是 data.json 加上照片與錄音。 @return 匯出的資料表數 */
     suspend fun exportTo(uri: Uri): Int {
         val text = exportJson()
         withContext(Dispatchers.IO) {
-            context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                ?: throw IllegalStateException("無法寫入這個位置")
+            val out = context.contentResolver.openOutputStream(uri, "wt") ?: throw IllegalStateException("無法寫入這個位置")
+            java.util.zip.ZipOutputStream(out.buffered()).use { z ->
+                z.putNextEntry(java.util.zip.ZipEntry("data.json")); z.write(text.toByteArray(Charsets.UTF_8)); z.closeEntry()
+                // 照片與錄音本來就壓縮過，直接放進去；只帶資料裡還用得到的
+                (picDir.listFiles().orEmpty().filter { it.name in text }.map { "pics/" + it.name to it } + voiceDir.listFiles().orEmpty().filter { it.name in text }.map { "voice/" + it.name to it }).forEach { (n, f) ->
+                    z.putNextEntry(java.util.zip.ZipEntry(n)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
+                }
+            }
         }
         repo.prefs.markBackupDone()
         return repo.tables.size
@@ -126,7 +135,8 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
             val empty = kotlinx.serialization.json.JsonArray(emptyList())
             repo.tables.filter { it.name in LOG_TABLES }.forEach { it.importJson(empty, replace = true) }
             val p = db.playerStateDao().getPlayer()
-            db.playerStateDao().upsert(app.everley.lifaos.data.local.entity.PlayerStateEntity(nickname = p?.nickname ?: "Everley", signature = p?.signature ?: "", avatar = p?.avatar ?: "", genderImageId = p?.genderImageId ?: "", savingsGoalTwd = p?.savingsGoalTwd ?: 5000, updatedAt = now))
+            db.playerStateDao().upsert(app.everley.lifaos.data.local.entity.PlayerStateEntity(nickname = p?.nickname ?: "Everley", signature = p?.signature ?: "", avatar = p?.avatar ?: "", genderImageId = p?.genderImageId ?: "", savingsGoalTwd = p?.savingsGoalTwd ?: 5000, cover = p?.cover ?: "", bio = p?.bio ?: "", herCall = p?.herCall ?: "Everley", appCall = p?.appCall ?: "", avatarFrame = p?.avatarFrame ?: "", pronoun = p?.pronoun ?: "", lookId = p?.lookId ?: "", updatedAt = now))
+            db.recordDao().getAll().filter { it.kind in RESET_KINDS }.forEach { db.recordDao().delete(it) }
             db.questDao().upsertAll(db.questDao().getAll().map { q -> q.copy(status = "todo", doneAt = "", progress = 0, carried = 0, rollDays = 0, doneCount = 0, trackBase = -1, subtasks = q.subtasks.map { it.copy(done = false) }) })
             db.questChainDao().upsertAll(db.questChainDao().getAll().map { it.copy(completedAt = "") })
             db.bossDao().upsertAll(db.bossDao().getAll().map { b -> b.copy(status = "active", hp = b.hpMax, defeatCount = 0, defeatedAt = "", phase2 = false, steps = b.steps.map { it.copy(done = false) }) })
@@ -146,10 +156,41 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
 
     suspend fun importFrom(uri: Uri, replace: Boolean = true): ImportReport {
         val text = withContext(Dispatchers.IO) {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                ?: throw IllegalStateException("無法讀取這個檔案")
+            val input = context.contentResolver.openInputStream(uri) ?: throw IllegalStateException("無法讀取這個檔案")
+            input.buffered().use { s ->
+                s.mark(4)
+                val zip = s.read() == 'P'.code && s.read() == 'K'.code
+                s.reset()
+                if (zip) readZip(s) else s.readBytes().toString(Charsets.UTF_8)
+            }
         }
         return importText(text, replace)
+    }
+
+    /** 把 zip 裡的照片、錄音放回 App 內部空間，回傳 data.json 的內容。檔名只留安全字元，不會寫到別的地方。 */
+    private fun readZip(s: java.io.InputStream): String {
+        var json = ""
+        java.util.zip.ZipInputStream(s).use { z ->
+            while (true) {
+                val e = z.nextEntry ?: break
+                val name = e.name.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "")
+                when {
+                    e.name == "data.json" -> json = z.readBytes().toString(Charsets.UTF_8)
+                    e.name.startsWith("pics/") && name.isNotBlank() -> java.io.File(picDir, name).outputStream().use { z.copyTo(it) }
+                    e.name.startsWith("voice/") && name.isNotBlank() -> java.io.File(voiceDir, name).outputStream().use { z.copyTo(it) }
+                }
+            }
+        }
+        require(json.isNotBlank()) { "這個壓縮檔裡沒有 Lifa OS 的資料。" }
+        return json
+    }
+
+    /** 清掉沒有任何資料或還原點在用、而且放超過 35 天的照片與錄音。 */
+    suspend fun cleanMedia(): Int = withContext(Dispatchers.IO) {
+        val used = StringBuilder(exportJson())
+        snapDir.listFiles()?.forEach { used.append(it.readText(Charsets.UTF_8)) }
+        val old = System.currentTimeMillis() - 35L * 86_400_000L
+        (picDir.listFiles().orEmpty() + voiceDir.listFiles().orEmpty()).filter { it.lastModified() < old && used.indexOf(it.name) < 0 }.count { it.delete() }
     }
 
     suspend fun importText(text: String, replace: Boolean = true): ImportReport {
@@ -229,20 +270,22 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
     }
 
     fun suggestedFileName(): String =
-        "LifaOS-backup-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")) + ".json"
+        "LifaOS-backup-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")) + ".zip"
 
     companion object {
         /** 純紀錄（清空重來時會清掉） */
         private val LOG_TABLES = setOf(
             "season_history", "boss_hits", "skill_logs", "focus_logs", "cooling_vault", "redemptions", "gacha_pulls", "wheel_spins", "omikuji_draws", "manifest_logs", "forcing_sessions", "duo_journal",
             "shift_logs", "tk_logs", "tarot_readings", "moon_rituals", "expedition_runs", "mail_letters", "transactions", "mood_stickers", "self_care_logs", "journal", "login_stamps", "chronicles", "bag", "buffs",
-            "pet_care_logs", "garden_plots", "room_items", "oc_ideas",
+            "pet_care_logs", "garden_plots", "room_items", "oc_ideas", "social_posts", "social_comments", "social_messages",
         )
+        /** 通用紀錄裡屬於「紀錄」的種類；平安卡、衣櫃、形象卡、作品這些留著 */
+        private val RESET_KINDS = setOf("sleep", "crave", "daydone", "practice", "care", "petrec", "feed", "dex", "sticker", "school", "socialcost", "tealine", "socialpost", "evidence", "capture")
         /** 分享時要拿掉的私人內容：紀錄＋角色、毛孩、帳戶、行程、劇本 */
-        private val PRIVATE_TABLES = LOG_TABLES + setOf("player_state", "calendar_events", "tulpas", "ocs", "species", "wonderland_cards", "shift_scripts", "pets", "accounts", "bounties", "crystals", "books", "vocab_cards", "reality_overrides", "mail_npcs", "theater_lines", "affirmations", "affirmation_folders")
+        private val PRIVATE_TABLES = LOG_TABLES + setOf("player_state", "calendar_events", "tulpas", "ocs", "species", "wonderland_cards", "shift_scripts", "pets", "accounts", "bounties", "crystals", "books", "vocab_cards", "reality_overrides", "mail_npcs", "theater_lines", "affirmations", "affirmation_folders", "records")
         const val APP_TAG = "lifaos"
         const val SCHEMA_VERSION = 2
         const val KEEP_SNAPSHOTS = 7
-        const val MIME = "application/json"
+        const val MIME = "application/zip"
     }
 }

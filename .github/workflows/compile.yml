@@ -1,0 +1,38 @@
+# File: .github/workflows/compile.yml
+# 只檢查 Kotlin 與資料庫能不能編譯（不打包、不測試），開發分支用，幾分鐘就知道結果。
+name: Compile check
+
+on:
+  push:
+    branches: [ "lifa-os-dev" ]
+
+concurrency:
+  group: compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - name: Install SDK platforms
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "platforms;android-37.0" || true
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.3.1'
+      - name: Compile
+        run: |
+          [ -f gradle/wrapper/gradle-wrapper.jar ] || gradle wrapper --gradle-version 9.3.1 --distribution-type bin
+          chmod +x gradlew
+          mkdir -p app/src/main/res/font
+          # 字體內容不影響編譯，放兩個空檔讓 R.font 有名字
+          touch app/src/main/res/font/fredoka.ttf app/src/main/res/font/huninn.ttf
+          ./gradlew :app:compileReleaseKotlin --no-daemon

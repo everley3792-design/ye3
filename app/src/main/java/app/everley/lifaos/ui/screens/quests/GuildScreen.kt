@@ -114,6 +114,8 @@ fun GuildScreen(scope: AppScope) {
     var editFate by remember { mutableStateOf<app.everley.lifaos.data.local.entity.FateEntity?>(null) }
     var newFate by remember { mutableStateOf(false) }
     val seasonId = remember { TimeUtil.seasonOf().id }
+    var more by rememberSaveable(tab) { mutableStateOf(false) }
+    var swap by rememberSaveable(tab) { androidx.compose.runtime.mutableIntStateOf(0) }
 
     val tierOptions = QuestTier.pyramid.map { t ->
         ChipOption(t, QuestTier.label(t), TIER_ICON[t], count = if (t == QuestTier.FATE) fates.count { it.enabled } else quests.count { it.tier == t && it.status == QuestStatus.OPEN && it.id !in locks })
@@ -154,13 +156,31 @@ fun GuildScreen(scope: AppScope) {
                     val locked = inTier.filter { it.status == QuestStatus.OPEN && it.id in locks }
                     val done = inTier.filter { it.status == QuestStatus.DONE }
                     item { TierHeader(tab, scope) }
+                    // 一次只放三件在眼前，其他的收在「還想看」裡
+                    val few = open.size > 4
+                    val doneToday = if (tab == QuestTier.DAILY) done.count { it.doneAt.startsWith(TimeUtil.todayKey()) } else 0
+                    val slots = if (!few) open.size else (3 - doneToday).coerceAtLeast(0)
                     item {
-                        SectionHeader("${QuestTier.label(tab)}　${done.size}/${open.size + done.size}")
+                        SectionHeader(if (few && tab == QuestTier.DAILY) "今天三件" else "${QuestTier.label(tab)}　${done.size}/${open.size + done.size}") {
+                            if (few && slots > 0) NookButton("換一批", { swap += slots }, kind = ButtonKind.GHOST, icon = "refresh", small = true)
+                        }
                     }
                     if (open.isEmpty() && locked.isEmpty()) item { EmptyState(if (done.isEmpty()) "這一階還沒有任務，點「新增」放一個進來。" else "這一階都蓋好章了！", icon = "flag") }
                     val recIds = GameMath.recommended(open, prefs.energy, 3).map { it.id }.toSet()
                     val recLabel = when (prefs.energy) { app.everley.lifaos.data.preferences.EnergyMode.LOW -> "低門檻推薦"; app.everley.lifaos.data.preferences.EnergyMode.SURGE -> "導流推薦"; else -> "推薦" }
-                    open.sortedBy { if (it.id in recIds) 0 else 1 }.forEach { q ->
+                    val ordered = open.sortedBy { if (it.id in recIds) 0 else 1 }
+                    val at = if (few && ordered.isNotEmpty()) swap % ordered.size else 0
+                    val spun = ordered.drop(at) + ordered.take(at)
+                    val rest = if (few) spun.drop(slots) else emptyList()
+                    if (few && slots == 0) item(key = "three_done") {
+                        LifaCard(accent = p.leaf) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                LifaIcon("teacup", null, size = 46.dp); Spacer(Modifier.width(12.dp))
+                                Column { Text("今天的三件做完了", style = MaterialTheme.typography.titleMedium, color = p.ink); Text("剩下的時間都是你的。還有力氣的話，下面還有。", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
+                            }
+                        }
+                    }
+                    (if (more) spun else spun.take(slots)).forEach { q ->
                         item(key = q.id) {
                             QuestCard(
                                 q, skills, player, null, onStamp = { vm.completeQuest(q.id) }, onLater = { vm.laterQuest(q.id) }, onToggleSub = { vm.toggleSubtask(q.id, it) }, onEdit = { editing = q },
@@ -168,6 +188,9 @@ fun GuildScreen(scope: AppScope) {
                                 onStarter = { vm.startStarter(q.id); scope.open("timers") }, dropName = fragments.firstOrNull { it.id == q.dropFragmentId }?.name,
                             )
                         }
+                    }
+                    if (rest.isNotEmpty()) item(key = "more") {
+                        app.everley.lifaos.ui.components.ListRow(if (more) "收回去，只看三件" else "還想看（${rest.size} 件）", subtitle = if (more) "" else "沒看也沒關係，它們不會過期", icon = "basket", onClick = { more = !more })
                     }
                     item { app.everley.lifaos.ui.components.AddTile("新增${QuestTier.label(tab)}", { creating = true }) }
                     if (done.isNotEmpty()) {

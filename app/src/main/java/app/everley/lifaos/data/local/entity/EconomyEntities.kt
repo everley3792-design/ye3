@@ -96,6 +96,7 @@ data class CoolingVaultEntity(
     val reason: String = "item",
     val resolvedAt: String = "",
     val updatedAt: String = "",
+    val image: String = "",
 )
 
 /** 已兌換、放在口袋裡的現實兌換券。 */

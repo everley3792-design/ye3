@@ -105,8 +105,12 @@ import kotlinx.coroutines.launch
         LedgerCategoryEntity::class,
         GardenPlotEntity::class,
         RoomItemEntity::class,
+        RecordEntity::class,
+        SocialPostEntity::class,
+        SocialCommentEntity::class,
+        SocialMessageEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -186,6 +190,10 @@ abstract class LifaDatabase : RoomDatabase() {
     abstract fun ledgerCategoryDao(): LedgerCategoryDao
     abstract fun gardenPlotDao(): GardenPlotDao
     abstract fun roomItemDao(): RoomItemDao
+    abstract fun recordDao(): RecordDao
+    abstract fun socialPostDao(): SocialPostDao
+    abstract fun socialCommentDao(): SocialCommentDao
+    abstract fun socialMessageDao(): SocialMessageDao
     abstract fun vocabCardDao(): VocabCardDao
     abstract fun bookDao(): BookDao
     abstract fun selfCareItemDao(): SelfCareItemDao
@@ -213,7 +221,7 @@ abstract class LifaDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(context.applicationContext, LifaDatabase::class.java, DB_NAME)
                     .addCallback(SeedCallback(context.applicationContext))
-                    .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3)
+                    .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }

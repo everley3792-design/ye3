@@ -1,0 +1,379 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaChat.kt
+package app.everley.lifaos.ui.screens.tea
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.Haptics
+import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.audio.VoiceNotes
+import app.everley.lifaos.data.local.entity.Rec
+import app.everley.lifaos.data.local.entity.RecordEntity
+import app.everley.lifaos.data.local.entity.SocialMessageEntity
+import app.everley.lifaos.data.local.entity.SocialPostEntity
+import app.everley.lifaos.data.local.entity.TeaState
+import app.everley.lifaos.data.local.entity.TeaWho
+import app.everley.lifaos.data.repository.TeaBook
+import app.everley.lifaos.data.repository.teaCompany
+import app.everley.lifaos.data.repository.teaSuggest
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.ui.components.ListRow
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.Pic
+import app.everley.lifaos.ui.components.PicStore
+import app.everley.lifaos.ui.components.ShareOut
+import app.everley.lifaos.ui.components.rememberLoop
+import app.everley.lifaos.ui.components.squish
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.tulpa.RainneDay
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.util.TimeUtil
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val REACTIONS = listOf("leaf", "heart", "smile", "star", "drop", "mushroom")
+
+/** 私訊：你說一句，她可能會說的三句放在下面給你挑；也可以直接換成她來寫。 */
+@Composable
+fun TeaChat(d: TeaData) {
+    val p = LifaTheme.colors
+    val cast = LocalCast.current
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var asHer by rememberSaveable { mutableStateOf(false) }
+    var text by rememberSaveable { mutableStateOf("") }
+    var tray by remember { mutableStateOf("") }
+    var menu by remember { mutableStateOf<SocialMessageEntity?>(null) }
+    var care by rememberSaveable { mutableStateOf(false) }
+    var boat by rememberSaveable { mutableStateOf(false) }
+    var sug by remember { mutableStateOf<List<String>>(emptyList()) }
+    var again by remember { mutableStateOf(0) }
+    val recording by VoiceNotes.recording.collectAsStateWithLifecycle()
+    val list = d.messages
+    val last = list.lastOrNull()
+    val state = rememberLazyListState()
+    val auto = d.meta.mode == "auto"
+
+    fun send(m: SocialMessageEntity) {
+        SoundFx.play(Cue.POP)
+        d.vm.exec { save(m.copy(at = TimeUtil.nowIso())); if (m.author == TeaWho.HER) teaCompany(1) }
+        if (m.author == TeaWho.ME) { if (TeaBook.needsCare(m.text)) care = true else if (TeaBook.wantsDrink(m.text)) boat = true }
+        tray = ""
+    }
+    fun blank(who: String = if (asHer) TeaWho.HER else TeaWho.ME) = SocialMessageEntity(TimeUtil.newId("sm"), who, source = if (who == TeaWho.HER) "proxy" else "me")
+    fun sendText() { if (text.isNotBlank()) { send(blank().copy(text = text.trim())); text = "" } }
+
+    LaunchedEffect(last?.id, last?.text, again) {
+        sug = emptyList()
+        val m = last ?: return@LaunchedEffect
+        if (m.author != TeaWho.ME || d.meta.mode == "self") return@LaunchedEffect
+        val kind = when { m.sticker.isNotBlank() -> "sticker"; m.audio.isNotBlank() -> "voice"; m.image.isNotBlank() -> "photo"; m.postId.isNotBlank() -> "photo"; else -> "" }
+        val (k, three) = d.vm.repo.teaSuggest(m.text, kind)
+        if (k == "crisis") care = true
+        val fresh = (TimeUtil.parse(m.at)?.toEpochMilli() ?: 0L) > System.currentTimeMillis() - 90_000
+        if (auto && fresh && again == 0) {
+            delay(1500)
+            three.firstOrNull()?.let { d.vm.exec { save(blank(TeaWho.HER).copy(text = it, source = "draft", at = TimeUtil.nowIso())); teaCompany(1) } }
+        } else sug = three
+    }
+    LaunchedEffect(list.size) { if (list.isNotEmpty()) state.animateScrollToItem(0) }
+    LaunchedEffect(Unit) { d.vm.exec { database.socialMessageDao().getAll().filter { !it.seen }.forEach { save(it.copy(seen = true)) } } }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) scope.launch { withContext(Dispatchers.IO) { PicStore.save(ctx, u) }?.let { send(blank().copy(image = it)) } } }
+    val mic = rememberMic()
+
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            RoundBack { if (!d.nav.back()) d.exit() }
+            Spacer(Modifier.width(10.dp))
+            Row(Modifier.weight(1f).clip(RoundedCornerShape(50)).clickable(role = Role.Button) { d.nav.go("her") }.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FaceDot(cast.her, 44.dp); Spacer(Modifier.width(10.dp))
+                Column {
+                    Text(cast.her.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    val hour = remember { java.time.LocalTime.now().hour }
+                    Text(remember { RainneDay.now(hour, TimeUtil.today().toEpochDay()) }.let { "${it.first}・${it.second}" }, style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1)
+                }
+            }
+            TeaIcon("two", "一起待著") { d.nav.go("together") }
+            TeaIcon("mic", "聲音筆記") { d.nav.go("voices") }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state, reverseLayout = true, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val rev = list.asReversed()
+            if (auto && last?.author == TeaWho.ME && again == 0 && sug.isEmpty() && (TimeUtil.parse(last.at)?.toEpochMilli() ?: 0L) > System.currentTimeMillis() - 90_000) item(key = "typing") { Typing() }
+            itemsIndexed(rev, key = { _, m -> m.id }) { i, m ->
+                val older = rev.getOrNull(i + 1)
+                val gap = older == null || (TimeUtil.parse(m.at)?.toEpochMilli() ?: 0L) - (TimeUtil.parse(older.at)?.toEpochMilli() ?: 0L) > 40 * 60_000L
+                Column(Modifier.fillMaxWidth().animateItem()) {
+                    if (gap) Text(TimeUtil.friendly(m.at), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp))
+                    Bubble(m, d, first = gap || older?.author != m.author) { Haptics.tick(ctx); menu = m }
+                }
+            }
+            if (list.isEmpty()) item { TeaEmpty("chat", "還沒有說過話", "說什麼都可以。下面會有三句她可能會說的話，你覺得像她，才讓她說。") }
+        }
+        if (care) CareCard(d.openApp, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { care = false }
+        if (boat && !care) Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(p.ice, 0.32f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            LifaIcon("boat", null, size = 40.dp); Spacer(Modifier.width(10.dp))
+            Text("那股想喝的感覺會來，也會走。要不要坐十五分鐘的船？", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
+            NookButton("上船", { boat = false; d.openApp("boat") }, kind = ButtonKind.PRIMARY, small = true)
+            LifaIcon("x", "收起來", Modifier.clip(CircleShape).clickable { boat = false }.padding(8.dp), size = 16.dp, tint = p.ink3)
+        }
+        AnimatedVisibility(sug.isNotEmpty() && !recording) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(26.dp)).background(p.mix(cast.her.color, 0.12f)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FaceDot(cast.her, 24.dp)
+                    Text("　她可能會說", style = MaterialTheme.typography.labelMedium, color = p.inkOf(cast.her.color), modifier = Modifier.weight(1f))
+                    NookButton("換三句", { again++ }, kind = ButtonKind.GHOST, icon = "refresh", small = true)
+                    NookButton("我替她寫", { asHer = true; sug = emptyList() }, kind = ButtonKind.GHOST, icon = "edit", small = true)
+                }
+                sug.forEach { s ->
+                    val src = remember(s) { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    Text(
+                        s, Modifier.fillMaxWidth().squish(src, 0.97f).clip(RoundedCornerShape(20.dp)).background(p.surface).clickable(src, null, role = Role.Button) { Haptics.stamp(ctx); send(blank(TeaWho.HER).copy(text = s, source = "draft")) }.padding(horizontal = 16.dp, vertical = 11.dp),
+                        style = MaterialTheme.typography.bodyLarge, color = p.ink,
+                    )
+                }
+            }
+        }
+        if (tray == "sticker") StickerTray { s -> send(blank().copy(sticker = s)) }
+        if (tray == "more") Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NookButton("照片", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, kind = ButtonKind.SOFT, icon = "image", small = true)
+            NookButton("錄一段", { tray = ""; mic() }, kind = ButtonKind.SOFT, icon = "mic", small = true)
+            NookButton("貼圖", { tray = "sticker" }, kind = ButtonKind.SOFT, icon = "sticker", small = true)
+        }
+        if (recording) RecordBar { got -> if (got != null) send(blank().copy(audio = got.first, seconds = got.second)) }
+        else Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            SpeakerSwitch(asHer, { asHer = it })
+            Spacer(Modifier.width(8.dp))
+            TeaField(text, { text = it }, if (asHer) "以${cast.her.name}的身分說" else "說點什麼", Modifier.weight(1f), onSend = { sendText() })
+            Spacer(Modifier.width(6.dp))
+            if (text.isBlank()) TeaIcon("plus", "更多", mono = true) { tray = if (tray.isEmpty()) "more" else "" }
+            else Box(Modifier.size(48.dp).clip(CircleShape).background(if (asHer) cast.her.color else p.mint).clickable(role = Role.Button) { sendText() }.semantics { contentDescription = "送出" }, contentAlignment = Alignment.Center) { LifaIcon("send", null, size = 23.dp, tint = Color.White) }
+        }
+    }
+    menu?.let { m -> MessageMenu(m, d) { menu = null } }
+}
+
+/** 按下去才問麥克風的使用權；答應了就開始錄。 */
+@Composable
+fun rememberMic(): () -> Unit {
+    val ctx = LocalContext.current
+    fun go() { if (VoiceNotes.start()) SoundFx.play(Cue.OPEN) else LifaMessenger.banner("現在錄不了，麥克風可能正被別的 App 用著", "聲音筆記", "mic") }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) go() else LifaMessenger.banner("沒關係，想錄的時候再打開就好", "聲音筆記", "mic") }
+    return { if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) go() else ask.launch(Manifest.permission.RECORD_AUDIO) }
+}
+
+/** 錄音中：聲波、秒數、取消、收好。 */
+@Composable
+fun RecordBar(modifier: Modifier = Modifier, onDone: (Pair<String, Int>?) -> Unit) {
+    val p = LifaTheme.colors
+    val bars = remember { mutableStateListOf<Float>() }
+    var ms by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) { while (true) { bars += VoiceNotes.level(); if (bars.size > 34) bars.removeAt(0); ms = VoiceNotes.elapsedMs(); delay(90) } }
+    Row(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).clip(RoundedCornerShape(30.dp)).background(p.surface).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        TeaIcon("x", "不要這段", mono = true) { VoiceNotes.cancel(); onDone(null) }
+        Row(Modifier.weight(1f).height(40.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+            bars.forEach { v -> Box(Modifier.weight(1f).fillMaxHeight(0.12f + 0.88f * v).clip(RoundedCornerShape(50)).background(p.coral)) }
+        }
+        Text(TimeUtil.mmss(ms), style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(horizontal = 10.dp))
+        NookButton("收好", { onDone(VoiceNotes.stop()) }, kind = ButtonKind.LEAF, icon = "check", small = true)
+    }
+}
+
+@Composable
+private fun Typing() {
+    val p = LifaTheme.colors
+    val her = LocalCast.current.her
+    Row(verticalAlignment = Alignment.Bottom) {
+        FaceDot(her, 32.dp); Spacer(Modifier.width(8.dp))
+        Row(Modifier.clip(RoundedCornerShape(22.dp)).background(p.mix(her.color, 0.2f)).padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(3) { i -> val v = rememberLoop(0f, 1f, 420, delayMs = i * 140); Box(Modifier.size(9.dp).graphicsLayer { translationY = -v.value * 5.dp.toPx() }.clip(CircleShape).background(p.inkOf(her.color))) }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Bubble(m: SocialMessageEntity, d: TeaData, first: Boolean, onLong: () -> Unit) {
+    val p = LifaTheme.colors
+    val cast = LocalCast.current
+    val mine = m.author == TeaWho.ME
+    val f = cast.of(m.author)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom) {
+        if (!mine) { if (first) FaceDot(f, 32.dp) else Spacer(Modifier.width(32.dp)); Spacer(Modifier.width(8.dp)) }
+        Box {
+            val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (mine) 22.dp else 6.dp, bottomEnd = if (mine) 6.dp else 22.dp)
+            val tap = Modifier.combinedClickable(onClick = { if (m.postId.isNotBlank()) d.nav.go("post/${m.postId}") }, onLongClick = onLong)
+            when {
+                m.sticker.isNotBlank() -> StickerArt(m.sticker, 118.dp, Modifier.clip(RoundedCornerShape(30.dp)).then(tap))
+                m.image.isNotBlank() -> Pic(m.image, Modifier.size(210.dp).clip(shape).then(tap), edge = 480)
+                m.audio.isNotBlank() -> Box(Modifier.clip(shape).background(if (mine) p.mix(p.sakura, 0.42f) else p.mix(f.color, 0.24f)).then(tap)) { VoicePill(m.audio, m.seconds, if (mine) p.sakura else f.color) }
+                m.postId.isNotBlank() -> SharedPost(d.posts.firstOrNull { it.id == m.postId }, Modifier.clip(shape).background(p.surface).then(tap))
+                else -> Text(m.text, Modifier.widthIn(max = 280.dp).clip(shape).background(if (mine) p.mix(p.sakura, 0.42f) else p.mix(f.color, 0.24f)).then(tap).padding(horizontal = 16.dp, vertical = 11.dp), style = MaterialTheme.typography.bodyLarge, color = p.ink)
+            }
+            if (m.reaction.isNotBlank()) Box(Modifier.align(if (mine) Alignment.BottomStart else Alignment.BottomEnd).offset(x = if (mine) (-10).dp else 10.dp, y = 8.dp).size(28.dp).clip(CircleShape).background(p.surface), contentAlignment = Alignment.Center) { LifaIcon(m.reaction, null, size = 19.dp) }
+        }
+    }
+    if (m.reaction.isNotBlank()) Spacer(Modifier.height(10.dp))
+}
+
+@Composable
+private fun SharedPost(post: SocialPostEntity?, modifier: Modifier) {
+    val p = LifaTheme.colors
+    if (post == null) { Text("這則貼文不在了", modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = p.ink3); return }
+    val f = LocalCast.current.of(post.author)
+    Column(modifier.width(210.dp).padding(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) { FaceDot(f, 24.dp); Text("　${f.name}", style = MaterialTheme.typography.labelLarge, color = p.ink) }
+        if (post.images.isNotEmpty()) Pic(post.images.first(), Modifier.size(194.dp).clip(RoundedCornerShape(16.dp)), edge = 480)
+        Text(post.text, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 3, modifier = Modifier.padding(6.dp))
+    }
+}
+
+/** 一段聲音：播放鈕、聲波、秒數。 */
+@Composable
+fun VoicePill(ref: String, seconds: Int, color: Color, modifier: Modifier = Modifier) {
+    val p = LifaTheme.colors
+    val playing by VoiceNotes.playing.collectAsStateWithLifecycle()
+    val on = playing == ref
+    var prog by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(on) { if (!on) prog = 0f; while (on) { prog = VoiceNotes.progress(); delay(80) } }
+    val shape = remember(ref) { val r = kotlin.random.Random(ref.hashCode()); List(22) { 0.25f + r.nextFloat() * 0.75f } }
+    Row(modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(p.mix(color, 0.85f)).clickable(role = Role.Button) { if (!VoiceNotes.toggle(ref)) LifaMessenger.banner("這段錄音的檔案不在了", "聲音筆記", "mic") }.semantics { contentDescription = if (on) "停止" else "播放" }, contentAlignment = Alignment.Center) { LifaIcon(if (on) "pause" else "play", null, size = 20.dp, tint = Color.White) }
+        Row(Modifier.padding(horizontal = 10.dp).size(118.dp, 28.dp), horizontalArrangement = Arrangement.spacedBy(2.5.dp), verticalAlignment = Alignment.CenterVertically) {
+            shape.forEachIndexed { i, v -> Box(Modifier.weight(1f).fillMaxHeight(v).clip(RoundedCornerShape(50)).background(if (on && i <= prog * shape.size) p.inkOf(color) else p.ink3.copy(alpha = 0.45f))) }
+        }
+        Text("%d:%02d".format(seconds / 60, seconds % 60), style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(end = 8.dp))
+    }
+}
+
+@Composable
+private fun MessageMenu(m: SocialMessageEntity, d: TeaData, onClose: () -> Unit) {
+    val p = LifaTheme.colors
+    val ctx = LocalContext.current
+    var edit by remember { mutableStateOf(false) }
+    var sure by remember { mutableStateOf(false) }
+    if (edit) { TextEditSheet("改一下這句", m.text, "收好", onClose, lines = 3) { t -> d.vm.exec { save(m.copy(text = t.trim())) }; onClose() }; return }
+    TeaSheet(onClose) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            REACTIONS.forEach { r ->
+                Box(Modifier.size(50.dp).clip(CircleShape).background(if (m.reaction == r) p.sel else p.surface).clickable { SoundFx.play(Cue.POP); d.vm.exec { save(m.copy(reaction = if (m.reaction == r) "" else r)) }; onClose() }, contentAlignment = Alignment.Center) { LifaIcon(r, null, size = 30.dp) }
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (m.text.isNotBlank()) {
+                ListRow("貼到牆上", subtitle = "變成一則貼文", icon = "leaf", onClick = {
+                    d.vm.exec { save(SocialPostEntity(TimeUtil.newId("sp"), m.author, text = m.text, bg = if (m.author == TeaWho.HER) "#CDEBE4" else "#FBD3DE", state = TeaState.LIVE, source = if (m.author == TeaWho.HER) m.source else "me", at = TimeUtil.nowIso())) }
+                    LifaMessenger.banner("貼到牆上了", d.meta.name, "leaf"); onClose()
+                })
+                ListRow("複製", icon = "memo", onClick = { ShareOut.copy(ctx, m.text, d.meta.name); onClose() })
+                ListRow("改字", icon = "edit", onClick = { edit = true })
+            }
+            if (m.audio.isNotBlank()) ListRow("收進聲音筆記", icon = "mic", onClick = {
+                d.vm.exec { save(RecordEntity(TimeUtil.newId("rc"), Rec.VOICE, title = if (m.author == TeaWho.HER) "她的聲音" else "我的聲音", refId = m.audio, tag = m.author, num = m.seconds.toDouble(), at = TimeUtil.nowIso())) }; onClose()
+            })
+            ListRow(if (sure) "再按一次就拿掉" else "拿掉這句", icon = "x", iconTint = p.coral, onClick = { if (sure) { d.vm.exec { delete(m) }; onClose() } else sure = true })
+        }
+    }
+}
+
+/** 聲音筆記：她聽起來像什麼、想留給她的話，都可以錄下來。 */
+@Composable
+fun TeaVoices(d: TeaData) {
+    val p = LifaTheme.colors
+    val cast = LocalCast.current
+    val list = d.vm.rows("rec_voice") { it.recordDao().observeKind(Rec.VOICE) }
+    var asHer by rememberSaveable { mutableStateOf(false) }
+    var rename by remember { mutableStateOf<RecordEntity?>(null) }
+    val recording by VoiceNotes.recording.collectAsStateWithLifecycle()
+    val mic = rememberMic()
+    Column(Modifier.fillMaxSize()) {
+        TeaTop("聲音筆記", d, icon = "mic")
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.surface).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    SpeakerSwitch(asHer, { asHer = it }, size = 64.dp)
+                    Text(if (asHer) "錄下${cast.her.name}說話的樣子" else "錄一段想說的話", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 10.dp))
+                    Text(if (asHer) "速度、停頓、尾音，用你的嗓子試著學一次。錄音只留在這支手機。" else "給她的，或給以後的自己。錄音只留在這支手機。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(4.dp))
+                    if (recording) RecordBar { got ->
+                        if (got != null) d.vm.exec { save(RecordEntity(TimeUtil.newId("rc"), Rec.VOICE, title = if (asHer) "她的聲音" else "我的聲音", refId = got.first, tag = if (asHer) TeaWho.HER else TeaWho.ME, num = got.second.toDouble(), at = TimeUtil.nowIso())); if (asHer) teaCompany(2) }
+                    } else NookButton("錄一段", { mic() }, Modifier.padding(top = 10.dp), kind = ButtonKind.STAR, icon = "mic", big = true)
+                }
+            }
+            if (list.isEmpty()) item { TeaEmpty("mic", "還沒有聲音", "第一段可以只錄一句「早」。") }
+            list.sortedByDescending { it.at }.forEach { r ->
+                item(key = r.id) {
+                    val f = cast.of(r.tag)
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(f.color, 0.16f)).padding(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FaceDot(f, 34.dp); Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleSmall, color = p.ink); Text(teaAgo(r.at), style = MaterialTheme.typography.labelSmall, color = p.ink3) }
+                            TeaIcon("send", "傳到私訊", mono = true) { d.vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), r.tag, audio = r.refId, seconds = r.num.toInt(), source = if (r.tag == TeaWho.HER) "proxy" else "me", at = TimeUtil.nowIso())) }; d.nav.go("chat") }
+                            TeaIcon("edit", "改名字", mono = true) { rename = r }
+                            TeaIcon("x", "拿掉", mono = true) { LifaMessenger.ask("要拿掉「${r.title}」嗎？", listOf("拿掉", "先留著"), d.meta.name) { i -> if (i == 0) d.vm.exec { delete(r) } } }
+                        }
+                        VoicePill(r.refId, r.num.toInt(), f.color)
+                    }
+                }
+            }
+        }
+    }
+    rename?.let { r -> TextEditSheet("這段叫什麼？", r.title, "收好", { rename = null }, lines = 1) { t -> d.vm.exec { save(r.copy(title = t.trim())) }; rename = null } }
+}

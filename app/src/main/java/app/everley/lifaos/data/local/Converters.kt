@@ -26,6 +26,7 @@ class Converters {
     private val perkList: KSerializer<List<PerkSpec>> = ListSerializer(PerkSpec.serializer())
     private val intMap: KSerializer<Map<String, Int>> = MapSerializer(String.serializer(), Int.serializer())
     private val doubleMap: KSerializer<Map<String, Double>> = MapSerializer(String.serializer(), Double.serializer())
+    private val stringMap: KSerializer<Map<String, String>> = MapSerializer(String.serializer(), String.serializer())
 
     @TypeConverter fun fromStringList(v: List<String>): String = enc(stringList, v)
     @TypeConverter fun toStringList(v: String): List<String> = dec(stringList, v, emptyList())
@@ -46,6 +47,9 @@ class Converters {
 
     @TypeConverter fun fromIntMap(v: Map<String, Int>): String = enc(intMap, v)
     @TypeConverter fun toIntMap(v: String): Map<String, Int> = dec(intMap, v, emptyMap())
+
+    @TypeConverter fun fromStringMap(v: Map<String, String>): String = enc(stringMap, v)
+    @TypeConverter fun toStringMap(v: String): Map<String, String> = dec(stringMap, v, emptyMap())
 
     @TypeConverter fun fromDoubleMap(v: Map<String, Double>): String = enc(doubleMap, v)
     @TypeConverter fun toDoubleMap(v: String): Map<String, Double> = dec(doubleMap, v, emptyMap())

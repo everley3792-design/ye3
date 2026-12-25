@@ -112,6 +112,7 @@ data class MailNpcEntity(
     /** 每天隨機寄出的小紙條語錄 */
     val pool: List<String> = emptyList(),
     val updatedAt: String = "",
+    val avatar: String = "",
 )
 
 /** 好感度解鎖的小劇場台詞。 */

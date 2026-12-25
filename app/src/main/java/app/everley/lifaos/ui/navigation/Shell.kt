@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -63,13 +64,15 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** 按下會縮一下的通用小工具。 */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun Modifier.pressable(onClick: () -> Unit, cue: Cue = Cue.TAP, role: Role = Role.Button): Modifier {
+private fun Modifier.pressable(onClick: () -> Unit, cue: Cue = Cue.TAP, role: Role = Role.Button, onLong: (() -> Unit)? = null): Modifier {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val sc = animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.90f else 1f, if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f), label = "p")
     val fb = rememberTapFeedback(cue)
-    return this.graphicsLayer { scaleX = sc.value; scaleY = sc.value }.clickable(interactionSource = source, indication = null, role = role) { fb(); onClick() }
+    val g = this.graphicsLayer { scaleX = sc.value; scaleY = sc.value }
+    return if (onLong != null) g.combinedClickable(interactionSource = source, indication = null, role = role, onLongClick = onLong) { fb(); onClick() } else g.clickable(interactionSource = source, indication = null, role = role) { fb(); onClick() }
 }
 
 val ENERGY_ICON = mapOf(EnergyMode.LOW to "battery", EnergyMode.STEADY to "leaf", EnergyMode.SURGE to "bolt")
@@ -79,7 +82,7 @@ val ENERGY_ICON = mapOf(EnergyMode.LOW to "battery", EnergyMode.STEADY to "leaf"
  * 右邊是鈴錢、扭蛋券、音效開關、逃離現實。每個畫面都在。
  */
 @Composable
-fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifier: Modifier = Modifier) {
+fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifier: Modifier = Modifier, onMeLong: () -> Unit = onMe) {
     val p = LifaTheme.colors
     val player by vm.player.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
@@ -88,14 +91,11 @@ fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifi
     Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).clip(RoundedCornerShape(50)).background(p.surface)
-                .pressable(onMe).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp)
-                .semantics { contentDescription = "我的護照" },
+                .pressable(onMe, onLong = onMeLong).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp)
+                .semantics { contentDescription = "我的護照，長按換頭像" },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier.size(38.dp).border(2.dp, p.line2, CircleShape).padding(2.dp).clip(CircleShape).background(p.mint).border(1.dp, p.surface, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { app.everley.lifaos.ui.components.Portrait(player.avatar, size = 36.dp, background = p.mint) { Text(player.nickname.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp)) } }
+            app.everley.lifaos.ui.components.MeAvatar(player, 40.dp)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(player.nickname, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

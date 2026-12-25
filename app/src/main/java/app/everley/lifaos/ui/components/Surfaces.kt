@@ -80,10 +80,13 @@ fun PaperBackground(modifier: Modifier = Modifier, motif: String = "growth", con
     val bg = p.mix(app, if (p.isDark) 0.14f else 0.07f, p.appBase)
     val pat = p.mix(app, if (p.isDark) 0.10f else 0.17f, bg)
     val loop = rememberLoop(0f, 1f, 30_000, reverse = false, linear = true)
+    // 底紋一秒只走幾個像素：位置沒有變就不重畫
+    val cellPx = with(androidx.compose.ui.platform.LocalDensity.current) { 76.dp.toPx() }.toInt()
+    val shift = remember(cellPx, loop) { androidx.compose.runtime.derivedStateOf { (loop.value * cellPx).toInt() - cellPx } }
     Box(modifier.fillMaxSize().background(bg).clipToBounds()) {
         androidx.compose.foundation.layout.Spacer(
             Modifier.fillMaxSize()
-                .graphicsLayer { val c = 76.dp.toPx(); val s = c.toInt().toFloat(); translationX = (loop.value - 1f) * s; translationY = (loop.value - 1f) * s }
+                .graphicsLayer { translationX = shift.value.toFloat(); translationY = shift.value.toFloat() }
                 .drawWithCache {
                     val cell = 76.dp.toPx()
                     val one = androidx.compose.ui.graphics.vector.PathParser().parsePathString(Motifs.path(motif)).toPath()
@@ -386,6 +389,7 @@ object Motifs {
         "manifest" -> "M15 3a9.5 9.5 0 1 0 6 13a8 8 0 0 1-6-13zM19.5 2.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"
         "life" -> "M12 3L2 12h3v9h5v-6h4v6h5v-9h3z"
         "letters" -> "M3 5h18l-9 7.5zM2 7l10 8 10-8v12H2z"
+        "tea" -> "M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 9.500h2a2.600 2.600 0 0 1 0 5.200h-2zM8 6c-1-1.300 1-1.800 0-3.200M12 6c-1-1.300 1-1.800 0-3.200"
         "haven" -> "M12 4C5 4 2 10 3 14c2 4 6 6 9 7c3-1 7-3 9-7C22 10 19 4 12 4zM12 8v9M7 9l3 8M17 9l-3 8"
         else -> "M4 20C2 10 8 3 21 3C21 15 15 22 6 19L12 11L4.5 21z"
     }

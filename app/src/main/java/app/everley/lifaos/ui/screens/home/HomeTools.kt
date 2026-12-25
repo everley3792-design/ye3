@@ -1,0 +1,204 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/home/HomeTools.kt
+package app.everley.lifaos.ui.screens.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.data.local.entity.QuestStatus
+import app.everley.lifaos.data.local.entity.TeaState
+import app.everley.lifaos.data.local.entity.TeaWho
+import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.Chip
+import app.everley.lifaos.ui.components.IconCircleButton
+import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.ListRow
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.Portrait
+import app.everley.lifaos.ui.components.squish
+import app.everley.lifaos.ui.navigation.AppRegistry
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.navigation.Hubs
+import app.everley.lifaos.ui.navigation.NavMemory
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.tea.TeaField
+import app.everley.lifaos.ui.screens.tea.TeaSheet
+import app.everley.lifaos.ui.screens.tulpa.RainneDay
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
+
+/** 打得出來的別名：想到哪個詞都找得到。 */
+private val ALIAS = mapOf(
+    "guild" to "任務 待辦 今天 清單 todo", "timers" to "番茄鐘 起步 專注 計時 timer", "bounty" to "委託 接案 commission 稿子 客人", "boss" to "怪物 討伐 共鬥", "shop" to "商店 獎勵 兌換 買",
+    "gacha" to "抽獎 轉蛋", "vault" to "冷靜 想買 購物 慢慢買", "pockets" to "兌換券 口袋", "fortune" to "抽籤 占卜 御神籤 轉盤 吃什麼", "craft" to "合成 碎片", "bag" to "道具 增益", "expedition" to "遠征 睡覺",
+    "skills" to "等級 經驗 exp", "pass" to "賽季 通行證 獎勵", "dex" to "收藏 圖鑑 鳥 羽毛 茶", "stamps" to "簽到 登入", "titles" to "稱號", "genesis" to "數值 調整 倍率", "vocab" to "英文 單字 english 學習", "books" to "閱讀 看書 小說",
+    "override" to "顯化 假設 LOA 4D 3D", "shifting" to "穿梭 DR 腳本 reality", "telekinesis" to "念力 psi 風車", "tarot" to "牌 占卜 儀式 月相 魔法 巫術", "tulpa" to "霖蘅 夥伴 forcing 仙境", "tea" to "霖蘅 貼文 社群 限時 私訊 ig",
+    "crystals" to "水晶 礦石", "oc" to "角色 物種 創作 靈感", "calendar" to "行程 看診 回診 預約", "wallet" to "錢 存款 帳 收入 支出", "pets" to "貓 兔 狗 momo 藥 飼料", "garden" to "種花 花園", "room" to "小屋 房間 裝潢",
+    "affirm" to "肯定語 暗示", "mailbox" to "信 居民 明信片", "chronicle" to "故事 紀錄 詩", "passport" to "頭像 名字 個人檔案 名片 印章", "slipList" to "籤", "sanctuary" to "心情 身體 日記 照顧 清潔", "moodHistory" to "日記 情緒 週報", "escape" to "呼吸 休息 雨聲 白噪音",
+)
+
+/** 首頁搜尋：找 App、任務、貼文、設定，打一兩個字就好。 */
+@Composable
+fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val ctx = LocalContext.current
+    var q by rememberSaveable { mutableStateOf("") }
+    val quests by vm.quests.collectAsStateWithLifecycle()
+    val posts = vm.rows("tea_posts") { it.socialPostDao().observeAll() }
+    val recs = vm.rows("records_all") { it.recordDao().observeAll() }
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(220); runCatching { fr.requestFocus() } }
+    val k = q.trim().lowercase()
+    val apps = remember(k) { if (k.isEmpty()) NavMemory.often(ctx, 8).mapNotNull { AppRegistry.get(it) }.ifEmpty { AppRegistry.apps.take(8) } else AppRegistry.apps.filter { a -> k in a.name.lowercase() || k in a.title.lowercase() || k in ALIAS[a.id].orEmpty().lowercase() || Hubs.get(a.hubId)?.name?.contains(k) == true } }
+    fun go(id: String) { onClose(); scope.open(id) }
+    TeaSheet(onClose) {
+        TeaField(q, { q = it }, "想找什麼？", Modifier.fillMaxWidth().focusRequester(fr), onSend = { apps.firstOrNull()?.let { go(it.id) } })
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
+            if (k.isEmpty()) item { Text("常用", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
+            items(apps, key = { it.id }) { a -> ListRow(a.name, subtitle = Hubs.get(a.hubId)?.name.orEmpty(), icon = a.icon, iconTint = hexColor(a.colorHex), onClick = { go(a.id) }) }
+            if (k.isNotEmpty()) {
+                val qs = quests.filter { it.status == QuestStatus.OPEN && !it.hidden && k in it.title.lowercase() }.take(6)
+                if (qs.isNotEmpty()) item { Text("任務", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
+                items(qs, key = { "q_" + it.id }) { x -> ListRow(x.title, icon = "flag", onClick = { go("guild") }) }
+                val ps = posts.filter { it.state == TeaState.LIVE && k in it.text.lowercase() }.take(5)
+                if (ps.isNotEmpty()) item { Text("茶話", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
+                items(ps, key = { "p_" + it.id }) { x -> ListRow(x.text, icon = "teacup", onClick = { go("tea/post/${x.id}") }) }
+                val rs = recs.filter { it.kind in ROUTE_OF && (k in it.title.lowercase() || k in it.body.lowercase()) }.take(6)
+                if (rs.isNotEmpty()) item { Text("紀錄", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
+                items(rs, key = { "r_" + it.id }) { x -> ListRow(x.title.ifBlank { x.body }, icon = "memo", onClick = { go(ROUTE_OF.getValue(x.kind)) }) }
+                if (apps.isEmpty() && qs.isEmpty() && ps.isEmpty() && rs.isEmpty()) item { Text("沒找到「$q」。換一個字試試？", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(14.dp)) }
+            }
+        }
+    }
+}
+
+/** 搜尋到一筆紀錄時，要打開哪個畫面。 */
+internal val ROUTE_OF = mapOf("form" to "tea/forms", "look" to "passport")
+
+/** 整理首頁：每一區的 App 可以往前移、收起來。收起來只是不顯示，資料都在，搜尋也找得到。 */
+@Composable
+fun ArrangeSheet(onClose: () -> Unit) {
+    val p = LifaTheme.colors
+    val ctx = LocalContext.current
+    var hub by rememberSaveable { mutableStateOf(Hubs.all.first().id) }
+    NavMemory.watch(ctx)
+    TeaSheet(onClose) {
+        Text("整理 App", style = MaterialTheme.typography.titleLarge, color = p.ink)
+        Text("往前移的會排在前面；收起來的不會不見，搜尋還是找得到。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(vertical = 6.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Hubs.all.forEach { h -> Chip(h.name, hub == h.id, { hub = h.id }) } }
+        val list = NavMemory.ordered(ctx, hub, includeHidden = true)
+        Column(Modifier.heightIn(max = 430.dp).fillMaxHeight(0.62f)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(list, key = { it.id }) { a ->
+                    val hid = NavMemory.isHidden(ctx, a.id)
+                    Row(Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.surface).padding(10.dp).graphicsLayer { alpha = if (hid) 0.5f else 1f }, verticalAlignment = Alignment.CenterVertically) {
+                        LifaIcon(a.icon, null, size = 32.dp, tint = hexColor(a.colorHex)); Spacer(Modifier.width(12.dp))
+                        Text(a.name, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f))
+                        NookButton("往前", { NavMemory.moveUp(ctx, hub, a.id) }, kind = ButtonKind.GHOST, small = true, enabled = list.first().id != a.id)
+                        NookButton(if (hid) "放回來" else "收起來", { NavMemory.setHidden(ctx, a.id, !hid) }, kind = if (hid) ButtonKind.LEAF else ButtonKind.SOFT, small = true)
+                    }
+                }
+            }
+        }
+        NookButton("恢復原本的順序", { NavMemory.resetLayout(ctx) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST)
+    }
+}
+
+/** 首頁的霖蘅小卡：此刻她在做什麼、最新的一則、還有幾則等你看。 */
+@Composable
+fun TeaHomeCard(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val tulpas = vm.rows("tulpas") { it.tulpaDao().observeAll() }
+    val posts = vm.rows("tea_posts") { it.socialPostDao().observeAll() }
+    val her = tulpas.firstOrNull { RainneDay.isRainne(it.name) } ?: tulpas.firstOrNull() ?: return
+    val c = hexColor(her.colorHex)
+    val drafts = posts.count { it.state == TeaState.DRAFT }
+    val last = posts.firstOrNull { it.author == TeaWho.HER && it.state == TeaState.LIVE && it.kind != "story" }
+    val hour = remember { java.time.LocalTime.now().hour }
+    val name = her.name.substringBefore(' ')
+    val line = when { drafts > 0 -> "想貼 $drafts 則，等你看過"; last != null && TimeUtil.dateOf(last.at) == TimeUtil.today() -> last.text; RainneDay.isRainne(her.name) -> RainneDay.now(hour, TimeUtil.today().toEpochDay()).second; else -> last?.text ?: "一起貼第一則吧" }
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp).squish(src, 0.97f).clip(RoundedCornerShape(topStart = 34.dp, topEnd = 30.dp, bottomEnd = 36.dp, bottomStart = 30.dp)).background(p.mix(c, 0.2f))
+            .clickable(src, null, role = Role.Button) { SoundFx.play(Cue.OPEN); scope.open(if (drafts > 0) "tea/feed+drafts" else "tea") }.padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Portrait(her.imageUri, size = 52.dp, background = p.mix(c, 0.35f)) { LifaIcon(if (RainneDay.isRainne(her.name)) "fan" else "companion", null, size = 36.dp) }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("$name・茶話", style = MaterialTheme.typography.titleSmall, color = p.ink)
+            Text(line, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (drafts > 0) Box(Modifier.size(30.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) { Text("$drafts", style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color.White) }
+        else LifaIcon("teacup", null, size = 34.dp)
+    }
+}
+
+/** 常用列：照打開的次數排，右邊是搜尋、整理、設定。 */
+@Composable
+fun OftenRow(scope: AppScope, onSearch: () -> Unit, onArrange: () -> Unit) {
+    val p = LifaTheme.colors
+    val ctx = LocalContext.current
+    val apps = remember(scope.vm.quests.value.size) { (NavMemory.often(ctx, 6) + NavMemory.recent(ctx)).distinct().filter { !NavMemory.isHidden(ctx, it) }.mapNotNull { AppRegistry.get(it) }.take(6) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (apps.isEmpty()) Text("常用的 App 會出現在這裡。", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+            apps.forEach { a ->
+                val c = hexColor(a.colorHex)
+                Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(c, 0.16f)).clickable(role = Role.Button) { SoundFx.play(Cue.TAP); scope.open(a.id) }.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LifaIcon(a.icon, null, size = 18.dp, tint = p.mix(c, 0.7f, p.ink)); Spacer(Modifier.width(5.dp))
+                    Text(a.name, style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1)
+                }
+            }
+        }
+        IconCircleButton("search", "搜尋", onSearch, size = 40.dp)
+        Spacer(Modifier.width(4.dp))
+        IconCircleButton("grid", "整理 App", onArrange, size = 40.dp, background = androidx.compose.ui.graphics.Color.Transparent)
+        IconCircleButton("sliders", "設定", { scope.open("settings") }, size = 40.dp, background = androidx.compose.ui.graphics.Color.Transparent)
+    }
+    Spacer(Modifier.height(2.dp))
+}

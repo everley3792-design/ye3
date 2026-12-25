@@ -264,6 +264,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         }
         m.letters.forEach { (who, subject) -> LifaMessenger.banner("$who 寄來一封信：「$subject」", "神秘信箱", "mail") }
         guideAdvance()
+        runCatching { repo.teaScan() }
         LifaQuickWidgetProvider.refreshAll(ctx)
     }
 
@@ -307,8 +308,9 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         repo.rollover()
         repo.tickFate()
         repo.tickExpeditions()
+        runCatching { repo.teaTick() }
         TimerController.reattach(ctx)
-        viewModelScope.launch { kotlinx.coroutines.delay(8_000); runCatching { backup.snapshotIfNeeded() } }  // 每日快照等畫面穩了再寫
+        viewModelScope.launch { kotlinx.coroutines.delay(8_000); runCatching { backup.snapshotIfNeeded(); if (app.everley.lifaos.util.TimeUtil.today().dayOfWeek == java.time.DayOfWeek.MONDAY) backup.cleanMedia() } }  // 每日快照等畫面穩了再寫
         repo.guideEnsureInit()
         val p = repo.player.first()
         if (p.pendingWelcome.isNotBlank()) {

@@ -79,4 +79,26 @@ object Migrations {
             db.execSQL("CREATE TABLE IF NOT EXISTS `room_items` (`id` TEXT NOT NULL, `defId` TEXT NOT NULL, `placed` INTEGER NOT NULL, `x` REAL NOT NULL, `y` REAL NOT NULL, `flip` INTEGER NOT NULL, `z` INTEGER NOT NULL, `obtainedAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
         }
     }
+
+    /** 10.x（版本 3）→ 11（版本 4）：茶話、通用紀錄、個人檔案、收入連動預算。 */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            fun col(table: String, def: String) = db.execSQL("ALTER TABLE `$table` ADD COLUMN $def")
+            listOf("cover", "bio", "statusText", "statusUntil", "appCall", "avatarFrame", "pronoun", "lookId").forEach { col("player_state", "`$it` TEXT NOT NULL DEFAULT ''") }
+            col("player_state", "`herCall` TEXT NOT NULL DEFAULT 'Everley'")
+            col("game_rules", "`budgetMode` TEXT NOT NULL DEFAULT 'income'")
+            col("game_rules", "`budgetIncomeRate` REAL NOT NULL DEFAULT 0.1")
+            col("game_rules", "`mailPerDay` INTEGER NOT NULL DEFAULT 3")
+            col("game_rules", "`fixedMonthlyTwd` INTEGER NOT NULL DEFAULT 0")
+            col("game_rules", "`surgeCoolingHours` INTEGER NOT NULL DEFAULT 72")
+            col("transactions", "`scope` TEXT NOT NULL DEFAULT 'me'")
+            col("cooling_vault", "`image` TEXT NOT NULL DEFAULT ''")
+            col("pets", "`photo` TEXT NOT NULL DEFAULT ''")
+            col("mail_npcs", "`avatar` TEXT NOT NULL DEFAULT ''")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `records` (`id` TEXT NOT NULL, `kind` TEXT NOT NULL, `title` TEXT NOT NULL, `body` TEXT NOT NULL, `images` TEXT NOT NULL, `refId` TEXT NOT NULL, `tag` TEXT NOT NULL, `state` TEXT NOT NULL, `num` REAL NOT NULL, `num2` REAL NOT NULL, `at` TEXT NOT NULL, `until` TEXT NOT NULL, `fav` INTEGER NOT NULL, `sortOrder` INTEGER NOT NULL, `data` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `social_posts` (`id` TEXT NOT NULL, `author` TEXT NOT NULL, `kind` TEXT NOT NULL, `text` TEXT NOT NULL, `images` TEXT NOT NULL, `place` TEXT NOT NULL, `mood` TEXT NOT NULL, `tags` TEXT NOT NULL, `people` TEXT NOT NULL, `bg` TEXT NOT NULL, `card` TEXT NOT NULL, `poll` TEXT NOT NULL, `pollMine` INTEGER NOT NULL, `pollHers` INTEGER NOT NULL, `stickers` TEXT NOT NULL, `likedMe` INTEGER NOT NULL, `likedHer` INTEGER NOT NULL, `saved` TEXT NOT NULL, `highlight` TEXT NOT NULL, `state` TEXT NOT NULL, `source` TEXT NOT NULL, `lineId` TEXT NOT NULL, `pinned` INTEGER NOT NULL, `seen` INTEGER NOT NULL, `minutes` INTEGER NOT NULL, `at` TEXT NOT NULL, `expireAt` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `social_comments` (`id` TEXT NOT NULL, `postId` TEXT NOT NULL, `author` TEXT NOT NULL, `text` TEXT NOT NULL, `sticker` TEXT NOT NULL, `replyTo` TEXT NOT NULL, `liked` INTEGER NOT NULL, `state` TEXT NOT NULL, `source` TEXT NOT NULL, `lineId` TEXT NOT NULL, `at` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `social_messages` (`id` TEXT NOT NULL, `author` TEXT NOT NULL, `text` TEXT NOT NULL, `image` TEXT NOT NULL, `sticker` TEXT NOT NULL, `audio` TEXT NOT NULL, `seconds` INTEGER NOT NULL, `postId` TEXT NOT NULL, `reaction` TEXT NOT NULL, `source` TEXT NOT NULL, `seen` INTEGER NOT NULL, `at` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
+        }
+    }
 }

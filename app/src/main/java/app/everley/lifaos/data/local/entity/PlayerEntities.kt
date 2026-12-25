@@ -74,8 +74,21 @@ data class PlayerStateEntity(
     val restedExp: Int = 0,
     /** 今天換到的肯定語／抽到的占卜等一次性旗標（逗號分隔），例如節日活動進度 */
     val eventFlags: String = "",
-    /** 頭像（data URI） */
+    /** 頭像（data URI、pic:檔名，或 emblem:圖案:底色） */
     val avatar: String = "",
+    // ── v11 個人檔案 ──
+    val cover: String = "",
+    val bio: String = "",
+    /** 目前在做的事；過了 statusUntil 就不顯示 */
+    val statusText: String = "",
+    val statusUntil: String = "",
+    /** 霖蘅怎麼叫你 */
+    val herCall: String = "Everley",
+    /** App 怎麼叫你；空白就用暱稱 */
+    val appCall: String = "",
+    val avatarFrame: String = "",
+    val pronoun: String = "",
+    val lookId: String = "",
 ) {
     companion object { const val PLAYER_ID = "me" }
 }
@@ -144,6 +157,17 @@ data class GameRulesEntity(
     /** 每個沒打開的日子存進休息存摺的 EXP */
     val restedPerDay: Int = 30,
     val restedMax: Int = 240,
+    // ── v11 ──
+    /** income：獎勵預算跟著最近 30 天收入走；fixed：固定用 weeklyBudgetTwd */
+    val budgetMode: String = "income",
+    /** 收入的幾成拿來當獎勵 */
+    val budgetIncomeRate: Double = 0.1,
+    /** 每天最多寄幾封日常小紙條 */
+    val mailPerDay: Int = 3,
+    /** 每月固定支出（電話費、飼料……） */
+    val fixedMonthlyTwd: Int = 0,
+    /** 高能量模式的冷靜時間（小時） */
+    val surgeCoolingHours: Int = 72,
 ) {
     companion object { const val RULES_ID = "rules" }
 }

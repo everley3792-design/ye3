@@ -132,7 +132,7 @@ fun MailboxScreen(scope: AppScope) {
                     app.everley.lifaos.ui.art.PigeonArt(size = 58.dp)
                     Spacer(Modifier.width(10.dp))
                     Text("信鴿送來 $unread 封新信。", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
-                    NookButton("全部讀過", { vm.exec { letters.filter { !it.read }.forEach { l -> readLetter(l.id) } } }, kind = ButtonKind.GHOST, small = true)
+                    NookButton("一鍵收好", { vm.exec { letters.filter { !it.read }.forEach { l -> readLetter(l.id) } } }, kind = ButtonKind.GHOST, small = true)
                 }
             }
             item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption("letter", "信與明信片", "mail"), ChipOption("word", "單字卡", "book")), kind, { kind = it }) }
@@ -156,7 +156,7 @@ fun MailboxScreen(scope: AppScope) {
             item(key = "npc_" + npc.id) {
                 LifaCard(accent = c) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c), contentAlignment = Alignment.Center) { LifaIcon(npc.icon, null, size = 34.dp, tint = androidx.compose.ui.graphics.Color.White) }
+                        app.everley.lifaos.ui.components.Portrait(npc.avatar, size = 64.dp, background = c) { LifaIcon(npc.icon, null, size = 34.dp, tint = androidx.compose.ui.graphics.Color.White) }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(npc.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
@@ -216,16 +216,16 @@ fun MailboxScreen(scope: AppScope) {
         CrudSheet(
             title = if (editNpc == null) "新增居民" else "編輯居民",
             fields = listOf(
-                FieldSpec.Text("name", "名字", required = true),
+                FieldSpec.Picture("avatar", "照片"), FieldSpec.Text("name", "名字", required = true),
                 FieldSpec.Pick("kind", "類型", listOf("future" to "未來的自己", "tulpa" to "Tulpa", "wonder" to "仙境居民", "pets" to "毛孩", "custom" to "自訂").map { app.everley.lifaos.ui.components.Option(it.first, it.second) }),
                 FieldSpec.Pick("tulpaId", "對應 Tulpa（可選）", listOf(app.everley.lifaos.ui.components.Option("", "（無）")) + tulpas.map { app.everley.lifaos.ui.components.Option(it.id, it.name) }),
                 FieldSpec.Pick("icon", "圖示", Opts.icons + listOf("companion", "fan", "person", "crown").map { app.everley.lifaos.ui.components.Option(it, it) }), FieldSpec.ColorPick("colorHex", "代表色"),
                 FieldSpec.Number("affinity", "好感度（0～100）", max = 100.0), FieldSpec.Toggle("autoLetters", "每天自動寄一張小紙條"), FieldSpec.Lines("pool", "小紙條語錄", hint = "一行一則，每天隨機寄一則"),
             ),
-            initial = mapOf("name" to base.name, "kind" to base.kind, "tulpaId" to base.tulpaId, "icon" to base.icon, "colorHex" to base.colorHex, "affinity" to base.affinity, "autoLetters" to base.autoLetters, "pool" to base.pool),
+            initial = mapOf("avatar" to base.avatar, "name" to base.name, "kind" to base.kind, "tulpaId" to base.tulpaId, "icon" to base.icon, "colorHex" to base.colorHex, "affinity" to base.affinity, "autoLetters" to base.autoLetters, "pool" to base.pool),
             onDismiss = { newNpc = false; editNpc = null }, icon = "person", isNew = editNpc == null, note = "放下居民會一併清掉他的台詞。",
             onSave = { v ->
-                vm.save(base.copy(name = v.str("name").trim(), kind = v.str("kind").ifBlank { "custom" }, tulpaId = v.str("tulpaId"), icon = v.str("icon").ifBlank { "star" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }, affinity = v.int("affinity").coerceIn(0, 100), autoLetters = v.bool("autoLetters"), pool = v.list("pool")), v.str("name").trim())
+                vm.save(base.copy(avatar = v.str("avatar"), name = v.str("name").trim(), kind = v.str("kind").ifBlank { "custom" }, tulpaId = v.str("tulpaId"), icon = v.str("icon").ifBlank { "star" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }, affinity = v.int("affinity").coerceIn(0, 100), autoLetters = v.bool("autoLetters"), pool = v.list("pool")), v.str("name").trim())
                 null
             },
             onDelete = editNpc?.let { e -> { vm.delete(e) } },
@@ -250,7 +250,7 @@ private fun NpcAvatar(n: MailNpcEntity, on: Boolean, unread: Boolean, onClick: (
     val c = hexColor(n.colorHex)
     Column(Modifier.width(64.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
-            Box(Modifier.size(54.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (on) c else p.mix(c, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(n.icon, null, size = 28.dp, tint = if (on) androidx.compose.ui.graphics.Color.White else p.inkOf(c)) }
+            app.everley.lifaos.ui.components.Portrait(n.avatar, size = 54.dp, background = if (on) c else p.mix(c, 0.35f)) { LifaIcon(n.icon, null, size = 28.dp, tint = if (on) androidx.compose.ui.graphics.Color.White else p.inkOf(c)) }
             if (unread) Box(Modifier.align(Alignment.TopEnd).size(14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.coral))
         }
         Text(n.name.substringBefore(' '), style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
@@ -379,6 +379,15 @@ private fun ChronCard(c: app.everley.lifaos.data.local.entity.ChronicleEntity, s
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PassportScreen(scope: AppScope) {
+    var page by rememberSaveable { mutableStateOf(if (scope.sub == "stamps") "stamps" else "me") }
+    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("me", "我", "person"), ChipOption("stamps", "印章", "stamp")), page, { page = it }) }
+    if (page == "me") app.everley.lifaos.ui.screens.me.MePage(scope, tabs) else StampPage(scope, tabs)
+}
+
+/** 成就印章。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StampPage(scope: AppScope, tabs: @Composable () -> Unit) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val player by vm.player.collectAsStateWithLifecycle()
@@ -393,6 +402,7 @@ fun PassportScreen(scope: AppScope) {
     val shown = when (filter) { "got" -> list.filter { it.unlockedAt.isNotBlank() }; "next" -> list.filter { it.unlockedAt.isBlank() }.sortedByDescending { a -> if (a.gte <= 0) 0f else (progress[a.stat] ?: 0).toFloat() / a.gte }; else -> list }
 
     ScreenList {
+        item { tabs() }
         item {
             LifaCard(accent = p.wood) {
                 Text("${player.nickname} 的護照", style = MaterialTheme.typography.titleLarge, color = p.ink)

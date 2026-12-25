@@ -14,3 +14,6 @@ captures/
 
 # 可公開的拋棄式 debug 金鑰：讓每次 CI 編出的 APK 都能覆蓋安裝
 !app/lifa-debug.keystore
+
+__pycache__/
+*.pyc

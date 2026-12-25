@@ -239,13 +239,16 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
     private suspend fun deliverDailyLetters(today: String): Int {
         var n = 0
         val letters = db.mailLetterDao().getAll()
-        for (npc in db.mailNpcDao().getAll()) {
-            if (!npc.autoLetters || npc.lastLetterDate == today || npc.pool.isEmpty()) continue
-            if (letters.count { it.npcId == npc.id && !it.read } >= 3) continue
+        // 一天最多寄幾封（預設 3），居民輪流寫；信箱裡沒看的已經很多，就先不寄
+        val cap = loadRules().mailPerDay.coerceIn(0, 20)
+        if (letters.count { !it.read } >= cap * 3) return 0
+        val turn = db.mailNpcDao().getAll().filter { x -> x.autoLetters && x.lastLetterDate != today && x.pool.isNotEmpty() && letters.count { it.npcId == x.id && !it.read } < 2 }.shuffled(random).sortedBy { it.lastLetterDate }.take(cap)
+        for (npc in turn) {
+            val said = letters.filter { it.npcId == npc.id }.takeLast(npc.pool.size / 2).map { it.body }.toSet()
             db.mailLetterDao().upsert(
                 MailLetterEntity(
                     TimeUtil.newId("ml"), npc.id, npc.name, "letter", "${npc.name} 的小紙條",
-                    npc.pool.random(random), TimeUtil.nowIso(), false, "", TimeUtil.nowIso(),
+                    npc.pool.filter { it !in said }.ifEmpty { npc.pool }.random(random), TimeUtil.nowIso(), false, "", TimeUtil.nowIso(),
                 ),
             )
             db.mailNpcDao().upsert(npc.copy(lastLetterDate = today, updatedAt = TimeUtil.nowIso()))

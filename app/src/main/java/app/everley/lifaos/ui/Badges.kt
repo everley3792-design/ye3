@@ -50,5 +50,6 @@ internal fun badgeFlow(repo: LifaRepository, prefs: Flow<UserPrefs>): Flow<Map<S
             "stamps" to ms,
         )
     }
-    return combine(a, b, c) { x, y, z -> x + y + z }.distinctUntilChanged()
+    val tea = combine(db.socialPostDao().observeDrafts(), db.socialCommentDao().observeDrafts()) { x, y -> mapOf("tea" to (x + y).coerceAtMost(9)) }
+    return combine(a, b, c, tea) { x, y, z, t -> x + y + z + t }.distinctUntilChanged()
 }

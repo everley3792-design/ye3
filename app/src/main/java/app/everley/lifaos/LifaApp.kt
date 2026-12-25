@@ -19,6 +19,9 @@ class LifaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        app.everley.lifaos.ui.components.PicStore.init(this)
+        app.everley.lifaos.audio.VoiceNotes.init(this)
+        app.everley.lifaos.data.repository.TeaBook.init(this)
         container = AppContainer(this)
         LifaNotifications.ensureChannels(this)
         container.appScope.launch {

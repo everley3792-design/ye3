@@ -342,7 +342,7 @@ fun PetsScreen(scope: AppScope) {
                 val full = pet.careActs.isNotEmpty() && pet.careActs.all { it in done }
                 LifaCard(accent = if (full) p.leaf else hexColor(pet.colorHex)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LifaIcon(if (full) "heart" else "paw", null, size = 24.dp, tint = p.ink2)
+                        app.everley.lifaos.ui.components.Portrait(pet.photo, size = 52.dp, background = p.mix(hexColor(pet.colorHex), 0.3f)) { LifaIcon(when (pet.species) { "cat" -> "cat"; "rabbit" -> "rabbit"; else -> "paw" }, null, size = 36.dp) }
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(pet.name + if (pet.isGroup) "（${pet.count} 隻）" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
@@ -373,14 +373,14 @@ fun PetsScreen(scope: AppScope) {
         CrudSheet(
             title = if (editing == null) "新增毛孩" else "編輯毛孩",
             fields = listOf(
-                FieldSpec.Text("name", "名字（或群組名）", required = true),
+                FieldSpec.Picture("photo", "照片"), FieldSpec.Text("name", "名字（或群組名）", required = true),
                 FieldSpec.Pick("species", "種類", listOf(Option("cat", "貓"), Option("dog", "狗"), Option("rabbit", "兔子"), Option("other", "其他"))),
                 FieldSpec.Text("sex", "性別"), FieldSpec.Toggle("isGroup", "這是一群（一起照顧）"), FieldSpec.Number("count", "幾隻", min = 1.0, max = 99.0),
                 FieldSpec.Chips("careActs", "每天的照護", PET_ACTS.map { Option(it.first, it.second) }), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
             ),
-            initial = mapOf("name" to base.name, "species" to base.species, "sex" to base.sex, "isGroup" to base.isGroup, "count" to base.count, "careActs" to base.careActs, "colorHex" to base.colorHex, "note" to base.note),
+            initial = mapOf("photo" to base.photo, "name" to base.name, "species" to base.species, "sex" to base.sex, "isGroup" to base.isGroup, "count" to base.count, "careActs" to base.careActs, "colorHex" to base.colorHex, "note" to base.note),
             onDismiss = { creating = false; editing = null }, icon = "paw", isNew = editing == null,
-            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), species = v.str("species").ifBlank { "cat" }, sex = v.str("sex"), isGroup = v.bool("isGroup"), count = v.int("count").coerceAtLeast(1), careActs = v.list("careActs"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, note = v.str("note")), v.str("name").trim()); null },
+            onSave = { v -> vm.save(base.copy(photo = v.str("photo"), name = v.str("name").trim(), species = v.str("species").ifBlank { "cat" }, sex = v.str("sex"), isGroup = v.bool("isGroup"), count = v.int("count").coerceAtLeast(1), careActs = v.list("careActs"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, note = v.str("note")), v.str("name").trim()); null },
             onDelete = editing?.let { e -> { vm.delete(e) } },
         )
     }

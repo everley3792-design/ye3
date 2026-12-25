@@ -100,8 +100,16 @@ object LifaNotifications {
         return PendingIntent.getBroadcast(context, requestCode, intent, flags())
     }
 
-    private fun notify(context: Context, id: Int, builder: NotificationCompat.Builder) {
+    /** 開了「通知不顯示內容」就只說有新消息，按了進來才看得到。 */
+    fun quiet(context: Context, b: NotificationCompat.Builder): NotificationCompat.Builder {
+        val on = runCatching { kotlinx.coroutines.runBlocking { app.everley.lifaos.LifaApp.container(context).prefs.current().quietNotify } }.getOrDefault(false)
+        if (!on) return b
+        return b.setContentTitle("Lifa").setContentText("有新消息").setStyle(null).clearActions().setVisibility(NotificationCompat.VISIBILITY_SECRET)
+    }
+
+    internal fun notify(context: Context, id: Int, builder: NotificationCompat.Builder) {
         if (!canPost(context)) return
+        quiet(context, builder)
         try {
             NotificationManagerCompat.from(context).notify(id, builder.build())
         } catch (_: SecurityException) {
@@ -176,7 +184,7 @@ object LifaNotifications {
         val b = NotificationCompat.Builder(context, CH_BACKUP)
             .setSmallIcon(R.drawable.ic_stat_lifa)
             .setContentTitle("該幫小島拍一張快照了")
-            .setContentText("匯出一份 JSON 備份，資料就多一層保護。點這裡打開設定。")
+            .setContentText("匯出一份備份檔，資料就多一層保護。點這裡打開設定。")
             .setContentIntent(openApp(context, route = "settings/backup", requestCode = ID_BACKUP))
             .addAction(0, "過幾天再說", later)
             .setAutoCancel(true)
