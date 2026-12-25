@@ -209,6 +209,7 @@ private fun ArtEditor(vm: LifaViewModel, w: RecordEntity, isNew: Boolean, onClos
 // ───────────────────────────── 三條線 ─────────────────────────────
 
 /** 三條線練習：每天一題，從三條線開始，畫完三條就算完成。 */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PracticeScreen(scope: AppScope) {
     val vm = scope.vm
@@ -244,8 +245,20 @@ fun PracticeScreen(scope: AppScope) {
                     Column(Modifier.weight(1f)) { Text("今天畫「${q.name}」", style = MaterialTheme.typography.titleLarge, color = p.ink); Text("三條就算完成", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
                     NookButton("換一題", { skip++; st.clear() }, kind = ButtonKind.GHOST, icon = "refresh", small = true)
                 }
-                q.lines.forEachIndexed { i, l -> Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(28.dp).clip(CircleShape).background(if (st.count > i) p.leaf else p.surface2), contentAlignment = Alignment.Center) { if (st.count > i) LifaIcon("check", null, size = 17.dp, tint = Color.White) else Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = p.ink2) }; Text("　$l", style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
-                Hint("還想畫的話：${q.more}", Modifier.padding(top = 10.dp))
+                FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    q.lines.forEachIndexed { i, l ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(24.dp).clip(CircleShape).background(if (st.count > i) p.leaf else p.surface2), contentAlignment = Alignment.Center) { if (st.count > i) LifaIcon("check", null, size = 15.dp, tint = Color.White) else Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = p.ink2) }
+                            Text(l, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(start = 7.dp))
+                        }
+                    }
+                }
+                // 按鈕放在畫布上面：畫完不用往下滑，也不會為了找按鈕多畫一條
+                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val left = 3 - st.count
+                    NookButton(if (left > 0) "再 $left 條就好" else "畫好了", { keep(false) }, Modifier.weight(1f), kind = if (left > 0) ButtonKind.SOFT else ButtonKind.LEAF, icon = if (left > 0) "brush" else "check")
+                    if (left <= 0) NookButton("也收進作品", { keep(true) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "palette")
+                }
             }
         }
         item(key = "pad") {
@@ -255,12 +268,7 @@ fun PracticeScreen(scope: AppScope) {
             }
         }
         item { SketchTools(st) }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NookButton("畫好了", { keep(false) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
-                NookButton("也收進作品", { keep(true) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "palette")
-            }
-        }
+        item { Hint("還想畫的話：${q.more}") }
         item { NookButton("我畫在別的地方，三條畫完了", { vm.act("今天的三條線", "brush") { save(RecordEntity(TimeUtil.newId("pr"), Rec.PRACTICE, title = q.name, num = 3.0, at = TimeUtil.nowIso())); artPractice(10, "三條線") }; skip++ }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST) }
         if (logs.isNotEmpty()) {
             item { SectionHeader("畫過 ${logs.size} 次・這個月 ${month.size} 次") }

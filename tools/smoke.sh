@@ -151,7 +151,7 @@ part11() {
   go weekly; up 1700 700; shot 116_weekly_b; for _ in 1 2 3; do tap_text "排成一頁給醫師" && break; up 1700 900; done; sleep 2; shot 116_doctor; back
   go boat; for _ in 1 2 3; do tap_text "上船，坐十五分鐘" && break; up 1600 1200; done; sleep 4; go boat; shot 117_boat
   alive "11 interactions"
-  go practice; shot 120_practice; adb shell input swipe 300 900 700 1100 400; adb shell input swipe 320 1000 720 960 400; adb shell input swipe 420 860 460 1180 400; sleep 1; shot 120_practice_drawn; for _ in 1 2 3; do tap_text "畫好了" && break; up 1700 1200; done; sleep 2; shot 120_practice_done
+  go practice; shot 120_practice; adb shell input swipe 300 1400 700 1700 400; adb shell input swipe 320 1500 720 1460 400; adb shell input swipe 420 1360 460 1680 400; sleep 1; shot 120_practice_drawn; tap_text "畫好了" || echo "MISS practice done"; sleep 2; shot 120_practice_done
   go art; shot 121_art; tap_text "放一張作品進來" || echo "MISS art add"; sleep 2; shot 121_art_add; back
   go batch; shot 122_batch; tap_text "開新的一批" || echo "MISS batch"; sleep 2; shot 122_batch_new; back
   for t in price say post folio abroad; do go "desk/$t"; shot "123_desk_$t"; up; shot "123_desk_${t}_b"; done

@@ -181,7 +181,7 @@ private fun SayTool(vm: LifaViewModel) {
         ChoiceChipRow(ArtDesk.SAY_KINDS.map { ChipOption(it, it) }, kind, { kind = it })
         SegTabs(listOf(ChipOption("zh", "中文"), ChipOption("en", "English")), if (en) "en" else "zh", { en = it == "en" })
         ArtDesk.SAYS.filter { it.kind == kind }.forEach { s ->
-            val t = ArtDesk.fill(if (en) s.en else s.zh, if (en) "(title)" else "（作品名）", "", "", if (en) "(amount)" else "（金額）", if (en) "(date)" else "（日期）")
+            val t = ArtDesk.fill(if (en) s.en else s.zh, if (en) "(title)" else "（作品名）", "", "", if (en) "(amount)" else "（金額）", if (en) "(date)" else "（日期）").replace(" （", "（").replace("） ", "）")
             LifaCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Text(s.tone, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f)); NookButton("複製", { ShareOut.copy(ctx, t, "句庫") }, kind = ButtonKind.LEAF, icon = "memo", small = true); NookButton("改成我的", { edit = RecordEntity(TimeUtil.newId("ph"), Rec.PHRASE, title = "$kind・${s.tone}", body = t, tag = "work", at = TimeUtil.nowIso()) }, kind = ButtonKind.GHOST, small = true) }
                 Text(t, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 6.dp))
