@@ -89,7 +89,7 @@ fun FoodScreen(scope: AppScope) {
 private fun needs(d: RecordEntity) = d.d("need").split('、', ',', '，').map { it.trim() }.filter { it.isNotEmpty() }
 private fun match(need: String, stock: RecordEntity) = need in stock.title || stock.title in need
 /** 還有幾天到期；沒填日期就是 null。 */
-private fun daysLeft(r: RecordEntity): Long? = runCatching { LocalDate.parse(r.until.take(10)) }.getOrNull()?.let { TimeUtil.daysBetween(TimeUtil.today(), it) }
+internal fun daysLeft(r: RecordEntity): Long? = runCatching { LocalDate.parse(r.until.take(10)) }.getOrNull()?.let { TimeUtil.daysBetween(TimeUtil.today(), it) }
 private fun price(d: RecordEntity) = if (d.tag == "home") "在家" else if (d.num > 0) "約 ${GameMath.formatNt(d.num.toLong())}" else "出門"
 private fun effort(d: RecordEntity) = when (d.num2.toInt()) { 1 -> "不太用動"; 2 -> "動一下"; else -> "有力氣再做" }
 
@@ -131,7 +131,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
     val foods = vm.rows("excludedFoods") { it.excludedFoodDao().observeAll() }
     val filter = remember(foods) { FoodFilter(foods) }
     val prefs by vm.prefs.collectAsStateWithLifecycle()
-    val chosen = vm.recs("meta").firstOrNull { it.id == FOOD_NOW }?.let { m -> dishes.firstOrNull { it.id == m.refId } }
+    val chosen = vm.recs("meta").firstOrNull { it.id == FOOD_NOW && TimeUtil.dateOf(it.at) == TimeUtil.today() }?.let { m -> dishes.firstOrNull { it.id == m.refId } }
     var cost by rememberSaveable { mutableStateOf("all") }
     var power by rememberSaveable { mutableIntStateOf(0) }
     val pw = if (power > 0) power else when (prefs.energy) { EnergyMode.LOW -> 1; EnergyMode.SURGE -> 3; else -> 2 }

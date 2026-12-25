@@ -158,6 +158,8 @@ suspend fun LifaRepository.teaScan() {
         when (r.kind) {
             Rec.CRAVE -> if (r.state == "passed") ev += "boat"
             Rec.DAYDONE -> ev += "rest"; Rec.SCHOOL -> if (r.state == "built") ev += "school"; Rec.DEX -> ev += "dex"
+            // 點子庫：每天第一次做的那一下會留一筆 kitday
+            "kitday" -> when (r.tag) { "comic" -> ev += "comic"; "novel" -> ev += "novel"; "palette" -> ev += "color"; "stay" -> ev += "stay"; "lamp" -> ev += "mush"; "place" -> ev += "outing"; "food" -> ev += "eat" }
             Rec.ARTWORK, Rec.PRACTICE -> ev += "art"; Rec.CORNER -> ev += "clean"; Rec.EVIDENCE -> ev += "affirm"; Rec.CARE -> ev += "care"
         }
     }

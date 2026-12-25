@@ -40,7 +40,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24（versionName 9.0.0，資料庫版本 3） |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 12.3.0，資料庫版本 4） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |

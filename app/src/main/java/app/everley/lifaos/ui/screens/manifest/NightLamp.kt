@@ -65,6 +65,7 @@ import app.everley.lifaos.data.repository.LAMP_NOW
 import app.everley.lifaos.data.repository.LampNight
 import app.everley.lifaos.data.repository.lampCollect
 import app.everley.lifaos.data.repository.lampCount
+import app.everley.lifaos.data.repository.lampKinds
 import app.everley.lifaos.data.repository.lampMinutes
 import app.everley.lifaos.data.repository.lampOn
 import app.everley.lifaos.ui.components.BarsTone
@@ -86,9 +87,10 @@ import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.delay
 
 /** 畫一朵蘑菇：[x] 是中線，[base] 是腳底，[h] 是全高。silhouette 有給就只畫影子。 */
-internal fun DrawScope.mush(m: LivingBook.Mush, x: Float, base: Float, h: Float, silhouette: Color? = null) {
+internal fun DrawScope.mush(m: LivingBook.Mush, x: Float, base: Float, h: Float, silhouette: Color? = null, onLight: Boolean = false) {
     val cap = silhouette ?: hexColor(m.cap)
-    val stem = silhouette ?: hexColor(m.stem)
+    // 放在奶油色的格子上時，菇柄要深一點才看得見
+    val stem = silhouette ?: hexColor(m.stem).let { if (onLight) lerp(it, hexColor(m.cap), 0.24f) else it }
     val spot = silhouette ?: hexColor(m.spot)
     val w = h * when (m.shape) { 2 -> 0.98f; 1 -> 0.70f; 3 -> 0.62f; else -> 0.82f }
     val capH = h * when (m.shape) { 2 -> 0.34f; 1 -> 0.62f; 3 -> 0.58f; else -> 0.52f }
@@ -118,14 +120,11 @@ internal fun DrawScope.mush(m: LivingBook.Mush, x: Float, base: Float, h: Float,
 
 /** 十二朵的位置（0..1）和大小，前面的比較大。 */
 private val SPOTS = listOf(Triple(0.24f, 0.90f, 0.30f), Triple(0.78f, 0.92f, 0.27f), Triple(0.40f, 0.97f, 0.20f), Triple(0.64f, 0.98f, 0.18f), Triple(0.12f, 0.97f, 0.18f), Triple(0.90f, 0.985f, 0.17f), Triple(0.52f, 0.985f, 0.13f), Triple(0.32f, 0.985f, 0.12f), Triple(0.71f, 0.985f, 0.12f), Triple(0.05f, 0.985f, 0.12f), Triple(0.19f, 0.99f, 0.10f), Triple(0.84f, 0.99f, 0.10f))
-/** 今晚會長哪些：同一個晚上看到的順序都一樣。 */
-private fun tonight(seed: String): List<LivingBook.Mush> = LivingBook.mushrooms.shuffled(kotlin.random.Random(seed.hashCode()))
-
 /** 一小片夜裡的苔蘚地。grown 是長好幾朵，next 是下一朵長到哪裡。 */
 @Composable
-private fun Terrarium(seed: String, grown: Int, next: Float, modifier: Modifier) {
+private fun Terrarium(seed: String, seen: Set<String>, grown: Int, next: Float, modifier: Modifier) {
     val glow = rememberLoop(0.75f, 1f, 2600)
-    val kinds = remember(seed) { tonight(seed) }
+    val kinds = remember(seed, seen) { lampKinds(seed, seen).map { LivingBook.mush(it) } }
     val pop = remember { Animatable(0f) }
     val motion = LifaTheme.motion.enabled
     LaunchedEffect(Unit) { if (motion) pop.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessVeryLow)) else pop.snapTo(1f) }
@@ -168,7 +167,7 @@ internal fun LampTab(scope: AppScope, tabs: @Composable () -> Unit) {
         item(key = "lamp") {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(if (lamp != null) Color(0xFF1C2240) else p.surface).padding(12.dp)) {
                 if (lamp == null) Pic("art:mush_lamp", Modifier.fillMaxWidth().aspectRatio(1.45f).clip(RoundedCornerShape(28.dp)), edge = 820)
-                else Terrarium(lamp.at, n, (min % 45) / 45f, Modifier.fillMaxWidth().aspectRatio(1.15f).clip(RoundedCornerShape(28.dp)))
+                else Terrarium(lamp.at, seen.keys, n, (min % 45) / 45f, Modifier.fillMaxWidth().aspectRatio(1.15f).clip(RoundedCornerShape(28.dp)))
                 Text(if (lamp == null) "睡眠小燈" else if (n == 0) "剛冒出第一顆頭" else "長了 $n 朵", style = MaterialTheme.typography.headlineSmall, color = if (lamp != null) Color(0xFFFFE9B8) else p.ink, modifier = Modifier.padding(start = 6.dp, top = 12.dp))
                 Text(if (lamp == null) "開燈、放下手機，蘑菇就會自己長。半夜拿起來看，也不會少一朵。" else "燈開了 ${hours(min)}" + if (n in 1..11) "，再 ${45 - min % 45} 分鐘長下一朵" else if (n >= 12) "，床邊已經是一片森林" else "，放下手機就好", style = MaterialTheme.typography.bodyMedium, color = if (lamp != null) Color(0xFFC9CFF6) else p.ink2, modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 12.dp))
                 if (lamp == null) NookButton("開燈，去睡", { SoundFx.play(Cue.SOFT); vm.exec { lampOn() }; stage = true }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon", big = true)
@@ -186,7 +185,7 @@ internal fun LampTab(scope: AppScope, tabs: @Composable () -> Unit) {
                         val c = seen[m.id] ?: 0
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(p.surface).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             val sil = p.mix(p.ink, 0.14f)
-                            Canvas(Modifier.size(74.dp)) { mush(m, size.width / 2, size.height * 0.96f, size.height * 0.86f, if (c > 0) null else sil) }
+                            Canvas(Modifier.size(74.dp)) { mush(m, size.width / 2, size.height * 0.96f, size.height * 0.86f, if (c > 0) null else sil, onLight = !p.isDark) }
                             Text(if (c > 0) m.name else "？", style = MaterialTheme.typography.labelLarge, color = if (c > 0) p.ink else p.ink3, modifier = Modifier.padding(top = 4.dp))
                             if (c > 0) Text(m.line, style = MaterialTheme.typography.labelSmall, color = p.ink2, textAlign = TextAlign.Center)
                         }
@@ -203,7 +202,7 @@ internal fun LampTab(scope: AppScope, tabs: @Composable () -> Unit) {
             }
         }
     }
-    if (stage && lamp != null) LampStage(lamp.at) { stage = false }
+    if (stage && lamp != null) LampStage(lamp.at, seen.keys) { stage = false }
     got?.let { r ->
         app.everley.lifaos.ui.components.StageOverlay({ got = null }, tint = Color(0xFF1C2240)) {
             Text("昨晚長了 ${r.kinds.size} 朵", style = MaterialTheme.typography.headlineMedium, color = Color(0xFFFFE9B8))
@@ -216,7 +215,7 @@ internal fun LampTab(scope: AppScope, tabs: @Composable () -> Unit) {
 
 /** 全暗的畫面：說一句話、亮度降到最低，螢幕交給系統自己關。 */
 @Composable
-private fun LampStage(at: String, onClose: () -> Unit) {
+private fun LampStage(at: String, seen: Set<String>, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BarsTone(true)
         BackHandler { onClose() }
@@ -231,7 +230,7 @@ private fun LampStage(at: String, onClose: () -> Unit) {
         LaunchedEffect(wake) { dim.snapTo(0f); light(0.12f); delay(9_000); dim.animateTo(1f, tween(9_000, easing = LinearEasing)); light(0.01f) }
         DisposableEffect(Unit) { onDispose { light(-1f) } }
         Box(Modifier.fillMaxSize().background(Color(0xFF10142A)).clickable(remember { MutableInteractionSource() }, null, onClickLabel = "亮一下") { wake++; Haptics.tick(ctx) }) {
-            Terrarium(at, lampCount(r), (r % 45) / 45f, Modifier.align(Alignment.Center).fillMaxWidth().aspectRatio(0.86f))
+            Terrarium(at, seen, lampCount(r), (r % 45) / 45f, Modifier.align(Alignment.Center).fillMaxWidth().aspectRatio(0.86f))
             Column(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 74.dp, start = 34.dp, end = 34.dp).graphicsLayer { alpha = 1f - dim.value * 0.9f }, horizontalAlignment = Alignment.CenterHorizontally) { Text(line, style = MaterialTheme.typography.titleLarge, color = Color(0xFFFFE9B8), textAlign = TextAlign.Center) }
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = dim.value * 0.82f }.background(Color.Black))
             NookButton("回到 App", onClose, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 26.dp).graphicsLayer { alpha = 1f - dim.value }, kind = ButtonKind.GHOST, small = true)

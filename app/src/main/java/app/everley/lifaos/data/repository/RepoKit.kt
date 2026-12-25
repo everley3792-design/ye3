@@ -88,6 +88,18 @@ fun lampMinutes(r: RecordEntity?): Int {
 /** 每 45 分鐘一朵，最多 12 朵。中途拿起手機不會少。 */
 fun lampCount(minutes: Int): Int = (minutes / 45).coerceIn(0, 12)
 
+/**
+ * 這個晚上會長哪十二朵：畫面上看到的和早上收到的是同一批。
+ * 第一朵一定是沒見過的，睡得久（第八朵）再多一種；其他是老朋友。
+ */
+fun lampKinds(at: String, seen: Set<String>): List<String> {
+    val all = app.everley.lifaos.data.content.LivingBook.mushrooms.map { it.id }.shuffled(kotlin.random.Random(at.hashCode()))
+    val fresh = all.filter { it !in seen }
+    val old = all.filter { it in seen }
+    val pool = (if (old.size >= 3) old else old + fresh.drop(2).take(3 - old.size)).ifEmpty { all }
+    return List(12) { i -> when (i) { 0 -> fresh.getOrNull(0) ?: all[0]; 7 -> fresh.getOrNull(1) ?: all[1]; else -> pool[(i * 5 + 1) % pool.size] } }
+}
+
 suspend fun LifaRepository.lampOn() {
     if (db.recordDao().getById(LAMP_NOW)?.state == "on") return
     db.recordDao().upsert(RecordEntity(LAMP_NOW, "meta", state = "on", at = TimeUtil.nowIso()))
@@ -99,8 +111,7 @@ suspend fun LifaRepository.lampCollect(): LampNight? = db.withTransaction {
     val min = lampMinutes(now)
     val n = lampCount(min)
     val seen = db.recordDao().getKind(KitRec.LAMP).flatMap { it.d("kinds").split(',') }.filter { it.isNotBlank() }.toSet()
-    val all = app.everley.lifaos.data.content.LivingBook.mushrooms.map { it.id }
-    val kinds = List(n) { i -> if (i == 0) (all - seen).randomOrNull(random) ?: all.random(random) else all.random(random) }
+    val kinds = lampKinds(now.at, seen).take(n)
     db.recordDao().deleteById(LAMP_NOW)
     if (n == 0) return@withTransaction LampNight(min, emptyList(), emptyList(), Gain())
     db.recordDao().upsert(RecordEntity(TimeUtil.newId("nl"), KitRec.LAMP, title = TimeUtil.todayKey(), num = n.toDouble(), num2 = min.toDouble(), at = now.at, updatedAt = TimeUtil.nowIso()).with("kinds" to kinds.joinToString(",")))

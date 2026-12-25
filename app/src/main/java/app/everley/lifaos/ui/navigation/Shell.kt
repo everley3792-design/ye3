@@ -271,7 +271,7 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
         contentAlignment = Alignment.Center,
     ) {
-        val ring: Dp = 300.dp
+        val ring: Dp = 318.dp
         Box(
             Modifier.size(ring).graphicsLayer { scaleX = open; scaleY = open; alpha = open.coerceIn(0f, 1f) }.clip(CircleShape).background(p.surface.copy(alpha = 0.9f)).padTrap(),
             contentAlignment = Alignment.Center,
@@ -281,7 +281,7 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
                 val on = i == sel
                 val sc by animateFloatAsState(if (on) 1.2f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "ri")
                 Box(
-                    Modifier.offset(x = (105 * cos(a)).dp, y = (105 * sin(a)).dp).size(58.dp).scale(sc)
+                    Modifier.offset(x = (114 * cos(a)).dp, y = (114 * sin(a)).dp).size(58.dp).scale(sc)
                         .then(if (on) Modifier.border(4.dp, p.sel, CircleShape) else Modifier)
                         .clip(CircleShape).background(it.bg)
                         .clickable { if (sel != i) { sel = i; SoundFx.play(Cue.TAP) } else { onClose(); it.action() } }

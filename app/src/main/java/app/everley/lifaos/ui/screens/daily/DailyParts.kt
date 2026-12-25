@@ -88,11 +88,13 @@ fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
     val low = vm.recs(app.everley.lifaos.data.local.entity.Rec.FEED).mapNotNull { f -> app.everley.lifaos.data.repository.feedDays(f)?.takeIf { it <= 5 }?.let { f to it } }
     val meta = vm.recs("meta")
     val shrooms = meta.firstOrNull { it.id == app.everley.lifaos.data.repository.LAMP_NOW && it.state == "on" }?.let { app.everley.lifaos.data.repository.lampCount(app.everley.lifaos.data.repository.lampMinutes(it)) } ?: 0
+    val soon = vm.recs(app.everley.lifaos.data.repository.KitRec.FRIDGE).filter { (daysLeft(it) ?: 9L) in 0L..1L }.minByOrNull { daysLeft(it) ?: 9L }
     val stay = vm.recs(app.everley.lifaos.data.repository.KitRec.STAY).firstOrNull { it.state == "in" }
     val term = androidx.compose.runtime.remember(today) { app.everley.lifaos.data.content.SolarTerms.on(TimeUtil.today()) }
     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         if (heat) LyingCard(vm)
         if (shrooms > 0) NoteRow("mushroom", "床邊長了 $shrooms 朵蘑菇", "起床的話來收") { scope.open("sats/lamp") }
+        soon?.let { f -> NoteRow("snow", "${f.title}${if (f.d("guess") == "1") "大概" else ""}${if (daysLeft(f) == 0L) "今天" else "明天"}到期", "可以先吃它") { scope.open("food/fridge") } }
         stay?.let { r -> NoteRow("hotel", "你住在${r.title.substringBefore('，')}", r.body) { scope.open("outing/stay") } }
         term?.let { t -> NoteRow("leaf", "今天是${t.name}", "${t.line}配一杯${t.tea}。") { scope.open("crystals") } }
         low.forEach { (f, d) -> NoteRow("bag", "${f.title}還能吃 $d 天", "可以準備買了") { scope.open("pets/feed") } }

@@ -212,6 +212,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                 listOf(
                     RingItem("立即覆寫", "wand", p.indigo, Color.White) { openApp("override") },
                     RingItem("5 分鐘起步", "bolt", p.star, Color(0xFF5A4300)) { vm.startStarter(); openApp("timers") },
+                    RingItem("先丟一件", "tray", Color(0xFFF7C873), Color(0xFF5A4300)) { openApp("inbox") },
                     RingItem("快速記一筆", "wallet", p.wood, Color.White) { quickTx = true },
                     RingItem("逃離現實", "umbrella", p.ice, Color(0xFF0B4C52)) { openApp("escape") },
                     RingItem("任務公會", "flag", p.mint, Color.White) { openApp("guild") },

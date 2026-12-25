@@ -327,6 +327,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                 LifaCard {
                     Text("Lifa OS $ver", style = MaterialTheme.typography.titleMedium, color = p.ink)
                     Hint("Everley 專屬版。所有資料只存在這支手機裡，離線也能用。零懲罰：沒有扣分、沒有斷簽、沒有過期。")
+                    NookButton("這一版多了什麼", { app.everley.lifaos.ui.screens.home.News.put(context, 0); LifaMessenger.banner("放在首頁了，一次看一個。", "設定", "sparkle"); onBack() }, kind = ButtonKind.GHOST, icon = "sparkle")
                     NookButton("重看一次新手導覽", { vm.exec { store.setOnboarded(false) }; onBack() }, kind = ButtonKind.GHOST, icon = "book")
                     NookButton("重新開始島嶼導覽", { vm.guideRestart(); onBack() }, kind = ButtonKind.GHOST, icon = "compass")
                     NookButton("每個 App 的說明再出現一次", { AppIntro.reset(context); LifaMessenger.banner("每個 App 的說明會再出現一次。", "設定", "bulb") }, kind = ButtonKind.GHOST, icon = "bulb")

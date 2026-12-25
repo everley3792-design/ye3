@@ -25,6 +25,13 @@ find_at() {
   [ -n "$b" ] || return 1
   set -- $b; X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 )); return 0
 }
+# 同一個字出現好幾次時，找最下面那個
+find_last() {
+  local b
+  b=$(grep -o "$1=\"$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/ui.xml" | tail -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
+  [ -n "$b" ] || return 1
+  set -- $b; X=$(( ($1 + $3) / 2 )); Y=$(( ($2 + $4) / 2 )); return 0
+}
 tap_text() { dump; find_at text "$1" && adb shell input tap $X $Y; }
 # 用無障礙標籤找按鈕（只有圖示、沒有字的那種）
 tap_desc() { dump; find_at content-desc "$1" && adb shell input tap $X $Y; }
@@ -70,6 +77,13 @@ upgrade() {
     go wallet 4; shot 00_before113_wallet
     adb shell am force-stop $PKG
   fi
+  if [ -f LifaOS-native-12.1.0.apk ]; then   # 上一版：再寫一則，更新後兩則都要在
+    adb install -r LifaOS-native-12.1.0.apk
+    adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14
+    go tea/compose/post 4; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "stayme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
+    has stayme && echo "12.1.0: post written"; shot 00_before121_tea
+    adb shell am force-stop $PKG
+  fi
 }
 
 boot() {
@@ -79,7 +93,8 @@ boot() {
   adb shell am start -n $PKG/.MainActivity; sleep 25; shot 00_onboarding
   sleep 3; shot 00_dialogue; hush 14; for _ in 1 2 3 4 5 6; do adb shell input tap 540 640; sleep 0.8; done
   shot 01_home; adb shell input swipe 540 1800 540 600 300; sleep 2; shot 02_home_scrolled
-  go tea 4; for _ in 1 2 3 4; do has keepme && break; up 1700 700; done; if has keepme; then echo "KEEP post: ok"; else echo "KEEP post: LOST"; fi; shot 03_kept_post
+  go tea 4; if [ -f LifaOS-native-12.1.0.apk ]; then if has stayme; then echo "KEEP 12.1 post: ok"; else echo "KEEP 12.1 post: LOST"; fi; fi
+  for _ in 1 2 3 4 5; do has keepme && break; up 1700 700; done; if has keepme; then echo "KEEP post: ok"; else echo "KEEP post: LOST"; fi; shot 03_kept_post
   go wallet 3; shot 03_kept_wallet
 }
 
@@ -156,7 +171,7 @@ part12() {
   for t in corner repair home box duo; do go "house/$t"; shot "142_house_$t"; up; shot "142_house_${t}_b"; done
   for t in battery later away friends; do go "people/$t"; shot "143_people_$t"; up; shot "143_people_${t}_b"; done
   for t in evidence sats dreamhome; do go "$t"; shot "144_$t"; up; shot "144_${t}_b"; done
-  go evidence; tap_text "收一件證據" || echo "MISS evidence"; sleep 2; shot 144_evidence_new; back
+  go evidence; tap_text "收一件" || echo "MISS evidence"; sleep 2; shot 144_evidence_new; back
   alive "12 interactions"
 }
 
@@ -179,6 +194,39 @@ part122() {
   go home 4; shot 156_wide_home; for r in guild tea room wallet dex settings; do go "$r" 4; shot "156_wide_$r"; done; alive "landscape"
   adb shell settings put system user_rotation 0; sleep 4; go home 3; shot 156_portrait_again
   alive "12.2 interactions"
+}
+
+# 12.3 點子庫：霖蘅的角落、創作工具箱、日常
+part123() {
+  go tea/corner 4; shot 160_corner; for r in desk brew notes closet book night box call; do go "tea/corner/$r" 3; shot "160_corner_$r"; done
+  go tea/corner/desk 3; adb shell input tap 540 900; sleep 2; shot 160_desk_say
+  go tea/corner/brew 3; for t in 開始泡 開始 溫杯; do tap_text "$t" && break; done; sleep 6; shot 160_brew_run; back
+  go tea/corner/book 3; tap_text "《貨幣制度概論》" || adb shell input tap 540 700; sleep 2; shot 160_book_open; back
+  go tea/corner/night 3; adb shell input tap 540 700; sleep 9; shot 160_night_read; back
+  go tea/corner/box 3; adb shell input tap 540 700; sleep 3; shot 160_box_play; adb shell input tap 540 700; sleep 1
+  go tea/corner/call/night 4; shot 160_call_ring; tap_text "接起來"; tap_desc "接起來"; sleep 5; shot 160_call_in; back; go tea/her 2; up; shot 160_her_page
+  alive "corner"
+  for r in color comic novel album; do go "kit/$r" 3; shot "161_kit_$r"; up; shot "161_kit_${r}_b"; done
+  go kit/color 3; tap_text "抽一組顏色" || { up 1700 1300; tap_text "抽一組顏色" || echo "MISS draw colour"; }; sleep 2; shot 161_color_draw; tap_text "收起來" || echo "MISS palette save"; sleep 3; up; shot 161_color_saved
+  go kit/comic 3; tap_text "開一張新的" || echo "MISS comic"; sleep 2; shot 161_comic_new; tap_text "第一格先交代在哪裡"; sleep 2; shot 161_comic_cell; back; back
+  go kit/novel 3; tap_text "開第一篇" || echo "MISS novel"; sleep 2; tap_text "名字"; adb shell input text "story"; sleep 1; back; for _ in 1 2; do tap_text "收好" && break; up 1700 1100; done; sleep 2; tap_text "寫了一段" || echo "MISS paragraph"; sleep 2; shot 161_novel_step
+  alive "kit"
+  go oc/map 3; shot 162_oc_map; adb shell input tap 540 640; sleep 1; shot 162_oc_pick; up 1700 1100; shot 162_oc_map_b
+  go oc/species 3; for _ in 1 2 3; do tap_text "護照和公開規則" && break; up 1700 1100; done; sleep 3; shot 162_pass; up; shot 162_pass_b; up; shot 162_pass_c; back
+  alive "oc"
+  go inbox 3; tap_text "腦袋裡的一件事" || echo "MISS inbox field"; sleep 1; adb shell input text "buytape"; sleep 1; back; tap_text "丟進來" || echo "MISS drop"; sleep 2; shot 163_inbox
+  adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "shareme" -n $PKG/.DropInActivity >/dev/null; sleep 4; go inbox 3; if has shareme; then echo "SHARE in: ok"; else echo "SHARE in: MISS"; fi; shot 163_shared
+  tap_text "來分類" || echo "MISS sort"; sleep 2; shot 163_sort; tap_text "提醒"; sleep 2; shot 163_sort_when; tap_text "一小時後"; sleep 2; shot 163_sort_b; tap_text "任務"; sleep 2; shot 163_sort_done
+  go remind 2; shot 163_remind
+  go food 3; shot 164_food; for _ in 1 2 3; do dump; n=$(grep -o 'text="抽三個"' "$OUT/ui.xml" | wc -l); [ "$n" -gt 1 ] && break; up 1700 1300; done; find_last text "抽三個" && adb shell input tap $X $Y; sleep 3; shot 164_food_three; up 1700 900; shot 164_food_three_b; tap_text "吃這個" || echo "MISS eat"; sleep 2; go food 2; shot 164_food_now
+  go food/fridge 3; for t in 蛋 泡麵 白飯; do tap_text "$t" || echo "MISS fridge $t"; sleep 1; done; shot 164_fridge; up; shot 164_fridge_b; go food/menu 2; shot 164_menu
+  alive "food"
+  go outing 3; shot 165_outing; up; shot 165_outing_b; go outing/stay 3; shot 165_stay; up 1700 700
+  for t in 換一個乾淨的枕頭套 桌面清出一本書的大小 關大燈，只留一盞小的 手機轉靜音，放遠一點 放一首慢的歌; do tap_text "$t"; sleep 1; done; shot 165_stay_pick; scroll_tap "辦理入住" 4; sleep 3; shot 165_stay_in; tap_text "收下"; sleep 1; go outing/stay 2; shot 165_stay_card
+  go sats 2; shot 166_sats; go sats/lamp 3; shot 166_lamp; tap_text "開燈，去睡" || { up 1700 1200; tap_text "開燈，去睡" || echo "MISS lamp"; }; sleep 5; shot 166_lamp_stage; sleep 16; shot 166_lamp_dim; adb shell input tap 540 1200; sleep 1; back; sleep 1; go sats/lamp 2; shot 166_lamp_on; up; shot 166_lamp_book
+  go wallet 3; for _ in 1 2 3; do has "先拍，金額晚點補" && break; up 1700 1000; done; shot 167_receipt
+  go passport/stamps 2; shot 168_stamps; go home 2; shot 168_home_notes
+  alive "12.3 interactions"
 }
 
 wrap() {
@@ -216,7 +264,8 @@ if [ "$MODE" = full ]; then
   part11
 fi
 part12
-[ -f app/src/main/java/app/everley/lifaos/ui/pad/PadFocus.kt ] && part122
+part122
+part123
 wrap
 
 adb logcat -d > "$OUT/logcat.txt"
