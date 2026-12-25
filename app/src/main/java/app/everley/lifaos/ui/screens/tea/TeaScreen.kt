@@ -211,6 +211,7 @@ private fun TeaRoute(r: String, d: TeaData) {
         "voices" -> TeaVoices(d)
         "book" -> TeaBookPage(d)
         "set" -> TeaSettings(d)
+        "import" -> TeaImport(d)
         else -> TeaFeed(d)
     }
 }

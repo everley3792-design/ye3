@@ -326,6 +326,7 @@ fun TeaSettings(d: TeaData) {
             ListRow("社群的名字", subtitle = m.name, icon = "teacup", onClick = { name = true })
             ListRow("我們的紀念日", subtitle = m.birthday.replace('-', '/') + "，那天她會多說一點", icon = "gift", onClick = { day = true })
             ListRow("${her.name}的照片與設定", subtitle = "到夥伴頁換她的立繪、顏色、個性", icon = "companion", onClick = { d.openApp("tulpa") })
+            ListRow("帶舊貼文進來", subtitle = "貼上文字，或選 OCircle 匯出的檔案", icon = "tray", onClick = { d.nav.go("import") })
             ListRow("再想三則", subtitle = "先放進草稿匣", icon = "tray", onClick = { d.vm.exec { val n = teaMoreDrafts(); LifaMessenger.banner(if (n > 0) "放了 $n 則進草稿匣" else "現在沒有新的了", m.name, "tray") } })
             ListRow("清空草稿匣", subtitle = "${d.drafts.size} 則", icon = "broom", iconTint = p.coral, onClick = { LifaMessenger.ask("要把 ${d.drafts.size} 則草稿都收掉嗎？以後還會有新的。", listOf("收掉", "先留著"), m.name) { i -> if (i == 0) d.vm.exec { database.socialPostDao().getAll().filter { it.state == TeaState.DRAFT }.forEach { delete(it) } } } })
         }
