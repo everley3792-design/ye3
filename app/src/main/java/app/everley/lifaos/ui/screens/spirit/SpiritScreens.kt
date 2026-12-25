@@ -115,7 +115,8 @@ fun ShiftingScreen(scope: AppScope) {
 
     ScreenList {
         item(key = "dex_progress") { DexProgress(vm, "穿梭練習", "次", logs.size, "sk_shift", listOf(10, 30, 100), "記一次練習就算，不需要成功。") }
-        item { ChoiceChipRow(listOf(ChipOption("practice", "練習", "swirl"), ChipOption("scripts", "腳本 ${scripts.size}", "scroll"), ChipOption("anchors", "錨點 ${anchors.size}", "anchor")), seg, { seg = it }) }
+        item { ChoiceChipRow(listOf(ChipOption("practice", "練習", "swirl"), ChipOption("scripts", "腳本 ${scripts.size}", "scroll"), ChipOption("anchors", "錨點 ${anchors.size}", "anchor"), ChipOption("notes", "筆記", "memo")), seg, { seg = it }) }
+        if (seg == "notes") item(key = "notes") { ShiftNotes(vm, logs, methods, scripts) { editScript = it } }
         if (seg == "practice") item {
             LifaCard(accent = p.indigo) {
                 Text("記一次練習", style = MaterialTheme.typography.titleMedium, color = p.ink)
@@ -234,6 +235,8 @@ fun TelekinesisScreen(scope: AppScope) {
     var editing by remember { mutableStateOf<TkLogEntity?>(null) }
     var direction by rememberSaveable { mutableStateOf("") }
     var feeling by rememberSaveable { mutableStateOf("") }
+    var cond by remember { mutableStateOf(mapOf<String, String>()) }
+    val conds = vm.rows("rec_tkx") { it.recordDao().observeKind("tkx") }
     var startAt by rememberSaveable { mutableLongStateOf(0L) }
     var elapsed by remember { mutableLongStateOf(0L) }
     LaunchedEffect(startAt) { while (startAt > 0) { elapsed = System.currentTimeMillis() - startAt; kotlinx.coroutines.delay(500) } }
@@ -277,16 +280,19 @@ fun TelekinesisScreen(scope: AppScope) {
                 ChoiceChipRow(TK_TOOLS.map { ChipOption(it, it) }, tool, { tool = it })
                 Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 120, step = 5, label = "分鐘")
                 ChoiceChipRow(TK_RESULTS.map { ChipOption(it.value, it.label) }, result, { result = it })
+                TkConditions(cond) { cond = it }
                 OutlinedTextField(feeling, { feeling = it }, Modifier.fillMaxWidth(), label = { Text("手上的感覺（溫熱、刺麻、壓力…）") })
                 OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("備註（可空白）") })
                 Spacer(Modifier.height(8.dp))
                 NookButton("記下來", {
-                    val log = TkLogEntity(id = "", tool = tool, minutes = minutes, result = result, note = note.trim(), direction = direction, feeling = feeling.trim())
+                    val log = TkLogEntity(id = TimeUtil.newId("tk"), tool = tool, minutes = minutes, result = result, note = note.trim(), direction = direction, feeling = feeling.trim())
                     vm.act("念力 $tool $minutes 分鐘", "pinwheel") { logTk(log) }
+                    if (cond.values.any { it.isNotBlank() }) vm.save(app.everley.lifaos.data.local.entity.RecordEntity("tkx_" + log.id, "tkx", refId = log.id, data = cond, at = TimeUtil.nowIso()))
                     note = ""; feeling = ""
                 }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "pinwheel")
             }
         }
+        item(key = "tkstats") { TkStats(logs, conds) }
         item { SectionHeader("紀錄 ${logs.size}") }
         if (logs.isEmpty()) item { EmptyState("還沒有紀錄。", icon = "pinwheel") }
         logs.sortedByDescending { it.at }.take(30).forEach { l ->
@@ -333,7 +339,11 @@ fun TarotScreen(scope: AppScope) {
     LaunchedEffect(Unit) { if (last == null) last = vm.repo.todaysCard() }
     val selected = decks.firstOrNull { it.selected } ?: decks.firstOrNull()
 
+    var seg by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "daily" }) }
     ScreenList {
+        item { app.everley.lifaos.ui.components.SegTabs(listOf(ChipOption("daily", "每日", "cards"), ChipOption("spread", "牌陣", "grid"), ChipOption("spell", "小魔法", "wand")), seg, { seg = it }) }
+        if (seg == "spread") { item(key = "spread") { SpreadTab(vm, decks) }; return@ScreenList }
+        if (seg == "spell") { item(key = "spell") { SpellTab(vm) }; return@ScreenList }
         item(key = "dex_progress") { DexProgress(vm, "塔羅圖鑑", "張", readings.map { it.cardId }.distinct().size, "sk_witch", listOf(22, 39, 78), "每日一牌和三張牌陣抽到的牌都會收進來。", total = cards.size) }
         item { ChoiceChipRow(decks.map { ChipOption(it.id, it.name, "cards") }, selected?.id.orEmpty(), { id -> vm.exec { selectDeck(id) } }) }
         item {
@@ -351,6 +361,7 @@ fun TarotScreen(scope: AppScope) {
                     NookButton("抽一張", { vm.tarot(question.trim()) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "cards", big = true)
                     NookButton("三張牌", { vm.tarotThree(question.trim()) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "cards", big = true)
                 }
+                if (app.everley.lifaos.data.repository.tarotSerious(question)) Hint("重要的決定再多問一個人：家人、醫師，或懂這件事的人。", Modifier.padding(top = 6.dp))
                 Hint("一張牌決定今天的共鳴；三張牌看過去、現在、未來。", Modifier.padding(top = 4.dp))
                 player.resonanceToday()?.let { Hint("今日共鳴：${LifaTags.name(it)}（${player.resonanceSrc}）", Modifier.padding(top = 6.dp)) }
             }
@@ -459,6 +470,7 @@ fun CrystalsScreen(scope: AppScope) {
     val today = TimeUtil.today()
 
     ScreenList {
+        item(key = "solar") { SolarCard() }
         item(key = "dex_progress") { DexProgress(vm, "水晶收藏", "顆", crystals.size, "sk_star", listOf(5, 10, 20), "新增一顆水晶，觀星技能也會一起成長。") }
         item {
             LifaCard(accent = p.indigo) {

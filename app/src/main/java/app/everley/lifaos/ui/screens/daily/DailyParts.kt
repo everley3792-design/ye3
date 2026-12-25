@@ -78,3 +78,28 @@ fun agoText(iso: String): String {
     val d = TimeUtil.dateOf(iso) ?: return "還沒記過"
     return when (val n = TimeUtil.daysBetween(d, TimeUtil.today())) { 0L -> "今天"; 1L -> "昨天"; else -> "$n 天前" }
 }
+
+/** 首頁的小紙條：熱天模式、今天的節氣、快吃完的飼料。沒有事情就什麼都不顯示。 */
+@Composable
+fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
+    val vm = scope.vm
+    val today = TimeUtil.todayKey()
+    val heat = vm.recs("meta").any { it.id == "heat" && it.d("day") == today }
+    val low = vm.recs(app.everley.lifaos.data.local.entity.Rec.FEED).mapNotNull { f -> app.everley.lifaos.data.repository.feedDays(f)?.takeIf { it <= 5 }?.let { f to it } }
+    val term = androidx.compose.runtime.remember(today) { app.everley.lifaos.data.content.SolarTerms.on(TimeUtil.today()) }
+    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        if (heat) LyingCard(vm)
+        term?.let { t -> NoteRow("leaf", "今天是${t.name}", "${t.line}配一杯${t.tea}。") { scope.open("crystals") } }
+        low.forEach { (f, d) -> NoteRow("bag", "${f.title}還能吃 $d 天", "可以準備買了") { scope.open("pets/feed") } }
+    }
+}
+
+@Composable
+private fun NoteRow(icon: String, title: String, sub: String, onClick: () -> Unit) {
+    val p = LifaTheme.colors
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.mix(p.star, 0.26f)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        LifaIcon(icon, null, size = 28.dp); Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) { Text(title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(sub) }
+        LifaIcon("chev", null, size = 16.dp, tint = p.ink3)
+    }
+}

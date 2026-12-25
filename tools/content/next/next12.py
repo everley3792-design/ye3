@@ -105,3 +105,8 @@ def quests():
 
 def pack2():
     return {'records': dex() + school(), 'bosses': bosses(), 'pass_levels': passes(), 'achievements': achievements(), 'quests': quests()}
+
+def pack3():
+    words = [dict(id=f'vg_{i:03d}', word=w, partOfSpeech=pos, zh=zh, examples=[f'{ex}　{ez}'], imagery=im, source='game', createdAt=f'2026-12-25T00:{i//60:02d}:{i%60:02d}Z') for i, (w, pos, zh, ex, ez, im) in enumerate(rows('game_words.txt'), 1)]
+    chores = [dict(id=f'ch_{k}', kind='petrec', title=t, tag='chore', sortOrder=i, data=dict(icon=ic)) for i, (k, t, ic) in enumerate((('water', '換水', 'drop'), ('food', '倒飼料', 'bowl'), ('litter', '清貓砂', 'broom'), ('hay', '補提摩西草、看兔兔', 'rabbit'), ('look', '每一隻都看一眼', 'eye')), 1)]
+    return {'vocab_cards': words, 'records': chores}

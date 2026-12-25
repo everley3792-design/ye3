@@ -71,6 +71,13 @@ object AppIntro {
         "chronicle" to "吟遊詩人只寫高光：這一週、這個月、這一年你做到的事。",
         "stamps" to "累計登入就會前進，不需要連續。斷掉也不會歸零。",
         "titles" to "前綴、後綴和副職業組成你的稱號。",
+        "body" to "不想進浴室、沒有熱水、房間很熱的時候來這裡。每一件都有最懶的做法。",
+        "closet" to "拍幾件現有的衣服，之後照今天的氣質和溫度幫你挑一套。鏡子小卡寫不出來就跳過。",
+        "house" to "五分鐘角落、要修的地方、新家要多少錢，還有留給她們的盒子。",
+        "people" to "出門前估電量、慢慢回訊息、需要消失的時候有現成的句子。",
+        "evidence" to "成真的小事收在一起，懷疑的時候翻開來看。",
+        "sats" to "呼吸、場景、一句話、關燈，一鍵跑完。睡著就算完成。",
+        "dreamhome" to "理想的家一個角落一個角落拼出來，睡前可以直接走進去。",
         "escape" to "永遠 23°C、乾淨又安靜的小房間。待 3 分鐘就好。",
     )
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("lifa_appintro", Context.MODE_PRIVATE)

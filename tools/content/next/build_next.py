@@ -24,7 +24,7 @@ def pack1():
 
 if __name__ == '__main__':
     sys.path.insert(0, HERE); import next12
-    PACKS = {1: pack1, 2: next12.pack2}
+    PACKS = {1: pack1, 2: next12.pack2, 3: next12.pack3}
     for n, f in PACKS.items():
         p = f(); json.dump(p, open(os.path.join(OUT, f'{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print(n, {k: len(v) for k, v in p.items()})

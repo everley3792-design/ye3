@@ -38,7 +38,8 @@ import app.everley.lifaos.data.local.entity.RewardSpec
 import app.everley.lifaos.data.local.entity.TitlePartEntity
 import app.everley.lifaos.data.local.entity.VocabCardEntity
 import app.everley.lifaos.data.repository.ClaimOutcome
-import app.everley.lifaos.data.repository.reviewVocab
+import app.everley.lifaos.data.repository.SRS_MAX
+import app.everley.lifaos.data.repository.reviewWord
 import app.everley.lifaos.data.repository.selectTitlePart
 import app.everley.lifaos.ui.RewardPopup
 import app.everley.lifaos.ui.components.ButtonKind
@@ -388,23 +389,33 @@ private fun WeatherCard(vm: app.everley.lifaos.ui.LifaViewModel) {
 
 /** 語言鍊金：Leitner 五盒複習。忘記只退一盒，不會打回原點。 */
 @Composable
-fun VocabScreen(scope: AppScope) {
+fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val cards = vm.rows("vocab") { it.vocabCardDao().observeAll() }
     val today = TimeUtil.todayKey()
-    val due = cards.filter { it.nextReview.isBlank() || it.nextReview <= today }
+    val all = cards.filter { it.nextReview.isBlank() || it.nextReview <= today }
+    val metas = vm.rows("rec_meta") { it.recordDao().observeKind("meta") }
+    val did = metas.firstOrNull { it.id == "srs" }?.takeIf { it.d("day") == today }?.num?.toInt() ?: 0
+    var deck by rememberSaveable { mutableStateOf("") }
+    var extra by rememberSaveable { mutableStateOf(0) }
+    // 複習過的先來，新的排後面；一天最多五張，想多看才加
+    val due = all.filter { deck.isBlank() || it.source == deck }.sortedWith(compareBy({ it.nextReview.isBlank() }, { it.nextReview }, { it.id })).take((SRS_MAX + extra - did).coerceAtLeast(0))
     var flipped by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<VocabCardEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     val c = due.firstOrNull()
 
     ScreenList {
+        item { tabs() }
+        if (cards.any { it.source == "game" }) item { ChoiceChipRow(listOf(ChipOption("", "全部"), ChipOption("game", "遊戲英文", "gamepad"), ChipOption("book", "書裡的", "book"), ChipOption("oc", "OC", "heart")).filter { o -> o.id.isBlank() || cards.any { it.source == o.id } }, deck, { deck = it }) }
         item {
             LifaCard(accent = p.ice) {
-                Text("今天要複習 ${due.size} 張", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                if (c == null) Hint("今天的卡片都複習完了。")
-                else {
+                Text(if (c == null) "今天的 $did 張看完了" else "今天還有 ${due.size} 張", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                if (c == null) {
+                    Hint("一天最多 $SRS_MAX 張，其他的明天再來。")
+                    if (all.isNotEmpty()) NookButton("今天想多看五張", { extra += 5 }, Modifier.padding(top = 8.dp), kind = ButtonKind.GHOST, small = true)
+                } else {
                     Spacer(Modifier.height(8.dp))
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(c.word, style = MaterialTheme.typography.headlineMedium, color = p.ink)
@@ -420,8 +431,8 @@ fun VocabScreen(scope: AppScope) {
                     Spacer(Modifier.height(10.dp))
                     if (!flipped) NookButton("翻面", { flipped = true }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "refresh")
                     else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton("記得", { val id = c.id; vm.exec { reviewVocab(id, true) }; flipped = false }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
-                        NookButton("再看一次", { val id = c.id; vm.exec { reviewVocab(id, false) }; flipped = false }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
+                        NookButton("記得", { val id = c.id; vm.exec { reviewWord(id, true) }; flipped = false }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
+                        NookButton("再看一次", { val id = c.id; vm.exec { reviewWord(id, false) }; flipped = false }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
                     }
                     Hint("第 ${c.box} 盒", Modifier.padding(top = 6.dp))
                 }
@@ -460,6 +471,13 @@ fun BooksScreen(scope: AppScope) {
     val books = vm.rows("books") { it.bookDao().observeAll() }
     var editing by remember { mutableStateOf<BookEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var wordFor by remember { mutableStateOf<BookEntity?>(null) }
+    wordFor?.let { b ->
+        CrudSheet(
+            "《${b.title}》的生字", listOf(FieldSpec.Text("word", "英文", required = true), FieldSpec.Text("zh", "中文"), FieldSpec.Text("line", "書裡的那一句", multiline = true)), mapOf("word" to "", "zh" to "", "line" to ""), onDismiss = { wordFor = null }, icon = "feather", isNew = true,
+            onSave = { v -> vm.save(VocabCardEntity(id = TimeUtil.newId("vc"), word = v.str("word").trim(), zh = v.str("zh"), examples = listOf(v.str("line")).filter { it.isNotBlank() }, imagery = "《${b.title}》", source = "book", createdAt = TimeUtil.nowIso()), v.str("word").trim()); null },
+        )
+    }
     ScreenList {
         item { AddHeader("書架 ${books.size}", { creating = true }) }
         if (books.isEmpty()) item { EmptyState("書架還空著。", icon = "book") }
@@ -472,7 +490,14 @@ fun BooksScreen(scope: AppScope) {
                         LifaCard(onClick = { editing = b }) {
                             Text(b.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
                             if (b.author.isNotBlank()) Hint(b.author)
-                            if (b.status == "reading") { Spacer(Modifier.height(6.dp)); LifaProgressBar(b.progress / 100f, height = 8.dp); Hint("${b.progress}%") }
+                            if (b.status == "reading") {
+                                Spacer(Modifier.height(6.dp)); LifaProgressBar(b.progress / 100f, height = 8.dp)
+                                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Hint("${b.progress}%", Modifier.weight(1f))
+                                    NookButton("+5%", { val n = (b.progress + 5).coerceAtMost(100); vm.save(b.copy(progress = n, status = if (n >= 100) "done" else b.status)) }, kind = ButtonKind.SOFT, small = true)
+                                    NookButton("記一個生字", { wordFor = b }, kind = ButtonKind.LEAF, icon = "feather", small = true)
+                                }
+                            }
                             if (b.note.isNotBlank()) Text(b.note, style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
                         }
                     }

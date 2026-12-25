@@ -1,0 +1,61 @@
+# 單字|詞性|中文|例句|例句中文|聯想畫面
+harvest|v./n.|收成|I harvest my parsnips every morning.|我每天早上收成防風草。|農場清晨，一整排可以拔的菜
+seed|n.|種子|Plant one seed at a time.|一次種一顆種子。|手心裡一小粒
+soil|n.|土壤|The soil is dry today.|今天土是乾的。|踩起來會鬆的那種
+crop|n.|作物|This crop grows in summer.|這種作物在夏天長。|方方正正的田
+barn|n.|穀倉|The cows sleep in the barn.|牛睡在穀倉裡。|紅色的大屋子
+fence|n.|柵欄|A fence keeps the rabbits out.|柵欄可以擋住兔子。|木頭一根一根
+axe|n.|斧頭|I need a better axe.|我需要好一點的斧頭。|砍樹三下
+lumber|n.|木材|Collect ten pieces of lumber.|收集十塊木材。|疊起來的木頭
+ore|n.|礦石|Copper ore is near the lake.|銅礦在湖邊。|岩石裡亮亮的
+mine|n.|礦坑|Take a torch into the mine.|帶火把進礦坑。|往下走的樓梯
+stamina|n.|體力|My stamina is low.|我的體力不多了。|快見底的綠色條
+inventory|n.|背包、物品欄|My inventory is full.|我的背包滿了。|一格一格的格子
+quest|n.|任務|This quest is easy.|這個任務很簡單。|驚嘆號
+reward|n.|獎勵|What is the reward?|獎勵是什麼？|打開寶箱的光
+upgrade|v.|升級|Upgrade your tools first.|先升級工具。|敲敲打打之後變金色
+craft|v.|製作|You can craft a bed.|你可以做一張床。|工作台
+recipe|n.|食譜、配方|I learned a new recipe.|我學會一個新配方。|一張小卡片
+ingredient|n.|材料|One ingredient is missing.|少了一種材料。|鍋子旁的空格
+stew|n.|燉菜|This stew heals you.|這鍋燉菜可以回血。|冒煙的大鍋
+mushroom|n.|蘑菇|Some mushrooms glow at night.|有些蘑菇晚上會發光。|森林裡的小傘
+potion|n.|藥水|Drink the potion.|喝下藥水。|玻璃瓶裡的顏色
+shield|n.|盾牌|Hold up your shield.|舉起盾牌。|噹的一聲
+sword|n.|劍|The sword broke again.|劍又壞了。|閃一下就碎掉
+bow|n.|弓|I use a bow from far away.|我用弓在遠遠的地方打。|拉滿，放開
+arrow|n.|箭|I have five arrows left.|我剩五支箭。|咻
+armor|n.|盔甲|This armor is too heavy.|這件盔甲太重了。|走路會響
+climb|v.|攀爬|I climb in the rain and slip.|我在雨中爬牆，滑下來了。|濕濕的岩壁
+cliff|n.|懸崖|Do not stand near the cliff.|不要站在懸崖旁邊。|往下看會腳軟
+glide|v.|滑翔|You can glide from the tower.|你可以從塔上滑翔下來。|風把你托住
+shrine|n.|神廟|There is a shrine on the hill.|山丘上有一座神廟。|遠遠亮著光
+puzzle|n.|謎題|This puzzle took me an hour.|這個謎題花了我一小時。|四個石台
+lever|n.|拉桿|Pull the lever.|拉那個拉桿。|喀啦
+map|n.|地圖|Mark it on the map.|在地圖上標記。|一個小圖釘
+treasure|n.|寶藏|Dig here for treasure.|挖這裡有寶藏。|打叉叉的地方
+enemy|n.|敵人|An enemy is behind you.|你後面有敵人。|紅色的點
+sneak|v.|潛行|Sneak past the guards.|悄悄走過守衛。|蹲著走
+heal|v.|治療、回復|Rest to heal.|休息就會回復。|綠色的光
+damage|n.|傷害|It does a lot of damage.|它的傷害很高。|跳出來的數字
+evolve|v.|進化|My Eevee evolved last night.|我的伊布昨天晚上進化了。|白光、剪影、變身
+trainer|n.|訓練家|That trainer wants to battle.|那個訓練家想對戰。|兩個人眼神對到
+gym|n.|道館|The gym is closed today.|道館今天沒開。|門口的招牌
+badge|n.|徽章|I got my third badge.|我拿到第三個徽章。|別在帽子上
+wild|adj.|野生的|A wild rabbit appeared!|野生的兔子出現了！|草叢動了一下
+catch|v.|抓住|I want to catch them all.|我想全部抓到。|球晃三下
+gentle|adj.|溫柔的|She has a gentle nature.|她的個性很溫柔。|輕輕放下杯子
+brave|adj.|勇敢的|Be brave.|勇敢一點。|往前一步
+shiny|adj.|閃亮的、異色的|It is shiny!|是異色的！|叮的一聲
+nest|n.|巢|There is a nest on the roof.|屋頂上有一個巢。|一口一口的泥
+feather|n.|羽毛|I found a blue feather.|我撿到一根藍色羽毛。|轉一下會變色
+berry|n.|莓果|Feed it a berry.|餵牠一顆莓果。|紅紅圓圓的
+storm|n.|暴風雨|A storm is coming.|暴風雨要來了。|風先變大
+fog|n.|霧|I cannot see in the fog.|霧裡我看不到。|世界變小了
+save|v.|存檔|Save before you sleep.|睡覺前先存檔。|左下角轉圈圈
+load|v.|讀取|Load your last save.|讀取上一個存檔。|回到那個路口
+settings|n.|設定|Open the settings.|打開設定。|齒輪
+rank|n.|排名、段位|My rank went up.|我的段位上升了。|往上的箭頭
+team|n.|隊伍|Our team needs one more.|我們隊伍還缺一個。|四個頭像少一個
+splash|v.|潑、濺|Ink splashed everywhere.|墨水濺得到處都是。|整面牆的顏色
+aim|v.|瞄準|Aim a little higher.|瞄高一點點。|手稍微抬起來
+finish|v.|完成|I finished it!|我完成了！|放煙火

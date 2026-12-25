@@ -153,6 +153,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
         }
         if (prefs.energy == EnergyMode.LOW) item(key = "fold") { NookButton("收回去，只看一件事", { whole = false }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "moon") }
         if ((player.stats["g_active"] ?: 0) == 1 && !player.guideDone) item(key = "guide") { GuideCard(scope, player.guideStep) }
+        item(key = "notes") { app.everley.lifaos.ui.screens.daily.HomeNotes(scope) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

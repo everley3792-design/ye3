@@ -133,6 +133,9 @@ object TimeUtil {
     private val mdhm = DateTimeFormatter.ofPattern("M/d HH:mm")
 
     /** 人類可讀時間：今天 14:20、昨天 09:00、12/3 18:00 */
+    /** 時間「HH:mm」 */
+    fun hm(iso: String): String = parse(iso)?.atZone(zone)?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty()
+
     fun friendly(iso: String): String {
         val i = parse(iso) ?: return ""
         val z = i.atZone(zone)
