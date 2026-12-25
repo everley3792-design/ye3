@@ -100,7 +100,7 @@ boot() {
   adb shell am start -n $PKG/.MainActivity; sleep 25; shot 00_onboarding
   sleep 3; shot 00_dialogue; hush 14; for _ in 1 2 3 4 5 6; do adb shell input tap 540 640; sleep 0.8; done
   shot 01_home; adb shell input swipe 540 1800 540 600 300; sleep 2; shot 02_home_scrolled
-  go tea 4; calm 6; if [ -z "$W121" ]; then echo "KEEP 12.1 post: not written"; elif has stayme; then echo "KEEP 12.1 post: ok"; else echo "KEEP 12.1 post: LOST"; fi
+  go tea 4; calm 6; if [ -z "$W121" ]; then echo "KEEP 12.1 post: not written"; elif has stayme || { sleep 3; has stayme; } || { up 1700 1100; has stayme; }; then echo "KEEP 12.1 post: ok"; else echo "KEEP 12.1 post: LOST"; fi
   if [ -z "$W113" ]; then echo "KEEP 11.3 post: not written"; else for _ in 1 2 3 4 5; do has keepme && break; up 1700 700; done; if has keepme; then echo "KEEP 11.3 post: ok"; else echo "KEEP 11.3 post: LOST"; fi; fi; shot 03_kept_post
   go wallet 3; shot 03_kept_wallet
 }
@@ -147,7 +147,7 @@ part11() {
   go passport; sleep 1; shot 110_me; up; shot 110_me_b
   go passport/avatar; sleep 2; shot 111_avatar; back
   go passport/card; sleep 2; shot 112_card; tap_text "給別人看"; sleep 1; shot 112_card_pub; back
-  go home; calm 12; take; for _ in 1 2 3; do up 1700 1100; tap_desc "搜尋" && break; done; sleep 2; shot 113_search; adb shell input text "tarot"; sleep 2; shot 113_search_b; back; go home 2
+  go home; calm 12; take; for _ in 1 2 3; do up 1700 1100; tap_desc "搜尋" && break; done; sleep 2; shot 113_search; adb shell input text "tarot"; sleep 2; shot 113_search_b; back; back; go home 2
   go vault; calm 12; take; tap_text "想買的東西，先放進來" || echo "MISS slow"; sleep 2; shot 115_slow; back
   go weekly; up 1700 700; shot 116_weekly_b; for _ in 1 2 3; do tap_text "排成一頁給醫師" && break; up 1700 900; done; sleep 2; shot 116_doctor; back
   go boat; for _ in 1 2 3; do tap_text "上船，坐十五分鐘" && break; up 1600 1200; done; sleep 4; go boat; shot 117_boat

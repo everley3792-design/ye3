@@ -112,8 +112,9 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     }
     val now = rememberNow(true, 15_000)
     val dt = remember(now / 60_000) { LocalDateTime.now() }
-    var search by rememberSaveable { mutableStateOf(false) }
-    var arrange by rememberSaveable { mutableStateOf(false) }
+    // 從通知或小工具跳去別頁再回來時，搜尋和整理的紙片不會又自己打開
+    var search by remember { mutableStateOf(false) }
+    var arrange by remember { mutableStateOf(false) }
     if (search) HomeSearch(scope) { search = false }
     if (arrange) ArrangeSheet(vm) { arrange = false }
     RainSound(prefs.energy == EnergyMode.LOW && prefs.sound && prefs.rainSound)

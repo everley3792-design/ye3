@@ -84,6 +84,18 @@ private val ALIAS = mapOf(
     "affirm" to "肯定語 暗示", "mailbox" to "信 居民 明信片", "chronicle" to "故事 紀錄 詩", "passport" to "頭像 名字 個人檔案 名片 印章", "slipList" to "籤", "sanctuary" to "心情 身體 日記 照顧 清潔", "safety" to "危險 難受 撐不下去 想死 求助 家人 電話 平安", "weekly" to "睡眠 週報 看診 醫師 紀錄 心情", "remind" to "吃藥 藥 回診 看醫生 鬧鐘", "boat" to "酒 喝酒 想喝 戒酒", "help" to "1925 1957 補助 諮商 急難 電話 學歷 高中 專線", "moodHistory" to "日記 情緒 週報", "escape" to "呼吸 休息 雨聲 白噪音",
 )
 
+/** 打英文也找得到。 */
+private val ALIAS_EN = mapOf(
+    "guild" to "quest task", "timers" to "timer pomodoro focus", "bounty" to "commission order", "shop" to "store reward", "vault" to "wish cooldown", "pockets" to "coupon ticket", "fortune" to "wheel omikuji lucky",
+    "inbox" to "capture note voice memo screenshot", "food" to "eat meal lunch dinner fridge recipe", "outing" to "place travel library hotel staycation", "practice" to "draw sketch line", "art" to "artwork gallery", "batch" to "adoptable design",
+    "desk" to "price quote portfolio caption template", "kit" to "palette color colour comic novel writing album yearbook", "craft" to "recipe alchemy", "bag" to "item", "expedition" to "trip adventure", "skills" to "skill tree level", "pass" to "season battle pass",
+    "dex" to "collection bird feather leaf tea sticker", "stamps" to "login stamp", "titles" to "title", "genesis" to "rules balance", "vocab" to "english word flashcard", "books" to "book reading", "override" to "manifest assumption", "evidence" to "proof success",
+    "sats" to "sleep night lamp mushroom", "dreamhome" to "dream house room", "telekinesis" to "pk psi wheel", "tarot" to "card spread spell magic moon", "tea" to "instagram post story chat dm", "tulpa" to "companion wonderland", "crystals" to "crystal moon",
+    "oc" to "character species relationship", "calendar" to "schedule event", "wallet" to "money budget income expense receipt", "pets" to "cat dog rabbit vet", "house" to "home repair clean moving", "people" to "friend reply social battery boundary",
+    "closet" to "clothes outfit mirror", "garden" to "plant flower", "room" to "furniture", "school" to "academy", "affirm" to "affirmation", "mailbox" to "letter mail", "chronicle" to "story bard", "passport" to "profile avatar card", "sanctuary" to "mood diary safe",
+    "body" to "wash shower skin teeth stretch", "safety" to "crisis plan help", "weekly" to "report sleep chart doctor", "remind" to "reminder medicine appointment", "boat" to "urge drink", "help" to "hotline support resource", "moodHistory" to "mood log", "escape" to "breathe calm panic",
+)
+
 /** 門後面的紀錄：茶話裡的都算，還有週報。 */
 private fun behindDoor(kind: String) = ROUTE_OF[kind].orEmpty().let { it.startsWith("tea/") || it == "weekly" }
 
@@ -101,7 +113,7 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(220); runCatching { fr.requestFocus() } }
     val k = q.trim().lowercase()
-    val apps = remember(k) { if (k.isEmpty()) NavMemory.often(ctx, 8).mapNotNull { AppRegistry.get(it) }.ifEmpty { AppRegistry.apps.take(8) } else AppRegistry.apps.filter { a -> k in a.name.lowercase() || k in a.title.lowercase() || k in ALIAS[a.id].orEmpty().lowercase() || Hubs.get(a.hubId)?.name?.contains(k) == true } }
+    val apps = remember(k) { if (k.isEmpty()) NavMemory.often(ctx, 8).mapNotNull { AppRegistry.get(it) }.ifEmpty { AppRegistry.apps.take(8) } else AppRegistry.apps.filter { a -> k in a.name.lowercase() || k in a.title.lowercase() || k in ALIAS[a.id].orEmpty().lowercase() || k in a.id.lowercase() || k in ALIAS_EN[a.id].orEmpty() || Hubs.get(a.hubId)?.name?.contains(k) == true } }
     fun go(id: String) { onClose(); scope.open(id) }
     TeaSheet(onClose) {
         TeaField(q, { q = it }, "想找什麼？", Modifier.fillMaxWidth().focusRequester(fr), onSend = { apps.firstOrNull()?.let { go(it.id) } })
