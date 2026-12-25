@@ -74,6 +74,8 @@ data class PlayerStateEntity(
     val restedExp: Int = 0,
     /** 今天換到的肯定語／抽到的占卜等一次性旗標（逗號分隔），例如節日活動進度 */
     val eventFlags: String = "",
+    /** 頭像（data URI） */
+    val avatar: String = "",
 ) {
     companion object { const val PLAYER_ID = "me" }
 }

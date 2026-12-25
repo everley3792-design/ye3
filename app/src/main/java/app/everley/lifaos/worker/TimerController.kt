@@ -81,7 +81,7 @@ data class TimerSnapshot(
 
 /** 計時器結束後要讓畫面顯示的結果（獲得物品彈窗、Boss 傷害）。 */
 sealed interface TimerEvent {
-    data class FocusDone(val minutes: Int, val source: String, val result: FocusResult) : TimerEvent
+    data class FocusDone(val minutes: Int, val source: String, val result: FocusResult, val questId: String = "") : TimerEvent
     data class PhaseChanged(val snapshot: TimerSnapshot) : TimerEvent
     data class Finished(val title: String, val text: String) : TimerEvent
 }
@@ -213,10 +213,18 @@ object TimerController {
         }
     }
 
-    private fun pomodoroAdvance(context: Context, s: TimerSnapshot) {
+    /** 跳過這一段：專注中會先把已經專注的分鐘記下來，再直接進下一段。 */
+    fun skip(context: Context) {
+        val s = _state.value
+        if (!s.active || s.kind != TimerSnapshot.KIND_POMODORO) return
+        val done = if (s.phase == TimerSnapshot.PHASE_WORK) ((s.totalMs - s.leftMs()) / 60_000L).toInt() else 0
+        pomodoroAdvance(context, s, done)
+    }
+
+    private fun pomodoroAdvance(context: Context, s: TimerSnapshot, minutes: Int = s.workMin) {
         val now = System.currentTimeMillis()
         if (s.phase == TimerSnapshot.PHASE_WORK) {
-            recordFocus(context, s.workMin, "pomodoro", s.questId)
+            if (minutes > 0) recordFocus(context, minutes, "pomodoro", s.questId)
             if (s.breakMin <= 0 && s.round >= s.rounds) {
                 LifaNotifications.postTimerDone(context, "番茄鐘全部完成", "${s.rounds} 輪專注都完成了，辛苦了。", "timers")
                 clear(context); return
@@ -245,7 +253,7 @@ object TimerController {
         val c = LifaApp.container(context)
         c.appScope.launch {
             val r = c.repository.recordFocus(minutes, source, questId)
-            emit(TimerEvent.FocusDone(minutes, source, r))
+            emit(TimerEvent.FocusDone(minutes, source, r, questId))
         }
     }
 

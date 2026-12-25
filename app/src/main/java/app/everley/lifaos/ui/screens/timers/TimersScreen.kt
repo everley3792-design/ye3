@@ -80,6 +80,9 @@ fun TimersScreen(scope: AppScope) {
     var work by rememberSaveable { mutableIntStateOf(25) }
     var rest by rememberSaveable { mutableIntStateOf(5) }
     var rounds by rememberSaveable { mutableIntStateOf(2) }
+    var bind by rememberSaveable { mutableStateOf("") }
+    val quests by vm.quests.collectAsStateWithLifecycle()
+    val locks by vm.locks.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<TimerPresetEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
 
@@ -118,8 +121,11 @@ fun TimersScreen(scope: AppScope) {
                     Stepper(rest, { rest = it }, Modifier.fillMaxWidth(), min = 0, max = 30, step = 1, label = "休息（分鐘）")
                     Spacer(Modifier.height(6.dp))
                     Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "循環數")
+                    val open = quests.filter { it.status == app.everley.lifaos.data.local.entity.QuestStatus.OPEN && it.id !in locks }.sortedBy { if (it.durationMin >= 15) 0 else 1 }.take(24)
+                    Text("綁定任務（專注會練到它的技能，結束後提醒你蓋章）", style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 10.dp))
+                    app.everley.lifaos.ui.components.ChoiceChipRow(listOf(app.everley.lifaos.ui.components.ChipOption("", "不綁定")) + open.map { app.everley.lifaos.ui.components.ChipOption(it.id, it.title.take(12)) }, bind, { bind = it })
                     Text("每分鐘專注都會打目前的 Boss，也會累積技能經驗。", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
-                    NookButton("開始專注", { vm.startPomodoro(work, rest, rounds) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
+                    NookButton("開始專注", { vm.startPomodoro(work, rest, rounds, bind) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
                 }
             }
         }
@@ -185,6 +191,7 @@ private fun ActiveTimerCard(vm: LifaViewModel, snap: TimerSnapshot) {
                 NookButton(if (snap.kind == TimerSnapshot.KIND_STARTER) "我開始了！" else "完成", { vm.completeTimer() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
             }
             Spacer(Modifier.height(8.dp))
+            if (snap.kind == TimerSnapshot.KIND_POMODORO) NookButton("跳過這段", { vm.skipTimer() }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "chev", small = true)
             NookButton("先放下", { vm.stopTimer() }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "stop")
             Text("提早結束也會記下已經專注的分鐘。", style = MaterialTheme.typography.bodySmall, color = p.ink3, modifier = Modifier.padding(top = 4.dp))
         }

@@ -53,6 +53,8 @@ data class RealityOverrideEntity(
     val overriddenAt: String = "",
     val sortOrder: Int = 0,
     val updatedAt: String = "",
+    /** v9：時間線錨點日期（選填） */
+    val anchorDate: String = "",
 )
 
 /** 每一次「立即覆寫至現實」的蓋章紀錄。 */

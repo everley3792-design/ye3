@@ -38,6 +38,9 @@ import app.everley.lifaos.ui.screens.shop.PocketsScreen
 import app.everley.lifaos.ui.screens.shop.ShopScreen
 import app.everley.lifaos.ui.screens.shop.VaultScreen
 import app.everley.lifaos.ui.screens.timers.TimersScreen
+import app.everley.lifaos.ui.screens.island.GardenScreen
+import app.everley.lifaos.ui.screens.island.RoomScreen
+import app.everley.lifaos.ui.screens.settings.GenesisScreen
 
 /**
  * App 註冊表：每個收納區裡有哪些 App、各自的畫面。
@@ -70,6 +73,7 @@ object AppRegistry {
         AppDef("dex", "圖鑑", "book", "#17C3AD", "growth", "圖鑑") { DexScreen(it) },
         AppDef("stamps", "永久集章", "stamp", "#17C3AD", "growth", "永久集章") { StampsScreen(it) },
         AppDef("titles", "稱號機", "tag", "#7C83FD", "growth", "稱號機") { TitlesScreen(it) },
+        AppDef("genesis", "創世調校", "sliders", "#8E7BEF", "growth", "創世調校") { GenesisScreen(it) },
         AppDef("vocab", "單字卡", "feather", "#5EB9E8", "growth", "單字卡") { VocabScreen(it) },
         AppDef("books", "書架", "book", "#C48D3F", "growth", "書架") { BooksScreen(it) },
         AppDef("override", "現實覆寫", "wand", "#A58BE8", "manifest", "現實覆寫面板") { OverrideScreen(it) },
@@ -82,6 +86,8 @@ object AppRegistry {
         AppDef("calendar", "日曆", "calendar", "#5EB9E8", "life", "日曆與行程") { CalendarScreen(it) },
         AppDef("wallet", "記帳本", "wallet", "#E3B52E", "life", "記帳與接案帳本") { LedgerScreen(it) },
         AppDef("pets", "毛孩", "paw", "#77C35B", "life", "毛孩照護") { PetsScreen(it) },
+        AppDef("garden", "小花園", "flower", "#6CC97A", "life", "小花園") { GardenScreen(it) },
+        AppDef("room", "我的小屋", "sofa", "#F2A3BE", "life", "我的小屋") { RoomScreen(it) },
         AppDef("affirm", "肯定語", "bubble", "#F48C7F", "life", "肯定語推送中心") { AffirmScreen(it) },
         AppDef("mailbox", "神秘信箱", "mail", "#F28FB0", "letters", "神秘信箱") { MailboxScreen(it) },
         AppDef("chronicle", "吟遊詩人", "scroll", "#C9A24A", "letters", "吟遊詩人") { ChronicleScreen(it) },

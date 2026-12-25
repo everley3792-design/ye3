@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/shop/ShopScreen.kt
 package app.everley.lifaos.ui.screens.shop
 
+import app.everley.lifaos.data.repository.addExpense
 import app.everley.lifaos.ui.components.LifaMessenger
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -93,6 +94,10 @@ fun ShopScreen(scope: AppScope) {
     val vault by vm.vault.collectAsStateWithLifecycle()
     val player by vm.player.collectAsStateWithLifecycle()
     val ledger by vm.ledger.collectAsStateWithLifecycle()
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    val rewardUsed by vm.rewardWeek.collectAsStateWithLifecycle()
+    val coolAll = prefs.coolingLock || prefs.energy == app.everley.lifaos.data.preferences.EnergyMode.SURGE || (rules.weeklyBudgetTwd > 0 && rewardUsed >= rules.weeklyBudgetTwd * rules.autoCoolRatio)
     var cat by rememberSaveable { mutableStateOf("") }
     var showHidden by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<ShopItemEntity?>(null) }
@@ -103,6 +108,8 @@ fun ShopScreen(scope: AppScope) {
 
     ScreenList {
         item { MarketHeader(vm) }
+        item { CoolingLockCard(vm) }
+        item { BudgetCard(vm) }
         item { ChoiceChipRow(listOf(ChipOption("", "全部")) + cats.map { ChipOption(it, it) }, cat, { cat = it }) }
         item {
             SectionHeader("商品 ${shown.size}") {
@@ -113,13 +120,18 @@ fun ShopScreen(scope: AppScope) {
             }
         }
         if (shown.isEmpty()) item { EmptyState("這一類還沒有商品。", icon = "bag") }
-        shown.forEach { it ->
-            item(key = it.id) {
-                val cooling = vault.any { v -> v.itemId == it.id && v.status == VaultStatus.COOLING }
-                ShopItemCard(it, cooling, player.bells, ledger.total, onEdit = { editing = it }, onVault = { scope.open("vault") }, onBuy = { vm.buy(it) })
+        val groups = if (cat.isEmpty()) cats.map { c -> c to shown.filter { it.category == c } } + listOf("其他" to shown.filter { it.category.isBlank() }) else listOf("" to shown)
+        groups.filter { it.second.isNotEmpty() }.forEach { (name, list) ->
+            if (name.isNotEmpty()) item(key = "cat_$name") { SectionHeader(name) { app.everley.lifaos.ui.screens.common.Hint("${list.size} 項") } }
+            list.forEach { it ->
+                item(key = it.id) {
+                    val cooling = vault.any { v -> v.itemId == it.id && v.status == VaultStatus.COOLING }
+                    ShopItemCard(it, cooling, player.bells, ledger.total, willCool = it.realMoneyTwd > 0 && (it.needsCooling || coolAll), onEdit = { editing = it }, onVault = { scope.open("vault") }, onBuy = { vm.buy(it) })
+                }
             }
         }
-        item { Text("主題永遠免費，在設定裡隨時切換。", style = MaterialTheme.typography.bodySmall, color = p.ink3) }
+        item { app.everley.lifaos.ui.components.AddTile("新增現實獎勵", { creating = true }) }
+        item { Text("商城只販售現實世界的獎勵：食物、收藏、休息與體驗。主題永遠免費，在設定裡隨時切換。", style = MaterialTheme.typography.bodySmall, color = p.ink3) }
     }
 
     if (creating || editing != null) ShopEditor(vm, editing) { creating = false; editing = null }
@@ -169,31 +181,73 @@ private fun ShopEditor(vm: LifaViewModel, it: ShopItemEntity?, onClose: () -> Un
     )
 }
 
+/** 躁期防衝動冷靜鎖（網頁版 .lock-banner）。 */
+@Composable
+private fun CoolingLockCard(vm: LifaViewModel) {
+    val p = LifaTheme.colors
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    app.everley.lifaos.ui.components.ToggleRow(
+        "躁期防衝動冷靜鎖", prefs.coolingLock,
+        { on -> vm.exec { vm.prefsStore.setCoolingLock(on); LifaMessenger.banner(if (on) "冷靜鎖開啟了。不是限制你，是陪你守住想要的未來。" else "冷靜鎖關閉了。", "冷靜箱", if (on) "lock" else "unlock") } },
+        Modifier.clip(RoundedCornerShape(26.dp)).background(if (prefs.coolingLock) p.mix(p.ice, 0.3f) else p.surface).padding(horizontal = 14.dp, vertical = 6.dp),
+        subtitle = "開啟後，所有要花台幣的獎勵都先冷靜 ${rules.defaultCoolingHours} 小時。", icon = if (prefs.coolingLock) "lock" else "unlock",
+    )
+}
+
+/** 本週安全預算：全部支出對上警戒線。 */
+@Composable
+internal fun BudgetCard(vm: LifaViewModel) {
+    val p = LifaTheme.colors
+    val ledger by vm.ledger.collectAsStateWithLifecycle()
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    val limit = rules.weeklySpendLimitTwd.coerceAtLeast(1)
+    val ratio = ledger.weekExpense.toFloat() / limit
+    val warn = ratio >= rules.autoCoolRatio
+    LifaCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("本週安全預算", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+            Text("${GameMath.formatNt(ledger.weekExpense.toLong())} / ${GameMath.formatNt(limit.toLong())}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink2)
+        }
+        LifaProgressBar(ratio.coerceIn(0f, 1f), Modifier.padding(top = 8.dp), color = if (warn) p.ice else p.leaf, marks = listOf(rules.autoCoolRatio.toFloat()))
+        app.everley.lifaos.ui.screens.common.Hint(if (warn) "已接近警戒線，需要花台幣的獎勵會先進冷靜箱，幫你守住存款。" else "還在安全範圍內，放心享受。", Modifier.padding(top = 6.dp))
+    }
+}
+
 /** 冷靜箱：等過了還想要，就安心兌換；放下也會得到一點鈴錢。 */
 @Composable
 fun VaultScreen(scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val vault by vm.vault.collectAsStateWithLifecycle()
-    val now = rememberNow(true, 30_000)
+    val anyCooling = vault.any { it.status == VaultStatus.COOLING }
+    val now = rememberNow(anyCooling, 1_000)
     val cooling = vault.filter { it.status == VaultStatus.COOLING }.sortedBy { it.unlockAt }
     val history = vault.filter { it.status != VaultStatus.COOLING }.sortedByDescending { it.resolvedAt }.take(20)
 
     ScreenList {
         item { MarketHeader(vm) }
-        item { SectionHeader("冷靜中 ${cooling.size}") }
-        if (cooling.isEmpty()) item { EmptyState("冷靜箱是空的。想買但不確定的東西，可以先放進來等一等。", icon = "lock") }
+        item {
+            LifaCard(accent = p.ice) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LifaIcon("hourglass", null, size = 30.dp, tint = p.inkOf(p.ice))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("冷靜願望箱", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        app.everley.lifaos.ui.screens.common.Hint("想要是很正常的。給它一點時間，如果明天的你還是想要，就是真的想要。")
+                    }
+                }
+            }
+        }
+        if (cooling.isNotEmpty()) item { SectionHeader("冷靜中 ${cooling.size}") { app.everley.lifaos.ui.screens.common.Hint("預算 ${GameMath.formatNt(cooling.sumOf { it.realMoneyTwd }.toLong())}") } }
+        if (cooling.isEmpty()) item { EmptyState("冷靜箱是空的。現在的你很穩。", icon = "hourglass") }
         cooling.forEach { v -> item(key = v.id) { VaultCard(v, now, onRedeem = { vm.redeemVault(v) }, onRelease = { vm.releaseVault(v) }) } }
         if (history.isNotEmpty()) {
-            item { SectionHeader("最近的決定") }
+            item { SectionHeader("冷靜紀錄") { app.everley.lifaos.ui.screens.common.Hint("放下 ${vault.count { it.status == VaultStatus.RELEASED }} 次，守住 ${GameMath.formatNt(vault.filter { it.status == VaultStatus.RELEASED }.sumOf { it.realMoneyTwd }.toLong())}") } }
             history.forEach { v ->
                 item(key = v.id) {
-                    Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LifaIcon(if (v.status == VaultStatus.REDEEMED) "gift" else "leaf", null, size = 20.dp, tint = p.ink2)
-                        Spacer(Modifier.width(8.dp))
-                        Text(v.title, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
-                        Text(if (v.status == VaultStatus.REDEEMED) "兌換了" else "放下了", style = MaterialTheme.typography.labelMedium, color = p.ink3)
-                    }
+                    val got = v.status == VaultStatus.REDEEMED
+                    app.everley.lifaos.ui.components.ListRow(v.title, subtitle = (if (got) "冷靜後兌換" else "決定先不要，存款守住了") + "・" + TimeUtil.friendly(v.resolvedAt), icon = if (got) "gift" else "leaf", iconTint = if (got) p.sakura else p.leaf)
                 }
             }
         }
@@ -208,7 +262,10 @@ private fun VaultCard(v: CoolingVaultEntity, now: Long, onRedeem: () -> Unit, on
     val ready = now >= end
     val frac = if (end <= start) 1f else ((now - start).toFloat() / (end - start)).coerceIn(0f, 1f)
     LifaCard(accent = if (ready) p.leaf else p.ice) {
-        Text(v.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(v.title, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+            app.everley.lifaos.ui.components.TagChip(if (ready) "可以了" else TimeUtil.mmss(end - now), icon = if (ready) "check" else "hourglass", accent = if (ready) p.leaf else p.ice)
+        }
         Text(
             if (ready) "冷靜完成，現在還想要的話就兌換吧" else if (v.reason == "budget") "這週額度用完了，下週一（${TimeUtil.friendly(v.unlockAt)}）亮起來" else "${TimeUtil.friendly(v.unlockAt)}可以兌換",
             style = MaterialTheme.typography.bodySmall, color = p.ink2,
@@ -218,8 +275,8 @@ private fun VaultCard(v: CoolingVaultEntity, now: Long, onRedeem: () -> Unit, on
         CostRow(v.costBells, 0, v.costSeals, v.realMoneyTwd, Modifier.padding(top = 6.dp))
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NookButton("兌換", onRedeem, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "gift", enabled = ready)
-            NookButton("放下也很棒", onRelease, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "leaf")
+            NookButton(if (ready) "冷靜完了，兌換" else "冷靜中", onRedeem, Modifier.weight(1f), kind = if (ready) ButtonKind.LEAF else ButtonKind.SOFT, icon = if (ready) "gift" else "lock", enabled = ready)
+            NookButton("放回願望清單", onRelease, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "leaf")
         }
     }
 }
@@ -245,7 +302,7 @@ fun PocketsScreen(scope: AppScope) {
                             val r = unused.getOrNull(i)
                             Box(
                                 Modifier.size(52.dp).clip(CircleShape).background(if (r != null) p.mix(p.leaf, 0.3f) else p.surface)
-                                    .then(if (r != null) Modifier.clickable { LifaMessenger.ask("要用掉「${r.title}」嗎？", listOf("用掉了", "先留著")) { k -> if (k == 0) vm.useRedemption(r, true) } } else Modifier),
+                                    .then(if (r != null) Modifier.clickable { askUse(vm, r) } else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) { if (r != null) LifaIcon(if (r.title.contains("茶") || r.title.contains("飲")) "coffee" else "ticket", null, size = 24.dp, tint = p.inkOf(p.leaf)) }
                         }
@@ -256,17 +313,28 @@ fun PocketsScreen(scope: AppScope) {
         }
         item { SectionHeader("口袋清單 ${unused.size}") }
         if (unused.isEmpty()) item { EmptyState("口袋空空的。去商城、扭蛋或 Boss 戰拿一張吧。", icon = "ticket") }
-        unused.forEach { r -> item(key = r.id) { PocketCard(r, used = false) { vm.useRedemption(r, true) } } }
+        unused.forEach { r -> item(key = r.id) { PocketCard(r, used = false) { askUse(vm, r) } } }
         if (used.isNotEmpty()) {
-            item { SectionHeader("用過的") }
-            used.forEach { r -> item(key = r.id) { PocketCard(r, used = true) { vm.useRedemption(r, false) } } }
+            item { SectionHeader("使用紀錄") }
+            used.forEach { r -> item(key = r.id) { PocketCard(r, used = true, onDelete = { vm.delete(r) }) { vm.useRedemption(r, false) } } }
         }
         item { Text("兌換券不會過期。", style = MaterialTheme.typography.bodySmall, color = p.ink3) }
     }
 }
 
+/** 使用兌換券：有預算的可以順手記帳，用對話框問，不會誤觸。 */
+private fun askUse(vm: LifaViewModel, r: RedemptionEntity) {
+    val cost = r.realMoneyTwd
+    if (cost > 0) LifaMessenger.ask("要使用「${r.title}」嗎？\n可以順手把 ${GameMath.formatNt(cost.toLong())} 記到帳本。", listOf("使用並記帳", "只標記使用", "先留著"), who = "口袋") { k ->
+        if (k <= 1) {
+            if (k == 0) vm.exec { addExpense(cost.toLong(), "獎勵券：${r.title}", if (Regex("水晶|週邊|收藏").containsMatchIn(r.title)) "水晶週邊" else "快樂零食") }
+            vm.useRedemption(r, true); LifaMessenger.banner("好好享受吧，這是你應得的。", "口袋", "heart")
+        }
+    } else LifaMessenger.ask("要使用「${r.title}」嗎？", listOf("現在使用", "先留著"), who = "口袋") { k -> if (k == 0) { vm.useRedemption(r, true); LifaMessenger.banner("好好享受吧，這是你應得的。", "口袋", "heart") } }
+}
+
 @Composable
-private fun PocketCard(r: RedemptionEntity, used: Boolean, onToggle: () -> Unit) {
+private fun PocketCard(r: RedemptionEntity, used: Boolean, onDelete: (() -> Unit)? = null, onToggle: () -> Unit) {
     val p = LifaTheme.colors
     LifaCard(accent = if (used) null else p.sakura) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -276,11 +344,12 @@ private fun PocketCard(r: RedemptionEntity, used: Boolean, onToggle: () -> Unit)
                 Text(r.title, style = MaterialTheme.typography.titleMedium, color = if (used) p.ink3 else p.ink)
                 Text(
                     (when (r.source) { "gacha" -> "扭蛋"; "boss" -> "Boss 戰利品"; "craft" -> "工坊"; "chest" -> "寶箱"; "pass" -> "通行證"; else -> "商城" }) +
-                        "・" + TimeUtil.friendly(if (used) r.usedAt else r.redeemedAt),
+                        "・" + TimeUtil.friendly(if (used) r.usedAt else r.redeemedAt) + if (r.realMoneyTwd > 0) "・預算 ${GameMath.formatNt(r.realMoneyTwd.toLong())}" else "",
                     style = MaterialTheme.typography.bodySmall, color = p.ink3,
                 )
             }
-            NookButton(if (used) "還沒用" else "用掉了", onToggle, kind = if (used) ButtonKind.GHOST else ButtonKind.LEAF, icon = if (used) "back" else "check")
+            NookButton(if (used) "還沒用" else "使用", onToggle, kind = if (used) ButtonKind.GHOST else ButtonKind.LEAF, icon = if (used) "back" else "check", small = true)
+            if (onDelete != null) IconCircleButton("trash", "刪除紀錄", onDelete, size = 36.dp, background = androidx.compose.ui.graphics.Color.Transparent, tint = p.ink3)
         }
     }
 }
@@ -302,7 +371,7 @@ private fun shopIcon(it: ShopItemEntity, p: app.everley.lifaos.ui.theme.LifaPale
 /** 商品卡（網頁版 .shop-item）：58dp 圓形圖示、價格膠囊、預算／免花錢／冷靜標籤、整條兌換鈕。 */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun ShopItemCard(it: ShopItemEntity, cooling: Boolean, bells: Int, assets: Long, onEdit: () -> Unit, onVault: () -> Unit, onBuy: () -> Unit) {
+private fun ShopItemCard(it: ShopItemEntity, cooling: Boolean, bells: Int, assets: Long, willCool: Boolean = it.needsCooling, onEdit: () -> Unit, onVault: () -> Unit, onBuy: () -> Unit) {
     val p = LifaTheme.colors
     val (icon, c) = shopIcon(it, p)
     val bellOk = bells >= it.costBells
@@ -324,7 +393,7 @@ private fun ShopItemCard(it: ShopItemEntity, cooling: Boolean, bells: Int, asset
                 PricePill("bells", "%,d".format(it.costBells))
                 if (it.costSeals > 0) PricePill("star", "${it.costSeals}")
                 if (it.realMoneyTwd > 0) app.everley.lifaos.ui.components.TagChip("預算 NT$${it.realMoneyTwd}") else app.everley.lifaos.ui.components.TagChip("免花錢", accent = p.leaf)
-                if (it.needsCooling) app.everley.lifaos.ui.components.TagChip("冷靜 ${it.coolingHours}h", icon = "hourglass", accent = p.ice)
+                if (willCool) app.everley.lifaos.ui.components.TagChip("冷靜 ${it.coolingHours}h", icon = "hourglass", accent = p.ice)
             }
             if (dual) {
                 Spacer(Modifier.height(10.dp))
@@ -339,7 +408,7 @@ private fun ShopItemCard(it: ShopItemEntity, cooling: Boolean, bells: Int, asset
                 !it.enabled -> Unit
                 !depOk -> NookButton("存款達標後解鎖", onBuy, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "lock", small = true)
                 !bellOk -> NookButton("還差 %,d ${app.everley.lifaos.data.repository.Currency.bells}".format(it.costBells - bells), onBuy, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, small = true)
-                else -> NookButton(if (it.needsCooling) "放進冷靜箱" else "兌換", onBuy, Modifier.fillMaxWidth(), icon = if (it.needsCooling) "hourglass" else "gift", small = true)
+                else -> NookButton(if (willCool) "放進冷靜箱" else "兌換", onBuy, Modifier.fillMaxWidth(), icon = if (willCool) "hourglass" else "gift", small = true)
             }
         }
     }

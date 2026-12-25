@@ -74,6 +74,8 @@ sealed interface FieldSpec {
     /** 一行一項的清單（例如明信片語錄、轉盤選項） */
     data class Lines(override val key: String, override val label: String, override val hint: String = "一行一項") : FieldSpec
     data class Date(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
+    /** 從相簿選一張圖（存成 data URI） */
+    data class Picture(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
     data class Time(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
 
     companion object {
@@ -255,6 +257,7 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
                     label = { Text(f.label) }, minLines = 3, shape = RoundedCornerShape(20.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth(),
                 )
             }
+            is FieldSpec.Picture -> PicPickerRow(value as? String ?: "") { onChange(it) }
             is FieldSpec.Date -> {
                 val cur = value as? String ?: ""
                 val d = runCatching { LocalDate.parse(cur) }.getOrNull() ?: LocalDate.now()

@@ -345,7 +345,7 @@ object WebStateConverter {
         // ── 顯化 ──
         root.arr("tulpas")?.objs()?.forEach { o ->
             val id = o.str("id") ?: return@forEach
-            d.tulpas += TulpaEntity(id = id, name = o.str("name") ?: "夥伴", appearance = o.str("appearance").orEmpty(), personality = o.str("personality").orEmpty(),
+            d.tulpas += TulpaEntity(id = id, imageUri = o.str("image")?.takeIf { it.startsWith("data:image") }.orEmpty(), name = o.str("name") ?: "夥伴", appearance = o.str("appearance").orEmpty(), personality = o.str("personality").orEmpty(),
                 voice = o.str("voice").orEmpty(), likes = o.str("likes").orEmpty(), colorHex = o.str("color") ?: "#81F1F7", intimacy = o.int("intimacy") ?: 0,
                 birthDate = o.str("birthDate").orEmpty(), note = o.str("note").orEmpty(), updatedAt = now)
         }
@@ -378,7 +378,7 @@ object WebStateConverter {
         root.arr("realityOverrides")?.objs()?.forEachIndexed { i, o ->
             val id = o.str("id") ?: return@forEachIndexed
             val cur = o.dbl("currentValue") ?: 0.0
-            d.overrides += RealityOverrideEntity(id = id, domainId = o.str("domainId") ?: "d_look", label = o.str("label") ?: "參數", unit = o.str("unit") ?: "%",
+            d.overrides += RealityOverrideEntity(id = id, anchorDate = o.str("anchorDate").orEmpty(), domainId = o.str("domainId") ?: "d_look", label = o.str("label") ?: "參數", unit = o.str("unit") ?: "%",
                 min = o.dbl("min") ?: 0.0, max = o.dbl("max") ?: 100.0, step = o.dbl("step") ?: 1.0, baseline = o.dbl("baseline") ?: cur, current = cur,
                 target = o.dbl("targetValue") ?: 100.0, story3d = o.str("oldStory3D").orEmpty(), story4d = o.str("assumed4D").orEmpty(),
                 affirmation = o.str("affirmation").orEmpty(), showSide = o.str("view") ?: "4D", sortOrder = 100 + i, updatedAt = now)
@@ -534,7 +534,7 @@ object WebStateConverter {
             val merged = p.stats.toMutableMap()
             stats?.forEach { (k, v) -> (v as? JsonPrimitive)?.intOrNull?.let { if (it > (merged[k] ?: 0)) merged[k] = it } }
             p.copy(
-                nickname = profile?.str("nickname")?.ifBlank { null } ?: p.nickname,
+                nickname = profile?.str("nickname")?.ifBlank { null } ?: p.nickname, avatar = profile?.str("avatar")?.takeIf { it.startsWith("data:image") } ?: p.avatar,
                 bells = profile?.int("bells") ?: p.bells, tickets = profile?.int("tickets") ?: p.tickets,
                 starSeals = cur?.obj("starSeals")?.int("count") ?: p.starSeals, passExp = pass?.int("exp") ?: p.passExp,
                 socialBattery = profile?.int("socialBattery") ?: p.socialBattery, savingsGoalTwd = profile?.long("savingsGoalTWD") ?: p.savingsGoalTwd,

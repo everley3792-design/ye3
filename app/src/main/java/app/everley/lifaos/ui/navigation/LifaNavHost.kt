@@ -110,6 +110,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
     val appColor by androidx.compose.animation.animateColorAsState(target, androidx.compose.animation.core.tween(if (LifaTheme.motion.enabled) 500 else 0), label = "app")
     val p = LifaTheme.colors
     MotionFlag.on = LifaTheme.motion.enabled
+    val homeBadges by vm.badges.collectAsStateWithLifecycle()
 
     CompositionLocalProvider(LocalAppColor provides appColor) {
         Box(Modifier.fillMaxSize()) {
@@ -150,7 +151,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                         onBack = { if (!nav.popBackStack()) goHome() },
                         onRing = { ring = true },
                         onHome = goHome,
-                        onEscape = { openApp("escape") },
+                        onEscape = { openApp("escape") }, homeBadge = homeBadges["vault"] ?: 0,
                     )
                 }
             }
@@ -208,9 +209,10 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     }
     LaunchedEffect(current) { NavMemory.noteOpen(context, current); onShown(current) }
     val app = apps.first { it.id == current }
+    val badges by vm.badges.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(app.header, app.icon, onBack = onHome)
-        if (apps.size > 1) HubTabRow(apps.map { TabItem(it.id, it.name, it.icon) }, selected = current, onSelect = { current = it })
+        if (apps.size > 1) HubTabRow(apps.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, selected = current, onSelect = { current = it })
         AppIntroCard(current)
         val motion = LifaTheme.motion
         androidx.compose.animation.AnimatedContent(

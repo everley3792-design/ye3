@@ -103,6 +103,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val fragments by vm.fragments.collectAsStateWithLifecycle()
     val items by vm.itemDefs.collectAsStateWithLifecycle()
     val unread by vm.unreadMail.collectAsStateWithLifecycle()
+    val badges by vm.badges.collectAsStateWithLifecycle()
     val recent = remember(quests) { NavMemory.recent(context) }
     val recommended = remember(quests, prefs.energy, locks) {
         GameMath.recommended(quests.filter { it.id !in locks && !it.hidden }, prefs.energy, 3)
@@ -132,10 +133,11 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RpgTile("crown", "Lv.${pass.level}", pass.festivalName, Modifier.weight(1f), bar = pass.expIntoLevel.toFloat() / pass.expPerLevel.coerceAtLeast(1)) { scope.open("pass") }
-                    RpgTile("star", "${player.starSeals}", Currency.seals, Modifier.weight(1f)) { scope.open("settings") }
+                    RpgTile("star", "${player.starSeals}", Currency.seals, Modifier.weight(1f)) { scope.open("genesis") }
                 }
             }
         }
+        item(key = "events") { app.everley.lifaos.ui.screens.island.EventCards(scope) }
         fate?.takeIf { it.accepted }?.let { af ->
             item {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(12.dp)) {
@@ -173,19 +175,14 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             }
         }
 
+        item(key = "island") { app.everley.lifaos.ui.screens.island.IslandTiles(scope) }
         // 8 個區域（網頁版 hub-grid）
         item {
             Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 AppRegistry.availableHubs.chunked(4).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         row.forEachIndexed { i, h ->
-                            val badge = when (h.id) {
-                                "adventure" -> if (prefs.energy == EnergyMode.LOW) quests.count { it.tier == QuestTier.LOW && it.status == QuestStatus.OPEN } else 0
-                                "growth" -> pass.claimable
-                                "letters" -> unread + player.unseenStamps
-                                "life" -> 0
-                                else -> 0
-                            }
+                            val badge = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
                             AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 60.dp, description = "${h.name}：${h.desc}", phase = i)
                         }
                     }
@@ -212,7 +209,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                         }
                     }
                 }
-                app.everley.lifaos.ui.components.IconCircleButton("sliders", "創世調校", { scope.open("settings") }, size = 36.dp, background = Color.Transparent)
+                app.everley.lifaos.ui.components.IconCircleButton("sliders", "創世調校", { scope.open("genesis") }, size = 36.dp, background = Color.Transparent)
                 app.everley.lifaos.ui.components.IconCircleButton("dots", "設定", { scope.open("settings") }, size = 36.dp, background = Color.Transparent)
             }
         }
@@ -251,7 +248,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
 
 /** 完成圈（網頁版 .qcheck）：44dp 奶油色圓圈，完成後變成綠底白勾。 */
 @Composable
-fun QCheck(done: Boolean, onClick: () -> Unit, count: String = "") {
+fun QCheck(done: Boolean, count: String = "", onClick: () -> Unit) {
     val p = LifaTheme.colors
     Box(
         Modifier.size(44.dp).clip(CircleShape).background(if (done) p.leaf else p.paper)

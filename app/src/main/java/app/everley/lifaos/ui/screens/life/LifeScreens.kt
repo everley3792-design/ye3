@@ -1,6 +1,10 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/life/LifeScreens.kt
 package app.everley.lifaos.ui.screens.life
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import app.everley.lifaos.ui.screens.common.minToHm
+import app.everley.lifaos.ui.components.SegTabs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -113,8 +117,12 @@ fun CalendarScreen(scope: AppScope) {
     val dayEvents = events.filter { GameMath.isDueOn(it, day) }.sortedBy { it.time.ifBlank { "99" } }
     val isToday = day == TimeUtil.today()
 
+    var view by rememberSaveable { mutableStateOf("month") }
     ScreenList {
-        item {
+        item { SegTabs(listOf(ChipOption("month", "月", "calendar"), ChipOption("week", "週", "list"), ChipOption("day", "日", "clock")), view, { view = it }) }
+        if (view == "week") item { WeekBoard(day, events, stickerByDay.mapValues { it.value.sticker }, onShift = { day = day.plusWeeks(it); month = day.withDayOfMonth(1) }, onPick = { day = it; month = it.withDayOfMonth(1) }) { editing = it } }
+        if (view == "day") item { DayTimeline(day, dayEvents, pets.associate { it.id to it.name }, onShift = { day = day.plusDays(it); month = day.withDayOfMonth(1) }, onNew = { creating = true }) { editing = it } }
+        if (view == "month") item {
             LifaCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconCircleButton("back", "上個月", { month = month.minusMonths(1) }, background = p.surface2)
@@ -162,12 +170,12 @@ fun CalendarScreen(scope: AppScope) {
                 }
             }
         }
-        if (dayEvents.isEmpty()) item { Hint("這天沒有安排。") }
+        if (dayEvents.isEmpty()) item { EmptyState("這天沒有安排，是自由的一天。", icon = "sun") }
         dayEvents.forEach { e ->
             item(key = "ev_" + e.id) {
                 val done = e.lastDoneDate == day.toString()
                 ListRow(
-                    e.title, subtitle = listOf(e.time, pets.firstOrNull { it.id == e.petId }?.name.orEmpty(), if (e.repeatDays > 0) "每 ${e.repeatDays} 天" else "", e.note).filter { it.isNotBlank() }.joinToString("・"),
+                    e.title, subtitle = listOf(e.time, pets.firstOrNull { it.id == e.petId }?.name.orEmpty(), repeatText(e), e.note).filter { it.isNotBlank() }.joinToString("・"),
                     icon = when (e.kind) { "pet" -> "paw"; "care" -> "drop"; "commission" -> "brush"; "social" -> "chat"; "moon" -> "moon"; else -> "calendar" }, iconTint = hexColor(e.colorHex),
                     onClick = { editing = e },
                     trailing = {
@@ -209,19 +217,104 @@ fun CalendarScreen(scope: AppScope) {
             title = if (editing == null) "新增事件" else "編輯事件",
             fields = listOf(
                 FieldSpec.Text("title", "事件", required = true), FieldSpec.Pick("categoryId", "分類", listOf(Option("", "（不分類）")) + categories.map { Option(it.id, it.name) }), FieldSpec.Pick("kind", "種類", EVENT_KINDS), FieldSpec.Date("date", "日期"), FieldSpec.Time("time", "時間（可空白）"),
-                FieldSpec.Number("repeatDays", "每幾天重複（0＝不重複）", max = 366.0), FieldSpec.Pick("petId", "相關毛孩", listOf(Option("", "（無）")) + pets.map { Option(it.id, it.name) }),
+                FieldSpec.Time("endTime", "結束時間（可空白）"),
+                FieldSpec.Pick("repeatMode", "重複", listOf(Option("none", "不重複"), Option("daily", "每天"), Option("weekly", "每週"), Option("monthly", "每月同一天"), Option("n", "每 N 天（餵藥、補貨）"))),
+                FieldSpec.Number("repeatDays", "N 是幾天", min = 1.0, max = 366.0), FieldSpec.Date("repeatUntil", "重複到（選填）"), FieldSpec.Pick("petId", "相關毛孩", listOf(Option("", "（無）")) + pets.map { Option(it.id, it.name) }),
                 FieldSpec.Toggle("remind", "通知提醒"), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
             ),
-            initial = mapOf("title" to base.title, "categoryId" to base.categoryId, "kind" to base.kind, "date" to base.date, "time" to base.time, "repeatDays" to base.repeatDays, "petId" to base.petId, "remind" to base.remind, "colorHex" to base.colorHex, "note" to base.note),
+            initial = mapOf("title" to base.title, "categoryId" to base.categoryId, "kind" to base.kind, "date" to base.date, "time" to base.time, "endTime" to base.endTime, "repeatMode" to when (base.repeatDays) { 0 -> "none"; 1 -> "daily"; 7 -> "weekly"; -1 -> "monthly"; else -> "n" }, "repeatDays" to base.repeatDays.coerceAtLeast(1), "repeatUntil" to base.repeatUntil, "petId" to base.petId, "remind" to base.remind, "colorHex" to base.colorHex, "note" to base.note),
             onDismiss = { creating = false; editing = null }, icon = "calendar", isNew = editing == null,
             onSave = { v ->
                 if (v.str("date").isBlank()) return@CrudSheet "選一個日期"
                 val cat = categories.firstOrNull { it.id == v.str("categoryId") }
-                vm.save(base.copy(title = v.str("title").trim(), categoryId = v.str("categoryId"), kind = v.str("kind").ifBlank { cat?.let { kindOfCategory(it.name) } ?: "custom" }, date = v.str("date"), time = v.str("time"), repeatDays = v.int("repeatDays"), petId = v.str("petId"), remind = v.bool("remind"), colorHex = if (cat != null && v.str("colorHex") == base.colorHex) cat.colorHex else v.str("colorHex").ifBlank { base.colorHex }, note = v.str("note")), v.str("title").trim())
+                vm.save(base.copy(title = v.str("title").trim(), categoryId = v.str("categoryId"), kind = v.str("kind").ifBlank { cat?.let { kindOfCategory(it.name) } ?: "custom" }, date = v.str("date"), time = v.str("time"), endTime = v.str("endTime"), repeatDays = when (v.str("repeatMode")) { "daily" -> 1; "weekly" -> 7; "monthly" -> -1; "n" -> v.int("repeatDays").coerceAtLeast(1); else -> 0 }, repeatUntil = v.str("repeatUntil"), petId = v.str("petId"), remind = v.bool("remind"), colorHex = if (cat != null && v.str("colorHex") == base.colorHex) cat.colorHex else v.str("colorHex").ifBlank { base.colorHex }, note = v.str("note")), v.str("title").trim())
                 null
             },
             onDelete = editing?.let { e -> { vm.delete(e) } },
         )
+    }
+}
+
+private fun repeatText(e: CalendarEventEntity): String = when {
+    e.repeatDays == 0 -> ""; e.repeatDays < 0 -> "每月"; e.repeatDays == 1 -> "每天"; e.repeatDays == 7 -> "每週"; else -> "每 ${e.repeatDays} 天"
+}
+private val WEEK_ZH = listOf("一", "二", "三", "四", "五", "六", "日")
+
+/** 週檢視：七天一列一列排好，看得到每天的行程與天氣貼紙。 */
+@Composable
+private fun WeekBoard(day: java.time.LocalDate, events: List<CalendarEventEntity>, stickers: Map<String, String>, onShift: (Long) -> Unit, onPick: (java.time.LocalDate) -> Unit, onEdit: (CalendarEventEntity) -> Unit) {
+    val p = LifaTheme.colors
+    val start = TimeUtil.weekStart(day)
+    LifaCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconCircleButton("back", "上一週", { onShift(-1) }, background = p.surface2)
+            Text("${start.monthValue}/${start.dayOfMonth} － ${start.plusDays(6).let { "${it.monthValue}/${it.dayOfMonth}" }}", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            IconCircleButton("chev", "下一週", { onShift(1) }, background = p.surface2)
+        }
+        (0..6).forEach { i ->
+            val d = start.plusDays(i.toLong())
+            val list = events.filter { GameMath.isDueOn(it, d) }.sortedBy { it.time.ifBlank { "00" } }
+            val today = d == TimeUtil.today()
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(if (d == day) p.mix(p.star, 0.25f) else p.paper).clickable(role = Role.Button) { onPick(d) }.padding(10.dp), verticalAlignment = Alignment.Top) {
+                Column(Modifier.width(42.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(WEEK_ZH[i], style = MaterialTheme.typography.labelSmall, color = if (today) p.coral else p.ink3)
+                    Text("${d.dayOfMonth}", style = MaterialTheme.typography.titleLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = if (today) p.coral else p.ink)
+                    stickerOf(stickers[d.toString()].orEmpty())?.let { LifaIcon(it[2], it[1], size = 16.dp, tint = p.ink2) }
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    if (list.isEmpty()) Hint("留白的一天", Modifier.padding(top = 8.dp))
+                    list.forEach { e ->
+                        val c = hexColor(e.colorHex)
+                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(10.dp)).background(p.mix(c, 0.28f)).clickable(role = Role.Button) { onEdit(e) }.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                            Text(e.time.ifBlank { "整天" }, style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.width(42.dp))
+                            Text(e.title, style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 日檢視：從最早的行程到最晚的行程排一條時間軸，今天會有一條「現在」的線。 */
+@Composable
+private fun DayTimeline(day: java.time.LocalDate, list: List<CalendarEventEntity>, pets: Map<String, String>, onShift: (Long) -> Unit, onNew: () -> Unit, onEdit: (CalendarEventEntity) -> Unit) {
+    val p = LifaTheme.colors
+    val timed = list.filter { it.time.isNotBlank() && !it.allDay }
+    val allDay = list.filter { it.time.isBlank() || it.allDay }
+    val from = minOf(8, timed.minOfOrNull { it.time.take(2).toIntOrNull() ?: 8 } ?: 8)
+    val to = maxOf(23, timed.maxOfOrNull { it.time.take(2).toIntOrNull() ?: 22 } ?: 22)
+    val nowH = if (day == TimeUtil.today()) java.time.LocalTime.now().hour else -1
+    LifaCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconCircleButton("back", "前一天", { onShift(-1) }, background = p.surface2)
+            Text("${day.monthValue} 月 ${day.dayOfMonth} 日・週${WEEK_ZH[day.dayOfWeek.value - 1]}", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            IconCircleButton("chev", "後一天", { onShift(1) }, background = p.surface2)
+        }
+        allDay.forEach { e -> TimeBlock(e, "整天", pets[e.petId].orEmpty()) { onEdit(e) } }
+        Spacer(Modifier.height(6.dp))
+        for (h in from..to) {
+            val here = timed.filter { it.time.take(2).toIntOrNull() == h }
+            Row(Modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.Top) {
+                Text("%02d:00".format(h), style = MaterialTheme.typography.labelSmall, color = if (h == nowH) p.coral else p.ink3, modifier = Modifier.width(48.dp))
+                Column(Modifier.weight(1f)) {
+                    Box(Modifier.fillMaxWidth().padding(top = 7.dp).height(if (h == nowH) 3.dp else 1.5.dp).background(if (h == nowH) p.coral else p.line2))
+                    here.forEach { e -> TimeBlock(e, e.time + if (e.endTime.isNotBlank()) "－${e.endTime}" else "", pets[e.petId].orEmpty()) { onEdit(e) } }
+                }
+            }
+        }
+        NookButton("新增這天的行程", onNew, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "plus")
+    }
+}
+
+@Composable
+private fun TimeBlock(e: CalendarEventEntity, time: String, pet: String, onClick: () -> Unit) {
+    val p = LifaTheme.colors
+    val c = hexColor(e.colorHex)
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(p.mix(c, 0.3f)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(e.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+        Hint(listOf(time, pet, repeatText(e), e.note).filter { it.isNotBlank() }.joinToString("・"))
     }
 }
 
@@ -314,12 +407,22 @@ fun AffirmScreen(scope: AppScope) {
     val shown = affs.filter { folder.isEmpty() || (folder == "fav" && it.fav) || it.folderId == folder }
 
     ScreenList {
+        item {
+            val left = remember(prefs) { "每 ${if (prefs.affIntervalMin >= 60 && prefs.affIntervalMin % 60 == 0) "${prefs.affIntervalMin / 60} 小時" else "${prefs.affIntervalMin} 分鐘"}一則・清醒時段 ${minToHm(prefs.wakeStartMin)}–${minToHm(prefs.wakeEndMin)}" }
+            LifaCard(accent = p.sakura) {
+                app.everley.lifaos.ui.components.ToggleRow("定時推送", prefs.affEnabled, { on -> vm.exec { vm.prefsStore.setAffirmationSchedule(on, prefs.affIntervalMin, prefs.wakeStartMin, prefs.wakeEndMin, prefs.dndStartMin, prefs.dndEndMin); vm.reschedule(); LifaMessenger.banner(if (on) "好的，我會照時段輕輕提醒你一次" else "定時推送暫停了", "肯定語", "bell") } }, subtitle = left, icon = "bell")
+                ChoiceChipRow(listOf(30, 60, 90, 120, 180, 240).map { ChipOption("$it", if (it % 60 == 0) "${it / 60} 小時" else "$it 分") }, "${prefs.affIntervalMin}", { v -> vm.exec { vm.prefsStore.setAffirmationSchedule(prefs.affEnabled, v.toInt(), prefs.wakeStartMin, prefs.wakeEndMin, prefs.dndStartMin, prefs.dndEndMin); vm.reschedule() } })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    NookButton("立即聽一則", { vm.pushAffirmationToSay() }, Modifier.weight(1f), kind = ButtonKind.PRIMARY, icon = "bubble", small = true)
+                    NookButton("排程設定", { scope.open("settings/affirm") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "sliders", small = true)
+                }
+            }
+        }
         item { ChoiceChipRow(listOf(ChipOption("", "全部"), ChipOption("fav", "收藏", "heart")) + folders.map { ChipOption(it.id, it.name, it.icon) }, folder, { folder = it }) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton("新增資料夾", { newFolder = true }, kind = ButtonKind.GHOST, icon = "plus")
                 folders.firstOrNull { it.id == folder }?.let { f -> NookButton("編輯資料夾", { editFolder = f }, kind = ButtonKind.GHOST, icon = "edit") }
-                NookButton("推播時段", { scope.open("settings/affirm") }, kind = ButtonKind.GHOST, icon = "bell")
             }
         }
         item {

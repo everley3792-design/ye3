@@ -154,6 +154,14 @@ fun ShiftingScreen(scope: AppScope) {
             anchors.forEach { a -> item(key = a.id) { ListRow(a.title, subtitle = a.detail, icon = "anchor", iconTint = p.ice, onClick = { editAnchor = a }) } }
         }
         if (seg == "practice" && logs.isNotEmpty()) {
+            if (logs.size >= 2) item {
+                val last = logs.sortedBy { it.at }.takeLast(12)
+                LifaCard {
+                    Row { Text("最近接近度", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f)); Hint("平均 ${"%.1f".format(last.map { it.depth }.average())}/10") }
+                    app.everley.lifaos.ui.components.BarChart(last.map { app.everley.lifaos.ui.components.BarDatum(TimeUtil.dateOf(it.at)?.dayOfMonth?.toString().orEmpty(), it.depth.toDouble()) }, Modifier.fillMaxWidth().padding(top = 8.dp), height = 110.dp, color = p.ice)
+                    Hint("練習不是考試，每一次放鬆都是在靠近。", Modifier.padding(top = 6.dp))
+                }
+            }
             item { SectionHeader("練習紀錄 ${logs.size}") }
             item {
                 LifaCard {
@@ -312,6 +320,7 @@ fun TarotScreen(scope: AppScope) {
     var question by rememberSaveable { mutableStateOf("") }
     var last by remember { mutableStateOf<TarotDraw?>(null) }
     var editDeck by remember { mutableStateOf<TarotDeckEntity?>(null) }
+    var noteFor by remember { mutableStateOf<app.everley.lifaos.data.local.entity.TarotReadingEntity?>(null) }
     var newDeck by remember { mutableStateOf(false) }
     var editCard by remember { mutableStateOf<TarotCardEntity?>(null) }
     var showCards by rememberSaveable { mutableStateOf(false) }
@@ -379,7 +388,7 @@ fun TarotScreen(scope: AppScope) {
             readings.sortedByDescending { it.at }.take(20).forEach { r ->
                 item(key = r.id) {
                     val c = cards.firstOrNull { it.id == r.cardId }
-                    ListRow((c?.name ?: "一張牌") + if (r.reversed) "（逆位）" else "", subtitle = TimeUtil.friendly(r.at) + if (r.question.isNotBlank()) "・${r.question}" else "", icon = "cards", iconTint = p.indigo)
+                    ListRow((c?.name ?: "一張牌") + if (r.reversed) "（逆位）" else "", subtitle = TimeUtil.friendly(r.at) + (if (r.question.isNotBlank()) "・${r.question}" else "") + if (r.note.isNotBlank()) "\n${r.note}" else "", icon = "cards", iconTint = p.indigo, onClick = { noteFor = r })
                 }
             }
         }
@@ -393,6 +402,15 @@ fun TarotScreen(scope: AppScope) {
         }
     }
 
+    noteFor?.let { r ->
+        val c = cards.firstOrNull { it.id == r.cardId }
+        CrudSheet(
+            title = (c?.name ?: "一張牌") + if (r.reversed) "（逆位）" else "", fields = listOf(FieldSpec.Text("note", "解讀筆記", multiline = true, placeholder = "這張牌想對我說…"), FieldSpec.Text("question", "當時想問的事")),
+            initial = mapOf("note" to r.note, "question" to r.question), onDismiss = { noteFor = null }, icon = "cards", isNew = false,
+            note = if (r.reversed) "逆位在假設法則裡，代表舊劇本正在退場：我允許它離開。" else "這張牌正在確認：我已經走在 4D 的時間線上。",
+            onSave = { v -> vm.save(r.copy(note = v.str("note").trim(), question = v.str("question").trim()), "解讀筆記"); null }, onDelete = { vm.delete(r) },
+        )
+    }
     if (newDeck || editDeck != null) {
         val base = editDeck ?: TarotDeckEntity(id = TimeUtil.newId("td"), name = "")
         CrudSheet(

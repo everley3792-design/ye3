@@ -95,7 +95,7 @@ fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifi
             Box(
                 Modifier.size(38.dp).border(2.dp, p.line2, CircleShape).padding(2.dp).clip(CircleShape).background(p.mint).border(1.dp, p.surface, CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { Text(player.nickname.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp)) }
+            ) { app.everley.lifaos.ui.components.Portrait(player.avatar, size = 36.dp, background = p.mint) { Text(player.nickname.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp)) } }
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(player.nickname, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -82,6 +82,9 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     /** 這週已兌換的真實獎勵金額（市集頂端的預算條）。 */
     val rewardWeek: StateFlow<Int> = combine(db.redemptionDao().observeAll(), repo.rules) { _, _ -> repo.rewardWeekTwd() }.state(0)
 
+    /** 每個 App 圖示上的小數字。 */
+    val badges: StateFlow<Map<String, Int>> = badgeFlow(repo, container.prefs.prefs).state(emptyMap())
+
     private val _popup = MutableSharedFlow<RewardPopup>(extraBufferCapacity = 8)
     val popups: SharedFlow<RewardPopup> = _popup.asSharedFlow()
 
@@ -222,6 +225,10 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
                             "專注 ${e.minutes} 分鐘完成" + (hit?.let { "，${it.bossName} 受到 ${it.damage} 點傷害${if (it.crit) "（會心一擊！）" else ""}" } ?: ""),
                             if (e.source == "starter") "起步鐘" else "番茄鐘", "timer",
                         )
+                        // 綁了任務的番茄鐘：問要不要順便蓋章
+                        quests.value.firstOrNull { it.id == e.questId && it.status == QuestStatus.OPEN }?.let { q ->
+                            LifaMessenger.ask("專注完成！要順便把「${q.title}」蓋上完成章嗎？", listOf("蓋章！", "還沒做完"), who = "番茄鐘") { k -> if (k == 0) completeQuest(q.id) }
+                        }
                         if (hit?.defeated == true) _popup.tryEmit(RewardPopup("擊敗了 ${hit.bossName}！", hit.loot.joinToString("、"), "sword", "#FF7366", e.result.gain, "Boss 討伐"))
                         refreshAfterChange()
                     }
@@ -366,6 +373,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun pauseTimer() = TimerController.pause(ctx)
     fun resumeTimer() = TimerController.resume(ctx)
+    fun skipTimer() = TimerController.skip(ctx)
     fun stopTimer() = TimerController.stop(ctx)
     fun completeTimer() = TimerController.complete(ctx)
 

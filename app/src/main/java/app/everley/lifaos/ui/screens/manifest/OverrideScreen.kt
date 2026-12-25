@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import app.everley.lifaos.data.local.entity.ManifestLogEntity
+import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.components.ListRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -41,6 +42,7 @@ import app.everley.lifaos.data.local.entity.RealityDomainEntity
 import app.everley.lifaos.data.local.entity.RealityOverrideEntity
 import app.everley.lifaos.data.repository.logSats
 import app.everley.lifaos.data.repository.overrideNow
+import app.everley.lifaos.data.repository.overrideTo
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.ChipOption
@@ -91,6 +93,7 @@ fun OverrideScreen(scope: AppScope) {
     val shown = overrides.filter { dom.isEmpty() || it.domainId == dom }.sortedBy { it.sortOrder }
     var seg by rememberSaveable { mutableStateOf("params") }
     var editLog by remember { mutableStateOf<ManifestLogEntity?>(null) }
+    var quickForm by remember { mutableStateOf(false) }
     var ritual by remember { mutableStateOf<RealityOverrideEntity?>(null) }
 
     ScreenList {
@@ -139,10 +142,7 @@ fun OverrideScreen(scope: AppScope) {
                     }
                 }
                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NookButton("立即覆寫", {
-                        val o = sliders.minByOrNull { (it.current - it.baseline) / (it.target - it.baseline) } ?: overrides.firstOrNull() ?: return@NookButton
-                        val id = o.id; vm.act("覆寫：${o.label}", "wand") { overrideNow(id) }; ritual = o
-                    }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "wand")
+                    NookButton("立即覆寫", { if (overrides.isEmpty()) LifaMessenger.banner("先新增一個覆寫參數吧", "現實覆寫", "wand") else quickForm = true }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "wand")
                     NookButton("顯化紀錄 ${logs.size}", { seg = "log" }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "list")
                 }
             }
@@ -168,6 +168,20 @@ fun OverrideScreen(scope: AppScope) {
         }
     }
 
+    if (quickForm) CrudSheet(
+        title = "立即顯化覆寫",
+        fields = listOf(
+            FieldSpec.Pick("id", "覆寫參數", overrides.sortedBy { o -> domains.indexOfFirst { it.id == o.domainId } }.map { o -> Option(o.id, "${domains.firstOrNull { it.id == o.domainId }?.name.orEmpty()}｜${o.label}") }),
+            FieldSpec.Text("value", "覆寫後數值（留空＝直接寫入目標值）", placeholder = "例如 100"), FieldSpec.Text("note", "我的假設語（選填）", multiline = true, placeholder = "用第一人稱現在式：我已經…"),
+        ),
+        initial = mapOf("id" to (shown.firstOrNull() ?: overrides.first()).id, "value" to "", "note" to ""), onDismiss = { quickForm = false }, icon = "wand", isNew = true,
+        note = "選一個參數，寫下你的假設，它就會被蓋上 4D 已實現印章。",
+        onSave = { v ->
+            val o = overrides.firstOrNull { it.id == v.str("id") } ?: return@CrudSheet "選一個參數"
+            val n = v.str("value").trim().toDoubleOrNull(); val nt = v.str("note").trim()
+            vm.act("覆寫：${o.label}", "wand") { overrideTo(o.id, n, nt) }; ritual = o; null
+        },
+    )
     ritual?.let { o -> RitualDialog(o) { ritual = null } }
     editLog?.let { l ->
         val isNew = logs.none { it.id == l.id }
@@ -193,7 +207,7 @@ fun OverrideScreen(scope: AppScope) {
             fields = listOf(FieldSpec.Text("name", "領域名稱", required = true), FieldSpec.Pick("icon", "圖示", Opts.icons), FieldSpec.ColorPick("colorHex", "顏色")),
             initial = mapOf("name" to base.name, "icon" to base.icon, "colorHex" to base.colorHex),
             onDismiss = { newDomain = false; editDomain = null }, icon = "sparkle", isNew = editDomain == null,
-            note = "放下領域會一併清掉裡面的參數。",
+            note = "刪除領域時，裡面的參數會移到第一個領域，不會遺失。",
             onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), icon = v.str("icon").ifBlank { "sparkle" }, colorHex = v.str("colorHex").ifBlank { base.colorHex }), v.str("name").trim()); null },
             onDelete = editDomain?.let { e -> { vm.delete(e); dom = "" } },
         )
@@ -264,6 +278,7 @@ private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: Reality
                 colors = SliderDefaults.colors(thumbColor = c, activeTrackColor = c),
             )
         }
+        if (o.anchorDate.isNotBlank()) app.everley.lifaos.ui.components.TagChip("時間線錨點 ${o.anchorDate}", Modifier.padding(top = 6.dp), icon = "calendar", accent = p.indigo)
         if (o.affirmation.isNotBlank()) Text("「${o.affirmation}」", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(8.dp))
         NookButton("立即覆寫至現實", { val id = o.id; vm.act("覆寫：${o.label}", "wand") { overrideNow(id) }; onRitual() }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "wand")
@@ -290,12 +305,13 @@ private fun OverrideEditor(vm: LifaViewModel, o: RealityOverrideEntity?, domains
             FieldSpec.Text("choiceTarget", "4D 選項"),
             FieldSpec.Text("story3d", "3D 舊故事", multiline = true),
             FieldSpec.Text("story4d", "4D 已實現的故事", multiline = true),
-            FieldSpec.Text("affirmation", "肯定語"),
+            FieldSpec.Text("affirmation", "專屬假設語", multiline = true, placeholder = "我已經…"),
+            FieldSpec.Date("anchorDate", "時間線錨點日期（選填）"),
         ),
         initial = mapOf(
             "label" to base.label, "domainId" to base.domainId, "mode" to base.mode, "unit" to base.unit, "min" to base.min, "max" to base.max,
             "step" to base.step, "baseline" to base.baseline, "current" to base.current, "target" to base.target, "options" to base.options,
-            "choiceTarget" to base.choiceTarget, "story3d" to base.story3d, "story4d" to base.story4d, "affirmation" to base.affirmation,
+            "choiceTarget" to base.choiceTarget, "story3d" to base.story3d, "story4d" to base.story4d, "affirmation" to base.affirmation, "anchorDate" to base.anchorDate,
         ),
         onDismiss = onClose, icon = "sliders", isNew = o == null,
         onSave = { v ->
@@ -307,7 +323,7 @@ private fun OverrideEditor(vm: LifaViewModel, o: RealityOverrideEntity?, domains
                     label = v.str("label").trim(), domainId = v.str("domainId"), mode = mode, unit = v.str("unit"), min = v.num("min"), max = v.num("max"),
                     step = v.num("step").takeIf { it > 0 } ?: 1.0, baseline = v.num("baseline"), current = v.num("current"), target = v.num("target"),
                     options = v.list("options"), choiceTarget = v.str("choiceTarget"), choiceCurrent = base.choiceCurrent.ifBlank { v.list("options").firstOrNull().orEmpty() },
-                    story3d = v.str("story3d"), story4d = v.str("story4d"), affirmation = v.str("affirmation"),
+                    story3d = v.str("story3d"), story4d = v.str("story4d"), affirmation = v.str("affirmation"), anchorDate = v.str("anchorDate"),
                 ),
                 v.str("label").trim(),
             )

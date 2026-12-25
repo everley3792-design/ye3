@@ -32,7 +32,7 @@ object Hubs {
         HubDef("workshop", "工坊", "hammer", "#D98F3E", "合成、道具與遠征"),
         HubDef("growth", "成長", "tree", "#5CC24E", "技能、通行證、圖鑑與稱號"),
         HubDef("manifest", "顯化", "wand", "#A58BE8", "覆寫、穿梭、塔羅與夥伴"),
-        HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、記帳、毛孩與肯定語"),
+        HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、記帳、花園與小屋"),
         HubDef("letters", "信箱回憶", "mail", "#F28FB0", "信件、詩篇、護照與籤詩"),
         HubDef("haven", "安心", "shield", "#5FBF8F", "安全屋、心情與避難小島"),
     )

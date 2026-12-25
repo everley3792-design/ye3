@@ -106,6 +106,8 @@ data class CalendarEventEntity(
     val categoryId: String = "",
     val endTime: String = "",
     val allDay: Boolean = false,
+    /** v9：重複到哪一天（空白＝一直重複）。repeatDays = -1 代表每月同一天。 */
+    val repeatUntil: String = "",
 )
 
 /** 每日心情天氣貼紙。id = yyyy-MM-dd */

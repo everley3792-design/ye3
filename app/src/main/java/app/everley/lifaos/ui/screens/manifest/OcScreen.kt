@@ -85,6 +85,8 @@ fun OcScreen(scope: AppScope) {
                     item(key = o.id) {
                         LifaCard(onClick = { editOc = o }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                val oc = o.palette.firstOrNull()?.let { hexColor(it) } ?: p.sakura
+                                app.everley.lifaos.ui.components.Portrait(o.imageUri, Modifier.padding(end = 10.dp), size = 56.dp, background = p.mix(oc, 0.4f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(oc)) }
                                 Text(o.name + if (o.fav) " ★" else "", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                                 o.palette.take(5).forEach { hx -> Box(Modifier.padding(start = 3.dp).size(16.dp).clip(CircleShape).background(hexColor(hx))) }
                             }
@@ -166,15 +168,15 @@ fun OcScreen(scope: AppScope) {
         CrudSheet(
             title = if (editOc == null) "新增角色" else "編輯角色",
             fields = listOf(
-                FieldSpec.Text("name", "名字", required = true), FieldSpec.Pick("speciesId", "物種", listOf(Option("", "（未指定）")) + species.map { Option(it.id, it.name) }),
+                FieldSpec.Picture("imageUri", "立繪"), FieldSpec.Text("name", "名字", required = true), FieldSpec.Pick("speciesId", "物種", listOf(Option("", "（未指定）")) + species.map { Option(it.id, it.name) }),
                 FieldSpec.Text("pronouns", "代稱"), FieldSpec.Text("personality", "個性", multiline = true), FieldSpec.Text("appearance", "外貌", multiline = true),
                 FieldSpec.Lines("palette", "配色", hint = "一行一個色碼，例如 #F7A48B"), FieldSpec.Text("note", "備註", multiline = true), FieldSpec.Toggle("fav", "收藏"),
             ),
-            initial = mapOf("name" to base.name, "speciesId" to base.speciesId, "pronouns" to base.pronouns, "personality" to base.personality, "appearance" to base.appearance, "palette" to base.palette, "note" to base.note, "fav" to base.fav),
+            initial = mapOf("imageUri" to base.imageUri, "name" to base.name, "speciesId" to base.speciesId, "pronouns" to base.pronouns, "personality" to base.personality, "appearance" to base.appearance, "palette" to base.palette, "note" to base.note, "fav" to base.fav),
             onDismiss = { newOc = false; editOc = null }, icon = "brush", isNew = editOc == null,
             onSave = { v ->
                 val pal = v.list("palette").map { if (it.startsWith("#")) it else "#$it" }.filter { Regex("^#[0-9A-Fa-f]{6}$").matches(it) }
-                vm.save(base.copy(name = v.str("name").trim(), speciesId = v.str("speciesId"), pronouns = v.str("pronouns"), personality = v.str("personality"), appearance = v.str("appearance"), palette = pal, note = v.str("note"), fav = v.bool("fav")), v.str("name").trim())
+                vm.save(base.copy(imageUri = v.str("imageUri"), name = v.str("name").trim(), speciesId = v.str("speciesId"), pronouns = v.str("pronouns"), personality = v.str("personality"), appearance = v.str("appearance"), palette = pal, note = v.str("note"), fav = v.bool("fav")), v.str("name").trim())
                 null
             },
             onDelete = editOc?.let { e -> { vm.delete(e) } },

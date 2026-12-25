@@ -84,10 +84,11 @@ fun TulpaScreen(scope: AppScope) {
             item(key = "tulpa_" + t.id) {
                 val c = hexColor(t.colorHex)
                 LifaCard(accent = c) {
-                    Row(verticalAlignment = Alignment.Top) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        app.everley.lifaos.ui.components.Portrait(t.imageUri, Modifier.padding(end = 14.dp), size = 88.dp, background = c) { LifaIcon("companion", null, size = 44.dp, tint = androidx.compose.ui.graphics.Color.White) }
                         Column(Modifier.weight(1f)) {
                             Text(t.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
-                            if (t.birthDate.isNotBlank()) Text("相遇於 ${t.birthDate}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                            if (t.birthDate.isNotBlank()) Text("相遇於 ${t.birthDate}" + (runCatching { java.time.LocalDate.parse(t.birthDate) }.getOrNull()?.let { "・第 ${TimeUtil.daysBetween(it, TimeUtil.today()) + 1} 天" } ?: ""), style = MaterialTheme.typography.bodySmall, color = p.ink2)
                         }
                         IconCircleButton("edit", "編輯 ${t.name}", { editTulpa = t }, size = 40.dp, background = p.surface)
                     }
@@ -178,14 +179,14 @@ fun TulpaScreen(scope: AppScope) {
         CrudSheet(
             title = if (editTulpa == null) "新增夥伴" else "編輯夥伴",
             fields = listOf(
-                FieldSpec.Text("name", "名字", required = true), FieldSpec.Text("appearance", "外貌", multiline = true),
+                FieldSpec.Picture("imageUri", "立繪"), FieldSpec.Text("name", "名字", required = true), FieldSpec.Text("appearance", "外貌", multiline = true),
                 FieldSpec.Text("personality", "個性", multiline = true), FieldSpec.Text("voice", "聲音"), FieldSpec.Text("likes", "喜歡的東西"),
                 FieldSpec.ColorPick("colorHex", "代表色"), FieldSpec.Date("birthDate", "相遇的日子"), FieldSpec.Text("note", "備註", multiline = true),
             ),
-            initial = mapOf("name" to base.name, "appearance" to base.appearance, "personality" to base.personality, "voice" to base.voice, "likes" to base.likes, "colorHex" to base.colorHex, "birthDate" to base.birthDate, "note" to base.note),
+            initial = mapOf("imageUri" to base.imageUri, "name" to base.name, "appearance" to base.appearance, "personality" to base.personality, "voice" to base.voice, "likes" to base.likes, "colorHex" to base.colorHex, "birthDate" to base.birthDate, "note" to base.note),
             onDismiss = { newTulpa = false; editTulpa = null }, icon = "companion", isNew = editTulpa == null,
             note = "放下夥伴會一併清掉他的 Forcing 紀錄。",
-            onSave = { v -> vm.save(base.copy(name = v.str("name").trim(), appearance = v.str("appearance"), personality = v.str("personality"), voice = v.str("voice"), likes = v.str("likes"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, birthDate = v.str("birthDate"), note = v.str("note")), v.str("name").trim()); null },
+            onSave = { v -> vm.save(base.copy(imageUri = v.str("imageUri"), name = v.str("name").trim(), appearance = v.str("appearance"), personality = v.str("personality"), voice = v.str("voice"), likes = v.str("likes"), colorHex = v.str("colorHex").ifBlank { base.colorHex }, birthDate = v.str("birthDate"), note = v.str("note")), v.str("name").trim()); null },
             onDelete = editTulpa?.let { e -> { vm.delete(e) } },
         )
     }

@@ -276,7 +276,7 @@ fun QuestCard(
     Box(Modifier.fillMaxWidth().then(if (recommended != null) Modifier.border(3.dp, p.sel, shape) else Modifier).clip(shape).background(if (res != null && res in plan.tags) p.mix(p.star, 0.14f) else p.surface)) {
         Box(Modifier.padding(top = 14.dp).width(6.dp).height(48.dp).clip(RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)).background(strip.copy(alpha = 0.9f)))
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Top) {
-            if (lockReason == null) app.everley.lifaos.ui.screens.home.QCheck(false, onStamp, if (q.target > 1) "${q.progress}" else "")
+            if (lockReason == null) app.everley.lifaos.ui.screens.home.QCheck(false, if (q.target > 1) "${q.progress}" else "", onStamp)
             else Box(Modifier.size(44.dp).clip(CircleShape).background(p.paper), contentAlignment = Alignment.Center) { LifaIcon("lock", null, size = 20.dp, tint = p.ink3) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -361,7 +361,7 @@ private fun DoneQuestRow(q: QuestEntity, onUndo: () -> Unit, onEdit: () -> Unit)
     val p = LifaTheme.colors
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(p.leaf, 0.1f)).clickable(role = Role.Button, onClick = onEdit)) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            app.everley.lifaos.ui.screens.home.QCheck(true, onUndo)
+            app.everley.lifaos.ui.screens.home.QCheck(true, onClick = onUndo)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(end = 92.dp)) {
                 Text(q.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), color = p.ink2)

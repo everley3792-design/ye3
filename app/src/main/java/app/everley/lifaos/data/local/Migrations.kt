@@ -65,9 +65,12 @@ object Migrations {
     val MIGRATION_2_3 = object : Migration(2, 3) {
         override fun migrate(db: SupportSQLiteDatabase) {
             fun col(table: String, def: String) = db.execSQL("ALTER TABLE `$table` ADD COLUMN $def")
+            col("calendar_events", "`repeatUntil` TEXT NOT NULL DEFAULT ''")
             col("player_state", "`passDayExp` INTEGER NOT NULL DEFAULT 0")
             col("player_state", "`restedExp` INTEGER NOT NULL DEFAULT 0")
             col("player_state", "`eventFlags` TEXT NOT NULL DEFAULT ''")
+            col("player_state", "`avatar` TEXT NOT NULL DEFAULT ''")
+            col("reality_overrides", "`anchorDate` TEXT NOT NULL DEFAULT ''")
             col("game_rules", "`passDailySoft` INTEGER NOT NULL DEFAULT 60")
             col("game_rules", "`passOverflowRate` REAL NOT NULL DEFAULT 0.4")
             col("game_rules", "`restedPerDay` INTEGER NOT NULL DEFAULT 30")

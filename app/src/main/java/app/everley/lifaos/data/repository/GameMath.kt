@@ -42,7 +42,8 @@ object GameMath {
 
     /** 依能量檔位推薦任務：低電量 → 微任務與短任務；導流 → 創作與長任務；穩定 → 每日日課優先。 */
     fun recommended(quests: List<QuestEntity>, energy: EnergyMode, limit: Int = 3): List<QuestEntity> {
-        val openQuests = quests.filter { it.status == QuestStatus.OPEN }
+        val season = app.everley.lifaos.util.TimeUtil.seasonOf().id
+        val openQuests = quests.filter { it.status == QuestStatus.OPEN && (it.season.isBlank() || it.season == season) }
         val scored = openQuests.map { q ->
             val s = when (energy) {
                 EnergyMode.LOW -> (if (q.tier == QuestTier.LOW) 100 else 0) + (if (q.energy == "low") 40 else 0) - q.durationMin * 2
@@ -67,14 +68,19 @@ object GameMath {
     fun isDueOn(ev: CalendarEventEntity, d: LocalDate): Boolean {
         val start = runCatching { LocalDate.parse(ev.date) }.getOrNull() ?: return false
         if (d.isBefore(start)) return false
-        if (ev.repeatDays <= 0) return d == start
+        if (d == start) return true
+        if (ev.repeatDays == 0) return false
+        if (ev.repeatUntil.isNotBlank() && d.toString() > ev.repeatUntil) return false
+        // -1：每月同一天（遇到沒有 31 號的月份就算在月底那天）
+        if (ev.repeatDays < 0) return d.dayOfMonth == minOf(start.dayOfMonth, d.lengthOfMonth())
         return TimeUtil.daysBetween(start, d) % ev.repeatDays == 0L
     }
 
     fun nextOccurrence(ev: CalendarEventEntity, from: LocalDate): LocalDate? {
         val start = runCatching { LocalDate.parse(ev.date) }.getOrNull() ?: return null
         if (!from.isAfter(start)) return start
-        if (ev.repeatDays <= 0) return null
+        if (ev.repeatDays == 0) return null
+        if (ev.repeatDays < 0 || ev.repeatUntil.isNotBlank()) return (0L..400L).firstNotNullOfOrNull { i -> from.plusDays(i).takeIf { isDueOn(ev, it) } }
         val diff = TimeUtil.daysBetween(start, from)
         val k = (diff + ev.repeatDays - 1) / ev.repeatDays
         return start.plusDays(k * ev.repeatDays)

@@ -278,10 +278,10 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
     if (profileSheet) {
         CrudSheet(
             title = "我的名片",
-            fields = listOf(FieldSpec.Text("nickname", "暱稱", required = true), FieldSpec.Text("signature", "簽名")),
-            initial = mapOf("nickname" to player.nickname, "signature" to player.signature),
+            fields = listOf(FieldSpec.Text("nickname", "暱稱", required = true), FieldSpec.Text("signature", "簽名"), FieldSpec.Picture("avatar", "頭像", hint = "只存在這台手機和你的備份檔裡")),
+            initial = mapOf("nickname" to player.nickname, "signature" to player.signature, "avatar" to player.avatar),
             onDismiss = { profileSheet = false }, icon = "person", isNew = false,
-            onSave = { v -> vm.save(player.copy(nickname = v.str("nickname").trim(), signature = v.str("signature").trim())); null },
+            onSave = { v -> vm.save(player.copy(nickname = v.str("nickname").trim(), signature = v.str("signature").trim(), avatar = v.str("avatar"))); null },
         )
     }
     if (newFood || editFood != null) {

@@ -95,7 +95,11 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
                     val p = loadPlayer()
                     if (p.targetBossId == item.id) storePlayer(p.copy(targetBossId = nextActiveBossId(exclude = item.id)))
                 }
-                is RealityDomainEntity -> db.realityOverrideDao().getAll().filter { it.domainId == item.id }.forEach { db.realityOverrideDao().delete(it) }
+                is RealityDomainEntity -> {
+                    // 領域刪掉，裡面的參數搬到第一個領域，不會遺失
+                    val to = db.realityDomainDao().getAll().firstOrNull { it.id != item.id }?.id
+                    db.realityOverrideDao().getAll().filter { it.domainId == item.id }.forEach { if (to != null) db.realityOverrideDao().upsert(it.copy(domainId = to)) else db.realityOverrideDao().delete(it) }
+                }
                 is AffirmationFolderEntity -> db.affirmationDao().getAll().filter { it.folderId == item.id }.forEach { db.affirmationDao().delete(it) }
                 is TulpaEntity -> db.forcingSessionDao().getAll().filter { it.tulpaId == item.id }.forEach { db.forcingSessionDao().delete(it) }
                 else -> Unit

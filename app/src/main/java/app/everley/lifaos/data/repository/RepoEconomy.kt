@@ -82,6 +82,12 @@ suspend fun LifaRepository.transfer(fromId: String, toId: String, amount: Long, 
  * 兌換流程：鈴錢 → 星輝印章 → 存款門檻 → 記帳本可用餘額 → 冷靜鎖判斷 → 兌換。
  * 台幣獎勵在「商品要求、手動冷靜鎖、躁期導流、本週支出接近預算」任一成立時，先進 24 小時冷靜箱。
  */
+/** 這週的獎勵額度夠不夠再兌換 cost 元。單一大獎比額度還大時，只要這週還沒兌換別的就可以。 */
+internal suspend fun LifaRepository.rewardOver(cost: Int, r: GameRulesEntity): Boolean {
+    val w = rewardWeekTwd()
+    return r.weeklyBudgetTwd > 0 && (w >= r.weeklyBudgetTwd || (w > 0 && w + cost > r.weeklyBudgetTwd))
+}
+
 suspend fun LifaRepository.buyItem(itemId: String): BuyOutcome = db.withTransaction {
     rolloverLocked()
     val item = db.shopItemDao().getById(itemId) ?: return@withTransaction BuyOutcome.NotFound
@@ -100,11 +106,13 @@ suspend fun LifaRepository.buyItem(itemId: String): BuyOutcome = db.withTransact
     }
     if (item.realMoneyTwd > 0) {
         val reason = when {
+            // 額度用完的優先：不管品項本身要不要冷靜，都等到下週一
+            rewardOver(item.realMoneyTwd, r) -> "budget"
             item.needsCooling -> "item"
             pr.coolingLock -> "manual"
             pr.energy == EnergyMode.SURGE -> "surge"
-            rewardWeekTwd() + item.realMoneyTwd > r.weeklyBudgetTwd -> "budget"
-            led.weekExpense + item.realMoneyTwd >= r.weeklyBudgetTwd * r.autoCoolRatio -> "budget"
+            r.weeklyBudgetTwd > 0 && rewardWeekTwd() >= r.weeklyBudgetTwd * r.autoCoolRatio -> "near"
+            r.weeklySpendLimitTwd > 0 && led.weekExpense >= r.weeklySpendLimitTwd * r.autoCoolRatio -> "spend"
             else -> ""
         }
         if (reason.isNotEmpty()) {
@@ -145,6 +153,11 @@ suspend fun LifaRepository.redeemVault(vaultId: String): BuyOutcome = db.withTra
     if (p.starSeals < v.costSeals) return@withTransaction BuyOutcome.NeedSeals(v.costSeals - p.starSeals)
     val led = ledgerNow()
     if (v.realMoneyTwd > 0 && led.available < v.realMoneyTwd) return@withTransaction BuyOutcome.LedgerShort(v.realMoneyTwd.toLong(), led.available)
+    if (v.realMoneyTwd > 0 && rewardOver(v.realMoneyTwd, loadRules())) {
+        val until = nextMondayIso()
+        db.coolingVaultDao().upsert(v.copy(unlockAt = until, reason = "budget", updatedAt = TimeUtil.nowIso()))
+        return@withTransaction BuyOutcome.StillCooling(until)
+    }
     redeemLocked(v.itemId, v.title, v.costBells, v.costSeals, v.realMoneyTwd, "vault")
     db.coolingVaultDao().upsert(v.copy(status = VaultStatus.REDEEMED, resolvedAt = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()))
     storePlayer(loadPlayer().bump("coolingDone"))
@@ -185,7 +198,7 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
         return@withTransaction PullOutcome.NotEnough("這週的獎勵額度（NT$${r.weeklyBudgetTwd}）用完了，這台機器下週一再亮起來。")
     }
     // 每天的免費次數（任何機器都適用；「牌感」「星圖」被動會讓暗示機多幾次）
-    val freeDaily = m.freeDaily + if (m.id == "gm_hint") Links.perkSum(skills, "freePull").roundToInt() else 0
+    val freeDaily = m.freeDaily + if (m.track == "hint" && m.freeDaily > 0) Links.perkSum(skills, "freePull").roundToInt() else 0
     val used = if (m.freeUsedDate == today) m.freeUsedCount else 0
     val free = minOf(n, (freeDaily - used).coerceAtLeast(0))
     val paid = n - free

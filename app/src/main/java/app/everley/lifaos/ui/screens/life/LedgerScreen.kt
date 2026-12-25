@@ -1,6 +1,25 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/life/LedgerScreen.kt
 package app.everley.lifaos.ui.screens.life
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
+import app.everley.lifaos.data.repository.sealBounty
+import app.everley.lifaos.data.repository.acceptBounty
+import app.everley.lifaos.data.repository.setBountyStage
+import app.everley.lifaos.data.repository.receiveDeposit
+import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.dashedBorder
+import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.EmptyState
+import app.everley.lifaos.ui.components.TagChip
+import app.everley.lifaos.ui.components.AddTile
+import app.everley.lifaos.ui.components.SegTabs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -97,20 +116,41 @@ fun LedgerScreen(scope: AppScope) {
     val expenseCats = cats.filter { it.kind == "expense" }.sortedBy { it.sortOrder }.map { it.name }.ifEmpty { EXPENSE_CATS }
     val incomeCats = cats.filter { it.kind == "income" }.sortedBy { it.sortOrder }.map { it.name }.ifEmpty { INCOME_CATS }
     var seg by rememberSaveable { mutableStateOf("log") }
+    var editLimit by remember { mutableStateOf(false) }
+    val bounties = vm.rows("bounties") { it.bountyDao().observeAll() }
     var editCat by remember { mutableStateOf<LedgerCategoryEntity?>(null) }
     LaunchedEffect(expenseCats, incomeCats, type) { if (type != TxType.TRANSFER && cat !in (if (type == TxType.INCOME) incomeCats else expenseCats)) cat = (if (type == TxType.INCOME) incomeCats else expenseCats).first() }
 
+    var q by rememberSaveable { mutableStateOf("") }
+    var fType by rememberSaveable { mutableStateOf("all") }
+    var fMood by rememberSaveable { mutableStateOf("all") }
+    var logging by rememberSaveable { mutableStateOf(false) }
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    val pct = accounts.sumOf { it.ratio }
+    val spentBy = remember(txs) { txs.filter { it.type == TxType.EXPENSE && (TimeUtil.dateOf(it.at) ?: monthStart.minusDays(1)) >= monthStart }.groupBy { it.accountId }.mapValues { e -> e.value.sumOf { it.amount } } }
+
     ScreenList {
         item {
-            LifaCard(accent = p.leaf) {
-                Text("可用餘額（不含生存底線）", style = MaterialTheme.typography.labelMedium, color = p.ink2)
-                BigNumber(GameMath.formatNt(ledger.available))
-                Text("總資產 ${GameMath.formatNt(ledger.total)}・本週支出 ${GameMath.formatNt(ledger.weekExpense)}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                Text("本月收入 ${GameMath.formatNt(ledger.monthIncome)}・本月支出 ${GameMath.formatNt(ledger.monthExpense)}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+            LifaCard(accent = p.star) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("目前可用資產", style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.weight(1f))
+                    NookButton("校正", { accounts.firstOrNull { !it.protectedFloor }?.let { editAcc = it } }, kind = ButtonKind.GHOST, icon = "edit", small = true)
+                }
+                BigNumber(GameMath.formatNt(ledger.total))
+                Text("不含底線帳戶 ${GameMath.formatNt(ledger.available)}　本月收入 ${GameMath.formatNt(ledger.monthIncome)}・支出 ${GameMath.formatNt(ledger.monthExpense)}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
             }
         }
-        item { ChoiceChipRow(listOf(ChipOption("log", "記一筆", "edit"), ChipOption("accounts", "帳戶與分類", "wallet"), ChipOption("detail", "明細與分析", "chart")), seg, { seg = it }) }
-        if (seg == "log") item {
+        item { SectionHeader("帳戶隔離牆") { Text("分配 $pct%", style = MaterialTheme.typography.labelMedium, color = if (pct == 100) p.ink3 else p.coral) } }
+        item {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                accounts.forEach { a -> AccountTile(a, ledger.balances[a.id] ?: 0L, spentBy[a.id] ?: 0L) { editAcc = a } }
+                Box(Modifier.size(84.dp, 128.dp).dashedBorder(p.line2, 26.dp).clip(RoundedCornerShape(26.dp)).clickable { newAcc = true }, contentAlignment = Alignment.Center) { LifaIcon("plus", "新增帳戶", size = 26.dp, tint = p.ink3) }
+            }
+        }
+        item { app.everley.lifaos.ui.screens.shop.BudgetCard(vm) }
+        item { SegTabs(listOf(ChipOption("log", "收支"), ChipOption("detail", "圖表"), ChipOption("comm", "接案"), ChipOption("cats", "分類")), seg, { seg = it }, Modifier.padding(top = 4.dp)) }
+        if (seg == "log") item { NookButton(if (logging) "收起記帳卡" else "記一筆", { logging = !logging }, Modifier.fillMaxWidth(), kind = if (logging) ButtonKind.GHOST else ButtonKind.PRIMARY, icon = if (logging) "x" else "plus", big = !logging) }
+        if (seg == "log" && logging) item {
             LifaCard {
                 ChoiceChipRow(listOf(ChipOption(TxType.EXPENSE, "支出", "wallet"), ChipOption(TxType.INCOME, "收入", "bells"), ChipOption(TxType.TRANSFER, "轉帳", "refresh")), type, {
                     type = it; cat = if (it == TxType.INCOME) incomeCats.first() else expenseCats.first()
@@ -145,32 +185,34 @@ fun LedgerScreen(scope: AppScope) {
                         TxType.TRANSFER -> if (a.isBlank() || to.isBlank() || a == to) { LifaMessenger.banner("選好「從」和「到」兩個不同的帳戶", "記帳本", "wallet"); return@NookButton }
                             else vm.exec { transfer(a, to, n, nt.ifBlank { "轉帳" }); LifaMessenger.banner("轉帳 ${GameMath.formatNt(n)}", "記帳本", "refresh") }
                         TxType.INCOME -> vm.exec { addIncome(n, nt.ifBlank { c }, c, split = sp, accountId = if (sp) "" else a); LifaMessenger.banner("收入 ${GameMath.formatNt(n)} 入帳", "記帳本", "bells") }
-                        else -> vm.exec { addExpense(n, nt, c, a, md); LifaMessenger.banner("記下 ${GameMath.formatNt(n)}・$c", "記帳本", "wallet") }
+                        else -> vm.exec { addExpense(n, nt, c, a, md); LifaMessenger.banner("記下 ${GameMath.formatNt(n)}・$c", "記帳本", "wallet") }.also {
+                            val from = accounts.firstOrNull { x -> x.id == a }
+                            if (from?.protectedFloor == true) LifaMessenger.say("這筆從「${from.name}」支出。這個帳戶是毛孩和生活的底線，確定是必要的就好，不用自責。", who = "安全底線")
+                            else if (md == "躁期衝動") LifaMessenger.ask("看到你標記了躁期衝動。沒關係，誠實記下來就很棒。要不要把接下來的獎勵先放進冷靜箱？", listOf("開啟冷靜鎖", "先不用"), who = "Lifa") { k -> if (k == 0) vm.exec { vm.prefsStore.setCoolingLock(true); LifaMessenger.banner("冷靜鎖開啟了，它會陪你守住想要的未來", "冷靜箱", "lock") } }
+                        }
                     }
-                    amount = ""; note = ""
+                    amount = ""; note = ""; logging = false
                 }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check")
             }
         }
-        if (seg == "accounts") item { AddHeader("帳戶", { newAcc = true }) }
-        if (seg == "accounts") accounts.forEach { a ->
-            item(key = a.id) {
-                val bal = ledger.balances[a.id] ?: 0L
-                Column {
-                ListRow(
-                    a.name + if (a.protectedFloor) "（生存底線）" else "", subtitle = "分配 ${a.ratio}%" + if (a.goalTwd > 0) "・目標 ${GameMath.formatNt(a.goalTwd)}" else "",
-                    icon = "wallet", iconTint = hexColor(a.colorHex), onClick = { editAcc = a },
-                    trailing = { Text(GameMath.formatNt(bal), style = MaterialTheme.typography.titleMedium, color = p.ink) },
-                )
-                if (a.goalTwd > 0) LifaProgressBar((bal.toFloat() / a.goalTwd).coerceIn(0f, 1f), Modifier.padding(horizontal = 14.dp, vertical = 4.dp), color = hexColor(a.colorHex), height = 6.dp)
-                }
-            }
-        }
-        if (seg == "accounts") {
+        if (seg == "cats") {
             item { AddHeader("支出分類 ${expenseCats.size}", { editCat = LedgerCategoryEntity(id = TimeUtil.newId("lc"), kind = "expense", name = "", sortOrder = cats.size) }) }
             item { CatChips(cats.filter { it.kind == "expense" }) { editCat = it } }
             item { AddHeader("收入分類 ${incomeCats.size}", { editCat = LedgerCategoryEntity(id = TimeUtil.newId("lc"), kind = "income", name = "", sortOrder = cats.size) }) }
             item { CatChips(cats.filter { it.kind == "income" }) { editCat = it } }
             if (cats.isEmpty()) item { Hint("目前用內建分類。新增一個就會改用你自己的清單。") }
+            item {
+                LifaCard {
+                    Row { Text("每週支出警戒線", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f)); Text(GameMath.formatNt(rules.weeklySpendLimitTwd.toLong()), style = MaterialTheme.typography.titleMedium, color = p.ink) }
+                    Row(Modifier.padding(top = 4.dp)) { Text("每週獎勵預算", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f)); Text(if (rules.weeklyBudgetTwd <= 0) "不限制" else GameMath.formatNt(rules.weeklyBudgetTwd.toLong()), style = MaterialTheme.typography.titleMedium, color = p.ink) }
+                    NookButton("調整警戒線", { editLimit = true }, Modifier.padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "sliders", small = true)
+                }
+            }
+        }
+        if (seg == "comm") commissionSection(vm, bounties, onNew = { scope.open("bounty") })
+        if (seg == "detail") {
+            item { DailyChart(txs, rules.weeklySpendLimitTwd / 7.0) }
+            item { MoodSpendCard(txs, monthStart) }
         }
         if (seg == "detail" && ledger.expenseByCategory.isNotEmpty()) {
             item { SectionHeader("這個月花在哪裡") }
@@ -185,18 +227,33 @@ fun LedgerScreen(scope: AppScope) {
                 }
             }
         }
-        val month = txs.filter { (TimeUtil.dateOf(it.at) ?: monthStart.minusDays(1)) >= monthStart }.sortedByDescending { it.at }
-        item { SectionHeader("本月明細 ${month.size}") }
-        if (month.isEmpty()) item { Hint("這個月還沒有紀錄。也可以在首頁快速輸入「奶茶 65」。") }
-        month.take(if (seg == "detail") 200 else 8).forEach { t ->
-            item(key = t.id) {
-                val sign = when (t.type) { TxType.INCOME -> "+"; TxType.EXPENSE -> "−"; else -> "⇄" }
-                ListRow(
-                    t.note.ifBlank { t.category }, subtitle = "${TimeUtil.friendly(t.at)}・${t.category}・${accName[t.accountId] ?: "未指定"}" + if (t.type == TxType.TRANSFER) " → ${accName[t.toAccountId] ?: ""}" else "",
-                    icon = when (t.type) { TxType.INCOME -> "bells"; TxType.EXPENSE -> "wallet"; else -> "refresh" }, iconTint = if (t.type == TxType.INCOME) p.leaf else p.wood,
-                    onClick = { editTx = t },
-                    trailing = { Text("$sign${GameMath.formatNt(t.amount)}", style = MaterialTheme.typography.labelLarge, color = if (t.type == TxType.INCOME) p.inkOf(p.leaf) else p.ink) },
-                )
+        if (seg == "log") {
+            val kw = q.trim()
+            val list = txs.filter { t -> (fType == "all" || t.type == fType) && (fMood == "all" || t.mood == fMood) && (kw.isEmpty() || t.note.contains(kw, true) || t.category.contains(kw, true) || t.tags.any { it.contains(kw, true) }) }.sortedByDescending { it.at }.take(200)
+            item { OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text("搜尋備註、分類、標籤…") }, singleLine = true, shape = RoundedCornerShape(28.dp), leadingIcon = { LifaIcon("search", null, size = 20.dp, tint = p.ink3) }) }
+            item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption(TxType.EXPENSE, "支出"), ChipOption(TxType.INCOME, "收入"), ChipOption(TxType.TRANSFER, "轉帳")), fType, { fType = it }) }
+            item { ChoiceChipRow(listOf(ChipOption("all", "所有情緒")) + MOODS.map { ChipOption(it, it) }, fMood, { fMood = it }) }
+            if (list.isEmpty()) item { EmptyState(if (txs.isEmpty()) "還沒有紀錄。也可以在首頁快速輸入「奶茶 65」。" else "沒有符合的紀錄。", icon = "search") }
+            list.groupBy { TimeUtil.dateOf(it.at) }.forEach { (d, day) ->
+                item(key = "d_$d") {
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp, start = 4.dp, end = 4.dp)) {
+                        Text(d?.let { "${it.monthValue} 月 ${it.dayOfMonth} 日" } ?: "", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f))
+                        val out = day.filter { it.type == TxType.EXPENSE }.sumOf { it.amount }
+                        if (out > 0) Text("−${GameMath.formatNt(out)}", style = MaterialTheme.typography.labelMedium, color = p.ink3)
+                    }
+                }
+                day.forEach { t ->
+                    item(key = t.id) {
+                        val sign = when (t.type) { TxType.INCOME -> "+"; TxType.EXPENSE -> "−"; else -> "⇄" }
+                        val moodTag = if (t.type == TxType.EXPENSE && t.mood.isNotBlank() && t.mood != "平穩") "・${t.mood}" else ""
+                        ListRow(
+                            t.note.ifBlank { t.category }, subtitle = "${t.category}・${accName[t.accountId] ?: "未指定"}" + (if (t.type == TxType.TRANSFER) " → ${accName[t.toAccountId] ?: ""}" else "") + moodTag,
+                            icon = when { t.type == TxType.INCOME -> "download"; t.type == TxType.TRANSFER -> "refresh"; Regex("毛孩|貓砂|飼料").containsMatchIn(t.category + t.note) -> "paw"; Regex("飲|食|餐|茶").containsMatchIn(t.category) -> "coffee"; else -> "bag" },
+                            iconTint = when (t.type) { TxType.INCOME -> p.leaf; TxType.TRANSFER -> p.indigo; else -> p.wood }, onClick = { editTx = t },
+                            trailing = { Text("$sign${GameMath.formatNt(t.amount)}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = if (t.type == TxType.INCOME) p.inkOf(p.leaf) else p.ink) },
+                        )
+                    }
+                }
             }
         }
         item { Column(Modifier.fillMaxWidth()) { Hint("刪除或修改明細，帳戶餘額會跟著重算。") } }
@@ -208,18 +265,25 @@ fun LedgerScreen(scope: AppScope) {
             fields = listOf(
                 FieldSpec.Number("amount", "金額", max = 1_000_000_000.0), FieldSpec.Text("note", "備註"),
                 FieldSpec.Pick("category", "分類", (if (t.type == TxType.INCOME) incomeCats else expenseCats).let { l -> if (t.category in l || t.category.isBlank()) l else l + t.category }.map { Option(it, it) }), FieldSpec.Pick("accountId", "帳戶", accounts.map { Option(it.id, it.name) }),
-                FieldSpec.Date("date", "日期"),
+                FieldSpec.Date("date", "日期"), FieldSpec.Pick("mood", "當下情緒", MOODS.map { Option(it, it) }), FieldSpec.Lines("tags", "標籤", hint = "一行一個標籤"),
             ),
-            initial = mapOf("amount" to t.amount, "note" to t.note, "category" to t.category, "accountId" to t.accountId, "date" to (TimeUtil.dateOf(t.at)?.toString() ?: TimeUtil.todayKey())),
+            initial = mapOf("amount" to t.amount, "note" to t.note, "category" to t.category, "accountId" to t.accountId, "date" to (TimeUtil.dateOf(t.at)?.toString() ?: TimeUtil.todayKey()), "mood" to t.mood, "tags" to t.tags),
             onDismiss = { editTx = null }, icon = "wallet", isNew = false,
             onSave = { v ->
                 val d = runCatching { java.time.LocalDate.parse(v.str("date")) }.getOrNull()
                 val at = if (d != null && d != TimeUtil.dateOf(t.at)) TimeUtil.startOfDayIso(d) else t.at
-                vm.save(t.copy(amount = v.long("amount").coerceAtLeast(0), note = v.str("note"), category = v.str("category"), accountId = v.str("accountId"), at = at)); null
+                vm.save(t.copy(amount = v.long("amount").coerceAtLeast(0), note = v.str("note"), category = v.str("category"), accountId = v.str("accountId"), at = at, mood = v.str("mood").ifBlank { "平穩" }, tags = v.list("tags"))); null
             },
             onDelete = { vm.delete(t) },
         )
     }
+    if (editLimit) CrudSheet(
+        title = "財務保護設定",
+        fields = listOf(FieldSpec.Number("budget", "每週獎勵預算（台幣，0＝不限制）", max = 100_000.0), FieldSpec.Number("limit", "每週支出警戒線（台幣）", max = 1_000_000.0), FieldSpec.Number("ratio", "達到幾 % 自動啟動冷靜提醒", min = 50.0, max = 100.0), FieldSpec.Number("hours", "預設冷靜小時數", min = 1.0, max = 720.0)),
+        initial = mapOf("budget" to rules.weeklyBudgetTwd, "limit" to rules.weeklySpendLimitTwd, "ratio" to (rules.autoCoolRatio * 100).toInt(), "hours" to rules.defaultCoolingHours),
+        onDismiss = { editLimit = false }, icon = "shield", isNew = false,
+        onSave = { v -> vm.save(rules.copy(weeklyBudgetTwd = v.int("budget"), weeklySpendLimitTwd = v.int("limit"), autoCoolRatio = v.int("ratio") / 100.0, defaultCoolingHours = v.int("hours").coerceAtLeast(1)), "財務保護設定"); null },
+    )
     editCat?.let { c ->
         CrudSheet(
             title = if (c.name.isBlank()) "新增分類" else "編輯分類",
@@ -254,4 +318,97 @@ private fun CatChips(list: List<LedgerCategoryEntity>, onEdit: (LedgerCategoryEn
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         list.sortedBy { it.sortOrder }.forEach { c -> app.everley.lifaos.ui.components.PillToggle(c.name, false, { onEdit(c) }, icon = "tag") }
     }
+}
+
+/** 帳戶卡：名稱、餘額、分配比例與本月已用。底線帳戶多一個小鎖。 */
+@Composable
+private fun AccountTile(a: AccountEntity, bal: Long, spent: Long, onClick: () -> Unit) {
+    val p = LifaTheme.colors
+    val c = hexColor(a.colorHex)
+    Column(Modifier.width(172.dp).heightIn(min = 128.dp).clip(RoundedCornerShape(26.dp)).background(p.mix(c, if (p.isDark) 0.3f else 0.2f)).clickable(onClick = onClick).padding(14.dp)) {
+        Row { Text(a.name, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f), maxLines = 1); if (a.protectedFloor) LifaIcon("lock", "生存底線", size = 16.dp, tint = p.ink2) }
+        Text(GameMath.formatNt(bal), style = MaterialTheme.typography.titleLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink, modifier = Modifier.padding(vertical = 4.dp))
+        Hint("${a.ratio}%・本月已用 ${GameMath.formatNt(spent)}")
+        if (a.goalTwd > 0) { LifaProgressBar((bal.toFloat() / a.goalTwd).coerceIn(0f, 1f), Modifier.padding(top = 6.dp), color = c, height = 6.dp); Hint("目標 ${GameMath.formatNt(a.goalTwd)}") }
+    }
+}
+
+/** 近 14 天每日支出，虛線是每日安全額。 */
+@Composable
+private fun DailyChart(txs: List<TransactionEntity>, daily: Double) {
+    val p = LifaTheme.colors
+    val today = TimeUtil.today()
+    val sums = remember(txs) { val m = txs.filter { it.type == TxType.EXPENSE }.groupBy { TimeUtil.dateOf(it.at) }; (13 downTo 0).map { i -> today.minusDays(i.toLong()).let { d -> d to (m[d]?.sumOf { it.amount } ?: 0L) } } }
+    val max = maxOf(daily * 1.3, sums.maxOf { it.second }.toDouble(), 1.0)
+    LifaCard {
+        Row { Text("近 14 天每日支出", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f)); Hint("虛線＝每日安全額 ${GameMath.formatNt(daily.toLong())}") }
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(120.dp).padding(top = 12.dp)) {
+            val bw = size.width / 14
+            sums.forEachIndexed { i, (_, v) ->
+                val h = (v / max * size.height).toFloat()
+                if (v > 0) drawRoundRect(if (v > daily) p.sakura else p.mint, androidx.compose.ui.geometry.Offset(i * bw + bw * 0.15f, size.height - h), androidx.compose.ui.geometry.Size(bw * 0.7f, h), androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()))
+            }
+            val y = size.height - (daily / max * size.height).toFloat()
+            drawLine(p.wood, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 12f)))
+            drawLine(p.line2, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), 2.dp.toPx())
+        }
+        Row(Modifier.fillMaxWidth()) { sums.forEachIndexed { i, (d, _) -> Text(if (i % 2 == 1) "${d.dayOfMonth}" else "", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
+    }
+}
+
+@Composable
+private fun MoodSpendCard(txs: List<TransactionEntity>, monthStart: java.time.LocalDate) {
+    val p = LifaTheme.colors
+    val month = txs.filter { it.type == TxType.EXPENSE && (TimeUtil.dateOf(it.at) ?: monthStart.minusDays(1)) >= monthStart }
+    val total = month.sumOf { it.amount }.coerceAtLeast(1)
+    LifaCard {
+        Text("情緒消費觀察", style = MaterialTheme.typography.titleMedium, color = p.ink)
+        MOODS.forEachIndexed { i, m ->
+            val v = month.filter { it.mood == m }.sumOf { it.amount }
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(m, style = MaterialTheme.typography.labelMedium, color = p.ink, modifier = Modifier.width(82.dp))
+                LifaProgressBar(v.toFloat() / total, Modifier.weight(1f), color = listOf(p.leaf, p.ice, p.indigo)[i % 3], height = 8.dp)
+                Text(GameMath.formatNt(v), style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.width(76.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            }
+        }
+        Hint("只是觀察，不是評分。看見了，就已經在照顧自己。", Modifier.padding(top = 8.dp))
+    }
+}
+
+/** 接案帳本：和公會木板是同一份委託，這裡專注在收款與進度。 */
+private fun androidx.compose.foundation.lazy.LazyListScope.commissionSection(vm: app.everley.lifaos.ui.LifaViewModel, list: List<app.everley.lifaos.data.local.entity.BountyEntity>, onNew: () -> Unit) {
+    val open = list.filter { it.sealedAt.isBlank() && it.priceTwd > 0 }
+    item(key = "comm_sum") {
+        val p = LifaTheme.colors
+        LifaCard(accent = p.wood) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("待收款", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                Text(GameMath.formatNt(open.sumOf { it.priceTwd - if (it.depositPaid) it.depositTwd else 0L }), style = MaterialTheme.typography.titleLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.inkOf(p.wood))
+            }
+        }
+    }
+    if (open.isEmpty()) item(key = "comm_empty") { EmptyState("還沒有進行中的委託。", icon = "brush") }
+    open.forEach { b ->
+        item(key = "comm_" + b.id) {
+            val p = LifaTheme.colors
+            val flow = app.everley.lifaos.data.local.entity.BountyStage.flow
+            val i = flow.indexOf(b.stage).coerceAtLeast(0)
+            LifaCard {
+                Text(b.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                Hint(listOf(b.client, b.platform, "交稿 ${b.due.ifBlank { "未定" }}").filter { it.isNotBlank() }.joinToString("・"))
+                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { flow.indices.forEach { k -> Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(if (k <= i) p.wood else p.line2)) } }
+                Row { Text(app.everley.lifaos.data.local.entity.BountyStage.label(b.stage), style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f)); Text("總價 ${GameMath.formatNt(b.priceTwd)}", style = MaterialTheme.typography.labelLarge, color = p.ink) }
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (b.depositTwd > 0) TagChip("定金 ${GameMath.formatNt(b.depositTwd)} ${if (b.depositPaid) "已收" else "未收"}", accent = if (b.depositPaid) p.leaf else null)
+                    TagChip("尾款 ${GameMath.formatNt(b.priceTwd - b.depositTwd)} 未收")
+                }
+                Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (b.depositTwd > 0 && !b.depositPaid) NookButton("定金入帳", { vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("${GameMath.formatNt(n)} 入帳了！你的作品正在養活你和毛孩們。", "接案帳本", "wallet") } }, kind = ButtonKind.LEAF, icon = "download", small = true)
+                    if (i < flow.size - 2) NookButton("推進到「${app.everley.lifaos.data.local.entity.BountyStage.label(flow[i + 1])}」", { val next = flow[i + 1]; vm.exec { if (i == 0) acceptBounty(b.id) else setBountyStage(b.id, next) } }, kind = ButtonKind.GHOST, icon = "chev", small = true)
+                    if (i >= 1) NookButton("尾款入帳", { vm.act("${b.title} 交件", "seal", popup = true, title = "入帳了！") { sealBounty(b.id) } }, kind = ButtonKind.STAR, icon = "seal", small = true)
+                }
+            }
+        }
+    }
+    item(key = "comm_add") { AddTile("到公會木板新增委託", onNew) }
 }
