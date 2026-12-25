@@ -408,7 +408,7 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
 
     ScreenList {
         item { tabs() }
-        if (cards.any { it.source == "game" }) item { ChoiceChipRow(listOf(ChipOption("", "全部"), ChipOption("game", "遊戲英文", "gamepad"), ChipOption("book", "書裡的", "book"), ChipOption("oc", "OC", "heart")).filter { o -> o.id.isBlank() || cards.any { it.source == o.id } }, deck, { deck = it }) }
+        if (cards.any { it.source == "game" }) item { ChoiceChipRow(listOf(ChipOption("", "全部"), ChipOption("game", "遊戲英文", "gamepad"), ChipOption("book", "書裡的", "book"), ChipOption("oc", "OC", "heart")).filter { o -> o.value.isBlank() || cards.any { it.source == o.value } }, deck, { deck = it }) }
         item {
             LifaCard(accent = p.ice) {
                 Text(if (c == null) "今天的 $did 張看完了" else "今天還有 ${due.size} 張", style = MaterialTheme.typography.titleMedium, color = p.ink)

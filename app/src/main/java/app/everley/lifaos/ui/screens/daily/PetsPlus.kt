@@ -62,7 +62,7 @@ import app.everley.lifaos.ui.components.ShareOut
 import app.everley.lifaos.ui.components.TagChip
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.num
-import app.everley.lifaos.ui.components.pdfOf
+import app.everley.lifaos.ui.screens.care.pdfOf
 import app.everley.lifaos.ui.components.rememberSnapper
 import app.everley.lifaos.ui.components.snap
 import app.everley.lifaos.ui.components.str
