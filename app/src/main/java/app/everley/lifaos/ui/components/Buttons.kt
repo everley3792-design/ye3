@@ -2,6 +2,7 @@
 package app.everley.lifaos.ui.components
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -37,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -95,13 +97,13 @@ fun NookButton(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val motion = LifaTheme.motion
-    val sc by animateFloatAsState(if (pressed && enabled && motion.enabled) 0.94f else 1f, if (motion.enabled) spring(dampingRatio = 0.45f, stiffness = 700f) else tween(0), label = "press")
+    val sc = animateFloatAsState(if (pressed && enabled && motion.enabled) 0.94f else 1f, if (motion.enabled) (if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f)) else tween(0), label = "press")
     val minH = if (big) LifaTheme.sizes.bigTouch else if (small) 36.dp else LifaTheme.sizes.minTouch
     val feedback = rememberTapFeedback(cue)
     Row(
         modifier = modifier
             .semantics { contentDescription = text }
-            .scale(sc)
+            .graphicsLayer { scaleX = sc.value; scaleY = sc.value }
             .defaultMinSize(minHeight = minH)
             .clip(RoundedCornerShape(50))
             .drawBehind {
@@ -119,7 +121,7 @@ fun NookButton(
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            LifaIcon(icon, null, size = if (big) 20.dp else if (small) 15.dp else 17.dp, tint = c.fg)
+            LifaIcon(icon, null, size = if (big) 23.dp else if (small) 17.dp else 20.dp, tint = c.fg)
             if (text.isNotEmpty()) Spacer(Modifier.width(6.dp))
         }
         if (text.isNotEmpty()) Text(
@@ -142,7 +144,7 @@ fun IconCircleButton(
 ) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.9f else 1f, spring(stiffness = 800f), label = "press")
+    val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.86f else 1f, if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f), label = "press")
     val feedback = rememberTapFeedback()
     Box(
         modifier = modifier
@@ -177,27 +179,27 @@ fun Chip(
     modifier: Modifier = Modifier,
     icon: String? = null,
     count: Int = 0,
+    /** 底色由外面的滑動膠囊來畫 */
+    bare: Boolean = false,
 ) {
     val p = LifaTheme.colors
     val feedback = rememberTapFeedback()
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val sc by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.93f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "chip")
-    val on = if (p.isDark) p.sel else androidx.compose.ui.graphics.lerp(LifaTheme.app, Color(0xFF3F5A3A), 0.34f)
-    val bg = if (selected) on else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface
+    val ctx = LocalContext.current
+    val bg by animateColorAsState(if (bare) Color.Transparent else if (selected) chipOnColor() else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface, tween(LifaTheme.motion.ms(140)), label = "bg")
     val fg = if (selected) (if (p.isDark) p.onStar else Color.White) else p.ink2
     Row(
         modifier = modifier
-            .scale(sc)
+            .squish(source, 0.92f)
             .defaultMinSize(minHeight = 38.dp)
             .clip(RoundedCornerShape(50))
             .background(bg)
-            .clickable(interactionSource = source, indication = null, role = Role.Tab) { feedback(); onClick() }
+            .clickable(interactionSource = source, indication = null, role = Role.Tab) { if (bare) app.everley.lifaos.audio.Haptics.tick(ctx) else feedback(); onClick() }
             .padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        if (icon != null) { LifaIcon(icon, null, size = 15.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
+        if (icon != null) { LifaIcon(icon, null, size = 19.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
         Text(text, color = fg, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         if (count > 0) {
             Spacer(Modifier.width(5.dp))
@@ -207,4 +209,11 @@ fun Chip(
             )
         }
     }
+}
+
+/** 選中的膠囊：目前區域的顏色壓深一階，白字才清楚。 */
+@Composable
+fun chipOnColor(): Color {
+    val p = LifaTheme.colors
+    return if (p.isDark) p.sel else androidx.compose.ui.graphics.lerp(LifaTheme.app, Color(0xFF3F5A3A), 0.34f)
 }

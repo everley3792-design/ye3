@@ -45,8 +45,6 @@ object Hubs {
 
 object Routes {
     const val HOME = "home"
-    /** 全畫面的小島 */
-    const val ISLAND = "island"
     const val HUB = "hub/{hubId}?tab={tab}"
     const val ARG_HUB = "hubId"
     const val ARG_TAB = "tab"
@@ -61,7 +59,6 @@ object Routes {
      */
     fun resolve(route: String): String {
         if (route.isBlank() || route == HOME) return HOME
-        if (route == ISLAND) return ISLAND
         val app = route.substringBefore('/')
         if (app == "settings") return settings(route.substringAfter('/', ""))
         if (Hubs.get(app) != null) return hub(app)

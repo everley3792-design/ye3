@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -272,7 +273,7 @@ fun SvgArt(
     val time = if (run) {
         rememberInfiniteTransition(label = "svg").animateFloat(0f, periodMs / 1000f, infiniteRepeatable(tween(periodMs, easing = LinearEasing), RepeatMode.Restart), label = "t")
     } else null
-    Canvas(modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
+    Canvas((if (run) modifier.graphicsLayer {} else modifier).then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         val vb = doc.viewBox
         val sc = if (fill) maxOf(size.width / vb.width, size.height / vb.height) else minOf(size.width / vb.width, size.height / vb.height)
         val ox = (size.width - vb.width * sc) / 2f - vb.left * sc

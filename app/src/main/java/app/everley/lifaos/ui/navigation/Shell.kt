@@ -67,9 +67,9 @@ import kotlin.math.sin
 private fun Modifier.pressable(onClick: () -> Unit, cue: Cue = Cue.TAP, role: Role = Role.Button): Modifier {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val sc by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.92f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "p")
+    val sc = animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.90f else 1f, if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f), label = "p")
     val fb = rememberTapFeedback(cue)
-    return this.scale(sc).clickable(interactionSource = source, indication = null, role = role) { fb(); onClick() }
+    return this.graphicsLayer { scaleX = sc.value; scaleY = sc.value }.clickable(interactionSource = source, indication = null, role = role) { fb(); onClick() }
 }
 
 val ENERGY_ICON = mapOf(EnergyMode.LOW to "battery", EnergyMode.STEADY to "leaf", EnergyMode.SURGE to "bolt")
@@ -139,9 +139,10 @@ private fun CurrencyPill(icon: String, value: Int, iconColor: Color, textColor: 
             .padding(start = 6.dp, end = 9.dp, top = 5.dp, bottom = 5.dp).semantics { contentDescription = "$label $value" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LifaIcon(icon, null, size = 17.dp, tint = iconColor)
+        LifaIcon(icon, null, size = 20.dp, tint = iconColor)
         Spacer(Modifier.width(3.dp))
-        Text("%,d".format(value), style = MaterialTheme.typography.labelLarge.copy(fontFamily = Fredoka), color = textColor)
+        val shown by androidx.compose.animation.core.animateIntAsState(value, tween(if (motion) 650 else 0), label = "roll")
+        Text("%,d".format(shown), style = MaterialTheme.typography.labelLarge.copy(fontFamily = Fredoka), color = textColor)
     }
 }
 
@@ -150,7 +151,7 @@ private fun SmallRound(icon: String, label: String, bg: Color, tint: Color, onCl
     Box(
         Modifier.size(36.dp).clip(CircleShape).background(bg).pressable(onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { LifaIcon(icon, null, size = 18.dp, tint = tint) }
+    ) { LifaIcon(icon, null, size = 22.dp, tint = tint) }
 }
 
 /**

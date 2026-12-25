@@ -39,6 +39,8 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         SoundFx.warmUp()
+        app.everley.lifaos.ui.art.IconArt.warmUp(applicationContext, resources.displayMetrics.density)
+        preferHighRefresh()
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
@@ -46,6 +48,16 @@ class MainActivity : FragmentActivity() {
                 NotificationPermissionOnce()
                 LifaNavHost(vm, pendingRoute.value, onRouteHandled = { pendingRoute.value = null })
             }
+        }
+    }
+
+    /** 螢幕支援 90／120Hz 就用最高的更新率，滑動和動畫會明顯更順。 */
+    private fun preferHighRefresh() {
+        runCatching {
+            @Suppress("DEPRECATION") val d = windowManager.defaultDisplay
+            val now = d.mode
+            val best = d.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }.maxByOrNull { it.refreshRate } ?: return
+            window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
         }
     }
 
@@ -58,17 +70,6 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         vm.onResume()
-        app.everley.lifaos.audio.IslandMusic.onForeground(java.time.LocalTime.now().hour)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        app.everley.lifaos.audio.IslandMusic.onBackground()
-    }
-
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_BACKGROUND) app.everley.lifaos.ui.island.IslandArt.trim()
     }
 
     /** 把 action／路由換成要打開的 App；有些 action 會順手做一件事（例如直接開起步鐘）。 */

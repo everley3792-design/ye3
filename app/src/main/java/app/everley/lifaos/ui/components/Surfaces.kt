@@ -41,8 +41,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -67,65 +70,42 @@ import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.TabularNumbers
 
 /**
- * 島嶼手機的背景（網頁版 .screen）：App 代表色調出的奶油底、兩層錯開的圓點慢慢斜向捲動，
- * 再加六個漂浮的幾何色塊（圓、方、三角、圈）。低刺激模式全部靜止。
+ * 奶油紙背景：帶一點點目前區域的顏色，上面印著那一區的小圖案（葉子、星月、信封……）。
+ * 圖案先烤成一小塊、整片只錄一次，之後只移動圖層，所以一直在飄也不吃效能。低刺激模式靜止。
  */
 @Composable
 fun PaperBackground(modifier: Modifier = Modifier, motif: String = "growth", content: @Composable BoxScope.() -> Unit) {
     val p = LifaTheme.colors
     val app = LifaTheme.app
-    val motion = LifaTheme.motion
-    val bg = p.mix(app, if (p.isDark) 0.16f else 0.10f, p.appBase)
-    val pat = p.mix(app, if (p.isDark) 0.20f else 0.24f, p.paper)
-    val loop = rememberLoop(0f, 1f, 26_000, reverse = false, linear = true)
-    Box(modifier.fillMaxSize().background(bg)) {
-        // 每個區域有自己的小圖案（葉子、星月、信封、貝殼……），錯開排列、整片慢慢往斜下方漂
+    val bg = p.mix(app, if (p.isDark) 0.14f else 0.07f, p.appBase)
+    val pat = p.mix(app, if (p.isDark) 0.10f else 0.17f, bg)
+    val loop = rememberLoop(0f, 1f, 30_000, reverse = false, linear = true)
+    Box(modifier.fillMaxSize().background(bg).clipToBounds()) {
         androidx.compose.foundation.layout.Spacer(
-            Modifier.fillMaxSize().drawWithCache {
-                val cell = 62.dp.toPx()
-                val k = 1.05f * density
-                val one = androidx.compose.ui.graphics.vector.PathParser().parsePathString(Motifs.path(motif)).toPath()
-                val all = androidx.compose.ui.graphics.Path()
-                fun put(x: Float, y: Float, deg: Float) {
-                    val m = androidx.compose.ui.graphics.Matrix().apply { translate(x, y); rotateZ(deg); scale(k, k); translate(-12f, -12f) }
-                    all.addPath(androidx.compose.ui.graphics.Path().apply { addPath(one); transform(m) })
-                }
-                var y = -cell
-                while (y < size.height + cell) {
-                    var x = -cell
-                    while (x < size.width + cell) { put(x, y, -16f); put(x + cell / 2, y + cell / 2, 16f); x += cell }
-                    y += cell
-                }
-                onDrawBehind { val off = loop.value * cell; translate(off, off) { drawPath(all, pat) } }
-            },
-        )
-        Canvas(Modifier.fillMaxSize()) {
-            val t = loop.value
-            // 漂浮色塊（位置、大小、顏色比例照網頁版 s1～s6）
-            val w = size.width; val h = size.height
-            val sec = t * 26f
-            fun bob(period: Float, phase: Float) = kotlin.math.sin(((sec / period) + phase) * 2 * Math.PI).toFloat()
-            fun shape(kind: Int, x: Float, y: Float, sz: Dp, c: Color, period: Float, phase: Float) {
-                val s = sz.toPx()
-                val dy = -bob(period, phase) * 8.dp.toPx() - 8.dp.toPx()
-                val rot = (bob(period, phase) * 0.5f + 0.5f) * 14f
-                val cx = x * w + s / 2; val cy = y * h + s / 2 + dy
-                rotate(rot, Offset(cx, cy)) {
-                    when (kind) {
-                        0 -> drawCircle(c, s / 2, Offset(cx, cy))
-                        1 -> drawRoundRect(c, Offset(cx - s / 2, cy - s / 2), Size(s, s), CornerRadius(s * 0.28f))
-                        2 -> drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(cx, cy - s * 0.44f); lineTo(cx + s * 0.46f, cy + s * 0.42f); lineTo(cx - s * 0.46f, cy + s * 0.42f); close() }, c)
-                        else -> drawCircle(c, s / 2 - 3.dp.toPx(), Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(6.dp.toPx()))
+            Modifier.fillMaxSize()
+                .graphicsLayer { val c = 76.dp.toPx(); translationX = (loop.value - 1f) * c; translationY = (loop.value - 1f) * c }
+                .drawWithCache {
+                    val cell = 76.dp.toPx()
+                    val one = androidx.compose.ui.graphics.vector.PathParser().parsePathString(Motifs.path(motif)).toPath()
+                    val k = density * 1.02f
+                    val all = androidx.compose.ui.graphics.Path()
+                    fun put(x: Float, y: Float, deg: Float) {
+                        val m = androidx.compose.ui.graphics.Matrix().apply { translate(x, y); rotateZ(deg); scale(k, k); translate(-12f, -12f) }
+                        all.addPath(androidx.compose.ui.graphics.Path().apply { addPath(one); transform(m) })
                     }
-                }
-            }
-            shape(0, -0.12f, -0.06f, 210.dp, p.mix(app, 0.15f, bg), 17f, 0f)
-            shape(0, 0.70f, 0.14f, 120.dp, p.mix(app, 0.18f, bg), 12f, 0.25f)
-            shape(1, 0.06f, 0.52f, 96.dp, p.mix(p.star, 0.20f, bg), 15f, 0.4f)
-            shape(0, 0.62f, 0.62f, 240.dp, p.mix(app, 0.10f, bg), 20f, 0.45f)
-            shape(2, 0.36f, 0.30f, 70.dp, p.mix(p.sakura, 0.22f, bg), 11f, 0.18f)
-            shape(3, 0.82f, 0.84f, 84.dp, p.mix(app, 0.26f, bg), 13f, 0.54f)
-        }
+                    var y = 0f
+                    while (y < size.height + cell * 2) {
+                        var x = 0f
+                        while (x < size.width + cell * 2) {
+                            put(x + cell * 0.25f, y + cell * 0.25f, -14f); put(x + cell * 0.75f, y + cell * 0.75f, 20f)
+                            all.addOval(androidx.compose.ui.geometry.Rect(Offset(x + cell * 0.76f, y + cell * 0.25f), 3.6.dp.toPx())); all.addOval(androidx.compose.ui.geometry.Rect(Offset(x + cell * 0.25f, y + cell * 0.76f), 3.6.dp.toPx()))
+                            x += cell
+                        }
+                        y += cell
+                    }
+                    onDrawBehind { drawPath(all, pat) }
+                },
+        )
         content()
     }
 }
@@ -147,12 +127,10 @@ fun LifaCard(
     val bg = accent?.let { p.mix(it, if (p.isDark) 0.26f else 0.20f) } ?: p.surface
     val corner = (accent ?: app).copy(alpha = 0.13f)
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val sc by animateFloatAsState(if (pressed && onClick != null && LifaTheme.motion.enabled) 0.97f else 1f, tween(120), label = "card")
     Column(
         modifier
             .fillMaxWidth()
-            .scale(sc)
+            .then(if (onClick != null) Modifier.squish(source, 0.965f).focusRing(source, 26.dp, 1.dp) else Modifier)
             .clip(LifaShape.card)
             .background(bg)
             .drawBehind {
@@ -195,7 +173,7 @@ fun TagChip(text: String, modifier: Modifier = Modifier, icon: String? = null, a
         modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 9.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) { LifaIcon(icon, null, size = 12.dp, tint = fg); Spacer(Modifier.width(4.dp)) }
+        if (icon != null) { LifaIcon(icon, null, size = 14.dp, tint = fg); Spacer(Modifier.width(4.dp)) }
         Text(text, style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -226,16 +204,25 @@ fun ChoiceChipRow(
         }
         seen[0] = true
     }
+    val pill = rememberPill(spot)
+    val p = LifaTheme.colors
+    val pillColor = chipOnColor()
+    val idle = if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface
     Row(
-        modifier.fillMaxWidth().horizontalScroll(scroll).padding(top = 4.dp, bottom = 6.dp),
+        modifier.fillMaxWidth().horizontalScroll(scroll).padding(top = 4.dp, bottom = 6.dp).drawWithContent {
+            // 沒選中的底色先畫，再畫滑動的膠囊，最後才是文字
+            spots.forEach { (k, v) -> if (k != selected || !pill.ready) drawRoundRect(idle, Offset(v.first.toFloat(), 0f), Size(v.second.toFloat(), size.height), CornerRadius(size.height / 2)) }
+            if (pill.ready && spot != null) drawRoundRect(pillColor, Offset(pill.left.value, 0f), Size((pill.right.value - pill.left.value).coerceAtLeast(size.height), size.height), CornerRadius(size.height / 2))
+            drawContent()
+        },
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Spacer(Modifier.width(2.dp))
         options.forEach { o ->
             Chip(
-                o.label, o.value == selected, { onSelect(o.value) },
+                o.label, o.value == selected, { app.everley.lifaos.audio.SoundFx.step(options.indexOf(o)); onSelect(o.value) },
                 Modifier.onPlaced { c -> val at = c.positionInParent().x.toInt() to c.size.width; if (spots[o.value] != at) spots[o.value] = at },
-                icon = o.icon, count = o.count,
+                icon = o.icon, count = o.count, bare = true,
             )
         }
         Spacer(Modifier.width(2.dp))
@@ -338,16 +325,14 @@ fun ListRow(
 ) {
     val p = LifaTheme.colors
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val sc by animateFloatAsState(if (pressed && onClick != null && LifaTheme.motion.enabled) 0.97f else 1f, tween(120), label = "li")
     Row(
-        modifier.fillMaxWidth().scale(sc).defaultMinSize(minHeight = 58.dp).clip(RoundedCornerShape(29.dp)).background(p.surface)
+        modifier.fillMaxWidth().then(if (onClick != null) Modifier.squish(source, 0.965f).focusRing(source, 29.dp, 1.dp) else Modifier).defaultMinSize(minHeight = 58.dp).clip(RoundedCornerShape(29.dp)).background(p.surface)
             .then(if (onClick != null) Modifier.clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick) else Modifier)
             .padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Box(Modifier.size(42.dp).clip(CircleShape).background(p.mix(iconTint, if (p.isDark) 0.3f else 0.2f)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 22.dp, tint = p.inkOf(iconTint)) }
+            Box(Modifier.size(42.dp).clip(CircleShape).background(p.mix(iconTint, if (p.isDark) 0.3f else 0.2f)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 27.dp, tint = p.inkOf(iconTint)) }
             Spacer(Modifier.width(12.dp))
         } else Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {

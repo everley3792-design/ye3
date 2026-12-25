@@ -26,8 +26,18 @@ object Haptics {
         }
     }
 
-    fun tap(context: Context) = buzz(context, 12, 60)
-    fun stamp(context: Context) = buzz(context, 28, 140)
+    /** 手機有內建的細緻觸感就用內建的（清脆、短），沒有再退回一般震動。 */
+    private fun crisp(context: Context, effect: Int, ms: Long, amplitude: Int) {
+        if (!enabled) return
+        val v = vibrator(context) ?: return
+        if (!v.hasVibrator()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) runCatching { v.vibrate(VibrationEffect.createPredefined(effect)) } else buzz(context, ms, amplitude)
+    }
+
+    /** 切分頁、滑過一格 */
+    fun tick(context: Context) = crisp(context, 2 /* EFFECT_TICK */, 8, 40)
+    fun tap(context: Context) = crisp(context, 0 /* EFFECT_CLICK */, 12, 60)
+    fun stamp(context: Context) = crisp(context, 5 /* EFFECT_HEAVY_CLICK */, 28, 140)
     fun success(context: Context) {
         if (!enabled) return
         val v = vibrator(context) ?: return

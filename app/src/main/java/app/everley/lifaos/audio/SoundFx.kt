@@ -138,6 +138,27 @@ object SoundFx {
         }
     }
 
+    // ───────── 分頁一格一格的音階：越右邊越高，切分頁像在彈木琴 ─────────
+    private val stepTracks = arrayOfNulls<AudioTrack>(8)
+    private val stepScale = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16)
+
+    fun step(index: Int) {
+        if (!enabled) return
+        val k = index.coerceAtLeast(0) % stepTracks.size
+        executor.execute {
+            val t = stepTracks[k] ?: runCatching {
+                val f = 659.3 * Math.pow(2.0, stepScale[k] / 12.0)
+                val n = (0.16 * RATE).toInt()
+                val pcm = ShortArray(n) { i -> val s = i.toDouble() / RATE; ((sin(2 * PI * f * s) + 0.22 * sin(2 * PI * f * 4 * s) * exp(-s * 60)) * min(1.0, s / 0.003) * exp(-s * 26) * 0.42 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort() }
+                AudioTrack.Builder()
+                    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                    .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setBufferSizeInBytes(n * 2).setTransferMode(AudioTrack.MODE_STATIC).build().also { it.write(pcm, 0, n); stepTracks[k] = it }
+            }.getOrNull() ?: return@execute
+            runCatching { if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop(); t.reloadStaticData(); t.setVolume(volume * 0.8f); t.play() }
+        }
+    }
+
     fun release() {
         executor.execute {
             tracks.values.forEach { runCatching { it.release() } }

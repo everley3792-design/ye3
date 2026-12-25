@@ -145,7 +145,7 @@ fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: M
             Modifier.weight(1f).clip(RoundedCornerShape(50)).background(p.mix(accent, if (p.isDark) 0.38f else 0.52f)).dashedInner(p.surface.copy(alpha = if (p.isDark) 0.25f else 0.75f)).padding(start = 5.dp, end = 18.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(42.dp).clip(CircleShape).background(p.surface), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 23.dp, tint = accent) }
+            Box(Modifier.size(42.dp).clip(CircleShape).background(p.surface), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 30.dp, tint = accent) }
             Spacer(Modifier.width(10.dp))
             Text(title, style = MaterialTheme.typography.headlineMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

@@ -41,6 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
@@ -70,30 +72,37 @@ fun AppTile(
     tileSize: Dp = 62.dp,
     description: String = label,
     phase: Int = 0,
+    /** 彩色方塊專用的插畫圖示（assets/icons.json 的 tile） */
+    art: String = "",
 ) {
     val p = LifaTheme.colors
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.9f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "tile")
+    val spot = remember { arrayOf(Offset.Zero) }
     val feedback = rememberTapFeedback(Cue.OPEN)
     val idle = rememberLoop(0f, 1f, 4400, reverse = false, linear = true, delayMs = listOf(400, 1700, 3000)[phase % 3])
     Column(
         modifier
-            .clickable(interactionSource = source, indication = null, role = Role.Button) { feedback(); onClick() }
+            .clickable(interactionSource = source, indication = null, role = Role.Button) {
+                feedback()
+                if (art.isEmpty()) onClick() else Launcher.req.value = Launcher.Req(spot[0], color, art, onClick)
+            }
             .semantics { contentDescription = description }
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
             Box(
-                Modifier.graphicsLayer { translationY = -3.dp.toPx() * ((1 - kotlin.math.cos(idle.value * 2 * Math.PI).toFloat()) / 2f) }.size(tileSize).scale(s).clip(RoundedCornerShape(tileSize * 0.37f)).background(color)
+                Modifier.graphicsLayer { translationY = -3.dp.toPx() * ((1 - kotlin.math.cos(idle.value * 2 * Math.PI).toFloat()) / 2f) }.size(tileSize).onGloballyPositioned { val o = it.positionInRoot(); spot[0] = Offset(o.x + it.size.width / 2f, o.y + it.size.height / 2f) }.squish(source, 0.86f).focusRing(source, tileSize * 0.37f).clip(RoundedCornerShape(tileSize * 0.37f)).background(color)
                     .drawBehind {
                         drawCircle(Color.White.copy(alpha = 0.22f), radius = 23.dp.toPx(), center = Offset(size.width + 14.dp.toPx() - 23.dp.toPx(), size.height + 14.dp.toPx() - 23.dp.toPx()))
                         drawCircle(Color.Black.copy(alpha = 0.09f), radius = 12.dp.toPx(), center = Offset(4.dp.toPx(), 4.dp.toPx()))
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                LifaIcon(icon, null, size = tileSize * 0.5f, tint = Color.White)
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val px = with(androidx.compose.ui.platform.LocalDensity.current) { (tileSize * 0.70f).roundToPx() }
+                val img = remember(art, px) { if (art.isEmpty()) null else app.everley.lifaos.ui.art.IconArt.bitmap(ctx, art, px, true) }
+                if (img != null) androidx.compose.foundation.Image(img, null, Modifier.size(tileSize * 0.70f)) else LifaIcon(icon, null, size = tileSize * 0.5f, tint = Color.White)
             }
             if (badge > 0) CountBadge(badge, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp))
         }

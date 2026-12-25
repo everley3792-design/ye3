@@ -114,20 +114,19 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
 
     CompositionLocalProvider(LocalAppColor provides appColor) {
         Box(Modifier.fillMaxSize()) {
-            PaperBackground(Modifier.fillMaxSize(), motif = currentHub ?: if (route.startsWith("settings")) "workshop" else "growth") {
+            PaperBackground(Modifier.fillMaxSize(), motif = currentHub ?: "growth") {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                     LifaTopBar(vm, onMe = { openApp("passport") }, onEscape = { openApp("escape") })
                     NavHost(
                         nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f),
-                        enterTransition = { if (motionOn) fadeIn(tween(220)) + scaleIn(tween(260), initialScale = 0.96f) else EnterTransition.None },
-                        exitTransition = { if (motionOn) fadeOut(tween(140)) else ExitTransition.None },
-                        popEnterTransition = { if (motionOn) fadeIn(tween(220)) + scaleIn(tween(260), initialScale = 1.03f) else EnterTransition.None },
-                        popExitTransition = { if (motionOn) fadeOut(tween(140)) + scaleOut(tween(160), targetScale = 0.96f) else ExitTransition.None },
+                        enterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 0.94f) else EnterTransition.None },
+                        exitTransition = { if (motionOn) fadeOut(tween(90)) else ExitTransition.None },
+                        popEnterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 1.04f) else EnterTransition.None },
+                        popExitTransition = { if (motionOn) fadeOut(tween(110)) + scaleOut(tween(140), targetScale = 0.92f) else ExitTransition.None },
                     ) {
                         composable(Routes.HOME) {
                             HomeScreen(AppScope(vm, openApp, goHome), onOpenHub = { go(Routes.hub(it)) })
                         }
-                        composable(Routes.ISLAND) { app.everley.lifaos.ui.island.IslandScreen(AppScope(vm, openApp, goHome)) { go(Routes.hub(it)) } }
                         composable(
                             Routes.SETTINGS,
                             arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
@@ -171,7 +170,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                 onClose = { ring = false },
             )
             if (quickTx) QuickTxDialog(vm) { quickTx = false }
-            app.everley.lifaos.ui.island.IrisHost(motionOn)
+            app.everley.lifaos.ui.components.LauncherHost()
             DialogueHost()
             PopupHost(vm)
             OnboardingHost(vm)
@@ -220,7 +219,10 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
         androidx.compose.animation.AnimatedContent(
             targetState = current, modifier = Modifier.weight(1f), label = "app",
             transitionSpec = {
-                if (motion.enabled) (fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.97f)).togetherWith(fadeOut(tween(120)))
+                // 往右邊的分頁切，內容就從右邊推進來；往左則相反
+                val dir = if (apps.indexOfFirst { it.id == targetState } >= apps.indexOfFirst { it.id == initialState }) 1 else -1
+                val glide = androidx.compose.animation.core.spring(dampingRatio = 0.88f, stiffness = 480f, visibilityThreshold = androidx.compose.ui.unit.IntOffset(1, 1))
+                if (motion.enabled) (fadeIn(tween(140)) + androidx.compose.animation.slideInHorizontally(glide) { dir * it / 5 }).togetherWith(fadeOut(tween(80)) + androidx.compose.animation.slideOutHorizontally(glide) { -dir * it / 6 })
                 else EnterTransition.None.togetherWith(ExitTransition.None)
             },
         ) { cur ->

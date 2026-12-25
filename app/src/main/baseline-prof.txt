@@ -1,0 +1,7 @@
+HSPLapp/everley/lifaos/ui/**->**(**)**
+HSPLapp/everley/lifaos/data/repository/**->**(**)**
+HSPLapp/everley/lifaos/data/local/**->**(**)**
+HSPLapp/everley/lifaos/audio/**->**(**)**
+SPLapp/everley/lifaos/LifaApp;->**(**)**
+SPLapp/everley/lifaos/MainActivity;->**(**)**
+Lapp/everley/lifaos/**;

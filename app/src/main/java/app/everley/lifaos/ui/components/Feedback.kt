@@ -189,36 +189,38 @@ fun DialogueHost(modifier: Modifier = Modifier) {
     }
     val bob = rememberLoop(0f, 1f, 400)
     val c = whoColor(msg.who)
+    // 對話框從下面彈上來；換頁時輕輕壓一下，像翻過一頁
+    val rise = remember(msg.id) { Animatable(if (motion.enabled) 0f else 1f) }
+    LaunchedEffect(msg.id) { rise.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 420f)) }
+    val nod = remember { Animatable(1f) }
+    LaunchedEffect(page) { if (motion.enabled && page > 0) { nod.snapTo(0.975f); nod.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 600f)) } }
     Box(modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxSize()
                 .background(androidx.compose.ui.graphics.Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0x42281E46)))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = advance),
         )
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 22.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().graphicsLayer { val v = rise.value; translationY = (1 - v) * 150.dp.toPx(); alpha = (v * 1.6f).coerceIn(0f, 1f); val k = (0.9f + 0.1f * v) * nod.value; scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 22.dp)) {
             if (done && last && msg.choices.isNotEmpty()) {
                 Column(
                     Modifier.align(Alignment.End).padding(bottom = 10.dp).clip(RoundedCornerShape(26.dp)).background(p.surface).padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     msg.choices.forEachIndexed { i, label ->
+                        val source = remember { MutableInteractionSource() }
+                        val show = remember(msg.id) { Animatable(if (motion.enabled) 0f else 1f) }
+                        LaunchedEffect(msg.id) { delay(40L * i); show.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 480f)) }
                         Text(
                             label, style = MaterialTheme.typography.titleMedium, color = p.ink,
-                            modifier = Modifier.defaultMinSize(minWidth = 140.dp, minHeight = 44.dp).clip(RoundedCornerShape(50))
-                                .clickable { SoundFx.play(Cue.POP); val m = msg; cur = null; tick++; m.onPick(i) }
+                            modifier = Modifier.graphicsLayer { val v = show.value; alpha = v.coerceIn(0f, 1f); translationX = (1 - v) * 26.dp.toPx() }
+                                .defaultMinSize(minWidth = 150.dp, minHeight = 46.dp).squish(source, 0.95f).focusRing(source, 23.dp, 0.dp).clip(RoundedCornerShape(50))
+                                .clickable(source, null) { SoundFx.play(Cue.POP); val m = msg; cur = null; tick++; m.onPick(i) }
                                 .padding(horizontal = 18.dp, vertical = 11.dp),
                         )
                     }
                 }
             }
-            val speaker = remember(msg.who) { app.everley.lifaos.ui.island.Folk.forSpeaker(msg.who) }
-            val isPet = remember(msg.who) { text.startsWith("（") }
-            Box(Modifier.fillMaxWidth().padding(top = 96.dp)) {
-                // 說話的居民從對話框後面探出頭，講話時輕輕點頭
-                if (!isPet) app.everley.lifaos.ui.art.SvgArt(
-                    remember(speaker) { app.everley.lifaos.ui.island.Folk.resident(speaker, 0) },
-                    Modifier.offset(x = 14.dp, y = (-94).dp).size(112.dp, 150.dp).graphicsLayer { translationY = if (!done) bob.value * 5.dp.toPx() else bob.value * 1.5.dp.toPx() }, animated = false,
-                )
+            Box(Modifier.fillMaxWidth().padding(top = 17.dp)) {
                 Column(
                     Modifier.fillMaxWidth().defaultMinSize(minHeight = 132.dp)
                         .clip(RoundedCornerShape(topStart = 46.dp, topEnd = 40.dp, bottomEnd = 48.dp, bottomStart = 42.dp)).background(p.note)
@@ -230,7 +232,7 @@ fun DialogueHost(modifier: Modifier = Modifier) {
                 }
                 if (msg.who.isNotEmpty()) Text(
                     msg.who, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Black), color = Color(0xFF3D2400),
-                    modifier = Modifier.offset(x = if (isPet) 22.dp else 122.dp, y = (-17).dp).rotate(-4f).clip(RoundedCornerShape(50)).background(c).padding(horizontal = 18.dp, vertical = 4.dp),
+                    modifier = Modifier.offset(x = 22.dp, y = (-17).dp).rotate(-5f).clip(RoundedCornerShape(50)).background(c).padding(horizontal = 18.dp, vertical = 4.dp),
                 )
                 if (done && !(last && msg.choices.isNotEmpty())) androidx.compose.foundation.Canvas(
                     Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 14.dp).bobY(bob, 3f).size(18.dp, 12.dp),

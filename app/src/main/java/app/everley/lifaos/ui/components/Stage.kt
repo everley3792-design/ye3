@@ -32,6 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -46,17 +49,24 @@ import app.everley.lifaos.ui.theme.LifaTheme
 fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val p = LifaTheme.colors
     val feedback = rememberTapFeedback()
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(LifaTheme.app, if (p.isDark) 0.24f else 0.14f)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    val spots = remember { androidx.compose.runtime.mutableStateMapOf<String, Pair<Int, Int>>() }
+    val pill = rememberPill(spots[selected])
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(LifaTheme.app, if (p.isDark) 0.24f else 0.14f)).padding(4.dp).drawBehind {
+            if (pill.ready) drawRoundRect(p.sel, androidx.compose.ui.geometry.Offset(pill.left.value, 0f), androidx.compose.ui.geometry.Size((pill.right.value - pill.left.value).coerceAtLeast(1f), size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2))
+        },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         options.forEach { o ->
             val on = o.value == selected
-            val bg by animateColorAsState(if (on) p.sel else Color.Transparent, tween(LifaTheme.motion.ms(180)), label = "seg")
+            val source = remember { MutableInteractionSource() }
             val fg = if (on) Color(0xFF5A4520) else p.ink2
             Row(
-                Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).clip(RoundedCornerShape(22.dp)).background(bg)
-                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Tab) { feedback(); onSelect(o.value) }.semantics { this.selected = on },
+                Modifier.weight(1f).onPlaced { c -> val at = c.positionInParent().x.toInt() to c.size.width; if (spots[o.value] != at) spots[o.value] = at }.defaultMinSize(minHeight = 44.dp).squish(source, 0.94f)
+                    .clickable(source, null, role = Role.Tab) { feedback(); onSelect(o.value) }.semantics { this.selected = on },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (o.icon != null) { LifaIcon(o.icon, null, size = 16.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
+                if (o.icon != null) { LifaIcon(o.icon, null, size = 18.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
                 Text(o.label + if (o.count > 0) " ${o.count}" else "", style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

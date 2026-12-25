@@ -53,11 +53,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 /** 每個 App 共用的捲動容器：左右留白、底部讓出膠囊列與快捷鈕。 */
 @Composable
 fun ScreenList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+    val born = remember { android.os.SystemClock.uptimeMillis() }
+    val motion = LifaTheme.motion.enabled
     LazyColumn(
         modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = LifaTheme.sizes.gutter, end = LifaTheme.sizes.gutter, top = 6.dp, bottom = 48.dp),
         verticalArrangement = Arrangement.spacedBy(LifaTheme.sizes.gap),
-        content = content,
+        content = { app.everley.lifaos.ui.components.StaggerScope(this, born, motion).content() },
     )
 }
 
