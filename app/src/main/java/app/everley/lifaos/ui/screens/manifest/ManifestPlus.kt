@@ -78,6 +78,7 @@ import app.everley.lifaos.ui.screens.tea.TeaSheet
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 // ───────────────────────────── 證據簿 ─────────────────────────────
 
@@ -249,11 +250,12 @@ private fun NightRun(vm: LifaViewModel, s: NightScene, line: String, onClose: ()
         var li by remember { mutableStateOf(0) }
         val motion = LifaTheme.motion.enabled
         LaunchedEffect(Unit) {
-            // 1 呼吸：吸 4、停 2、吐 6，五輪
+            // 1 呼吸：吸 4、停 2、吐 6，五輪。秒數照時鐘走，手機關掉動畫的時候節奏也不會跑掉
+            suspend fun breathe(to: Float, ms: Int) = kotlinx.coroutines.coroutineScope { if (motion) launch { ball.animateTo(to, tween(ms, easing = LinearEasing)) }; delay(ms.toLong()) }
             repeat(5) {
-                word = "吸氣"; if (motion) ball.animateTo(1f, tween(4000, easing = LinearEasing)) else delay(4000)
+                word = "吸氣"; breathe(1f, 4000)
                 word = "停一下"; delay(2000)
-                word = "慢慢吐"; if (motion) ball.animateTo(0.5f, tween(6000, easing = LinearEasing)) else delay(6000)
+                word = "慢慢吐"; breathe(0.5f, 6000)
             }
             phase = 1
             // 2 場景：一句一句帶進去
