@@ -226,7 +226,7 @@ fun DialogueHost(modifier: Modifier = Modifier) {
                     modifier = Modifier.offset(x = 22.dp, y = (-17).dp).rotate(-5f).clip(RoundedCornerShape(50)).background(c).padding(horizontal = 18.dp, vertical = 4.dp),
                 )
                 if (done && !(last && msg.choices.isNotEmpty())) androidx.compose.foundation.Canvas(
-                    Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 14.dp).offset(y = (bob * 4).dp).size(18.dp, 12.dp),
+                    Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 14.dp).bobY(bob, 3f).size(18.dp, 12.dp),
                 ) {
                     drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2, size.height); close() }, p.orange)
                 }
