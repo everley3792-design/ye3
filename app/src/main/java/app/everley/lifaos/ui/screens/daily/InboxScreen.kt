@@ -110,7 +110,10 @@ fun InboxScreen(scope: AppScope) {
     var sorting by rememberSaveable { mutableStateOf(scope.sub == "sort") }
     val recording by VoiceNotes.recording.collectAsStateWithLifecycle()
     val mic = rememberMic()
-    fun put(r: RecordEntity) = vm.act("丟進來了", "tray") { save(r); kitDone("inbox", 20, "", 0, "", "先丟進來") }
+    fun put(r: RecordEntity) {
+        vm.act("丟進來了", "tray") { save(r); kitDone("inbox", 20, "", 0, "", "先丟進來") }
+        if (app.everley.lifaos.data.repository.TeaBook.needsCare(r.body)) app.everley.lifaos.ui.screens.tea.careAsk(ctx, scope.open)
+    }
     fun fresh() = RecordEntity(TimeUtil.newId("in"), KitRec.INBOX, at = TimeUtil.nowIso())
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { l ->
         if (l.isNotEmpty()) co.launch {

@@ -140,7 +140,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
     var ids by rememberSaveable { mutableStateOf(listOf<String>()) }
     var turn by rememberSaveable { mutableIntStateOf(0) }
     var done by remember { mutableStateOf<RecordEntity?>(null) }
-    fun go() { ids = draw(dishes, fridge, cost, pw, filter, ids.toSet()).map { it.id }; turn++; SoundFx.play(Cue.GACHA) }
+    fun go() { ids = draw(dishes, fridge, cost, pw, filter, ids.toSet()).map { it.id }; turn++; SoundFx.play(Cue.GACHA); if (ids.isEmpty()) app.everley.lifaos.ui.components.LifaMessenger.banner("這個條件沒有東西，換一個試試", "今天吃什麼", "rice") }
     val soon = fridge.filter { (daysLeft(it) ?: 99L) in 0L..3L }.sortedBy { daysLeft(it) }
 
     ScreenList {
