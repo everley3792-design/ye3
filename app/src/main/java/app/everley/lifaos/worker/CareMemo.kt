@@ -21,7 +21,8 @@ object CareMemo {
         val p = sp(context)
         val set = (p.getStringSet("care_$day", emptySet()) ?: emptySet()).toMutableSet().apply { add(id) }
         val editor = p.edit()
-        p.all.keys.filter { it.startsWith("care_") && it != "care_$day" }.forEach { editor.remove(it) }
+        val old = java.time.LocalDate.now().minusDays(1).toString()
+        p.all.keys.filter { it.startsWith("care_") && it.removePrefix("care_") < old }.forEach { editor.remove(it) }
         editor.putStringSet("care_$day", set).apply()
     }
 

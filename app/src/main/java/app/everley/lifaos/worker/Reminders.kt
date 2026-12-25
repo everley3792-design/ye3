@@ -11,9 +11,11 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import app.everley.lifaos.LifaApp
 import app.everley.lifaos.R
+import app.everley.lifaos.data.local.entity.CalendarEventEntity
 import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.data.repository.LifaRepository
+import app.everley.lifaos.data.repository.dueEvents
 import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -65,10 +67,28 @@ object Reminders {
 
     private fun intent(c: Context) = PendingIntent.getBroadcast(c, RC, Intent(c, RemindReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
+    private class Bell(val ev: CalendarEventEntity, val day: LocalDate, val at: LocalDateTime)
+
+    /** 日曆裡寫了時間、開著通知的事：毛孩和照顧自己的準時叫，其他行程提早一小時。只看今天和明天，響完再排下一個。 */
+    private suspend fun bells(c: Context): List<Bell> {
+        val k = LifaApp.container(c)
+        if (!k.prefs.current().petReminders) return emptyList()
+        return (0L..1L).flatMap { i ->
+            val d = LocalDate.now().plusDays(i)
+            k.repository.dueEvents(d).filter { it.remind && !it.allDay }.mapNotNull { e ->
+                val t = runCatching { LocalTime.parse(e.time.trim().padStart(5, '0')) }.getOrNull() ?: return@mapNotNull null
+                Bell(e, d, d.atTime(t).minusMinutes(if (e.kind == "pet" || e.kind == "care") 0L else 60L))
+            }
+        }
+    }
+
     suspend fun reschedule(c: Context) {
-        val due = next(LifaApp.container(c).database.recordDao().getKind(Rec.REMIND), LocalDateTime.now())
+        val now = LocalDateTime.now()
+        fun ms(t: LocalDateTime) = t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val due = next(LifaApp.container(c).database.recordDao().getKind(Rec.REMIND), now)?.let { ms(it.at) }
+        val cal = bells(c).filter { it.at.isAfter(now) }.minOfOrNull { ms(it.at) }
         val back = memo(c).all.values.filterIsInstance<Long>().filter { it > System.currentTimeMillis() && it != Long.MAX_VALUE }.minOrNull()
-        val at = listOfNotNull(due?.at?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli(), back).minOrNull()
+        val at = listOfNotNull(due, cal, back).minOrNull()
         if (at == null) Sharp.cancel(c, intent(c)) else Sharp.set(c, at, intent(c))
     }
 
@@ -112,6 +132,13 @@ object Reminders {
             // 響過的一次性提醒，隔兩天自己收走
             if (r.tag == "once" && runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.isBefore(now.toLocalDate().minusDays(1)) == true) dao.delete(r)
         }
+        ring(c, now)
+    }
+
+    /** 日曆上剛到時間的事。同一天同一件只叫一次。 */
+    private suspend fun ring(c: Context, now: LocalDateTime) = bells(c).filter { !it.at.isAfter(now) && it.at.isAfter(now.minusMinutes(90)) }.forEach { b ->
+        val day = b.day.toString()
+        if (!CareMemo.alreadyNotified(c, day, b.ev.id)) { LifaNotifications.postCare(c, b.ev); CareMemo.markNotified(c, day, b.ev.id) }
     }
 
     private fun post(c: Context, r: RecordEntity, at: LocalDateTime, hide: Boolean) {

@@ -39,7 +39,7 @@ class AffirmationWorker(context: Context, params: WorkerParameters) : CoroutineW
 }
 
 /**
- * 毛孩照護與今日行程提醒（每 6 小時看一次），順便檢查每週備份提醒。
+ * 沒寫時間的毛孩照護與今日行程（每 6 小時看一次），順便檢查每週備份提醒。
  * 同一件照護一天只提醒一次；已經在 App 裡按「做完了」的不會再跳。
  */
 class PetReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -47,10 +47,11 @@ class PetReminderWorker(context: Context, params: WorkerParameters) : CoroutineW
         val c = LifaApp.container(applicationContext)
         val prefs = c.prefs.current()
         val ctx = applicationContext
-        if (prefs.petReminders) {
+        // 有寫時間的由 Reminders 準時叫；這裡只管沒寫時間的，而且只在白天說
+        if (prefs.petReminders && java.time.LocalTime.now().hour in 9..20) {
             val today = TimeUtil.todayKey()
             c.repository.dueEvents()
-                .filter { it.remind && !CareMemo.alreadyNotified(ctx, today, it.id) }
+                .filter { it.remind && (it.time.isBlank() || it.allDay) && !CareMemo.alreadyNotified(ctx, today, it.id) }
                 .sortedBy { it.time.ifBlank { "99:99" } }
                 .take(3)
                 .forEach {
@@ -63,7 +64,7 @@ class PetReminderWorker(context: Context, params: WorkerParameters) : CoroutineW
             CareMemo.markBackupReminded(ctx)
         }
         ExpeditionWorker.checkNow(ctx)
-        runCatching { Reminders.reschedule(ctx); Reminders.tea(ctx) }
+        runCatching { Reminders.fire(ctx); Reminders.reschedule(ctx); Reminders.tea(ctx) }
         runCatching { c.backup.folderBackupIfNeeded() }
         LifaWidgets.refreshAll(ctx)
         return Result.success()

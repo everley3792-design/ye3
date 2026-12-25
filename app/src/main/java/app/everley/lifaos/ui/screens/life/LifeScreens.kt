@@ -231,7 +231,7 @@ fun CalendarScreen(scope: AppScope) {
                 FieldSpec.Time("endTime", "結束時間（可空白）"),
                 FieldSpec.Pick("repeatMode", "重複", listOf(Option("none", "不重複"), Option("daily", "每天"), Option("weekly", "每週"), Option("monthly", "每月同一天"), Option("n", "每 N 天（餵藥、補貨）"))),
                 FieldSpec.Number("repeatDays", "N 是幾天", min = 1.0, max = 366.0), FieldSpec.Date("repeatUntil", "重複到（選填）"), FieldSpec.Pick("petId", "相關毛孩", listOf(Option("", "（無）")) + pets.map { Option(it.id, it.name) }),
-                FieldSpec.Toggle("remind", "通知提醒"), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
+                FieldSpec.Toggle("remind", "通知提醒", "有寫時間的：毛孩和照顧自己準時叫，其他提早一小時"), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
             ),
             initial = mapOf("title" to base.title, "categoryId" to base.categoryId, "kind" to base.kind, "date" to base.date, "time" to base.time, "endTime" to base.endTime, "repeatMode" to when (base.repeatDays) { 0 -> "none"; 1 -> "daily"; 7 -> "weekly"; -1 -> "monthly"; else -> "n" }, "repeatDays" to base.repeatDays.coerceAtLeast(1), "repeatUntil" to base.repeatUntil, "petId" to base.petId, "remind" to base.remind, "colorHex" to base.colorHex, "note" to base.note),
             onDismiss = { creating = false; editing = null }, icon = "calendar", isNew = editing == null,

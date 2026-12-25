@@ -196,7 +196,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                         "肯定語推播", subtitle = if (prefs.affEnabled) "每 ${prefs.affIntervalMin} 分鐘・清醒 ${minToHm(prefs.wakeStartMin)}–${minToHm(prefs.wakeEndMin)}" + if (prefs.dndStartMin != prefs.dndEndMin) "・勿擾 ${minToHm(prefs.dndStartMin)}–${minToHm(prefs.dndEndMin)}" else "" else "關閉中",
                         icon = "bubble", onClick = { affSheet = true },
                     )
-                    ToggleRow("毛孩照護提醒", prefs.petReminders, { v -> vm.exec { store.setPetReminders(v) }; vm.reschedule() }, icon = "paw")
+                    ToggleRow("毛孩和日曆的提醒", prefs.petReminders, { v -> vm.exec { store.setPetReminders(v); app.everley.lifaos.worker.Reminders.reschedule(context) } }, subtitle = "有寫時間的：毛孩和照顧自己準時叫，其他行程提早一小時", icon = "paw")
                     ToggleRow("備份提醒", prefs.backupReminder, { v -> vm.exec { store.setBackupReminder(v) }; vm.reschedule() }, icon = "download")
                 }
             }

@@ -146,7 +146,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     val backup get() = container.backup
 
     /** 改了推播或提醒設定之後，重新排背景工作。 */
-    fun reschedule() { launch { app.everley.lifaos.worker.WorkScheduler.scheduleAll(ctx, container.prefs.current()) } }
+    fun reschedule() { launch { app.everley.lifaos.worker.WorkScheduler.scheduleAll(ctx, container.prefs.current()); runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) } } }
 
     fun tarot(question: String) {
         launch {
@@ -499,7 +499,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(item: Any) { launch { repo.delete(item); alarms(item); SoundFx.play(Cue.BACK) } }
     /** 提醒改了就重新排下一次的鬧鈴，不管是從哪一頁改的。 */
     private suspend fun alarms(item: Any) {
-        if (item is app.everley.lifaos.data.local.entity.RecordEntity && item.kind == app.everley.lifaos.data.local.entity.Rec.REMIND) runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
+        if (item is app.everley.lifaos.data.local.entity.CalendarEventEntity || item is app.everley.lifaos.data.local.entity.RecordEntity && item.kind == app.everley.lifaos.data.local.entity.Rec.REMIND) runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
     }
 
     // ───────────────────────────── 設定（主題永遠免費） ─────────────────────────────
