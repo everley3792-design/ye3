@@ -1,6 +1,10 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaChat.kt
 package app.everley.lifaos.ui.screens.tea
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
+import app.everley.lifaos.audio.MusicBox
 import app.everley.lifaos.ui.components.Viewer
 import app.everley.lifaos.data.repository.teaSet
 import android.Manifest
@@ -217,11 +221,15 @@ fun TeaChat(d: TeaData) {
     menu?.let { m -> MessageMenu(m, d) { menu = null } }
 }
 
-/** 按下去才問麥克風的使用權；答應了就開始錄。 */
+/** 按下去才問麥克風的使用權；答應了就開始錄。離開這一頁或切去別的 App，麥克風就停，錄到的先留著，回來再決定。 */
 @Composable
 fun rememberMic(): () -> Unit {
     val ctx = LocalContext.current
-    fun go() { if (VoiceNotes.start()) SoundFx.play(Cue.OPEN) else LifaMessenger.banner("現在錄不了，麥克風可能正被別的 App 用著", "聲音筆記", "mic") }
+    val act = remember(ctx) { ctx.activity() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (act?.isChangingConfigurations != true) VoiceNotes.hold() }
+    DisposableEffect(act) { onDispose { if (act?.isChangingConfigurations != true) VoiceNotes.hold() } }
+    // 開始錄的時候只震一下，不出聲，才不會把提示音錄進去；音樂盒也先停
+    fun go() { MusicBox.stop(); Haptics.tick(ctx); if (!VoiceNotes.start()) LifaMessenger.banner("現在錄不了，麥克風可能正被別的 App 用著", "聲音筆記", "mic") }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) go() else LifaMessenger.banner("沒關係，想錄的時候再打開就好", "聲音筆記", "mic") }
     return { if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) go() else ask.launch(Manifest.permission.RECORD_AUDIO) }
 }
@@ -232,11 +240,19 @@ fun RecordBar(modifier: Modifier = Modifier, onDone: (Pair<String, Int>?) -> Uni
     val p = LifaTheme.colors
     val bars = remember { mutableStateListOf<Float>() }
     var ms by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) { while (true) { bars += VoiceNotes.level(); if (bars.size > 34) bars.removeAt(0); ms = VoiceNotes.elapsedMs(); delay(90) } }
+    var still by remember { mutableStateOf(VoiceNotes.waiting) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            if (!VoiceNotes.waiting) { bars += VoiceNotes.level(); if (bars.size > 34) bars.removeAt(0) }
+            ms = VoiceNotes.elapsedMs(); still = VoiceNotes.waiting
+            if (!still && ms >= VoiceNotes.LIMIT_MS) VoiceNotes.hold()
+            delay(90)
+        }
+    }
     Row(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).clip(RoundedCornerShape(30.dp)).background(p.surface).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
         TeaIcon("x", "不要這段", mono = true) { VoiceNotes.cancel(); onDone(null) }
         Row(Modifier.weight(1f).height(40.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-            bars.forEach { v -> Box(Modifier.weight(1f).fillMaxHeight(0.12f + 0.88f * v).clip(RoundedCornerShape(50)).background(p.coral)) }
+            if (still) Text("錄到這裡停了，要收好嗎？", style = MaterialTheme.typography.labelMedium, color = p.ink2) else bars.forEach { v -> Box(Modifier.weight(1f).fillMaxHeight(0.12f + 0.88f * v).clip(RoundedCornerShape(50)).background(p.coral)) }
         }
         Text(TimeUtil.mmss(ms), style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(horizontal = 10.dp))
         NookButton("收好", { onDone(VoiceNotes.stop()) }, kind = ButtonKind.LEAF, icon = "check", small = true)

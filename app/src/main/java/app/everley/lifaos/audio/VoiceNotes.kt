@@ -22,6 +22,10 @@ object VoiceNotes {
     private var rec: MediaRecorder? = null
     private var out: File? = null
     private var t0 = 0L
+    /** 一段最多錄多久。 */
+    const val LIMIT_MS = 10 * 60 * 1000L
+    /** 離開畫面或錄滿時先收好的那一段，等人決定要留還是不要。 */
+    private var held: Pair<String, Int>? = null
     private var player: MediaPlayer? = null
     private val _recording = MutableStateFlow(false)
     val recording: StateFlow<Boolean> = _recording
@@ -30,7 +34,9 @@ object VoiceNotes {
 
     /** 目前的音量 0..1，給錄音時的波紋用。 */
     fun level(): Float = runCatching { ((rec?.maxAmplitude ?: 0) / 12000f).coerceIn(0f, 1f) }.getOrDefault(0f)
-    fun elapsedMs(): Long = if (_recording.value) SystemClock.elapsedRealtime() - t0 else 0L
+    fun elapsedMs(): Long = held?.let { it.second * 1000L } ?: if (_recording.value) (SystemClock.elapsedRealtime() - t0).coerceAtMost(LIMIT_MS) else 0L
+    /** 麥克風已經停了，等人按「收好」或「不要這段」。 */
+    val waiting: Boolean get() = held != null
 
     fun start(): Boolean {
         stopPlay()
@@ -42,7 +48,7 @@ object VoiceNotes {
             r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             r.setAudioSamplingRate(44100); r.setAudioEncodingBitRate(96_000); r.setAudioChannels(1)
-            r.setMaxDuration(10 * 60 * 1000)
+            r.setMaxDuration(LIMIT_MS.toInt() + 3000)
             r.setOutputFile(f.path)
             r.prepare(); r.start()
             rec = r; out = f; t0 = SystemClock.elapsedRealtime(); _recording.value = true
@@ -50,19 +56,33 @@ object VoiceNotes {
         }.getOrElse { runCatching { r.release() }; f.delete(); false }
     }
 
+    /** 離開這一頁、切到別的 App、或錄滿十分鐘：麥克風馬上停，錄到的先留著。 */
+    fun hold() {
+        if (rec == null) return
+        val got = finish()
+        held = got
+        _recording.value = got != null
+    }
+
     /** 回傳（voice:檔名, 秒數）；太短（不到一秒）就當作沒錄。 */
     fun stop(): Pair<String, Int>? {
+        val got = held ?: finish()
+        held = null; _recording.value = false
+        return got
+    }
+
+    private fun finish(): Pair<String, Int>? {
         val r = rec ?: return null
         val f = out ?: return null
-        val sec = ((SystemClock.elapsedRealtime() - t0) / 1000).toInt()
+        val sec = ((SystemClock.elapsedRealtime() - t0).coerceAtMost(LIMIT_MS) / 1000).toInt()
         val ok = runCatching { r.stop() }.isSuccess
         runCatching { r.release() }
-        rec = null; out = null; _recording.value = false
+        rec = null; out = null
         if (!ok || sec < 1) { f.delete(); return null }
         return "voice:${f.name}" to sec
     }
 
-    fun cancel() { val f = out; runCatching { rec?.stop() }; runCatching { rec?.release() }; rec = null; out = null; _recording.value = false; f?.delete() }
+    fun cancel() { val f = out ?: held?.let { file(it.first) }; runCatching { rec?.stop() }; runCatching { rec?.release() }; rec = null; out = null; held = null; _recording.value = false; f?.delete() }
 
     fun toggle(ref: String): Boolean {
         if (_playing.value == ref) { stopPlay(); return true }
