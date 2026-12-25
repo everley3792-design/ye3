@@ -35,7 +35,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                             ACTION_CARE_DONE -> if (id.isNotEmpty()) c.repository.markEventDone(id)
                             ACTION_BACKUP_LATER -> CareMemo.snoozeBackup(app, days = 3)
                             ACTION_REMIND_DONE -> if (id.isNotEmpty()) Reminders.done(c.repository, id)
-                            ACTION_REMIND_LATER -> WorkScheduler.remindLater(app, 30)
+                            ACTION_REMIND_LATER -> if (id.isNotEmpty()) Reminders.later(app, id, 30)
                         }
                         if (notifId != 0) LifaNotifications.cancel(app, notifId)
                     } finally {

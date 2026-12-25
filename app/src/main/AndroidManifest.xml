@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- 吃藥、回診、「十分鐘後提醒我」要準時響。一般的鬧鐘在 Android 12 以後可能晚一個小時 -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <!-- 只有按下「錄一段」才會問；錄音留在 App 裡 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -103,6 +106,18 @@
 
         <receiver
             android:name=".worker.RemindReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".worker.LifeTimerReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".worker.TimerTickReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".worker.PingReceiver"
             android:exported="false" />
 
         <receiver

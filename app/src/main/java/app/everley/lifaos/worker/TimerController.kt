@@ -108,6 +108,8 @@ object TimerController {
         _state.value = snap
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(KEY, LifaJson.encodeToString(TimerSnapshot.serializer(), snap)).apply()
+        // 螢幕關著的時候處理器會睡著，每秒看一次的迴圈也跟著睡；時間到的那一下交給準時的鬧鐘
+        if (snap.running) Sharp.set(context, snap.endAtMs + 250, TimerTickReceiver.intent(context)) else Sharp.cancel(context, TimerTickReceiver.intent(context))
     }
 
     private fun begin(context: Context, snap: TimerSnapshot) {
@@ -146,12 +148,14 @@ object TimerController {
         if (s.running && s.leftMs() <= 0) onTick(context) else startService(context)
     }
 
+    @Synchronized
     fun pause(context: Context) {
         val s = load(context); if (!s.running) return
         store(context, s.copy(pausedLeftMs = s.leftMs()))
         refreshService(context)
     }
 
+    @Synchronized
     fun resume(context: Context) {
         val s = load(context); if (!s.active || s.running) return
         store(context, s.copy(endAtMs = System.currentTimeMillis() + s.pausedLeftMs, pausedLeftMs = -1))
@@ -159,6 +163,7 @@ object TimerController {
     }
 
     /** 直接停下來：零懲罰，什麼都不扣。起步鐘跑超過 1 分鐘照樣有獎勵。 */
+    @Synchronized
     fun stop(context: Context) {
         val s = load(context)
         if (s.kind == TimerSnapshot.KIND_STARTER) {
@@ -169,6 +174,7 @@ object TimerController {
     }
 
     /** 「完成領獎」：提早結束也照實際分鐘數記錄。 */
+    @Synchronized
     fun complete(context: Context) {
         val s = load(context); if (!s.active) return
         when (s.kind) {
@@ -189,7 +195,8 @@ object TimerController {
         }
     }
 
-    /** 由前景服務每秒呼叫：時間到就進入下一段或收尾。 */
+    /** 由前景服務每秒呼叫，時間到的鬧鐘也會叫一次：進入下一段或收尾。兩邊同時到也只算一次。 */
+    @Synchronized
     fun onTick(context: Context) {
         val s = load(context)
         if (!s.running || s.leftMs() > 0) return
@@ -214,6 +221,7 @@ object TimerController {
     }
 
     /** 跳過這一段：專注中會先把已經專注的分鐘記下來，再直接進下一段。 */
+    @Synchronized
     fun skip(context: Context) {
         val s = _state.value
         if (!s.active || s.kind != TimerSnapshot.KIND_POMODORO) return

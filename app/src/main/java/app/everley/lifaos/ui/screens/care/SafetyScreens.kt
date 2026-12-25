@@ -215,12 +215,17 @@ fun BoatScreen(scope: AppScope) {
     var editSwap by remember { mutableStateOf(false) }
     val now = rememberNow(t0 > 0, 1000)
     val f = if (t0 == 0L) 0f else ((now - t0) / (15 * 60_000f)).coerceIn(0f, 1f)
+    // 手機放著也會叫你一聲；人在這裡看著就不用
+    val ctx = LocalContext.current
+    fun bell() = app.everley.lifaos.worker.PingReceiver.at(ctx, "boat", System.currentTimeMillis() + 15 * 60_000L, "靠岸了", "十五分鐘到了。浪現在多高？", "boat")
+    androidx.compose.runtime.LaunchedEffect(f >= 1f, early) { if (f >= 1f || early) app.everley.lifaos.worker.PingReceiver.cancel(ctx, "boat") }
     fun land(result: String) {
         NoisePlayer.stop()
         val s = b?.num?.toInt() ?: level.toInt(); val e = end.toInt(); val tr = b?.title.orEmpty()
         vm.act("小船", "boat") { save(RecordEntity(BOAT_ID, "meta")); boatLand(s, e, result, tr, "") }
         early = false
         LifaMessenger.say(when (result) { "passed" -> "到岸了。浪退了，你還在。"; "still" -> "還在也沒關係，浪有時候一波接一波。再坐一趟，或去平安卡找個人說話。"; else -> "謝謝你記下來。沒有什麼要歸零的，之前坐過的船都還算數。先喝一大杯水，今天早點休息。" }, who = "小船")
+        if (result == "still") bell() else app.everley.lifaos.worker.PingReceiver.cancel(ctx, "boat")
         if (result == "still") vm.exec { save(RecordEntity(BOAT_ID, "meta", title = tr, num = e.toDouble()).with("start" to TimeUtil.nowIso())) }
     }
     ScreenList {
@@ -234,7 +239,7 @@ fun BoatScreen(scope: AppScope) {
                     Text("剛剛發生了什麼？（可以不選）", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { listOf("無聊", "難過", "焦慮", "生氣", "睡不著", "身邊有酒", "想慶祝", "說不上來").forEach { x -> Chip(x, trigger == x, { trigger = if (trigger == x) "" else x }) } }
                     NookButton("上船，坐十五分鐘", {
-                        SoundFx.play(Cue.OPEN); NoisePlayer.play(NoiseKind.STREAM)
+                        SoundFx.play(Cue.OPEN); NoisePlayer.play(NoiseKind.STREAM); bell()
                         vm.exec { save(RecordEntity(BOAT_ID, "meta", title = trigger, num = level.toDouble()).with("start" to TimeUtil.nowIso())) }
                     }, Modifier.fillMaxWidth().padding(top = 16.dp), kind = ButtonKind.PRIMARY, icon = "boat", big = true)
                 }

@@ -97,6 +97,7 @@ private fun PickDo(d: TeaData) {
     var sel by rememberSaveable { mutableStateOf("tea") }
     var min by rememberSaveable { mutableIntStateOf(10) }
     var noise by rememberSaveable { mutableStateOf(true) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxSize()) {
         TeaTop("一起待著", d, icon = "two")
         LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f), contentPadding = PaddingValues(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -120,6 +121,7 @@ private fun PickDo(d: TeaData) {
             val x = TEA_DOS.first { it.id == sel }
             SoundFx.play(Cue.OPEN)
             if (noise) NoisePlayer.play(x.noise)
+            app.everley.lifaos.worker.PingReceiver.at(ctx, "together", System.currentTimeMillis() + min * 60_000L, "$min 分鐘到了", "想繼續就繼續，想停也可以。", "tea/together")
             d.vm.exec { teaSet("liveStart" to TimeUtil.nowIso(), "liveMin" to min.toString(), "liveAct" to x.id) }
         }, Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), kind = ButtonKind.LEAF, icon = "two", big = true)
     }
@@ -135,6 +137,8 @@ private fun Sitting(d: TeaData, act: TeaDo, start: Long, minutes: Int) {
     val done = gone >= total
     var early by remember { mutableStateOf(false) }
     val view = LocalView.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(done, early) { if (done || early) app.everley.lifaos.worker.PingReceiver.cancel(ctx, "together") }
     DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
     if (done || early) { Finish(d, act, if (done) minutes else (gone / 60_000L).toInt().coerceAtLeast(1)); return }
     val zoom = rememberLoop(1f, 1.07f, 26_000)

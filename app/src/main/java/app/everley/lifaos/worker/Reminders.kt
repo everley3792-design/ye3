@@ -1,7 +1,6 @@
 // File: app/src/main/java/app/everley/lifaos/worker/Reminders.kt
 package app.everley.lifaos.worker
 
-import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -61,10 +60,19 @@ object Reminders {
     private fun intent(c: Context) = PendingIntent.getBroadcast(c, RC, Intent(c, RemindReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     suspend fun reschedule(c: Context) {
-        val am = c.getSystemService(AlarmManager::class.java) ?: return
         val due = next(LifaApp.container(c).database.recordDao().getKind(Rec.REMIND), LocalDateTime.now())
-        if (due == null) { am.cancel(intent(c)); return }
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due.at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), intent(c))
+        val back = memo(c).all.values.filterIsInstance<Long>().filter { it > System.currentTimeMillis() && it != Long.MAX_VALUE }.minOrNull()
+        val at = listOfNotNull(due?.at?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli(), back).minOrNull()
+        if (at == null) Sharp.cancel(c, intent(c)) else Sharp.set(c, at, intent(c))
+    }
+
+    /** 哪些已經響過、哪些說了晚點再說。值是「什麼時候才能再響」；響過就是永遠不再響。 */
+    private fun memo(c: Context) = c.getSharedPreferences("lifa_remind", Context.MODE_PRIVATE)
+
+    /** 「晚點再說」：過 [min] 分鐘再響一次。 */
+    suspend fun later(c: Context, key: String, min: Long) {
+        memo(c).edit().putLong(key, System.currentTimeMillis() + min * 60_000L).apply()
+        reschedule(c)
     }
 
     fun channels(c: Context) {
@@ -75,17 +83,25 @@ object Reminders {
         ))
     }
 
-    /** 響鈴：把剛到時間、還沒記的發出去。 */
+    /** 響鈴：把剛到時間、還沒記的發出去。同一個時間只響一次。 */
     suspend fun fire(c: Context) {
         channels(c)
+        val old = LocalDate.now().minusDays(1).toString()
+        memo(c).all.keys.filter { it.substringBeforeLast('_').substringAfterLast('_') < old }.takeIf { it.isNotEmpty() }?.let { gone -> memo(c).edit().apply { gone.forEach { remove(it) } }.apply() }
         val k = LifaApp.container(c)
         val now = LocalDateTime.now()
         val hide = k.prefs.current().privateNotify
         val dao = k.database.recordDao()
+        val box = memo(c)
+        val ms = System.currentTimeMillis()
         dao.getKind(Rec.REMIND).forEach { r ->
-            on(r, now.toLocalDate()).filter { !it.isAfter(now) && it.isAfter(now.minusMinutes(90)) }.forEach { at ->
+            // 昨天深夜說了「晚點再說」的，過了十二點也要記得
+            (on(r, now.toLocalDate().minusDays(1)) + on(r, now.toLocalDate())).filter { !it.isAfter(now) && it.isAfter(now.minusHours(6)) }.forEach { at ->
                 val id = logId(r, at)
-                if (dao.getById(id) == null) post(c, r, at, hide)
+                val gate = box.getLong(id, 0L)
+                // 沒響過的只補九十分鐘內的；說過「晚點再說」的到時間就再響一次
+                val ready = if (gate == 0L) at.isAfter(now.minusMinutes(90)) else gate <= ms + 5_000
+                if (ready && dao.getById(id) == null) { post(c, r, at, hide); box.edit().putLong(id, Long.MAX_VALUE).apply() }
             }
             // 響過的一次性提醒，隔兩天自己收走
             if (r.tag == "once" && runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.isBefore(now.toLocalDate().minusDays(1)) == true) dao.delete(r)
@@ -103,7 +119,7 @@ object Reminders {
             .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = "remind", requestCode = id))
         if (!visit) {
             b.addAction(0, "記好了", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_DONE, id, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))
-            b.addAction(0, "晚點再說", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_LATER, id + 1000, notifId = id))
+            b.addAction(0, "晚點再說", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_LATER, id + 1000, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))
         }
         LifaNotifications.notify(c, id, b)
     }

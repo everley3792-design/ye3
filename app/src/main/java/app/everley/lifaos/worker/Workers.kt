@@ -93,7 +93,7 @@ class VaultWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     }
 }
 
-/** 吃藥提醒按了「晚點再說」之後，再提醒一次。 */
+/** 舊版排的「晚點再說」：更新之後可能還在排隊，留著讓它能跑完。 */
 class RemindLaterWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result { Reminders.fire(applicationContext); return Result.success() }
 }
@@ -174,11 +174,6 @@ object WorkScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_EXPEDITION + runId)
     }
 
-    /** 「晚點再說」：過 [min] 分鐘再看一次還有沒有沒記的。 */
-    fun remindLater(context: Context, min: Long) {
-        WorkManager.getInstance(context).enqueueUniqueWork("lifa_remind_later", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<RemindLaterWorker>().setInitialDelay(min, TimeUnit.MINUTES).build())
-    }
-
     private fun chainIntent(context: Context): PendingIntent =
         PendingIntent.getBroadcast(
             context, ALARM_RC, Intent(context, AlarmChainReceiver::class.java),
@@ -209,7 +204,8 @@ class BootReceiver : BroadcastReceiver() {
                 WorkScheduler.scheduleAll(app, c.prefs.current())
                 TimerController.reattach(app)
                 ExpeditionWorker.checkNow(app)
-                Reminders.reschedule(app)
+                // 關機的時候錯過的，九十分鐘內都補響一次
+                Reminders.fire(app); Reminders.reschedule(app)
                 LifaWidgets.refreshAll(app)
             } finally {
                 pending.finish()

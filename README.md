@@ -28,6 +28,7 @@
 - **接案與畫畫**（`ui/screens/studio/`）：作品、三條線、設計批次、接案桌、創作工具箱（配色抽籤與照片取色、四格漫畫、小說進度、年度畫冊）。
 - **日常**（`ui/screens/daily/`）：身體小站、衣櫃、家、人際、毛孩卡、先丟進來（`DropInActivity` 接系統分享）、吃什麼與冰箱、去哪裡與在家住飯店。
 - **睡前**（`ui/screens/manifest/`）：睡前流程、睡眠小燈（`NightLamp.kt`，蘑菇用 Canvas 畫）、夢想家、證據簿、OC 關係圖與物種護照（`OcMap.kt`）。
+- **準時**（`worker/Sharp.kt`）：吃藥、回診、「等一下提醒我」、番茄鐘、生活計時卡、小船、一起待著都用準時鬧鐘。Android 12 以後一般鬧鐘可能晚一個小時；宣告 `USE_EXACT_ALARM`，不給權限的機型會退回一般鬧鐘。
 - **手感**：長按選單（`QuickMenu.kt`）、手把選取框（`ui/pad/PadFocus.kt`）、橫放左右分欄（`Shell.kt`）、首頁資料夾、四種桌面小工具（`widget/LifaWidgets.kt`，RemoteViews）。
 
 **加內容的方法**
