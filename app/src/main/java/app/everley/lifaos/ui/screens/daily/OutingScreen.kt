@@ -64,7 +64,6 @@ import app.everley.lifaos.ui.components.SegTabs
 import app.everley.lifaos.ui.components.ShareOut
 import app.everley.lifaos.ui.components.TagChip
 import app.everley.lifaos.ui.components.bool
-import app.everley.lifaos.ui.components.rememberPhotoPick
 import app.everley.lifaos.ui.components.rememberSnapper
 import app.everley.lifaos.ui.components.snap
 import app.everley.lifaos.ui.components.squish
@@ -196,7 +195,7 @@ private fun StayTab(scope: AppScope, tabs: @Composable () -> Unit) {
     val past = all.filter { it.state == "out" }
     var own by rememberSaveable { mutableStateOf("") }
     var did by rememberSaveable { mutableStateOf(setOf<String>()) }
-    val shot = rememberPhotoPick(1.5f) { ref -> now?.let { vm.save(it.copy(images = it.images + ref)) } }
+    val shot = app.everley.lifaos.ui.components.rememberPhotoShot(1.5f) { ref -> now?.let { vm.save(it.copy(images = it.images + ref)) } }
     val snapper = rememberSnapper()
     ScreenList {
         item { tabs() }

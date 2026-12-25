@@ -206,7 +206,7 @@ bird_flock|on=social|信|你說了一句話，它飛出去，停在另一個人�
 heron_rain|on=moodlow|雨天|今天是雨天。那我們就過雨天的日子。
 tea_rain|on=moodlow|雨天|你不用說發生了什麼。我把杯子放在你手邊，坐在看得到你的地方。
 lamp_only|on=moodlow|雨天|燈我顧著。你可以先難過，不用快點好。
-ochazuke|on=moodlow|雨天|煮了茶泡飯。吃三口也可以，看著它冒煙也可以。
+ochazuke|on=moodlow|雨天|煮了茶泡飯。吃三口也可以，先放著，等一下我再幫你熱一次。
 [心情好的時候]
 clouds|on=moodgood|晴天|你今天的聲音有一點往上飄。我把它寫下來，附上日期。
 meadow|on=moodgood|晴天|今天的天空跟你的心情，好像是一起挑的衣服。

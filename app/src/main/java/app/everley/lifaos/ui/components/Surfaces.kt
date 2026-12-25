@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import app.everley.lifaos.ui.theme.LifaShape
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.TabularNumbers

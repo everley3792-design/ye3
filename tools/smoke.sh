@@ -220,7 +220,7 @@ part123() {
   go kit/comic 3; tap_text "開一張新的" || echo "MISS comic"; sleep 2; shot 161_comic_new; tap_text "第一格先交代在哪裡"; sleep 2; shot 161_comic_cell; back; back
   go kit/novel 3; tap_text "開第一篇" || echo "MISS novel"; sleep 2; tap_text "名字"; adb shell input text "story"; sleep 1; back; for _ in 1 2; do tap_text "收好" && break; up 1700 1100; done; sleep 2; tap_text "寫了一段" || echo "MISS paragraph"; sleep 2; shot 161_novel_step; take
   alive "kit"
-  go oc/map 3; shot 162_oc_map; tap_desc "Sylvie Winters" || echo "MISS oc one"; sleep 1; shot 162_oc_pick; tap_desc "Arlo Wintergreen" || echo "MISS oc two"; sleep 2; shot 162_oc_tie; tap_text "欠一杯茶" || true; sleep 1; for _ in 1 2; do tap_text "連起來" && break; up 1700 1300; done; sleep 2; shot 162_oc_tied; up 1700 1100; shot 162_oc_map_b
+  go oc/map 3; shot 162_oc_map; tap_desc "Sylvie Winters" || echo "MISS oc one"; sleep 1; shot 162_oc_pick; tap_text "Arlo Wintergreen" || { up 1700 1300; tap_text "Arlo Wintergreen" || echo "MISS oc two"; }; sleep 2; shot 162_oc_tie; tap_text "欠一杯茶" || true; sleep 1; for _ in 1 2; do tap_text "連起來" && break; up 1700 1300; done; sleep 2; shot 162_oc_tied; up 1700 1100; shot 162_oc_map_b
   go oc/species 3; for _ in 1 2 3; do tap_text "護照和公開規則" && break; up 1700 1100; done; sleep 3; shot 162_pass; up; shot 162_pass_b; up; shot 162_pass_c; back
   alive "oc"
   go inbox 3; tap_text "腦袋裡的一件事" || echo "MISS inbox field"; sleep 1; adb shell input text "buytape"; sleep 1; back; tap_text "丟進來" || echo "MISS drop"; sleep 2; shot 163_inbox

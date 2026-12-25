@@ -174,7 +174,7 @@ private fun HerDesk(d: TeaData) {
             if (feathers.isNotEmpty()) add("${feathers.first().title}放在最前面，因為是最近才來的。")
             if (leaves.isNotEmpty()) add("${leaves.first().title}我壓了三天，今天可以裱起來了。")
             if (teas.isNotEmpty()) add("${teas.first().title}剩半罐。你要的話先泡這個。")
-            if (notes.isNotEmpty()) add("我們的手札有 ${notes.size} 頁了。書背開始變厚，我很喜歡。")
+            if (notes.size >= 6) add("我們的手札有 ${notes.size} 頁了。書背開始變厚，我很喜歡。") else if (notes.isNotEmpty()) add("手札已經有字了。最難寫的是第一頁，那一頁我們寫完了。")
             if (mins >= 60) add("這盞燈已經陪我們 ${mins / 60} 個小時了。")
         }
     }

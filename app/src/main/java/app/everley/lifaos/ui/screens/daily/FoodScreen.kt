@@ -97,7 +97,9 @@ private fun effort(d: RecordEntity) = when (d.num2.toInt()) { 1 -> "不太用動
 private fun draw(all: List<RecordEntity>, fridge: List<RecordEntity>, cost: String, power: Int, filter: FoodFilter, last: Set<String>): List<RecordEntity> {
     fun ok(d: RecordEntity) = d.state != "off" && d.num2 <= power && !filter.isBlocked(d.title + " " + d.d("need")) &&
         when (cost) { "home" -> d.tag == "home"; "100" -> d.tag == "home" || d.num <= 100; "250" -> d.tag == "home" || d.num <= 250; else -> true }
-    val pool = all.filter { ok(it) && it.id !in last && it.until != TimeUtil.todayKey() }.ifEmpty { all.filter { ok(it) } }.toMutableList()
+    // 昨天和今天吃過的先不出現
+    val recent = setOf(TimeUtil.todayKey(), TimeUtil.today().minusDays(1).toString())
+    val pool = all.filter { ok(it) && it.id !in last && it.until.take(10) !in recent }.ifEmpty { all.filter { ok(it) } }.toMutableList()
     fun weight(d: RecordEntity): Double {
         var w = if (d.fav) 2.4 else 1.0
         if (d.tag == "home") {

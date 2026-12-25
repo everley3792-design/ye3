@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Haptics
 import app.everley.lifaos.audio.SoundFx
@@ -326,6 +327,8 @@ internal fun SpeciesPassport(scope: AppScope, s: SpeciesEntity, onClose: () -> U
     val snapper = rememberSnapper()
     fun shown(k: String) = rec.d("hide_$k") != "1"
     fun flip(k: String) = vm.save(rec.with("hide_$k" to if (shown(k)) "1" else ""))
+    val player by vm.player.collectAsStateWithLifecycle()
+    val sign = rec.d("sign").ifBlank { player.signature.ifBlank { player.nickname } }
     val pub = rec.d("pub").ifBlank { s.description.replace("（設定可在這裡補完）", "").trim() }
     androidx.activity.compose.BackHandler { onClose() }
 
@@ -400,7 +403,7 @@ internal fun SpeciesPassport(scope: AppScope, s: SpeciesEntity, onClose: () -> U
                     }
                     if (rec.d("more").isNotBlank()) Text(rec.d("more"), style = MaterialTheme.typography.bodySmall, color = ink, modifier = Modifier.padding(top = 6.dp))
                 }
-                Text("設定與圖 © ${rec.d("sign").ifBlank { "作者" }}", style = MaterialTheme.typography.labelSmall, color = soft, modifier = Modifier.padding(top = 18.dp).align(Alignment.End))
+                Text("設定與圖 © $sign", style = MaterialTheme.typography.labelSmall, color = soft, modifier = Modifier.padding(top = 18.dp).align(Alignment.End))
             }
         }
         item {
@@ -418,7 +421,7 @@ internal fun SpeciesPassport(scope: AppScope, s: SpeciesEntity, onClose: () -> U
     when (writing) {
         "pub" -> TextEditSheet("寫給外面看的介紹", pub, "收好", { writing = "" }, lines = 8) { vm.save(rec.with("pub" to it.trim())); writing = "" }
         "more" -> TextEditSheet("自己的規則", rec.d("more"), "收好", { writing = "" }, lines = 6) { vm.save(rec.with("more" to it.trim())); writing = "" }
-        "sign" -> TextEditSheet("署名", rec.d("sign"), "收好", { writing = "" }, lines = 1) { vm.save(rec.with("sign" to it.trim().take(30))); writing = "" }
+        "sign" -> TextEditSheet("署名", sign, "收好", { writing = "" }, lines = 1) { vm.save(rec.with("sign" to it.trim().take(30))); writing = "" }
     }
 }
 

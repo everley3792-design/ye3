@@ -186,6 +186,8 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
     val title = word.trim().ifBlank { label(now) }
     fun close(tag: String) = vm.save(now.copy(body = word.trim(), state = "done", tag = tag))
     fun go(s: Spot) {
+        // 只有圖或聲音的，先寫幾個字，不然任務會叫做「一張圖」
+        if (word.isBlank() && s.id in setOf("quest", "remind", "reply")) { SoundFx.play(Cue.SOFT); LifaMessenger.banner("先在上面補幾個字，之後才認得出來", s.name, "edit"); return }
         SoundFx.play(Cue.STAMP); Haptics.tap(ctx)
         when (s.id) {
             "quest" -> { vm.exec { createMicroQuest(title.take(40)) }; close("變成任務") }
@@ -195,7 +197,7 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
                 else vm.exec { val b = withContext(Dispatchers.IO) { PicStore.decode(now.images.first(), 480) }; if (b != null) save(RecordEntity(TimeUtil.newId("pl"), KitRec.PALETTE, title = word.trim().ifBlank { "從截圖來的" }, body = fiveColors(b.asSoft()).mapIndexed { i, h -> "第 ${i + 1} 多的顏色|$h" }.joinToString("\n"), images = now.images, at = TimeUtil.nowIso())) }
                 close(if (now.images.isEmpty()) "放進靈感匣" else "放進配色")
             }
-            "want" -> { vm.exec { slowBuy(title.take(30), 0, now.images.firstOrNull().orEmpty(), "") }; close("放進冷靜箱") }
+            "want" -> { vm.exec { slowBuy(word.trim().ifBlank { "想買的那個" }.take(30), 0, now.images.firstOrNull().orEmpty(), "") }; close("放進冷靜箱") }
             "reply" -> { vm.save(RecordEntity(TimeUtil.newId("rl"), Rec.REPLYLATER, title = title.take(20), body = app.everley.lifaos.data.content.PeopleBook.openers.random(), images = now.images, at = TimeUtil.nowIso()).with("what" to if (title.length > 20) title else "")); close("放到慢慢回") }
             "tea" -> { close("貼到茶話"); TeaShare.put(word.trim(), now.images); scope.open("tea/compose/share") }
             "keep" -> close("留在這裡")

@@ -169,7 +169,7 @@ private fun ColorTab(scope: AppScope, tabs: @Composable () -> Unit) {
                     NookButton("從照片取色", { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image", enabled = !busy)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NookButton("收起來", { val r = RecordEntity(TimeUtil.newId("pl"), KitRec.PALETTE, title = topic, body = now.joinToString("\n"), images = listOf(photo).filter { it.isNotBlank() }, at = TimeUtil.nowIso()); vm.act("配色收好了", "palette") { save(r); kitDone("palette", 30, "sk_art", 6, "art", "配色") } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
+                    NookButton("收起來", { if (saved.any { it.body == now.joinToString("\n") }) LifaMessenger.banner("這一組已經在下面了", "配色", "palette") else { val r = RecordEntity(TimeUtil.newId("pl"), KitRec.PALETTE, title = topic, body = now.joinToString("\n"), images = listOf(photo).filter { it.isNotBlank() }, at = TimeUtil.nowIso()); vm.act("配色收好了", "palette") { save(r); kitDone("palette", 30, "sk_art", 6, "art", "配色") } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
                     NookButton("給角色", { give = now }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "heart")
                     NookButton("存成圖", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "配色"), "image/png", "配色") } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "send")
                 }
@@ -231,6 +231,8 @@ internal fun fiveColors(src: Bitmap): List<String> {
 
 // ───────────────────────────── 四格漫畫 ─────────────────────────────
 
+/** 每一格的寬高比：放圖和手繪都照這個裁，畫進去不會被切掉。 */
+private fun cellAspect(layout: String, i: Int) = when (layout) { "tall" -> 1.75f; "wide" -> 0.62f; "big" -> if (i == 0) 1.5f else 0.8f; else -> 1f }
 private val LAYOUTS = listOf("square" to "田字", "tall" to "直的四格", "wide" to "橫的四格", "big" to "一大三小")
 
 @Composable
@@ -276,9 +278,9 @@ private fun ComicPaper(c: RecordEntity, modifier: Modifier, onCell: ((Int) -> Un
     }
     Column(modifier.clip(RoundedCornerShape(if (onCell != null) 18.dp else 12.dp)).background(Color(0xFFFFF7E6)).padding(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
         when (c.d("layout")) {
-            "tall" -> for (i in 0..3) Cell(i, Modifier.fillMaxWidth().aspectRatio(1.75f))
-            "wide" -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (i in 0..3) Cell(i, Modifier.weight(1f).aspectRatio(0.62f)) }
-            "big" -> { Cell(0, Modifier.fillMaxWidth().aspectRatio(1.5f)); Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (i in 1..3) Cell(i, Modifier.weight(1f).aspectRatio(0.8f)) } }
+            "tall" -> for (i in 0..3) Cell(i, Modifier.fillMaxWidth().aspectRatio(cellAspect("tall", i)))
+            "wide" -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (i in 0..3) Cell(i, Modifier.weight(1f).aspectRatio(cellAspect("wide", i))) }
+            "big" -> { Cell(0, Modifier.fillMaxWidth().aspectRatio(cellAspect("big", 0))); Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (i in 1..3) Cell(i, Modifier.weight(1f).aspectRatio(cellAspect("big", i))) } }
             else -> for (r in 0..1) Row(horizontalArrangement = Arrangement.spacedBy(gap)) { for (i in 0..1) Cell(r * 2 + i, Modifier.weight(1f).aspectRatio(1f)) }
         }
     }
@@ -297,7 +299,7 @@ private fun ComicEditor(scope: AppScope, c: RecordEntity, onClose: () -> Unit) {
     var target by remember { mutableIntStateOf(0) }
     var name by remember { mutableStateOf(false) }
     fun put(i: Int, ref: String) = vm.save(c.copy(images = List(4) { k -> if (k == i) ref else c.images.getOrElse(k) { "" } }))
-    val pick = rememberPhotoPick(if (c.d("layout") == "tall") 1.75f else if (c.d("layout") == "wide") 0.62f else if (c.d("layout") == "big") (if (target == 0) 1.5f else 0.8f) else 1f) { put(target, it) }
+    val pick = rememberPhotoPick(cellAspect(c.d("layout"), target)) { put(target, it) }
     androidx.activity.compose.BackHandler { onClose() }
     ScreenList {
         item {
@@ -325,7 +327,7 @@ private fun ComicEditor(scope: AppScope, c: RecordEntity, onClose: () -> Unit) {
             NookButton("寫一句對話", { write = i; cell = -1 }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "bubble"); if (c.images.getOrElse(i) { "" }.isNotBlank()) NookButton("清掉這格", { put(i, ""); cell = -1 }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "x")
         }
     }
-    if (draw >= 0) DoodleDialog(c.images.getOrElse(draw) { "" }, { put(draw, it); draw = -1 }, { draw = -1 }, aspect = 1f)
+    if (draw >= 0) DoodleDialog(c.images.getOrElse(draw) { "" }, { put(draw, it); draw = -1 }, { draw = -1 }, aspect = cellAspect(c.d("layout"), draw))
     if (write >= 0) TextEditSheet("第 ${write + 1} 格的對話", c.d("c$write"), "寫上去", { write = -1 }, lines = 1) { t -> vm.save(c.with("c$write" to t.trim().take(24))); write = -1 }
     if (name) TextEditSheet("叫什麼名字？", c.title, "收好", { name = false }, lines = 1) { t -> vm.save(c.copy(title = t.trim().take(20))); name = false }
 }
