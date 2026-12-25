@@ -361,7 +361,7 @@ aged() {
   for r in $PAGES kit inbox food house people closet outing school body evidence sats dreamhome tea tea/her tea/me tea/chat tea/explore tea/voices tea/book tea/set tea/import tea/together tea/corner tea/corner/brew tea/corner/box tea/corner/call/night \
     kit/color kit/comic kit/novel kit/album oc/map oc/species sats/lamp desk/price desk/folio passport/avatar passport/card passport/stamps weekly dex/bird dex/stickers; do go "$r" 3; shot "191_${r//\//_}"; alive "old android: $r"; done
   # 舊系統要等畫面完全靜止才找得到字：低刺激模式會把動畫都停掉（設定頁第一屏，用座標點）
-  go settings 3; adb shell input tap 890 858; sleep 3; shot 192_calm; dump; grep -c "node" "$OUT/ui.xml" 2>/dev/null
+  go settings 3; adb shell input tap 890 1198; sleep 3; shot 192_calm; dump; grep -c "node" "$OUT/ui.xml" 2>/dev/null
   go tea/compose/post 3; tap_text "插畫" || echo "MISS art"; sleep 3; adb shell input tap 220 1500; sleep 3; tap_text "貼出去" || echo "MISS post"; sleep 4; shot 192_feed; adb shell input tap 540 1000; sleep 3; adb shell input tap 540 900; sleep 3; shot 192_view; back; back
   go tea/compose/post 3; tap_text "手寫" || echo "MISS doodle"; sleep 2; adb shell input swipe 300 900 700 1100 400; shot 192_doodle; back
   go guild 3; adb shell input swipe 540 1500 540 1500 900; sleep 2; shot 192_hold; tap_text "等一下提醒我" && { sleep 2; tap_text "10 分鐘後"; sleep 2; }; echo "ALARM: $(adb shell dumpsys alarm | grep -c 'lifaos/.worker.RemindReceiver')"
