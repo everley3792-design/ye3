@@ -397,7 +397,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             title = if (isNew) "新增寶箱獎品" else "編輯寶箱獎品",
             fields = listOf(
                 FieldSpec.Pick("pool", "放在哪個寶箱", listOf(Option("daily", "每日三選一"), Option("weekly", "每週里程碑"))),
-                FieldSpec.Pick("type", "獎品種類", Opts.rewardTypes.filter { it.value != RewardType.TITLE && it.value != RewardType.ITEM }),
+                FieldSpec.Pick("type", "獎品種類", Opts.rewardTypes.filter { it.value !in setOf(RewardType.TITLE, RewardType.ITEM, RewardType.ROOM) }),
                 FieldSpec.Number("amount", "數量", max = 99_999.0),
                 FieldSpec.Pick("fragmentId", "碎片（種類是碎片時）", Opts.fragments(fragments)),
                 FieldSpec.Text("text", "真實獎勵內容（種類是真實獎勵時）"),

@@ -10,6 +10,7 @@ import java.time.LocalDate
 data class IslandEvent(
     val id: String, val name: String, val icon: String, val colorHex: String, val who: String,
     val greet: List<String>, val tasks: List<String>, val giftId: String, val bells: Int, val tickets: Int,
+    /** 每年大概什麼時候來 */ val whenText: String = "",
 )
 
 data class RunningEvent(val event: IslandEvent, val key: String, val until: LocalDate?)
@@ -55,7 +56,29 @@ object IslandEvents {
         listOf("你來這座島超過三十天了。", "不是連續三十天，是你回來了三十次。我覺得後面這種更厲害。"),
         listOf("想一件這段時間自己做到的事", "吃點甜的或喝杯喜歡的", "跟島上的某個人說聲嗨"), "ev_cake", 500, 3,
     )
-    val all = listOf(xmas, newYear, cny, blossom, dragon, moon, halloween, anniversary)
+    private val birdWeek = IslandEvent(
+        "birdweek", "春天賞鳥週", "bird", "#7CC97E", "霖蘅",
+        listOf("鳥來得比我早，我已經站了一會兒。", "看到一隻就好，聽到也算。不知道名字的，我們先叫牠「那位」。"),
+        listOf("聽見一種鳥叫，不用知道是誰", "在手札收進一種鳥，看影片認的也算", "畫一隻圓圓的鳥，三條線就好"), "ev_birdhouse", 300, 2, "4/10～4/24",
+    )
+    private val iceFest = IslandEvent(
+        "icefest", "夏天冰品祭", "popsicle", "#66CFE0", "摩爾國王",
+        listOf("朕宣布，今天起全國吃冰。", "大臣說冰會融化。朕說，所以要快。", "不想出門的人，在家喝冰水也算參加。朕准了。"),
+        listOf("吃一口冰的東西", "把冰水放在手邊，喝完一半", "在最涼的地方躺十分鐘"), "ev_icecart", 300, 2, "7/10～7/31",
+    )
+    private val osmanthus = IslandEvent(
+        "osmanthus", "秋天桂花祭", "flower", "#F2B23A", "霖蘅",
+        listOf("桂花開了。先聞到，才找到，每年都一樣。", "我撿了一碗，挑掉葉子之後剩半碗。半碗也夠兩個人喝。"),
+        listOf("聞一個喜歡的味道，聞久一點", "泡一杯熱的，或買一杯熱的", "把一片落葉夾進書裡，拍下來也算"), "ev_osmanthus", 300, 2, "10/1～10/15",
+    )
+    private val snowTea = IslandEvent(
+        "snowtea", "冬天雪夜茶會", "snow", "#8BB9E8", "艾洛",
+        listOf("外面在下雪。校長小姐泡了一大壺，杯子多放了一個，是你的。", "不用帶東西來，也不用講很多話，坐著就好。", "國王也來了。他帶了椅子，因為他覺得我們的椅子太矮。"),
+        listOf("泡一杯熱的，用兩隻手捧著", "關掉大燈，只留一盞小的", "跟霖蘅說一件今天的小事"), "ev_snowtea", 400, 2, "12/21～1/31",
+    )
+    val all = listOf(xmas, snowTea, newYear, cny, blossom, birdWeek, dragon, iceFest, moon, osmanthus, halloween, anniversary)
+    private val whenText = mapOf("xmas" to "12/18～12/28", "newyear" to "12/29～1/4", "cny" to "農曆新年前後", "blossom" to "3/10～4/5", "dragon" to "端午節前後", "moon" to "中秋節前後", "halloween" to "10/20～11/1", "day30" to "來島上滿 30 天")
+    fun whenOf(e: IslandEvent): String = e.whenText.ifBlank { whenText[e.id].orEmpty() }
 
     // 農曆節日對應的國曆日期
     private val cnyDates = mapOf(2027 to "02-06", 2028 to "01-26", 2029 to "02-13", 2030 to "02-03", 2031 to "01-23")
@@ -77,6 +100,13 @@ object IslandEvents {
         lunar(dragonDates, d, 5, 3)?.let { put(dragon, "dragon-$y", it) }
         lunar(moonDates, d, 6, 3)?.let { put(moon, "moon-$y", it) }
         if (d.monthValue == 10 && d.dayOfMonth >= 20 || d.monthValue == 11 && d.dayOfMonth == 1) put(halloween, "halloween-$y", LocalDate.of(y, 11, 1))
+        if (d.monthValue == 4 && d.dayOfMonth in 10..24) put(birdWeek, "birdweek-$y", LocalDate.of(y, 4, 24))
+        if (d.monthValue == 7 && d.dayOfMonth >= 10) put(iceFest, "icefest-$y", LocalDate.of(y, 7, 31))
+        if (d.monthValue == 10 && d.dayOfMonth <= 15) put(osmanthus, "osmanthus-$y", LocalDate.of(y, 10, 15))
+        if (d.monthValue == 12 && d.dayOfMonth >= 21) put(snowTea, "snowtea-${y + 1}", LocalDate.of(y + 1, 1, 31))
+        if (d.monthValue == 1) put(snowTea, "snowtea-$y", LocalDate.of(y, 1, 31))
         if (loginTotal >= 30 && "day30:done" !in flags) put(anniversary, "day30", null)
+        // 在紀念屋點了「現在玩」的
+        flags.filter { it.startsWith("play:") }.forEach { f -> all.firstOrNull { it.id == f.removePrefix("play:") }?.let { if ("${it.id}-replay:done" !in flags) put(it, "${it.id}-replay", null) } }
     }
 }

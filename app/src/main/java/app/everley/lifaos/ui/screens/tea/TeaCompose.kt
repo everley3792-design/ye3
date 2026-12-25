@@ -87,6 +87,7 @@ import app.everley.lifaos.ui.components.PicStore
 import app.everley.lifaos.ui.components.SegTabs
 import app.everley.lifaos.ui.components.rememberPic
 import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.components.StickerArt
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -226,7 +227,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 NookButton("手寫", { draw = -1 }, kind = ButtonKind.SOFT, icon = "feather", small = true)
                 if (!asHer) NookButton("從生活裡拿", { bring = true }, kind = ButtonKind.SOFT, icon = "basket", small = true)
             }
-            if (stickerOpen) StickerTray { s -> stickers = (stickers + s).distinct().takeLast(3); stickerOpen = false }
+            if (stickerOpen) StickerTray(d) { s -> stickers = (stickers + s).distinct().takeLast(3); stickerOpen = false }
             if (pics.any { it.startsWith("pic:") }) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val first = pics.first { it.startsWith("pic:") }
                 TEA_FILTERS.forEachIndexed { i, f ->

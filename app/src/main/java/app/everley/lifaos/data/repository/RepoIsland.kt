@@ -47,6 +47,7 @@ suspend fun LifaRepository.collectionOverview(): List<Triple<String, Int, Int>> 
     val slips = db.omikujiSlipDao().getAll()
     val drawn = db.omikujiDrawDao().getAll().map { it.slipId }.toSet()
     val furniture = db.roomItemDao().getAll().map { it.defId }.toSet()
+    val rec = db.recordDao().getAll()
     return listOf(
         Triple("扭蛋獎項", prizes.count { it.id in pulls }, prizes.size),
         Triple("合成過的配方", recipes.count { it.crafted > 0 }, recipes.size),
@@ -56,6 +57,9 @@ suspend fun LifaRepository.collectionOverview(): List<Triple<String, Int, Int>> 
         Triple("花草", GardenCatalog.seeds.count { (p.stats["harvest_${it.id}"] ?: 0) > 0 }, GardenCatalog.seeds.size),
         Triple("家具", RoomCatalog.items.count { it.id in furniture }, RoomCatalog.items.size),
         Triple("籤詩", slips.count { it.id in drawn }, slips.size),
+        Triple("五本手札", rec.count { it.kind == app.everley.lifaos.data.local.entity.Rec.DEX && it.state == "seen" }, rec.count { it.kind == app.everley.lifaos.data.local.entity.Rec.DEX }),
+        Triple("貼紙", rec.count { it.kind == app.everley.lifaos.data.local.entity.Rec.STICKER }, app.everley.lifaos.data.content.StickerBook.total),
+        Triple("學堂的房間", rec.count { it.kind == app.everley.lifaos.data.local.entity.Rec.SCHOOL && it.state == "built" }, rec.count { it.kind == app.everley.lifaos.data.local.entity.Rec.SCHOOL && it.tag == "room" }),
         Triple("印章", stamps.count { it.unlockedAt.isNotBlank() }, stamps.size),
     )
 }
@@ -225,6 +229,7 @@ suspend fun LifaRepository.doEventTask(key: String, index: Int): Pair<Gain, Bool
     if (all) {
         p = award(p, r, ev.bells, ev.tickets, g, raw = true).bump("eventsDone")
         g.notes += "收到限定家具：${RoomCatalog.nameOf(ev.giftId)}"
+        giveSticker("season", g)
     }
     storePlayer(p.copy(eventFlags = (if (all) nf + "$key:done" else nf).joinToString(",")))
     if (all) { roomEnsureLocked(); grantRoomItem(ev.giftId) }

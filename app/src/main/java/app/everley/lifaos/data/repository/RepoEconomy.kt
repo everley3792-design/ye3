@@ -171,6 +171,8 @@ suspend fun LifaRepository.releaseVault(vaultId: String): Gain = db.withTransact
     if (v.status != VaultStatus.COOLING) return@withTransaction g
     db.coolingVaultDao().upsert(v.copy(status = VaultStatus.RELEASED, resolvedAt = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()))
     storePlayer(award(loadPlayer(), loadRules(), 30, 0, g, raw = true).bump("coolingReleased"))
+    schoolGain("money", 1, g)
+    giveSticker("calm", g)
     g.notes += "謝謝你給自己時間。"
     g
 }
@@ -233,6 +235,7 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
         seen += got.id
         var fragName: String? = null
         if (dup && r.dupFragmentId.isNotBlank()) fragName = grantFragment(r.dupFragmentId, r.dupFragmentQty, null)?.name
+        val dupSticker = if (dup) giveSticker("lucky", null) else null
         when (got.kind) {
             "reward" -> grantReal(got.title, "gacha", null, got.budgetTwd)
             "fragment" -> {
@@ -247,7 +250,7 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
         p = p2
         db.gachaPullDao().upsert(GachaPullEntity(TimeUtil.newId("gh"), m.id, got.id, shown.title, got.rarity, dup, now, now))
         if (got.rarity == "SSR") p = p.bump("ssrPulls")
-        results += PullResult(shown, dup, fragName)
+        results += PullResult(shown, dup, fragName, dupSticker)
     }
     db.gachaMachineDao().upsert(m.copy(pityCounter = pity, updatedAt = now))
     storePlayer(p.bump("gachaPulls", n))
@@ -405,6 +408,8 @@ suspend fun LifaRepository.sealBounty(id: String): Gain = db.withTransaction {
     storePlayer(p)
     skillGain("sk_art", 20, "交件", g)
     skillGain("sk_caravan", 12, "交件入帳", g)
+    schoolGain("commission", 3, g)
+    giveSticker("gold", g)
     g
 }
 

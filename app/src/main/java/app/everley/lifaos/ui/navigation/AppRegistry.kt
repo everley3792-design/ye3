@@ -93,6 +93,7 @@ object AppRegistry {
         AppDef("pets", "毛孩", "paw", "#77C35B", "life", "毛孩照護") { PetsScreen(it) },
         AppDef("garden", "小花園", "flower", "#6CC97A", "life", "小花園") { GardenScreen(it) },
         AppDef("room", "我的小屋", "sofa", "#F2A3BE", "life", "我的小屋") { RoomScreen(it) },
+        AppDef("school", "學堂", "school", "#6FAE9C", "life", "綠蔭禮儀學堂") { app.everley.lifaos.ui.screens.life.SchoolScreen(it) },
         AppDef("affirm", "肯定語", "bubble", "#F48C7F", "life", "肯定語推送中心") { AffirmScreen(it) },
         AppDef("mailbox", "神秘信箱", "mail", "#F28FB0", "letters", "神秘信箱") { MailboxScreen(it) },
         AppDef("chronicle", "吟遊詩人", "scroll", "#C9A24A", "letters", "吟遊詩人") { ChronicleScreen(it) },

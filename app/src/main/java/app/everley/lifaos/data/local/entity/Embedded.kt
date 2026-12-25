@@ -39,7 +39,9 @@ object RewardType {
     const val REAL = "real"
     const val TITLE = "title"
     const val ITEM = "item"
-    val all = listOf(BELLS, TICKETS, SEALS, FRAGMENT, REAL, TITLE, ITEM)
+    /** 貼紙：text = 哪一套 */ const val STICKER = "sticker"
+    /** 家具：text = 家具編號 */ const val ROOM = "room"
+    val all = listOf(BELLS, TICKETS, SEALS, FRAGMENT, REAL, TITLE, ITEM, STICKER, ROOM)
 }
 
 /**

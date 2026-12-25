@@ -200,6 +200,8 @@ object LifaIcons {
 /** 統一的圖示元件：預設用目前主題的墨色。 */
 @Composable
 fun LifaIcon(name: String, contentDescription: String?, modifier: Modifier = Modifier, size: Dp = 24.dp, tint: Color = LifaTheme.colors.ink) {
+    // stk:編號 → 直接畫那張貼紙
+    if (name.startsWith("stk:")) { StickerArt(name.removePrefix("stk:"), size, modifier); return }
     val p = LifaTheme.colors
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // 放在彩色按鈕上（白字、深字）、或是「還沒解鎖」的灰色，就用單色線條；其他都用填色小圖

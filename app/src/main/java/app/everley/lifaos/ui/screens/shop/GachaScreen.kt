@@ -137,11 +137,11 @@ fun GachaScreen(scope: AppScope) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("保底", style = MaterialTheme.typography.labelMedium, color = p.ink2)
+                        Text("進度", style = MaterialTheme.typography.labelMedium, color = p.ink2)
                         app.everley.lifaos.ui.components.LifaProgressBar(mc.pityCounter.toFloat() / pityEvery, Modifier.weight(1f).padding(horizontal = 8.dp), color = p.indigo, height = 8.dp)
                         Text("${mc.pityCounter}/$pityEvery", style = MaterialTheme.typography.labelMedium, color = p.ink2)
                     }
-                    Text("再 ${(pityEvery - mc.pityCounter).coerceAtLeast(1)} 抽內必出 ${mc.pityRarity} 以上・每抽 $costText" + (if (freeTotal > 0) "・今日免費剩 $freeLeft 次" else ""), style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
+                    Text("第 $pityEvery 次之前一定會遇到 ${mc.pityRarity} 以上，次數會留著，不用急・每抽 $costText" + (if (freeTotal > 0) "・今日免費剩 $freeLeft 次" else ""), style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NookButton(if (freeLeft > 0) "免費抽 1 次" else "抽 1 次", { turns++; vm.pull(mc.id, 1) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "gacha", big = true, cue = app.everley.lifaos.audio.Cue.GACHA)
@@ -263,7 +263,10 @@ private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
                             Text(res.prize.title, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                         }
                         if (res.prize.detail.isNotBlank() && res.prize.kind != "fragment") Text(res.prize.detail, style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                        if (res.duplicate) Text("重複了，換成 ${res.fragmentName ?: "星塵"}", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+                        if (res.duplicate) Row(verticalAlignment = Alignment.CenterVertically) {
+                            res.sticker?.let { app.everley.lifaos.ui.components.StickerArt(it, 44.dp, Modifier.padding(end = 8.dp)) }
+                            Text("重複了，換成${if (res.sticker != null) "一張貼紙和" else ""}${res.fragmentName ?: "星塵"}", style = MaterialTheme.typography.labelSmall, color = p.ink2)
+                        }
                         if (res.prize.kind == "reward") Text("兌換券放進口袋了", style = MaterialTheme.typography.labelSmall, color = p.ink3)
                     }
                 }

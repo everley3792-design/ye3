@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.room.withTransaction
 import app.everley.lifaos.data.local.LifaJson
 import app.everley.lifaos.data.repository.LifaRepository
+import app.everley.lifaos.data.repository.upgradeTo12
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -34,6 +35,7 @@ object PackNext {
                     if (fresh.isNotEmpty()) added += io.importJson(JsonArray(fresh), replace = false)
                 }
             }
+            if (n == 2) repo.upgradeTo12()
             sp.edit().putInt(KEY, n).apply()
         }
         return added

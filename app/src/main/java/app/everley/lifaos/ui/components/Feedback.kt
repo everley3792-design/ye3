@@ -107,6 +107,9 @@ fun whoColor(who: String): Color = when (who) {
     "安全屋" -> Color(0xFF7BC560)
     "印章護照" -> Color(0xFFC99A5B)
     "接案帳本" -> Color(0xFFEDC23A)
+    "霖蘅", "霖蘅 Rainne", "綠蔭禮儀學堂" -> Color(0xFF7CCABB)
+    "艾洛" -> Color(0xFF9FB0EE)
+    "摩爾國王" -> Color(0xFFF2A07E)
     else -> Color(0xFFF5A951)
 }
 
@@ -137,7 +140,7 @@ fun BannerHost(modifier: Modifier = Modifier) {
                     .semantics { liveRegion = LiveRegionMode.Polite },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(38.dp).clip(CircleShape).background(p.sel), contentAlignment = Alignment.Center) { LifaIcon(b.icon, null, size = 21.dp, tint = Color(0xFF6B4E00)) }
+                Box(Modifier.size(38.dp).clip(CircleShape).background(p.sel), contentAlignment = Alignment.Center) { LifaIcon(b.icon, null, size = if (b.icon.startsWith("stk:")) 36.dp else 21.dp, tint = Color(0xFF6B4E00)) }
                 Spacer(Modifier.size(10.dp))
                 Column(Modifier.weight(1f, fill = false)) {
                     if (b.who.isNotEmpty()) Text(b.who, style = MaterialTheme.typography.labelSmall, color = whoColor(b.who).let { lerp(it, p.ink, 0.45f) })

@@ -73,7 +73,7 @@ import app.everley.lifaos.util.TimeUtil
 private val ALIAS = mapOf(
     "guild" to "任務 待辦 今天 清單 todo", "timers" to "番茄鐘 起步 專注 計時 timer", "bounty" to "委託 接案 commission 稿子 客人", "boss" to "怪物 討伐 共鬥", "shop" to "商店 獎勵 兌換 買",
     "gacha" to "抽獎 轉蛋", "vault" to "冷靜 想買 購物 慢慢買", "pockets" to "兌換券 口袋", "fortune" to "抽籤 占卜 御神籤 轉盤 吃什麼", "craft" to "合成 碎片", "bag" to "道具 增益", "expedition" to "遠征 睡覺",
-    "practice" to "畫畫 練習 速寫", "art" to "畫 圖 作品 上傳 插畫", "batch" to "角色設計 販售 adopt duidui 賣貨便", "desk" to "報價 定價 催款 貼文 作品集 英文 海外 句子", "skills" to "等級 經驗 exp", "pass" to "賽季 通行證 獎勵", "dex" to "收藏 圖鑑 鳥 羽毛 茶", "stamps" to "簽到 登入", "titles" to "稱號", "genesis" to "數值 調整 倍率", "vocab" to "英文 單字 english 學習", "books" to "閱讀 看書 小說",
+    "practice" to "畫畫 練習 速寫", "art" to "畫 圖 作品 上傳 插畫", "batch" to "角色設計 販售 adopt duidui 賣貨便", "desk" to "報價 定價 催款 貼文 作品集 英文 海外 句子", "skills" to "等級 經驗 exp", "pass" to "賽季 通行證 獎勵", "dex" to "收藏 圖鑑 手札 鳥 羽毛 葉子 茶 天氣 貼紙 紀念屋 節日 活動", "school" to "學堂 霖蘅 重建 材料 木料", "stamps" to "簽到 登入", "titles" to "稱號", "genesis" to "數值 調整 倍率", "vocab" to "英文 單字 english 學習", "books" to "閱讀 看書 小說",
     "override" to "顯化 假設 LOA 4D 3D", "shifting" to "穿梭 DR 腳本 reality", "telekinesis" to "念力 psi 風車", "tarot" to "牌 占卜 儀式 月相 魔法 巫術", "tulpa" to "霖蘅 夥伴 forcing 仙境", "tea" to "霖蘅 貼文 社群 限時 私訊 ig",
     "crystals" to "水晶 礦石", "oc" to "角色 物種 創作 靈感", "calendar" to "行程 看診 回診 預約", "wallet" to "錢 存款 帳 收入 支出", "pets" to "貓 兔 狗 momo 藥 飼料", "garden" to "種花 花園", "room" to "小屋 房間 裝潢",
     "affirm" to "肯定語 暗示", "mailbox" to "信 居民 明信片", "chronicle" to "故事 紀錄 詩", "passport" to "頭像 名字 個人檔案 名片 印章", "slipList" to "籤", "sanctuary" to "心情 身體 日記 照顧 清潔", "safety" to "危險 難受 撐不下去 想死 求助 家人 電話 平安", "weekly" to "睡眠 週報 看診 醫師 紀錄 心情", "remind" to "吃藥 藥 回診 看醫生 鬧鐘", "boat" to "酒 喝酒 想喝 戒酒", "help" to "1925 1957 補助 諮商 急難 電話 學歷 高中 專線", "moodHistory" to "日記 情緒 週報", "escape" to "呼吸 休息 雨聲 白噪音",
@@ -116,7 +116,7 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
 }
 
 /** 搜尋到一筆紀錄時，要打開哪個畫面。 */
-internal val ROUTE_OF = mapOf("form" to "tea/forms", "look" to "passport", "remind" to "remind", "capture" to "weekly", "voice" to "tea/voices", "artwork" to "art", "batch" to "batch", "design" to "batch", "phrase" to "desk/say")
+internal val ROUTE_OF = mapOf("form" to "tea/forms", "look" to "passport", "remind" to "remind", "capture" to "weekly", "voice" to "tea/voices", "artwork" to "art", "batch" to "batch", "design" to "batch", "phrase" to "desk/say", "dex" to "dex", "wish" to "room", "school" to "school")
 
 /** 整理首頁：每一區的 App 可以往前移、收起來。收起來只是不顯示，資料都在，搜尋也找得到。 */
 @Composable

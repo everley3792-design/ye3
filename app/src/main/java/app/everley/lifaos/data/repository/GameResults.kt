@@ -26,9 +26,10 @@ class Gain {
     val realRewards: MutableList<String> = mutableListOf()
     val skillLevelUps: MutableList<String> = mutableListOf()
     val notes: MutableList<String> = mutableListOf()
+    val stickers: MutableList<String> = mutableListOf()
 
     val isEmpty: Boolean
-        get() = bells == 0 && tickets == 0 && seals == 0 && fragments.isEmpty() && realRewards.isEmpty() && notes.isEmpty()
+        get() = bells == 0 && tickets == 0 && seals == 0 && fragments.isEmpty() && realRewards.isEmpty() && notes.isEmpty() && stickers.isEmpty()
 
     /** 一行一個的人類可讀摘要 */
     fun lines(): List<String> = buildList {
@@ -37,6 +38,7 @@ class Gain {
         if (seals != 0) add("${Currency.seals} +$seals")
         fragments.forEach { (n, q) -> add("$n ×$q") }
         realRewards.forEach { add("兌換券：$it") }
+        if (stickers.isNotEmpty()) add(if (stickers.size == 1) "一張新貼紙" else "貼紙 ×${stickers.size}")
         if (passExp > 0) add("賽季 EXP +$passExp")
         if (passLevelUp > 0) add("通行證升到 Lv.$passLevelUp！")
         skillLevelUps.forEach { add("技能升級：$it") }
@@ -87,7 +89,7 @@ sealed interface BuyOutcome {
     data object NotFound : BuyOutcome
 }
 
-data class PullResult(val prize: GachaPrizeEntity, val duplicate: Boolean, val fragmentName: String?)
+data class PullResult(val prize: GachaPrizeEntity, val duplicate: Boolean, val fragmentName: String?, val sticker: String? = null)
 
 sealed interface PullOutcome {
     data class Pulled(val results: List<PullResult>, val gain: Gain = Gain()) : PullOutcome

@@ -82,6 +82,7 @@ import app.everley.lifaos.ui.components.rememberLoop
 import app.everley.lifaos.ui.components.squish
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.screens.tulpa.RainneDay
+import app.everley.lifaos.ui.components.StickerArt
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.Dispatchers
@@ -192,7 +193,7 @@ fun TeaChat(d: TeaData) {
                 }
             }
         }
-        if (tray == "sticker") StickerTray { s -> send(blank().copy(sticker = s)) }
+        if (tray == "sticker") StickerTray(d) { s -> send(blank().copy(sticker = s)) }
         if (tray == "more") Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NookButton("照片", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, kind = ButtonKind.SOFT, icon = "image", small = true)
             NookButton("錄一段", { tray = ""; mic() }, kind = ButtonKind.SOFT, icon = "mic", small = true)

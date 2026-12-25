@@ -91,7 +91,7 @@ fun kindOfCategory(name: String): String = when {
     name.contains("毛孩") -> "pet"; name.contains("接案") || name.contains("委託") -> "commission"; name.contains("社交") -> "social"
     name.contains("月") -> "moon"; name.contains("照顧") || name.contains("身心") -> "care"; else -> "custom"
 }
-fun stickerOf(id: String) = MOOD_STICKERS.firstOrNull { it[0] == id }
+fun stickerOf(id: String): List<String>? = if (id.startsWith("stk:")) app.everley.lifaos.data.content.StickerBook.def(id.removePrefix("stk:"))?.let { listOf(id, it.word.ifBlank { "貼紙" }, id, it.color) } else MOOD_STICKERS.firstOrNull { it[0] == id }
 
 private val EVENT_KINDS = listOf(Option("custom", "一般"), Option("pet", "毛孩"), Option("care", "照顧自己"), Option("commission", "委託"), Option("social", "社交"), Option("moon", "月相"))
 
@@ -118,6 +118,14 @@ fun CalendarScreen(scope: AppScope) {
     val isToday = day == TimeUtil.today()
 
     var view by rememberSaveable { mutableStateOf("month") }
+    var pickSticker by remember { mutableStateOf(false) }
+    if (pickSticker) {
+        val mine = vm.rows("rec_sticker") { it.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.STICKER) }
+        app.everley.lifaos.ui.screens.tea.TeaSheet({ pickSticker = false }) {
+            Text("貼在 ${day.monthValue}/${day.dayOfMonth}", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(bottom = 10.dp))
+            app.everley.lifaos.ui.components.StickerPicker(mine.map { it.refId }, rows = 320.dp) { s -> val d = day.toString(); vm.exec { setMoodSticker(d, "stk:$s") }; pickSticker = false }
+        }
+    }
     ScreenList {
         item { SegTabs(listOf(ChipOption("month", "月", "calendar"), ChipOption("week", "週", "list"), ChipOption("day", "日", "clock")), view, { view = it }) }
         if (view == "week") item { WeekBoard(day, events, stickerByDay.mapValues { it.value.sticker }, onShift = { day = day.plusWeeks(it); month = day.withDayOfMonth(1) }, onPick = { day = it; month = it.withDayOfMonth(1) }) { editing = it } }
@@ -153,7 +161,10 @@ fun CalendarScreen(scope: AppScope) {
                 Text("${day.monthValue}/${day.dayOfMonth} 的心情天氣", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 Spacer(Modifier.height(6.dp))
                 ChoiceChipRow(MOOD_STICKERS.map { ChipOption(it[0], it[1], it[2]) }, stickerByDay[day.toString()]?.sticker.orEmpty(), { s -> val d = day.toString(); vm.exec { setMoodSticker(d, s) } })
-                Hint("什麼天氣都可以，貼上去就好。")
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Hint("什麼天氣都可以，貼上去就好。", Modifier.weight(1f))
+                    NookButton("用貼紙簿的", { pickSticker = true }, kind = ButtonKind.SOFT, icon = "sticker", small = true)
+                }
             }
         }
         item { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { creating = true }) }

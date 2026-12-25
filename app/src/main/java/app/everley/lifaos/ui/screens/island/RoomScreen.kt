@@ -75,10 +75,21 @@ fun RoomScreen(scope: AppScope) {
     val floor = items.firstOrNull { i -> i.placed && RoomCatalog.floors.any { it.id == i.defId } }?.let { RoomCatalog.style(it.defId) } ?: RoomCatalog.floors.first()
     val chosen = furniture.firstOrNull { it.id == sel && it.placed }
     val stored = furniture.filter { !it.placed }
+    val stuck = items.filter { it.defId.startsWith("stk:") && it.placed }
+    val chosenSticker = stuck.firstOrNull { it.id == sel }
+    val meta = vm.rows("rec_meta") { it.recordDao().observeKind("meta") }.firstOrNull { it.id == ROOM_META }
+    val mood = vm.rows("moodStickers") { it.moodStickerDao().observeAll() }.firstOrNull { it.id == TimeUtil.todayKey() }?.sticker.orEmpty()
+    val season = meta?.d("season").orEmpty().let { if (it.isBlank() || it == "auto") TimeUtil.seasonOf().id else it }
+    val weather = roomWeather(meta?.d("weather").orEmpty(), mood, season)
+    val wishes = vm.rows("rec_wish") { it.recordDao().observeKind(Rec.WISH) }
+    var wish by remember { mutableStateOf<RecordEntity?>(null) }
+    var pickSticker by remember { mutableStateOf(false) }
 
     ScreenList {
         item {
-            RoomStage(wall, floor, furniture.filter { it.placed }, edit, sel, onSelect = { sel = it }, onMove = { it0, x, y -> vm.save(it0.copy(x = x, y = y)) })
+            RoomStage(wall, floor, furniture.filter { it.placed }, edit, sel, onSelect = { sel = it }, onMove = { it0, x, y -> if (it0.id == "her") vm.exec { roomSet("hx" to x.toString(), "hy" to y.toString()) } else vm.save(it0.copy(x = x, y = y)) },
+                stuck = stuck, window = meta?.d("win") != "0", weather = weather, season = season, her = meta?.d("her").orEmpty().ifBlank { "1" }.let { it != "0" && (edit || herHere(it)) }, herPic = meta?.d("herPic").orEmpty(),
+                herAt = Offset(meta?.d("hx")?.toFloatOrNull() ?: 0.52f, meta?.d("hy")?.toFloatOrNull() ?: 0.69f))
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -97,10 +108,22 @@ fun RoomScreen(scope: AppScope) {
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     NookButton("翻面", { vm.save(chosen.copy(flip = !chosen.flip)) }, kind = ButtonKind.SOFT, icon = "refresh", small = true)
                     NookButton("收起來", { vm.save(chosen.copy(placed = false)); sel = "" }, kind = ButtonKind.SOFT, icon = "chest", small = true)
+                    NookButton("現實裡也想要", { wish = wishes.firstOrNull { it.refId == chosen.defId } ?: RecordEntity(TimeUtil.newId("wi"), Rec.WISH, title = def?.name.orEmpty(), refId = chosen.defId) }, kind = ButtonKind.SAKURA, icon = "heart", small = true)
                     if ((def?.price ?: 0) > 0 && chosen.id !in STARTER) NookButton("全額退回", { val id = chosen.id; sel = ""; vm.exec { val n = returnRoomItem(id); if (n > 0) LifaMessenger.banner("退回 $n ${Currency.bells}，沒有扣任何手續費", "家具店", "bells") } }, kind = ButtonKind.GHOST, icon = "back", small = true)
                 }
             }
         }
+        if (edit && chosenSticker != null) item(key = "sttools") {
+            LifaCard(accent = p.sakura, padding = PaddingValues(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StickerArt(chosenSticker.defId.removePrefix("stk:"), 48.dp)
+                    Text("牆上的貼紙", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                    NookButton("翻面", { vm.save(chosenSticker.copy(flip = !chosenSticker.flip)) }, kind = ButtonKind.SOFT, small = true)
+                    NookButton("撕下來", { vm.exec { delete(chosenSticker) }; sel = "" }, kind = ButtonKind.GHOST, icon = "x", small = true)
+                }
+            }
+        }
+        if (edit) item(key = "addsticker") { NookButton("貼一張貼紙", { pickSticker = true }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "sticker") }
         if (stored.isNotEmpty()) item(key = "stored") {
             Column {
                 Hint("收納箱（點一下放回房間）", Modifier.padding(start = 4.dp, bottom = 6.dp))
@@ -111,8 +134,10 @@ fun RoomScreen(scope: AppScope) {
                 }
             }
         }
-        item { SegTabs(listOf(ChipOption("shop", "家具店", "sofa"), ChipOption("style", "壁紙地板", "image")), tab, { tab = it }, Modifier.padding(top = 6.dp)) }
-        if (tab == "shop") {
+        item { SegTabs(listOf(ChipOption("shop", "家具", "sofa"), ChipOption("style", "牆面", "image"), ChipOption("view", "窗外", "window"), ChipOption("wish", "想要", "heart")), tab, { tab = it }, Modifier.padding(top = 6.dp)) }
+        if (tab == "view") item(key = "view") { WindowSettings(vm, meta) }
+        else if (tab == "wish") item(key = "wish") { WishList(scope, wishes) { wish = it } }
+        else if (tab == "shop") {
             item { ChoiceChipRow(RoomCatalog.cats.map { ChipOption(it, it) }, cat, { cat = it }) }
             RoomCatalog.items.filter { it.cat == cat }.chunked(3).forEach { row ->
                 item(key = "shop_" + row.first().id) {
@@ -145,6 +170,19 @@ fun RoomScreen(scope: AppScope) {
             }
         }
     }
+    RoomExtras(vm, wish, wishes.any { it.id == wish?.id }, { wish = null }, pickSticker, { pickSticker = false })
+}
+
+@Composable
+private fun RoomExtras(vm: LifaViewModel, wish: RecordEntity?, known: Boolean, onWishClose: () -> Unit, pickSticker: Boolean, onStickerClose: () -> Unit) {
+    if (wish != null) WishEditor(vm, wish, !known, onWishClose)
+    if (pickSticker) {
+        val mine = vm.rows("rec_sticker") { it.recordDao().observeKind(Rec.STICKER) }
+        app.everley.lifaos.ui.screens.tea.TeaSheet(onStickerClose) {
+            Text("貼在牆上", style = MaterialTheme.typography.titleLarge, color = LifaTheme.colors.ink, modifier = Modifier.padding(bottom = 10.dp))
+            StickerPicker(mine.map { it.refId }, rows = 340.dp) { s -> vm.exec { stickRoom(s) }; onStickerClose() }
+        }
+    }
 }
 
 private val STARTER = setOf("ri_bed", "ri_lamp", "ri_plant")
@@ -152,7 +190,7 @@ private val STARTER = setOf("ri_bed", "ri_lamp", "ri_plant")
 private fun buy(vm: LifaViewModel, d: RoomDef) {
     if (d.cat == "節日") {
         val ev = IslandEvents.all.firstOrNull { it.giftId == d.id }
-        LifaMessenger.banner("「${ev?.name ?: "節日活動"}」期間做完三件小事就會收到，每年都會再來", d.name, "gift")
+        LifaMessenger.banner(if (ev == null) "在季節通行證「雪夜茶會」那一段等你" else "「${ev.name}」期間做完三件小事就會收到，紀念屋也能補玩", d.name, "gift")
         return
     }
     LifaMessenger.ask("要把「${d.name}」帶回家嗎？\n${d.desc}\n${d.price} ${Currency.bells}", listOf("帶回家", "再看看"), who = "家具店") { k ->
@@ -171,7 +209,7 @@ private fun ShopTile(d: RoomDef, owned: Int, bells: Int, modifier: Modifier, onC
     Column(modifier.clip(RoundedCornerShape(24.dp)).background(if (owned > 0) p.mix(p.leaf, 0.12f) else p.surface).clickable(role = Role.Button) { feedback(); onClick() }.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         SvgArt(d.svg, Modifier.fillMaxWidth().height(74.dp).graphicsLayer { alpha = if (festive && owned == 0) 0.3f else 1f }, description = d.name, animated = false)
         Text(d.name, style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        if (festive) Hint(if (owned > 0) "已擁有" else "活動限定") else Row(verticalAlignment = Alignment.CenterVertically) {
+        if (festive) Hint(if (owned > 0) "已擁有" else if (d.id.startsWith("rm12_")) "通行證" else "活動限定") else Row(verticalAlignment = Alignment.CenterVertically) {
             LifaIcon("bells", null, size = 14.dp, tint = p.orange)
             Text(" ${d.price}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = Fredoka), color = if (bells >= d.price) p.ink else p.ink3)
             if (owned > 0) Text("　有 $owned", style = MaterialTheme.typography.labelSmall, color = p.inkOf(p.leaf))
@@ -180,14 +218,19 @@ private fun ShopTile(d: RoomDef, owned: Int, bells: Int, modifier: Modifier, onC
 }
 
 private const val WALL_SHARE = 0.60f
+private const val HER_W = 0.26f
 
 @Composable
-private fun RoomStage(wall: RoomStyle, floor: RoomStyle, placed: List<RoomItemEntity>, edit: Boolean, sel: String, onSelect: (String) -> Unit, onMove: (RoomItemEntity, Double, Double) -> Unit) {
+private fun RoomStage(
+    wall: RoomStyle, floor: RoomStyle, placed: List<RoomItemEntity>, edit: Boolean, sel: String, onSelect: (String) -> Unit, onMove: (RoomItemEntity, Double, Double) -> Unit,
+    stuck: List<RoomItemEntity>, window: Boolean, weather: String, season: String, her: Boolean, herPic: String, herAt: Offset,
+) {
     val p = LifaTheme.colors
     val night = remember { java.time.LocalTime.now().hour.let { it >= 18 || it < 6 } }
     BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(0.96f).clip(RoundedCornerShape(34.dp)).then(if (edit) Modifier.border(4.dp, p.sel, RoundedCornerShape(34.dp)) else Modifier).then(if (edit) Modifier.pointerInput(Unit) { detectTapGestures { onSelect("") } } else Modifier)) {
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
+        val density = androidx.compose.ui.platform.LocalDensity.current
         Canvas(Modifier.fillMaxSize()) {
             val y = size.height * WALL_SHARE
             drawPattern(wall, Offset.Zero, Size(size.width, y))
@@ -196,22 +239,30 @@ private fun RoomStage(wall: RoomStyle, floor: RoomStyle, placed: List<RoomItemEn
             drawRect(Color.Black.copy(alpha = 0.06f), Offset(0f, y), Size(size.width, 7.dp.toPx()))
             if (night) drawRect(Color(0xFF1B2050).copy(alpha = 0.30f))
         }
+        if (window) BigWindow(weather, season, hexColor(wall.accent).let { androidx.compose.ui.graphics.lerp(it, Color.White, 0.25f) }, Modifier.offset { IntOffset((w * 0.25f).roundToInt(), (h * 0.07f).roundToInt()) }.size(with(density) { (w * 0.50f).toDp() }, with(density) { (h * 0.40f).toDp() }))
+        stuck.sortedBy { it.z }.forEach { it0 -> key(it0.id) { Piece(it0, 0.15f, 1f, w, h, edit, sel == it0.id, onSelect, onMove) { StickerArt(it0.defId.removePrefix("stk:"), with(density) { (w * 0.15f).toDp() }) } } }
         // 牆上的先畫，地毯墊底，其餘越靠前面越後畫；晚上燈最後畫，看起來就在發光
         val order = placed.sortedWith(compareBy<RoomItemEntity> { i -> val d = RoomCatalog.item(i.defId); when { d?.id == "rm_rug" -> 0; d?.cat == "牆面" -> 1; else -> 2 } }.thenBy { it.y }.thenBy { it.z })
         val lights = if (night) order.filter { RoomCatalog.item(it.defId)?.cat == "燈光" } else emptyList()
-        (order - lights.toSet() + lights).forEach { it0 ->
+        val list = order - lights.toSet() + lights
+        val (back, front) = list.partition { i -> val d = RoomCatalog.item(i.defId); d?.id == "rm_rug" || d?.cat == "牆面" || i.y < 0.70 }
+        @Composable fun draw(l: List<RoomItemEntity>) = l.forEach { it0 ->
             val d = RoomCatalog.item(it0.defId) ?: return@forEach
-            key(it0.id) { Piece(it0, d, w, h, edit, sel == it0.id, onSelect, onMove) }
+            key(it0.id) { Piece(it0, d.width, d.aspect, w, h, edit, sel == it0.id, onSelect, onMove) { SvgArt(d.svg, Modifier.fillMaxSize(), description = d.name, animated = !edit && "class=" in d.body) } }
         }
+        draw(back)
+        if (her && edit) Piece(RoomItemEntity("her", "her", true, herAt.x.toDouble(), herAt.y.toDouble()), HER_W, 0.958f, w, h, edit, sel == "her", onSelect, onMove) { Pic(herPic.ifBlank { "art:school/sit" }, Modifier.fillMaxSize(), edge = 480, contentScale = androidx.compose.ui.layout.ContentScale.Fit, description = "霖蘅", background = Color.Transparent) }
+        else if (her) HerAtWindow(herPic, weather, season, true, Modifier.offset { IntOffset((herAt.x * w - w * HER_W / 2).roundToInt(), (herAt.y * h - w * HER_W / 0.958f).roundToInt()) }.size(with(density) { (w * HER_W).toDp() }, with(density) { (w * HER_W / 0.958f).toDp() }))
+        draw(front)
     }
 }
 
 @Composable
-private fun Piece(it0: RoomItemEntity, d: RoomDef, w: Float, h: Float, edit: Boolean, selected: Boolean, onSelect: (String) -> Unit, onMove: (RoomItemEntity, Double, Double) -> Unit) {
+private fun Piece(it0: RoomItemEntity, width: Float, aspect: Float, w: Float, h: Float, edit: Boolean, selected: Boolean, onSelect: (String) -> Unit, onMove: (RoomItemEntity, Double, Double) -> Unit, art: @Composable () -> Unit) {
     val p = LifaTheme.colors
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val pw = d.width * w
-    val ph = pw / d.aspect
+    val pw = width * w
+    val ph = pw / aspect
     var pos by remember(it0.id, it0.x, it0.y) { mutableStateOf(Offset(it0.x.toFloat(), it0.y.toFloat())) }
     var dragging by remember { mutableStateOf(false) }
     val latest by rememberUpdatedState(it0)
@@ -234,7 +285,7 @@ private fun Piece(it0: RoomItemEntity, d: RoomDef, w: Float, h: Float, edit: Boo
                     }
                 }.pointerInput(it0.id) { detectTapGestures { onSelect(latest.id) } } else Modifier,
             ),
-    ) { SvgArt(d.svg, Modifier.fillMaxSize(), description = d.name, animated = !edit && "class=" in d.body) }
+    ) { art() }
 }
 
 /** 壁紙與地板的花紋。k 是縮放（預覽小圖用）。 */

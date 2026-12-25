@@ -695,6 +695,8 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             RewardType.REAL -> { grantReal(spec.text.ifBlank { spec.label }, source, g); p }
             RewardType.TITLE -> { unlockTitle(spec.text, spec.partKind, g); p }
             RewardType.ITEM -> { bagAdd(spec.itemId, max(1, spec.amount), g); p }
+            RewardType.STICKER -> { repeat(max(1, spec.amount)) { giveSticker(spec.text.ifBlank { "season" }, g) }; p }
+            RewardType.ROOM -> { grantRoomItem(spec.text); g.notes += "家具「${app.everley.lifaos.data.content.RoomCatalog.nameOf(spec.text)}」搬進小屋了"; p }
             else -> p
         }
 

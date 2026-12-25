@@ -149,6 +149,7 @@ fun BossScreen(scope: AppScope) {
                             NookButton("我專注過了", { manual = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true)
                         }
                     }
+                    AllyRow(vm, b)
                     if (b.realReward.isNotBlank()) TagChip("擊敗後：${b.realReward}", Modifier.padding(top = 8.dp), icon = "gift", accent = p.sakura)
                     // 最近的打擊紀錄
                     val log = hits.filter { it.bossId == b.id }.take(4)

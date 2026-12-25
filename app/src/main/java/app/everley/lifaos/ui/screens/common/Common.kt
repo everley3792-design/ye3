@@ -156,6 +156,7 @@ object Opts {
     val rewardTypes: List<Option> get() = listOf(
         Option(RewardType.BELLS, Currency.bells), Option(RewardType.TICKETS, Currency.tickets), Option(RewardType.SEALS, Currency.seals),
         Option(RewardType.FRAGMENT, "碎片"), Option(RewardType.REAL, "真實獎勵"), Option(RewardType.TITLE, "稱號詞彙"), Option(RewardType.ITEM, "道具"),
+        Option(RewardType.STICKER, "貼紙"), Option(RewardType.ROOM, "家具"),
     )
     val rarities: List<Option> = listOf("N", "R", "SR", "SSR").map { Option(it, it) }
     val icons: List<Option> = listOf(
@@ -176,13 +177,15 @@ fun rewardText(r: RewardSpec, fragments: List<FragmentEntity>, items: List<ItemD
     RewardType.FRAGMENT -> "${fragments.firstOrNull { it.id == r.fragmentId }?.name ?: "碎片"} ×${r.amount.coerceAtLeast(1)}"
     RewardType.REAL -> r.text.ifBlank { r.label.ifBlank { "真實獎勵" } }
     RewardType.TITLE -> "稱號詞彙：${r.text}"
+    RewardType.STICKER -> "${app.everley.lifaos.data.content.StickerBook.setOf(r.text)?.name.orEmpty()}貼紙"
+    RewardType.ROOM -> "家具：${app.everley.lifaos.data.content.RoomCatalog.nameOf(r.text)}"
     RewardType.ITEM -> "${items.firstOrNull { it.id == r.itemId }?.name ?: "道具"} ×${r.amount.coerceAtLeast(1)}"
     else -> r.label.ifBlank { r.text }
 }.let { if (r.label.isNotBlank() && r.type != RewardType.REAL) r.label else it }
 
 fun rewardIcon(type: String): String = when (type) {
     RewardType.BELLS -> "bells"; RewardType.TICKETS -> "ticket"; RewardType.SEALS -> "seal"; RewardType.FRAGMENT -> "gem"
-    RewardType.REAL -> "gift"; RewardType.TITLE -> "crown"; RewardType.ITEM -> "chest"; else -> "star"
+    RewardType.REAL -> "gift"; RewardType.TITLE -> "crown"; RewardType.ITEM -> "chest"; RewardType.STICKER -> "sticker"; RewardType.ROOM -> "sofa"; else -> "star"
 }
 
 fun rarityColorHex(r: String): String = when (r) { "SSR" -> "#FFB84D"; "SR" -> "#B39CE6"; "R" -> "#7FCBEA"; else -> "#C9BFA8" }

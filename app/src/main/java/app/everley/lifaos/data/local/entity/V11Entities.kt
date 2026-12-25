@@ -36,6 +36,8 @@ object Rec {
     const val SCHOOL = "school"         // 學堂重建的房間
     const val DEX = "dex"               // 五本圖鑑
     const val STICKER = "sticker"
+    const val ALLY = "ally"             // 共鬥：霖蘅與艾洛的招式
+    const val WISH = "wish"             // 現實裡也想要的家具
     // 學習與日常
     const val EVIDENCE = "evidence"
     const val DREAMHOME = "dreamhome"

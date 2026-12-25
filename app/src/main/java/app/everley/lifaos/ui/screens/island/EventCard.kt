@@ -54,7 +54,7 @@ fun EventCards(scope: AppScope) {
     val flags = remember(player.eventFlags) { player.flags() }
     val running = remember(player.dayKey, player.loginTotal, flags) { IslandEvents.running(TimeUtil.today(), player.loginTotal, flags).filter { "${it.key}:done" !in flags } }
     if (running.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { running.take(2).forEach { r -> key(r.key) { EventCard(scope, r, flags) } } }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { running.sortedByDescending { it.key.endsWith("-replay") }.take(2).forEach { r -> key(r.key) { EventCard(scope, r, flags) } } }
 }
 
 @Composable

@@ -93,6 +93,7 @@ import app.everley.lifaos.ui.components.squish
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.screens.safe.PinGate
 import app.everley.lifaos.ui.screens.tulpa.RainneDay
+import app.everley.lifaos.ui.components.StickerArt
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -426,7 +427,7 @@ private fun TeaPostPage(d: TeaData, id: String) {
             items(live, key = { it.id }) { c -> CommentRow(c, d, onReply = { text = "@${it} " }) }
             item { Spacer(Modifier.height(10.dp)) }
         }
-        if (stickers) StickerTray { send("", it) }
+        if (stickers) StickerTray(d) { send("", it) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             SpeakerSwitch(asHer, { asHer = it })
             Spacer(Modifier.width(8.dp))

@@ -56,7 +56,7 @@ import kotlin.math.max
 /**
  * 圖片倉庫。資料表裡只存一個短字串：
  *  - pic:檔名      使用者的照片（App 內部空間，備份時一起打包）
- *  - art:名字      內建插畫（assets/tea）
+ *  - art:名字      內建插畫（assets/tea；帶斜線的放在自己的資料夾，例如 art:dex/b01）
  *  - data:image…   舊版存在資料表裡的小圖，照樣看得到
  *  - emblem:圖案:底色  內建頭像
  */
@@ -84,7 +84,7 @@ object PicStore {
                 when {
                     uri.startsWith("data:image") -> Base64.decode(uri.substringAfter("base64,"), Base64.DEFAULT)
                     uri.startsWith("pic:") -> file(uri).takeIf { it.exists() }?.readBytes()
-                    uri.startsWith("art:") -> app.assets.open("tea/${uri.removePrefix("art:")}.webp").use { it.readBytes() }
+                    uri.startsWith("art:") -> uri.removePrefix("art:").let { n -> app.assets.open(if ('/' in n) "$n.webp" else "tea/$n.webp") }.use { it.readBytes() }
                     else -> null
                 }
             }

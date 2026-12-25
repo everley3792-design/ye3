@@ -167,6 +167,7 @@ suspend fun LifaRepository.dayDone(): Gain = db.withTransaction {
     db.recordDao().upsert(RecordEntity("day_$d", Rec.DAYDONE, title = "今天先這樣", tag = d, at = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()))
     storePlayer(award(loadPlayer(), loadRules(), 30, 0, g, raw = true).bump("restDays"))
     skillGain("sk_heal", 6, "今天先這樣", g)
+    restStep(g)
     g
 }
 
@@ -185,5 +186,7 @@ suspend fun LifaRepository.artPractice(exp: Int, why: String): Gain = db.withTra
     storePlayer(award(loadPlayer(), loadRules(), exp * 3, 0, g).bump("artPractices"))
     skillGain("sk_art", exp, why, g)
     db.fragmentDao().getAll().firstOrNull { "顏料" in it.name || "靈感" in it.name }?.let { if (random.nextInt(100) < 45) grantFragment(it.id, 1, g) }
+    schoolGain("art", 1, g)
+    giveSticker("paint", g, daily = true)
     g
 }

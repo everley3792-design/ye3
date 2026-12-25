@@ -94,10 +94,9 @@ fun TextEditSheet(title: String, initial: String, ok: String, onDismiss: () -> U
 }
 
 @Composable
-fun StickerTray(modifier: Modifier = Modifier, onPick: (String) -> Unit) {
-    LazyVerticalGrid(GridCells.Fixed(4), modifier.fillMaxWidth().height(230.dp).padding(horizontal = 12.dp).clip(RoundedCornerShape(26.dp)).background(LifaTheme.colors.surface), contentPadding = PaddingValues(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(Stickers.all, key = { it.id }) { s -> Box(Modifier.clip(RoundedCornerShape(20.dp)).clickable { SoundFx.play(Cue.POP); onPick(s.id) }, contentAlignment = Alignment.Center) { StickerArt(s.id, 78.dp) } }
-    }
+fun StickerTray(d: TeaData, modifier: Modifier = Modifier, onPick: (String) -> Unit) {
+    val mine = d.vm.rows("rec_sticker") { it.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.STICKER) }
+    app.everley.lifaos.ui.components.StickerPicker(mine.map { it.refId }, modifier.padding(horizontal = 12.dp), onPick = onPick)
 }
 
 @Composable

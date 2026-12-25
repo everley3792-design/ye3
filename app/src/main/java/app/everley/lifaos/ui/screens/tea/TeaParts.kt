@@ -81,6 +81,8 @@ import app.everley.lifaos.ui.components.Pic
 import app.everley.lifaos.ui.components.Portrait
 import app.everley.lifaos.ui.components.rememberLoop
 import app.everley.lifaos.ui.components.squish
+import app.everley.lifaos.ui.components.StickerArt
+import app.everley.lifaos.data.content.StickerBook
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -139,35 +141,6 @@ fun teaAgo(iso: String): String {
     return when {
         m < 1 -> "剛剛"; m < 60 -> "$m 分鐘前"; m < 60 * 12 || days == 0L -> "${m / 60} 小時前"; days == 1L -> "昨天"; days < 7 -> "$days 天前"
         d.year == LocalDate.now().year -> "${d.monthValue} 月 ${d.dayOfMonth} 日"; else -> "${d.year} 年 ${d.monthValue} 月 ${d.dayOfMonth} 日"
-    }
-}
-
-// ───────────────────────────── 貼圖 ─────────────────────────────
-
-data class Sticker(val id: String, val icon: String, val word: String, val color: String)
-
-object Stickers {
-    val all = listOf(
-        Sticker("tea", "teacup", "喝茶", "#CDEBE4"), Sticker("two", "two", "一起", "#FBD3DE"), Sticker("morning", "sun", "早安", "#FFE9A8"), Sticker("night", "moon", "晚安", "#D9D6FB"),
-        Sticker("hug", "heart", "抱抱", "#FBD3DE"), Sticker("ok", "leaf", "好", "#D8EFC2"), Sticker("bird", "bird", "啾", "#CFE8F5"), Sticker("grant", "mushroom", "准奏", "#FFD6B8"),
-        Sticker("cat", "cat", "……", "#E3DDEB"), Sticker("hop", "rabbit", "跳", "#FFE3E0"), Sticker("umb", "umbrella", "帶傘", "#CFE8F5"), Sticker("star", "star", "好棒", "#FFE9A8"),
-        Sticker("flat", "sleep", "躺平", "#D9D6FB"), Sticker("eat", "noodle", "開飯", "#FFD6B8"), Sticker("flower", "flower", "送你", "#FBD3DE"), Sticker("rain", "rain", "陪你", "#CFE8F5"),
-        Sticker("go", "flame", "加油", "#FFD6B8"), Sticker("shine", "gem", "閃亮", "#E3DDEB"), Sticker("read", "book", "讀書中", "#CDEBE4"), Sticker("draw", "palette", "畫畫中", "#FFE3A8"),
-        Sticker("coin", "bells", "存到了", "#FFE9A8"), Sticker("tear", "drop", "嗚", "#CFE8F5"), Sticker("milk", "bubbletea", "奶茶", "#F3E6CC"), Sticker("gift", "gift", "驚喜", "#FBD3DE"),
-    )
-    fun get(id: String) = all.firstOrNull { it.id == id }
-}
-
-@Composable
-fun StickerArt(id: String, size: Dp = 92.dp, modifier: Modifier = Modifier) {
-    val s = Stickers.get(id) ?: return
-    val p = LifaTheme.colors
-    Column(modifier.width(size), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(size * 0.82f).clip(RoundedCornerShape(size * 0.26f)).background(hexColor(s.color)).padding(size * 0.05f).clip(RoundedCornerShape(size * 0.22f)).background(Color.White.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) { LifaIcon(s.icon, null, size = size * 0.58f) }
-        Text(
-            s.word, Modifier.offset(y = -(size * 0.10f)).clip(RoundedCornerShape(50)).background(Color(0xFFFFFDF4)).padding(horizontal = size * 0.10f, vertical = 1.dp),
-            color = Color(0xFF5B4636), fontSize = (size.value * 0.155f).sp, fontWeight = FontWeight.Black, maxLines = 1,
-        )
     }
 }
 
@@ -364,7 +337,7 @@ fun CommentLine(c: SocialCommentEntity, modifier: Modifier = Modifier) {
     val f = LocalCast.current.of(c.author)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         FaceDot(f, 22.dp, Modifier.padding(top = 1.dp)); Spacer(Modifier.width(8.dp))
-        Text(buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.Black)) { append(f.name) }; append("　"); append(if (c.sticker.isNotBlank()) "（${Stickers.get(c.sticker)?.word ?: "貼圖"}）" else c.text) }, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.Black)) { append(f.name) }; append("　"); append(if (c.sticker.isNotBlank()) "（${StickerBook.def(c.sticker)?.word ?: "貼圖"}）" else c.text) }, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 

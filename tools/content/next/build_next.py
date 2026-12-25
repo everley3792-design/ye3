@@ -22,8 +22,9 @@ def pack1():
             prizes.append(dict(id=f'gc11_{i:03d}', machineId='small_joys' if m == 'G' else 'reality_reward', title=t, detail=d, rarity=r, weight=W[r], kind='reward', budgetTwd=0))
     return {'gacha_prizes': prizes, 'shop_items': shop}
 
-PACKS = {1: pack1}
 if __name__ == '__main__':
+    sys.path.insert(0, HERE); import next12
+    PACKS = {1: pack1, 2: next12.pack2}
     for n, f in PACKS.items():
         p = f(); json.dump(p, open(os.path.join(OUT, f'{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print(n, {k: len(v) for k, v in p.items()})

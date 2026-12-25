@@ -237,6 +237,8 @@ suspend fun LifaRepository.logSelfCare(level: Int, itemIds: List<String>): Gain 
     p = stamp(p, g).bump("selfCare")
     storePlayer(p)
     skillGain("sk_heal", 15, if (level <= 1) "Lv.1 極簡救急" else "Lv.2 完整洗護", g)
+    schoolGain("care", 1, g)
+    giveSticker("bubble", g, daily = true)
     if (level <= 1) g.notes += "沒熱水、很累的時候，做完 Lv.1 就是滿分。"
     g
 }

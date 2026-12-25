@@ -30,6 +30,7 @@ import app.everley.lifaos.data.local.entity.QuestTier
 import app.everley.lifaos.data.local.entity.RewardType
 import app.everley.lifaos.data.repository.guideMarkPassSeen
 import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.art.SvgArt
 import app.everley.lifaos.ui.components.*
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.Hint
@@ -115,7 +116,7 @@ fun PassScreen(scope: AppScope) {
                 if (info.claimable > 0) NookButton("一次領取 ${info.claimable} 份獎勵", { vm.claimAllPass() }, Modifier.padding(top = 12.dp), kind = ButtonKind.STAR, icon = "gift")
             }
         }
-        item { SegTabs(listOf(ChipOption("track", "獎勵", "crown"), ChipOption("quests", "慶典", "leaf"), ChipOption("past", "往季", "clock")), tab, { tab = it }, Modifier.padding(top = 4.dp)) }
+        item { SegTabs(listOf(ChipOption("track", "獎勵", "crown"), ChipOption("quests", "慶典", "leaf"), ChipOption("rest", "休息", "moon"), ChipOption("past", "往季", "clock")), tab, { tab = it }, Modifier.padding(top = 4.dp)) }
         when (tab) {
             "track" -> {
                 item {
@@ -124,7 +125,9 @@ fun PassScreen(scope: AppScope) {
                         NookButton(if (edit) "編輯中" else "編輯獎勵", { edit = !edit }, kind = if (edit) ButtonKind.PRIMARY else ButtonKind.SOFT, icon = "edit", small = true)
                     }
                 }
-                sorted.chunked(5).forEach { row ->
+                val chapter = sorted.indexOfFirst { it.lv >= 31 }.let { if (it < 0) -1 else it / 5 }
+                sorted.chunked(5).forEachIndexed { ci, row ->
+                    if (ci == chapter) item(key = "chapter2") { ChapterTwo(info.level) }
                     item(key = "row_" + row.first().id) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { lv ->
@@ -145,6 +148,7 @@ fun PassScreen(scope: AppScope) {
                 }
                 item { AddTile("加一級獎勵（Lv.${info.maxLevel + 1}）", { newLv = true }) }
             }
+            "rest" -> item(key = "rest") { RestRoad(player.stats["restSteps"] ?: 0) { scope.home() } }
             "quests" -> {
                 val sq = quests.filter { it.tier == QuestTier.SEASONAL && it.season == ss.id && it.status != QuestStatus.LATER }.sortedBy { it.status == QuestStatus.DONE }
                 item { SectionHeader("${ss.name}任務") }
@@ -193,7 +197,7 @@ private fun PassLevelEditor(vm: LifaViewModel, l: PassLevelEntity?, nextLv: Int,
     CrudSheet(
         title = if (l == null) "新增一級獎勵" else "Lv.${l.lv} 的獎勵",
         fields = listOf(
-            FieldSpec.Number("lv", "等級", min = 1.0, max = 200.0), FieldSpec.Pick("type", "獎勵類型", Opts.rewardTypes.filter { it.value != RewardType.ITEM }),
+            FieldSpec.Number("lv", "等級", min = 1.0, max = 200.0), FieldSpec.Pick("type", "獎勵類型", Opts.rewardTypes.filter { it.value != RewardType.ITEM && it.value != RewardType.ROOM }),
             FieldSpec.Text("label", "顯示名稱（可留空自動產生）", placeholder = "例如：喝一杯想喝的飲料"), FieldSpec.Number("amount", "數量", max = 99_999.0),
             FieldSpec.Pick("fragmentId", "碎片（類型選碎片時）", Opts.fragments(fragments)), FieldSpec.Text("text", "現實獎勵內容／稱號詞彙", placeholder = "現實小獎勵要做什麼"),
             FieldSpec.Pick("partKind", "稱號詞彙位置", listOf(Option("prefix", "前綴"), Option("suffix", "後綴"))),
@@ -206,6 +210,20 @@ private fun PassLevelEditor(vm: LifaViewModel, l: PassLevelEntity?, nextLv: Int,
         },
         onDelete = l?.let { { vm.delete(it) } },
     )
+}
+
+/** 31 級開始是冬季資料片。沒到之前先看得到，也不會有任何倒數。 */
+@Composable
+private fun ChapterTwo(level: Int) {
+    val p = LifaTheme.colors
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(26.dp)).background(p.mix(hexColor("#8BB9E8"), 0.26f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        SvgArt(app.everley.lifaos.data.content.RoomCatalog.item("rm12_table")!!.svg, Modifier.size(104.dp, 60.dp), description = "雪夜茶席")
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("雪夜茶會", style = MaterialTheme.typography.titleLarge, color = p.ink)
+            Hint(if (level >= 31) "霖蘅、艾洛和國王都到了，你的杯子在中間。" else "31 級開始。霖蘅在燒水，還早，慢慢走。")
+        }
+    }
 }
 
 @Composable

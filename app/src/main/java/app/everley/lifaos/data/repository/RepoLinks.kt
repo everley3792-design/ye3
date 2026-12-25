@@ -162,7 +162,7 @@ internal class StatReader(private val repo: LifaRepository, private val p: Playe
             "lettersGot" -> db.mailLetterDao().getAll().size
             "npcMaxAff" -> db.mailNpcDao().getAll().maxOfOrNull { it.affinity } ?: 0
             "ocCount", "ocIdeas" -> db.ocIdeaDao().getAll().size
-            "passLevel" -> GameMath.passLevel(p.passExp, repo.loadRules().expPerLevel, 30)
+            "passLevel" -> GameMath.passLevel(p.passExp, repo.loadRules().expPerLevel, db.passLevelDao().getAll().maxOfOrNull { it.lv } ?: 30)
             "placesVisited" -> db.expeditionRunDao().getAll().filter { it.state == RunState.CLAIMED }.map { it.locationId }.distinct().size
             "pomodoros" -> db.focusLogDao().getAll().count { it.source == "pomodoro" }
             "starters" -> db.focusLogDao().getAll().count { it.source == "starter" }
@@ -173,6 +173,9 @@ internal class StatReader(private val repo: LifaRepository, private val p: Playe
             "skillMax" -> db.lifeSkillDao().getAll().maxOfOrNull { it.level } ?: 0
             "titlesUnlocked" -> db.titlePartDao().getAll().count { !it.locked && it.kind != "subjob" }
             "questsDone" -> maxOf(p.stats["questsDone"] ?: 0, db.questDao().getAll().sumOf { maxOf(it.doneCount, if (it.status == QuestStatus.DONE) 1 else 0) })
+            "stickersGot" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.STICKER).size
+            "dexSeen" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.DEX).count { it.state == "seen" }
+            "schoolRooms" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.SCHOOL).count { it.tag == "room" && it.state == "built" }
             "stampsGot" -> db.achievementDao().getAll().count { it.unlockedAt.isNotBlank() }
             else -> p.stats[key] ?: 0
         }
@@ -238,6 +241,9 @@ internal suspend fun LifaRepository.afterQuestLinks(p0: PlayerStateEntity, r: Ga
             if (grantFragment(LifaTags.DROP.getValue(tag), qty, g) != null) p = p.bump("materialsGot", qty)
         }
     }
+    // 學堂的材料與貼紙
+    tags.firstOrNull()?.let { schoolGain(it, LifaTags.TIER_DROP_QTY[q.tier] ?: 1, g) }
+    listOf("care" to "bubble", "pets" to "paw", "art" to "paint").firstOrNull { it.first in tags }?.let { giveSticker(it.second, g, daily = true) }
     // Boss 弱點：完成相關分類的任務也會扣血
     val target = db.bossDao().getById(p.targetBossId)
     if (target != null && target.status == "active" && target.unit == BossUnit.MINUTES && target.weak.isNotBlank()) {
@@ -390,6 +396,9 @@ suspend fun LifaRepository.togglePetCare(petId: String, act: String): PetCareOut
     val full = pet.careActs.isNotEmpty() && pet.careActs.all { it in mine }
     if (full) { p = p.bump("petFullDays"); g.notes += "${pet.name} 今天的照護都做完了" }
     storePlayer(p)
+    schoolGain("pets", 1, g)
+    giveSticker("paw", g, daily = true)
+    petPostcard(pet, act, g)
     PetCareOutcome(true, g, full)
 }
 

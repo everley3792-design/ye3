@@ -302,6 +302,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     private fun gainBanner(g: Gain, who: String, icon: String = "check") {
         val lines = g.lines()
         if (lines.isNotEmpty()) LifaMessenger.banner(lines.take(3).joinToString("、"), who, icon)
+        g.stickers.lastOrNull()?.let { s -> val d = app.everley.lifaos.data.content.StickerBook.def(s); LifaMessenger.banner(if (d?.word.isNullOrBlank()) "一張新貼紙，收進貼紙簿了" else "新貼紙「${d?.word}」", "貼紙簿", "stk:$s") }
         g.notes.filter { it.startsWith("解鎖被動") || it.startsWith("主線鏈完成") || it.contains("第二階段") }.forEach { n ->
             _popup.tryEmit(RewardPopup(n.substringBefore("（"), n.substringAfter("（", "").removeSuffix("）"), if (n.startsWith("主線鏈")) "flag" else if (n.contains("第二階段")) "sword" else "tree", "#9DFFB0", null, if (n.startsWith("主線鏈")) "任務公會" else "技能樹"))
         }

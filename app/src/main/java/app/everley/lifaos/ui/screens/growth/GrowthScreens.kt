@@ -75,10 +75,10 @@ import java.time.LocalDate
 
 // ───────────────────────────── 圖鑑 ─────────────────────────────
 
-/** 圖鑑：扭蛋獎品、道具、碎片的收集進度。還沒遇到的只顯示剪影。 */
+/** 遊戲收藏：扭蛋獎品、道具、碎片的收集進度。還沒遇到的只顯示問號。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DexScreen(scope: AppScope) {
+fun DexCollection(scope: AppScope, tabs: @Composable () -> Unit) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val machines by vm.machines.collectAsStateWithLifecycle()
@@ -92,6 +92,7 @@ fun DexScreen(scope: AppScope) {
     val overview by androidx.compose.runtime.produceState(emptyList<Triple<String, Int, Int>>(), pulls.size, fragments, bag) { value = vm.repo.collectionOverview() }
 
     ScreenList {
+        item { tabs() }
         if (overview.isNotEmpty()) item(key = "overview") {
             LifaCard(accent = p.star) {
                 Text("收藏總覽", style = MaterialTheme.typography.titleLarge, color = p.ink)
