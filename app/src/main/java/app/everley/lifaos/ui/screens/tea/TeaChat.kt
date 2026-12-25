@@ -153,17 +153,20 @@ fun TeaChat(d: TeaData) {
                     Text(remember { RainneDay.now(hour, TimeUtil.today().toEpochDay()) }.let { "${it.first}・${it.second}" }, style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1)
                 }
             }
+            TeaIcon("palette", "換信紙") { tray = if (tray == "paper") "" else "paper" }
             TeaIcon("two", "一起待著") { d.nav.go("together") }
             TeaIcon("mic", "聲音筆記") { d.nav.go("voices") }
         }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state, reverseLayout = true, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (tray == "paper") PaperTray(d.meta.r.d("paper").ifBlank { "plain" }) { k -> d.vm.exec { teaSet("paper" to k) } }
+        val paper = paperOf(d.meta.r.d("paper"))
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().then(if (paper.id == "plain") Modifier else Modifier.clip(RoundedCornerShape(28.dp)).letterPaper(paper)), state, reverseLayout = true, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val rev = list.asReversed()
             if (auto && last?.author == TeaWho.ME && again == 0 && sug.isEmpty() && (TimeUtil.parse(last.at)?.toEpochMilli() ?: 0L) > System.currentTimeMillis() - 90_000) item(key = "typing") { Typing() }
             itemsIndexed(rev, key = { _, m -> m.id }) { i, m ->
                 val older = rev.getOrNull(i + 1)
                 val gap = older == null || (TimeUtil.parse(m.at)?.toEpochMilli() ?: 0L) - (TimeUtil.parse(older.at)?.toEpochMilli() ?: 0L) > 40 * 60_000L
                 Column(Modifier.fillMaxWidth().animateItem()) {
-                    if (gap) Text(TimeUtil.friendly(m.at), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp))
+                    if (gap) Text(TimeUtil.friendly(m.at), style = MaterialTheme.typography.labelSmall, color = if (paper.dark) Color(0xCCFFF8E4) else if (paper.id == "plain") p.ink3 else Color(0xB35B4636), modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp))
                     Bubble(m, d, first = gap || older?.author != m.author) { Haptics.tick(ctx); menu = m }
                 }
             }

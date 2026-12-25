@@ -79,7 +79,7 @@ import app.everley.lifaos.ui.screens.daily.petCards
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
-import app.everley.lifaos.widget.LifaQuickWidgetProvider
+import app.everley.lifaos.widget.LifaWidgets
 import java.time.LocalDate
 
 /** 心情天氣貼紙：(id, 名稱, 圖示, 顏色) */
@@ -478,7 +478,7 @@ fun AffirmScreen(scope: AppScope) {
                         NookButton("接收", { val id = a.id; vm.act("接收肯定語", "sparkle") { receiveAffirmation(id) } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "sparkle")
                         IconCircleButton(if (a.fav) "heart" else "star", if (a.fav) "取消收藏" else "收藏", { vm.save(a.copy(fav = !a.fav)) }, size = 44.dp, background = p.surface)
                         IconCircleButton("pin", "放到桌面小工具", {
-                            vm.exec { vm.prefsStore.setWidgetAffirmation(a.id); LifaQuickWidgetProvider.refreshAll(context); LifaMessenger.banner("桌面小工具換成這句了", "肯定語", "pin") }
+                            vm.exec { vm.prefsStore.setWidgetAffirmation(a.id); LifaWidgets.refreshAll(context); LifaMessenger.banner("桌面小工具換成這句了", "肯定語", "pin") }
                         }, size = 44.dp, background = p.surface)
                         IconCircleButton("edit", "編輯", { editing = a }, size = 44.dp, background = p.surface)
                     }

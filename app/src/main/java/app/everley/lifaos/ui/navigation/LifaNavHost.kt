@@ -20,13 +20,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,6 +75,7 @@ import app.everley.lifaos.ui.screens.common.rememberNow
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
+import kotlinx.coroutines.launch
 
 /**
  * 整個 App 的骨架（網頁版島嶼手機）：App 色的點點背景、頂欄、內容、底部按鍵指引（B 返回／Y 工具輪／首頁），
@@ -82,6 +90,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
     var currentApp by remember { mutableStateOf("") }
     var ring by remember { mutableStateOf(false) }
     var quickTx by remember { mutableStateOf(false) }
+    var seek by remember { mutableStateOf(false) }
     val inApp = route.isNotEmpty() && route != Routes.HOME
     val full = route.startsWith("tea")
 
@@ -114,56 +123,83 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
     MotionFlag.on = LifaTheme.motion.enabled
     val homeBadges by vm.badges.collectAsStateWithLifecycle()
 
+    // 手把：Y 工具輪、X 避難、Start 首頁、Select 搜尋；L／R 換分頁由收納區自己處理
+    LaunchedEffect(Unit) {
+        app.everley.lifaos.ui.pad.PadBus.keys.collect { k ->
+            when (k) {
+                app.everley.lifaos.ui.pad.PadKey.RING -> ring = !ring
+                app.everley.lifaos.ui.pad.PadKey.ESCAPE -> { ring = false; openApp("escape") }
+                app.everley.lifaos.ui.pad.PadKey.HOME -> { ring = false; goHome() }
+                app.everley.lifaos.ui.pad.PadKey.SEARCH -> { ring = false; seek = true }
+                else -> Unit
+            }
+        }
+    }
+    val back: () -> Unit = { if (!nav.popBackStack()) goHome() }
+
     CompositionLocalProvider(LocalAppColor provides appColor) {
+        val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+        val wide = cfg.screenWidthDp >= 640 && cfg.screenWidthDp > cfg.screenHeightDp
         Box(Modifier.fillMaxSize()) {
             app.everley.lifaos.ui.components.IdleClock()
-            PaperBackground(Modifier.fillMaxSize(), motif = if (full) "tea" else currentHub ?: "growth") {
-                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                    if (!full) LifaTopBar(vm, onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onEscape = { openApp("escape") })
-                    NavHost(
-                        nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f),
-                        enterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 0.94f) else EnterTransition.None },
-                        exitTransition = { if (motionOn) fadeOut(tween(90)) else ExitTransition.None },
-                        popEnterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 1.04f) else EnterTransition.None },
-                        popExitTransition = { if (motionOn) fadeOut(tween(110)) + scaleOut(tween(140), targetScale = 0.92f) else ExitTransition.None },
-                    ) {
-                        composable(Routes.HOME) {
-                            HomeScreen(AppScope(vm, openApp, goHome), onOpenHub = { go(Routes.hub(it)) })
+            CompositionLocalProvider(LocalWide provides wide) {
+                PaperBackground(Modifier.fillMaxSize(), motif = if (full) "tea" else currentHub ?: "growth") {
+                    Row(Modifier.fillMaxSize().then(if (wide) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)) else Modifier)) {
+                        if (wide) Box(Modifier.fillMaxHeight().statusBarsPadding().navigationBarsPadding()) {
+                            SideDock(vm, currentHub, inApp, homeBadges["vault"] ?: 0, homeBadges, onHub = { go(Routes.hub(it)) }, open = openApp, onBack = back, onRing = { ring = true }, onHome = goHome)
                         }
-                        composable(
-                            Routes.SETTINGS,
-                            arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
-                        ) { back ->
-                            SettingsScreen(vm, back.arguments?.getString(Routes.ARG_SUB).orEmpty(), onBack = goHome)
-                        }
-                        composable(
-                            Routes.TEA,
-                            arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
-                        ) { back ->
-                            val ctx = LocalContext.current
-                            LaunchedEffect(Unit) { NavMemory.noteOpen(ctx, "tea") }
-                            app.everley.lifaos.ui.screens.tea.TeaApp(vm, back.arguments?.getString(Routes.ARG_SUB).orEmpty(), onExit = { if (!nav.popBackStack()) goHome() }, openApp = openApp)
-                        }
-                        composable(
-                            Routes.HUB,
-                            arguments = listOf(
-                                navArgument(Routes.ARG_HUB) { type = NavType.StringType },
-                                navArgument(Routes.ARG_TAB) { type = NavType.StringType; defaultValue = "" },
-                            ),
-                        ) { back ->
-                            val hubId = back.arguments?.getString(Routes.ARG_HUB).orEmpty()
-                            val tab = back.arguments?.getString(Routes.ARG_TAB).orEmpty()
-                            HubScreen(vm, hubId, tab, openApp, onHome = goHome, onShown = { currentApp = it })
+                        Column(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().navigationBarsPadding()) {
+                            if (!full && !wide) LifaTopBar(vm, onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onEscape = { openApp("escape") })
+                            NavHost(
+                                nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f),
+                                enterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 0.94f) else EnterTransition.None },
+                                exitTransition = { if (motionOn) fadeOut(tween(90)) else ExitTransition.None },
+                                popEnterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 1.04f) else EnterTransition.None },
+                                popExitTransition = { if (motionOn) fadeOut(tween(110)) + scaleOut(tween(140), targetScale = 0.92f) else ExitTransition.None },
+                            ) {
+                                composable(Routes.HOME) {
+                                    HomeScreen(AppScope(vm, openApp, goHome), onOpenHub = { go(Routes.hub(it)) })
+                                }
+                                composable(
+                                    Routes.SETTINGS,
+                                    arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
+                                ) { e ->
+                                    SettingsScreen(vm, e.arguments?.getString(Routes.ARG_SUB).orEmpty(), onBack = goHome)
+                                }
+                                composable(
+                                    Routes.TEA,
+                                    arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
+                                ) { entryArgs ->
+                                    val ctx = LocalContext.current
+                                    var rang by rememberSaveable { mutableStateOf(false) }
+                                    LaunchedEffect(Unit) { NavMemory.noteOpen(ctx, "tea"); if (!rang) { rang = true; app.everley.lifaos.audio.SoundFx.app("tea") } }
+                                    val sub = entryArgs.arguments?.getString(Routes.ARG_SUB).orEmpty()
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                        Box(Modifier.fillMaxHeight().widthIn(max = 640.dp)) { app.everley.lifaos.ui.screens.tea.TeaApp(vm, sub, onExit = back, openApp = openApp) }
+                                    }
+                                }
+                                composable(
+                                    Routes.HUB,
+                                    arguments = listOf(
+                                        navArgument(Routes.ARG_HUB) { type = NavType.StringType },
+                                        navArgument(Routes.ARG_TAB) { type = NavType.StringType; defaultValue = "" },
+                                    ),
+                                ) { e ->
+                                    val hubId = e.arguments?.getString(Routes.ARG_HUB).orEmpty()
+                                    val tab = e.arguments?.getString(Routes.ARG_TAB).orEmpty()
+                                    HubScreen(vm, hubId, tab, openApp, onHome = goHome, onShown = { currentApp = it })
+                                }
+                            }
+                            if (!full) TimerMiniPill(vm, hidden = currentHub != null && currentApp == "timers", onOpen = { openApp("timers") })
+                            if (!full && !wide) GuideBar(
+                                inApp = inApp,
+                                onBack = back,
+                                onRing = { ring = true },
+                                onHome = goHome,
+                                onEscape = { openApp("escape") }, homeBadge = homeBadges["vault"] ?: 0,
+                            )
                         }
                     }
-                    if (!full) TimerMiniPill(vm, hidden = currentHub != null && currentApp == "timers", onOpen = { openApp("timers") })
-                    if (!full) GuideBar(
-                        inApp = inApp,
-                        onBack = { if (!nav.popBackStack()) goHome() },
-                        onRing = { ring = true },
-                        onHome = goHome,
-                        onEscape = { openApp("escape") }, homeBadge = homeBadges["vault"] ?: 0,
-                    )
                 }
             }
             BannerHost(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 56.dp))
@@ -182,7 +218,24 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                 onClose = { ring = false },
             )
             if (quickTx) QuickTxDialog(vm) { quickTx = false }
+            if (seek) app.everley.lifaos.ui.screens.home.HomeSearch(AppScope(vm, openApp, goHome)) { seek = false }
+            app.everley.lifaos.ui.screens.home.FolderPickHost(vm)
             app.everley.lifaos.ui.components.LauncherHost()
+            val co = androidx.compose.runtime.rememberCoroutineScope()
+            app.everley.lifaos.ui.components.QuickMenuHost(
+                remind = { t, m ->
+                    vm.save(app.everley.lifaos.worker.Reminders.once(t, m))
+                    val at = java.time.LocalDateTime.now().plusMinutes(m.toLong())
+                    app.everley.lifaos.ui.components.LifaMessenger.banner((if (at.toLocalDate() == TimeUtil.today()) "" else "明天 ") + "%d:%02d 會提醒你".format(at.hour, at.minute), "提醒", "bell")
+                },
+                toTea = { t, b ->
+                    co.launch {
+                        val pic = b?.let { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.everley.lifaos.ui.components.PicStore.saveBitmap(it) }.getOrNull() } }
+                        app.everley.lifaos.ui.screens.tea.TeaShare.put(if (pic == null) t else "", listOfNotNull(pic))
+                        openApp("tea/compose/share")
+                    }
+                },
+            )
             DialogueHost()
             PopupHost(vm)
             OnboardingHost(vm)
@@ -225,11 +278,34 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
         mutableStateOf(argApp.takeIf { a -> apps.any { it.id == a && !it.full } } ?: NavMemory.hubLast(context, hubId).takeIf { a -> apps.any { it.id == a && !it.full } } ?: first.id)
     }
     LaunchedEffect(current) { NavMemory.noteOpen(context, current); onShown(current) }
+    var rang by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (!rang) { rang = true; app.everley.lifaos.audio.SoundFx.app(current) } }
     val app = apps.firstOrNull { it.id == current } ?: first
     val badges by vm.badges.collectAsStateWithLifecycle()
+    // 手把的 L／R：換到左右邊的分頁
+    val tabs = apps.filter { !it.full }
+    LaunchedEffect(tabs.size, hubId) {
+        app.everley.lifaos.ui.pad.PadBus.keys.collect { k ->
+            val d = when (k) { app.everley.lifaos.ui.pad.PadKey.PREV -> -1; app.everley.lifaos.ui.pad.PadKey.NEXT -> 1; else -> 0 }
+            val i = tabs.indexOfFirst { it.id == current }
+            if (d != 0 && i >= 0) { val j = (i + d + tabs.size) % tabs.size; app.everley.lifaos.audio.SoundFx.step(j); current = tabs[j].id }
+        }
+    }
+    val p = LifaTheme.colors
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(app.header, app.icon, onBack = onHome)
-        if (apps.size > 1) HubTabRow(apps.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, selected = current, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else current = id })
+        if (apps.size > 1) HubTabRow(
+            apps.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, selected = current, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else current = id },
+            menu = { id ->
+                listOf(
+                    app.everley.lifaos.ui.components.QuickItem("放進首頁的資料夾", "folder", p.star) { app.everley.lifaos.ui.screens.home.FolderPick.app = id },
+                    app.everley.lifaos.ui.components.QuickItem("往前排一格", "list", p.leaf) { NavMemory.moveUp(context, hubId, id) },
+                    app.everley.lifaos.ui.components.QuickItem("收起來", "eye", p.ice) {
+                        if (tabs.size > 1) { NavMemory.setHidden(context, id, true); if (current == id) tabs.firstOrNull { it.id != id }?.let { current = it.id }; app.everley.lifaos.ui.components.LifaMessenger.banner("收起來了，搜尋還是找得到。要放回來，到首頁的「整理 App」", AppRegistry.get(id)?.name.orEmpty(), "leaf") }
+                    },
+                )
+            },
+        )
         AppIntroCard(current)
         val motion = LifaTheme.motion
         androidx.compose.animation.AnimatedContent(

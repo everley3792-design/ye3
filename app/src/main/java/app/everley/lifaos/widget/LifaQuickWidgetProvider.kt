@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 4×2 掌機風桌面小工具（標準 AppWidgetProvider + RemoteViews，不依賴 Glance）。
+ * 快速鍵小工具（4×2，標準 AppWidgetProvider + RemoteViews，不依賴 Glance）。
  * 顯示：今日肯定語（點一下換句）、鈴錢與星輝印章、新家基金進度；
  * 按鈕：5 分鐘起步鐘、低電量求生清單（都會打開 App 並直接帶到該動作）。
  */
@@ -50,15 +50,6 @@ class LifaQuickWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_NEXT_AFFIRMATION = "app.everley.lifaos.widget.NEXT_AFFIRMATION"
 
-        /** 資料變動時（打卡、收到肯定語、記帳）呼叫，讓桌面上的數字跟著更新。 */
-        fun refreshAll(context: Context) {
-            val app = context.applicationContext
-            val mgr = AppWidgetManager.getInstance(app)
-            val ids = mgr.getAppWidgetIds(ComponentName(app, LifaQuickWidgetProvider::class.java))
-            if (ids.isEmpty()) return
-            app.sendBroadcast(Intent(app, LifaQuickWidgetProvider::class.java).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
-        }
-
         private suspend fun render(context: Context, manager: AppWidgetManager, ids: IntArray, next: Boolean) {
             if (ids.isEmpty()) return
             val c = LifaApp.container(context)
@@ -79,6 +70,8 @@ class LifaQuickWidgetProvider : AppWidgetProvider() {
             val pct = if (goal > 0) ((saved.coerceAtLeast(0) * 100) / goal).toInt().coerceIn(0, 100) else 0
 
             val views = RemoteViews(context.packageName, R.layout.widget_lifa_quick).apply {
+                LifaWidgets.icon(context, "bells", 60)?.let { setImageViewBitmap(R.id.widget_ic_bells, it) }
+                LifaWidgets.icon(context, "star", 60)?.let { setImageViewBitmap(R.id.widget_ic_seals, it) }
                 setTextViewText(R.id.widget_affirmation, affText)
                 setTextViewText(R.id.widget_bells, "%,d".format(player.bells))
                 setTextViewText(R.id.widget_seals, player.starSeals.toString())

@@ -159,6 +159,56 @@ object SoundFx {
         }
     }
 
+    // ───────── 每個 App 自己的打開音：三個音的小動機，由名字決定，同一個 App 永遠是同一段 ─────────
+    @Volatile var appSounds = true
+    private val appTracks = object : LinkedHashMap<String, AudioTrack>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, AudioTrack>): Boolean = (size > 14).also { if (it) runCatching { eldest.value.release() } }
+    }
+    private val penta = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16)
+
+    private fun appPcm(id: String): ShortArray {
+        var h = 17
+        id.forEach { h = h * 31 + it.code }
+        h = h and 0x7FFFFFFF
+        val root = 392.0 * Math.pow(2.0, ((h shr 9) % 5) / 12.0)
+        // 起點、往上或往下、最後落在哪裡，都從名字來
+        val a = h % 5; val b = (a + 1 + (h shr 3) % 3) % penta.size; val c = if ((h shr 6) % 3 == 0) a else (b + 1 + (h shr 7) % 2) % penta.size
+        val gap = 0.075 + ((h shr 11) % 3) * 0.012
+        val soft = (h shr 13) % 3
+        val n = ((gap * 2 + 0.34) * RATE).toInt()
+        val buf = DoubleArray(n)
+        intArrayOf(a, b, c).forEachIndexed { k, deg ->
+            val f = root * Math.pow(2.0, penta[deg] / 12.0)
+            val start = (gap * k * RATE).toInt()
+            for (i in 0 until n - start) {
+                val t = i.toDouble() / RATE
+                val env = min(1.0, t / 0.004) * exp(-t * (if (k == 2) 11.0 else 17.0))
+                if (env < 0.0008 && i > 400) break
+                val x = 2 * PI * f * t
+                // 三種音色：木琴、小鈴、吹管
+                buf[start + i] += env * when (soft) { 0 -> sin(x) + 0.28 * sin(4 * x) * exp(-t * 60); 1 -> sin(x) + 0.32 * sin(2.76 * x) * exp(-t * 24); else -> sin(x) + 0.18 * sin(2 * x) + 0.09 * sin(3 * x) } * (0.62 + 0.14 * k)
+            }
+        }
+        val peak = buf.maxOf { kotlin.math.abs(it) }.coerceAtLeast(1e-6)
+        return ShortArray(n) { (buf[it] / peak * 0.5 * Short.MAX_VALUE).toInt().toShort() }
+    }
+
+    /** 打開 App 的時候放它自己的音；關掉「App 小音」就用共同的那一聲。 */
+    fun app(id: String) {
+        if (!enabled) return
+        if (!appSounds) { play(Cue.OPEN); return }
+        executor.execute {
+            val t = appTracks[id] ?: runCatching {
+                val pcm = appPcm(id)
+                AudioTrack.Builder()
+                    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                    .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setBufferSizeInBytes(pcm.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build().also { it.write(pcm, 0, pcm.size); appTracks[id] = it }
+            }.getOrNull() ?: return@execute
+            runCatching { if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop(); t.reloadStaticData(); t.setVolume(volume * 0.9f); t.play() }
+        }
+    }
+
     fun release() {
         executor.execute {
             tracks.values.forEach { runCatching { it.release() } }

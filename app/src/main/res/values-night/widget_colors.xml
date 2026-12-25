@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wg_bg">#302A45</color>
+    <color name="wg_tea">#2C3F4C</color>
+    <color name="wg_note">#453C57</color>
+    <color name="wg_row">#3B3454</color>
+    <color name="wg_ink">#F6EEDC</color>
+    <color name="wg_ink2">#C6B9D2</color>
+    <color name="wg_line">#574D70</color>
+    <color name="wg_mint">#3CC7B5</color>
+    <color name="wg_on_mint">#1E2A33</color>
+    <color name="wg_ice">#3E6D7A</color>
+    <color name="wg_on_ice">#E8FBFF</color>
+    <color name="wg_star">#FFD766</color>
+    <color name="wg_on_star">#4A3700</color>
+    <color name="wg_leaf">#7CCB74</color>
+    <color name="wg_soft">#443C5C</color>
+</resources>

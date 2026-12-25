@@ -61,6 +61,7 @@ import app.everley.lifaos.data.repository.Currency
 import app.everley.lifaos.data.repository.GameMath
 import app.everley.lifaos.data.repository.receiveAffirmation
 import app.everley.lifaos.data.repository.setMainQuest
+import app.everley.lifaos.ui.art.HeroArt
 import app.everley.lifaos.ui.art.MonsterArt
 import app.everley.lifaos.ui.art.SvgAnim
 import app.everley.lifaos.ui.art.SvgArt
@@ -92,6 +93,8 @@ import java.time.LocalDateTime
 fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val vm = scope.vm
     val p = LifaTheme.colors
+    // 橫放時，時鐘和八個區域在左邊那一欄，這裡就不重複
+    val wide = app.everley.lifaos.ui.navigation.LocalWide.current
     val context = LocalContext.current
     val player by vm.player.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
@@ -113,7 +116,8 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     var search by rememberSaveable { mutableStateOf(false) }
     var arrange by rememberSaveable { mutableStateOf(false) }
     if (search) HomeSearch(scope) { search = false }
-    if (arrange) ArrangeSheet { arrange = false }
+    if (arrange) ArrangeSheet(vm) { arrange = false }
+    RainSound(prefs.energy == EnergyMode.LOW && prefs.sound && prefs.rainSound)
 
     // 低電量：首頁只留一句話、一件小事、一個「今天先這樣」
     var whole by rememberSaveable { mutableStateOf(false) }
@@ -127,8 +131,8 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     fun lampSeen(state: String) = vm.exec { val d = TimeUtil.todayKey(); save(app.everley.lifaos.data.local.entity.RecordEntity("lamp_$d", app.everley.lifaos.data.local.entity.Rec.LAMP, tag = d, state = state, at = TimeUtil.nowIso())) }
 
     ScreenList {
-        item { HeroScene(scope, player.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
-        item { ClockBox(dt) }
+        item { HeroScene(scope, dt, player.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
+        if (!wide) item { ClockBox(dt) }
         item { AffCard(scope, player.appCall.ifBlank { player.nickname }, dt.hour) }
         item(key = "tea") { TeaHomeCard(scope) }
         if (lamp.isNotEmpty()) item(key = "lamp") {
@@ -213,19 +217,20 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             }
         }
 
-        // 8 個區域（網頁版 hub-grid）
-        item {
+        // 8 個區域（網頁版 hub-grid）；長按可以直接跳進裡面的 App
+        if (!wide) item(key = "hubs") {
             Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 AppRegistry.availableHubs.chunked(4).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         row.forEachIndexed { i, h ->
                             val badge = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
-                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 64.dp, description = "${h.name}：${h.desc}", phase = i, art = h.id)
+                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 64.dp, description = "${h.name}：${h.desc}", phase = i, art = h.id, menu = app.everley.lifaos.ui.navigation.hubMenu(context, h.id, scope.open))
                         }
                     }
                 }
             }
         }
+        item(key = "folders") { FolderRow(scope) }
         item(key = "often") { OftenRow(scope, { search = true }, { arrange = true }) }
 
         item(key = "events") { app.everley.lifaos.ui.screens.island.EventCards(scope) }
@@ -300,23 +305,25 @@ fun QCheck(done: Boolean, count: String = "", onClick: () -> Unit) {
 
 /** 時間風景（網頁版 heroScene）：依現在的時段換天色、太陽／月亮的位置，雲與鳥慢慢飛過。 */
 @Composable
-private fun HeroScene(scope: AppScope, name: String, title: String, energy: EnergyMode, unread: Int, social: Int, comeback: Int, fateKind: String?) {
+private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: String, energy: EnergyMode, unread: Int, social: Int, comeback: Int, fateKind: String?) {
     val p = LifaTheme.colors
-    val dt = LocalDateTime.now()
-    val hr = dt.hour + dt.minute / 60f
-    val ph = app.everley.lifaos.ui.art.HeroArt.phaseOf(hr)
+    // 光、天空和雲都照時間慢慢變，日出日落跟著台灣的季節走
+    val hr = HeroArt.sceneHour(dt)
+    val step = HeroArt.step(hr)
+    val light = remember(step) { HeroArt.light(hr) }
+    val ph = HeroArt.phaseOf(hr)
     val ctx = LocalContext.current
     val season = TimeUtil.seasonOf().id
-    val sky = remember(ph, (hr * 4).toInt()) { heroSky(hr, ph) }
-    val move = remember(ph) { heroMove(ph) }
-    val land by androidx.compose.runtime.produceState(app.everley.lifaos.ui.art.HeroArt.cached(season, ph), season, ph) {
-        value = app.everley.lifaos.ui.art.HeroArt.cached(season, ph) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { app.everley.lifaos.ui.art.HeroArt.land(ctx, season, ph) }
+    val sky = remember((hr * 12).toInt()) { heroSky(hr, light) }
+    val move = remember((light.night * 5).toInt()) { heroMove(light.night) }
+    val land by androidx.compose.runtime.produceState(HeroArt.cached(season, step), season, step) {
+        value = HeroArt.cached(season, step) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { HeroArt.land(ctx, season, step) }
     }
     val periods = mapOf("cl1" to 42f, "cl2" to 58f)
     val delays = mapOf("cl1" to -8f, "cl2" to -30f, "bd1" to -4f, "bd2" to -9f)
     Box(Modifier.fillMaxWidth().height(134.dp).clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 34.dp)).background(p.surface).padding(4.dp).clip(RoundedCornerShape(topStart = 36.dp, topEnd = 32.dp, bottomEnd = 38.dp, bottomStart = 30.dp))) {
         SvgArt(
-            sky, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(heroColors(ph).let { listOf(hexColor(it.first), hexColor(it.second)) })), periodMs = 13_000, fill = true,
+            sky, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(light.top, light.bottom))), periodMs = 13_000, fill = true,
             anim = { cls, t ->
                 when (cls) {
                     "sunb" -> { val k = 1f + 0.10f * (kotlin.math.sin(t / 6.5f * Math.PI * 2).toFloat() * 0.5f + 0.5f); SvgAnim(scaleX = k, scaleY = k) }
@@ -388,6 +395,26 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
     }
 }
 
+/** 低電量的雨天：首頁有很小聲的雨。手機靜音、正在放音樂、或已經開著白噪音的時候都不出聲。 */
+@Composable
+private fun RainSound(on: Boolean) {
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val ctx = LocalContext.current
+    val other by app.everley.lifaos.audio.NoisePlayer.playing.collectAsStateWithLifecycle()
+    val go = on && other == app.everley.lifaos.data.preferences.NoiseKind.OFF
+    androidx.compose.runtime.DisposableEffect(go, owner) {
+        if (!go) return@DisposableEffect onDispose { }
+        val am = ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as? android.media.AudioManager
+        val ob = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                if (am?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL && (!am.isMusicActive || app.everley.lifaos.audio.RainAmbience.alive)) app.everley.lifaos.audio.RainAmbience.play(app.everley.lifaos.data.preferences.NoiseKind.RAIN)
+            } else if (e == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) app.everley.lifaos.audio.RainAmbience.stop()
+        }
+        owner.lifecycle.addObserver(ob)
+        onDispose { owner.lifecycle.removeObserver(ob); app.everley.lifaos.audio.RainAmbience.stop() }
+    }
+}
+
 @Composable
 private fun RainFx(modifier: Modifier) {
     val time = app.everley.lifaos.ui.components.rememberLoop(0f, 1f, 900, reverse = false, linear = true)
@@ -426,28 +453,31 @@ private fun SeasonFx(season: String, night: Boolean, modifier: Modifier) {
     }
 }
 
-/** 網頁版 heroScene 的同一張 SVG（358×122）。 */
-/** 天空由上到下的兩個顏色。 */
-private fun heroColors(ph: String): Pair<String, String> = when (ph) { "dawn" -> "#FFCFB2" to "#FFE9C8"; "day" -> "#93DBF3" to "#DDF6F6"; "dusk" -> "#F9A285" to "#FFD6A0"; else -> "#2B3066" to "#555CA4" }
+private fun hexOf(c: Color) = "#%02X%02X%02X".format(java.util.Locale.US, (c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt())
 
-private fun heroSky(hr: Float, ph: String): String {
+/** 太陽、月亮和星星（358×122）。月亮照今天真正的月相畫。 */
+private fun heroSky(hr: Float, light: HeroArt.Light): String {
     val day = hr >= 6 && hr < 18
-    val top = heroColors(ph).first
     val tt = if (day) (hr - 6) / 12 else ((if (hr >= 18) hr - 18 else hr + 6) / 12)
     val fx = "%.1f".format(java.util.Locale.US, 36 + tt * 286)
-    val fy = "%.1f".format(java.util.Locale.US, minOf(78f, (100 - kotlin.math.sin(Math.PI * tt) * 72).toFloat()))
-    val stars = if (day) "" else listOf(40 to 24, 98 to 12, 160 to 34, 230 to 16, 300 to 30, 330 to 52, 70 to 48, 190 to 14, 268 to 46).joinToString("") { (a, b) -> """<circle class="tw" cx="$a" cy="$b" r="1.7" fill="#FFF6C8"/>""" }
-    val orb = if (day) """<g transform="translate($fx $fy)"><circle r="29" fill="#FFF0B5" opacity=".5"/><circle class="sunb" r="17" fill="#FFD65E"/></g>"""
-    else """<g transform="translate($fx $fy)"><circle r="26" fill="#FFF6C8" opacity=".16"/><circle r="15" fill="#FFF3C0"/><circle cx="6" cy="-4" r="13" fill="$top"/></g>"""
+    val fy = "%.1f".format(java.util.Locale.US, minOf(82f, (104 - kotlin.math.sin(Math.PI * tt) * 76).toFloat()))
+    val stars = if (light.night < 0.15f) "" else """<g opacity="%.2f">""".format(java.util.Locale.US, light.night) + listOf(40 to 24, 98 to 12, 160 to 34, 230 to 16, 300 to 30, 330 to 52, 70 to 48, 190 to 14, 268 to 46, 20 to 58, 128 to 50, 212 to 40).joinToString("") { (a, b) -> """<circle class="tw" cx="$a" cy="$b" r="1.7" fill="#FFF6C8"/>""" } + "</g>"
+    val orb = if (day) """<g transform="translate($fx $fy)"><circle r="29" fill="#FFF0B5" opacity=".5"/><circle class="sunb" r="17" fill="${hexOf(androidx.compose.ui.graphics.lerp(Color(0xFFFFD65E), Color(0xFFFF9E57), (kotlin.math.abs(hr - 12f) / 6f).let { it * it * it * it }))}"/></g>"""
+    else {
+        // 上弦前影子從右往左退，滿月之後從右邊再蓋回來
+        val f = (TimeUtil.moonAge() / 29.530588853).toFloat()
+        val dx = if (f < 0.5f) -f * 2 * 31 else (1 - f) * 2 * 31
+        """<g transform="translate($fx $fy)"><circle r="26" fill="#FFF6C8" opacity=".16"/><circle r="15" fill="#FFF3C0"/>${if (kotlin.math.abs(dx) > 29.5f) "" else """<circle cx="%.1f" r="15.4" fill="${hexOf(androidx.compose.ui.graphics.lerp(light.top, light.bottom, 0.25f))}" opacity=".93"/>""".format(java.util.Locale.US, dx)}</g>"""
+    }
     return """<svg viewBox="0 0 358 122">$stars$orb</svg>"""
 }
 
-private fun heroMove(ph: String): String {
-    val night = ph == "night"
+private fun heroMove(night: Float): String {
+    val tone = hexOf(androidx.compose.ui.graphics.lerp(Color.White, Color(0xFF6A70B4), night))
     fun cloud(cls: String, cx: Int, cy: Int, k: Float) =
-        """<g class="$cls"><g transform="translate($cx $cy) scale($k)" fill="${if (night) "#6A70B4" else "#ffffff"}" opacity="${if (night) .6 else .96}"><rect x="-28" y="0" width="56" height="15" rx="7.5"/><circle cx="-13" cy="1" r="11"/><circle cx="3" cy="-4" r="14"/><circle cx="17" cy="3" r="9"/></g></g>"""
+        """<g class="$cls"><g transform="translate($cx $cy) scale($k)" fill="$tone" opacity="${"%.2f".format(java.util.Locale.US, 0.96f - 0.34f * night)}"><rect x="-28" y="0" width="56" height="15" rx="7.5"/><circle cx="-13" cy="1" r="11"/><circle cx="3" cy="-4" r="14"/><circle cx="17" cy="3" r="9"/></g></g>"""
     fun bird(cls: String, yy: Int) = """<g class="$cls"><g transform="translate(0 $yy)"><path class="fl" d="M0 0q5 -7 10 0q5 -7 10 0" fill="none" stroke="#8A6E58" stroke-width="2.2" stroke-linecap="round"/></g></g>"""
-    return """<svg viewBox="0 0 358 122">${cloud("cl1", 40, 30, 1f)}${cloud("cl2", 220, 46, .75f)}${if (night) "" else bird("bd1", 40) + bird("bd2", 62)}</svg>"""
+    return """<svg viewBox="0 0 358 122">${cloud("cl1", 40, 30, 1f)}${cloud("cl2", 220, 46, .75f)}${if (night > 0.5f) "" else bird("bd1", 40) + bird("bd2", 62)}</svg>"""
 }
 
 /** 大時鐘（網頁版 .clockbox）：Fredoka 58sp，旁邊小小的 AM／PM。 */

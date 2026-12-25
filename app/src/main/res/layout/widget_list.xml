@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/list_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <ImageView android:id="@+id/list_icon" android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="Lifa" />
+        <TextView
+        android:id="@+id/list_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="今天三件"
+        android:textColor="@color/wg_ink"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:layout_marginStart="7dp"
+        android:layout_weight="1"
+        android:maxLines="1"  />
+        <TextView
+        android:id="@+id/list_note"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0/3"
+        android:textColor="@color/wg_ink2"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/list_row1"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_row"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp">
+
+        <ImageView android:id="@+id/list_chk1" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_chk_off" android:contentDescription="做完了" />
+        <TextView
+        android:id="@+id/list_txt1"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="喝一杯水"
+        android:textColor="@color/wg_ink"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"  />
+        <TextView
+        android:id="@+id/list_tag1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="@color/wg_ink2"
+        android:textSize="11sp"
+        android:maxLines="1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/list_row2"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_row"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp">
+
+        <ImageView android:id="@+id/list_chk2" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_chk_off" android:contentDescription="做完了" />
+        <TextView
+        android:id="@+id/list_txt2"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="摸摸貓咪"
+        android:textColor="@color/wg_ink"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"  />
+        <TextView
+        android:id="@+id/list_tag2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="@color/wg_ink2"
+        android:textSize="11sp"
+        android:maxLines="1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/list_row3"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_row"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp">
+
+        <ImageView android:id="@+id/list_chk3" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_chk_off" android:contentDescription="做完了" />
+        <TextView
+        android:id="@+id/list_txt3"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="畫三條線"
+        android:textColor="@color/wg_ink"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"  />
+        <TextView
+        android:id="@+id/list_tag3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="@color/wg_ink2"
+        android:textSize="11sp"
+        android:maxLines="1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/list_row4"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_row"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp">
+
+        <ImageView android:id="@+id/list_chk4" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/widget_chk_off" android:contentDescription="做完了" />
+        <TextView
+        android:id="@+id/list_txt4"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="深呼吸三次"
+        android:textColor="@color/wg_ink"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"  />
+        <TextView
+        android:id="@+id/list_tag4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="@color/wg_ink2"
+        android:textSize="11sp"
+        android:maxLines="1" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/list_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:text="今天都做完了。剩下的時間是你的。"
+        android:textColor="@color/wg_ink2"
+        android:textSize="14sp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:visibility="gone"  />
+</LinearLayout>

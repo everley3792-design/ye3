@@ -68,6 +68,9 @@ object PicStore {
 
     fun init(context: Context) { app = context.applicationContext }
 
+    /** 照片最長邊留多少（設定裡的「照片留大一點」） */
+    @Volatile var maxEdge = 1440
+
     val dir: File get() = File(app.filesDir, "pics").apply { mkdirs() }
     fun file(uri: String): File = File(dir, uri.removePrefix("pic:").replace(Regex("[^A-Za-z0-9._-]"), ""))
 
@@ -129,7 +132,7 @@ object PicStore {
         return "pic:$name"
     }
 
-    fun save(context: Context, uri: Uri, edge: Int = 1440): String? = load(context, uri, edge)?.let { saveBitmap(it) }
+    fun save(context: Context, uri: Uri, edge: Int = maxEdge): String? = load(context, uri, edge)?.let { saveBitmap(it) }
 
     /** 小頭像：置中裁成正方形，直接放在資料表裡（毛孩、OC、居民用）。 */
     fun encode(context: Context, uri: Uri, edge: Int = 420): String? = runCatching {

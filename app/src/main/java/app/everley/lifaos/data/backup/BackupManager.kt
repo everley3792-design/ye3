@@ -3,6 +3,7 @@ package app.everley.lifaos.data.backup
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.room.withTransaction
 import app.everley.lifaos.BuildConfig
 import app.everley.lifaos.data.local.LifaJson
@@ -10,6 +11,7 @@ import app.everley.lifaos.data.local.seed.EverleySeed
 import app.everley.lifaos.data.repository.LifaRepository
 import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -35,6 +37,7 @@ data class ImportReport(
  * 透過 Storage Access Framework 的 Uri 讀寫，完全不需要廣域檔案權限。
  */
 class BackupManager(private val context: Context, private val repo: LifaRepository) {
+    private val FOLDER_PREFIX = "LifaOS-自動備份-"
 
     suspend fun exportJson(): String {
         // exportJson() 是 suspend，先在 suspend 範圍內收集，再交給（非 suspend 的）buildJsonObject
@@ -109,6 +112,34 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         }
         repo.prefs.markBackupDone()
         return repo.tables.size
+    }
+
+    /** 選好的資料夾，今天還沒放過就放一份。@return 檔名；不用放或沒選資料夾就是 null */
+    suspend fun folderBackupIfNeeded(force: Boolean = false): String? {
+        return folderLock.withLock {
+            val p = repo.prefs.current()
+            if (p.backupTree.isBlank() || !force && TimeUtil.dateOf(p.backupTreeAt) == TimeUtil.today()) null else folderBackup(Uri.parse(p.backupTree))
+        }
+    }
+
+    private val folderLock = kotlinx.coroutines.sync.Mutex()
+
+    /** 完整備份（資料、照片、錄音）放進資料夾，留最近 7 份。只會刪自己建立的舊檔，資料夾裡別的東西不碰。 */
+    private suspend fun folderBackup(tree: Uri): String = withContext(Dispatchers.IO) {
+        val cr = context.contentResolver
+        val root = DocumentsContract.getTreeDocumentId(tree)
+        val name = "$FOLDER_PREFIX${TimeUtil.todayKey()}.zip"
+        val kids = ArrayList<Pair<String, String>>()
+        cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, root), arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+            ?.use { c -> while (c.moveToNext()) kids += c.getString(0) to c.getString(1).orEmpty() }
+        val old = kids.firstOrNull { it.second == name }
+        val target = if (old != null) DocumentsContract.buildDocumentUriUsingTree(tree, old.first)
+        else DocumentsContract.createDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, root), "application/zip", name) ?: throw IllegalStateException("這個資料夾寫不進去")
+        exportTo(target)
+        kids.filter { it.second.startsWith(FOLDER_PREFIX) && it.second != name }.sortedByDescending { it.second }.drop(6)
+            .forEach { runCatching { DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, it.first)) } }
+        repo.prefs.markTreeBackup()
+        name
     }
 
     /** 分享用匯出：只留任務、商城、扭蛋、規則這些模板；日記、心情、帳本、對話、角色等私人紀錄全部拿掉。 */

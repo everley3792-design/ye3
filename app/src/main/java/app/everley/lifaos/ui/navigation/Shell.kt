@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ import app.everley.lifaos.ui.components.CountBadge
 import app.everley.lifaos.ui.components.LifaIcon
 import app.everley.lifaos.ui.components.rememberTapFeedback
 import app.everley.lifaos.ui.theme.Fredoka
+import app.everley.lifaos.ui.pad.padTrap
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.ui.screens.common.rows
@@ -176,7 +178,7 @@ private fun GuideKey(key: String, label: String, onClick: (() -> Unit)?, icon: S
     Row(
         Modifier.defaultMinSize(minHeight = 46.dp).clip(RoundedCornerShape(50)).background(if (hint) Color.Transparent else p.surface)
             .then(if (onClick != null) Modifier.pressable(onClick, cue) else Modifier)
-            .padding(start = 6.dp, end = 14.dp)
+            .padding(start = 6.dp, end = if (LocalWide.current) 9.dp else 14.dp)
             .graphicsLayer { alpha = if (hint) 0.85f else 1f },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -187,6 +189,67 @@ private fun GuideKey(key: String, label: String, onClick: (() -> Unit)?, icon: S
         Spacer(Modifier.width(7.dp))
         Text(label, style = MaterialTheme.typography.labelLarge, color = p.ink)
         if (badge > 0) { Spacer(Modifier.width(4.dp)); CountBadge(badge) }
+    }
+}
+
+/** 橫放（或平板）時左右分欄：左邊是固定的一欄，右邊是目前的 App。 */
+val LocalWide = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** 長按區域圖示：直接列出裡面的 App。 */
+fun hubMenu(ctx: android.content.Context, hubId: String, open: (String) -> Unit): List<app.everley.lifaos.ui.components.QuickItem> =
+    NavMemory.ordered(ctx, hubId).map { a -> app.everley.lifaos.ui.components.QuickItem(a.name, a.icon, hexColor(a.colorHex)) { open(a.id) } }
+
+/**
+ * 橫放時左邊那一欄，像掌機的主選單：名片、錢、時鐘、八個區域，最下面是按鍵指引。
+ * 右邊換 App 的時候這一欄不動。
+ */
+@Composable
+fun SideDock(
+    vm: LifaViewModel, currentHub: String?, inApp: Boolean, homeBadge: Int, badges: Map<String, Int>,
+    onHub: (String) -> Unit, open: (String) -> Unit, onBack: () -> Unit, onRing: () -> Unit, onHome: () -> Unit,
+) {
+    val p = LifaTheme.colors
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val player by vm.player.collectAsStateWithLifecycle()
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    val now = app.everley.lifaos.ui.screens.common.rememberNow(true, 15_000)
+    val dt = remember(now / 60_000) { java.time.LocalDateTime.now() }
+    Column(Modifier.width(262.dp).padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(p.surface).pressable({ open("passport") }, onLong = { open("passport/avatar") })
+                .padding(start = 3.dp, end = 12.dp, top = 3.dp, bottom = 3.dp).semantics { contentDescription = "我的護照，長按換頭像" },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            app.everley.lifaos.ui.components.MeAvatar(player, 38.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(player.nickname, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text("%d:%02d".format(dt.hour, dt.minute), style = MaterialTheme.typography.titleLarge.copy(fontFamily = Fredoka, fontWeight = FontWeight.Bold), color = p.ink)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            CurrencyPill("bells", player.bells, p.orange, p.inkOf(p.wood), Currency.bells)
+            CurrencyPill("ticket", player.tickets, p.indigo, p.inkOf(p.indigo), Currency.tickets)
+            Spacer(Modifier.weight(1f))
+            SmallRound(if (prefs.sound) "sound" else "mute", if (prefs.sound) "關閉音效" else "開啟音效", p.surface, p.ink) { vm.exec { vm.prefsStore.setSound(!prefs.sound) } }
+            SmallRound("umbrella", "逃離現實 3 分鐘", p.mix(p.ice, 0.22f), p.inkOf(p.ice)) { open("escape") }
+        }
+        Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(top = 6.dp), verticalArrangement = Arrangement.Center) {
+            AppRegistry.availableHubs.chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEachIndexed { i, h ->
+                        val n = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                            if (h.id == currentHub) Box(Modifier.padding(top = 1.dp).size(58.dp).border(3.5.dp, p.sel2, RoundedCornerShape(21.dp)))
+                            app.everley.lifaos.ui.components.AppTile(h.name, h.icon, hexColor(h.colorHex), { onHub(h.id) }, badge = n, tileSize = 48.dp, description = "${h.name}：${h.desc}", phase = i, art = h.id, menu = hubMenu(ctx, h.id, open))
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK)
+            GuideKey("Y", "工具", onRing, cue = Cue.POP)
+            if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", { open("escape") })
+        }
     }
 }
 
@@ -210,7 +273,7 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
     ) {
         val ring: Dp = 300.dp
         Box(
-            Modifier.size(ring).graphicsLayer { scaleX = open; scaleY = open; alpha = open.coerceIn(0f, 1f) }.clip(CircleShape).background(p.surface.copy(alpha = 0.9f)),
+            Modifier.size(ring).graphicsLayer { scaleX = open; scaleY = open; alpha = open.coerceIn(0f, 1f) }.clip(CircleShape).background(p.surface.copy(alpha = 0.9f)).padTrap(),
             contentAlignment = Alignment.Center,
         ) {
             items.forEachIndexed { i, it ->

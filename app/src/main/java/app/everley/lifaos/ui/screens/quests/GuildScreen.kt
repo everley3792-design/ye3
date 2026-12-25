@@ -71,6 +71,7 @@ import app.everley.lifaos.ui.components.LifaProgressBar
 import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.PillToggle
 import app.everley.lifaos.ui.components.SectionHeader
+import app.everley.lifaos.ui.components.quickHold
 import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.list
@@ -296,7 +297,13 @@ fun QuestCard(
     val skill = skills.firstOrNull { it.id == plan.prim }
     val strip = plan.tags.firstOrNull()?.let { LifaTags.get(it)?.colorHex }?.let { app.everley.lifaos.ui.theme.hexColor(it) } ?: LifaTheme.app
     val shape = RoundedCornerShape(26.dp)
-    Box(Modifier.fillMaxWidth().then(if (recommended != null) Modifier.border(3.dp, p.sel, shape) else Modifier).clip(shape).background(if (res != null && res in plan.tags) p.mix(p.star, 0.14f) else p.surface)) {
+    val menu = if (lockReason != null) emptyList() else buildList {
+        add(app.everley.lifaos.ui.components.QuickItem(if (q.target > 1) "進度 +1" else "做完了", "check", p.leaf, onStamp))
+        if (onStarter != null) add(app.everley.lifaos.ui.components.QuickItem("陪我開始 5 分鐘", "bolt", p.star, onStarter))
+        add(app.everley.lifaos.ui.components.QuickItem("改天再試", "leaf", p.ice, onLater))
+        if (onEdit != null) add(app.everley.lifaos.ui.components.QuickItem("編輯", "edit", p.orange, onEdit))
+    }
+    Box(Modifier.fillMaxWidth().quickHold(q.title, menu).then(if (recommended != null) Modifier.border(3.dp, p.sel, shape) else Modifier).clip(shape).background(if (res != null && res in plan.tags) p.mix(p.star, 0.14f) else p.surface)) {
         Box(Modifier.padding(top = 14.dp).width(6.dp).height(48.dp).clip(RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)).background(strip.copy(alpha = 0.9f)))
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Top) {
             if (lockReason == null) app.everley.lifaos.ui.screens.home.QCheck(false, if (q.target > 1) "${q.progress}" else "", onStamp)

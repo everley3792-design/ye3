@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -108,6 +109,9 @@ private val BODY_PEACE = listOf(
 
 // ───────────────────────────── 鎖 ─────────────────────────────
 
+/** 手機本來的解鎖方式都可以：指紋、臉，或手機的圖形、密碼。 */
+private const val PHONE_LOCK = BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+
 private fun Context.findActivity(): FragmentActivity? {
     var c: Context? = this
     while (c is ContextWrapper) { if (c is FragmentActivity) return c; c = c.baseContext }
@@ -126,17 +130,17 @@ fun PinGate(vm: LifaViewModel, content: @Composable () -> Unit) {
     var buf by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf("") }
     val canBio = remember(prefs.biometricEnabled) {
-        prefs.biometricEnabled && BiometricManager.from(ctx).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
+        prefs.biometricEnabled && BiometricManager.from(ctx).canAuthenticate(PHONE_LOCK) == BiometricManager.BIOMETRIC_SUCCESS
     }
     fun bio() {
         val act = ctx.findActivity() ?: return
         val prompt = BiometricPrompt(act, ContextCompat.getMainExecutor(act), object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { vm.unlockHaven() }
         })
-        prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("打開安全屋").setNegativeButtonText("改用 PIN").setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK).build())
+        prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("打開 Lifa").setAllowedAuthenticators(PHONE_LOCK).build())
     }
     LaunchedEffect(canBio) { if (canBio) bio() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         LifaIcon("lock", null, size = 40.dp, tint = p.inkOf(p.leaf))
         Text("這裡是你的私密空間", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
         Hint("輸入 PIN 碼", Modifier.padding(top = 4.dp))

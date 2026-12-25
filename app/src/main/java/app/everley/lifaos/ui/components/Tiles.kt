@@ -74,18 +74,23 @@ fun AppTile(
     phase: Int = 0,
     /** 彩色方塊專用的插畫圖示（assets/icons.json 的 tile） */
     art: String = "",
+    /** 長按的選單 */
+    menu: List<QuickItem> = emptyList(),
 ) {
     val p = LifaTheme.colors
     val source = remember { MutableInteractionSource() }
     val spot = remember { arrayOf(Offset.Zero) }
     val feedback = rememberTapFeedback(Cue.OPEN)
     val idle = rememberLoop(0f, 1f, 4400, reverse = false, linear = true, delayMs = listOf(400, 1700, 3000)[phase % 3])
+    val quick = if (menu.isEmpty()) null else rememberQuick(label, menu, common = false)
     Column(
         modifier
+            .then(if (quick != null) Modifier.quickDraw(quick) else Modifier)
             .clickable(interactionSource = source, indication = null, role = Role.Button) {
                 feedback()
                 if (art.isEmpty()) onClick() else Launcher.req.value = Launcher.Req(spot[0], color, art, onClick)
             }
+            .then(if (quick != null) Modifier.quickTouch(quick) else Modifier)
             .semantics { contentDescription = description }
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

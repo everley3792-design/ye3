@@ -41,18 +41,19 @@ val LocalLifaSizes = staticCompositionLocalOf { LifaSizes(minTouch = 48.dp, bigT
 
 /**
  * Lifa OS 主題：三種免費主題（島嶼晨光／蜜桃午後／黃昏星空）＋低刺激模式。
- * fontScale：1.0 標準、1.15 大、1.3 特大。
+ * fontScale：1.0 標準、1.15 大、1.3 特大。anim：動畫可以和低刺激模式分開關。
  */
 @Composable
 fun LifaTheme(
     mode: ThemeMode = ThemeMode.NOOK,
     lowStim: Boolean = false,
     fontScale: Float = 1f,
+    anim: Boolean = !lowStim,
     content: @Composable () -> Unit,
 ) {
     val base = paletteFor(mode)
     val colors = remember(mode, lowStim) { if (lowStim) base.calmed() else base }
-    val motion = remember(lowStim) { LifaMotion(enabled = !lowStim, scale = if (lowStim) 0f else 1f) }
+    val motion = remember(anim) { LifaMotion(enabled = anim, scale = if (anim) 1f else 0f) }
     val sizes = remember(lowStim) {
         if (lowStim) LifaSizes(minTouch = 56.dp, bigTouch = 64.dp, gutter = 18.dp, gap = 14.dp)
         else LifaSizes(minTouch = 44.dp, bigTouch = 56.dp, gutter = 16.dp, gap = 12.dp)

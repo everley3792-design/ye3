@@ -182,6 +182,8 @@ fun Chip(
     count: Int = 0,
     /** 底色由外面的滑動膠囊來畫 */
     bare: Boolean = false,
+    /** 長按的選單；空的就沒有 */
+    menu: List<QuickItem> = emptyList(),
 ) {
     val p = LifaTheme.colors
     val feedback = rememberTapFeedback()
@@ -189,13 +191,16 @@ fun Chip(
     val ctx = LocalContext.current
     val bg by animateColorAsState(if (bare) Color.Transparent else if (selected) chipOnColor() else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface, tween(LifaTheme.motion.ms(140)), label = "bg")
     val fg = if (selected) (if (p.isDark) p.onStar else Color.White) else p.ink2
+    val quick = if (menu.isEmpty()) null else rememberQuick(text, menu, common = false)
     Row(
         modifier = modifier
+            .then(if (quick != null) Modifier.quickDraw(quick) else Modifier)
             .squish(source, 0.92f)
             .defaultMinSize(minHeight = 38.dp)
             .clip(RoundedCornerShape(50))
             .background(bg)
             .clickable(interactionSource = source, indication = null, role = Role.Tab) { if (bare) app.everley.lifaos.audio.Haptics.tick(ctx) else feedback(); onClick() }
+            .then(if (quick != null) Modifier.quickTouch(quick) else Modifier)
             .padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

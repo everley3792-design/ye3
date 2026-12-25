@@ -2,6 +2,10 @@
 package app.everley.lifaos.ui.screens.home
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -120,25 +124,50 @@ internal val ROUTE_OF = mapOf("form" to "tea/forms", "look" to "passport", "remi
 
 /** 整理首頁：每一區的 App 可以往前移、收起來。收起來只是不顯示，資料都在，搜尋也找得到。 */
 @Composable
-fun ArrangeSheet(onClose: () -> Unit) {
+fun ArrangeSheet(vm: app.everley.lifaos.ui.LifaViewModel, onClose: () -> Unit) {
     val p = LifaTheme.colors
     val ctx = LocalContext.current
     var hub by rememberSaveable { mutableStateOf(Hubs.all.first().id) }
+    var tab by rememberSaveable { mutableStateOf("order") }
     NavMemory.watch(ctx)
     TeaSheet(onClose) {
         Text("整理 App", style = MaterialTheme.typography.titleLarge, color = p.ink)
-        Text("往前移的會排在前面；收起來的不會不見，搜尋還是找得到。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(vertical = 6.dp))
+        app.everley.lifaos.ui.components.SegTabs(listOf(app.everley.lifaos.ui.components.ChipOption("order", "順序"), app.everley.lifaos.ui.components.ChipOption("folder", "資料夾")), tab, { tab = it })
+        if (tab == "folder") { FolderShelf(vm); return@TeaSheet }
+        Text("按住右邊的把手上下拖就能換順序；收起來的不會不見，搜尋還是找得到。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(vertical = 6.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Hubs.all.forEach { h -> Chip(h.name, hub == h.id, { hub = h.id }) } }
         val list = NavMemory.ordered(ctx, hub, includeHidden = true)
+        var drag by remember { mutableStateOf("") }
+        var dy by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+        val rowPx = with(androidx.compose.ui.platform.LocalDensity.current) { 66.dp.toPx() }
         Column(Modifier.heightIn(max = 430.dp).fillMaxHeight(0.62f)) {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), userScrollEnabled = drag.isEmpty()) {
                 items(list, key = { it.id }) { a ->
                     val hid = NavMemory.isHidden(ctx, a.id)
-                    Row(Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.surface).padding(10.dp).graphicsLayer { alpha = if (hid) 0.5f else 1f }, verticalAlignment = Alignment.CenterVertically) {
+                    val mine = drag == a.id
+                    Row(
+                        (if (mine) Modifier else Modifier.animateItem()).fillMaxWidth().height(58.dp).graphicsLayer { alpha = if (hid) 0.5f else 1f; if (mine) { translationY = dy; scaleX = 1.03f; scaleY = 1.03f; shadowElevation = 10f; shape = RoundedCornerShape(24.dp); clip = true } }
+                            .clip(RoundedCornerShape(24.dp)).background(if (mine) p.note else p.surface).padding(start = 10.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         LifaIcon(a.icon, null, size = 32.dp, tint = hexColor(a.colorHex)); Spacer(Modifier.width(12.dp))
                         Text(a.name, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f))
-                        NookButton("往前", { NavMemory.moveUp(ctx, hub, a.id) }, kind = ButtonKind.GHOST, small = true, enabled = list.first().id != a.id)
                         NookButton(if (hid) "放回來" else "收起來", { NavMemory.setHidden(ctx, a.id, !hid) }, kind = if (hid) ButtonKind.LEAF else ButtonKind.SOFT, small = true)
+                        Box(
+                            Modifier.size(48.dp).pointerInput(a.id, hub) {
+                                detectVerticalDragGestures(
+                                    onDragStart = { drag = a.id; dy = 0f; app.everley.lifaos.audio.Haptics.tap(ctx) },
+                                    onDragEnd = { drag = ""; dy = 0f; app.everley.lifaos.audio.Haptics.tick(ctx) }, onDragCancel = { drag = ""; dy = 0f },
+                                ) { ch, d ->
+                                    ch.consume(); dy += d
+                                    val ids = NavMemory.ordered(ctx, hub, includeHidden = true).map { it.id }.toMutableList()
+                                    val i = ids.indexOf(a.id)
+                                    val to = if (dy > rowPx * 0.55f) i + 1 else if (dy < -rowPx * 0.55f) i - 1 else i
+                                    if (to != i && to in ids.indices) { ids.removeAt(i); ids.add(to, a.id); NavMemory.setOrder(ctx, hub, ids); dy -= (to - i) * rowPx; app.everley.lifaos.audio.Haptics.tick(ctx); SoundFx.step(to) }
+                                }
+                            }.semantics { contentDescription = "拖動${a.name}換順序" },
+                            contentAlignment = Alignment.Center,
+                        ) { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { repeat(3) { Box(Modifier.size(20.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(p.ink3)) } } }
                     }
                 }
             }

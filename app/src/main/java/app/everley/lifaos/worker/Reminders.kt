@@ -41,12 +41,20 @@ object Reminders {
             val day = runCatching { LocalDate.parse(r.d("date")) }.getOrNull() ?: return emptyList()
             return when (d) { day.minusDays(1) -> listOf(d.atTime(20, 0)); day -> listOf(d.atTime((times(r).firstOrNull() ?: LocalTime.of(11, 0)).minusHours(2).let { if (it.hour < 7) LocalTime.of(7, 0) else it })); else -> emptyList() }
         }
+        // 「等一下提醒我」：只響一次
+        if (r.tag == "once") return if (r.d("date") == d.toString()) times(r).map { d.atTime(it) } else emptyList()
         val days = r.d("days").split(',').filter { it.isNotBlank() }
         if (days.isNotEmpty() && d.dayOfWeek.value.toString() !in days) return emptyList()
         return times(r).map { d.atTime(it) }
     }
 
     fun next(list: List<RecordEntity>, from: LocalDateTime): Due? = (0L..60L).firstNotNullOfOrNull { i -> val d = from.toLocalDate().plusDays(i); list.flatMap { r -> on(r, d).filter { it.isAfter(from) }.map { Due(r, it) } }.minByOrNull { it.at } }
+
+    /** 幾分鐘後提醒一次。 */
+    fun once(title: String, minutes: Int): RecordEntity {
+        val at = LocalDateTime.now().plusMinutes(minutes.toLong())
+        return RecordEntity(TimeUtil.newId("rm"), Rec.REMIND, title = title.trim().take(40).ifBlank { "剛剛那件事" }, tag = "once", at = TimeUtil.nowIso()).with("date" to at.toLocalDate().toString(), "times" to "%02d:%02d".format(at.hour, at.minute))
+    }
 
     fun logId(r: RecordEntity, at: LocalDateTime) = "md_${r.id}_${at.toLocalDate()}_${"%02d%02d".format(at.hour, at.minute)}"
 
@@ -79,6 +87,8 @@ object Reminders {
                 val id = logId(r, at)
                 if (dao.getById(id) == null) post(c, r, at, hide)
             }
+            // 響過的一次性提醒，隔兩天自己收走
+            if (r.tag == "once" && runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.isBefore(now.toLocalDate().minusDays(1)) == true) dao.delete(r)
         }
     }
 
@@ -86,7 +96,7 @@ object Reminders {
         val id = ID_BASE + (r.id.hashCode() and 0x1FF)
         val visit = r.tag == "visit"
         val key = logId(r, at)
-        val b = NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
+        val b = NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setOnlyAlertOnce(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentTitle(if (hide) "Lifa" else if (visit) "回診提醒" else r.title)
             .setContentText(if (hide) "有一件小事要記得" else if (visit) "${if (r.d("date") == at.toLocalDate().toString()) "今天" else "明天"} ${r.d("times")}　${r.title}" else r.body.ifBlank { "時間到了" })
             .setVisibility(if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
@@ -101,6 +111,7 @@ object Reminders {
     suspend fun done(repo: LifaRepository, key: String) {
         val rid = key.removePrefix("md_").substringBeforeLast('_').substringBeforeLast('_')
         val r = repo.database.recordDao().getById(rid)
+        if (r?.tag == "once") repo.save(r.copy(state = "off"))
         repo.save(RecordEntity(key, Rec.CARE, title = r?.title.orEmpty(), refId = rid, tag = if (r?.tag == "med") "med" else "remind", at = TimeUtil.nowIso()))
     }
 

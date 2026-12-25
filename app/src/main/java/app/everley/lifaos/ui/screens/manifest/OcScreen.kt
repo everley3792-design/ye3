@@ -2,6 +2,8 @@
 package app.everley.lifaos.ui.screens.manifest
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +59,15 @@ import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 
+/** 連到這個角色（或物種）的作品，點一下打開那一張。圖只要在「作品」放一次。 */
+@Composable
+private fun WorkStrip(works: List<app.everley.lifaos.data.local.entity.RecordEntity>, open: (String) -> Unit) {
+    if (works.isEmpty()) return
+    androidx.compose.foundation.layout.Row(Modifier.padding(top = 10.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        works.take(12).forEach { w -> app.everley.lifaos.ui.components.Pic(w.images.first(), Modifier.size(74.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { open(w.id) }, edge = 220, description = w.title.ifBlank { "作品" }) }
+    }
+}
+
 /** OC 工作室：物種、角色與靈感題（扭蛋與遠征帶回來的也會出現在這裡）。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -66,6 +77,7 @@ fun OcScreen(scope: AppScope) {
     val species = vm.rows("species") { it.speciesDao().observeAll() }
     val ocs = vm.rows("ocs") { it.ocDao().observeAll() }
     val ideas = vm.rows("ocIdeas") { it.ocIdeaDao().observeAll() }
+    val works = vm.rows("rec_artwork") { it.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.ARTWORK) }.filter { it.images.isNotEmpty() }
     var tab by rememberSaveable { mutableStateOf("oc") }
     var idea by rememberSaveable { mutableStateOf("") }
     var editOc by remember { mutableStateOf<OcEntity?>(null) }
@@ -95,6 +107,7 @@ fun OcScreen(scope: AppScope) {
                             val line = listOf(species.firstOrNull { it.id == o.speciesId }?.name.orEmpty(), o.pronouns).filter { it.isNotBlank() }.joinToString("・")
                             if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = p.ink2)
                             if (o.personality.isNotBlank()) Text(o.personality, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 3)
+                            WorkStrip(works.filter { it.d("oc") == o.id }) { id -> scope.open("art/$id") }
                         }
                     }
                 }
@@ -108,6 +121,7 @@ fun OcScreen(scope: AppScope) {
                             Text(s.name + if (s.closedSpecies) "（封閉物種）" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
                             if (s.description.isNotBlank()) Text(s.description, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 4)
                             if (s.traits.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) { s.traits.forEach { TagChip(it) } }
+                            WorkStrip(works.filter { it.d("species") == s.id }) { id -> scope.open("art/$id") }
                             Hint("${ocs.count { it.speciesId == s.id }} 個角色")
                         }
                     }

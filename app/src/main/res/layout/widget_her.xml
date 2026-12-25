@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/her_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_tea_bg"
+    android:orientation="vertical"
+    android:padding="13dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/her_face"
+            android:layout_width="62dp"
+            android:layout_height="62dp"
+            android:contentDescription="霖蘅" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+        android:id="@+id/her_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="霖蘅"
+        android:textColor="@color/wg_ink"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+            <TextView
+        android:id="@+id/her_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="泡了桂花烏龍，第二泡最好喝，所以她在等你。"
+        android:textColor="@color/wg_ink"
+        android:textSize="13sp"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="3"  />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <TextView
+        android:id="@+id/her_pour"
+        android:layout_width="0dp"
+        android:layout_height="42dp"
+        android:text="倒一杯茶"
+        android:textColor="@color/wg_ink"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:layout_weight="1"
+        android:background="@drawable/widget_btn_row"
+        android:gravity="center"
+        android:maxLines="1" />
+        <TextView
+        android:id="@+id/her_open"
+        android:layout_width="0dp"
+        android:layout_height="42dp"
+        android:text="茶話"
+        android:textColor="@color/wg_on_mint"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:layout_weight="1"
+        android:layout_marginStart="7dp"
+        android:background="@drawable/widget_btn_mint"
+        android:gravity="center"
+        android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>

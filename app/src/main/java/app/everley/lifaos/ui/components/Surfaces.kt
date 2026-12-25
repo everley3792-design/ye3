@@ -122,9 +122,12 @@ fun LifaCard(
     accent: Color? = null,
     onClick: (() -> Unit)? = null,
     padding: PaddingValues = PaddingValues(16.dp),
+    /** 長按時，選單最上面放這張卡自己的動作 */
+    menu: List<QuickItem> = emptyList(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val p = LifaTheme.colors
+    val quick = rememberQuick(items = menu)
     val app = LifaTheme.app
     val bg = accent?.let { p.mix(it, if (p.isDark) 0.26f else 0.20f) } ?: p.surface
     val corner = (accent ?: app).copy(alpha = 0.13f)
@@ -132,6 +135,7 @@ fun LifaCard(
     Column(
         modifier
             .fillMaxWidth()
+            .quickDraw(quick)
             .then(if (onClick != null) Modifier.squish(source, 0.965f).focusRing(source, 26.dp, 1.dp) else Modifier)
             .clip(LifaShape.card)
             .background(bg)
@@ -145,6 +149,7 @@ fun LifaCard(
                 leaf(x0, y0, 34f * u, 128f); leaf(x0 - 4f * u, y0, 28f * u, 172f); leaf(x0, y0 + 3f * u, 28f * u, 84f)
             }
             .then(if (onClick != null) Modifier.clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick) else Modifier)
+            .quickTouch(quick)
             .padding(padding),
     ) { CompositionLocalProvider(LocalOnWhite provides (accent == null)) { content() } }
 }
@@ -190,6 +195,8 @@ fun ChoiceChipRow(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     accent: Color = LifaTheme.colors.mint,
+    /** 長按某一格要出現的選單 */
+    menu: ((String) -> List<QuickItem>)? = null,
 ) {
     val scroll = rememberScrollState()
     val spots = remember { androidx.compose.runtime.mutableStateMapOf<String, Pair<Int, Int>>() }
@@ -224,7 +231,7 @@ fun ChoiceChipRow(
             Chip(
                 o.label, o.value == selected, { app.everley.lifaos.audio.SoundFx.step(options.indexOf(o)); onSelect(o.value) },
                 Modifier.onPlaced { c -> val at = c.positionInParent().x.toInt() to c.size.width; if (spots[o.value] != at) spots[o.value] = at },
-                icon = o.icon, count = o.count, bare = true,
+                icon = o.icon, count = o.count, bare = true, menu = menu?.invoke(o.value).orEmpty(),
             )
         }
         Spacer(Modifier.width(2.dp))
@@ -323,13 +330,16 @@ fun ListRow(
     icon: String? = null,
     iconTint: Color = LifaTheme.colors.mint,
     onClick: (() -> Unit)? = null,
+    menu: List<QuickItem> = emptyList(),
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val p = LifaTheme.colors
+    val quick = rememberQuick(title, menu)
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
-        modifier.fillMaxWidth().then(if (onClick != null) Modifier.squish(source, 0.965f).focusRing(source, 29.dp, 1.dp) else Modifier).defaultMinSize(minHeight = 58.dp).clip(RoundedCornerShape(29.dp)).background(p.surface)
+        modifier.fillMaxWidth().quickDraw(quick).then(if (onClick != null) Modifier.squish(source, 0.965f).focusRing(source, 29.dp, 1.dp) else Modifier).defaultMinSize(minHeight = 58.dp).clip(RoundedCornerShape(29.dp)).background(p.surface)
             .then(if (onClick != null) Modifier.clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick) else Modifier)
+            .quickTouch(quick)
             .padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

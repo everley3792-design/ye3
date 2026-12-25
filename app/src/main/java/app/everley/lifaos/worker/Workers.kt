@@ -20,7 +20,7 @@ import app.everley.lifaos.data.repository.dueEvents
 import app.everley.lifaos.data.repository.randomPushAffirmation
 import app.everley.lifaos.data.repository.tickExpeditions
 import app.everley.lifaos.util.TimeUtil
-import app.everley.lifaos.widget.LifaQuickWidgetProvider
+import app.everley.lifaos.widget.LifaWidgets
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
@@ -33,7 +33,7 @@ class AffirmationWorker(context: Context, params: WorkerParameters) : CoroutineW
         val aff = c.repository.randomPushAffirmation() ?: return Result.success()
         LifaNotifications.postAffirmation(applicationContext, aff)
         c.prefs.setWidgetAffirmation(aff.id)
-        LifaQuickWidgetProvider.refreshAll(applicationContext)
+        LifaWidgets.refreshAll(applicationContext)
         return Result.success()
     }
 }
@@ -64,7 +64,8 @@ class PetReminderWorker(context: Context, params: WorkerParameters) : CoroutineW
         }
         ExpeditionWorker.checkNow(ctx)
         runCatching { Reminders.reschedule(ctx); Reminders.tea(ctx) }
-        LifaQuickWidgetProvider.refreshAll(ctx)
+        runCatching { c.backup.folderBackupIfNeeded() }
+        LifaWidgets.refreshAll(ctx)
         return Result.success()
     }
 }
@@ -114,7 +115,7 @@ class AlarmChainReceiver : BroadcastReceiver() {
                     c.repository.randomPushAffirmation()?.let {
                         LifaNotifications.postAffirmation(app, it)
                         c.prefs.setWidgetAffirmation(it.id)
-                        LifaQuickWidgetProvider.refreshAll(app)
+                        LifaWidgets.refreshAll(app)
                     }
                 }
                 WorkScheduler.scheduleAlarmChain(app, prefs.affIntervalMin)
@@ -209,7 +210,7 @@ class BootReceiver : BroadcastReceiver() {
                 TimerController.reattach(app)
                 ExpeditionWorker.checkNow(app)
                 Reminders.reschedule(app)
-                LifaQuickWidgetProvider.refreshAll(app)
+                LifaWidgets.refreshAll(app)
             } finally {
                 pending.finish()
             }

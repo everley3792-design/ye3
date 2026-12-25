@@ -44,6 +44,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -131,6 +132,14 @@ fun careAsk(ctx: Context, openApp: (String) -> Unit) {
 /** 給相機寫檔用的暫存位置。 */
 fun shotUri(ctx: Context): Uri { val f = File(ctx.cacheDir, "share").apply { mkdirs() }.let { File(it, "shot-${System.currentTimeMillis()}.jpg") }; return FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f) }
 
+/** 從別的地方帶進來的東西（長按卡片「貼到茶話」），打開寫貼文時拿走一次。 */
+object TeaShare {
+    private var text = ""
+    private var pics = emptyList<String>()
+    fun put(t: String, p: List<String>) { text = t; pics = p }
+    fun take(): Pair<String, List<String>> = (text to pics).also { text = ""; pics = emptyList() }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TeaCompose(d: TeaData, arg: String) {
@@ -161,6 +170,7 @@ fun TeaCompose(d: TeaData, arg: String) {
     var busy by remember { mutableStateOf(false) }
     var shot by remember { mutableStateOf<Uri?>(null) }
 
+    LaunchedEffect(Unit) { if (arg == "share") { val (t, l) = TeaShare.take(); if (t.isNotBlank() && text.isBlank()) text = t; if (l.isNotEmpty() && pics.isEmpty()) pics = l } }
     fun take(list: List<Uri>) { scope.launch { busy = true; val got = withContext(Dispatchers.IO) { list.mapNotNull { PicStore.save(ctx, it) } }; pics = (pics + got).take(if (kind == "story") 1 else 10).ifEmpty { pics }; if (kind == "story" && got.isNotEmpty()) pics = got.take(1); busy = false } }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { if (it.isNotEmpty()) take(it) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) shot?.let { take(listOf(it)) } }

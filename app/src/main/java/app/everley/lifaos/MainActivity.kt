@@ -35,6 +35,7 @@ import app.everley.lifaos.worker.LifaNotifications
 class MainActivity : FragmentActivity() {
     private val vm: LifaViewModel by viewModels()
     private val pendingRoute = mutableStateOf<String?>(null)
+    private lateinit var pad: app.everley.lifaos.ui.pad.PadFocus
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -44,14 +45,17 @@ class MainActivity : FragmentActivity() {
         // 音效等第一個畫面出來之後再合成，不跟開啟動畫搶 CPU
         window.decorView.postDelayed({ SoundFx.warmUp() }, 1800)
         preferHighRefresh()
+        pad = app.everley.lifaos.ui.pad.PadFocus(this).also { it.attach() }
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val prefs by vm.prefs.collectAsStateWithLifecycle()
             LaunchedEffect(prefs.hideRecents) { hideFromRecents(prefs.hideRecents) }
+            LaunchedEffect(prefs.padSwap, prefs.anim) { app.everley.lifaos.ui.pad.PadBus.swapAB = prefs.padSwap; app.everley.lifaos.ui.pad.PadBus.motion = prefs.anim }
             QuickHide(prefs.quickHide) { vm.lockHaven(); moveTaskToBack(true) }
-            LifaTheme(mode = prefs.theme, lowStim = prefs.lowStim, fontScale = prefs.fontScale) {
+            LifaTheme(mode = prefs.theme, lowStim = prefs.lowStim, fontScale = prefs.fontScale, anim = prefs.anim) {
                 NotificationPermissionOnce()
-                LifaNavHost(vm, pendingRoute.value, onRouteHandled = { pendingRoute.value = null })
+                val host: @Composable () -> Unit = { LifaNavHost(vm, pendingRoute.value, onRouteHandled = { pendingRoute.value = null }) }
+                if (prefs.lockAll) app.everley.lifaos.ui.components.PaperBackground { app.everley.lifaos.ui.screens.safe.PinGate(vm, host) } else host()
             }
         }
     }
@@ -89,7 +93,13 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         vm.onResume()
+        pad.resume()
     }
+
+    override fun onPause() { pad.pause(); super.onPause() }
+
+    /** 畫面自己沒有用到的手把按鍵，交給 PadFocus（A 確認、B 返回、Y 工具輪、X 避難、L／R 換分頁）。 */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean = super.dispatchKeyEvent(event) || pad.onKey(window.decorView, event)
 
     /** 把 action／路由換成要打開的 App；有些 action 會順手做一件事（例如直接開起步鐘）。 */
     private fun handleIntent(intent: Intent?) {

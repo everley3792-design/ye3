@@ -72,6 +72,21 @@ data class UserPrefs(
     val quickHide: String = "off",
     /** 離開幾分鐘後重新上鎖；0 是馬上 */
     val relockMin: Int = 5,
+    /** 動畫；低刺激模式打開時會先一起關掉，之後可以單獨打開 */
+    val anim: Boolean = true,
+    /** 打開 App 時各自的小音 */
+    val appSounds: Boolean = true,
+    /** 首頁下雨的日子有很小聲的雨聲 */
+    val rainSound: Boolean = true,
+    /** 任天堂手把：A 在右邊確認、B 在下面返回 */
+    val padSwap: Boolean = false,
+    /** 每天自動備份到你選的資料夾（系統給的資料夾網址；空字串＝沒有） */
+    val backupTree: String = "",
+    val backupTreeAt: String = "",
+    /** 整個 App 都要解鎖才能看（預設只鎖茶話、日記、安全屋） */
+    val lockAll: Boolean = false,
+    /** 新放進來的照片留大一點的尺寸 */
+    val bigPhotos: Boolean = false,
 ) {
     val hasPin: Boolean get() = pinHash.isNotBlank()
 }
@@ -107,6 +122,15 @@ class UserPrefsDataStore(private val context: Context) {
         val privateNotify = booleanPreferencesKey("private_notify")
         val quickHide = stringPreferencesKey("quick_hide")
         val relockMin = intPreferencesKey("relock_min")
+        val anim = booleanPreferencesKey("anim")
+        val beforeLow = stringPreferencesKey("before_low")
+        val appSounds = booleanPreferencesKey("app_sounds")
+        val rainSound = booleanPreferencesKey("rain_sound")
+        val padSwap = booleanPreferencesKey("pad_swap")
+        val backupTree = stringPreferencesKey("backup_tree")
+        val backupTreeAt = stringPreferencesKey("backup_tree_at")
+        val lockAll = booleanPreferencesKey("lock_all")
+        val bigPhotos = booleanPreferencesKey("big_photos")
         val legacyFolders = stringSetPreferencesKey("aff_folders")
     }
 
@@ -114,7 +138,8 @@ class UserPrefsDataStore(private val context: Context) {
         UserPrefs(
             theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.NOOK,
             lowStim = p[K.lowStim] ?: false,
-            sound = p[K.sound] ?: true,
+            // 舊版的低刺激模式會直接蓋掉音效；還沒存過「動畫」開關的，就照舊版的樣子
+            sound = (p[K.sound] ?: true) && !((p[K.lowStim] ?: false) && p[K.anim] == null),
             haptics = p[K.haptics] ?: true,
             noise = p[K.noise]?.let { runCatching { NoiseKind.valueOf(it) }.getOrNull() } ?: NoiseKind.OFF,
             energy = p[K.energy]?.let { runCatching { EnergyMode.valueOf(it) }.getOrNull() } ?: EnergyMode.STEADY,
@@ -141,13 +166,40 @@ class UserPrefsDataStore(private val context: Context) {
             privateNotify = p[K.privateNotify] ?: true,
             quickHide = p[K.quickHide] ?: "off",
             relockMin = p[K.relockMin] ?: 5,
+            anim = p[K.anim] ?: !(p[K.lowStim] ?: false),
+            appSounds = p[K.appSounds] ?: true,
+            rainSound = p[K.rainSound] ?: true,
+            padSwap = p[K.padSwap] ?: false,
+            backupTree = p[K.backupTree] ?: "",
+            backupTreeAt = p[K.backupTreeAt] ?: "",
+            lockAll = p[K.lockAll] ?: false,
+            bigPhotos = p[K.bigPhotos] ?: false,
         )
     }
 
     suspend fun current(): UserPrefs = prefs.first()
 
     suspend fun setTheme(v: ThemeMode) = context.lifaPrefs.edit { it[K.theme] = v.name }
-    suspend fun setLowStim(v: Boolean) = context.lifaPrefs.edit { it[K.lowStim] = v }
+    /** 低刺激是一個起點：打開時動畫、震動、音效一起關，之後每一項都可以單獨打開；關掉時回到原本的樣子。 */
+    suspend fun setLowStim(v: Boolean) = context.lifaPrefs.edit {
+        if (v == (it[K.lowStim] ?: false)) return@edit
+        if (v) {
+            it[K.beforeLow] = listOf(it[K.anim] ?: true, it[K.sound] ?: true, it[K.haptics] ?: true).joinToString("") { b -> if (b) "1" else "0" }
+            it[K.anim] = false; it[K.sound] = false; it[K.haptics] = false
+        } else {
+            val was = it[K.beforeLow] ?: "111"
+            it[K.anim] = was.getOrNull(0) != '0'; it[K.sound] = was.getOrNull(1) != '0'; it[K.haptics] = was.getOrNull(2) != '0'
+        }
+        it[K.lowStim] = v
+    }
+    suspend fun setAnim(v: Boolean) = context.lifaPrefs.edit { it[K.anim] = v }
+    suspend fun setAppSounds(v: Boolean) = context.lifaPrefs.edit { it[K.appSounds] = v }
+    suspend fun setRainSound(v: Boolean) = context.lifaPrefs.edit { it[K.rainSound] = v }
+    suspend fun setPadSwap(v: Boolean) = context.lifaPrefs.edit { it[K.padSwap] = v }
+    suspend fun setBackupTree(v: String) = context.lifaPrefs.edit { it[K.backupTree] = v; if (v.isBlank()) it.remove(K.backupTreeAt) }
+    suspend fun setLockAll(v: Boolean) = context.lifaPrefs.edit { it[K.lockAll] = v }
+    suspend fun setBigPhotos(v: Boolean) = context.lifaPrefs.edit { it[K.bigPhotos] = v }
+    suspend fun markTreeBackup() = context.lifaPrefs.edit { it[K.backupTreeAt] = TimeUtil.nowIso() }
     suspend fun setSound(v: Boolean) = context.lifaPrefs.edit { it[K.sound] = v }
     suspend fun setHaptics(v: Boolean) = context.lifaPrefs.edit { it[K.haptics] = v }
     suspend fun setNoise(v: NoiseKind) = context.lifaPrefs.edit { it[K.noise] = v.name }

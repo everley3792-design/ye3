@@ -70,6 +70,7 @@ object SvgParser {
     private val cache = java.util.concurrent.ConcurrentHashMap<String, SvgDoc>()
 
     fun cached(svg: String): SvgDoc? = cache[svg]
+    fun forget(svg: String) { cache.remove(svg) }
 
     /** 可以在任何執行緒呼叫；形狀也一起算好。 */
     fun parse(svg: String): SvgDoc = cache[svg] ?: doParse(svg).also { d -> d.root.prepare(); d.clips.values.forEach { it.prepare() }; cache[svg] = d }

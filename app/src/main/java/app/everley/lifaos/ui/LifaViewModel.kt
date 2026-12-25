@@ -20,7 +20,7 @@ import app.everley.lifaos.data.repository.guideSkip
 import app.everley.lifaos.data.repository.guideStart
 import app.everley.lifaos.data.repository.*
 import app.everley.lifaos.ui.components.LifaMessenger
-import app.everley.lifaos.widget.LifaQuickWidgetProvider
+import app.everley.lifaos.widget.LifaWidgets
 import app.everley.lifaos.worker.TimerController
 import app.everley.lifaos.worker.TimerEvent
 import kotlinx.coroutines.flow.Flow
@@ -205,7 +205,9 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         TimerController.load(app)
         viewModelScope.launch {
             prefs.collect { p ->
-                SoundFx.enabled = p.sound && !p.lowStim
+                SoundFx.enabled = p.sound
+                SoundFx.appSounds = p.appSounds
+                app.everley.lifaos.ui.components.PicStore.maxEdge = if (p.bigPhotos) 2600 else 1440
                 Haptics.enabled = p.haptics
                 if (p.noise != NoiseKind.OFF && NoisePlayer.playing.value != p.noise) NoisePlayer.play(p.noise)
             }
@@ -271,7 +273,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         m.letters.forEach { (who, subject) -> LifaMessenger.banner("$who 寄來一封信：「$subject」", "神秘信箱", "mail") }
         guideAdvance()
         runCatching { repo.teaScan() }
-        LifaQuickWidgetProvider.refreshAll(ctx)
+        LifaWidgets.refreshAll(ctx)
     }
 
     private suspend fun guideAdvance() {
@@ -317,7 +319,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         repo.tickExpeditions()
         runCatching { repo.teaTick() }
         TimerController.reattach(ctx)
-        viewModelScope.launch { kotlinx.coroutines.delay(8_000); runCatching { backup.snapshotIfNeeded(); if (app.everley.lifaos.util.TimeUtil.today().dayOfWeek == java.time.DayOfWeek.MONDAY) backup.cleanMedia() } }  // 每日快照等畫面穩了再寫
+        viewModelScope.launch { kotlinx.coroutines.delay(8_000); runCatching { backup.snapshotIfNeeded() }; runCatching { backup.folderBackupIfNeeded() }; runCatching { if (app.everley.lifaos.util.TimeUtil.today().dayOfWeek == java.time.DayOfWeek.MONDAY) backup.cleanMedia() } }  // 每日快照等畫面穩了再寫
         repo.guideEnsureInit()
         val p = repo.player.first()
         if (p.pendingWelcome.isNotBlank()) {

@@ -83,7 +83,7 @@ fun RemindScreen(scope: AppScope) {
                 ListRow(r.title, subtitle = "${d.monthValue} 月 ${d.dayOfMonth} 日 ${r.d("times")}" + if (n > 0) "・還有 $n 天" else if (n == 0L) "・今天" else "・看完了", icon = "calendar", onClick = { edit = r })
             }
         }
-        val rest = list.filter { it.tag != "visit" }
+        val rest = list.filter { it.tag != "visit" && it.tag != "once" }
         if (rest.isNotEmpty()) item { AddHeader("所有提醒", null) }
         rest.forEach { r -> item(key = "all_" + r.id) { ListRow(r.title, subtitle = r.d("times").split(',', '\n').filter { it.isNotBlank() }.joinToString("、") + if (r.state == "off") "・先停著" else "", icon = if (r.tag == "med") "pill" else "bell", onClick = { edit = r }) } }
         item { NookButton("排成一頁給醫師", { scope.open("weekly") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "scroll") }

@@ -121,6 +121,20 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
         }
     }
 
+    // 自動備份的資料夾：記住系統給的權限，換手機時整包帶走
+    val folderPick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) scope.launch {
+            busy = true
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                store.setBackupTree(uri.toString())
+                vm.backup.folderBackupIfNeeded(force = true)
+            }.onSuccess { LifaMessenger.banner("放進去了。之後每天會自動放一份，留最近 7 份", "自動備份", "folder") }
+                .onFailure { store.setBackupTree(""); LifaMessenger.banner("這個資料夾寫不進去，換一個試試", "自動備份", "folder") }
+            busy = false
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("設定", "sliders", onBack = onBack)
         ScreenList {
@@ -133,12 +147,42 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ThemeMode.entries.forEach { t -> PillToggle(t.label.substringBefore(' '), prefs.theme == t, { vm.setTheme(t) }, Modifier.weight(1f), icon = when (t) { ThemeMode.NOOK -> "sun"; ThemeMode.SWITCH -> "cup"; ThemeMode.TWILIGHT -> "moon" }) }
                     }
-                    ToggleRow("低刺激模式", prefs.lowStim, { vm.setLowStim(it) }, subtitle = "顏色變柔和、動畫全部停掉、按鈕變大、音效關閉", icon = "leaf")
-                    ToggleRow("音效", prefs.sound, { v -> vm.exec { store.setSound(v) } }, icon = "sound")
-                    ToggleRow("震動回饋", prefs.haptics, { v -> vm.exec { store.setHaptics(v) } }, icon = "bolt")
+                    ToggleRow("低刺激模式", prefs.lowStim, { vm.setLowStim(it) }, subtitle = "顏色變柔和、按鈕變大，動畫、音效、震動先一起關掉", icon = "leaf")
                     Text("字級", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(1f to "標準", 1.15f to "大", 1.3f to "特大").forEach { (v, l) -> PillToggle(l, kotlin.math.abs(prefs.fontScale - v) < 0.01f, { vm.exec { store.setFontScale(v) } }, Modifier.weight(1f)) }
+                    }
+                }
+            }
+
+            item { SectionHeader("手感") }
+            item {
+                LifaCard {
+                    if (prefs.lowStim) Hint("低刺激模式開著，下面每一項還是可以單獨打開。", Modifier.padding(start = 12.dp, bottom = 4.dp))
+                    ToggleRow("動畫", prefs.anim, { v -> vm.exec { store.setAnim(v) } }, icon = "sparkle")
+                    ToggleRow("音效", prefs.sound, { v -> vm.exec { store.setSound(v) } }, icon = "sound")
+                    if (prefs.sound) {
+                        ToggleRow("每個 App 有自己的開門聲", prefs.appSounds, { v -> vm.exec { store.setAppSounds(v) } }, icon = "bell")
+                        ToggleRow("雨天的雨聲", prefs.rainSound, { v -> vm.exec { store.setRainSound(v) } }, subtitle = "低電量的日子，首頁會有很小聲的雨。手機靜音或正在放音樂時不會響", icon = "rain")
+                    }
+                    ToggleRow("震動", prefs.haptics, { v -> vm.exec { store.setHaptics(v) } }, icon = "bolt")
+                    ToggleRow("任天堂手把", prefs.padSwap, { v -> vm.exec { store.setPadSwap(v) } }, subtitle = "打開後，右邊的 A 是確認、下面的 B 是返回", icon = "gamepad")
+                    Hint("手把：方向鍵移動、A 確認（按住是選單）、B 返回、X 避難、Y 工具輪、L／R 換分頁。手機橫放會變成左右兩欄。", Modifier.padding(start = 12.dp, top = 6.dp))
+                }
+            }
+
+            item { SectionHeader("桌面小工具") }
+            item {
+                LifaCard {
+                    listOf(
+                        Triple("霖蘅", "她現在在做什麼，可以直接倒一杯茶", "fan" to app.everley.lifaos.widget.HerWidget::class.java),
+                        Triple("今天三件", "不用打開 App，點圈圈就蓋章", "flag" to app.everley.lifaos.widget.TodayWidget::class.java),
+                        Triple("毛孩清單", "水、飼料、貓砂，做了就勾", "paw" to app.everley.lifaos.widget.PetsWidget::class.java),
+                        Triple("快速鍵", "肯定語、鈴錢、起步鐘、記一筆", "bolt" to app.everley.lifaos.widget.LifaQuickWidgetProvider::class.java),
+                    ).forEach { (n, d, w) ->
+                        ListRow(n, subtitle = d, icon = w.first, onClick = {
+                            if (!app.everley.lifaos.widget.LifaWidgets.pin(context, w.second)) LifaMessenger.banner("這支手機要自己放：長按桌面空白處，選「小工具」，找 Lifa OS", "桌面小工具", "phone")
+                        }, modifier = Modifier.padding(top = 4.dp), trailing = { app.everley.lifaos.ui.components.TagChip("放到桌面", icon = "plus", accent = p.mint) })
                     }
                 }
             }
@@ -170,7 +214,8 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                 LifaCard {
                     ListRow(if (prefs.hasPin) "已設定 PIN" else "還沒設定 PIN", subtitle = "安全屋、日記、茶話會先問 PIN；其他地方不用", icon = "lock", onClick = { pinSheet = true })
                     if (prefs.hasPin) {
-                        ToggleRow("也可以用指紋／臉部解鎖", prefs.biometricEnabled, { v -> vm.exec { store.setBiometric(v) } }, icon = "eye")
+                        ToggleRow("也可以用手機的解鎖方式", prefs.biometricEnabled, { v -> vm.exec { store.setBiometric(v) } }, subtitle = "指紋、臉，或手機的圖形鎖", icon = "eye")
+                        ToggleRow("整個 App 都上鎖", prefs.lockAll, { v -> vm.exec { store.setLockAll(v) } }, subtitle = "關著的時候，只鎖茶話、日記和安全屋", icon = "shield")
                         Text("離開多久之後重新上鎖", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(0 to "馬上", 5 to "5 分鐘", 60 to "1 小時").forEach { (m, l) -> PillToggle(l, prefs.relockMin == m, { vm.exec { store.setRelockMin(m) } }, Modifier.weight(1f)) } }
                         NookButton("拿掉 PIN", { vm.exec { store.setPin(""); LifaMessenger.banner("PIN 拿掉了，安全屋不再上鎖", "設定", "unlock") } }, kind = ButtonKind.GHOST, icon = "unlock")
@@ -208,6 +253,30 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                         NookButton("匯入", { importer.launch(arrayOf("application/zip", "application/json", "text/plain", "*/*")) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "upload", enabled = !busy)
                     }
                     Hint("匯入會用檔案裡的資料取代目前的資料，先匯出一份比較安心。", Modifier.padding(top = 6.dp))
+                }
+            }
+            item {
+                LifaCard {
+                    Text("每天自動備份到資料夾", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    if (prefs.backupTree.isBlank()) Hint("選一個資料夾，每天第一次打開就放一份完整備份進去，照片和錄音都在。選雲端硬碟同步的資料夾，換手機時就不怕。")
+                    else {
+                        val place = runCatching { android.net.Uri.decode(prefs.backupTree).substringAfterLast("/tree/").substringAfterLast(':').ifBlank { "手機儲存空間" } }.getOrDefault("選好的資料夾")
+                        val late = prefs.backupTreeAt.isBlank() || TimeUtil.dateOf(prefs.backupTreeAt)?.isBefore(TimeUtil.today().minusDays(3)) == true
+                        Hint(if (prefs.backupTreeAt.isBlank()) "資料夾：$place" else "資料夾：$place・上次放進去：${TimeUtil.friendly(prefs.backupTreeAt)}")
+                        if (late) Hint("好幾天沒有放成功，資料夾可能搬走了，重新選一次就好。")
+                    }
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NookButton(if (prefs.backupTree.isBlank()) "選資料夾" else "換一個", { folderPick.launch(null) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "folder", enabled = !busy)
+                        if (prefs.backupTree.isNotBlank()) {
+                            NookButton("現在放一份", { scope.launch { busy = true; val ok = runCatching { vm.backup.folderBackupIfNeeded(force = true) }.isSuccess; LifaMessenger.banner(if (ok) "放好了" else "沒有放成功，重新選一次資料夾試試", "自動備份", "folder"); busy = false } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "download", enabled = !busy)
+                            NookButton("停掉", { scope.launch { runCatching { context.contentResolver.releasePersistableUriPermission(android.net.Uri.parse(prefs.backupTree), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }; store.setBackupTree("") } }, kind = ButtonKind.GHOST, small = true)
+                        }
+                    }
+                }
+            }
+            item {
+                LifaCard {
+                    ToggleRow("照片留大一點", prefs.bigPhotos, { v -> vm.exec { store.setBigPhotos(v) } }, subtitle = "平常會縮成適合手機看的大小；打開後，新放的照片會比較清楚，也比較佔空間。相簿裡的原圖都不會動", icon = "image")
                 }
             }
             item {

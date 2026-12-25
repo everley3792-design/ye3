@@ -7,7 +7,7 @@ import android.content.Intent
 import app.everley.lifaos.LifaApp
 import app.everley.lifaos.data.repository.markEventDone
 import app.everley.lifaos.data.repository.receiveAffirmation
-import app.everley.lifaos.widget.LifaQuickWidgetProvider
+import app.everley.lifaos.widget.LifaWidgets
 import kotlinx.coroutines.launch
 
 /** 通知按鈕的處理：不需要打開 App 就能打卡、標記完成、控制計時器。 */
@@ -30,7 +30,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                             ACTION_AFF_RECEIVE -> if (id.isNotEmpty()) {
                                 c.repository.receiveAffirmation(id)
                                 c.prefs.setWidgetAffirmation(id)
-                                LifaQuickWidgetProvider.refreshAll(app)
+                                LifaWidgets.refreshAll(app)
                             }
                             ACTION_CARE_DONE -> if (id.isNotEmpty()) c.repository.markEventDone(id)
                             ACTION_BACKUP_LATER -> CareMemo.snoozeBackup(app, days = 3)

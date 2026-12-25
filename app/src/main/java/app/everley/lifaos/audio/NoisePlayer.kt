@@ -18,21 +18,26 @@ import kotlin.random.Random
  * 白噪音合成器：微雨、微風、小溪、森林、暖爐、深沉白噪。
  * 全部即時產生（AudioTrack 串流模式），不需要任何音檔；淡入淡出，避免突然的聲音嚇到人。
  */
-object NoisePlayer {
-    private const val RATE = 22050
-    private const val CHUNK = 1024
+object NoisePlayer : NoiseEngine("lifa-noise", 0.6f)
+
+/** 首頁雨天的背景雨聲，和白噪音分開，音量很小、慢慢進來。 */
+object RainAmbience : NoiseEngine("lifa-rain", 0.13f, slow = 6.0)
+
+open class NoiseEngine(private val label: String, level: Float, private val slow: Double = 1.0) {
     private val _playing = MutableStateFlow(NoiseKind.OFF)
     val playing: StateFlow<NoiseKind> = _playing.asStateFlow()
     @Volatile private var target = NoiseKind.OFF
-    @Volatile var volume: Float = 0.6f
+    @Volatile var volume: Float = level
     private var thread: Thread? = null
+    /** 還有聲音在出（包含正在淡出） */
+    val alive: Boolean get() = thread?.isAlive == true
 
     fun play(kind: NoiseKind) {
         if (kind == NoiseKind.OFF) { stop(); return }
         target = kind
         _playing.value = kind
         if (thread?.isAlive == true) return
-        thread = Thread({ loop() }, "lifa-noise").apply { isDaemon = true; start() }
+        thread = Thread({ loop() }, label).apply { isDaemon = true; start() }
     }
 
     fun stop() {
@@ -63,7 +68,7 @@ object NoisePlayer {
                 if (want != current && want != NoiseKind.OFF && gain <= 0.001) current = want
                 val goal = if (want == current && want != NoiseKind.OFF) volume.toDouble() else 0.0
                 for (i in 0 until CHUNK) {
-                    gain += (goal - gain) * 0.00035
+                    gain += (goal - gain) * 0.00035 / slow
                     val s = gen.sample(current) * gain
                     out[i] = (s * 26000).toInt().coerceIn(-32767, 32767).toShort()
                 }
@@ -147,5 +152,10 @@ object NoisePlayer {
                 NoiseKind.OFF -> 0.0
             }
         }
+    }
+
+    private companion object {
+        const val RATE = 22050
+        const val CHUNK = 1024
     }
 }

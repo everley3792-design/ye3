@@ -180,10 +180,10 @@ fun QuickInputBar(onSubmit: (String) -> Unit, modifier: Modifier = Modifier, pla
 
 /** 區域內的分頁列（例如「市集」裡的商城／扭蛋／冷靜箱／口袋／轉盤）。 */
 @Composable
-fun HubTabRow(tabs: List<TabItem>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+fun HubTabRow(tabs: List<TabItem>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier, menu: ((String) -> List<QuickItem>)? = null) {
     ChoiceChipRow(
         options = tabs.map { ChipOption(it.route, it.label, it.icon, it.badge) },
-        selected = selected, onSelect = onSelect, modifier = modifier,
+        selected = selected, onSelect = onSelect, modifier = modifier, menu = menu,
     )
 }
 

@@ -100,6 +100,7 @@ object NavMemory {
         val i = l.indexOf(id)
         if (i > 0) { l[i] = l[i - 1]; l[i - 1] = id; prefs(c).edit().putString("order_$hubId", l.joinToString(",")).apply(); layoutTick.intValue++ }
     }
+    fun setOrder(c: Context, hubId: String, ids: List<String>) { prefs(c).edit().putString("order_$hubId", ids.joinToString(",")).apply(); layoutTick.intValue++ }
     fun resetLayout(c: Context) { val e = prefs(c).edit().remove("hidden"); Hubs.all.forEach { e.remove("order_${it.id}") }; e.apply(); layoutTick.intValue++ }
 
     /** 打開過幾次：首頁的「常用」照這個排。 */
