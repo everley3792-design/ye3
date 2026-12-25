@@ -100,7 +100,7 @@ adb exec-out screencap -p > "$OUT/02_home_scrolled.png"
 i=10
 for r in guild timers bounty boss shop gacha vault pockets fortune craft bag expedition skills pass dex stamps titles vocab books \
          override shifting telekinesis tarot tulpa crystals oc calendar wallet pets affirm mailbox chronicle passport slipList \
-         sanctuary moodHistory escape garden room genesis settings safety weekly remind boat help; do
+         sanctuary moodHistory escape garden room genesis settings safety weekly remind boat help practice art batch desk; do
   adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE "$r" >/dev/null
   sleep 4
   adb exec-out screencap -p > "$OUT/${i}_$r.png"
@@ -168,6 +168,16 @@ go vault; tap_text "想買的東西，先放進來" || echo "MISS slow"; sleep 2
 go weekly; adb shell input swipe 540 1700 540 700 300; sleep 1; shot 116_weekly_b; for _ in 1 2 3; do tap_text "排成一頁給醫師" && break; adb shell input swipe 540 1700 540 900 300; sleep 1; done; sleep 2; shot 116_doctor; adb shell input keyevent 4; sleep 1
 go boat; for _ in 1 2 3; do tap_text "上船，坐十五分鐘" && break; adb shell input swipe 540 1600 540 1200 300; sleep 1; done; sleep 4; go boat; shot 117_boat
 adb shell pidof $PKG >/dev/null || { echo "CRASH in 11 interactions"; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 6; }
+
+# 11.3：作品、三條線、設計批次、接案桌、委託流程
+go practice; shot 120_practice; adb shell input swipe 300 900 700 1100 400; adb shell input swipe 320 1000 720 960 400; adb shell input swipe 420 860 460 1180 400; sleep 1; shot 120_practice_drawn; for _ in 1 2 3; do tap_text "畫好了" && break; adb shell input swipe 1040 1700 1040 1300 300; sleep 1; done; sleep 3; shot 120_practice_done; tap_text "收下"; sleep 1
+go art; shot 121_art; tap_text "放一張作品進來" || echo "MISS art add"; sleep 2; shot 121_art_add; adb shell input keyevent 4; sleep 1
+go batch; shot 122_batch; tap_text "開新的一批" || echo "MISS batch"; sleep 2; shot 122_batch_new; adb shell input keyevent 4; sleep 1
+go desk; shot 123_desk; adb shell input swipe 540 1700 540 800 300; sleep 1; shot 123_desk_b
+for t in 句庫 貼文 作品集 海外; do go desk; tap_text "$t" || echo "MISS desk $t"; sleep 2; shot "124_desk_$t"; adb shell input swipe 540 1700 540 800 300; sleep 1; shot "124_desk_${t}_b"; done
+go bounty; tap_text "揭榜" || { adb shell input swipe 540 1700 540 1000 300; sleep 1; tap_text "揭榜" || echo "MISS take"; }; sleep 3; tap_text "收下"; sleep 1; shot 125_bounty; for _ in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1; T=$(grep -o 'text="[^"]*看下一步"' "$OUT/ui.xml" | head -1 | cut -d'"' -f2); [ -n "$T" ] && tap_text "$T" && break; adb shell input swipe 540 1700 540 1100 300; sleep 1; done; sleep 2; shot 125_flow; adb shell input keyevent 4; sleep 1
+go tea/compose/post; tap_text "手寫" || echo "MISS doodle"; sleep 2; shot 126_doodle; adb shell input keyevent 4; sleep 1; tap_text "從生活裡拿" || echo "MISS bring"; sleep 2; shot 126_bring; adb shell input keyevent 4; sleep 1
+adb shell pidof $PKG >/dev/null || { echo "CRASH in 11.3 interactions"; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 6; }
 
 # 幾個互動：公會第一張任務蓋章、捷徑動作（起步鐘前景服務、低電量模式）
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE guild >/dev/null; sleep 3
