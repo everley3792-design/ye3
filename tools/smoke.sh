@@ -261,11 +261,22 @@ folder() {
   ZIPS=$(adb shell "ls -la /sdcard/LifaTest /sdcard/Documents/LifaTest /sdcard/Download/LifaTest 2>/dev/null" | grep -c "\.zip"); echo "FOLDER backup files: $ZIPS"
   adb shell "ls -la /sdcard/LifaTest /sdcard/Documents/LifaTest /sdcard/Download/LifaTest 2>/dev/null" | grep "\.zip"
 }
+# 系統的選檔案畫面：找到名字就點，找不到就從側邊欄進下載資料夾
+pick_file() {
+  sleep 5; for _ in 1 2 3; do dump; find_at text "$1" && { adb shell input tap $X $Y; sleep 4; return 0; }; tap_desc "Show roots"; sleep 2; tap_text "${2:-Downloads}"; sleep 3; tap_text "LifaTest" && sleep 3; done; echo "MISS file $1"; return 1
+}
+# 帶舊貼文進來：選一個別的社群匯出的檔案，日期和作者要照原本的
+intake() {
+  printf '%s' '{"ocs":[{"id":"a1","name":"霖蘅"},{"id":"a2","name":"Arlo"}],"posts":[{"ocId":"a1","content":"bringme #tea","createdAt":"2025-12-01T03:00:00.000Z"},{"ocId":"a2","content":"notme","createdAt":"2025-12-02T03:00:00.000Z"}]}' > intake.json
+  adb push intake.json /sdcard/Download/ocircle-test.json >/dev/null
+  go tea/import 3; shot 175_import; tap_text "選檔案" || echo "MISS choose file"; pick_file "ocircle-test.json"; sleep 3; shot 175_import_found; tap_text "收進 1 則" || echo "MISS bring"; sleep 5; shot 175_import_done
+  for _ in 1 2 3; do has bringme && break; up 1700 900; done; if has bringme; then echo "IMPORT posts: ok"; else echo "IMPORT posts: LOST"; fi; alive "intake"
+}
 # 清空之後，用剛剛那份備份還原，貼文要回來
 restore() {
   [ "${ZIPS:-0}" -gt 0 ] || { echo "RESTORE: skipped, no backup file"; return 0; }
-  go settings 3; scroll_tap "匯入" 14 || return 0; sleep 6; shot 174_import_pick; dump
-  for _ in 1 2 3; do find_at text 'LifaOS-[^"]*zip' && { adb shell input tap $X $Y; break; }; tap_text "LifaTest" || tap_text "Documents" || { tap_desc "Show roots"; sleep 2; tap_text "sdk_gphone64_x86_64"; }; sleep 3; dump; done
+  go settings 3; scroll_tap "匯入" 14 || return 0; sleep 6; shot 174_import_pick
+  pick_file 'LifaOS-[^"]*zip' "sdk_gphone64_x86_64" || pick_file 'LifaOS-[^"]*zip' "Documents"
   sleep 15; shot 174_import_done; go tea 4; calm 6; for _ in 1 2 3; do has stayme && break; up 1700 700; done; if has stayme; then echo "RESTORE: ok, the post is back"; else echo "RESTORE: LOST"; fi; shot 174_after_import; go home 3; shot 174_after_import_home; alive "restore"
 }
 
@@ -326,6 +337,7 @@ part12
 part122
 part123
 widgets
+intake
 night
 wrap
 fresh
