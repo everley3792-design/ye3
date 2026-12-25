@@ -140,9 +140,12 @@ fun CrudSheet(
                 Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink)
             }
             if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 10.dp))
-            fields.forEach { f ->
-                Spacer(Modifier.size(14.dp))
-                FieldEditor(f, values[f.key]) { v -> values[f.key] = v; error = null }
+            // 紙片是白底：選項要有自己的底色，才看得出來可以點
+            androidx.compose.runtime.CompositionLocalProvider(LocalOnWhite provides true) {
+                fields.forEach { f ->
+                    Spacer(Modifier.size(14.dp))
+                    FieldEditor(f, values[f.key]) { v -> values[f.key] = v; error = null }
+                }
             }
             if (error != null) {
                 Spacer(Modifier.size(12.dp))
@@ -202,7 +205,8 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
                     value = text,
                     onValueChange = { t ->
                         text = t.filter { it.isDigit() || it == '.' || it == '-' }
-                        text.toDoubleOrNull()?.let { onChange(it.coerceIn(f.min, f.max)) }
+                        // 清空就是歸零，不會偷偷留著舊的數字
+                        (text.toDoubleOrNull() ?: if (text.isBlank()) 0.0 else null)?.let { onChange(it.coerceIn(f.min, f.max)) }
                     },
                     label = { Text(f.label) }, singleLine = true, shape = RoundedCornerShape(20.dp), colors = fieldColors,
                     keyboardOptions = KeyboardOptions(keyboardType = if (f.decimals > 0) KeyboardType.Decimal else KeyboardType.Number),
