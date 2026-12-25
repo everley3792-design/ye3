@@ -138,7 +138,8 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     private val _havenUnlocked = kotlinx.coroutines.flow.MutableStateFlow(false)
     val havenUnlocked: StateFlow<Boolean> = _havenUnlocked
     fun unlockHaven() { _havenUnlocked.value = true }
-    fun lockHaven() { _havenUnlocked.value = false }
+    /** 重新上鎖。蓋在最上面的照片和選單也一起收掉，不會留在畫面上。 */
+    fun lockHaven() { _havenUnlocked.value = false; app.everley.lifaos.ui.components.Viewer.close(); app.everley.lifaos.ui.components.QuickMenu.close() }
     suspend fun verifyPin(pin: String): Boolean = container.prefs.verifyPin(pin).also { if (it) _havenUnlocked.value = true }
 
     val prefsStore get() = container.prefs
