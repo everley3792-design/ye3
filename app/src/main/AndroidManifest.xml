@@ -24,6 +24,9 @@
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="36">
 
+        <!-- 允許用 adb 量測效能（找卡頓用），不影響一般使用 -->
+        <profileable android:shell="true" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

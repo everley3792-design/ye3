@@ -308,7 +308,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         repo.tickFate()
         repo.tickExpeditions()
         TimerController.reattach(ctx)
-        runCatching { backup.snapshotIfNeeded() }
+        viewModelScope.launch { kotlinx.coroutines.delay(8_000); runCatching { backup.snapshotIfNeeded() } }  // 每日快照等畫面穩了再寫
         repo.guideEnsureInit()
         val p = repo.player.first()
         if (p.pendingWelcome.isNotBlank()) {

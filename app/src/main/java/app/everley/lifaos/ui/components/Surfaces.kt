@@ -83,27 +83,26 @@ fun PaperBackground(modifier: Modifier = Modifier, motif: String = "growth", con
     Box(modifier.fillMaxSize().background(bg).clipToBounds()) {
         androidx.compose.foundation.layout.Spacer(
             Modifier.fillMaxSize()
-                .graphicsLayer { val c = 76.dp.toPx(); translationX = (loop.value - 1f) * c; translationY = (loop.value - 1f) * c }
+                .graphicsLayer { val c = 76.dp.toPx(); val s = c.toInt().toFloat(); translationX = (loop.value - 1f) * s; translationY = (loop.value - 1f) * s }
                 .drawWithCache {
                     val cell = 76.dp.toPx()
                     val one = androidx.compose.ui.graphics.vector.PathParser().parsePathString(Motifs.path(motif)).toPath()
                     val k = density * 1.02f
-                    val all = androidx.compose.ui.graphics.Path()
+                    // 一格圖案畫成一小張貼圖，再用重複貼圖鋪滿：飄動時顯示卡只是平移貼圖
+                    val px = cell.toInt().coerceAtLeast(1)
+                    val tile = androidx.compose.ui.graphics.ImageBitmap(px, px)
+                    val paint = androidx.compose.ui.graphics.Paint().apply { color = pat; isAntiAlias = true }
+                    val c = androidx.compose.ui.graphics.Canvas(tile)
                     fun put(x: Float, y: Float, deg: Float) {
                         val m = androidx.compose.ui.graphics.Matrix().apply { translate(x, y); rotateZ(deg); scale(k, k); translate(-12f, -12f) }
-                        all.addPath(androidx.compose.ui.graphics.Path().apply { addPath(one); transform(m) })
+                        c.drawPath(androidx.compose.ui.graphics.Path().apply { addPath(one); transform(m) }, paint)
                     }
-                    var y = 0f
-                    while (y < size.height + cell * 2) {
-                        var x = 0f
-                        while (x < size.width + cell * 2) {
-                            put(x + cell * 0.25f, y + cell * 0.25f, -14f); put(x + cell * 0.75f, y + cell * 0.75f, 20f)
-                            all.addOval(androidx.compose.ui.geometry.Rect(Offset(x + cell * 0.76f, y + cell * 0.25f), 3.6.dp.toPx())); all.addOval(androidx.compose.ui.geometry.Rect(Offset(x + cell * 0.25f, y + cell * 0.76f), 3.6.dp.toPx()))
-                            x += cell
-                        }
-                        y += cell
-                    }
-                    onDrawBehind { drawPath(all, pat) }
+                    put(cell * 0.25f, cell * 0.25f, -14f); put(cell * 0.75f, cell * 0.75f, 20f)
+                    c.drawCircle(Offset(cell * 0.76f, cell * 0.25f), 3.6.dp.toPx(), paint)
+                    c.drawCircle(Offset(cell * 0.25f, cell * 0.76f), 3.6.dp.toPx(), paint)
+                    tile.prepareToDraw()
+                    val brush = androidx.compose.ui.graphics.ShaderBrush(androidx.compose.ui.graphics.ImageShader(tile, androidx.compose.ui.graphics.TileMode.Repeated, androidx.compose.ui.graphics.TileMode.Repeated))
+                    onDrawBehind { drawRect(brush, size = Size(size.width + cell * 2, size.height + cell * 2)) }
                 },
         )
         content()

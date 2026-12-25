@@ -48,8 +48,19 @@ import org.xmlpull.v1.XmlPullParser
  */
 class SvgNode(val tag: String, val attrs: Map<String, String>, val children: List<SvgNode>, val text: String = "") {
     /** 形狀只算一次，之後每一格直接重畫 */
-    internal val shape: Path? by lazy(LazyThreadSafetyMode.NONE) { shapePath(this) }
-    internal val classes: List<String> by lazy(LazyThreadSafetyMode.NONE) { cls.split(' ').filter { it.isNotBlank() } }
+    internal val shape: Path? by lazy(LazyThreadSafetyMode.PUBLICATION) { shapePath(this) }
+    internal val classes: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) { cls.split(' ').filter { it.isNotBlank() } }
+    internal val baseAlpha: Float = attrs["opacity"]?.toFloatOrNull() ?: 1f
+    internal val hidden: Boolean = attrs["display"] == "none" || attrs["visibility"] == "hidden"
+    /** transform 只解析一次 */
+    internal val ops: List<Pair<String, List<Float>>> = attrs["transform"]?.let { t -> TF.findAll(t).map { it.groupValues[1] to nums(it.groupValues[2]) }.toList() } ?: emptyList()
+    internal val origin: Offset? by lazy(LazyThreadSafetyMode.PUBLICATION) { attrs["transform-origin"]?.let { o -> nums(o).let { l -> Offset(l.getOrElse(0) { 0f }, l.getOrElse(1) { 0f }) } } }
+    /** 樣式依上層算一次就記著（上層也是記著的同一個物件），動畫每一格不用重算 */
+    private var styleOf: Style? = null
+    private var styleMemo: Style? = null
+    internal fun style(parent: Style): Style { if (styleOf !== parent) { styleMemo = parent.child(attrs); styleOf = parent }; return styleMemo!! }
+    /** 在背景先把形狀都算好 */
+    internal fun prepare() { classes; shape; children.forEach { it.prepare() } }
     val cls: String get() = attrs["class"].orEmpty()
 }
 
@@ -62,9 +73,12 @@ data class SvgAnim(
 )
 
 object SvgParser {
-    private val cache = HashMap<String, SvgDoc>()
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, SvgDoc>()
 
-    fun parse(svg: String): SvgDoc = synchronized(cache) { cache.getOrPut(svg) { doParse(svg) } }
+    fun cached(svg: String): SvgDoc? = cache[svg]
+
+    /** 可以在任何執行緒呼叫；形狀也一起算好。 */
+    fun parse(svg: String): SvgDoc = cache[svg] ?: doParse(svg).also { d -> d.root.prepare(); d.clips.values.forEach { it.prepare() }; cache[svg] = d }
 
     internal fun doParse(svg: String): SvgDoc {
         val pp = Xml.newPullParser()
@@ -101,6 +115,9 @@ object SvgParser {
     }
 }
 
+private val TF = Regex("(translate|rotate|scale)\\(([^)]*)\\)")
+private val CLIP = Regex("#([^)\"']+)")
+private val ROOT_STYLE by lazy { Style() }
 private val NUM = Regex("-?\\d*\\.?\\d+(?:e-?\\d+)?")
 private fun nums(s: String) = NUM.findAll(s).map { it.value.toFloat() }.toList()
 
@@ -111,6 +128,17 @@ fun themeColor(name: String, p: LifaPalette): Color? = when (name.removePrefix("
     "mint" -> p.mint; "leaf" -> p.leaf; "ice" -> p.ice; "wood" -> p.wood; "sakura" -> p.sakura
     "star" -> p.star; "indigo" -> p.indigo; "coral" -> p.coral; "orange" -> p.orange; "sprout" -> p.sprout
     else -> null
+}
+
+private val colorMemo = HashMap<String, Color?>()
+private var colorMemoFor: LifaPalette? = null
+
+/** 繪製時用的版本：同一套主題裡每個顏色字串只解析一次（只在主執行緒用）。 */
+private fun svgColor(raw: String?, p: LifaPalette): Color? {
+    if (raw == null) return null
+    if (colorMemoFor !== p) { colorMemo.clear(); colorMemoFor = p }
+    if (raw in colorMemo) return colorMemo[raw]
+    return parseSvgColor(raw, p).also { colorMemo[raw] = it }
 }
 
 fun parseSvgColor(raw: String?, p: LifaPalette): Color? {
@@ -130,7 +158,7 @@ fun parseSvgColor(raw: String?, p: LifaPalette): Color? {
     return when (v) { "white" -> Color.White; "black" -> Color.Black; "currentColor" -> p.ink; else -> null }
 }
 
-private class Style(
+internal class Style(
     val fill: String? = "#000", val stroke: String? = null, val strokeWidth: Float = 1f, val opacity: Float = 1f,
     val fillOpacity: Float = 1f, val strokeOpacity: Float = 1f, val cap: StrokeCap = StrokeCap.Butt, val join: StrokeJoin = StrokeJoin.Miter,
     val dash: FloatArray? = null, val fontSize: Float = 16f, val bold: Boolean = false, val anchor: String = "start",
@@ -150,13 +178,11 @@ private class Style(
     )
 }
 
-private fun DrawScope.applyTransform(t: String?, block: DrawScope.() -> Unit) {
-    if (t.isNullOrBlank()) { block(); return }
-    val ops = Regex("(translate|rotate|scale)\\(([^)]*)\\)").findAll(t).toList()
+private fun DrawScope.applyTransform(ops: List<Pair<String, List<Float>>>, block: DrawScope.() -> Unit) {
+    if (ops.isEmpty()) { block(); return }
     withTransform({
-        ops.forEach { m ->
-            val n = nums(m.groupValues[2])
-            when (m.groupValues[1]) {
+        ops.forEach { (op, n) ->
+            when (op) {
                 "translate" -> translate(n.getOrElse(0) { 0f }, n.getOrElse(1) { 0f })
                 "rotate" -> rotate(n.getOrElse(0) { 0f }, Offset(n.getOrElse(1) { 0f }, n.getOrElse(2) { 0f }))
                 "scale" -> scale(n.getOrElse(0) { 1f }, n.getOrElse(1) { n.getOrElse(0) { 1f } }, Offset.Zero)
@@ -174,8 +200,8 @@ private class Ctx(
 )
 
 private fun DrawScope.drawShape(path: Path, s: Style, alpha: Float, c: Ctx) {
-    parseSvgColor(s.fill?.let { c.colorOverride(it) ?: it }, c.p)?.let { col -> drawPath(path, col, alpha = (alpha * s.fillOpacity * col.alpha).coerceIn(0f, 1f), style = Fill) }
-    parseSvgColor(s.stroke?.let { c.colorOverride(it) ?: it }, c.p)?.let { col ->
+    svgColor(s.fill?.let { c.colorOverride(it) ?: it }, c.p)?.let { col -> drawPath(path, col, alpha = (alpha * s.fillOpacity * col.alpha).coerceIn(0f, 1f), style = Fill) }
+    svgColor(s.stroke?.let { c.colorOverride(it) ?: it }, c.p)?.let { col ->
         if (s.strokeWidth > 0f) drawPath(
             path, col.copy(alpha = 1f), alpha = (alpha * s.strokeOpacity * col.alpha).coerceIn(0f, 1f),
             style = Stroke(width = s.strokeWidth, cap = s.cap, join = s.join, pathEffect = s.dash?.let { PathEffect.dashPathEffect(it) }),
@@ -184,9 +210,9 @@ private fun DrawScope.drawShape(path: Path, s: Style, alpha: Float, c: Ctx) {
 }
 
 private fun DrawScope.drawNode(n: SvgNode, parent: Style, parentAlpha: Float, c: Ctx) {
-    if (n.attrs["display"] == "none" || n.attrs["visibility"] == "hidden") return
-    val s = parent.child(n.attrs)
-    var alpha = parentAlpha * (n.attrs["opacity"]?.toFloatOrNull() ?: 1f)
+    if (n.hidden) return
+    val s = n.style(parent)
+    var alpha = parentAlpha * n.baseAlpha
     val anims = if (n.classes.isEmpty()) emptyList() else n.classes.mapNotNull { c.anim(it, c.t) }
     anims.forEach { alpha *= it.alpha }
     if (alpha <= 0.001f) return
@@ -195,7 +221,7 @@ private fun DrawScope.drawNode(n: SvgNode, parent: Style, parentAlpha: Float, c:
     val body: DrawScope.() -> Unit = {
         when (n.tag) {
             "svg", "g", "a" -> {
-                val clipId = a["clip-path"]?.let { Regex("#([^)\"']+)").find(it)?.groupValues?.get(1) }
+                val clipId = a["clip-path"]?.let { CLIP.find(it)?.groupValues?.get(1) }
                 val clip = clipId?.let { c.doc.clips[it] }?.children?.firstOrNull()?.shape
                 if (clip != null) clipPath(clip) { n.children.forEach { drawNode(it, s, alpha, c) } }
                 else n.children.forEach { drawNode(it, s, alpha, c) }
@@ -218,14 +244,14 @@ private fun DrawScope.drawNode(n: SvgNode, parent: Style, parentAlpha: Float, c:
             withTransform({
                 anims.forEach { an ->
                     translate(an.dx, an.dy)
-                    val pv = an.pivot ?: a["transform-origin"]?.let { o -> nums(o).let { l -> Offset(l.getOrElse(0) { 0f }, l.getOrElse(1) { 0f }) } } ?: Offset.Zero
+                    val pv = an.pivot ?: n.origin ?: Offset.Zero
                     if (an.rotate != 0f) rotate(an.rotate, pv)
                     if (an.scaleX != 1f || an.scaleY != 1f) scale(an.scaleX, an.scaleY, pv)
                 }
             }) { body() }
         }
     }
-    applyTransform(a["transform"], withAnim)
+    applyTransform(n.ops, withAnim)
 }
 
 private fun shapePath(n: SvgNode): Path? {
@@ -266,7 +292,8 @@ fun SvgArt(
 ) {
     val p = LifaTheme.colors
     val motion = LifaTheme.motion
-    val doc = remember(svg) { SvgParser.parse(svg) }
+    // 看過的圖直接用；沒看過的在背景解析，畫面不會停下來等
+    val loaded by androidx.compose.runtime.produceState(SvgParser.cached(svg), svg) { value = SvgParser.cached(svg) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { SvgParser.parse(svg) } }
     val tm = rememberTextMeasurer()
     val run = animated && motion.enabled
     // 時間只在繪製階段讀：動畫每一格只重畫這張圖，不會讓整個畫面重組
@@ -274,29 +301,15 @@ fun SvgArt(
         rememberInfiniteTransition(label = "svg").animateFloat(0f, periodMs / 1000f, infiniteRepeatable(tween(periodMs, easing = LinearEasing), RepeatMode.Restart), label = "t")
     } else null
     Canvas((if (run) modifier.graphicsLayer {} else modifier).then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
+        val doc = loaded ?: return@Canvas
         val vb = doc.viewBox
         val sc = if (fill) maxOf(size.width / vb.width, size.height / vb.height) else minOf(size.width / vb.width, size.height / vb.height)
         val ox = (size.width - vb.width * sc) / 2f - vb.left * sc
         val oy = (size.height - vb.height * sc) / 2f - vb.top * sc
         withTransform({ translate(ox, oy); scale(sc, sc, Offset.Zero) }) {
-            drawNode(doc.root, Style(), 1f, Ctx(doc, p, tm, time?.value ?: 0f, anim, colorOverride))
+            drawNode(doc.root, ROOT_STYLE, 1f, Ctx(doc, p, tm, time?.value ?: 0f, anim, colorOverride))
         }
     }
-}
-
-/** 在背景執行緒把一段 SVG 烤成點陣圖（島嶼地面、建築、居民的每一格動作），之後只要貼圖，不用每格重算路徑。 */
-fun bakeSvg(svg: String, scale: Float, palette: LifaPalette = app.everley.lifaos.ui.theme.NookPalette): androidx.compose.ui.graphics.ImageBitmap {
-    val doc = SvgParser.doParse(svg)
-    val vb = doc.viewBox
-    val w = kotlin.math.ceil(vb.width * scale).toInt().coerceAtLeast(1)
-    val h = kotlin.math.ceil(vb.height * scale).toInt().coerceAtLeast(1)
-    val img = androidx.compose.ui.graphics.ImageBitmap(w, h)
-    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
-        androidx.compose.ui.unit.Density(1f), androidx.compose.ui.unit.LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(img), Size(w.toFloat(), h.toFloat()),
-    ) {
-        withTransform({ scale(scale, scale, Offset.Zero); translate(-vb.left, -vb.top) }) { drawNode(doc.root, Style(), 1f, Ctx(doc, palette, null, 0f, { _, _ -> null }, { null })) }
-    }
-    return img
 }
 
 /** 網頁版 CSS 動畫的對應（class 名稱 → 動作）。週期都是 [SvgArt] 的 periodMs 內循環。 */

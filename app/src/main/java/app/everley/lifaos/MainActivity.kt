@@ -37,9 +37,11 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
+        app.everley.lifaos.ui.art.IconArt.warmUp(this)
+        app.everley.lifaos.ui.art.HeroArt.warmUp(this)
         super.onCreate(savedInstanceState)
-        SoundFx.warmUp()
-        app.everley.lifaos.ui.art.IconArt.warmUp(applicationContext, resources.displayMetrics.density)
+        // 音效等第一個畫面出來之後再合成，不跟開啟動畫搶 CPU
+        window.decorView.postDelayed({ SoundFx.warmUp() }, 1800)
         preferHighRefresh()
         if (savedInstanceState == null) handleIntent(intent)
         setContent {

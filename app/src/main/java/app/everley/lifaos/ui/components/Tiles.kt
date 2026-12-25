@@ -100,8 +100,7 @@ fun AppTile(
                 contentAlignment = Alignment.Center,
             ) {
                 val ctx = androidx.compose.ui.platform.LocalContext.current
-                val px = with(androidx.compose.ui.platform.LocalDensity.current) { (tileSize * 0.70f).roundToPx() }
-                val img = remember(art, px) { if (art.isEmpty()) null else app.everley.lifaos.ui.art.IconArt.bitmap(ctx, art, px, true) }
+                val img = if (art.isEmpty()) null else app.everley.lifaos.ui.art.IconArt.painter(ctx, art, true)
                 if (img != null) androidx.compose.foundation.Image(img, null, Modifier.size(tileSize * 0.70f)) else LifaIcon(icon, null, size = tileSize * 0.5f, tint = Color.White)
             }
             if (badge > 0) CountBadge(badge, Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp))

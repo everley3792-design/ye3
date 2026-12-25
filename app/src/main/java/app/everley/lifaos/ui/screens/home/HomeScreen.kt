@@ -295,12 +295,14 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
     val p = LifaTheme.colors
     val dt = LocalDateTime.now()
     val hr = dt.hour + dt.minute / 60f
-    val ph = if (hr >= 6 && hr < 18) (if (hr < 8.5f) "dawn" else if (hr < 16) "day" else "dusk") else "night"
+    val ph = app.everley.lifaos.ui.art.HeroArt.phaseOf(hr)
     val ctx = LocalContext.current
     val season = TimeUtil.seasonOf().id
     val sky = remember(ph, (hr * 4).toInt()) { heroSky(hr, ph) }
     val move = remember(ph) { heroMove(ph) }
-    val land = remember(season, ph) { app.everley.lifaos.ui.art.HeroArt.land(ctx, season, ph) }
+    val land by androidx.compose.runtime.produceState(app.everley.lifaos.ui.art.HeroArt.cached(season, ph), season, ph) {
+        value = app.everley.lifaos.ui.art.HeroArt.cached(season, ph) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { app.everley.lifaos.ui.art.HeroArt.land(ctx, season, ph) }
+    }
     val periods = mapOf("cl1" to 42f, "cl2" to 58f)
     val delays = mapOf("cl1" to -8f, "cl2" to -30f, "bd1" to -4f, "bd2" to -9f)
     Box(Modifier.fillMaxWidth().height(134.dp).clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 34.dp)).background(p.surface).padding(4.dp).clip(RoundedCornerShape(topStart = 36.dp, topEnd = 32.dp, bottomEnd = 38.dp, bottomStart = 30.dp))) {
@@ -325,7 +327,7 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
                 }
             },
         )
-        SvgArt(land, Modifier.fillMaxSize().graphicsLayer {}, animated = false, fill = true)
+        land?.let { SvgArt(it, Modifier.fillMaxSize().graphicsLayer {}, animated = false, fill = true) }
         if (LifaTheme.motion.enabled) { if (energy == EnergyMode.LOW) RainFx(Modifier.fillMaxSize()) else SeasonFx(TimeUtil.seasonOf().id, ph == "night", Modifier.fillMaxSize()) }
         val chipBg = p.surface.copy(alpha = 0.88f)
         // 天氣（點了看稱號）

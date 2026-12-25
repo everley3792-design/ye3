@@ -135,6 +135,11 @@ adb exec-out screencap -p > "$OUT/94_home_after.png"
 
 # 黃昏主題與大字，確認新配色在深色也清楚
 go settings; tap_text "黃昏星空"; sleep 2; go home; sleep 1; shot 69_dusk_home; go guild; shot 69_dusk_guild; go shop; shot 69_dusk_shop; go settings; tap_text "島嶼晨光"; sleep 1
+# 冷啟動時間（三次）與啟動過程取樣
+for _ in 1 2 3; do adb shell am force-stop $PKG; sleep 2; adb shell am start -S -W -n $PKG/.MainActivity | grep -E "TotalTime|WaitTime"; sleep 8; done > "$OUT/coldstart.txt" 2>&1
+adb shell am force-stop $PKG; sleep 2
+adb shell am start -S -W --start-profiler /data/local/tmp/cold.trace --sampling 1000 -n $PKG/.MainActivity >/dev/null; sleep 9
+adb shell am profile stop $PKG; sleep 4; adb pull /data/local/tmp/cold.trace "$OUT/cold.trace" >/dev/null 2>&1 || true
 # 往下捲到指定文字再點
 scroll_tap() { for _ in $(seq 1 24); do tap_text "$1" && return 0; adb shell input swipe 540 1800 540 800 300; sleep 1; done; echo "MISS scroll $1"; return 1; }
 adb shell input swipe 540 1700 540 900 300; sleep 2; shot 95_home_grid
@@ -150,6 +155,9 @@ go mailbox; shot 99_wipe_mail; go guild; shot 99_wipe_guild
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+# 沒有回應（ANR）和當機一樣嚴重，一起算
+grep -nE "ANR in (Window|app\.everley)" "$OUT/logcat.txt" | grep "$PKG" | cut -c1-260 >> "$OUT/crashes.txt" || true
+grep -nE "Choreographer: Skipped|Davey!|Displayed $PKG" "$OUT/logcat.txt" | cut -c1-170 > "$OUT/jank.txt" || true
 grep -n "AndroidRuntime\|E LifaOS\|lifaos" "$OUT/logcat.txt" | grep -iE "exception|error" | head -100 > "$OUT/errors.txt" || true
 echo "crash lines: $(wc -l < "$OUT/crashes.txt")"
 cat "$OUT/crashes.txt" | head -120

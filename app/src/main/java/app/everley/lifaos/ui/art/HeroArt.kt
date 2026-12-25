@@ -3,6 +3,7 @@ package app.everley.lifaos.ui.art
 import android.content.Context
 import androidx.compose.ui.graphics.Color
 import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -14,7 +15,25 @@ object HeroArt {
     private val TOKEN = Regex("\\$([a-z]+[0-9]?)")
     private val HEX = Regex("#[0-9A-Fa-f]{6}\\b|#[0-9A-Fa-f]{3}\\b")
 
-    fun land(context: Context, season: String, phase: String): String {
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** 現在的時段（首頁橫幅與預先準備用同一套） */
+    fun phaseOf(hr: Float) = if (hr >= 6 && hr < 18) (if (hr < 8.5f) "dawn" else if (hr < 16) "day" else "dusk") else "night"
+
+    fun cached(season: String, phase: String): String? = cache["$season/$phase"]
+
+    /** 組好風景並連形狀一起解析；可以在背景呼叫。 */
+    fun land(context: Context, season: String, phase: String): String =
+        cache["$season/$phase"] ?: build(context, season, phase).also { SvgParser.parse(it); cache["$season/$phase"] = it }
+
+    fun warmUp(context: Context) {
+        val app = context.applicationContext
+        Thread({
+            runCatching { val t = java.time.LocalTime.now(); land(app, TimeUtil.seasonOf().id, phaseOf(t.hour + t.minute / 60f)) }
+        }, "lifa-hero").apply { isDaemon = true }.start()
+    }
+
+    private fun build(context: Context, season: String, phase: String): String {
         val r = root ?: Json.parseToJsonElement(context.assets.open("hero.json").use { it.readBytes().toString(Charsets.UTF_8) }).jsonObject.also { root = it }
         val colors = HashMap<String, String>()
         r["seasons"]!!.jsonObject.let { it[season] ?: it["summer"]!! }.jsonObject.forEach { (k, v) -> colors[k] = v.jsonPrimitive.content }

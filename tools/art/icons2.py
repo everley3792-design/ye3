@@ -78,4 +78,4 @@ if __name__=='__main__':
         b=p.chromium.launch(); pg=b.new_page(viewport={'width':1340,'height':900}); pg.set_content(h); pg.screenshot(path='icons.png',full_page=True)
     print(len(A))
     need=[]
-    json.dump({'color':A,'tile':H},open('/home/claude/lifa-android/app/src/main/assets/icons.json','w'),ensure_ascii=False,separators=(',',':'))
+    json.dump({'color':A,'tile':H},open('/home/claude/lifa-android/tools/art/icons.json','w'),ensure_ascii=False,separators=(',',':'))

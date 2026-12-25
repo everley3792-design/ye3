@@ -156,9 +156,8 @@ fun LifaIcon(name: String, contentDescription: String?, modifier: Modifier = Mod
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // 放在彩色按鈕上（白字、深字）、或是「還沒解鎖」的灰色，就用單色線條；其他都用填色小圖
     val mono = tint == Color.White || tint == p.ink3 || tint == p.surface || tint == p.paper || tint == p.onMint || tint == p.onStar || tint.alpha < 0.99f
-    if (!mono && app.everley.lifaos.ui.art.IconArt.has(ctx, name)) {
-        val px = with(androidx.compose.ui.platform.LocalDensity.current) { (size * 1.12f).roundToPx() }
-        val art = androidx.compose.runtime.remember(name, px) { app.everley.lifaos.ui.art.IconArt.bitmap(ctx, name, px) }
+    if (!mono) {
+        val art = app.everley.lifaos.ui.art.IconArt.painter(ctx, name)
         if (art != null) {
             androidx.compose.foundation.Image(art, contentDescription, modifier.size(size), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
             return
