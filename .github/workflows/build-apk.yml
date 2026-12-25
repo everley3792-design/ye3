@@ -13,7 +13,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-apk-${{ github.ref }}
+  # 每次提交自己一組：上一版的模擬器檢查還在跑的時候，不會被新的一版打斷
+  group: build-apk-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
