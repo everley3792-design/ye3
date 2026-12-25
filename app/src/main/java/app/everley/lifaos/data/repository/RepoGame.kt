@@ -178,7 +178,7 @@ internal suspend fun LifaRepository.restStep(g: Gain) {
 /** 照顧毛孩之後，隔幾天會收到一張牠的明信片。 */
 internal suspend fun LifaRepository.petPostcard(pet: PetEntity, act: String, g: Gain) {
     val last = db.recordDao().getById("petmail") ?: RecordEntity("petmail", "meta")
-    val d = TimeUtil.parse(last.at)?.toLocalDate()
+    val d = TimeUtil.dateOf(last.at)
     if (d != null && d.isAfter(TimeUtil.today().minusDays(3))) return
     val pool = when (act) { "water" -> PetPostcards.water; "feed" -> PetPostcards.feed; else -> PetPostcards.any } + PetPostcards.any
     val text = pool.filter { it != last.body }.random(random)

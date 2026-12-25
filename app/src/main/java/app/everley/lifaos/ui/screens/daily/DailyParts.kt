@@ -1,0 +1,80 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/daily/DailyParts.kt
+package app.everley.lifaos.ui.screens.daily
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import app.everley.lifaos.data.local.entity.RecordEntity
+import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.util.TimeUtil
+
+/** 某一種通用紀錄的即時清單。 */
+@Composable
+fun LifaViewModel.recs(kind: String): List<RecordEntity> = rows("rec_$kind") { it.recordDao().observeKind(kind) }
+
+/** 一個大圖示、標題、說明的頁首卡。 */
+@Composable
+fun LeadCard(icon: String, title: String, sub: String, accent: Color, content: @Composable ColumnScope.() -> Unit = {}) {
+    val p = LifaTheme.colors
+    LifaCard(accent = accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(56.dp).clip(RoundedCornerShape(20.dp)).background(p.surface.copy(alpha = 0.8f)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 36.dp) }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) { Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink); Hint(sub) }
+        }
+        content()
+    }
+}
+
+/** 一步一步的小圓點編號。 */
+@Composable
+fun StepLine(n: Int, text: String, done: Boolean = false, onClick: (() -> Unit)? = null) {
+    val p = LifaTheme.colors
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).then(if (onClick != null) Modifier.clickable(role = Role.Checkbox, onClick = onClick) else Modifier).padding(vertical = 6.dp, horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(30.dp).clip(CircleShape).background(if (done) p.leaf else p.mix(LifaTheme.app, 0.22f)), contentAlignment = Alignment.Center) {
+            if (done) LifaIcon("check", null, size = 16.dp, tint = Color.White) else Text("$n", style = MaterialTheme.typography.labelLarge, color = p.ink)
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = if (done) p.ink3 else p.ink, modifier = Modifier.weight(1f))
+    }
+}
+
+/** 溫和的提醒框：安全相關的話放這裡，不藏在說明小字裡。 */
+@Composable
+fun CareNote(text: String, icon: String = "shield") {
+    val p = LifaTheme.colors
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(20.dp)).background(p.mix(p.coral, 0.16f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        LifaIcon(icon, null, size = 24.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
+    }
+}
+
+fun agoText(iso: String): String {
+    val d = TimeUtil.dateOf(iso) ?: return "還沒記過"
+    return when (val n = TimeUtil.daysBetween(d, TimeUtil.today())) { 0L -> "今天"; 1L -> "昨天"; else -> "$n 天前" }
+}

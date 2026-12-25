@@ -1,0 +1,137 @@
+// File: app/src/main/java/app/everley/lifaos/data/repository/RepoDaily.kt
+package app.everley.lifaos.data.repository
+
+import androidx.room.withTransaction
+import app.everley.lifaos.data.local.entity.*
+import app.everley.lifaos.util.TimeUtil
+import java.time.LocalDate
+import kotlin.math.roundToInt
+
+/*
+ * 12.1 日常：清潔與動一動、五分鐘角落、毛孩清單與飼料、和弟弟的合作、社交電量、單字每天五張。
+ * 每一件都只記次數和感覺，沒有分數，也沒有連續天數。
+ */
+
+/** 清潔、照護、動一動做完了。同一種一天領一次獎勵，之後照樣會記。 */
+suspend fun LifaRepository.careDone(tag: String, id: String, title: String, feeling: String = "", note: String = ""): Gain = db.withTransaction {
+    val g = Gain()
+    val now = TimeUtil.nowIso()
+    val again = db.recordDao().getKind(Rec.CARE).any { it.tag == tag && it.refId == id && TimeUtil.dateOf(it.at) == TimeUtil.today() }
+    db.recordDao().upsert(RecordEntity(TimeUtil.newId("care"), Rec.CARE, title = title, body = note, refId = id, tag = tag, state = feeling, at = now, updatedAt = now))
+    if (again) return@withTransaction g
+    storePlayer(stamp(award(loadPlayer(), loadRules(), if (tag == "move") 50 else 70, 0, g, raw = true), g).bump("careDaily"))
+    skillGain("sk_body", 10, title, g)
+    schoolGain(if (tag == "move") "body" else "care", 1, g)
+    if (tag != "move") giveSticker("bubble", g, daily = true)
+    g
+}
+
+/** 五分鐘角落整理好了。 */
+suspend fun LifaRepository.cornerDone(title: String, before: String, after: String): Gain = db.withTransaction {
+    val g = Gain()
+    val now = TimeUtil.nowIso()
+    db.recordDao().upsert(RecordEntity(TimeUtil.newId("cor"), Rec.CORNER, title = title, images = listOf(before, after).filter { it.isNotBlank() }, at = now, updatedAt = now).with("before" to before, "after" to after))
+    storePlayer(stamp(award(loadPlayer(), loadRules(), 90, 0, g, raw = true), g).bump("corners"))
+    skillGain("sk_home", 12, title, g)
+    schoolGain("home", 2, g)
+    db.fragmentDao().getById("fr_moss")?.let { if (random.nextInt(100) < 35) grantFragment(it.id, 1, g) }
+    g
+}
+
+/** 毛孩共用清單的一件事，誰做都算。再點一次是取消。 */
+suspend fun LifaRepository.petChore(id: String, who: String): Gain? = db.withTransaction {
+    val r = db.recordDao().getById(id) ?: return@withTransaction null
+    val today = TimeUtil.todayKey()
+    val now = TimeUtil.nowIso()
+    if (r.d("day") == today) { db.recordDao().upsert(r.with("day" to "", "who" to "").copy(updatedAt = now)); return@withTransaction null }
+    db.recordDao().upsert(r.with("day" to today, "who" to who, "at" to now).copy(num = r.num + 1, updatedAt = now))
+    val g = Gain()
+    if (r.d("paid") != today) {
+        db.recordDao().upsert(r.with("day" to today, "who" to who, "at" to now, "paid" to today).copy(num = r.num + 1, updatedAt = now))
+        storePlayer(award(loadPlayer(), loadRules(), 30, 0, g, raw = true).bump("petCares"))
+        skillGain("sk_beast", 6, r.title, g)
+        schoolGain("pets", 1, g)
+        giveSticker("paw", g, daily = true)
+        db.petDao().getAll().randomOrNull(random)?.let { petPostcard(it, if ("水" in r.title) "water" else if ("飼料" in r.title || "飯" in r.title) "feed" else "", g) }
+    }
+    g
+}
+
+/** 飼料還能吃幾天（num＝那天剩幾公斤、num2＝一天幾公克）。 */
+fun feedDays(r: RecordEntity, today: LocalDate = TimeUtil.today()): Int? {
+    if (r.num <= 0 || r.num2 <= 0) return null
+    val from = TimeUtil.dateOf(r.at) ?: return null
+    return ((r.num * 1000 / r.num2) - TimeUtil.daysBetween(from, today)).toInt().coerceAtLeast(0)
+}
+
+/** 合作任務：我和弟弟各打一個勾，兩個都有才算完成。 */
+suspend fun LifaRepository.duoTick(id: String, mine: Boolean): Gain? = db.withTransaction {
+    val r = db.recordDao().getById(id) ?: return@withTransaction null
+    if (r.state == "done") return@withTransaction null
+    val k = if (mine) "me" else "bro"
+    val nr = r.with(k to if (r.d(k) == "1") "" else "1")
+    val both = nr.d("me") == "1" && nr.d("bro") == "1"
+    val now = TimeUtil.nowIso()
+    db.recordDao().upsert(nr.copy(state = if (both) "done" else "", until = if (both) now else "", updatedAt = now))
+    if (!both) return@withTransaction null
+    val g = Gain()
+    storePlayer(stamp(award(loadPlayer(), loadRules(), 120, 1, g, raw = true), g).bump("duoDone"))
+    skillGain("sk_social", 12, r.title, g)
+    schoolGain("social", 2, g)
+    g
+}
+
+/** 社交電量：事前估、事後補。 */
+object SocialMath {
+    fun summary(list: List<RecordEntity>): String {
+        val done = list.filter { it.state == "done" && it.num2 > 0 }
+        if (done.size < 3) return "記三次之後，這裡會告訴你估得準不準。"
+        val d = done.map { it.num2 - it.num }.average()
+        return when {
+            d > 0.4 -> "實際花掉的，平均比你估的多 ${"%.1f".format(d)} 格。下次可以多留一點。"
+            d < -0.4 -> "實際花掉的，平均比你估的少 ${"%.1f".format(-d)} 格。事前的緊張會把它放大。"
+            else -> "你估得很準，差不到半格。"
+        }
+    }
+}
+
+// ───────────────────────────── 單字：每天最多五張 ─────────────────────────────
+
+const val SRS_MAX = 5
+suspend fun LifaRepository.srsCount(): Int = db.recordDao().getById("srs")?.takeIf { it.d("day") == TimeUtil.todayKey() }?.num?.toInt() ?: 0
+
+suspend fun LifaRepository.reviewWord(id: String, remembered: Boolean) = db.withTransaction {
+    reviewVocab(id, remembered)
+    val n = srsCount() + 1
+    db.recordDao().upsert(RecordEntity("srs", "meta", num = n.toDouble(), data = mapOf("day" to TimeUtil.todayKey()), updatedAt = TimeUtil.nowIso()))
+}
+
+// ───────────────────────────── 塔羅牌陣 ─────────────────────────────
+
+/** 照牌陣的位置抽牌，每一張都存進抽牌紀錄。 */
+suspend fun LifaRepository.drawSpread(name: String, spots: List<String>, question: String): List<TarotDraw> = db.withTransaction {
+    val deck = db.tarotDeckDao().getAll().let { l -> l.firstOrNull { it.selected } ?: l.firstOrNull() }
+    val cards = db.tarotCardDao().getAll().shuffled(random).take(spots.size)
+    val now = TimeUtil.nowIso()
+    val out = cards.mapIndexed { i, c ->
+        val r = TarotReadingEntity(TimeUtil.newId("tr") + i, deck?.id.orEmpty(), c.id, random.nextInt(100) < 35, question, "$name・${spots[i]}", now, now)
+        db.tarotReadingDao().upsert(r)
+        TarotDraw(r, c, deck)
+    }
+    skillGain("sk_witch", 10, "牌陣：$name", null)
+    storePlayer(loadPlayer().bump("spreads"))
+    out
+}
+
+/** 問錢、健康、法律、搬家這類的事，牌只負責陪你想。 */
+fun tarotSerious(q: String): Boolean = Regex("錢|貸|借|投資|買房|股票|幣|薪|工作|離職|病|藥|醫|手術|懷孕|身體|診|法律|告|合約|簽|搬家|分手|離婚|失蹤").containsMatchIn(q)
+
+/** 念力的條件統計：同一個條件下，有動靜的比例。 */
+data class TkCond(val label: String, val n: Int, val hit: Int) { val rate: Int get() = if (n == 0) 0 else (hit * 100.0 / n).roundToInt() }
+fun tkConditions(logs: List<TkLogEntity>, conds: List<RecordEntity>): List<Pair<String, List<TkCond>>> {
+    val by = conds.associateBy { it.refId }
+    fun g(name: String, key: (TkLogEntity, RecordEntity?) -> String): Pair<String, List<TkCond>> =
+        name to logs.groupBy { key(it, by[it.id]) }.filterKeys { it.isNotBlank() }.map { (k, l) -> TkCond(k, l.size, l.count { it.result != "none" }) }.sortedByDescending { it.n }
+    return listOf(g("工具") { l, _ -> l.tool }, g("材質") { _, r -> r?.d("material").orEmpty() }, g("風") { _, r -> r?.d("wind").orEmpty() }, g("距離") { _, r -> r?.d("dist").orEmpty() }, g("手溫") { _, r -> r?.d("hand").orEmpty() })
+        .filter { it.second.isNotEmpty() }
+}
