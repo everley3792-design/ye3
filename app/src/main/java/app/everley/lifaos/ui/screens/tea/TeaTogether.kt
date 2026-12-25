@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaTogether.kt
 package app.everley.lifaos.ui.screens.tea
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -150,7 +151,7 @@ private fun Sitting(d: TeaData, act: TeaDo, start: Long, minutes: Int) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundBack { if (!d.nav.back()) d.exit() }
             Text("一起${act.name}", Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleLarge, color = Color(0xFF5B4636))
-            val playing = NoisePlayer.playing.value
+            val playing by NoisePlayer.playing.collectAsStateWithLifecycle()
             TeaIcon("rain", "背景的聲音", dim = playing == NoiseKind.OFF) { NoisePlayer.toggle(act.noise) }
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {

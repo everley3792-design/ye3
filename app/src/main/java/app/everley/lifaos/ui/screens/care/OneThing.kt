@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/care/OneThing.kt
 package app.everley.lifaos.ui.screens.care
 
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -180,8 +181,8 @@ fun StartStage(title: String, onClose: () -> Unit, onDone: () -> Unit) {
     val p = LifaTheme.colors
     val ctx = LocalContext.current
     var n by rememberSaveable { mutableIntStateOf(5) }
-    var endAt by rememberSaveable { mutableStateOf(0L) }
-    var left by remember { mutableStateOf(120_000L) }
+    var endAt by rememberSaveable { mutableLongStateOf(0L) }
+    var left by remember { mutableLongStateOf(120_000L) }
     val pop = remember { Animatable(1f) }
     val motion = LifaTheme.motion.enabled
     LaunchedEffect(Unit) {

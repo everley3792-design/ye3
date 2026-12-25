@@ -28,6 +28,7 @@
 - **接案與畫畫**（`ui/screens/studio/`）：作品、三條線、設計批次、接案桌、創作工具箱（配色抽籤與照片取色、四格漫畫、小說進度、年度畫冊）。
 - **日常**（`ui/screens/daily/`）：身體小站、衣櫃、家、人際、毛孩卡、先丟進來（`DropInActivity` 接系統分享）、吃什麼與冰箱、去哪裡與在家住飯店。
 - **睡前**（`ui/screens/manifest/`）：睡前流程、睡眠小燈（`NightLamp.kt`，蘑菇用 Canvas 畫）、夢想家、證據簿、OC 關係圖與物種護照（`OcMap.kt`）。
+- **看大圖**（`ui/components/PhotoViewer.kt`）：照片加上 `.viewable(images)` 就能點開看整張、放大、換頁、傳出去；重新上鎖時會自己關掉。
 - **準時**（`worker/Sharp.kt`）：吃藥、回診、「等一下提醒我」、番茄鐘、生活計時卡、小船、一起待著都用準時鬧鐘。Android 12 以後一般鬧鐘可能晚一個小時；宣告 `USE_EXACT_ALARM`，不給權限的機型會退回一般鬧鐘。
 - **手感**：長按選單（`QuickMenu.kt`）、手把選取框（`ui/pad/PadFocus.kt`）、橫放左右分欄（`Shell.kt`）、首頁資料夾、四種桌面小工具（`widget/LifaWidgets.kt`，RemoteViews）。
 
@@ -38,7 +39,7 @@
 - 新的圖示：填色版寫在 `tools/art/iconsN.py`，跑完再跑 `tools/art/sheet.py`；線條版的路徑加進 `LifaIcons.kt`，每一段都要用大寫 `M` 開頭。
 - 更新介紹：改 `ui/screens/home/NewsCard.kt` 的清單，並把 `EDITION` 加一。
 
-**測試**：提交訊息寫 `[smoke]` 會在模擬器從 7.0.0 一路升級到新版、打開每個 App 截圖並檢查當機與沒有回應；`[smoke:new]` 只測最近幾版的新東西。腳本是 `tools/smoke.sh`。
+**測試**：提交訊息寫 `[smoke]` 會在模擬器從 7.0.0 一路升級到新版、打開每個 App 截圖並檢查當機與沒有回應；`[smoke:new]` 只測最近幾版的新東西；`[smoke:all]` 開三台模擬器同時跑（舊頁面、新東西、Android 9 的舊手機）。開發分支的提交訊息寫 `[lint]` 會查舊手機相容和權限。腳本是 `tools/smoke.sh`。
 
 ## 10.0：新風格與手感（版面、功能不變）
 - 配色換成奶油紙＋木頭棕，中文字體 jf open 粉圓 2.1（OFL），81 個原創填色圖示（`assets/icons.json`，產生器在 `tools/art/`）。

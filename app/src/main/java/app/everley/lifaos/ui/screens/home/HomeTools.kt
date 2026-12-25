@@ -219,7 +219,8 @@ fun TeaHomeCard(scope: AppScope) {
 fun OftenRow(scope: AppScope, onSearch: () -> Unit, onArrange: () -> Unit) {
     val p = LifaTheme.colors
     val ctx = LocalContext.current
-    val apps = remember(scope.vm.quests.value.size) { (NavMemory.often(ctx, 6) + NavMemory.recent(ctx)).distinct().filter { !NavMemory.isHidden(ctx, it) }.mapNotNull { AppRegistry.get(it) }.take(6) }
+    val quests by scope.vm.quests.collectAsStateWithLifecycle()
+    val apps = remember(quests.size) { (NavMemory.often(ctx, 6) + NavMemory.recent(ctx)).distinct().filter { !NavMemory.isHidden(ctx, it) }.mapNotNull { AppRegistry.get(it) }.take(6) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).sideScroll(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (apps.isEmpty()) Text("常用的 App 會出現在這裡。", style = MaterialTheme.typography.labelSmall, color = p.ink3)
