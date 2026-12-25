@@ -390,12 +390,21 @@ aged() {
 olds() { apps 10 $PAGES; part9; part11; }
 news() { part12; part122; part123; widgets; intake; bigtext; small; rang; night; }
 
+# 小地方：從不能按變成可以按時底色要在、轉盤轉完按鈕還在、搜尋打英文、大時鐘跟右上角同一分鐘、按過一次的「開始」不會一碰就跑
+touchups() {
+  go inbox 3; tap_text "腦袋裡的一件事"; sleep 1; adb shell input text "hello"; sleep 1; back; sleep 2; shot 201_button_on; tap_text "丟進來"; sleep 2; shot 201_button_off
+  go fortune 3; scroll_tap "轉！" 5; sleep 9; calm 4; shot 201_wheel_after
+  go home 3; calm 4; for _ in 1 2 3; do up 1700 1100; tap_desc "搜尋" && break; done; sleep 2; adb shell input text "tarot"; sleep 2; shot 201_search; back; back
+  # 剛換分鐘的那一秒，大時鐘也要換
+  go home 2; up 900 1900; SS=$(adb shell date +%S | tr -d '\r'); sleep $((61 - 10#$SS)); shot 201_clock; echo "clock shot at $(adb shell date +%H:%M:%S)"
+}
+
 case "$MODE" in
   old)  upgrade; boot; olds; wrap;;
   new)  upgrade; boot; news; wrap; fresh;;
   aged) aged;;
   # 上一輪沒過的、還有這次改到的，快速再看一遍
-  last) upgrade; boot; viewer; pad; go food 3; shot 200_food; go sats/lamp 2; tap_text "開燈，去睡"; sleep 4; shot 200_lamp_stage; back; go sats/lamp 2; shot 200_lamp_on; go practice 3; shot 200_practice; go shop 3; shot 200_shop; go tarot 3; up; shot 200_tarot; go closet/clothes 3; scroll_tap "放一件衣服進來" 2; sleep 2; shot 200_sheet; back; widgets; wrap; fresh;;
+  last) upgrade; boot; viewer; pad; touchups; go food 3; shot 200_food; go sats/lamp 2; tap_text "開燈，去睡"; sleep 4; shot 200_lamp_stage; back; go sats/lamp 2; shot 200_lamp_on; go practice 3; shot 200_practice; go shop 3; shot 200_shop; go tarot 3; up; shot 200_tarot; go closet/clothes 3; scroll_tap "放一件衣服進來" 2; sleep 2; shot 200_sheet; back; widgets; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;
 esac
 

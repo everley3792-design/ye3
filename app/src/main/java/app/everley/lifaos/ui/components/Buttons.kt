@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -106,7 +105,8 @@ fun NookButton(
     Row(
         modifier = modifier
             .semantics { contentDescription = text }
-            .graphicsLayer { scaleX = sc.value; scaleY = sc.value }
+            // 還不能按的時候整顆一起淡掉。透明度放在最外層、一直都在；要是放在底色後面、只在停用時才加，變回可以按的那一刻底色會不見
+            .graphicsLayer { scaleX = sc.value; scaleY = sc.value; alpha = if (enabled) 1f else 0.45f }
             .defaultMinSize(minHeight = minH)
             .clip(RoundedCornerShape(50))
             .drawBehind {
@@ -118,7 +118,6 @@ fun NookButton(
                 if (lip > 0f) drawRoundRect(Color.White.copy(alpha = 0.22f), topLeft = androidx.compose.ui.geometry.Offset(size.height * 0.36f, 4.dp.toPx()), size = androidx.compose.ui.geometry.Size((size.width - size.height * 0.72f).coerceAtLeast(0f), 3.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
             }
             .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button) { feedback(); onClick() }
-            .alpha(if (enabled) 1f else 0.45f)
             .padding(horizontal = if (big) 24.dp else if (small) 12.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

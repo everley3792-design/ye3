@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,7 +49,12 @@ import app.everley.lifaos.ui.components.Option
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.TabularNumbers
 import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 /** 每個 App 共用的捲動容器：左右留白、底部讓出膠囊列與快捷鈕。 */
 @Composable
@@ -63,15 +69,34 @@ fun ScreenList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit)
     )
 }
 
-/** 每秒（或暫停時不動）更新一次的「現在」毫秒數，給倒數用。 */
+/** 每秒（或暫停時不動）更新一次的「現在」毫秒數，給倒數用。離開 App 就不動，一回來馬上對準。 */
 @Composable
 fun rememberNow(ticking: Boolean = true, periodMs: Long = 1000): Long {
+    val owner = LocalLifecycleOwner.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(ticking, periodMs) {
-        now = System.currentTimeMillis()
-        while (ticking) { delay(periodMs); now = System.currentTimeMillis() }
+    LaunchedEffect(owner, ticking, periodMs) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            now = System.currentTimeMillis()
+            while (ticking) { delay(periodMs); now = System.currentTimeMillis() }
+        }
     }
     return now
+}
+
+/** 時鐘用的「幾點幾分」：跟手機右上角同一秒換分鐘。睡一晚醒來、換時區、改時間，也不會停在舊的那一分鐘。 */
+@Composable
+fun rememberMinute(): LocalDateTime {
+    val owner = LocalLifecycleOwner.current
+    var at by remember { mutableStateOf(LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)) }
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                at = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
+                delay((60_000L - System.currentTimeMillis() % 60_000L + 10L).coerceAtMost(5_000L))
+            }
+        }
+    }
+    return at
 }
 
 /** 一排小小的「花費／獎勵」數字：鈴錢、扭蛋券、星輝印章、台幣。 */

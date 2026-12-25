@@ -169,7 +169,9 @@ internal class StatReader(private val repo: LifaRepository, private val p: Playe
             "recipesTried" -> db.craftRecipeDao().getAll().count { it.crafted > 0 }
             "shiftLogs" -> db.shiftLogDao().getAll().size
             "tkLogs" -> db.tkLogDao().getAll().size
-            "skillLevels", "skillTotal" -> db.lifeSkillDao().getAll().sumOf { it.level }
+            // 「累計升級幾次」不把一開始的 Lv.1 算進去；「等級加總」才是全部加起來
+            "skillLevels" -> db.lifeSkillDao().getAll().sumOf { (it.level - 1).coerceAtLeast(0) }
+            "skillTotal" -> db.lifeSkillDao().getAll().sumOf { it.level }
             "skillMax" -> db.lifeSkillDao().getAll().maxOfOrNull { it.level } ?: 0
             "titlesUnlocked" -> db.titlePartDao().getAll().count { !it.locked && it.kind != "subjob" }
             "questsDone" -> maxOf(p.stats["questsDone"] ?: 0, db.questDao().getAll().sumOf { maxOf(it.doneCount, if (it.status == QuestStatus.DONE) 1 else 0) })

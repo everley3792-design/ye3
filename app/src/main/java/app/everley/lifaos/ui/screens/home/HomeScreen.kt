@@ -76,7 +76,7 @@ import app.everley.lifaos.ui.navigation.AppRegistry
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rows
-import app.everley.lifaos.ui.screens.common.rememberNow
+import app.everley.lifaos.ui.screens.common.rememberMinute
 import app.everley.lifaos.ui.screens.common.rewardText
 import app.everley.lifaos.ui.theme.Fredoka
 import app.everley.lifaos.ui.theme.LifaTheme
@@ -110,8 +110,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val recommended = remember(quests, prefs.energy, locks) {
         GameMath.recommended(quests.filter { it.id !in locks && !it.hidden }, prefs.energy, 3)
     }
-    val now = rememberNow(true, 15_000)
-    val dt = remember(now / 60_000) { LocalDateTime.now() }
+    val dt = rememberMinute()
     // 從通知或小工具跳去別頁再回來時，搜尋和整理的紙片不會又自己打開
     var search by remember { mutableStateOf(false) }
     var arrange by remember { mutableStateOf(false) }

@@ -157,6 +157,8 @@ fun HoldStart(size: Dp, modifier: Modifier = Modifier, label: String = "開始",
                         done = true
                         Haptics.success(ctx); SoundFx.play(Cue.CHORD)
                         onStart()
+                        // 外圈歸零；不然下一次只是滑過去碰到，就會馬上開始
+                        fill.snapTo(0f)
                     }
                     waitForUpOrCancellation()
                     if (!done) { job.cancel(); scope.launch { fill.animateTo(0f, spring(stiffness = Spring.StiffnessLow)) } }

@@ -220,8 +220,7 @@ fun SideDock(
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val player by vm.player.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
-    val now = app.everley.lifaos.ui.screens.common.rememberNow(true, 15_000)
-    val dt = remember(now / 60_000) { java.time.LocalDateTime.now() }
+    val dt = app.everley.lifaos.ui.screens.common.rememberMinute()
     Column(Modifier.width(262.dp).padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(p.surface).pressable({ open("passport") }, onLong = { open("passport/avatar") })
