@@ -168,7 +168,7 @@ fun OverrideScreen(scope: AppScope) {
         }
     }
 
-    if (quickForm) CrudSheet(
+    if (quickForm && overrides.isNotEmpty()) CrudSheet(
         title = "立即顯化覆寫",
         fields = listOf(
             FieldSpec.Pick("id", "覆寫參數", overrides.sortedBy { o -> domains.indexOfFirst { it.id == o.domainId } }.map { o -> Option(o.id, "${domains.firstOrNull { it.id == o.domainId }?.name.orEmpty()}｜${o.label}") }),
