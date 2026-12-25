@@ -108,6 +108,17 @@ fun LifaPalette.calmed(): LifaPalette {
     return copy(mint = c(mint), leaf = c(leaf), sprout = c(sprout), ice = c(ice), wood = c(wood), sakura = c(sakura), star = c(star), indigo = c(indigo), coral = c(coral), orange = c(orange))
 }
 
+/** 太亮的螢光色收斂一點，像畫在紙上的顏色；本來就柔的顏色不動。 */
+fun Color.calmer(): Color {
+    val max = maxOf(red, green, blue); val min = minOf(red, green, blue)
+    val sat = if (max <= 0f) 0f else (max - min) / max
+    if (max < 0.96f || sat < 0.3f) return this
+    // 往灰一點的方向退兩成，再把亮度壓下來一點
+    val top = max * 0.95f
+    fun ch(v: Float) = (top - (max - v) * 0.8f).coerceIn(0f, 1f)
+    return Color(ch(red), ch(green), ch(blue), alpha)
+}
+
 /** 把資料庫裡的 #RRGGBB 字串轉成顏色；格式錯誤時退回薄荷青。 */
 fun hexColor(hex: String, fallback: Color = Color(0xFF0CC6B8)): Color {
     val h = hex.trim().removePrefix("#")

@@ -48,6 +48,7 @@ import app.everley.lifaos.ui.screens.common.*
 import app.everley.lifaos.ui.theme.Fredoka
 import app.everley.lifaos.ui.theme.LifaShape
 import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.calmer
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 
@@ -200,7 +201,7 @@ private fun WheelDial(slices: List<Pair<String, Int>>, angle: () -> Float, modif
             var a = -90f
             slices.forEachIndexed { i, (_, wt) ->
                 val sweep = wt * 360f / total
-                drawArc(hexColor(WHEEL_COLORS[i % WHEEL_COLORS.size]), a, sweep, true, box, sz)
+                drawArc(hexColor(WHEEL_COLORS[i % WHEEL_COLORS.size]).calmer(), a, sweep, true, box, sz)
                 drawArc(Color.White, a, sweep, true, box, sz, style = Stroke(3.dp.toPx()))
                 rotate(a + sweep / 2 + 90f, c) { val t = texts[i]; drawText(t, topLeft = Offset(c.x - t.size.width / 2f, c.y - r * 0.84f)) }
                 a += sweep

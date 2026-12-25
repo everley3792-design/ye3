@@ -201,7 +201,7 @@ private fun CoolingLockCard(vm: LifaViewModel) {
     )
 }
 
-/** 本週安全預算：全部支出對上警戒線。 */
+/** 這週花掉的：全部支出對上警戒線。獎勵額度是另一件事，寫在上面那張卡。 */
 @Composable
 internal fun BudgetCard(vm: LifaViewModel) {
     val p = LifaTheme.colors
@@ -212,11 +212,11 @@ internal fun BudgetCard(vm: LifaViewModel) {
     val warn = ratio >= rules.autoCoolRatio
     LifaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("本週安全預算", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+            Text("這週花掉的", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
             Text("${GameMath.formatNt(ledger.weekExpense.toLong())} / ${GameMath.formatNt(limit.toLong())}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink2)
         }
         LifaProgressBar(ratio.coerceIn(0f, 1f), Modifier.padding(top = 8.dp), color = if (warn) p.ice else p.leaf, marks = listOf(rules.autoCoolRatio.toFloat()))
-        app.everley.lifaos.ui.screens.common.Hint(if (warn) "已接近警戒線，需要花台幣的獎勵會先進冷靜箱，幫你守住存款。" else "還在安全範圍內，放心享受。", Modifier.padding(top = 6.dp))
+        app.everley.lifaos.ui.screens.common.Hint(if (warn) "已接近警戒線，需要花台幣的獎勵會先進冷靜箱，幫你守住存款。" else "花到 ${GameMath.formatNt((limit * rules.autoCoolRatio).toLong())} 左右，要花台幣的獎勵就會先進冷靜箱。", Modifier.padding(top = 6.dp))
     }
 }
 

@@ -37,6 +37,7 @@ import app.everley.lifaos.ui.screens.common.*
 import app.everley.lifaos.ui.theme.Fredoka
 import app.everley.lifaos.ui.theme.LifaShape
 import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.calmer
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 
@@ -87,7 +88,7 @@ fun ExpeditionScreen(scope: AppScope) {
         // 回來了的排最前面，再來是旅行中的
         locations.sortedBy { l -> active.firstOrNull { it.locationId == l.id }?.let { if (now >= endMs(it)) 0 else 1 } ?: 2 }.forEach { loc ->
             item(key = loc.id) {
-                val c = hexColor(loc.colorHex)
+                val c = hexColor(loc.colorHex).calmer()
                 val run = active.firstOrNull { it.locationId == loc.id }
                 val end = run?.let { endMs(it) } ?: 0L
                 val ready = run != null && (run.state == RunState.READY || now >= end)
