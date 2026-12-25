@@ -58,6 +58,24 @@ android {
         buildConfig = true
     }
 
+    // 只查會讓舊手機當機、權限漏寫、Compose 寫法有問題的項目（提交訊息寫 [lint] 時，開發分支會跑）
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+        textReport = true
+        textOutput = layout.buildDirectory.file("lint.txt").get().asFile
+        if (project.hasProperty("lifaLint")) checkOnly += setOf(
+            "NewApi", "InlinedApi", "MissingPermission", "NotificationPermission", "ScheduleExactAlarm", "ExactAlarm",
+            "ForegroundServicePermission", "ForegroundServiceType", "UnspecifiedRegisterReceiverFlag", "UnspecifiedImmutableFlag",
+            "MutableImplicitPendingIntent", "UnsafeImplicitIntentLaunch", "QueryPermissionsNeeded", "Recycle", "WrongConstant", "StringFormatInvalid",
+            "MissingSuperCall", "UnrememberedMutableState", "UnrememberedAnimatable", "RememberReturnType", "RememberInComposition",
+            "ProduceStateDoesNotAssignValue", "CoroutineCreationDuringComposition", "FlowOperatorInvokedInComposition", "StateFlowValueCalledInComposition",
+            "MultipleAwaitPointerEventScopes", "ReturnFromAwaitPointerEventScope", "SuspiciousModifierThen", "SuspiciousCompositionLocalModifierRead",
+            "UnusedContentLambdaTargetStateParameter", "UnusedCrossfadeTargetStateParameter", "ModifierFactoryUnreferencedReceiver",
+            "AutoboxingStateCreation", "UnnecessaryComposedModifier", "ComposableNaming", "LaunchDuringComposition", "OpaqueUnitKey",
+        )
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

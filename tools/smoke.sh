@@ -294,6 +294,15 @@ bigtext() {
   adb shell settings put system font_scale 1.0; sleep 2; go home 3; alive "big text"
 }
 
+# 小手機（360×640）：東西會不會超出畫面、按鈕按不按得到
+small() {
+  adb shell wm size 720x1280; adb shell wm density 320; sleep 5
+  for r in home guild food inbox tea tea/compose/post tea/corner/brew tea/corner/box tea/her kit/color kit/comic oc/map wallet sats/lamp safety boat practice; do go "$r" 4; shot "179_small_${r//\//_}"; done
+  go tea/compose/post 3; tap_text "手寫" && { sleep 2; shot 179_small_doodle; back; }
+  go kit/comic 3; tap_text "開一張新的" && { sleep 2; tap_text "第一格先交代在哪裡"; sleep 2; shot 179_small_comic_cell; back; back; }
+  adb shell wm size reset; adb shell wm density reset; sleep 4; go home 3; alive "small screen"
+}
+
 # 十分鐘後的提醒、十五分鐘的小船，這時候都應該自己響過了（還沒動過時鐘）
 rang() { echo "RANG:"; adb shell dumpsys notification --noredact | grep -oE 'android.title=String \([^)]*\)' | sort | uniq -c; adb shell cmd statusbar expand-notifications; sleep 2; shot 176_rang; adb shell cmd statusbar collapse; sleep 1; }
 
@@ -356,6 +365,7 @@ part123
 widgets
 intake
 bigtext
+small
 rang
 night
 wrap

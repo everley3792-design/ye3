@@ -36,3 +36,8 @@ jobs:
           # 字體內容不影響編譯，放兩個空檔讓 R.font 有名字
           touch app/src/main/res/font/fredoka.ttf app/src/main/res/font/huninn.ttf
           ./gradlew :app:compileReleaseKotlin --no-daemon
+      - name: Lint (old phones, permissions, Compose)
+        if: contains(github.event.head_commit.message, '[lint]')
+        run: |
+          ./gradlew :app:lintRelease -PlifaLint --no-daemon -q || true
+          echo "LINT REPORT"; cat app/build/lint.txt | head -400
