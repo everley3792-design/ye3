@@ -16,6 +16,7 @@
 
         <ImageView
             android:id="@+id/her_face"
+            android:src="@drawable/pv_her"
             android:layout_width="62dp"
             android:layout_height="62dp"
             android:contentDescription="霖蘅" />

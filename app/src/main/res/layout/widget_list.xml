@@ -15,7 +15,7 @@
         android:paddingStart="4dp"
         android:paddingEnd="4dp">
 
-        <ImageView android:id="@+id/list_icon" android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="Lifa" />
+        <ImageView android:id="@+id/list_icon" android:src="@drawable/pv_flag" android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="Lifa" />
         <TextView
         android:id="@+id/list_title"
         android:layout_width="0dp"

@@ -54,7 +54,8 @@ import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.ui.theme.LifaPalette
 import app.everley.lifaos.ui.theme.LifaTheme
 
-enum class ButtonKind { PRIMARY, SOFT, GHOST, STAR, LEAF, WOOD, INDIGO, SAKURA }
+/** NIGHT 給深色的畫面用（睡眠小燈、來電）：淡淡的奶油底、亮字。 */
+enum class ButtonKind { PRIMARY, SOFT, GHOST, STAR, LEAF, WOOD, INDIGO, SAKURA, NIGHT }
 
 private data class ButtonColors(val bg: Color, val fg: Color)
 
@@ -68,6 +69,7 @@ private fun colorsFor(kind: ButtonKind, p: LifaPalette, app: Color): ButtonColor
     ButtonKind.WOOD -> ButtonColors(p.wood, if (p.isDark) p.paper else Color.White)
     ButtonKind.INDIGO -> ButtonColors(p.indigo, if (p.isDark) p.paper else Color.White)
     ButtonKind.SAKURA -> ButtonColors(p.sakura, if (p.isDark) p.paper else Color.White)
+    ButtonKind.NIGHT -> ButtonColors(Color(0x29FFF6DC), Color(0xFFFFF0CF))
 }
 
 /** 點擊共用回饋：木琴音效＋輕震動（設定可關）。 */
@@ -109,7 +111,7 @@ fun NookButton(
             .clip(RoundedCornerShape(50))
             .drawBehind {
                 // 像軟糖一樣有一點厚度：下緣深一階，按下去就扁掉
-                val lip = if (kind == ButtonKind.GHOST || small) 0f else (if (pressed) 1.dp else 3.dp).toPx()
+                val lip = if (kind == ButtonKind.GHOST || kind == ButtonKind.NIGHT || small) 0f else (if (pressed) 1.dp else 3.dp).toPx()
                 val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
                 if (lip > 0f) drawRoundRect(androidx.compose.ui.graphics.lerp(c.bg, Color(0xFF5B4636), 0.22f), cornerRadius = r)
                 drawRoundRect(c.bg, size = androidx.compose.ui.geometry.Size(size.width, size.height - lip), cornerRadius = r)

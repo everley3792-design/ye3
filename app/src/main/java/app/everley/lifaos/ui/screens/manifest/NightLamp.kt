@@ -173,7 +173,7 @@ internal fun LampTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 if (lamp == null) NookButton("開燈，去睡", { SoundFx.play(Cue.SOFT); vm.exec { lampOn() }; stage = true }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon", big = true)
                 else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("回去睡", { stage = true }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "moon")
-                    NookButton(if (n > 0) "起床，收蘑菇" else "關燈", { vm.exec { val r = lampCollect(); if (r != null && r.kinds.isNotEmpty()) got = r } }, Modifier.weight(1.2f), kind = if (n > 0) ButtonKind.STAR else ButtonKind.GHOST, icon = if (n > 0) "mushroom" else "lamp")
+                    NookButton(if (n > 0) "起床，收蘑菇" else "關燈", { vm.exec { val r = lampCollect(); if (r != null && r.kinds.isNotEmpty()) got = r } }, Modifier.weight(1.2f), kind = if (n > 0) ButtonKind.STAR else ButtonKind.NIGHT, icon = if (n > 0) "mushroom" else "lamp")
                 }
             }
         }
@@ -233,7 +233,7 @@ private fun LampStage(at: String, seen: Set<String>, onClose: () -> Unit) {
             Terrarium(at, seen, lampCount(r), (r % 45) / 45f, Modifier.align(Alignment.Center).fillMaxWidth().aspectRatio(0.86f))
             Column(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 74.dp, start = 34.dp, end = 34.dp).graphicsLayer { alpha = 1f - dim.value * 0.9f }, horizontalAlignment = Alignment.CenterHorizontally) { Text(line, style = MaterialTheme.typography.titleLarge, color = Color(0xFFFFE9B8), textAlign = TextAlign.Center) }
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = dim.value * 0.82f }.background(Color.Black))
-            NookButton("回到 App", onClose, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 26.dp).graphicsLayer { alpha = 1f - dim.value }, kind = ButtonKind.GHOST, small = true)
+            NookButton("回到 App", onClose, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 26.dp).graphicsLayer { alpha = 1f - dim.value }, kind = ButtonKind.NIGHT, small = true)
         }
     }
 }
