@@ -141,6 +141,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         // 1) 永久集章（只增不減）
         if (db.loginStampDao().getById(tk) == null) db.loginStampDao().upsert(LoginStampEntity(tk, now))
         val total = db.loginStampDao().total()
+        db.recordDao().pruneKit(today.minusDays(45).toString())
 
         // 2) 休養歸來 Buff
         var welcome = p.pendingWelcome

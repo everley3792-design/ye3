@@ -18,6 +18,8 @@ interface RecordDao : BaseDao<RecordEntity> {
     @Query("SELECT * FROM records WHERE id = :id LIMIT 1") suspend fun getById(id: String): RecordEntity?
     @Query("SELECT COUNT(*) FROM records WHERE kind = :kind") suspend fun countKind(kind: String): Int
     @Query("DELETE FROM records WHERE id = :id") suspend fun deleteById(id: String)
+    /** 「今天做過了」的記號只用來擋同一天重複領獎，放久了沒有用 */
+    @Query("DELETE FROM records WHERE kind = 'kitday' AND at < :before") suspend fun pruneKit(before: String)
     @Query("DELETE FROM records") suspend fun clear()
 }
 
