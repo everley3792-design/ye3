@@ -306,6 +306,13 @@ wrap() {
   fi
 }
 
+# 全新安裝：沒有舊資料的手機，種子和四個內容包都要好好長出來
+fresh() {
+  adb uninstall $PKG >/dev/null; adb install LifaOS-native.apk; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
+  adb shell am start -n $PKG/.MainActivity; sleep 28; shot 180_fresh; hush 22; take; go home 3; calm 4; shot 180_fresh_home
+  for r in guild tea food outing kit school dex; do go "$r" 4; shot "180_fresh_$r"; done; alive "fresh install"
+}
+
 upgrade
 boot
 if [ "$MODE" = full ]; then
@@ -321,6 +328,7 @@ part123
 widgets
 night
 wrap
+fresh
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
