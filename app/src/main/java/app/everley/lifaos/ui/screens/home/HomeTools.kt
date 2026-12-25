@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +59,7 @@ import app.everley.lifaos.ui.components.ListRow
 import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.Portrait
 import app.everley.lifaos.ui.components.squish
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppRegistry
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.navigation.Hubs
@@ -135,7 +134,7 @@ fun ArrangeSheet(vm: app.everley.lifaos.ui.LifaViewModel, onClose: () -> Unit) {
         app.everley.lifaos.ui.components.SegTabs(listOf(app.everley.lifaos.ui.components.ChipOption("order", "順序"), app.everley.lifaos.ui.components.ChipOption("folder", "資料夾")), tab, { tab = it })
         if (tab == "folder") { FolderShelf(vm); return@TeaSheet }
         Text("按住右邊的把手上下拖就能換順序；收起來的不會不見，搜尋還是找得到。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(vertical = 6.dp))
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Hubs.all.forEach { h -> Chip(h.name, hub == h.id, { hub = h.id }) } }
+        Row(Modifier.sideScroll().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Hubs.all.forEach { h -> Chip(h.name, hub == h.id, { hub = h.id }) } }
         val list = NavMemory.ordered(ctx, hub, includeHidden = true)
         var drag by remember { mutableStateOf("") }
         var dy by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -214,7 +213,7 @@ fun OftenRow(scope: AppScope, onSearch: () -> Unit, onArrange: () -> Unit) {
     val ctx = LocalContext.current
     val apps = remember(scope.vm.quests.value.size) { (NavMemory.often(ctx, 6) + NavMemory.recent(ctx)).distinct().filter { !NavMemory.isHidden(ctx, it) }.mapNotNull { AppRegistry.get(it) }.take(6) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.weight(1f).sideScroll(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (apps.isEmpty()) Text("常用的 App 會出現在這裡。", style = MaterialTheme.typography.labelSmall, color = p.ink3)
             apps.forEach { a ->
                 val c = hexColor(a.colorHex)

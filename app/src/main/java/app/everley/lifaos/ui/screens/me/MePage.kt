@@ -8,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,6 +80,7 @@ import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.rememberSnapper
 import app.everley.lifaos.ui.components.snap
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
@@ -163,7 +163,7 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
             LifaCard {
                 Text("今天比較像哪一種？可以每天換，也可以一天換三次。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
                 FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { images.forEach { g -> Chip(g.name, player.genderImageId == g.id, { vm.exec { save(player.copy(genderImageId = g.id)) } }) } }
-                if (looks.isNotEmpty()) Row(Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (looks.isNotEmpty()) Row(Modifier.padding(top = 12.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     looks.forEach { l ->
                         val on = player.lookId == l.id
                         Column(
@@ -186,7 +186,7 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
         item { AddHeader("以前的樣子", null) }
         item {
             if (past.isEmpty()) Hint("換頭像的時候，舊的那張會自動收在這裡，旁邊記著日期。")
-            else Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp, horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            else Row(Modifier.sideScroll().padding(vertical = 8.dp, horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 past.sortedByDescending { it.at }.forEachIndexed { i, r ->
                     Column(Modifier.rotate(if (i % 2 == 0) -2.4f else 2f).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFFDF4)).clickable { openPast = r }.padding(start = 9.dp, end = 9.dp, top = 9.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Portrait(r.images.firstOrNull().orEmpty(), size = 96.dp, shape = RoundedCornerShape(8.dp), background = p.surface2) { LifaIcon("person", null, size = 50.dp) }
@@ -277,10 +277,10 @@ fun AvatarSheet(player: PlayerStateEntity, onDismiss: () -> Unit, onPick: (Strin
                 NookButton("拍一張", { shoot() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "camera", big = true)
             }
             Text("或者用小圖案", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) { EMBLEM_COLORS.forEach { c -> Box(Modifier.size(34.dp).clip(CircleShape).background(hexColor(c)).border(if (c == color) 3.dp else 1.dp, if (c == color) p.sel2 else p.line2, CircleShape).clickable { color = c }) } }
+            Row(Modifier.fillMaxWidth().sideScroll(), horizontalArrangement = Arrangement.spacedBy(9.dp)) { EMBLEM_COLORS.forEach { c -> Box(Modifier.size(34.dp).clip(CircleShape).background(hexColor(c)).border(if (c == color) 3.dp else 1.dp, if (c == color) p.sel2 else p.line2, CircleShape).clickable { color = c }) } }
             EMBLEMS.chunked(6).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) { row.forEach { e -> Portrait("emblem:$e:$color", Modifier.clip(CircleShape).clickable { SoundFx.play(Cue.POP); onPick("emblem:$e:$color") }, size = 48.dp, background = p.surface) {} }; repeat(6 - row.size) { Spacer(Modifier.size(48.dp)) } } }
             Text("頭像框", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth().sideScroll(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AVATAR_FRAMES.forEach { f ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (f.id == player.avatarFrame) p.sel else Color.Transparent).clickable { SoundFx.play(Cue.XYLO); onFrame(f.id) }.padding(8.dp)) {
                         MeAvatar(player, 62.dp, frame = f.id); Text(f.name, style = MaterialTheme.typography.labelSmall, color = if (f.id == player.avatarFrame) p.onStar else p.ink2, modifier = Modifier.padding(top = 6.dp))

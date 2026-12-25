@@ -3,7 +3,6 @@ package app.everley.lifaos.ui.screens.tea
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +61,7 @@ import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.Pic
 import app.everley.lifaos.ui.components.RingProgress
 import app.everley.lifaos.ui.components.rememberLoop
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.screens.common.rememberNow
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.util.TimeUtil
@@ -111,7 +111,7 @@ private fun PickDo(d: TeaData) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column {
                     Text("待多久", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(2, 5, 10, 15, 25, 45, 60).forEach { m -> Chip("$m 分鐘", min == m, { min = m }) } }
+                    Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(2, 5, 10, 15, 25, 45, 60).forEach { m -> Chip("$m 分鐘", min == m, { min = m }) } }
                     Row(Modifier.padding(top = 10.dp)) { Chip("放一點背景的聲音", noise, { noise = !noise }, icon = "rain") }
                 }
             }

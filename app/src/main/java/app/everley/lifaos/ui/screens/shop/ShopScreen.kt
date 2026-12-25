@@ -271,7 +271,7 @@ private fun SlowSheet(vm: LifaViewModel, onClose: () -> Unit) {
     val h = if (prefs.energy == app.everley.lifaos.data.preferences.EnergyMode.SURGE) rules.surgeCoolingHours else 24
     app.everley.lifaos.ui.components.CrudSheet(
         "想買的東西", listOf(
-            app.everley.lifaos.ui.components.FieldSpec.Picture("pic", "照片", hint = "拍架上的、截圖都可以"), app.everley.lifaos.ui.components.FieldSpec.Text("title", "是什麼", required = true),
+            app.everley.lifaos.ui.components.FieldSpec.Picture("pic", "照片", hint = "拍架上的、截圖都可以", round = false), app.everley.lifaos.ui.components.FieldSpec.Text("title", "是什麼", required = true),
             app.everley.lifaos.ui.components.FieldSpec.Number("price", "多少錢", max = 1_000_000.0), app.everley.lifaos.ui.components.FieldSpec.Text("note", "在哪裡看到、為什麼想要", multiline = true),
         ), emptyMap(), onDismiss = onClose, icon = "camera", note = "會先放 $h 小時，時間到再問你一次。",
         onSave = { v -> vm.exec { val x = slowBuy(v.str("title").trim(), v.int("price"), v.str("pic"), v.str("note").trim()); app.everley.lifaos.worker.WorkScheduler.scheduleVaultUnlock(vm.getApplication(), x.title, x.unlockAt) }; LifaMessenger.banner("放好了，$h 小時後再問你", "慢慢買", "hourglass"); null },

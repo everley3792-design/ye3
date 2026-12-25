@@ -7,7 +7,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,6 +73,7 @@ import app.everley.lifaos.ui.components.ShareOut
 import app.everley.lifaos.ui.components.ToggleRow
 import app.everley.lifaos.ui.components.rememberSnapper
 import app.everley.lifaos.ui.components.snap
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
@@ -98,7 +98,7 @@ fun TeaExplore(d: TeaData) {
         TeaField(q, { q = it }, "找一句話、一個地方、一個名字", Modifier.fillMaxWidth().padding(horizontal = 14.dp))
         PostGrid(hit, d, Modifier.padding(top = 10.dp), header = {
             if (q.isBlank()) Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                if (places.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (places.isNotEmpty()) Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     places.forEach { c ->
                         val n = feed.count { it.place == c.title }
                         Column(Modifier.width(132.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(hexColor(c.colorHex), 0.34f)).clickable { SoundFx.play(Cue.TAP); d.nav.go("place/${c.title}") }.padding(14.dp)) {
@@ -109,7 +109,7 @@ fun TeaExplore(d: TeaData) {
                     }
                 }
                 if (tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { tags.forEach { (t, n) -> Chip("#$t", false, { d.nav.go("tag/$t") }, count = n) } }
-                if (people.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { people.forEach { (t, n) -> Chip("@$t", false, { q = t }, count = n) } }
+                if (people.isNotEmpty()) Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { people.forEach { (t, n) -> Chip("@$t", false, { q = t }, count = n) } }
                 Text("全部 ${feed.size} 則", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
             }
         }, empty = { TeaEmpty("search", if (q.isBlank()) "還沒有貼文" else "沒找到「$q」", if (q.isBlank()) "貼了之後，這裡會變成一整面回憶。" else "換一個字試試，貼文、留言、地點都會一起找。") })
@@ -170,11 +170,11 @@ fun TeaProfile(d: TeaData, who: String) {
                 }
             }
             if (!mine) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("替她貼一則", { d.nav.go("compose/her") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus")
+                NookButton("替她貼", { d.nav.go("compose/her") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus")
                 NookButton("形象卡", { d.nav.go("forms") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather")
                 NookButton("角落", { d.nav.go("corner") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "desk")
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.sideScroll().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 highlights.forEach { (name, l) ->
                     val c = l.maxBy { it.at }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { SoundFx.play(Cue.POP); d.nav.go("story/hl:$name") }) {

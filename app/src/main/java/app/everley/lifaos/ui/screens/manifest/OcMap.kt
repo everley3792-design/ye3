@@ -99,6 +99,9 @@ import kotlinx.coroutines.launch
 
 // ───────────────────────────── 關係圖 ─────────────────────────────
 
+/** 圖上只放得下短的名字：「Arlo Wintergreen」寫成 Arlo。 */
+private fun short(name: String) = name.trim().let { if (it.length > 9) it.substringBefore(' ') else it }
+
 /** 還沒擺過的角色先圍成一圈，不會疊在一起。 */
 private fun ringSpot(i: Int, n: Int): Offset {
     if (n <= 1) return Offset(0.5f, 0.5f)
@@ -200,7 +203,7 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
                                 .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { SoundFx.play(Cue.TAP); on = if (sel) "" else o.id }
                                 .semantics { contentDescription = o.name }.padding(4.dp),
                         ) { Portrait(o.imageUri, size = face - 8.dp, background = p.mix(c, 0.45f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) } }
-                        Text(o.name, style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.86f)).padding(horizontal = 8.dp, vertical = 2.dp))
+                        Text(short(o.name), style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.86f)).padding(horizontal = 8.dp, vertical = 2.dp))
                     }
                 }
                 mids.forEach { (t, m) ->
@@ -323,7 +326,7 @@ internal fun SpeciesPassport(scope: AppScope, s: SpeciesEntity, onClose: () -> U
     val snapper = rememberSnapper()
     fun shown(k: String) = rec.d("hide_$k") != "1"
     fun flip(k: String) = vm.save(rec.with("hide_$k" to if (shown(k)) "1" else ""))
-    val pub = rec.d("pub").ifBlank { s.description }
+    val pub = rec.d("pub").ifBlank { s.description.replace("（設定可在這裡補完）", "").trim() }
     androidx.activity.compose.BackHandler { onClose() }
 
     ScreenList {
@@ -413,7 +416,7 @@ internal fun SpeciesPassport(scope: AppScope, s: SpeciesEntity, onClose: () -> U
         if (works.isEmpty()) item { Hint("在「作品」把圖連到${s.name}，封面和公開版就會用那張。") }
     }
     when (writing) {
-        "pub" -> TextEditSheet("寫給外面看的介紹", rec.d("pub").ifBlank { s.description }, "收好", { writing = "" }, lines = 8) { vm.save(rec.with("pub" to it.trim())); writing = "" }
+        "pub" -> TextEditSheet("寫給外面看的介紹", pub, "收好", { writing = "" }, lines = 8) { vm.save(rec.with("pub" to it.trim())); writing = "" }
         "more" -> TextEditSheet("自己的規則", rec.d("more"), "收好", { writing = "" }, lines = 6) { vm.save(rec.with("more" to it.trim())); writing = "" }
         "sign" -> TextEditSheet("署名", rec.d("sign"), "收好", { writing = "" }, lines = 1) { vm.save(rec.with("sign" to it.trim().take(30))); writing = "" }
     }

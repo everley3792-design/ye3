@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
@@ -67,6 +68,7 @@ import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.data.repository.Gain
 import app.everley.lifaos.ui.theme.LifaShape
+import app.everley.lifaos.ui.pad.padTrap
 import app.everley.lifaos.ui.theme.LifaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -190,6 +192,9 @@ fun DialogueHost(modifier: Modifier = Modifier) {
             else -> { SoundFx.play(Cue.TAP); cur = null; tick++ }
         }
     }
+    // 返回鍵先收起對話，不會連畫面一起離開；有選項的就當作先不選
+    androidx.activity.compose.BackHandler { if (!done) shown = text.length else { SoundFx.play(Cue.BACK); cur = null; tick++ } }
+    val asking = done && last && msg.choices.isNotEmpty()
     val bob = rememberLoop(0f, 1f, 400)
     val c = whoColor(msg.who)
     // 對話框從下面彈上來；換頁時輕輕壓一下，像翻過一頁
@@ -197,9 +202,9 @@ fun DialogueHost(modifier: Modifier = Modifier) {
     LaunchedEffect(msg.id) { rise.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 420f)) }
     val nod = remember { Animatable(1f) }
     LaunchedEffect(page) { if (motion.enabled && page > 0) { nod.snapTo(0.975f); nod.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 600f)) } }
-    Box(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize().padTrap(msg.id to asking)) {
         Box(
-            Modifier.fillMaxSize()
+            Modifier.fillMaxSize().focusProperties { canFocus = false }
                 .background(androidx.compose.ui.graphics.Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0x42281E46)))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = advance),
         )
@@ -225,7 +230,7 @@ fun DialogueHost(modifier: Modifier = Modifier) {
             }
             Box(Modifier.fillMaxWidth().padding(top = 17.dp)) {
                 Column(
-                    Modifier.fillMaxWidth().defaultMinSize(minHeight = 132.dp)
+                    Modifier.fillMaxWidth().defaultMinSize(minHeight = 132.dp).focusProperties { canFocus = !asking }
                         .clip(RoundedCornerShape(topStart = 46.dp, topEnd = 40.dp, bottomEnd = 48.dp, bottomStart = 42.dp)).background(p.note)
                         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = advance)
                         .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp)
@@ -271,7 +276,7 @@ fun ItemGetDialog(
     }
     val spin = rememberLoop(0f, 360f, 12000, reverse = false, linear = true)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().focusProperties { canFocus = false }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss), contentAlignment = Alignment.Center) {
             if (motion.enabled) Canvas(Modifier.size(360.dp).graphicsLayer { rotationZ = spin.value }) {
                 val c = Offset(size.width / 2, size.height / 2)
                 for (i in 0 until 12) {
@@ -281,7 +286,7 @@ fun ItemGetDialog(
             }
             Column(
                 Modifier.padding(24.dp).widthIn(max = 360.dp).fillMaxWidth().scale(pop.value).clip(RoundedCornerShape(32.dp)).background(p.paper)
-                    .border(3.dp, color, RoundedCornerShape(32.dp)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}.padding(22.dp),
+                    .border(3.dp, color, RoundedCornerShape(32.dp)).focusProperties { canFocus = false }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}.padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (who.isNotEmpty()) TagChip(who, accent = color)

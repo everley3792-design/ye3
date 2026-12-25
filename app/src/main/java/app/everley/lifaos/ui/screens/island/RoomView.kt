@@ -219,7 +219,7 @@ fun WishEditor(vm: LifaViewModel, w: RecordEntity, isNew: Boolean, onClose: () -
     CrudSheet(
         if (isNew) "現實裡也想要" else "編輯", listOf(
             FieldSpec.Text("title", "想要的東西", required = true, placeholder = "例如：一張好躺的床"), FieldSpec.Number("price", "大概多少錢（可以先空著）", max = 9_999_999.0),
-            FieldSpec.Text("body", "想要它長什麼樣子", multiline = true), FieldSpec.Picture("pic", "照片"),
+            FieldSpec.Text("body", "想要它長什麼樣子", multiline = true), FieldSpec.Picture("pic", "照片", round = false),
         ),
         mapOf("title" to w.title, "price" to w.num, "body" to w.body, "pic" to w.images.firstOrNull().orEmpty()),
         onDismiss = onClose, icon = "heart", isNew = isNew,

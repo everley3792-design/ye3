@@ -7,7 +7,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +56,7 @@ import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.Pic
 import app.everley.lifaos.ui.components.PicStore
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.screens.common.Hint
 import app.everley.lifaos.ui.screens.daily.recs
 import app.everley.lifaos.ui.screens.tea.TeaSheet
@@ -95,7 +95,7 @@ internal fun ReceiptCard(vm: LifaViewModel, cats: List<String>) {
             NookButton("拍一張", { runCatching { shotUri(ctx).also { shot = it; camera.launch(it) } }.onFailure { LifaMessenger.banner("這台手機沒有可以用的相機", "收據", "camera") } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "camera")
             NookButton("從相簿選", { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image")
         }
-        if (todo.isNotEmpty()) Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (todo.isNotEmpty()) Row(Modifier.padding(top = 10.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             todo.forEach { r ->
                 Box(Modifier.size(86.dp).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClickLabel = "補金額") { open = r }) {
                     Pic(r.images.firstOrNull().orEmpty(), Modifier.size(86.dp), edge = 220)

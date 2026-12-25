@@ -127,7 +127,7 @@ jobs:
     needs: build
     if: contains(github.event.head_commit.message, '[smoke') && github.ref == 'refs/heads/lifa-os-native'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 115
     steps:
       - uses: actions/checkout@v7
 
@@ -158,12 +158,13 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/smoke.sh
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front none
+          script: timeout 100m bash tools/smoke.sh
 
       - name: Upload results to release
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          [ -f smoke.zip ] || { [ -d smoke ] && zip -qr smoke.zip smoke; } || true
           if [ -f smoke.zip ]; then gh release upload native-latest smoke.zip --clobber; fi

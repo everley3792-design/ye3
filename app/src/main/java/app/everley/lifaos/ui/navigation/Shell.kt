@@ -265,6 +265,7 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
     var sel by remember { mutableIntStateOf(0) }
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true; SoundFx.play(Cue.POP) }
+    androidx.activity.compose.BackHandler { onClose() }
     val open by animateFloatAsState(if (shown || !motion.enabled) 1f else 0f, if (motion.enabled) spring(dampingRatio = 0.55f, stiffness = 380f) else tween(0), label = "ring")
     Box(
         Modifier.fillMaxSize().background(p.scrim.copy(alpha = 0.25f * open))

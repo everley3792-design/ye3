@@ -6,7 +6,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +65,7 @@ import app.everley.lifaos.ui.components.quickDraw
 import app.everley.lifaos.ui.components.quickTouch
 import app.everley.lifaos.ui.components.rememberQuick
 import app.everley.lifaos.ui.components.squish
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppDef
 import app.everley.lifaos.ui.navigation.AppRegistry
 import app.everley.lifaos.ui.navigation.AppScope
@@ -183,7 +183,7 @@ fun FolderEditor(vm: LifaViewModel, f: RecordEntity, isNew: Boolean, onClose: ()
     TeaSheet(onClose) {
         Text(if (isNew) "新的資料夾" else "改資料夾", style = MaterialTheme.typography.titleLarge, color = p.ink)
         TeaField(name, { name = it.take(10) }, "名字，例如「早上」", Modifier.fillMaxWidth().padding(vertical = 10.dp))
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.sideScroll().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FOLDER_COLORS.forEach { h -> Box(Modifier.size(38.dp).clip(CircleShape).background(hexColor(h)).then(if (h == color) Modifier.border(4.dp, p.sel2, CircleShape) else Modifier).clickable { color = h; SoundFx.play(Cue.TAP) }.semantics { contentDescription = "顏色" }) }
         }
         Text("放了 ${apps.size} 個，照點的順序排。", style = MaterialTheme.typography.labelMedium, color = p.ink2)

@@ -297,7 +297,7 @@ private fun EntryEditor(vm: LifaViewModel, r: RecordEntity, isNew: Boolean, onCl
         listOf(
             FieldSpec.Text("title", "名字", required = true, placeholder = "例如：早餐店那隻三花"), FieldSpec.Text("body", "長什麼樣子", multiline = true), FieldSpec.Text("where", "哪裡看得到"),
             FieldSpec.Text("line", "霖蘅會寫的一行", multiline = true), FieldSpec.ColorPick("color", "代表色"),
-        ) + if (r.d("art").isBlank()) listOf(FieldSpec.Picture("pic", "照片")) else emptyList(),
+        ) + if (r.d("art").isBlank()) listOf(FieldSpec.Picture("pic", "照片", round = false)) else emptyList(),
         mapOf("title" to r.title, "body" to r.body, "where" to r.d("where"), "line" to r.d("line"), "color" to r.d("color"), "pic" to r.images.lastOrNull().orEmpty()),
         onDismiss = onClose, icon = r.tag.ifBlank { "leaf" }, isNew = isNew,
         onSave = { v ->

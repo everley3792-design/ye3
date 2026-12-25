@@ -131,6 +131,8 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
     // 手把：Y 工具輪、X 避難、Start 首頁、Select 搜尋；L／R 換分頁由收納區自己處理
     LaunchedEffect(Unit) {
         app.everley.lifaos.ui.pad.PadBus.keys.collect { k ->
+            // 有人在說話的時候，只有避難鍵有用
+            if (LifaMessenger.talking.value && k != app.everley.lifaos.ui.pad.PadKey.ESCAPE) return@collect
             when (k) {
                 app.everley.lifaos.ui.pad.PadKey.RING -> ring = !ring
                 app.everley.lifaos.ui.pad.PadKey.ESCAPE -> { ring = false; openApp("escape") }
@@ -292,7 +294,7 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     val tabs = apps.filter { !it.full }
     LaunchedEffect(tabs.size, hubId) {
         PadBus.keys.collect { k ->
-            val d = when (k) { PadKey.PREV -> -1; PadKey.NEXT -> 1; else -> 0 }
+            val d = if (LifaMessenger.talking.value) 0 else when (k) { PadKey.PREV -> -1; PadKey.NEXT -> 1; else -> 0 }
             val i = tabs.indexOfFirst { it.id == current }
             if (d != 0 && i >= 0) { val j = (i + d + tabs.size) % tabs.size; SoundFx.step(j); current = tabs[j].id }
         }

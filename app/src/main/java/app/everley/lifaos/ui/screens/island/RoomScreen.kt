@@ -5,8 +5,6 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -127,7 +125,7 @@ fun RoomScreen(scope: AppScope) {
         if (stored.isNotEmpty()) item(key = "stored") {
             Column {
                 Hint("收納箱（點一下放回房間）", Modifier.padding(start = 4.dp, bottom = 6.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     stored.forEach { s -> RoomCatalog.item(s.defId)?.let { d ->
                         Box(Modifier.size(72.dp).clip(RoundedCornerShape(20.dp)).background(p.surface).clickable(role = Role.Button) { vm.save(s.copy(placed = true)); SoundFx.play(Cue.POP) }.padding(8.dp), contentAlignment = Alignment.Center) { SvgArt(d.svg, Modifier.fillMaxSize(), description = d.name, animated = false) }
                     } }

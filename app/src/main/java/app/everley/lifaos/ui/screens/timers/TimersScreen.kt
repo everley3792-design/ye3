@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,6 +55,7 @@ import app.everley.lifaos.ui.components.SectionHeader
 import app.everley.lifaos.ui.components.Stepper
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.Opts
 import app.everley.lifaos.ui.screens.common.ScreenList
@@ -148,7 +147,7 @@ fun TimersScreen(scope: AppScope) {
 
         item { SectionHeader("白噪音") }
         item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NoiseKind.entries.forEach { n ->
                     val on = noise == n
                     PillToggle(n.label, on, { vm.setNoise(n) }, icon = when (n) {

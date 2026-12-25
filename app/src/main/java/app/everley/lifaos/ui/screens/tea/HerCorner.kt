@@ -16,7 +16,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -110,6 +109,7 @@ import app.everley.lifaos.ui.components.rememberLoop
 import app.everley.lifaos.ui.components.rememberPhotoPick
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.components.squish
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.screens.common.rememberNow
 import app.everley.lifaos.ui.screens.daily.recs
 import app.everley.lifaos.ui.theme.LifaTheme
@@ -195,7 +195,7 @@ private fun HerDesk(d: TeaData) {
                 }
                 Box(Modifier.offset(u * 566, u * 470).size(u * 120)) { LifaIcon("fan", null, size = u * 116) }
                 if (notes.isNotEmpty()) Box(Modifier.offset(u * 560, u * 590).size(u * 110)) { LifaIcon("book", null, size = u * 100) }
-                Box(Modifier.offset(u * 470, u * 340).size(u * 96)) { LifaIcon("lamp", null, size = u * 92) }
+                Box(Modifier.offset(u * 470, u * 354).size(u * 96)) { LifaIcon("lamp", null, size = u * 92) }
             }
             AnimatedVisibility(line >= 0) {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(her.color, 0.18f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) { FaceDot(her, 34.dp); Spacer(Modifier.width(12.dp)); Text(says.getOrElse(line.coerceAtLeast(0)) { says[0] }, style = MaterialTheme.typography.bodyLarge, color = p.ink) }
@@ -249,7 +249,7 @@ private fun Brew(d: TeaData) {
             Cup(t, idx, inStep, start > 0, over, Modifier.fillMaxWidth(0.86f).aspectRatio(1f))
             if (start == 0L) {
                 Text("要泡哪一種？", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(top = 6.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { teas.forEach { x -> Chip(x.name, x.id == tea, { tea = x.id }) } }
+                Row(Modifier.sideScroll().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { teas.forEach { x -> Chip(x.name, x.id == tea, { tea = x.id }) } }
                 Text(t.say, style = MaterialTheme.typography.bodyMedium, color = p.ink2, textAlign = TextAlign.Center)
                 NookButton("開始，三分鐘", { start = System.currentTimeMillis() }, Modifier.fillMaxWidth().padding(vertical = 18.dp), kind = ButtonKind.LEAF, icon = "teapot", big = true)
             } else if (!over) {
@@ -343,7 +343,7 @@ private fun CoNotes(d: TeaData) {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(p.mix(her.color, 0.16f)).padding(16.dp)) {
                     if (ref.isBlank()) {
                         Text("今天看到什麼？畫幾筆就好。", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { HerCornerBook.noteKinds.forEach { k -> Chip(k, k == kind, { kind = k }) } }
+                        Row(Modifier.sideScroll().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { HerCornerBook.noteKinds.forEach { k -> Chip(k, k == kind, { kind = k }) } }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("畫一頁", { draw = true }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "brush"); NookButton("放照片", pick, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image") }
                     } else {
                         Pic(ref, Modifier.fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(24.dp)), edge = 820)
@@ -560,7 +560,7 @@ private fun BoxPage(d: TeaData) {
                 RingProgress(turn, Modifier.fillMaxWidth(), color = LocalCast.current.her.color, stroke = 9.dp)
                 Pic("art:music_box", Modifier.fillMaxWidth(0.84f).aspectRatio(1f).graphicsLayer { translationY = bob.value * 5.dp.toPx() }.clip(CircleShape), edge = 820)
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(0 to "一直放", 10 to "10 分鐘", 20 to "20 分鐘", 40 to "40 分鐘").forEach { (m, l) -> Chip(l, m == min, { min = m; if (now.isNotBlank()) MusicBox.play(now, m) }) } }
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(0 to "一直放", 10 to "10 分鐘", 20 to "20 分鐘", 40 to "40 分鐘").forEach { (m, l) -> Chip(l, m == min, { min = m; if (now.isNotBlank()) MusicBox.play(now, m) }) } }
             MusicBox.tunes.forEach { t ->
                 val on = t.id == now
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(if (on) p.sel else p.surface).clickable(role = Role.Button) { Haptics.tap(ctx); if (!on) NoisePlayer.stop(); MusicBox.toggle(t.id, min) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -618,7 +618,7 @@ private fun Ringing(c: HerCornerBook.Call, her: Face, onYes: () -> Unit, onNo: (
                 FaceDot(her, 128.dp)
             }
             Text(her.name, style = MaterialTheme.typography.displaySmall, color = Color.White)
-            Text("想陪你${c.name}", style = MaterialTheme.typography.titleMedium, color = Color(0xE6FFFFFF), modifier = Modifier.padding(top = 6.dp))
+            Text(when (c.id) { "walk" -> "想陪你走一段路"; "wake" -> "來叫你起床了"; "night" -> "聽說你睡不著"; else -> "想跟你一起收東西" }, style = MaterialTheme.typography.titleMedium, color = Color(0xE6FFFFFF), modifier = Modifier.padding(top = 6.dp))
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth().padding(bottom = 26.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 listOf(Triple("x", "先不接", onNo), Triple("phone", "接起來", onYes)).forEachIndexed { i, (ic, l, f) ->

@@ -260,7 +260,7 @@ private fun FridgeTab(scope: AppScope, tabs: @Composable () -> Unit, onDraw: () 
         if (with.isNotEmpty() && first != null) item(key = "use") {
             LifaCard(accent = p.star, onClick = onDraw) {
                 Text("用${first.title}可以做", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                Text(with.joinToString("、") { it.title }, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
+                Text(with.joinToString("・") { it.title }, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
             }
         }
         item(key = "quick") {
@@ -296,7 +296,7 @@ private fun FridgeTab(scope: AppScope, tabs: @Composable () -> Unit, onDraw: () 
     edit?.let { f ->
         val isNew = list.none { it.id == f.id }
         CrudSheet(
-            if (isNew) "放一樣進冰箱" else "編輯${f.title}", listOf(FieldSpec.Text("title", "是什麼", required = true), FieldSpec.Date("until", "什麼時候到期"), FieldSpec.Pick("tag", "放在哪裡", listOf("冷藏", "冷凍", "常溫").map { Option(it, it) }), FieldSpec.Picture("img", "照片")),
+            if (isNew) "放一樣進冰箱" else "編輯${f.title}", listOf(FieldSpec.Text("title", "是什麼", required = true), FieldSpec.Date("until", "什麼時候到期"), FieldSpec.Pick("tag", "放在哪裡", listOf("冷藏", "冷凍", "常溫").map { Option(it, it) }), FieldSpec.Picture("img", "照片", round = false)),
             mapOf("title" to f.title, "until" to f.until.take(10), "tag" to f.tag, "img" to f.images.firstOrNull().orEmpty()), onDismiss = { edit = null }, icon = "fridge", isNew = isNew,
             onSave = { v -> vm.save(f.copy(title = v.str("title").trim(), until = v.str("until"), tag = v.str("tag"), images = listOf(v.str("img")).filter { it.isNotBlank() }).with("guess" to "")); null }, onDelete = if (isNew) null else ({ vm.delete(f) }),
         )

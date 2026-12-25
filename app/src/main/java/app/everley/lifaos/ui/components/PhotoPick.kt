@@ -7,13 +7,11 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,7 +57,7 @@ fun PhotoStrip(images: List<String>, onChange: (List<String>) -> Unit, modifier:
     val p = LifaTheme.colors
     val pick = rememberPhotoPick { onChange(images + it) }
     val shoot = rememberPhotoShot { onChange(images + it) }
-    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         images.forEach { i ->
             Box(Modifier.size(size)) {
                 Pic(i, Modifier.size(size).clip(RoundedCornerShape(20.dp)), edge = 480, description = "照片")

@@ -186,6 +186,8 @@ class PadFocus(private val act: ComponentActivity) {
     }
 
     private fun back(root: View) {
+        // 在首頁按 B 不會離開 App，跟掌機一樣
+        if (root === decor && !act.onBackPressedDispatcher.hasEnabledCallbacks()) { SoundFx.play(Cue.SOFT); return }
         SoundFx.play(Cue.BACK)
         val owner: OnBackPressedDispatcherOwner = if (root === decor) act else root.findViewTreeOnBackPressedDispatcherOwner() ?: act
         owner.onBackPressedDispatcher.onBackPressed()

@@ -3,8 +3,6 @@ package app.everley.lifaos.ui.screens.life
 
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
@@ -73,6 +71,7 @@ import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.long
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
@@ -147,7 +146,7 @@ fun LedgerScreen(scope: AppScope) {
         item(key = "home_money") { HomeMoneyCard(ledger.homeExpense) { seg = "log"; fScope = "home" } }
         item { SectionHeader("我的小罐子") { Text("分配 $pct%", style = MaterialTheme.typography.labelMedium, color = if (pct == 100) p.ink3 else p.coral) } }
         item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 accounts.forEach { a -> JarTile(a, ledger.balances[a.id] ?: 0L, spentBy[a.id] ?: 0L) { editAcc = a } }
                 Box(Modifier.size(84.dp, 168.dp).dashedBorder(p.line2, 26.dp).clip(RoundedCornerShape(26.dp)).clickable { newAcc = true }, contentAlignment = Alignment.Center) { LifaIcon("plus", "新增帳戶", size = 26.dp, tint = p.ink3) }
             }

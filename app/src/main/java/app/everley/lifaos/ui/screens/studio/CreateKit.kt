@@ -350,7 +350,7 @@ private fun NovelTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 val today = n.d("d_${TimeUtil.todayKey()}").toIntOrNull() ?: 0
                 val st = CreateBook.stations
                 LifaCard(padding = androidx.compose.foundation.layout.PaddingValues(10.dp)) {
-                    Box { Pic("art:novel_train", Modifier.fillMaxWidth().aspectRatio(2.1f).clip(RoundedCornerShape(24.dp)), edge = 820); Text(st[(done / 10).coerceAtMost(st.lastIndex)], style = MaterialTheme.typography.labelLarge, color = Color(0xFF5B4636), modifier = Modifier.padding(12.dp).clip(RoundedCornerShape(50)).background(Color(0xE6FFFDF4)).padding(horizontal = 14.dp, vertical = 5.dp)) }
+                    Box { Pic("art:novel_train", Modifier.fillMaxWidth().aspectRatio(1.9f).clip(RoundedCornerShape(24.dp)), edge = 820, alignment = androidx.compose.ui.BiasAlignment(0f, 0.72f)); Text(st[(done / 10).coerceAtMost(st.lastIndex)], style = MaterialTheme.typography.labelLarge, color = Color(0xFF5B4636), modifier = Modifier.padding(12.dp).clip(RoundedCornerShape(50)).background(Color(0xE6FFFDF4)).padding(horizontal = 14.dp, vertical = 5.dp)) }
                     Row(Modifier.padding(start = 6.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) { Text(n.title, style = MaterialTheme.typography.titleLarge, color = p.ink); if (n.body.isNotBlank()) Text(n.body, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                         LifaIcon("edit", "編輯", Modifier.clip(CircleShape).clickable { edit = n }.padding(9.dp), size = 20.dp, tint = p.ink3)

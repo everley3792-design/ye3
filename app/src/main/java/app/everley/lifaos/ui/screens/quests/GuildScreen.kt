@@ -14,7 +14,6 @@ import app.everley.lifaos.ui.screens.common.rewardText
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -76,6 +74,7 @@ import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.CostRow
 import app.everley.lifaos.ui.screens.common.Opts
@@ -422,7 +421,7 @@ private fun ResonancePicker(vm: LifaViewModel) {
         if (open) {
             Text("選一類，今天這類任務技能經驗 +50%、鈴錢 +20%。塔羅與道具也能決定。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LifaTags.all.forEach { t -> PillToggle(t.name, false, { vm.setResonance(t.id, "今日心意"); open = false }, icon = t.icon, accent = hexColor(t.colorHex)) }
             }
         }

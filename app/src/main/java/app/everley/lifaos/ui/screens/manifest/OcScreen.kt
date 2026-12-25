@@ -2,7 +2,6 @@
 package app.everley.lifaos.ui.screens.manifest
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +48,7 @@ import app.everley.lifaos.ui.components.TagChip
 import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
@@ -63,7 +63,7 @@ import app.everley.lifaos.util.TimeUtil
 @Composable
 private fun WorkStrip(works: List<app.everley.lifaos.data.local.entity.RecordEntity>, open: (String) -> Unit) {
     if (works.isEmpty()) return
-    androidx.compose.foundation.layout.Row(Modifier.padding(top = 10.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    androidx.compose.foundation.layout.Row(Modifier.padding(top = 10.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         works.take(12).forEach { w -> app.everley.lifaos.ui.components.Pic(w.images.first(), Modifier.size(74.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).clickable { open(w.id) }, edge = 220, description = w.title.ifBlank { "作品" }) }
     }
 }
@@ -92,7 +92,7 @@ fun OcScreen(scope: AppScope) {
     var editPool by remember { mutableStateOf<app.everley.lifaos.data.local.entity.OcTraitPoolEntity?>(null) }
 
     ScreenList {
-        item(key = "dex_progress") { DexProgress(vm, "OC 靈感收藏", "張", ideas.size, "sk_art", listOf(5, 10, 30), "扭蛋、遠征、骰子抽到的靈感都算。") }
+        if (tab != "map") item(key = "dex_progress") { DexProgress(vm, "OC 靈感收藏", "張", ideas.size, "sk_art", listOf(5, 10, 30), "扭蛋、遠征、骰子抽到的靈感都算。") }
         item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("map", "關係圖", "yarn"), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
         when (tab) {
             "oc" -> {

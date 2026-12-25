@@ -120,7 +120,7 @@ fun EvidenceScreen(scope: AppScope) {
     edit?.let { e ->
         val new = all.none { it.id == e.id }
         CrudSheet(
-            if (new) "收一件證據" else "編輯", listOf(FieldSpec.Text("title", "發生了什麼", required = true, placeholder = "例如：想喝的那杯剛好第二件半價"), FieldSpec.Pick("tag", "哪一類", DOMAINS.map { Option(it.first, it.first) }), FieldSpec.Text("from", "原本假設的那句話（可以不寫）"), FieldSpec.Picture("pic", "照片或截圖"), FieldSpec.Text("body", "想記的細節", multiline = true)),
+            if (new) "收一件證據" else "編輯", listOf(FieldSpec.Text("title", "發生了什麼", required = true, placeholder = "例如：想喝的那杯剛好第二件半價"), FieldSpec.Pick("tag", "哪一類", DOMAINS.map { Option(it.first, it.first) }), FieldSpec.Text("from", "原本假設的那句話（可以不寫）"), FieldSpec.Picture("pic", "照片或截圖", round = false), FieldSpec.Text("body", "想記的細節", multiline = true)),
             mapOf("title" to e.title, "tag" to e.tag, "from" to e.d("from"), "pic" to e.images.firstOrNull().orEmpty(), "body" to e.body), onDismiss = { edit = null }, icon = "sparkle", isNew = new,
             onSave = { v ->
                 vm.save(e.with("from" to v.str("from")).copy(title = v.str("title").trim(), tag = v.str("tag").ifBlank { "小事" }, body = v.str("body"), images = listOf(v.str("pic")).filter { it.isNotBlank() }, at = e.at.ifBlank { TimeUtil.nowIso() }), if (new) "" else v.str("title").trim())

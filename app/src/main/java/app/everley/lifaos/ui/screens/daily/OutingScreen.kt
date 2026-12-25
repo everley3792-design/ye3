@@ -147,7 +147,7 @@ private fun PlaceTab(scope: AppScope, tabs: @Composable () -> Unit) {
             if (isNew) "加一個地方" else "編輯${r.title}",
             listOf(
                 FieldSpec.Text("title", "叫什麼", required = true), FieldSpec.Text("addr", "在哪裡"), FieldSpec.Text("hours", "什麼時候開", hint = "寫到「週一休館」的話，週一會先提醒"), FieldSpec.Text("tel", "電話"),
-                FieldSpec.Text("tags", "有什麼", hint = "用頓號分開，例如：不用錢、有冷氣、人少"), FieldSpec.Text("body", "想記的事", multiline = true), FieldSpec.Picture("img", "照片"), FieldSpec.Toggle("fav", "排在最前面"),
+                FieldSpec.Text("tags", "有什麼", hint = "用頓號分開，例如：不用錢、有冷氣、人少"), FieldSpec.Text("body", "想記的事", multiline = true), FieldSpec.Picture("img", "照片", round = false), FieldSpec.Toggle("fav", "排在最前面"),
             ),
             mapOf("title" to r.title, "addr" to r.d("addr"), "hours" to r.d("hours"), "tel" to r.d("tel"), "tags" to r.d("tags"), "body" to r.body, "img" to r.images.firstOrNull().orEmpty(), "fav" to r.fav), onDismiss = { edit = null }, icon = "pin", isNew = isNew,
             onSave = { v ->

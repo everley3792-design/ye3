@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,6 +86,7 @@ import app.everley.lifaos.ui.components.TagChip
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.num
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
@@ -263,7 +263,7 @@ fun PracticeScreen(scope: AppScope) {
         item { NookButton("我畫在別的地方，三條畫完了", { vm.act("今天的三條線", "brush") { save(RecordEntity(TimeUtil.newId("pr"), Rec.PRACTICE, title = q.name, num = 3.0, at = TimeUtil.nowIso())); artPractice(10, "三條線") }; skip++ }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST) }
         if (logs.isNotEmpty()) {
             item { SectionHeader("畫過 ${logs.size} 次・這個月 ${month.size} 次") }
-            item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) { logs.filter { it.images.isNotEmpty() }.take(30).forEach { r -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Pic(r.images.first(), Modifier.size(104.dp).clip(RoundedCornerShape(20.dp)), edge = 220); Text(r.title, style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp)) } } } }
+            item { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { logs.filter { it.images.isNotEmpty() }.take(30).forEach { r -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Pic(r.images.first(), Modifier.size(104.dp).clip(RoundedCornerShape(20.dp)), edge = 220); Text(r.title, style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp)) } } } }
         }
     }
 }
@@ -302,7 +302,7 @@ fun BatchScreen(scope: AppScope) {
                         IconCircleButton("edit", "編輯這一批", { editB = b }, size = 40.dp)
                     }
                     LifaProgressBar(mine.sumOf { D_STATES.indexOf(it.state).coerceAtLeast(0) } / (5f * mine.size.coerceAtLeast(1)), Modifier.padding(vertical = 10.dp), color = p.indigo)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         mine.forEach { d ->
                             Column(Modifier.width(118.dp).clip(RoundedCornerShape(22.dp)).background(p.paper).clickable { editD = d }.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 if (d.images.isNotEmpty()) Pic(d.images.first(), Modifier.size(102.dp).clip(RoundedCornerShape(16.dp)), edge = 220) else Box(Modifier.size(102.dp).clip(RoundedCornerShape(16.dp)).background(p.surface2), contentAlignment = Alignment.Center) { LifaIcon("rabbit", null, size = 54.dp) }
@@ -336,7 +336,7 @@ fun BatchScreen(scope: AppScope) {
         CrudSheet(
             d.title.ifBlank { "第 ${d.sortOrder + 1} 隻" },
             listOf(
-                FieldSpec.Picture("pic", "圖"), FieldSpec.Text("title", "名字或編號"), FieldSpec.Pick("state", "狀態", D_STATES.map { Option(it, it) }), FieldSpec.Number("price", "價格", max = 1_000_000.0),
+                FieldSpec.Picture("pic", "圖", round = false), FieldSpec.Text("title", "名字或編號"), FieldSpec.Pick("state", "狀態", D_STATES.map { Option(it, it) }), FieldSpec.Number("price", "價格", max = 1_000_000.0),
                 FieldSpec.Text("buyer", "買家"), FieldSpec.Pick("pay", "付款方式", listOf("賣貨便", "duidui", "轉帳", "PayPal", "其他").map { Option(it, it) }), FieldSpec.Number("hours", "畫了幾小時", decimals = 1, max = 999.0), FieldSpec.Text("body", "備註", multiline = true),
             ),
             mapOf("pic" to d.images.firstOrNull().orEmpty(), "title" to d.title, "state" to d.state, "price" to d.num2, "buyer" to d.d("buyer"), "pay" to d.d("pay").ifBlank { "賣貨便" }, "hours" to d.num, "body" to d.body),

@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +71,7 @@ import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.components.LifaProgressBar
 import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.SectionHeader
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppRegistry
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.ScreenList
@@ -575,7 +574,7 @@ private fun FocusCards(scope: AppScope) {
     val main = quests.firstOrNull { it.id == player.mainQuestId } ?: mains.firstOrNull()
     val today = java.time.LocalDate.now().toString()
     val doneToday = quests.count { it.status == QuestStatus.DONE && it.doneAt.startsWith(today) }
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().sideScroll().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         FCard(0, sel, { sel = it }, "flag", "進行中的主線目標") {
             if (main == null) {
                 Text("還沒有主線目標。", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium), color = p.ink2)

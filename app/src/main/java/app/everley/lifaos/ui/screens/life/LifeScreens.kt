@@ -8,8 +8,6 @@ import app.everley.lifaos.ui.components.SegTabs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +66,7 @@ import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
@@ -170,7 +169,7 @@ fun CalendarScreen(scope: AppScope) {
         }
         item { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { creating = true }) }
         if (templates.isNotEmpty()) item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("快速範本", style = MaterialTheme.typography.labelMedium, color = p.ink3)
                 templates.forEach { t ->
                     PillToggle(t.name, false, {
@@ -208,7 +207,7 @@ fun CalendarScreen(scope: AppScope) {
         }
         item { AddHeader("分類 ${categories.size}", { newCat = true }) }
         item {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 categories.forEach { c -> PillToggle(c.name, false, { editCat = c }, icon = "tag", accent = hexColor(c.colorHex)) }
             }
         }

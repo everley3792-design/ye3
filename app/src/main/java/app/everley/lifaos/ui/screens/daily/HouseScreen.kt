@@ -201,7 +201,7 @@ private fun LazyListScope.repairs(list: List<RecordEntity>, onAdd: () -> Unit, o
 @Composable
 private fun RepairEditor(vm: LifaViewModel, r: RecordEntity, isNew: Boolean, onClose: () -> Unit) {
     CrudSheet(
-        if (isNew) "要修的地方" else "編輯", listOf(FieldSpec.Text("title", "哪裡怎麼了", required = true, placeholder = "例如：浴室天花板滴水"), FieldSpec.Text("where", "位置"), FieldSpec.Date("at", "第一次發現"), FieldSpec.Picture("pic", "照片"), FieldSpec.Text("body", "說明", multiline = true)),
+        if (isNew) "要修的地方" else "編輯", listOf(FieldSpec.Text("title", "哪裡怎麼了", required = true, placeholder = "例如：浴室天花板滴水"), FieldSpec.Text("where", "位置"), FieldSpec.Date("at", "第一次發現"), FieldSpec.Picture("pic", "照片", round = false), FieldSpec.Text("body", "說明", multiline = true)),
         mapOf("title" to r.title, "where" to r.d("where"), "at" to (TimeUtil.dateOf(r.at) ?: TimeUtil.today()).toString(), "pic" to r.images.firstOrNull().orEmpty(), "body" to r.body),
         onDismiss = onClose, icon = "wrench", isNew = isNew,
         onSave = { v ->

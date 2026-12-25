@@ -211,7 +211,7 @@ private fun LazyListScope.mirror(vm: LifaViewModel) {
 private fun ClothEditor(vm: LifaViewModel, c: RecordEntity, isNew: Boolean, onClose: () -> Unit) {
     CrudSheet(
         if (isNew) "放一件衣服進來" else "編輯衣服", listOf(
-            FieldSpec.Picture("pic", "照片"), FieldSpec.Text("title", "叫它什麼", placeholder = "例如：蘑菇毛衣"), FieldSpec.Pick("type", "種類", ClosetBook.types.map { Option(it, it) }),
+            FieldSpec.Picture("pic", "照片", round = false), FieldSpec.Text("title", "叫它什麼", placeholder = "例如：蘑菇毛衣"), FieldSpec.Pick("type", "種類", ClosetBook.types.map { Option(it, it) }),
             FieldSpec.Chips("vibes", "氣質", ClosetBook.vibes.map { Option(it, it) }), FieldSpec.Chips("warm", "適合的溫度", ClosetBook.warm.map { Option(it, it) }), FieldSpec.Text("body", "想記的事", multiline = true),
         ),
         mapOf("pic" to c.images.firstOrNull().orEmpty(), "title" to c.title, "type" to c.d("type"), "vibes" to c.vibes(), "warm" to c.warms(), "body" to c.body),
@@ -225,7 +225,7 @@ private fun ClothEditor(vm: LifaViewModel, c: RecordEntity, isNew: Boolean, onCl
 private fun SetEditor(vm: LifaViewModel, s: RecordEntity, isNew: Boolean, clothes: List<RecordEntity>, onClose: () -> Unit) {
     CrudSheet(
         if (isNew) "穿起來開心的一套" else "編輯這一套", listOf(
-            FieldSpec.Picture("pic", "照片（可以不放）"), FieldSpec.Text("title", "叫它什麼", placeholder = "例如：去便利商店也很帥的那套"),
+            FieldSpec.Picture("pic", "照片（可以不放）", round = false), FieldSpec.Text("title", "叫它什麼", placeholder = "例如：去便利商店也很帥的那套"),
             FieldSpec.Chips("items", "有哪幾件", clothes.map { Option(it.id, it.title.ifBlank { it.d("type") }) }), FieldSpec.Chips("vibes", "氣質", ClosetBook.vibes.map { Option(it, it) }), FieldSpec.Chips("warm", "適合的溫度", ClosetBook.warm.map { Option(it, it) }),
         ),
         mapOf("pic" to s.images.firstOrNull().orEmpty(), "title" to s.title, "items" to s.d("items").split(',').filter { it.isNotBlank() }, "vibes" to s.vibes(), "warm" to s.warms()),

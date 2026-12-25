@@ -8,7 +8,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.horizontalScroll
 import app.everley.lifaos.ui.components.dashedBorder
 import app.everley.lifaos.ui.components.AddTile
 import app.everley.lifaos.ui.components.StageOverlay
@@ -74,6 +73,7 @@ import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
@@ -117,7 +117,7 @@ fun MailboxScreen(scope: AppScope) {
 
     ScreenList {
         item {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().sideScroll(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 npcs.forEach { n -> NpcAvatar(n, tab == "npc" && npc?.id == n.id, (unreadBy[n.id] ?: 0) > 0) { sel = n.id; tab = "npc" } }
                 Column(Modifier.width(64.dp).clickable { newNpc = true }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.size(54.dp).dashedBorder(p.line2, 27.dp), contentAlignment = Alignment.Center) { LifaIcon("plus", "新增居民", size = 22.dp, tint = p.ink3) }

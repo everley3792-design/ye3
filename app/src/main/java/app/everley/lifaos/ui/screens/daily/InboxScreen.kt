@@ -130,7 +130,7 @@ fun InboxScreen(scope: AppScope) {
                     TeaField(text, { text = it }, "腦袋裡的一件事", Modifier.fillMaxWidth().padding(top = 10.dp), lines = 2, background = p.surface2)
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NookButton("說一句", { mic() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "mic")
-                        NookButton("照片、截圖", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.weight(1.1f), kind = ButtonKind.SOFT, icon = "image")
+                        NookButton("放照片", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image")
                         NookButton("丟進來", { if (text.isNotBlank()) { put(fresh().copy(body = text.trim())); text = "" } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "tray", enabled = text.isNotBlank())
                     }
                 }

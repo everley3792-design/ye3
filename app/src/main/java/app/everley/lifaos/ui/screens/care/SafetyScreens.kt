@@ -9,7 +9,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -71,6 +69,7 @@ import app.everley.lifaos.ui.components.SectionHeader
 import app.everley.lifaos.ui.components.ShareOut
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.rememberLoop
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.Hint
 import app.everley.lifaos.ui.screens.common.ScreenList
@@ -159,7 +158,7 @@ fun SafetyScreen(scope: AppScope) {
         item {
             Column {
                 SectionHeader("看著他們") { NookButton("加照片", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, kind = ButtonKind.GHOST, icon = "image", small = true) }
-                if (c.images.isEmpty()) Hint("放幾張會讓你想留下來的照片。") else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (c.images.isEmpty()) Hint("放幾張會讓你想留下來的照片。") else Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     c.images.forEach { ref -> Box { Pic(ref, Modifier.size(150.dp).clip(RoundedCornerShape(24.dp)), edge = 480); IconCircleButton("x", "拿掉", { vm.save(c.copy(images = c.images - ref)) }, Modifier.align(Alignment.TopEnd).padding(6.dp), size = 32.dp) } }
                 }
             }

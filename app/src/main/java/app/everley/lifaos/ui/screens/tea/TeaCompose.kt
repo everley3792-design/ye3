@@ -15,7 +15,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,6 +90,7 @@ import app.everley.lifaos.ui.components.SegTabs
 import app.everley.lifaos.ui.components.rememberPic
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.components.StickerArt
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -219,7 +219,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                     Box(Modifier.fillMaxWidth().aspectRatio(if (kind == "story") 0.62f else 1.2f).clip(RoundedCornerShape(26.dp)).background(hexColor(bg)).padding(24.dp), contentAlignment = Alignment.Center) {
                         Text(text.ifBlank { "只寫一個字也可以" }, style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (text.isNotBlank() && short) 56.sp else 22.sp, lineHeight = if (text.isNotBlank() && short) 68.sp else 34.sp), color = Color(if (text.isBlank()) 0x885B4636 else 0xFF5B4636), textAlign = TextAlign.Center)
                     }
-                } else Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                } else Row(Modifier.fillMaxWidth().sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     pics.forEachIndexed { i, ref ->
                         Box {
                             FilteredPic(ref, TEA_FILTERS[filter], Modifier.size(if (kind == "story") 250.dp else 280.dp, if (kind == "story") 400.dp else 280.dp).clip(RoundedCornerShape(26.dp)).clickable { if (ref.startsWith("pic:")) crop = i })
@@ -231,7 +231,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 }
                 stickers.forEachIndexed { i, s -> StickerArt(s, 72.dp, Modifier.align(if (i == 0) Alignment.BottomEnd else if (i == 1) Alignment.BottomStart else Alignment.TopEnd).padding(10.dp).clickable { stickers = stickers - s }) }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton("相簿", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, kind = ButtonKind.SOFT, icon = "image", small = true)
                 NookButton("拍照", { runCatching { shotUri(ctx).also { shot = it; camera.launch(it) } }.onFailure { LifaMessenger.banner("這台手機沒有可以用的相機", d.meta.name, "camera") } }, kind = ButtonKind.SOFT, icon = "camera", small = true)
                 NookButton("插畫", { artOpen = true }, kind = ButtonKind.SOFT, icon = "palette", small = true)
@@ -240,7 +240,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 if (!asHer) NookButton("從生活裡拿", { bring = true }, kind = ButtonKind.SOFT, icon = "basket", small = true)
             }
             if (stickerOpen) StickerTray(d) { s -> stickers = (stickers + s).distinct().takeLast(3); stickerOpen = false }
-            if (pics.any { it.startsWith("pic:") }) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (pics.any { it.startsWith("pic:") }) Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val first = pics.first { it.startsWith("pic:") }
                 TEA_FILTERS.forEachIndexed { i, f ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { SoundFx.step(i); filter = i }) {
@@ -249,12 +249,12 @@ fun TeaCompose(d: TeaData, arg: String) {
                     }
                 }
             }
-            if (pics.isEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) { PAPER_COLORS.forEach { c -> Box(Modifier.size(38.dp).clip(CircleShape).background(hexColor(c)).border(if (c == bg) 3.dp else 1.dp, if (c == bg) p.sel2 else p.line2, CircleShape).clickable { bg = c }) } }
+            if (pics.isEmpty()) Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(9.dp)) { PAPER_COLORS.forEach { c -> Box(Modifier.size(38.dp).clip(CircleShape).background(hexColor(c)).border(if (c == bg) 3.dp else 1.dp, if (c == bg) p.sel2 else p.line2, CircleShape).clickable { bg = c }) } }
             if (card.isNotBlank()) { val c = card.split('|'); Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.mix(p.star, 0.24f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("star", null, size = 26.dp); Text("　${c.getOrElse(1) { "" }}", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f)); LifaIcon("x", "拿掉", Modifier.clickable { card = "" }.padding(6.dp), size = 16.dp, tint = p.ink3) } }
             TeaField(text, { text = it }, if (asHer) "她想說什麼？" else "今天發生了什麼？也可以只寫一個字。", Modifier.fillMaxWidth(), lines = 3)
 
             if (kind == "story") {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("" to "什麼都不加", "poll" to "投票", "ask" to "問答", "count" to "倒數", "temp" to "心情溫度").forEach { (k, n) ->
                         Chip(n, extra == k, { extra = k; poll = when (k) { "poll" -> TeaBook.pack.polls.randomOrNull().orEmpty(); "ask" -> listOf(TeaBook.pack.asks.randomOrNull().orEmpty()); "count" -> listOf("", TimeUtil.today().plusDays(7).toString()); else -> emptyList() } })
                     }
@@ -267,9 +267,9 @@ fun TeaCompose(d: TeaData, arg: String) {
                 }
             } else {
                 Label("在哪裡")
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { places.forEach { c -> Chip(c.title, place == c.title, { place = if (place == c.title) "" else c.title }) }; listOf("家裡", "外面").forEach { c -> Chip(c, place == c, { place = if (place == c) "" else c }) } }
+                Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { places.forEach { c -> Chip(c.title, place == c.title, { place = if (place == c.title) "" else c.title }) }; listOf("家裡", "外面").forEach { c -> Chip(c, place == c, { place = if (place == c) "" else c }) } }
                 Label("心情")
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { MOODS.forEach { m -> Chip(m, mood == m, { mood = if (mood == m) "" else m }) } }
+                Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { MOODS.forEach { m -> Chip(m, mood == m, { mood = if (mood == m) "" else m }) } }
                 Label("標記")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { (listOf("艾洛", "摩爾國王") + ocs.map { it.name } + pets.filter { !it.isGroup }.map { it.name }).distinct().take(24).forEach { n -> Chip(n, n in people, { people = if (n in people) people - n else people + n }) } }
                 TeaField(tags, { tags = it }, "標籤，用空白分開", Modifier.fillMaxWidth())

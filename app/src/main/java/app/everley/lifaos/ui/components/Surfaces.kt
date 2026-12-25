@@ -47,6 +47,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.runtime.CompositionLocalProvider
@@ -185,6 +189,30 @@ fun TagChip(text: String, modifier: Modifier = Modifier, icon: String? = null, a
     }
 }
 
+/**
+ * 橫著滑的一排：還有東西的那一邊淡出去，不會硬切一刀。
+ * 上下各多留 8dp 給按鈕的影子，排版的高度不變。
+ */
+@Composable
+fun Modifier.sideScroll(state: androidx.compose.foundation.ScrollState = rememberScrollState(), edge: Dp = 20.dp): Modifier = this
+    .layout { m, c ->
+        val e = 8.dp.roundToPx()
+        val body = m.measure(c.offset(vertical = 2 * e))
+        layout(body.width, (body.height - 2 * e).coerceAtLeast(0)) { body.place(0, -e) }
+    }
+    .graphicsLayer { compositingStrategy = if (state.maxValue in 1 until Int.MAX_VALUE) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
+    .drawWithContent {
+        drawContent()
+        val more = state.maxValue
+        if (more !in 1 until Int.MAX_VALUE) return@drawWithContent
+        val w = edge.toPx().coerceAtMost(size.width / 3)
+        val left = (state.value / w).coerceIn(0f, 1f)
+        val right = ((more - state.value) / w).coerceIn(0f, 1f)
+        if (left > 0f) drawRect(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 1f - left), Color.Black), 0f, w), Offset.Zero, Size(w, size.height), blendMode = BlendMode.DstIn)
+        if (right > 0f) drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Black.copy(alpha = 1f - right)), size.width - w, size.width), Offset(size.width - w, 0f), Size(w, size.height), blendMode = BlendMode.DstIn)
+    }
+    .padding(vertical = 8.dp).horizontalScroll(state)
+
 data class ChipOption(val value: String, val label: String, val icon: String? = null, val count: Int = 0)
 
 /** 可橫向捲動的選擇列（分頁、篩選）。永遠不需要橫向捲動整個畫面。 */
@@ -218,7 +246,7 @@ fun ChoiceChipRow(
     val pillColor = chipOnColor()
     val idle = if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface
     Row(
-        modifier.fillMaxWidth().horizontalScroll(scroll).padding(top = 4.dp, bottom = 6.dp).drawWithContent {
+        modifier.fillMaxWidth().sideScroll(scroll).padding(top = 4.dp, bottom = 6.dp).drawWithContent {
             // 沒選中的底色先畫，再畫滑動的膠囊，最後才是文字
             spots.forEach { (k, v) -> if (k != selected || !pill.ready) drawRoundRect(idle, Offset(v.first.toFloat(), 0f), Size(v.second.toFloat(), size.height), CornerRadius(size.height / 2)) }
             if (pill.ready && spot != null) drawRoundRect(pillColor, Offset(pill.left.value, 0f), Size((pill.right.value - pill.left.value).coerceAtLeast(size.height), size.height), CornerRadius(size.height / 2))

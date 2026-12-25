@@ -1,10 +1,10 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaPaper.kt
 package app.everley.lifaos.ui.screens.tea
 
+import app.everley.lifaos.ui.components.sideScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -124,7 +123,7 @@ fun Modifier.letterPaper(lp: LetterPaper): Modifier = if (lp.id == "plain") this
 @Composable
 fun PaperTray(now: String, onPick: (String) -> Unit) {
     val p = LifaTheme.colors
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth().sideScroll().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         PAPERS.forEachIndexed { i, lp ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(role = Role.Button) { SoundFx.step(i); onPick(lp.id) }.semantics { contentDescription = "信紙：${lp.name}" }) {
                 Box(Modifier.size(58.dp, 72.dp).clip(RoundedCornerShape(18.dp)).background(p.surface).letterPaper(lp).then(if (lp.id == now) Modifier.border(3.5.dp, p.sel2, RoundedCornerShape(18.dp)) else Modifier))

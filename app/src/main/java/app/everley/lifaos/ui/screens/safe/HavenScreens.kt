@@ -7,7 +7,6 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,6 +82,7 @@ import app.everley.lifaos.ui.components.PillToggle
 import app.everley.lifaos.ui.components.SectionHeader
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
@@ -263,7 +263,7 @@ private fun SanctuaryContent(scope: AppScope) {
                     listOf("柔和陰性", "中性流動", "俐落陽性").forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f), textAlign = TextAlign.Center) }
                 }
                 Spacer(Modifier.height(6.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     genderImages.forEach { g -> PillToggle(g.name, player.genderImageId == g.id, { val id = g.id; vm.exec { setGenderImageId(id) } }, accent = hexColor(g.colorHex)) }
                     PillToggle("編輯", false, { editImages = true }, icon = "edit")
                 }
@@ -440,7 +440,7 @@ fun EscapeScreen(scope: AppScope) {
         Text(TimeUtil.mmss(left), fontSize = 30.sp, color = p.ink)
         Text("這裡永遠是 23°C、乾淨又安靜。\n跟著光圈呼吸就好，什麼都不用做。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NoiseKind.entries.forEach { n ->
                 PillToggle(if (n == NoiseKind.OFF) "安靜" else n.label, noise == n, { if (n == NoiseKind.OFF) NoisePlayer.stop() else NoisePlayer.play(n) }, icon = when (n) {
                     NoiseKind.OFF -> "mute"; NoiseKind.RAIN -> "rain"; NoiseKind.BREEZE -> "wind"; NoiseKind.STREAM -> "drop"; NoiseKind.FOREST -> "tree"; NoiseKind.FIRE -> "flame"; NoiseKind.BROWN -> "cloud"

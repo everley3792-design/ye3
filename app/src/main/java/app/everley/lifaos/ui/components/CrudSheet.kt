@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -74,8 +75,8 @@ sealed interface FieldSpec {
     /** 一行一項的清單（例如明信片語錄、轉盤選項） */
     data class Lines(override val key: String, override val label: String, override val hint: String = "一行一項") : FieldSpec
     data class Date(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
-    /** 從相簿選一張圖（存成 data URI） */
-    data class Picture(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
+    /** 拍一張或從相簿選。頭像裁成圓的；東西的照片（[round] = false）留方的，也留得比較大張 */
+    data class Picture(override val key: String, override val label: String, override val hint: String = "", val round: Boolean = true) : FieldSpec
     data class Time(override val key: String, override val label: String, override val hint: String = "") : FieldSpec
 
     companion object {
@@ -211,12 +212,16 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
             is FieldSpec.Toggle -> ToggleRow(f.label, value as? Boolean ?: false, { onChange(it) }, subtitle = f.hint)
             is FieldSpec.Pick -> {
                 val cur = value as? String ?: ""
-                if (f.options.size <= 6) {
+                // 字短的就排成膠囊一眼看完；字長或太多才用清單
+                if (f.options.size <= 6 || f.options.size <= 16 && f.options.all { it.label.length <= 7 }) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         f.options.forEach { o -> PillToggle(o.label, o.value == cur, { onChange(o.value) }) }
                     }
                 } else {
-                    Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(18.dp)).background(p.surface).verticalScroll(rememberScrollState())) {
+                    val at = rememberScrollState()
+                    val density = androidx.compose.ui.platform.LocalDensity.current
+                    LaunchedEffect(Unit) { val i = f.options.indexOfFirst { it.value == cur }; if (i > 2) at.scrollTo(with(density) { (48.dp * (i - 1)).roundToPx() }) }
+                    Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(20.dp)).background(p.paper).border(1.dp, p.line2, RoundedCornerShape(20.dp)).verticalScroll(at)) {
                         f.options.forEach { o ->
                             val on = o.value == cur
                             Row(
@@ -257,7 +262,7 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
                     label = { Text(f.label) }, minLines = 3, shape = RoundedCornerShape(20.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth(),
                 )
             }
-            is FieldSpec.Picture -> PicPickerRow(value as? String ?: "") { onChange(it) }
+            is FieldSpec.Picture -> PicPickerRow(value as? String ?: "", f.round) { onChange(it) }
             is FieldSpec.Date -> {
                 val cur = value as? String ?: ""
                 val d = runCatching { LocalDate.parse(cur) }.getOrNull() ?: LocalDate.now()

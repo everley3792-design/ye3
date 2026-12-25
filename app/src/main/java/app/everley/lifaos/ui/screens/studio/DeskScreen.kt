@@ -4,7 +4,6 @@ package app.everley.lifaos.ui.screens.studio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,6 +86,7 @@ import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.rememberSnapper
 import app.everley.lifaos.ui.components.snap
 import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.care.pdfOf
 import app.everley.lifaos.ui.screens.common.Hint
@@ -146,9 +146,9 @@ private fun PriceTool(scope: AppScope, works: List<RecordEntity>) {
             Text("大概畫 ${"%.1f".format(hours)} 小時", style = MaterialTheme.typography.titleSmall, color = p.ink)
             Slider(hours, { hours = (it * 2).toInt() / 2f }, valueRange = 0.5f..40f, colors = SliderDefaults.colors(thumbColor = p.sakura, activeTrackColor = p.sakura))
             Text("複雜度", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("很簡單", "普通", "有細節", "很多細節", "爆炸多").forEachIndexed { i, n -> Chip(n, level == i + 1, { level = i + 1 }) } }
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("很簡單", "普通", "有細節", "很多細節", "爆炸多").forEachIndexed { i, n -> Chip(n, level == i + 1, { level = i + 1 }) } }
             Text("用途", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("個人收藏", "小量商用", "買斷").forEachIndexed { i, n -> Chip(n, use == i, { use = i }) } }
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("個人收藏", "小量商用", "買斷").forEachIndexed { i, n -> Chip(n, use == i, { use = i }) } }
             Stepper(extra, { extra = it }, Modifier.fillMaxWidth().padding(top = 8.dp), min = 0, max = 9, label = "多畫幾個角色")
             ToggleRow("有背景", bg, { bg = it }, icon = "image")
             ToggleRow("趕件", rush, { rush = it }, icon = "bolt")
@@ -218,7 +218,7 @@ private fun PostTool(scope: AppScope, works: List<RecordEntity>, start: String) 
         }
         Text("選一張圖", style = MaterialTheme.typography.labelLarge, color = p.ink2)
         if (works.isEmpty()) NookButton("先放一張作品進來", { scope.open("art") }, kind = ButtonKind.SOFT, icon = "image")
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) { works.take(30).forEach { x -> Pic(x.images.firstOrNull().orEmpty(), Modifier.size(92.dp).clip(RoundedCornerShape(20.dp)).then(if (x.id == id) Modifier.border(4.dp, p.sel2, RoundedCornerShape(20.dp)) else Modifier).clickable { SoundFx.play(Cue.TAP); id = x.id }, edge = 220) } }
+        Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { works.take(30).forEach { x -> Pic(x.images.firstOrNull().orEmpty(), Modifier.size(92.dp).clip(RoundedCornerShape(20.dp)).then(if (x.id == id) Modifier.border(4.dp, p.sel2, RoundedCornerShape(20.dp)) else Modifier).clickable { SoundFx.play(Cue.TAP); id = x.id }, edge = 220) } }
         ChoiceChipRow(ArtDesk.TAGS.keys.map { ChipOption(it, it) }, kind, { kind = it })
         TeaField(word, { word = it }, "想補充的一句（可以空著）", Modifier.fillMaxWidth())
         SegTabs(listOf(ChipOption("zh", "中文"), ChipOption("en", "English")), if (en) "en" else "zh", { en = it == "en" })
