@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -203,7 +204,12 @@ private fun WheelDial(slices: List<Pair<String, Int>>, angle: () -> Float, modif
                 val sweep = wt * 360f / total
                 drawArc(hexColor(WHEEL_COLORS[i % WHEEL_COLORS.size]).calmer(), a, sweep, true, box, sz)
                 drawArc(Color.White, a, sweep, true, box, sz, style = Stroke(3.dp.toPx()))
-                rotate(a + sweep / 2 + 90f, c) { val t = texts[i]; drawText(t, topLeft = Offset(c.x - t.size.width / 2f, c.y - r * 0.84f)) }
+                rotate(a + sweep / 2 + 90f, c) {
+                    // 字比這一格寬就縮小一點，不會壓到隔壁
+                    val t = texts[i]; val top = c.y - r * 0.84f
+                    val room = 2f * (r * 0.84f - t.size.height) * kotlin.math.tan(Math.toRadians((sweep / 2.0).coerceAtMost(80.0))).toFloat() * 0.88f
+                    scale((room / t.size.width).coerceIn(0.55f, 1f), Offset(c.x, top)) { drawText(t, topLeft = Offset(c.x - t.size.width / 2f, top)) }
+                }
                 a += sweep
             }
         }

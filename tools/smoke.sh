@@ -391,16 +391,33 @@ olds() { apps 10 $PAGES; part9; part11; }
 news() { part12; part122; part123; widgets; intake; bigtext; small; rang; night; }
 
 # 半夜：日曆上寫了時間的事會自己叫；過了十二點才勾的藥算昨晚的，隔天晚上照樣提醒
-setclock() { adb shell date "$1" >/dev/null 2>&1; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1; sleep 4; echo "clock: $(adb shell date '+%m-%d %H:%M:%S')"; }
-notes() { adb shell dumpsys notification --noredact | grep -oE 'android\.(title|text)=String \([^)]*\)' | sort -u | grep -v "Serial console\|Configure AT" | sed "s/^/  $1 /"; }
+# settime 幾天後 時 分 秒
+settime() {
+  local n h m x; n=$(adb shell date +%s | tr -d '\r'); h=$(adb shell date +%H | tr -d '\r'); m=$(adb shell date +%M | tr -d '\r'); x=$(adb shell date +%S | tr -d '\r')
+  adb shell date "@$(( n - (10#$h * 3600 + 10#$m * 60 + 10#$x) + $1 * 86400 + 10#$2 * 3600 + 10#$3 * 60 + 10#$4 ))" >/dev/null 2>&1
+  adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1; sleep 4; echo "clock: $(adb shell date +%Y-%m-%dT%H:%M:%S)"
+}
+notes() { adb shell dumpsys notification --noredact | grep -oE 'android\.(title|text)=String \([^)]*\)' | sort -u | grep -vE "Serial console|Configure AT|Performance is|Tap to select|ocus" | sed "s/^/  $1 /"; }
 late() {
-  adb root >/dev/null 2>&1; sleep 4; adb wait-for-device; adb shell settings put global auto_time 0
-  Y=$(adb shell date +%Y | tr -d '\r'); M=$(adb shell date +%m | tr -d '\r'); D=$(adb shell date +%d | tr -d '\r'); N=$(printf %02d $((10#$D + 1)))
+  adb root >/dev/null 2>&1; sleep 4; adb wait-for-device; adb shell settings put global auto_time 0; adb shell cmd alarm set-timezone Asia/Taipei; sleep 2
+  settime 0 21 30 0; go home 4; calm 6; take
   go remind 3; calm 2; take; tap_text "新增" || echo "MISS new remind"; sleep 2; tap_text "名字"; adb shell input text "pill"; sleep 1; back; sleep 2; for _ in 1 2 3; do tap_text "收好" && break; up 1700 1100; done; sleep 3; shot 202_remind_new
-  adb shell input keyevent KEYCODE_HOME; setclock "${M}${D}2259${Y}.20"; sleep 60; echo "NIGHT 23:00:"; notes a
-  setclock "${M}${N}0020${Y}.00"; go home 4; calm 5; take; shot 202_home_late; go remind 3; shot 202_remind_late; tap_desc "打勾" || echo "MISS late tick"; sleep 2; shot 202_remind_ticked
-  adb shell cmd statusbar expand-notifications; sleep 2; tap_text "Clear all"; sleep 2; adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_HOME; setclock "${M}${N}2159${Y}.40"; sleep 45; echo "NEXT NIGHT 22:00:"; notes b; go remind 3; shot 202_remind_next
+  adb shell input keyevent KEYCODE_HOME; settime 0 21 59 40; sleep 45; echo "NIGHT 22:00:"; notes a
+  settime 0 22 59 40; sleep 45; echo "NIGHT 23:00:"; notes b
+  settime 1 0 20 0; go home 4; calm 5; take; tap_text "喝一口茶"; shot 202_home_late; go remind 3; shot 202_remind_late; tap_desc "打勾" || echo "MISS late tick"; sleep 2; shot 202_remind_ticked
+  adb shell cmd statusbar expand-notifications; sleep 2; tap_text "Clear all"; sleep 2; adb shell cmd statusbar collapse; adb shell input keyevent KEYCODE_HOME; echo "CLEARED:"; notes c
+  settime 0 21 59 40; sleep 45; echo "NEXT NIGHT 22:00:"; notes d; go remind 3; shot 202_remind_next
   alive "late night"
+}
+# 低電量首頁的大按鈕：碰一下、滑過去都不會開始，按滿三秒才會
+hold() {
+  adb shell am start -a app.everley.lifaos.action.LOW_ENERGY -p $PKG >/dev/null; sleep 4; go home 3; calm 6; take; up 1700 1250; dump
+  if find_at content-desc "按住三秒開始"; then
+    adb shell input swipe $X $Y $X $Y 1200; sleep 2; if has "只要兩分鐘"; then echo "HOLD: started too early"; back; else echo "HOLD: a short press does nothing"; fi
+    dump; find_at content-desc "按住三秒開始"; adb shell input swipe $X $Y $X $Y 3800; sleep 6; if has "只要兩分鐘"; then echo "HOLD: starts after three seconds"; else echo "HOLD: MISS"; fi; shot 203_hold; back
+    dump; find_at content-desc "按住三秒開始"; adb shell input swipe $X $Y $X $((Y - 500)) 300; sleep 3; if has "只要兩分鐘"; then echo "HOLD: a swipe started it"; back; else echo "HOLD: a swipe does nothing"; fi
+  else echo "MISS hold"; fi
+  go guild 3; tap_text "穩定"; sleep 2; calm 3
 }
 
 # 小地方：從不能按變成可以按時底色要在、轉盤轉完按鈕還在、搜尋打英文、大時鐘跟右上角同一分鐘、按過一次的「開始」不會一碰就跑
@@ -419,7 +436,7 @@ case "$MODE" in
   new)  upgrade; boot; news; wrap; fresh;;
   aged) aged;;
   # 上一輪沒過的、還有這次改到的，快速再看一遍
-  last) upgrade; boot; viewer; pad; touchups; go food 3; shot 200_food; go sats/lamp 2; tap_text "開燈，去睡"; sleep 4; shot 200_lamp_stage; back; go sats/lamp 2; shot 200_lamp_on; go practice 3; shot 200_practice; go shop 3; shot 200_shop; go tarot 3; up; shot 200_tarot; go closet/clothes 3; scroll_tap "放一件衣服進來" 2; sleep 2; shot 200_sheet; back; widgets; wrap; fresh; late;;
+  last) upgrade; boot; hold; touchups; late;;
   *)    upgrade; boot; olds; news; wrap; fresh;;
 esac
 

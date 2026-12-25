@@ -154,7 +154,10 @@ fun HoldStart(size: Dp, modifier: Modifier = Modifier, label: String = "開始",
                     val job: Job = scope.launch {
                         Haptics.tap(ctx)
                         launch { repeat(5) { delay(600); Haptics.tick(ctx) } }
-                        fill.animateTo(1f, tween(((1f - fill.value) * 3000).toInt(), easing = LinearEasing))
+                        // 用真的時間數三秒。手機把動畫關掉的時候也要按滿，不會一碰就開始
+                        val ms = ((1f - fill.value) * 3000).toInt()
+                        launch { fill.animateTo(1f, tween(ms, easing = LinearEasing)) }
+                        delay(ms.toLong())
                         done = true
                         Haptics.success(ctx); SoundFx.play(Cue.CHORD)
                         onStart()
