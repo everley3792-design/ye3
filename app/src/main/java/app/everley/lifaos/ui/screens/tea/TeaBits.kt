@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -42,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.everley.lifaos.audio.Cue
@@ -71,6 +74,19 @@ fun TeaField(value: String, onChange: (String) -> Unit, hint: String, modifier: 
         keyboardOptions = KeyboardOptions(imeAction = if (onSend != null && lines == 1) ImeAction.Send else ImeAction.Default), keyboardActions = KeyboardActions(onSend = { onSend?.invoke() }),
         decorationBox = { inner -> Box { if (value.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = p.ink3); inner() } },
     )
+}
+
+/** 背景畫到狀態列和導覽列底下；裡面的東西不受影響。 */
+@Composable
+fun Modifier.bleedBars(): Modifier {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val top = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(d)
+    val bottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(d)
+    return this.layout { m, c ->
+        val h = c.maxHeight + top + bottom
+        val pl = m.measure(c.copy(minHeight = h, maxHeight = h))
+        layout(pl.width, c.maxHeight) { pl.place(0, -top) }
+    }
 }
 
 /** 底部紙片。 */

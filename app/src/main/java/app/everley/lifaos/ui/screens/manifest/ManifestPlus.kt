@@ -231,7 +231,7 @@ fun SatsScreen(scope: AppScope) {
 
 @Composable
 private fun NightRun(vm: LifaViewModel, s: NightScene, line: String, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val view = LocalView.current
         DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
         BackHandler { onClose() }

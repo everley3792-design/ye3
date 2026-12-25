@@ -136,7 +136,7 @@ fun CrudSheet(
             ) {
                 Box(Modifier.size(32.dp).clip(CircleShape).background(app), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 19.dp, tint = androidx.compose.ui.graphics.Color.White) }
                 Spacer(Modifier.width(8.dp))
-                Text((if (isNew) "新增" else "編輯") + title, style = MaterialTheme.typography.titleLarge, color = p.ink)
+                Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink)
             }
             if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 10.dp))
             fields.forEach { f ->

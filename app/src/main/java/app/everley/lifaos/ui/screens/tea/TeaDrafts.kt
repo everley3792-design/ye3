@@ -69,18 +69,14 @@ fun TeaDrafts(d: TeaData) {
         }
         Text("像她的就貼出去；不像的告訴我，以後會少一點。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(horizontal = 20.dp))
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
-            list.drop(1).take(2).reversed().forEachIndexed { i, x ->
-                val deep = if (list.size > 2) 2 - i else 1
-                Box(Modifier.graphicsLayer { translationY = deep * 14.dp.toPx(); scaleX = 1f - deep * 0.045f; scaleY = 1f - deep * 0.045f; rotationZ = if (deep == 1) 2.2f else -2.4f }) { Paper(x, ghost = true) }
-            }
-            key(list.first().id) { DragPaper(list.first(), d) { edit = list.first() } }
+            key(list.first().id) { DragPaper(list.first(), d, behind = (list.size - 1).coerceAtMost(2)) { edit = list.first() } }
         }
     }
     edit?.let { x -> TextEditSheet("她會怎麼說？", x.text, "貼出去", { edit = null }, lines = 4) { t -> SoundFx.play(Cue.CHORD); d.vm.exec { teaApprove(x.id, t) }; edit = null } }
 }
 
 @Composable
-private fun DragPaper(x: SocialPostEntity, d: TeaData, onEdit: () -> Unit) {
+private fun DragPaper(x: SocialPostEntity, d: TeaData, behind: Int, onEdit: () -> Unit) {
     val scope = rememberCoroutineScope()
     val off = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
     val p = LifaTheme.colors
@@ -96,6 +92,12 @@ private fun DragPaper(x: SocialPostEntity, d: TeaData, onEdit: () -> Unit) {
         }
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box {
+        // 後面還有幾張：只露出紙邊，不寫字，才不會和下面的按鈕疊在一起
+        for (deep in behind downTo 1) Box(
+            Modifier.matchParentSize().graphicsLayer { translationY = deep * 12.dp.toPx(); scaleX = 1f - deep * 0.05f; scaleY = 1f - deep * 0.02f; rotationZ = if (deep == 1) 1.8f else -2f }
+                .clip(RoundedCornerShape(30.dp)).background(p.mix(LocalCast.current.her.color, if (deep == 1) 0.22f else 0.34f)),
+        )
         Box(
             Modifier.graphicsLayer { translationX = off.value.x; translationY = off.value.y; rotationZ = (off.value.x / 40f).coerceIn(-14f, 14f) }
                 .pointerInput(x.id) {
@@ -110,7 +112,8 @@ private fun DragPaper(x: SocialPostEntity, d: TeaData, onEdit: () -> Unit) {
                 style = MaterialTheme.typography.titleLarge, color = Color.White,
             )
         }
-        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        }
+        Row(Modifier.padding(top = 34.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             NookButton("不像她", { leave(false) }, kind = ButtonKind.SOFT, icon = "x")
             NookButton("改一下", onEdit, kind = ButtonKind.SOFT, icon = "edit")
             NookButton("貼出去", { leave(true) }, kind = ButtonKind.LEAF, icon = "check")
@@ -120,10 +123,10 @@ private fun DragPaper(x: SocialPostEntity, d: TeaData, onEdit: () -> Unit) {
 }
 
 @Composable
-private fun Paper(x: SocialPostEntity, ghost: Boolean = false) {
+private fun Paper(x: SocialPostEntity) {
     val p = LifaTheme.colors
     val her = LocalCast.current.her
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(if (ghost) p.mix(her.color, 0.12f) else p.surface).padding(12.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(12.dp)) {
         PostMedia(x, Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)))
         Row(Modifier.padding(start = 6.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             FaceDot(her, 34.dp); Spacer(Modifier.width(10.dp))

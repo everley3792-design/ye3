@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -140,8 +141,8 @@ private fun Sitting(d: TeaData, act: TeaDo, start: Long, minutes: Int) {
     val bob = rememberLoop(0f, -1f, 2600)
     val bob2 = rememberLoop(0f, -1f, 2600, delayMs = 900)
     Box(Modifier.fillMaxSize()) {
-        Pic("art:${act.art}", Modifier.fillMaxSize().graphicsLayer { scaleX = zoom.value; scaleY = zoom.value }, edge = 1200)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0x66FFFDF4), 0.35f to Color.Transparent, 0.62f to Color(0x99FFFDF4), 1f to Color(0xF2FFFDF4))))
+        Pic("art:${act.art}", Modifier.fillMaxSize().bleedBars().graphicsLayer { scaleX = zoom.value; scaleY = zoom.value }, edge = 1200)
+        Box(Modifier.fillMaxSize().bleedBars().background(Brush.verticalGradient(0f to Color(0x66FFFDF4), 0.35f to Color.Transparent, 0.62f to Color(0x99FFFDF4), 1f to Color(0xF2FFFDF4))))
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundBack { if (!d.nav.back()) d.exit() }
             Text("一起${act.name}", Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleLarge, color = Color(0xFF5B4636))
@@ -152,7 +153,7 @@ private fun Sitting(d: TeaData, act: TeaDo, start: Long, minutes: Int) {
             val i = ((gone / (if (minutes <= 5) 40_000L else 120_000L)) % act.lines.size).toInt()
             androidx.compose.animation.Crossfade(i, label = "line") { k ->
                 Row(Modifier.padding(horizontal = 26.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xF2FFFDF4)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FaceDot(cast.her, 28.dp); Text("　" + act.lines[k], style = MaterialTheme.typography.bodyLarge, color = Color(0xFF5B4636))
+                    FaceDot(cast.her, 30.dp); Spacer(Modifier.width(12.dp)); Text(act.lines[k], style = MaterialTheme.typography.bodyLarge, color = Color(0xFF5B4636), modifier = Modifier.weight(1f, fill = false))
                 }
             }
             Box(Modifier.padding(top = 18.dp).size(196.dp), contentAlignment = Alignment.Center) {

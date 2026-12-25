@@ -223,7 +223,7 @@ private fun PostTool(scope: AppScope, works: List<RecordEntity>, start: String) 
         TeaField(word, { word = it }, "想補充的一句（可以空著）", Modifier.fillMaxWidth())
         SegTabs(listOf(ChipOption("zh", "中文"), ChipOption("en", "English")), if (en) "en" else "zh", { en = it == "en" })
         ArtDesk.CAPTIONS.filter { it.kind == kind }.forEach { c ->
-            val t = (if (en) c.en else c.zh).replace("{名}", w?.title?.removePrefix("練習：")?.ifBlank { null } ?: if (en) "this piece" else "這張").replace("{字}", word.trim()).replace(Regex("\n{2,}"), "\n").replace(Regex("\\n$"), "").trim()
+            val t = (if (en) c.en else c.zh).replace("{名}", w?.title?.removePrefix("練習：")?.ifBlank { null } ?: if (c.zh.startsWith("{名}\n")) (if (en) "Untitled" else "未命名") else if (en) "this piece" else "這張").replace("{字}", word.trim()).replace(Regex("\n{2,}"), "\n").replace(Regex("\\n$"), "").trim()
             LifaCard {
                 Text(c.title, style = MaterialTheme.typography.titleSmall, color = p.ink)
                 Text(t, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 6.dp))

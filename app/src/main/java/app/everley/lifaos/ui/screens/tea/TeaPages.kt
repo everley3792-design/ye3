@@ -141,7 +141,7 @@ fun TeaProfile(d: TeaData, who: String) {
         Column(Modifier.fillMaxWidth()) {
             Box(Modifier.fillMaxWidth().padding(top = 10.dp)) {
                 Box(Modifier.fillMaxWidth().aspectRatio(2.1f).clip(RoundedCornerShape(30.dp)).background(p.mix(f.color, 0.4f)).clickable { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                    Pic(cover.ifBlank { if (mine) "art:meadow" else "art:heron_lake" }, Modifier.fillMaxSize(), edge = 1200)
+                    Pic(cover.ifBlank { if (mine) "art:meadow" else "art:heron_lake" }, Modifier.fillMaxSize(), edge = 1200, alignment = if (cover.isBlank() && !mine) androidx.compose.ui.BiasAlignment(0f, -0.72f) else Alignment.Center)
                 }
                 RoundBackSmall(Modifier.padding(10.dp)) { if (!d.nav.back()) d.exit() }
                 Row(Modifier.align(Alignment.TopEnd).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

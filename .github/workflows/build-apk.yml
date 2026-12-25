@@ -103,18 +103,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # 保留第一版 7.0.0（資料庫版本 1）給模擬器測升級路徑
-          if ! gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null | grep -qx 'LifaOS-native-7.0.0.apk'; then
-            if gh release download native-latest -p LifaOS-native.apk -O LifaOS-native-7.0.0.apk 2>/dev/null; then gh release upload native-latest LifaOS-native-7.0.0.apk; fi
-          fi
-          # 保留 10.0.0（內容包第 8 版）測內容升級
-          if ! gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null | grep -qx 'LifaOS-native-10.0.0.apk'; then
-            if gh release download native-latest -p LifaOS-native.apk -O LifaOS-native-10.0.0.apk 2>/dev/null; then gh release upload native-latest LifaOS-native-10.0.0.apk; fi
-          fi
-          # 保留 10.1.0（資料庫版本 3）測 11 版的資料庫升級
-          if ! gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null | grep -qx 'LifaOS-native-10.1.0.apk'; then
-            if gh release download native-latest -p LifaOS-native.apk -O LifaOS-native-10.1.0.apk 2>/dev/null; then gh release upload native-latest LifaOS-native-10.1.0.apk; fi
-          fi
+          # 保留幾個舊版給模擬器測升級路徑：7.0.0（資料庫 1）、10.0.0（內容包 8）、10.1.0（資料庫 3）、11.3.0（資料庫 4）
+          # 目前 Release 上的 LifaOS-native.apk 就是「上一版」，清單裡第一個還沒存過的版本就用它
+          HAVE=$(gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null || true)
+          for v in 7.0.0 10.0.0 10.1.0 11.3.0; do
+            if ! echo "$HAVE" | grep -qx "LifaOS-native-$v.apk"; then
+              if gh release download native-latest -p LifaOS-native.apk -O "LifaOS-native-$v.apk" 2>/dev/null; then gh release upload native-latest "LifaOS-native-$v.apk"; fi
+              break
+            fi
+          done
           cp app/build/outputs/apk/release/app-release.apk LifaOS-native.apk
           if ! gh release view native-latest >/dev/null 2>&1; then
             gh release create native-latest --target lifa-os-native --prerelease \
@@ -128,9 +125,9 @@ jobs:
   # 結果（smoke.zip）上傳回 Release「native-latest」。
   smoke:
     needs: build
-    if: contains(github.event.head_commit.message, '[smoke]') && github.ref == 'refs/heads/lifa-os-native'
+    if: contains(github.event.head_commit.message, '[smoke') && github.ref == 'refs/heads/lifa-os-native'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
 
@@ -148,9 +145,12 @@ jobs:
           gh release download native-latest -p LifaOS-native-7.0.0.apk || true
           gh release download native-latest -p LifaOS-native-10.0.0.apk || true
           gh release download native-latest -p LifaOS-native-10.1.0.apk || true
+          gh release download native-latest -p LifaOS-native-11.3.0.apk || true
 
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SMOKE_MSG: ${{ github.event.head_commit.message }}
         with:
           api-level: 34
           arch: x86_64

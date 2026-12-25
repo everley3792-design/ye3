@@ -152,13 +152,13 @@ fun rememberPic(uri: String, edge: Int = 0): ImageBitmap? {
 
 /** 一張圖：讀好之後輕輕浮出來；讀不到就留一塊紙色。 */
 @Composable
-fun Pic(uri: String, modifier: Modifier = Modifier, edge: Int = 820, contentScale: ContentScale = ContentScale.Crop, description: String? = null, background: Color = LifaTheme.colors.surface2) {
+fun Pic(uri: String, modifier: Modifier = Modifier, edge: Int = 820, contentScale: ContentScale = ContentScale.Crop, description: String? = null, background: Color = LifaTheme.colors.surface2, alignment: Alignment = Alignment.Center) {
     val hit = remember(uri) { PicStore.cached(uri, edge) != null }
     val img = rememberPic(uri, edge)
     val a = remember(uri) { Animatable(if (hit) 1f else 0f) }
     val motion = LifaTheme.motion.enabled
     LaunchedEffect(img != null) { if (img != null && a.value < 1f) { if (motion) a.animateTo(1f, tween(220)) else a.snapTo(1f) } }
-    Box(modifier.background(background)) { img?.let { Image(it, description, Modifier.fillMaxSize().graphicsLayer { alpha = a.value }, contentScale = contentScale) } }
+    Box(modifier.background(background)) { img?.let { Image(it, description, Modifier.fillMaxSize().graphicsLayer { alpha = a.value }, alignment = alignment, contentScale = contentScale) } }
 }
 
 /** 內建頭像的圖案。 */
