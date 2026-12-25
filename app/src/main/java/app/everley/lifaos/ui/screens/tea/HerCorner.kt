@@ -644,7 +644,7 @@ private fun InCall(d: TeaData, c: HerCornerBook.Call, her: Face, onEnd: () -> Un
     val all = remember { listOf(c.hi) + c.lines }
     DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
     LaunchedEffect(i, bye) {
-        if (bye) { delay(5200); val m = ((System.currentTimeMillis() - from) / 60_000L).toInt().coerceIn(1, 60); d.vm.exec { teaCompany(m) }; onEnd(); return@LaunchedEffect }
+        if (bye) { delay(5200); val m = ((System.currentTimeMillis() - from) / 60_000L).toInt().coerceIn(1, 60); d.vm.act("和${her.name}講了 $m 分鐘", "phone") { teaCompany(m); kitDone("call", 40, "sk_social", 6, "light", "霖蘅來電") }; onEnd(); return@LaunchedEffect }
         if (i < 0) { delay(900); i = 0; SoundFx.play(Cue.SOFT); return@LaunchedEffect }
         delay(if (c.id == "night") 17_000 else 13_000)
         // 說完一輪就從第二句再來，直到你掛電話
