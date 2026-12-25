@@ -146,8 +146,8 @@ part11() {
   go passport; sleep 1; shot 110_me; up; shot 110_me_b
   go passport/avatar; sleep 2; shot 111_avatar; back
   go passport/card; sleep 2; shot 112_card; tap_text "給別人看"; sleep 1; shot 112_card_pub; back
-  go home; hush 6; for _ in 1 2 3; do up 1700 1100; tap_desc "搜尋" && break; done; sleep 2; shot 113_search; adb shell input text "tarot"; sleep 2; shot 113_search_b; back; go home 2
-  go vault; hush 4; tap_text "想買的東西，先放進來" || echo "MISS slow"; sleep 2; shot 115_slow; back
+  go home; calm 12; take; for _ in 1 2 3; do up 1700 1100; tap_desc "搜尋" && break; done; sleep 2; shot 113_search; adb shell input text "tarot"; sleep 2; shot 113_search_b; back; go home 2
+  go vault; calm 12; take; tap_text "想買的東西，先放進來" || echo "MISS slow"; sleep 2; shot 115_slow; back
   go weekly; up 1700 700; shot 116_weekly_b; for _ in 1 2 3; do tap_text "排成一頁給醫師" && break; up 1700 900; done; sleep 2; shot 116_doctor; back
   go boat; for _ in 1 2 3; do tap_text "上船，坐十五分鐘" && break; up 1600 1200; done; sleep 4; go boat; shot 117_boat
   alive "11 interactions"
@@ -156,7 +156,7 @@ part11() {
   go batch; shot 122_batch; tap_text "開新的一批" || echo "MISS batch"; sleep 2; shot 122_batch_new; back
   for t in price say post folio abroad; do go "desk/$t"; shot "123_desk_$t"; up; shot "123_desk_${t}_b"; done
   go bounty; tap_text "揭榜" || { up 1700 1000; tap_text "揭榜" || echo "MISS take"; }; sleep 3; tap_text "收下"; sleep 1; shot 125_bounty
-  go tea/compose/post; tap_text "手寫" || echo "MISS doodle"; sleep 2; shot 126_doodle; back; adb shell input swipe 800 1282 200 1282 300; sleep 1; tap_text "從生活裡拿" || echo "MISS bring"; sleep 2; shot 126_bring; back
+  go tea/compose/post; tap_text "手寫" || echo "MISS doodle"; sleep 2; shot 126_doodle; back; adb shell input swipe 800 1539 200 1539 300; sleep 1; tap_text "從生活裡拿" || echo "MISS bring"; sleep 2; shot 126_bring; back
   alive "11.3 interactions"
 }
 
@@ -389,7 +389,8 @@ grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 grep -nE "ANR in (Window|app\.everley)" "$OUT/logcat.txt" | grep "$PKG" | cut -c1-260 >> "$OUT/crashes.txt" || true
 grep -nE "Choreographer: Skipped|Davey!|Displayed $PKG" "$OUT/logcat.txt" | cut -c1-170 > "$OUT/jank.txt" || true
 grep -n "AndroidRuntime\|E LifaOS\|lifaos" "$OUT/logcat.txt" | grep -v AccessibilityNodeInfoDumper | grep -iE "exception|error" | cut -c1-400 | head -100 > "$OUT/errors.txt" || true
-echo "crash lines: $(wc -l < "$OUT/crashes.txt")"
+# uiautomator 自己偶爾會跌倒，那不算 App 的
+echo "app crashes: $(grep -c "Process: $PKG" "$OUT/logcat.txt")、沒有回應: $(grep -cE "ANR in (Window|app\.everley)" "$OUT/crashes.txt")、crash lines: $(wc -l < "$OUT/crashes.txt")"
 cat "$OUT/crashes.txt" | head -120
 rm -f "$OUT/ui.xml"
 zip -qr "${SMOKE_ZIP:-smoke.zip}" "$OUT"
