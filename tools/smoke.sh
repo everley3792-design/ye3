@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # 在 CI 模擬器上安裝 APK、逐一打開每個 App 截圖，並收集當機紀錄。
-# 提交訊息寫 [smoke] 跑全部；寫 [smoke:new] 只跑升級、首頁和最近一版的新東西（省時間）。
+# 提交訊息寫 [smoke] 跑全部；寫 [smoke:new] 只跑升級、首頁和最近一版的新東西（省時間）；
+# 寫 [smoke:all] 會開三台模擬器同時跑：old 舊頁面、new 新東西、aged 舊手機（Android 9）。
 set -u
 PKG=app.everley.lifaos
 OUT=smoke
 mkdir -p "$OUT"
 W113=; W121=; ZIPS=0
-MODE=full
-case "${SMOKE_MSG:-}" in *"[smoke:new]"*) MODE=new;; esac
+MODE=${SMOKE_PART:-full}
 echo "smoke mode: $MODE"
 adb wait-for-device
 adb shell settings put global window_animation_scale 0
@@ -60,7 +60,7 @@ upgrade() {
     adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
     adb shell am start -n $PKG/.MainActivity; sleep 25; adb shell am force-stop $PKG
   fi
-  if [ "$MODE" = full ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
+  if [ "$MODE" != new ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
     adb install -r LifaOS-native-10.0.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 30; hush 20
     go tulpa 6; shot 00_before_tulpa
@@ -68,7 +68,7 @@ upgrade() {
     echo "logged forcing in 10.0.0: $OK"; sleep 3; shot 00_before_tulpa_logged
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" = full ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
+  if [ "$MODE" != new ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
     adb install -r LifaOS-native-10.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14
     go tulpa 5; shot 00_before101_tulpa; go wallet 4; shot 00_before101_wallet
@@ -335,8 +335,8 @@ wrap() {
   adb shell am profile stop $PKG; sleep 4; adb pull /data/local/tmp/cold.trace "$OUT/cold.trace" >/dev/null 2>&1 || true
   up 1700 900; sleep 1; shot 95_home_grid; up 1700 700; sleep 1; shot 96_home_more
   go sanctuary; hush 6; go sanctuary; tap_text "鬱期" || echo "MISS mood"; sleep 4; shot 98_mood_ask; tap_text "維持現在"; sleep 2; tap_text "收下"; sleep 1
-  folder
-  if true; then
+  if [ "$MODE" != old ]; then
+    folder
     go settings; scroll_tap "清空紀錄重新開始"; sleep 2; shot 99_wipe_ask; tap_text "清空並重新開始" || echo "MISS wipe"; sleep 6; shot 99_wipe_done
     hush 3; go home; sleep 2; shot 99_wipe_home; go mailbox; shot 99_wipe_mail; go guild; shot 99_wipe_guild; go tea 3; if has stayme; then echo "WIPE: posts still there"; else echo "WIPE: posts cleared"; fi
     restore
@@ -350,26 +350,33 @@ fresh() {
   for r in guild tea food outing kit school dex; do go "$r" 4; shot "180_fresh_$r"; done; alive "fresh install"
 }
 
-upgrade
-boot
-if [ "$MODE" = full ]; then
-  apps 10 guild timers bounty boss shop gacha vault pockets fortune craft bag expedition skills pass dex stamps titles vocab books \
-    override shifting telekinesis tarot tulpa crystals oc calendar wallet pets affirm mailbox chronicle passport slipList \
-    sanctuary moodHistory escape garden room genesis settings safety weekly remind boat help practice art batch desk
-  part9
-  part11
-fi
-part12
-part122
-part123
-widgets
-intake
-bigtext
-small
-rang
-night
-wrap
-fresh
+PAGES="guild timers bounty boss shop gacha vault pockets fortune craft bag expedition skills pass dex stamps titles vocab books \
+  override shifting telekinesis tarot tulpa crystals oc calendar wallet pets affirm mailbox chronicle passport slipList \
+  sanctuary moodHistory escape garden room genesis settings safety weekly remind boat help practice art batch desk"
+
+# 舊手機：全新安裝，每一頁都打開一次，再做幾件會用到系統功能的事
+aged() {
+  adb install -r LifaOS-native.apk; adb logcat -c; adb shell am start -n $PKG/.MainActivity; sleep 35; shot 190_aged; hush 24; take; go home 3; shot 190_aged_home
+  for r in $PAGES kit inbox food house people closet outing school body evidence sats dreamhome tea tea/her tea/me tea/chat tea/explore tea/voices tea/book tea/set tea/import tea/together tea/corner tea/corner/brew tea/corner/box tea/corner/call/night \
+    kit/color kit/comic kit/novel kit/album oc/map oc/species sats/lamp desk/price desk/folio passport/avatar passport/card passport/stamps weekly dex/bird dex/stickers; do go "$r" 3; shot "191_${r//\//_}"; alive "old android: $r"; done
+  go tea/compose/post 3; tap_text "插畫" || echo "MISS art"; sleep 3; adb shell input tap 220 1500; sleep 3; tap_text "貼出去" || echo "MISS post"; sleep 4; shot 192_feed; adb shell input tap 540 1000; sleep 3; adb shell input tap 540 900; sleep 3; shot 192_view; back; back
+  go tea/compose/post 3; tap_text "手寫" || echo "MISS doodle"; sleep 2; adb shell input swipe 300 900 700 1100 400; shot 192_doodle; back
+  go guild 3; adb shell input swipe 540 1500 540 1500 900; sleep 2; shot 192_hold; tap_text "等一下提醒我" && { sleep 2; tap_text "10 分鐘後"; sleep 2; }; echo "ALARM: $(adb shell dumpsys alarm | grep -c 'lifaos/.worker.RemindReceiver')"
+  go kit/color 3; tap_text "拍一張" && { sleep 6; shot 192_camera; back; sleep 2; back; }; go home 2; alive "old android camera"
+  go settings 3; scroll_tap "選資料夾" 14 && { sleep 5; shot 192_folder; back; }; go home 2
+  adb shell am start -a app.everley.lifaos.action.STARTER -p $PKG >/dev/null; sleep 6; shot 193_starter; adb shell cmd statusbar expand-notifications; sleep 2; shot 193_notification; adb shell cmd statusbar collapse
+  adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity | grep -E "TotalTime"; sleep 5; go home 2; shot 194_again; alive "old android"
+}
+
+olds() { apps 10 $PAGES; part9; part11; }
+news() { part12; part122; part123; widgets; intake; bigtext; small; rang; night; }
+
+case "$MODE" in
+  old)  upgrade; boot; olds; wrap;;
+  new)  upgrade; boot; news; wrap; fresh;;
+  aged) aged;;
+  *)    upgrade; boot; olds; news; wrap; fresh;;
+esac
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
@@ -380,4 +387,4 @@ grep -n "AndroidRuntime\|E LifaOS\|lifaos" "$OUT/logcat.txt" | grep -v Accessibi
 echo "crash lines: $(wc -l < "$OUT/crashes.txt")"
 cat "$OUT/crashes.txt" | head -120
 rm -f "$OUT/ui.xml"
-zip -qr smoke.zip "$OUT"
+zip -qr "${SMOKE_ZIP:-smoke.zip}" "$OUT"

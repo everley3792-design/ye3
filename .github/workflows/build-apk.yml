@@ -122,12 +122,16 @@ jobs:
           gzip -c app/build/outputs/mapping/release/mapping.txt > mapping.txt.gz && gh release upload native-latest mapping.txt.gz --clobber || true
 
   # 提交訊息含 [smoke] 時：在 Android 模擬器上安裝剛發布的 APK，逐一打開每個 App 截圖、收集當機紀錄，
-  # 結果（smoke.zip）上傳回 Release「native-latest」。
+  # 結果（smoke.zip）上傳回 Release「native-latest」。[smoke:all] 會開三台同時跑，各自存成 smoke-old／new／aged.zip。
   smoke:
     needs: build
     if: contains(github.event.head_commit.message, '[smoke') && github.ref == 'refs/heads/lifa-os-native'
     runs-on: ubuntu-latest
     timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -151,9 +155,10 @@ jobs:
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          SMOKE_MSG: ${{ github.event.head_commit.message }}
+          SMOKE_PART: ${{ matrix.part }}
+          SMOKE_ZIP: ${{ contains(github.event.head_commit.message, '[smoke:all]') && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
         with:
-          api-level: 34
+          api-level: ${{ matrix.part == 'aged' && 28 || 34 }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -165,6 +170,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          Z: ${{ contains(github.event.head_commit.message, '[smoke:all]') && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
         run: |
-          [ -f smoke.zip ] || { [ -d smoke ] && zip -qr smoke.zip smoke; } || true
-          if [ -f smoke.zip ]; then gh release upload native-latest smoke.zip --clobber; fi
+          [ -f "$Z" ] || { [ -d smoke ] && zip -qr "$Z" smoke; } || true
+          if [ -f "$Z" ]; then gh release upload native-latest "$Z" --clobber; fi
