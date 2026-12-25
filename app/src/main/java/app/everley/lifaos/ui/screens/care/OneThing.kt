@@ -58,6 +58,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Haptics
@@ -137,6 +143,8 @@ fun HoldStart(size: Dp, modifier: Modifier = Modifier, label: String = "開始",
     val breathe = rememberLoop(0f, 1f, 1900)
     Box(
         modifier.size(size).semantics { contentDescription = "按住三秒開始"; onClick { onStart(); true } }
+            // 用手把或鍵盤的時候，選到它按一下就開始
+            .onKeyEvent { e -> if (e.type == KeyEventType.KeyUp && (e.key == Key.DirectionCenter || e.key == Key.Enter)) { onStart(); true } else false }.focusable()
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()
