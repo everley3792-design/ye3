@@ -195,15 +195,18 @@ object WorkScheduler {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
-        if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val clock = action == Intent.ACTION_TIMEZONE_CHANGED || action == Intent.ACTION_TIME_CHANGED
+        if (!clock && action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val app = context.applicationContext
         val pending = goAsync()
         val c = LifaApp.container(app)
         c.appScope.launch {
             try {
-                WorkScheduler.scheduleAll(app, c.prefs.current())
-                TimerController.reattach(app)
-                ExpeditionWorker.checkNow(app)
+                if (!clock) {
+                    WorkScheduler.scheduleAll(app, c.prefs.current())
+                    TimerController.reattach(app)
+                    ExpeditionWorker.checkNow(app)
+                }
                 // 關機的時候錯過的，九十分鐘內都補響一次
                 Reminders.fire(app); Reminders.reschedule(app)
                 LifaWidgets.refreshAll(app)
