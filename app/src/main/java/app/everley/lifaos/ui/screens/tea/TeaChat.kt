@@ -242,6 +242,9 @@ fun RecordBar(modifier: Modifier = Modifier, onDone: (Pair<String, Int>?) -> Uni
     val bars = remember { mutableStateListOf<Float>() }
     var ms by remember { mutableLongStateOf(0L) }
     var still by remember { mutableStateOf(VoiceNotes.waiting) }
+    // 錄的時候螢幕不要自己暗掉；暗掉會被當成離開，錄音就停了
+    val view = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(still) { view.keepScreenOn = !still; onDispose { view.keepScreenOn = false } }
     LaunchedEffect(Unit) {
         while (true) {
             if (!VoiceNotes.waiting) { bars += VoiceNotes.level(); if (bars.size > 34) bars.removeAt(0) }
