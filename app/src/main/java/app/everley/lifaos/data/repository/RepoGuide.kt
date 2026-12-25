@@ -12,7 +12,7 @@ data class GuideStep(val id: String, val title: String, val hint: String, val ic
 object IslandGuide {
     val steps = listOf(
         GuideStep("stamp", "蓋下今天的第一個章", "到任務公會挑一個 1 分鐘的微任務，做完按完成。", "flag", "questsDone", "guild",
-            "歡迎來到島上！先從最小的事開始吧——挑一件一分鐘就能做完的小任務，蓋下今天的第一個章。"),
+            "歡迎來到島上！先從最小的事開始，挑一件一分鐘就能做完的小任務，蓋下今天的第一個章。"),
         GuideStep("chest", "打開每日寶箱", "蓋過章之後，寶箱就會打開。三選一，每一個都是好東西。", "chest", "chestsOpened", "home",
             "看，寶箱亮起來了。三個選一個，不管選哪個都不會錯。"),
         GuideStep("gacha", "轉一次免費扭蛋", "宇宙暗示機每天有免費次數，轉出來的是小提示與靈感。", "gacha", "gachaPulls", "gacha",

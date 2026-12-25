@@ -23,8 +23,8 @@ HIDDEN = [
  ('roll10', '點名完畢', '毛孩卡寫了十隻。', 'paw', '#77C35B', 'petCards', 10),
  ('author', '你也是圖鑑作者', '自己在手札裡加了一種。', 'feather', '#5EB9E8', 'dexOwn', 1),
  ('mush10', '床邊的森林', '睡眠小燈長出十種蘑菇。', 'mushroom', '#F08FA8', 'mushKinds', 10),
- ('comic', '四格就是一個故事', '畫完一張四格漫畫。', 'grid', '#F2A3BE', 'kit_comic', 1),
- ('stay', '房客一號', '在自己家入住了一次。', 'hotel', '#8B9DF2', 'kit_stay', 1),
+ ('comic', '四格就是一個故事', '畫完一張四格漫畫。', 'comic', '#F2A3BE', 'kit_comic', 1),
+ ('stay', '房客一號', '在自己家入住了一次。', 'key', '#8B9DF2', 'kit_stay', 1),
 ]
 def hidden():
     return [dict(id=f'hd_{k}', title=t, desc=d, icon=ic, colorHex=c, stat=s, gte=g, sortOrder=1300 + i) for i, (k, t, d, ic, c, s, g) in enumerate(HIDDEN)]

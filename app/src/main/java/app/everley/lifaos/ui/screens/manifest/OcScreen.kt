@@ -93,7 +93,7 @@ fun OcScreen(scope: AppScope) {
 
     ScreenList {
         item(key = "dex_progress") { DexProgress(vm, "OC 靈感收藏", "張", ideas.size, "sk_art", listOf(5, 10, 30), "扭蛋、遠征、骰子抽到的靈感都算。") }
-        item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("map", "關係圖", "heart"), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
+        item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("map", "關係圖", "yarn"), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
         when (tab) {
             "oc" -> {
                 item { AddHeader("角色", { newOc = true }) }
@@ -128,7 +128,7 @@ fun OcScreen(scope: AppScope) {
                             WorkStrip(works.filter { it.d("species") == s.id }) { id -> scope.open("art/$id") }
                             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Hint("${ocs.count { it.speciesId == s.id }} 個角色", Modifier.weight(1f))
-                                NookButton("護照和公開規則", { pass = s.id }, kind = ButtonKind.SOFT, icon = "book", small = true)
+                                NookButton("護照和公開規則", { pass = s.id }, kind = ButtonKind.SOFT, icon = "passport", small = true)
                             }
                         }
                     }

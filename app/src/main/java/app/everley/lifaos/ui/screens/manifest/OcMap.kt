@@ -123,6 +123,8 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
     val away = ocs.filter { spots[it.id]?.state == "off" }
     var box by remember { mutableStateOf(IntSize.Zero) }
     val moving = remember { mutableStateMapOf<String, Offset>() }
+    // 橫放、直放換了大小，就改用存好的比例重新算位置
+    androidx.compose.runtime.LaunchedEffect(box) { moving.clear() }
     var on by rememberSaveable { mutableStateOf("") }
     var thread by remember { mutableStateOf<Offset?>(null) }
     var make by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -218,7 +220,7 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
                     val home = at(o) + Offset(faceR * 0.86f, -faceR * 0.86f)
                     val pos by rememberUpdatedState(home)
                     Box(
-                        Modifier.offset { val v = thread ?: home; IntOffset((v.x - 20.dp.toPx()).roundToInt(), (v.y - 20.dp.toPx()).roundToInt()) }.size(40.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(p.star)
+                        Modifier.offset { val v = thread ?: home; IntOffset((v.x - 20.dp.toPx()).roundToInt(), (v.y - 20.dp.toPx()).roundToInt()) }.size(40.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(p.surface).border(3.dp, p.star, CircleShape)
                             .pointerInput(o.id, box) {
                                 detectDragGestures(
                                     onDragStart = { thread = pos; SoundFx.play(Cue.XYLO); Haptics.tick(ctx) },
@@ -232,7 +234,7 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
                                 ) { ch, d -> ch.consume(); thread = (thread ?: pos) + d }
                             }.semantics { contentDescription = "拖到另一個人身上連起來" },
                         contentAlignment = Alignment.Center,
-                    ) { LifaIcon("swirl", null, size = 24.dp, tint = p.onStar) }
+                    ) { LifaIcon("yarn", null, size = 28.dp) }
                 }
             }
             if (ocs.isEmpty()) Column(Modifier.align(Alignment.Center).padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -259,7 +261,7 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
     make?.let { (a, b) ->
         val oa = ocs.firstOrNull { it.id == a }; val ob = ocs.firstOrNull { it.id == b }
         if (oa != null && ob != null) TieSheet(oa.name, ob.name, null, { make = null }) { r ->
-            vm.act("連起來了", "heart") { save(r.copy(id = TimeUtil.newId("ol"), refId = a, at = TimeUtil.nowIso()).with("to" to b)); kitDone("oclink", 30, "sk_write", 6, "write", "${oa.name}和${ob.name}") }
+            vm.act("連起來了", "yarn") { save(r.copy(id = TimeUtil.newId("ol"), refId = a, at = TimeUtil.nowIso()).with("to" to b)); kitDone("oclink", 30, "sk_write", 6, "write", "${oa.name}和${ob.name}") }
             make = null; on = ""
         }
     }
@@ -400,7 +402,7 @@ internal fun SpeciesPassport(scope: AppScope, s: SpeciesEntity, onClose: () -> U
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("存成圖", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "${s.name}公開版"), "image/png", s.name); vm.act("公開版做好了", "book") { kitDone("sppass", 40, "sk_write", 8, "write", s.name) } } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "send")
+                NookButton("存成圖", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "${s.name}公開版"), "image/png", s.name); vm.act("公開版做好了", "passport") { kitDone("sppass", 40, "sk_write", 8, "write", s.name) } } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "send")
                 NookButton("PDF", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, pdfOf(ctx, listOf(it), "${s.name}.pdf"), "application/pdf", s.name) } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "scroll")
                 NookButton("複製規則", {
                     val t = RULES.mapNotNull { (k, n) -> ANSWERS.firstOrNull { it.first == rec.d("r_$k") }?.let { "$n：${it.second}" } } + listOf(rec.d("more")).filter { it.isNotBlank() }

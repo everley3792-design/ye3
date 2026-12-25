@@ -121,7 +121,7 @@ fun OverrideScreen(scope: AppScope) {
                     Column(Modifier.weight(1f)) {
                         Text("LAW OF ASSUMPTION", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp), color = p.ink2)
                         Text("現實覆寫面板", style = MaterialTheme.typography.headlineMedium, color = p.ink)
-                        Text("在這裡，數值不是在「追」，而是在「確認」——它已經是我的現實。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 4.dp))
+                        Text("按一下就是確認：它已經是我的現實。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 4.dp))
                     }
                     Spacer(Modifier.width(10.dp))
                     app.everley.lifaos.ui.components.RingProgress(avg, Modifier.size(58.dp), color = p.star, stroke = 7.dp) {

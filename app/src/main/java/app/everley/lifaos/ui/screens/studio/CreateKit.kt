@@ -97,7 +97,7 @@ import kotlinx.coroutines.withContext
 fun KitScreen(scope: AppScope) {
     var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "color" }) }
     val tabs: @Composable () -> Unit = {
-        ChoiceChipRow(listOf(ChipOption("color", "配色", "palette"), ChipOption("comic", "四格", "grid"), ChipOption("novel", "小說", "feather"), ChipOption("album", "畫冊", "book")), tab, { tab = it })
+        ChoiceChipRow(listOf(ChipOption("color", "配色", "palette"), ChipOption("comic", "四格", "comic"), ChipOption("novel", "小說", "train"), ChipOption("album", "畫冊", "book")), tab, { tab = it })
     }
     when (tab) { "comic" -> ComicTab(scope, tabs); "novel" -> NovelTab(scope, tabs); "album" -> AlbumTab(scope, tabs); else -> ColorTab(scope, tabs) }
 }
@@ -244,7 +244,7 @@ private fun ComicTab(scope: AppScope, tabs: @Composable () -> Unit) {
     ScreenList {
         item { tabs() }
         item(key = "lead") {
-            LeadCard("grid", "四格漫畫框", "選好格子，把圖放進去就好", p.sakura) {
+            LeadCard("comic", "四格漫畫框", "選好格子，把圖放進去就好", p.sakura) {
                 NookButton("開一張新的", { val r = RecordEntity(TimeUtil.newId("cm"), KitRec.COMIC, images = listOf("", "", "", ""), at = TimeUtil.nowIso()).with("layout" to "square"); vm.save(r); open = r.id }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "plus")
             }
         }
@@ -311,7 +311,7 @@ private fun ComicEditor(scope: AppScope, c: RecordEntity, onClose: () -> Unit) {
         item(key = "paper") { ComicPaper(c, Modifier.fillMaxWidth().snap(snapper)) { cell = it } }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("存成圖", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, c.title.ifBlank { "四格漫畫" }), "image/png", "四格漫畫"); vm.act("四格完成", "grid") { kitDone("comic", 80, "sk_art", 16, "art", "四格漫畫") } } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "send")
+                NookButton("存成圖", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, c.title.ifBlank { "四格漫畫" }), "image/png", "四格漫畫"); vm.act("四格完成", "comic") { kitDone("comic", 80, "sk_art", 16, "art", "四格漫畫") } } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "send")
                 NookButton("收進作品", { co.launch { val b = snapper.bitmap() ?: return@launch; val ref = withContext(Dispatchers.IO) { PicStore.saveBitmap(b.copy(Bitmap.Config.ARGB_8888, false), 92) }; vm.save(RecordEntity(TimeUtil.newId("aw"), Rec.ARTWORK, title = c.title.ifBlank { "四格漫畫" }, tag = "完成", images = listOf(ref), at = TimeUtil.nowIso()), "作品") } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "palette")
                 NookButton("丟掉", { LifaMessenger.ask("要把這張四格收掉嗎？", listOf("收掉", "留著")) { if (it == 0) { vm.delete(c); onClose() } } }, kind = ButtonKind.GHOST, icon = "x")
             }
@@ -363,7 +363,7 @@ private fun NovelTab(scope: AppScope, tabs: @Composable () -> Unit) {
                             val to = done + 1
                             SoundFx.play(if (to % 10 == 0) Cue.FANFARE else Cue.STAMP)
                             if (to % 10 == 0) LifaMessenger.banner("到「${st[(to / 10).coerceAtMost(st.lastIndex)]}」了", n.title, "flag")
-                            vm.act("寫了一段", "feather") { save(n.copy(num = to.toDouble(), updatedAt = TimeUtil.nowIso()).with(k to "${today + 1}")); kitDone("novel", 60, "sk_write", 14, "write", n.title) }
+                            vm.act("寫了一段", "train") { save(n.copy(num = to.toDouble(), updatedAt = TimeUtil.nowIso()).with(k to "${today + 1}")); kitDone("novel", 60, "sk_write", 14, "write", n.title) }
                         }, Modifier.weight(1.6f), kind = ButtonKind.LEAF, icon = "feather", big = true)
                         NookButton("按多了", { if (done > 0) vm.save(n.copy(num = (done - 1).toDouble()).with("d_${TimeUtil.todayKey()}" to "${(today - 1).coerceAtLeast(0)}")) }, Modifier.weight(1f), kind = ButtonKind.GHOST, enabled = done > 0)
                     }

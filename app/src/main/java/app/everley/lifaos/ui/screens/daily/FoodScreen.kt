@@ -82,7 +82,7 @@ import kotlin.random.Random
 @Composable
 fun FoodScreen(scope: AppScope) {
     var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "draw" }) }
-    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("draw", "抽三個", "gacha"), ChipOption("fridge", "冰箱", "snow"), ChipOption("menu", "菜單", "list")), tab, { tab = it }) }
+    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("draw", "抽三個", "gacha"), ChipOption("fridge", "冰箱", "fridge"), ChipOption("menu", "菜單", "list")), tab, { tab = it }) }
     when (tab) { "fridge" -> FridgeTab(scope, tabs) { tab = "draw" }; "menu" -> MenuTab(scope, tabs); else -> DrawTab(scope, tabs) { tab = "fridge" } }
 }
 
@@ -146,7 +146,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
         if (chosen != null) item(key = "now") {
             LifaCard(accent = p.star) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    LifaIcon(chosen.d("icon").ifBlank { "bowl" }, null, size = 46.dp); Spacer(Modifier.width(12.dp))
+                    LifaIcon(chosen.d("icon").ifBlank { "rice" }, null, size = 46.dp); Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) { Text("今天吃：${chosen.title}", style = MaterialTheme.typography.titleLarge, color = p.ink); if (chosen.body.isNotBlank()) Hint(chosen.body) }
                 }
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -156,7 +156,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
             }
         }
         item(key = "ask") {
-            LeadCard("bowl", "今天吃什麼", "抽三個，選一個。你不吃的東西不會出現。", p.orange) {
+            LeadCard("rice", "今天吃什麼", "抽三個，選一個。你不吃的東西不會出現。", p.orange) {
                 Text("想花多少", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                 Picks(listOf("home" to "在家就好", "100" to "100 以內", "250" to "250 以內", "all" to "都可以"), cost) { cost = it }
                 Text("現在的力氣", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
@@ -173,7 +173,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
                     val urgent = soon.filter { f -> needs(d).any { match(it, f) } }
                     LifaCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(58.dp).clip(CircleShape).background(p.mix(if (d.tag == "home") p.leaf else p.sakura, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon(d.d("icon").ifBlank { "bowl" }, null, size = 36.dp) }
+                            Box(Modifier.size(58.dp).clip(CircleShape).background(p.mix(if (d.tag == "home") p.leaf else p.sakura, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon(d.d("icon").ifBlank { "rice" }, null, size = 36.dp) }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(d.title, style = MaterialTheme.typography.titleLarge, color = p.ink)
@@ -198,7 +198,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
     }
     done?.let { d ->
         val used = fridge.filter { f -> needs(d).any { match(it, f) } }
-        AteSheet(d, used, { done = null }) { gone -> vm.act("吃飽了", "bowl") { ate(d, gone) }; done = null }
+        AteSheet(d, used, { done = null }) { gone -> vm.act("吃飽了", "rice") { ate(d, gone) }; done = null }
     }
 }
 
@@ -276,7 +276,7 @@ private fun FridgeTab(scope: AppScope, tabs: @Composable () -> Unit, onDraw: () 
                 Hint("日期先幫你估，包裝上寫的比較準。點一下可以改。", Modifier.padding(top = 8.dp))
             }
         }
-        if (list.isEmpty()) item { EmptyState("放一樣進去，抽的時候就會先想到它。", icon = "snow") }
+        if (list.isEmpty()) item { EmptyState("放一樣進去，抽的時候就會先想到它。", icon = "fridge") }
         list.forEach { f ->
             item(key = f.id) {
                 val d = daysLeft(f)
@@ -297,7 +297,7 @@ private fun FridgeTab(scope: AppScope, tabs: @Composable () -> Unit, onDraw: () 
         val isNew = list.none { it.id == f.id }
         CrudSheet(
             if (isNew) "放一樣進冰箱" else "編輯${f.title}", listOf(FieldSpec.Text("title", "是什麼", required = true), FieldSpec.Date("until", "什麼時候到期"), FieldSpec.Pick("tag", "放在哪裡", listOf("冷藏", "冷凍", "常溫").map { Option(it, it) }), FieldSpec.Picture("img", "照片")),
-            mapOf("title" to f.title, "until" to f.until.take(10), "tag" to f.tag, "img" to f.images.firstOrNull().orEmpty()), onDismiss = { edit = null }, icon = "snow", isNew = isNew,
+            mapOf("title" to f.title, "until" to f.until.take(10), "tag" to f.tag, "img" to f.images.firstOrNull().orEmpty()), onDismiss = { edit = null }, icon = "fridge", isNew = isNew,
             onSave = { v -> vm.save(f.copy(title = v.str("title").trim(), until = v.str("until"), tag = v.str("tag"), images = listOf(v.str("img")).filter { it.isNotBlank() }).with("guess" to "")); null }, onDelete = if (isNew) null else ({ vm.delete(f) }),
         )
     }
@@ -317,12 +317,12 @@ private fun MenuTab(scope: AppScope, tabs: @Composable () -> Unit) {
         item { tabs() }
         item { app.everley.lifaos.ui.components.ChoiceChipRow(listOf(ChipOption("home", "在家"), ChipOption("out", "出門或外送"), ChipOption("fav", "愛吃的", "heart"), ChipOption("ate", "最近吃過", "clock")), side, { side = it }) }
         item { AddHeader("${list.size} 道", { edit = RecordEntity(TimeUtil.newId("dish"), KitRec.DISH, tag = if (side == "out") "out" else "home", num2 = 1.0, sortOrder = 900 + all.size) }, "加一道") }
-        if (list.isEmpty()) item { EmptyState(if (side == "ate") "吃過之後會記在這裡，連續兩天不會抽到一樣的。" else "這裡還沒有，加一道你常吃的。", icon = "bowl") }
+        if (list.isEmpty()) item { EmptyState(if (side == "ate") "吃過之後會記在這裡，連續兩天不會抽到一樣的。" else "這裡還沒有，加一道你常吃的。", icon = "rice") }
         list.forEach { d ->
             item(key = d.id) {
                 ListRow(
                     d.title + if (d.state == "off") "（不抽）" else "", subtitle = listOf(price(d), effort(d), d.d("times").takeIf { it.isNotBlank() }?.let { "吃過 $it 次" }.orEmpty()).filter { it.isNotBlank() }.joinToString("・"),
-                    icon = d.d("icon").ifBlank { "bowl" }, onClick = { edit = d },
+                    icon = d.d("icon").ifBlank { "rice" }, onClick = { edit = d },
                     trailing = { LifaIcon("heart", if (d.fav) "取消愛吃" else "愛吃", Modifier.clip(CircleShape).clickable { SoundFx.play(Cue.POP); vm.save(d.copy(fav = !d.fav)) }.padding(9.dp), size = 22.dp, tint = if (d.fav) p.ink else p.ink3) },
                 )
             }
@@ -337,7 +337,7 @@ private fun MenuTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 FieldSpec.Pick("eff", "要多少力氣", listOf(Option("1", "不太用動"), Option("2", "動一下"), Option("3", "有力氣再做"))), FieldSpec.Text("need", "要用到的東西", hint = "用頓號分開，例如：泡麵、蛋"), FieldSpec.Text("body", "一句提醒"),
                 FieldSpec.Toggle("fav", "愛吃的，比較常抽到"), FieldSpec.Toggle("off", "先不要抽到"),
             ),
-            mapOf("title" to d.title, "tag" to d.tag, "num" to d.num, "eff" to "${d.num2.toInt().coerceIn(1, 3)}", "need" to d.d("need"), "body" to d.body, "fav" to d.fav, "off" to (d.state == "off")), onDismiss = { edit = null }, icon = "bowl", isNew = isNew,
+            mapOf("title" to d.title, "tag" to d.tag, "num" to d.num, "eff" to "${d.num2.toInt().coerceIn(1, 3)}", "need" to d.d("need"), "body" to d.body, "fav" to d.fav, "off" to (d.state == "off")), onDismiss = { edit = null }, icon = "rice", isNew = isNew,
             onSave = { v -> vm.save(d.copy(title = v.str("title").trim(), tag = v.str("tag"), num = v.num("num"), num2 = v.str("eff").toDoubleOrNull() ?: 1.0, body = v.str("body").trim(), fav = v.bool("fav"), state = if (v.bool("off")) "off" else "").with("need" to v.str("need").trim())); null },
             onDelete = if (isNew) null else ({ vm.delete(d) }),
         )

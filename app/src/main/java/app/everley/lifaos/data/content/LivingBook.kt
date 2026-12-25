@@ -6,11 +6,11 @@ object LivingBook {
     /** 冰箱常見的東西。天數只是先幫你估的，包裝上寫的比較準。 */
     class Stock(val name: String, val days: Int, val icon: String, val where: String)
     val stocks = listOf(
-        Stock("蛋", 14, "cake", "冷藏"), Stock("白飯", 2, "bowl", "冷藏"), Stock("牛奶", 7, "coffee", "冷藏"), Stock("吐司", 5, "cake", "常溫"), Stock("起司", 21, "cake", "冷藏"),
-        Stock("泡麵", 180, "noodle", "常溫"), Stock("水餃", 60, "bowl", "冷凍"), Stock("泡菜", 30, "jar", "冷藏"), Stock("海苔", 90, "leaf", "常溫"), Stock("香蕉", 4, "leaf", "常溫"),
-        Stock("蘋果", 14, "leaf", "冷藏"), Stock("番茄", 6, "leaf", "冷藏"), Stock("高麗菜", 10, "leaf", "冷藏"), Stock("優格", 10, "bowl", "冷藏"), Stock("鮪魚罐頭", 365, "jar", "常溫"),
-        Stock("玉米", 5, "leaf", "冷藏"), Stock("地瓜", 14, "leaf", "常溫"), Stock("蟹肉棒", 30, "bowl", "冷凍"), Stock("培根", 7, "bowl", "冷藏"), Stock("咖哩包", 365, "box", "常溫"),
-        Stock("冷凍炒飯", 90, "bowl", "冷凍"), Stock("冷凍披薩", 60, "cake", "冷凍"), Stock("年糕", 30, "bowl", "冷凍"), Stock("無糖紅茶", 5, "coffee", "冷藏"),
+        Stock("蛋", 14, "egg", "冷藏"), Stock("白飯", 2, "rice", "冷藏"), Stock("牛奶", 7, "milk", "冷藏"), Stock("吐司", 5, "toast", "常溫"), Stock("起司", 21, "cheese", "冷藏"),
+        Stock("泡麵", 180, "noodle", "常溫"), Stock("水餃", 60, "bun", "冷凍"), Stock("泡菜", 30, "jar", "冷藏"), Stock("海苔", 90, "onigiri", "常溫"), Stock("香蕉", 4, "leaf", "常溫"),
+        Stock("蘋果", 14, "apple", "冷藏"), Stock("番茄", 6, "apple", "冷藏"), Stock("高麗菜", 10, "leaf", "冷藏"), Stock("優格", 10, "milk", "冷藏"), Stock("鮪魚罐頭", 365, "jar", "常溫"),
+        Stock("玉米", 5, "leaf", "冷藏"), Stock("地瓜", 14, "leaf", "常溫"), Stock("蟹肉棒", 30, "sushi", "冷凍"), Stock("培根", 7, "fries", "冷藏"), Stock("咖哩包", 365, "rice", "常溫"),
+        Stock("冷凍炒飯", 90, "rice", "冷凍"), Stock("冷凍披薩", 60, "pizza", "冷凍"), Stock("年糕", 30, "rice", "冷凍"), Stock("無糖紅茶", 5, "coffee", "冷藏"),
     )
 
     /** 不花錢的飯店感：做三樣就能入住。 */

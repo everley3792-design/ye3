@@ -200,7 +200,7 @@ part122() {
 part123() {
   go tea/corner 4; shot 160_corner; for r in desk brew notes closet book night box call; do go "tea/corner/$r" 3; shot "160_corner_$r"; done
   go tea/corner/desk 3; adb shell input tap 540 900; sleep 2; shot 160_desk_say
-  go tea/corner/brew 3; for t in 開始泡 開始 溫杯; do tap_text "$t" && break; done; sleep 6; shot 160_brew_run; back
+  go tea/corner/brew 3; for _ in 1 2; do tap_text "開始，三分鐘" && break; up 1700 1100; done; sleep 6; shot 160_brew_run; back
   go tea/corner/book 3; tap_text "《貨幣制度概論》" || adb shell input tap 540 700; sleep 2; shot 160_book_open; back
   go tea/corner/night 3; adb shell input tap 540 700; sleep 9; shot 160_night_read; back
   go tea/corner/box 3; adb shell input tap 540 700; sleep 3; shot 160_box_play; adb shell input tap 540 700; sleep 1
@@ -227,6 +227,18 @@ part123() {
   go wallet 3; for _ in 1 2 3; do has "先拍，金額晚點補" && break; up 1700 1000; done; shot 167_receipt
   go passport/stamps 2; shot 168_stamps; go home 2; shot 168_home_notes
   alive "12.3 interactions"
+}
+
+# 桌面小工具：從設定放到桌面，再看桌面長什麼樣子
+widgets() {
+  k=1
+  for t in 霖蘅 今天三件 毛孩清單 快速鍵; do
+    go settings 2; scroll_tap "$t" 9; sleep 4; shot "170_pin_$k"
+    for b in "Add to home screen" "Add automatically" "Add" "ADD AUTOMATICALLY"; do tap_text "$b" && break; done; sleep 3; k=$((k+1))
+  done
+  adb shell input keyevent KEYCODE_HOME; sleep 4; shot 170_launcher
+  for i in b c d; do adb shell input swipe 900 1200 200 1200 300; sleep 2; shot "170_launcher_$i"; done
+  go home 3; alive "widgets"
 }
 
 wrap() {
@@ -266,6 +278,7 @@ fi
 part12
 part122
 part123
+widgets
 wrap
 
 adb logcat -d > "$OUT/logcat.txt"

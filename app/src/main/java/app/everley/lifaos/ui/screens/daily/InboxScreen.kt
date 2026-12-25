@@ -177,6 +177,7 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
     val vm = scope.vm
     val p = LifaTheme.colors
     val ctx = LocalContext.current
+    val motion = LifaTheme.motion.enabled
     var skip by rememberSaveable { mutableStateOf(listOf<String>()) }
     val queue = open.sortedBy { it.at }.let { l -> l.filter { it.id !in skip } + l.filter { it.id in skip } }
     val now = queue.first()
@@ -205,7 +206,7 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
     ScreenList {
         item { Row(verticalAlignment = Alignment.CenterVertically) { NookButton("先到這裡", onClose, kind = ButtonKind.GHOST, icon = "back", small = true); Text("還有 ${open.size} 件", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 10.dp)); NookButton("等一下再看", { skip = skip - now.id + now.id; SoundFx.play(Cue.TAP) }, kind = ButtonKind.SOFT, small = true, enabled = open.size > 1) } }
         item(key = "card") {
-            AnimatedContent(now, transitionSpec = { (slideInVertically { it / 5 } + fadeIn() + scaleIn(initialScale = 0.94f)) togetherWith (slideOutHorizontally { it / 2 } + fadeOut() + scaleOut(targetScale = 0.8f)) }, contentKey = { it.id }, label = "sort") { r ->
+            AnimatedContent(now, transitionSpec = { if (!motion) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None else (slideInVertically { it / 5 } + fadeIn() + scaleIn(initialScale = 0.94f)) togetherWith (slideOutHorizontally { it / 2 } + fadeOut() + scaleOut(targetScale = 0.8f)) }, contentKey = { it.id }, label = "sort") { r ->
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(p.note).padding(14.dp)) {
                     if (r.images.isNotEmpty()) Pic(r.images.first(), Modifier.fillMaxWidth().heightIn(max = 380.dp).aspectRatio(1f).clip(RoundedCornerShape(26.dp)), edge = 820, contentScale = ContentScale.Fit)
                     if (r.d("audio").isNotBlank()) VoicePill(r.d("audio"), r.d("sec").toIntOrNull() ?: 0, p.coral, Modifier.fillMaxWidth())

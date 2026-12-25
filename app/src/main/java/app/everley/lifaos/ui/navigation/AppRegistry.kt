@@ -95,7 +95,7 @@ object AppRegistry {
         AppDef("calendar", "日曆", "calendar", "#5EB9E8", "life", "日曆與行程") { CalendarScreen(it) },
         AppDef("wallet", "記帳本", "wallet", "#E3B52E", "life", "記帳與接案帳本") { LedgerScreen(it) },
         AppDef("inbox", "先丟進來", "tray", "#F2B23A", "life", "先丟進來") { app.everley.lifaos.ui.screens.daily.InboxScreen(it) },
-        AppDef("food", "吃什麼", "bowl", "#F5A44C", "life", "今天吃什麼") { app.everley.lifaos.ui.screens.daily.FoodScreen(it) },
+        AppDef("food", "吃什麼", "rice", "#F5A44C", "life", "今天吃什麼") { app.everley.lifaos.ui.screens.daily.FoodScreen(it) },
         AppDef("pets", "毛孩", "paw", "#77C35B", "life", "毛孩照護") { PetsScreen(it) },
         AppDef("house", "家", "home", "#C98F4E", "life", "住處與家") { app.everley.lifaos.ui.screens.daily.HouseScreen(it) },
         AppDef("people", "人際", "chat", "#F2A3BE", "life", "人際與界線") { app.everley.lifaos.ui.screens.daily.PeopleScreen(it) },
