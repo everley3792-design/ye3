@@ -268,10 +268,14 @@ fun AvatarSheet(player: PlayerStateEntity, onDismiss: () -> Unit, onPick: (Strin
     var crop by remember { mutableStateOf<Uri?>(null) }
     var color by rememberSaveable { mutableStateOf(EMBLEM_COLORS.first()) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) crop = it }
+    val shoot = app.everley.lifaos.ui.components.rememberPhotoShot(round = true) { onPick(it) }
     TeaSheet(onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             MeAvatar(player, 128.dp)
-            NookButton("從相簿選", { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.STAR, icon = "image", big = true)
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NookButton("從相簿選", { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "image", big = true)
+                NookButton("拍一張", { shoot() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "camera", big = true)
+            }
             Text("或者用小圖案", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) { EMBLEM_COLORS.forEach { c -> Box(Modifier.size(34.dp).clip(CircleShape).background(hexColor(c)).border(if (c == color) 3.dp else 1.dp, if (c == color) p.sel2 else p.line2, CircleShape).clickable { color = c }) } }
             EMBLEMS.chunked(6).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) { row.forEach { e -> Portrait("emblem:$e:$color", Modifier.clip(CircleShape).clickable { SoundFx.play(Cue.POP); onPick("emblem:$e:$color") }, size = 48.dp, background = p.surface) {} }; repeat(6 - row.size) { Spacer(Modifier.size(48.dp)) } } }

@@ -170,7 +170,7 @@ fun TeaCompose(d: TeaData, arg: String) {
     var draw by remember { mutableStateOf<Int?>(null) }
     var bring by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var shot by remember { mutableStateOf<Uri?>(null) }
+    var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     LaunchedEffect(Unit) { if (arg == "share") { val (t, l) = TeaShare.take(); if (t.isNotBlank() && text.isBlank()) text = t; if (l.isNotEmpty() && pics.isEmpty()) pics = l } }
     fun take(list: List<Uri>) { scope.launch { busy = true; val got = withContext(Dispatchers.IO) { list.mapNotNull { PicStore.save(ctx, it) } }; pics = (pics + got).take(if (kind == "story") 1 else 10).ifEmpty { pics }; if (kind == "story" && got.isNotEmpty()) pics = got.take(1); busy = false } }

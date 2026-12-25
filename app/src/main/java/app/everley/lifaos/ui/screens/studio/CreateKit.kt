@@ -129,7 +129,7 @@ private fun ColorTab(scope: AppScope, tabs: @Composable () -> Unit) {
         busy = false
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) fromPhoto(it) }
-    var shot by remember { mutableStateOf<Uri?>(null) }
+    var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) shot?.let { fromPhoto(it) } }
     val snapper = rememberSnapper()
     ScreenList {

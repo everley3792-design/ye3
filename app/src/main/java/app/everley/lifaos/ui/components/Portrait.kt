@@ -183,15 +183,19 @@ fun Portrait(uri: String, modifier: Modifier = Modifier, size: Dp = 56.dp, shape
 }
 
 /** 表單裡的選圖列：選了之後先裁切，再收進來。 */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PicPickerRow(value: String, onChange: (String) -> Unit) {
     var crop by remember { mutableStateOf<Uri?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) crop = uri }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Portrait(value, size = 72.dp, background = LifaTheme.colors.surface2) { LifaIcon("image", null, size = 28.dp, tint = LifaTheme.colors.ink3) }
-        Spacer(Modifier.width(4.dp))
-        NookButton("從相簿選", { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, kind = ButtonKind.SOFT, icon = "image", small = true)
-        if (value.isNotBlank()) NookButton("拿掉", { onChange("") }, kind = ButtonKind.GHOST, icon = "x", small = true)
+    val shoot = rememberPhotoShot(round = true) { onChange(it) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Portrait(value, size = 76.dp, background = LifaTheme.colors.surface2) { LifaIcon("image", null, size = 28.dp, tint = LifaTheme.colors.ink3) }
+        androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            NookButton("拍一張", { shoot() }, kind = ButtonKind.SOFT, icon = "camera", small = true)
+            NookButton("從相簿選", { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, kind = ButtonKind.SOFT, icon = "image", small = true)
+            if (value.isNotBlank()) NookButton("拿掉", { onChange("") }, kind = ButtonKind.GHOST, icon = "x", small = true)
+        }
     }
     crop?.let { u -> CropDialog(u, aspect = 1f, round = true, onDone = { onChange(it); crop = null }, onDismiss = { crop = null }) }
 }

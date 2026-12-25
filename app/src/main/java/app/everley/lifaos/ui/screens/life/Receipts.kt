@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +75,7 @@ internal fun ReceiptCard(vm: LifaViewModel, cats: List<String>) {
     val co = rememberCoroutineScope()
     val todo = vm.recs(KitRec.RECEIPT).filter { it.state != "done" }.sortedByDescending { it.at }
     var open by remember { mutableStateOf<RecordEntity?>(null) }
-    var shot by remember { mutableStateOf<Uri?>(null) }
+    var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
     fun keep(u: Uri) = co.launch {
         val ref = withContext(Dispatchers.IO) { PicStore.load(ctx, u, 1600)?.let { PicStore.saveBitmap(it) } }
         if (ref == null) LifaMessenger.banner("這張讀不到，再拍一次", "收據", "camera")

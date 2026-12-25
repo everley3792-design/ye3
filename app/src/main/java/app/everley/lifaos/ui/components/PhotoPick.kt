@@ -37,11 +37,28 @@ fun rememberPhotoPick(aspect: Float = 1f, onDone: (String) -> Unit): () -> Unit 
     return { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 }
 
-/** 一排照片，最後一格是加照片；點照片可以拿掉。 */
+/** 現場拍一張、裁切、收進 App。相機寫在暫存檔，裁切完才會留下來。 */
+@Composable
+fun rememberPhotoShot(aspect: Float = 1f, round: Boolean = false, onDone: (String) -> Unit): () -> Unit {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var shot by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Uri?>(null) }
+    var crop by remember { mutableStateOf<Uri?>(null) }
+    val cam = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) crop = shot }
+    crop?.let { u -> CropDialog(u, aspect, round, { onDone(it); crop = null }, { crop = null }) }
+    return {
+        runCatching {
+            val f = java.io.File(java.io.File(ctx.cacheDir, "share").apply { mkdirs() }, "shot-${System.currentTimeMillis()}.jpg")
+            ShareOut.uri(ctx, f).also { shot = it; cam.launch(it) }
+        }.onFailure { LifaMessenger.banner("這台手機沒有可以用的相機", "相機", "camera") }
+    }
+}
+
+/** 一排照片，最後兩格是拍一張和從相簿選；點照片右上角可以拿掉。 */
 @Composable
 fun PhotoStrip(images: List<String>, onChange: (List<String>) -> Unit, modifier: Modifier = Modifier, size: Dp = 84.dp, max: Int = 9) {
     val p = LifaTheme.colors
     val pick = rememberPhotoPick { onChange(images + it) }
+    val shoot = rememberPhotoShot { onChange(images + it) }
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         images.forEach { i ->
             Box(Modifier.size(size)) {
@@ -49,6 +66,8 @@ fun PhotoStrip(images: List<String>, onChange: (List<String>) -> Unit, modifier:
                 Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.86f)).clickable(role = Role.Button) { onChange(images - i) }, contentAlignment = Alignment.Center) { LifaIcon("x", "拿掉這張", size = 14.dp, tint = p.ink3) }
             }
         }
-        if (images.size < max) Box(Modifier.size(size).clip(RoundedCornerShape(20.dp)).background(p.surface2).clickable(role = Role.Button) { pick() }, contentAlignment = Alignment.Center) { LifaIcon("camera", "加照片", size = 28.dp) }
+        if (images.size < max) listOf(Triple("camera", "拍一張", shoot), Triple("image", "從相簿選", pick)).forEach { (ic, label, go) ->
+            Box(Modifier.size(size).clip(RoundedCornerShape(20.dp)).background(p.surface2).clickable(role = Role.Button) { go() }, contentAlignment = Alignment.Center) { LifaIcon(ic, label, size = size * 0.4f) }
+        }
     }
 }
