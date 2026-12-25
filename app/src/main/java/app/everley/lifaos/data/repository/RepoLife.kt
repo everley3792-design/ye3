@@ -139,8 +139,8 @@ object WeekMath {
         if (en.isNotEmpty()) add("電量：" + en.groupingBy { it.energy }.eachCount().entries.sortedByDescending { it.value }.joinToString("、") { "${energyName(it.key)} ${it.value} 天" } + "。")
         val sp = f.sumOf { it.spent }
         if (sp > 0) add("花了 ${GameMath.formatNt(sp)}，最多的一天是 ${md(f.maxBy { it.spent }.day)}（${GameMath.formatNt(f.maxOf { it.spent })}）。")
-        val plan = f.sumOf { it.medsPlan }
-        if (plan > 0) add("吃藥提醒：記了 ${f.sumOf { it.meds }} 次，這段時間一共提醒 $plan 次。")
+        val plan = f.sumOf { it.medsPlan }; val meds = f.sumOf { it.meds }
+        if (plan > 0 || meds > 0) add("吃藥提醒：記了 $meds 次" + if (plan >= meds) "，這段時間一共提醒 $plan 次。" else "。")
         val wv = f.sumOf { it.waves }
         if (wv > 0) add("上船 $wv 次。")
         val done = f.sumOf { it.done }
