@@ -108,6 +108,14 @@ fun LifaPalette.calmed(): LifaPalette {
     return copy(mint = c(mint), leaf = c(leaf), sprout = c(sprout), ice = c(ice), wood = c(wood), sakura = c(sakura), star = c(star), indigo = c(indigo), coral = c(coral), orange = c(orange))
 }
 
+/** 很深的顏色先提亮再拿去染卡片，不然奶油紙會變成灰的。 */
+fun Color.lifted(): Color {
+    val m = maxOf(red, green, blue)
+    if (m >= 0.45f || m < 0.02f) return this
+    val k = 0.72f / m
+    return Color((red * k).coerceAtMost(1f), (green * k).coerceAtMost(1f), (blue * k).coerceAtMost(1f), alpha)
+}
+
 /** 太亮的螢光色收斂一點，像畫在紙上的顏色；本來就柔的顏色不動。 */
 fun Color.calmer(): Color {
     val max = maxOf(red, green, blue); val min = minOf(red, green, blue)

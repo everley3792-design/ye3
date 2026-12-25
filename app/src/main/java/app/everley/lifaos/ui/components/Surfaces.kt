@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import app.everley.lifaos.ui.theme.lifted
 import app.everley.lifaos.ui.theme.LifaShape
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.TabularNumbers
@@ -134,7 +135,7 @@ fun LifaCard(
     val p = LifaTheme.colors
     val quick = rememberQuick(items = menu)
     val app = LifaTheme.app
-    val bg = accent?.let { p.mix(it, if (p.isDark) 0.26f else 0.20f) } ?: p.surface
+    val bg = accent?.let { p.mix(it.lifted(), if (p.isDark) 0.26f else 0.20f) } ?: p.surface
     val corner = (accent ?: app).copy(alpha = 0.13f)
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
