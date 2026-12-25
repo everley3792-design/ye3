@@ -18,6 +18,25 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 11.0–12.3：茶話、照顧、接案、雪夜茶會、點子庫
+
+- **茶話**（`ui/screens/tea/`）：只有 Everley 和霖蘅兩個帳號的社群。貼文、限時、私訊、聲音筆記、一起待著、形象卡、回憶月冊。她的話只有兩種來源：代寫（proxy）與草稿（先看過才貼）。內容在 `assets/tea.json`，原稿是 `tools/content/tea_*.txt`，改完跑 `python3 tools/content/build_tea.py`。
+- **霖蘅的角落**（`HerCorner.kt`）：書桌、泡茶、共筆手札、衣櫃、課本、睡前一頁、八音盒（`audio/MusicBox.kt`，五首自製小曲）、來電。
+- **照顧**（`ui/screens/care/`）：一件事模式、兩分鐘、平安卡、週報與給醫師的一頁、回診吃藥提醒、小船、資源卡（每張附查證日期）。
+- **接案與畫畫**（`ui/screens/studio/`）：作品、三條線、設計批次、接案桌、創作工具箱（配色抽籤與照片取色、四格漫畫、小說進度、年度畫冊）。
+- **日常**（`ui/screens/daily/`）：身體小站、衣櫃、家、人際、毛孩卡、先丟進來（`DropInActivity` 接系統分享）、吃什麼與冰箱、去哪裡與在家住飯店。
+- **睡前**（`ui/screens/manifest/`）：睡前流程、睡眠小燈（`NightLamp.kt`，蘑菇用 Canvas 畫）、夢想家、證據簿、OC 關係圖與物種護照（`OcMap.kt`）。
+- **手感**：長按選單（`QuickMenu.kt`）、手把選取框（`ui/pad/PadFocus.kt`）、橫放左右分欄（`Shell.kt`）、首頁資料夾、四種桌面小工具（`widget/LifaWidgets.kt`，RemoteViews）。
+
+**加內容的方法**
+
+- 新的預設內容：在 `tools/content/next/` 寫一個 `packN()`，跑 `python3 tools/content/next/build_next.py` 產生 `assets/next/N.json`。每份只套用一次，只補沒有的 id。
+- 新的紀錄種類：用通用表 `records`（`RecordEntity`），在 `Rec` 或 `KitRec` 加一個 kind 就好，備份、還原、刪除、搜尋都自動支援；屬於「紀錄」的記得加進 `BackupManager.RESET_KINDS`。
+- 新的圖示：填色版寫在 `tools/art/iconsN.py`，跑完再跑 `tools/art/sheet.py`；線條版的路徑加進 `LifaIcons.kt`，每一段都要用大寫 `M` 開頭。
+- 更新介紹：改 `ui/screens/home/NewsCard.kt` 的清單，並把 `EDITION` 加一。
+
+**測試**：提交訊息寫 `[smoke]` 會在模擬器從 7.0.0 一路升級到新版、打開每個 App 截圖並檢查當機與沒有回應；`[smoke:new]` 只測最近幾版的新東西。腳本是 `tools/smoke.sh`。
+
 ## 10.0：新風格與手感（版面、功能不變）
 - 配色換成奶油紙＋木頭棕，中文字體 jf open 粉圓 2.1（OFL），81 個原創填色圖示（`assets/icons.json`，產生器在 `tools/art/`）。
 - `ui/components/Feel.kt`：按壓回彈、黃色選取框、兩端不同速的滑動膠囊、清單依序浮現、從圖示長出來的開啟動畫。
