@@ -67,11 +67,11 @@ import app.everley.lifaos.util.TimeUtil
 fun MarketHeader(vm: LifaViewModel) {
     val p = LifaTheme.colors
     val used by vm.rewardWeek.collectAsStateWithLifecycle()
-    val rules by vm.rules.collectAsStateWithLifecycle()
+    val budget by vm.budget.collectAsStateWithLifecycle()
     val player by vm.player.collectAsStateWithLifecycle()
     val ledger by vm.ledger.collectAsStateWithLifecycle()
     Column {
-        MarketBudgetStrip(used, rules.weeklyBudgetTwd)
+        MarketBudgetStrip(used, budget)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             MiniStat("bells", "%,d".format(player.bells), p.star)
@@ -97,7 +97,8 @@ fun ShopScreen(scope: AppScope) {
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val rules by vm.rules.collectAsStateWithLifecycle()
     val rewardUsed by vm.rewardWeek.collectAsStateWithLifecycle()
-    val coolAll = prefs.coolingLock || prefs.energy == app.everley.lifaos.data.preferences.EnergyMode.SURGE || (rules.weeklyBudgetTwd > 0 && rewardUsed >= rules.weeklyBudgetTwd * rules.autoCoolRatio)
+    val budget by vm.budget.collectAsStateWithLifecycle()
+    val coolAll = prefs.coolingLock || prefs.energy == app.everley.lifaos.data.preferences.EnergyMode.SURGE || budget.near(rewardUsed, rules.autoCoolRatio)
     var cat by rememberSaveable { mutableStateOf("") }
     var showHidden by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<ShopItemEntity?>(null) }

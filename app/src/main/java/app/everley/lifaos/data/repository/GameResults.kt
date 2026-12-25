@@ -145,6 +145,8 @@ data class LedgerSummary(
     val monthExpense: Long = 0,
     val monthIncome: Long = 0,
     val expenseByCategory: Map<String, Long> = emptyMap(),
+    /** 家裡的錢這個月的支出（分開記，不算進上面） */
+    val homeExpense: Long = 0,
 )
 
 data class PassInfo(

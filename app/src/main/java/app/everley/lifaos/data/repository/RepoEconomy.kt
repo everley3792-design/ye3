@@ -84,8 +84,7 @@ suspend fun LifaRepository.transfer(fromId: String, toId: String, amount: Long, 
  */
 /** 這週的獎勵額度夠不夠再兌換 cost 元。單一大獎比額度還大時，只要這週還沒兌換別的就可以。 */
 internal suspend fun LifaRepository.rewardOver(cost: Int, r: GameRulesEntity): Boolean {
-    val w = rewardWeekTwd()
-    return r.weeklyBudgetTwd > 0 && (w >= r.weeklyBudgetTwd || (w > 0 && w + cost > r.weeklyBudgetTwd))
+    return MoneyMath.budget(r, db.transactionDao().getAll()).over(rewardWeekTwd(), cost)
 }
 
 suspend fun LifaRepository.buyItem(itemId: String): BuyOutcome = db.withTransaction {
@@ -111,7 +110,7 @@ suspend fun LifaRepository.buyItem(itemId: String): BuyOutcome = db.withTransact
             item.needsCooling -> "item"
             pr.coolingLock -> "manual"
             pr.energy == EnergyMode.SURGE -> "surge"
-            r.weeklyBudgetTwd > 0 && rewardWeekTwd() >= r.weeklyBudgetTwd * r.autoCoolRatio -> "near"
+            rewardBudget().near(rewardWeekTwd(), r.autoCoolRatio) -> "near"
             r.weeklySpendLimitTwd > 0 && led.weekExpense >= r.weeklySpendLimitTwd * r.autoCoolRatio -> "spend"
             else -> ""
         }
@@ -121,7 +120,8 @@ suspend fun LifaRepository.buyItem(itemId: String): BuyOutcome = db.withTransact
             }
             val now = TimeUtil.nowIso()
             // 超過每週額度：等到下週一（使用者決定的規則）；其他原因照冷靜時數
-            val unlock = if (reason == "budget") nextMondayIso() else TimeUtil.isoPlusHours(item.coolingHours.coerceAtLeast(1).toLong())
+            val hours = if (pr.energy == EnergyMode.SURGE) maxOf(item.coolingHours, r.surgeCoolingHours) else item.coolingHours
+            val unlock = if (reason == "budget") nextMondayIso() else TimeUtil.isoPlusHours(hours.coerceAtLeast(1).toLong())
             db.coolingVaultDao().upsert(
                 CoolingVaultEntity(
                     TimeUtil.newId("cv"), item.id, item.title, item.costBells, item.costSeals, item.realMoneyTwd,
@@ -187,16 +187,17 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
     val n = count.coerceIn(1, 10)
     var m = db.gachaMachineDao().getById(machineId) ?: return@withTransaction PullOutcome.NotEnough("找不到這台扭蛋機。")
     val filter = foodFilter()
-    val prizes = db.gachaPrizeDao().getForMachine(m.id).filter { it.enabled && !filter.isBlocked(it.title + " " + it.detail, it.foodTags) }
+    val whole = db.gachaPrizeDao().getForMachine(m.id).filter { it.enabled && !filter.isBlocked(it.title + " " + it.detail, it.foodTags) }
+    // 額度用完，或這週還沒有收入：要花台幣的獎項先休息，只抽免費的
+    val bud = rewardBudget()
+    val paidOff = whole.any { it.budgetTwd > 0 } && bud.over(rewardWeekTwd())
+    val prizes = if (paidOff) whole.filter { it.budgetTwd <= 0 } else whole
+    if (whole.isNotEmpty() && prizes.isEmpty()) return@withTransaction PullOutcome.NotEnough(if (bud.freeOnly) "這週先抽免費的。有收入入帳之後，這台機器會自己亮起來。" else "這週的獎勵額度（NT$${bud.limit}）用完了，這台機器下週一再亮起來。")
     if (prizes.isEmpty()) return@withTransaction PullOutcome.NotEnough("獎池是空的（或都被忌口清單濾掉了），先新增幾個獎項吧。")
     var p = loadPlayer()
     val r = loadRules()
     val today = TimeUtil.todayKey()
     val skills = db.lifeSkillDao().getAll()
-    // 每週獎勵額度：池子裡有花台幣的獎項時，額度用完就先休息到下週一
-    if (prizes.any { it.budgetTwd > 0 } && rewardWeekTwd() >= r.weeklyBudgetTwd) {
-        return@withTransaction PullOutcome.NotEnough("這週的獎勵額度（NT$${r.weeklyBudgetTwd}）用完了，這台機器下週一再亮起來。")
-    }
     // 每天的免費次數（任何機器都適用；「牌感」「星圖」被動會讓暗示機多幾次）
     val freeDaily = m.freeDaily + if (m.track == "hint" && m.freeDaily > 0) Links.perkSum(skills, "freePull").roundToInt() else 0
     val used = if (m.freeUsedDate == today) m.freeUsedCount else 0

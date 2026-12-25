@@ -159,7 +159,9 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             item {
                 LifaCard {
                     ToggleRow("所有花台幣的兌換都先冷靜", prefs.coolingLock, { v -> vm.exec { store.setCoolingLock(v) } }, subtitle = "打開後，每一項真實獎勵都會先進冷靜箱", icon = "lock")
-                    Hint("每週真實獎勵額度：NT\$${rules.weeklyBudgetTwd}（在「創世調校」可以改）。超過就自動等到下週一。")
+                    val bud by vm.budget.collectAsStateWithLifecycle()
+                    ToggleRow("獎勵額度跟著收入走", rules.budgetMode == "income", { on -> vm.save(rules.copy(budgetMode = if (on) "income" else "fixed")) }, subtitle = if (rules.budgetMode == "income") "最近 30 天收入的一成，平均到每週。沒有收入的那週，只出現免費獎勵" else "固定每週 NT\$${rules.weeklyBudgetTwd}", icon = "bells")
+                    Hint(when { bud.limit < 0 -> "目前沒有設上限。"; bud.freeOnly -> "這週是免費獎勵週。"; else -> "這週的額度：NT\$${bud.limit}。超過就自動等到下週一。" })
                 }
             }
 

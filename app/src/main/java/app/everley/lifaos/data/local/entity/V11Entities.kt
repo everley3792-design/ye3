@@ -17,6 +17,8 @@ object Rec {
     const val TEALINE = "tealine"       // 內容庫某一則用過／被退回
     // 照顧自己
     const val SLEEP = "sleep"
+    const val ENERGY = "energy"         // 每天的能量檔位（週報用）
+    const val LAMP = "lamp"             // 高能量小燈問過的日子
     const val SAFETY = "safety"         // 平安卡
     const val REMIND = "remind"         // 回診與吃藥提醒
     const val CRAVE = "crave"           // 想喝一杯的小船

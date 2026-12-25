@@ -100,8 +100,20 @@ fun MiniStat(icon: String, text: String, color: Color, modifier: Modifier = Modi
 
 /** 市集頂端固定的「本週真實獎勵額度」條：超過就自動進冷靜箱，下週一再亮。 */
 @Composable
-fun MarketBudgetStrip(used: Int, budget: Int, modifier: Modifier = Modifier) {
+fun MarketBudgetStrip(used: Int, bud: app.everley.lifaos.data.repository.RewardBudget, modifier: Modifier = Modifier) {
     val p = LifaTheme.colors
+    if (bud.limit < 0) return
+    if (bud.freeOnly) {
+        Row(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.mix(p.leaf, 0.2f)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            LifaIcon("leaf", null, size = 28.dp); Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("這週是免費獎勵週", style = MaterialTheme.typography.labelLarge, color = p.ink)
+                Text("扭蛋只會出不用錢的。有收入入帳之後，會自動撥一成當獎勵額度。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+            }
+        }
+        return
+    }
+    val budget = bud.limit
     val frac = if (budget <= 0) 0f else used.toFloat() / budget
     val color = if (frac >= 1f) p.indigo else if (frac >= 0.8f) p.orange else p.leaf
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(horizontal = 14.dp, vertical = 10.dp)) {

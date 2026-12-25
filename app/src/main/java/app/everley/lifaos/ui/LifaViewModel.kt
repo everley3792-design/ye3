@@ -82,6 +82,12 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     /** 這週已兌換的真實獎勵金額（市集頂端的預算條）。 */
     val rewardWeek: StateFlow<Int> = combine(db.redemptionDao().observeAll(), repo.rules) { _, _ -> repo.rewardWeekTwd() }.state(0)
 
+    /** 每週獎勵額度（跟著最近 30 天收入走，或固定金額）。 */
+    val budget: StateFlow<RewardBudget> = combine(repo.rules, db.transactionDao().observeAll()) { r, t -> MoneyMath.budget(r, t) }.state(RewardBudget())
+
+    /** 這週還能花多少。 */
+    val safe: StateFlow<MoneyMath.Safe> = combine(repo.rules, db.accountDao().observeAll(), db.transactionDao().observeAll()) { r, a, t -> MoneyMath.safe(r, a, t) }.state(MoneyMath.Safe(0, 0, 0, 0, 0))
+
     /** 每個 App 圖示上的小數字。 */
     val badges: StateFlow<Map<String, Int>> = badgeFlow(repo, container.prefs.prefs).state(emptyMap())
 
@@ -340,7 +346,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         if (quest.status == QuestStatus.OPEN && quest.subtasks.isNotEmpty() && quest.subtasks.all { it.done })
             LifaMessenger.ask("「${quest.title}」的小步驟都勾完了！要把整個任務蓋上完成章嗎？", listOf("蓋章！", "再等等"), who = "任務公會") { k -> if (k == 0) completeQuest(q) }
     }
-    fun setEnergy(m: EnergyMode) = launch { repo.setEnergy(m); SoundFx.play(Cue.CHORD) }
+    fun setEnergy(m: EnergyMode) = launch { repo.setEnergy(m); repo.logEnergy(m); SoundFx.play(Cue.CHORD) }
     fun quickInput(text: String) = launch {
         when (val o = repo.applyQuickInput(text)) {
             is QuickOutcome.Logged -> LifaMessenger.banner(o.message, "快速輸入", "wallet")

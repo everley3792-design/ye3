@@ -95,7 +95,10 @@ object GameMath {
         var monthInc = 0L
         val byCat = mutableMapOf<String, Long>()
         val protectedIds = accounts.filter { it.protectedFloor }.map { it.id }.toSet()
+        var homeOut = 0L
         for (t in txs) {
+            // 家裡的錢另外記：不動到你的帳戶，也不算進這週花的
+            if (t.scope == "home") { if (t.type == TxType.EXPENSE && TimeUtil.dateOf(t.at)?.isBefore(monthStart) == false) homeOut += t.amount; continue }
             when (t.type) {
                 TxType.INCOME -> bal[t.accountId] = (bal[t.accountId] ?: 0L) + t.amount
                 TxType.EXPENSE -> bal[t.accountId] = (bal[t.accountId] ?: 0L) - t.amount
@@ -115,7 +118,7 @@ object GameMath {
         }
         val total = bal.values.sum()
         val available = bal.filterKeys { it !in protectedIds }.values.sum()
-        return LedgerSummary(bal, total, available, week, monthExp, monthInc, byCat)
+        return LedgerSummary(bal, total, available, week, monthExp, monthInc, byCat, homeOut)
     }
 
     fun titleText(prefix: TitlePartEntity?, suffix: TitlePartEntity?): String =

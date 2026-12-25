@@ -153,7 +153,7 @@ suspend fun LifaRepository.teaScan() {
     if (db.tkLogDao().getAll().any { new(it.at) }) ev += "tk"
     if (db.petCareLogDao().getAll().any { new(it.at) }) ev += "pet"
     if (db.selfCareLogDao().getAll().any { new(it.at) }) ev += "care"
-    db.journalDao().getAll().filter { new(it.at) }.forEach { j -> if (j.mood == "低落" || j.mood == "焦慮" || j.moodLevel <= 2) ev += "moodlow" else if (j.moodLevel >= 4) ev += "moodgood" }
+    db.journalDao().getAll().filter { new(it.at) }.forEach { j -> if (j.mood == "鬱期" || j.moodLevel <= 1) ev += "moodlow" else if (j.mood == "平穩") ev += "moodgood" }
     db.recordDao().getAll().filter { new(it.at) }.forEach { r ->
         when (r.kind) {
             Rec.CRAVE -> if (r.state == "passed") ev += "boat"

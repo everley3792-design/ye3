@@ -190,7 +190,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         val used = StringBuilder(exportJson())
         snapDir.listFiles()?.forEach { used.append(it.readText(Charsets.UTF_8)) }
         val old = System.currentTimeMillis() - 35L * 86_400_000L
-        (picDir.listFiles().orEmpty() + voiceDir.listFiles().orEmpty()).filter { it.lastModified() < old && used.indexOf(it.name) < 0 }.count { it.delete() }
+        (picDir.listFiles().orEmpty().toList() + voiceDir.listFiles().orEmpty().toList()).filter { it.lastModified() < old && used.indexOf(it.name) < 0 }.count { it.delete() }
     }
 
     suspend fun importText(text: String, replace: Boolean = true): ImportReport {
