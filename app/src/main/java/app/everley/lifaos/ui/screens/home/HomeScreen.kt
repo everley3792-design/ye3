@@ -295,7 +295,8 @@ fun QCheck(done: Boolean, count: String = "", onClick: () -> Unit) {
             }
         }.graphicsLayer { scaleX = pop.value; scaleY = pop.value }.squish(source, 0.82f).clip(CircleShape).background(if (done) p.leaf else p.paper)
             .then(if (done) Modifier else Modifier.border(4.dp, p.line2, CircleShape))
-            .clickable(source, null, role = Role.Checkbox) { app.everley.lifaos.audio.Haptics.stamp(ctx); onClick() },
+            .clickable(source, null, role = Role.Checkbox) { app.everley.lifaos.audio.Haptics.stamp(ctx); onClick() }
+            .semantics { contentDescription = if (done) "已經打勾" else "打勾" },
         contentAlignment = Alignment.Center,
     ) {
         if (done) LifaIcon("check", null, size = 26.dp, tint = Color.White)
