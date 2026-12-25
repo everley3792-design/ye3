@@ -176,7 +176,7 @@ fun Chip(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.93f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "chip")
-    val bg = if (selected) p.ink else p.surface
+    val bg = if (selected) p.ink else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface
     val fg = if (selected) p.surface else p.ink2
     Row(
         modifier = modifier

@@ -258,13 +258,6 @@ private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: Reality
             if (o.choiceTarget.isNotBlank()) Hint("4D：${o.choiceTarget}", Modifier.padding(top = 4.dp))
         } else {
             Spacer(Modifier.height(6.dp))
-            val span = (o.target - o.baseline).takeIf { it != 0.0 } ?: 1.0
-            LifaProgressBar(((cur - o.baseline) / span).toFloat().coerceIn(0f, 1f), color = c, height = 8.dp)
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                Text("3D ${fmt(o.baseline)}${o.unit}", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f))
-                Text("現在 ${fmt(cur.toDouble())}${o.unit}", style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Text("4D ${fmt(o.target)}${o.unit}", style = MaterialTheme.typography.labelSmall, color = p.inkOf(c), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-            }
             val lo = minOf(o.min, o.max).toFloat()
             val hi = maxOf(o.min, o.max).toFloat().let { if (it <= lo) lo + 1f else it }
             Slider(
@@ -277,6 +270,11 @@ private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: Reality
                 },
                 colors = SliderDefaults.colors(thumbColor = c, activeTrackColor = c),
             )
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                Text("3D ${fmt(o.baseline)}${o.unit}", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f))
+                Text("現在 ${fmt(cur.toDouble())}${o.unit}", style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text("4D ${fmt(o.target)}${o.unit}", style = MaterialTheme.typography.labelSmall, color = p.inkOf(c), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            }
         }
         if (o.anchorDate.isNotBlank()) app.everley.lifaos.ui.components.TagChip("時間線錨點 ${o.anchorDate}", Modifier.padding(top = 6.dp), icon = "calendar", accent = p.indigo)
         if (o.affirmation.isNotBlank()) Text("「${o.affirmation}」", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp))

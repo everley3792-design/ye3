@@ -92,7 +92,8 @@ fun OcScreen(scope: AppScope) {
                                 Text(o.name + if (o.fav) " ★" else "", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                                 o.palette.take(5).forEach { hx -> Box(Modifier.padding(start = 3.dp).size(16.dp).clip(CircleShape).background(hexColor(hx))) }
                             }
-                            Text(listOf(species.firstOrNull { it.id == o.speciesId }?.name.orEmpty(), o.pronouns).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                            val line = listOf(species.firstOrNull { it.id == o.speciesId }?.name.orEmpty(), o.pronouns).filter { it.isNotBlank() }.joinToString("・")
+                            if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = p.ink2)
                             if (o.personality.isNotBlank()) Text(o.personality, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 3)
                         }
                     }

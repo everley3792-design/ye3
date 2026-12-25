@@ -65,7 +65,8 @@ fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> U
 
 /** 全螢幕小舞台：揭榜、蠟印、籤筒、收成這些儀式動畫都在這裡演。點空白處或按返回就收起來。 */
 @Composable
-fun StageOverlay(onDismiss: () -> Unit, tint: Color = Color(0xFF2B2640), content: @Composable ColumnScope.() -> Unit) {
+fun StageOverlay(onDismiss: () -> Unit, tint: Color = Color(0xFF2B2640), hold: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+    if (hold) HoldPopups()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val inn = remember { Animatable(0f) }
         val motion = LifaTheme.motion

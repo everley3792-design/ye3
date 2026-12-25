@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,11 +76,7 @@ fun AppTile(
     val pressed by source.collectIsPressedAsState()
     val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.9f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "tile")
     val feedback = rememberTapFeedback(Cue.OPEN)
-    val idle = if (LifaTheme.motion.enabled) {
-        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "idle")
-        t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(4400, easing = androidx.compose.animation.core.LinearEasing), initialStartOffset = androidx.compose.animation.core.StartOffset(listOf(400, 1700, 3000)[phase % 3])), label = "b").value
-    } else 0f
-    val dy = -3f * ((1 - kotlin.math.cos(idle * 2 * Math.PI).toFloat()) / 2f)
+    val idle = rememberLoop(0f, 1f, 4400, reverse = false, linear = true, delayMs = listOf(400, 1700, 3000)[phase % 3])
     Column(
         modifier
             .clickable(interactionSource = source, indication = null, role = Role.Button) { feedback(); onClick() }
@@ -89,7 +86,7 @@ fun AppTile(
     ) {
         Box {
             Box(
-                Modifier.offset(y = dy.dp).size(tileSize).scale(s).clip(RoundedCornerShape(tileSize * 0.37f)).background(color)
+                Modifier.graphicsLayer { translationY = -3.dp.toPx() * ((1 - kotlin.math.cos(idle.value * 2 * Math.PI).toFloat()) / 2f) }.size(tileSize).scale(s).clip(RoundedCornerShape(tileSize * 0.37f)).background(color)
                     .drawBehind {
                         drawCircle(Color.White.copy(alpha = 0.22f), radius = 23.dp.toPx(), center = Offset(size.width + 14.dp.toPx() - 23.dp.toPx(), size.height + 14.dp.toPx() - 23.dp.toPx()))
                         drawCircle(Color.Black.copy(alpha = 0.09f), radius = 12.dp.toPx(), center = Offset(4.dp.toPx(), 4.dp.toPx()))
@@ -119,15 +116,12 @@ fun FocusCard(
 ) {
     val p = LifaTheme.colors
     val motion = LifaTheme.motion
-    val bob = if (selected && motion.enabled) {
-        val t = rememberInfiniteTransition(label = "bob")
-        t.animateFloat(0f, 1f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "bobv").value
-    } else 0f
+    val bob = rememberLoop(0f, 1f, 1400, enabled = selected)
     val border by animateFloatAsState(if (selected) 4f else 1f, tween(motion.ms(220)), label = "border")
     Column(
         modifier
             .width(width)
-            .offset(y = (-3 * bob).dp)
+            .bobY(bob, -3f)
             .clip(RoundedCornerShape(26.dp))
             .background(p.surface)
             .border(border.dp, if (selected) accent else p.line, RoundedCornerShape(26.dp))

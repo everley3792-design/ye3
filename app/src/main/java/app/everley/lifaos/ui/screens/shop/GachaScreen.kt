@@ -228,6 +228,7 @@ private fun GachaGlobe(color: androidx.compose.ui.graphics.Color, modifier: Modi
 @Composable
 private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
     val p = LifaTheme.colors
+    app.everley.lifaos.ui.components.HoldPopups()
     val best = r.results.maxOfOrNull { listOf("N", "R", "SR", "SSR").indexOf(it.prize.rarity) } ?: 0
     val motion = LifaTheme.motion
     val pop = remember { Animatable(if (motion.enabled) 0.7f else 1f) }

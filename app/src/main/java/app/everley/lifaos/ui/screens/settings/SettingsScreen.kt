@@ -210,7 +210,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             item {
                 LifaCard {
                     Text("分享與重新開始", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                    Hint("「分享用匯出」只留下任務、商城、扭蛋、規則這些模板，日記、心情、帳本、角色等私人內容都會拿掉。「清空紀錄」會先自動存一份快照，再把進度歸零。")
+                    Hint("「分享用匯出」只留下任務、商城、扭蛋、規則這些模板，日記、心情、帳本、角色等私人內容都會拿掉；任務名稱會原樣保留，分享前可以先看一眼。「清空紀錄」會先自動存一份快照，再把進度歸零。")
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NookButton("分享用匯出", { templateExporter.launch("LifaOS-template.json") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "upload", small = true)
                         NookButton("清空紀錄重新開始", { wipeAsk = true }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "refresh", small = true)

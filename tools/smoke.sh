@@ -77,13 +77,14 @@ act 70_fate guild "突發奇遇" 2
 tap_text "現在放一顆氣球"; sleep 3; shot 70_fate_b
 act 71_pass_fest pass "慶典" 2
 act 72_garden garden "空地" 3
-tap_text "幸運草"; sleep 3; shot 72_garden_planted
+tap_text "幸運草　新" || echo "MISS seed"; sleep 3; shot 72_garden_planted
 tap_text "澆水"; sleep 2; shot 72_garden_watered
 act 73_room_edit room "開始佈置" 2
 adb shell input swipe 330 1050 560 1150 600; sleep 2; shot 73_room_dragged
 act 74_omikuji fortune "抽今日籤" 2; sleep 1; shot 74_omikuji_b
 tap_text "收下籤詩（+10 鈴錢）" || adb shell input tap 540 300; sleep 1
 act 75_gacha gacha "免費抽 1 次" 1; sleep 3; shot 75_gacha_b
+tap_text "收下"; sleep 2; shot 75_gacha_c; tap_text "收下"; sleep 1
 act 76_week calendar "週" 2
 act 77_day calendar "日" 2
 act 78_mail mailbox "好感度" 2
@@ -108,6 +109,17 @@ adb shell am start -a app.everley.lifaos.action.LOW_ENERGY -p $PKG >/dev/null; s
 adb exec-out screencap -p > "$OUT/93_low_energy.png"
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE home >/dev/null; sleep 3
 adb exec-out screencap -p > "$OUT/94_home_after.png"
+
+# 往下捲到指定文字再點
+scroll_tap() { for _ in 1 2 3 4 5 6 7 8 9; do tap_text "$1" && return 0; adb shell input swipe 540 1800 540 800 300; sleep 1; done; echo "MISS scroll $1"; return 1; }
+adb shell input swipe 540 1700 540 900 300; sleep 2; shot 95_home_grid
+adb shell input swipe 540 1700 540 700 300; sleep 2; shot 96_home_more
+go dex; shot 97_dex_overview
+go sanctuary; tap_text "鬱期" || echo "MISS mood"; sleep 4; shot 98_mood_ask
+adb shell input tap 540 300; sleep 1
+go settings; scroll_tap "清空紀錄重新開始"; sleep 2; shot 99_wipe_ask
+tap_text "清空並重新開始" || echo "MISS wipe"; sleep 6; shot 99_wipe_done
+go home; sleep 2; shot 99_wipe_home
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true

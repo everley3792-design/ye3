@@ -3,6 +3,7 @@ package app.everley.lifaos.ui.screens.timers
 
 import app.everley.lifaos.ui.components.LifaIcon
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
@@ -262,16 +263,15 @@ private fun LifeTimerGrid(vm: LifaViewModel, cards: List<TimerPresetEntity>, onE
 private fun StarterCard(onStart: () -> Unit) {
     val p = LifaTheme.colors
     val motion = LifaTheme.motion
-    val br = if (motion.enabled) androidx.compose.animation.core.rememberInfiniteTransition(label = "st")
-        .animateFloat(1f, 1.04f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600), androidx.compose.animation.core.RepeatMode.Reverse), label = "b").value else 1f
+    val br = app.everley.lifaos.ui.components.rememberLoop(1f, 1.04f, 1600, rest = 1f)
     LifaCard(accent = p.star) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("ADHD 起步鐘", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp), color = p.ink2)
             Box(Modifier.padding(vertical = 18.dp).size(212.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(212.dp).scale(br).clip(CircleShape).background(p.star.copy(alpha = 0.14f)))
-                Box(Modifier.size(184.dp).scale(br).clip(CircleShape).background(p.star.copy(alpha = 0.30f)))
+                Box(Modifier.size(212.dp).graphicsLayer { scaleX = br.value; scaleY = br.value }.clip(CircleShape).background(p.star.copy(alpha = 0.14f)))
+                Box(Modifier.size(184.dp).graphicsLayer { scaleX = br.value; scaleY = br.value }.clip(CircleShape).background(p.star.copy(alpha = 0.30f)))
                 Column(
-                    Modifier.size(160.dp).scale(br).clip(CircleShape).background(p.star).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onStart),
+                    Modifier.size(160.dp).graphicsLayer { scaleX = br.value; scaleY = br.value }.clip(CircleShape).background(p.star).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onStart),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     LifaIcon("bolt", null, size = 26.dp, tint = p.onStar)

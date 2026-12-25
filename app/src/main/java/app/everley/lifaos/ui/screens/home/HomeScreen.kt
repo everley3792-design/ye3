@@ -2,6 +2,7 @@
 package app.everley.lifaos.ui.screens.home
 
 import app.everley.lifaos.util.TimeUtil
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -139,7 +140,6 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 }
             }
         }
-        item(key = "events") { app.everley.lifaos.ui.screens.island.EventCards(scope) }
         fate?.takeIf { it.accepted }?.let { af ->
             item {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(12.dp)) {
@@ -177,7 +177,6 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             }
         }
 
-        item(key = "island") { app.everley.lifaos.ui.screens.island.IslandTiles(scope) }
         // 8 個區域（網頁版 hub-grid）
         item {
             Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
@@ -215,6 +214,9 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 app.everley.lifaos.ui.components.IconCircleButton("dots", "設定", { scope.open("settings") }, size = 36.dp, background = Color.Transparent)
             }
         }
+
+        item(key = "events") { app.everley.lifaos.ui.screens.island.EventCards(scope) }
+        item(key = "island") { app.everley.lifaos.ui.screens.island.IslandTiles(scope) }
 
         // 今日焦點
         item { SectionHeader("今日焦點") { Text("左右滑動", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
@@ -325,9 +327,9 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
         }
         // 奇遇氣球／信鴿
         if (fateKind != null) {
-            val t = if (LifaTheme.motion.enabled) rememberInfiniteTransition(label = "fate").animateFloat(-1f, 1f, infiniteRepeatable(tween(2500), RepeatMode.Reverse), label = "f").value else 0f
+            val t = app.everley.lifaos.ui.components.rememberLoop(-1f, 1f, 2500)
             Box(
-                Modifier.align(Alignment.TopStart).padding(start = 120.dp, top = 6.dp).offset(y = (t * 4).dp).rotate(t * 4f)
+                Modifier.align(Alignment.TopStart).padding(start = 120.dp, top = 6.dp).graphicsLayer { translationY = t.value * 4.dp.toPx(); rotationZ = t.value * 4f }
                     .clickable(role = Role.Button) {
                         val af = scope.vm.activeFate.value ?: return@clickable
                         LifaMessenger.ask("${if (af.fate.kind == "pigeon") "信鴿" else "氣球"}帶來一個小小的奇遇：${af.fate.title}${if (af.fate.note.isNotBlank()) "。" + af.fate.note else ""}", listOf("接下", "下次吧"), who = "宇宙暗示") { i ->
@@ -430,7 +432,7 @@ private fun AffCard(scope: AppScope, name: String, hour: Int) {
     val affs = vm.rows("affirmations") { it.affirmationDao().observeAll() }
     var idx by rememberSaveable { mutableIntStateOf((System.currentTimeMillis() / 3_600_000L).toInt()) }
     val text = if (affs.isEmpty()) "我已經被好好地接住了。" else affs[((idx % affs.size) + affs.size) % affs.size].text
-    val bob = if (LifaTheme.motion.enabled) rememberInfiniteTransition(label = "nx").animateFloat(0f, 1f, infiniteRepeatable(tween(500), RepeatMode.Reverse), label = "b").value else 0f
+    val bob = app.everley.lifaos.ui.components.rememberLoop(0f, 1f, 500)
     Box(Modifier.fillMaxWidth().padding(top = 18.dp)) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 38.dp)).background(p.note)
@@ -455,7 +457,7 @@ private fun AffCard(scope: AppScope, name: String, hour: Int) {
             "Lifa", style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp, fontWeight = FontWeight.Black), color = Color(0xFF4A2A00),
             modifier = Modifier.offset(x = 20.dp, y = (-14).dp).rotate(-4f).clip(RoundedCornerShape(50)).background(p.orange).padding(horizontal = 16.dp, vertical = 3.dp),
         )
-        Canvas(Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 10.dp).offset(y = (bob * 3).dp).size(14.dp, 9.dp)) {
+        Canvas(Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 10.dp).graphicsLayer { translationY = bob.value * 3.dp.toPx() }.size(14.dp, 9.dp)) {
             drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2, size.height); close() }, p.orange)
         }
     }
@@ -466,13 +468,13 @@ private fun AffCard(scope: AppScope, name: String, hour: Int) {
 private fun RpgTile(icon: String, title: String, sub: String, modifier: Modifier, on: Boolean = false, ready: Boolean = false, dim: Boolean = false, bar: Float? = null, onClick: () -> Unit) {
     val p = LifaTheme.colors
     val bg = when { on -> p.mix(p.leaf, 0.2f); ready -> p.mix(p.star, 0.45f); else -> p.surface }
-    val bob = if (ready && LifaTheme.motion.enabled) rememberInfiniteTransition(label = "chest").animateFloat(0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "c").value else 0f
+    val bob = app.everley.lifaos.ui.components.rememberLoop(0f, 1f, 600, enabled = ready)
     Row(
         modifier.defaultMinSize(minHeight = 56.dp).clip(RoundedCornerShape(20.dp)).background(bg).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp).then(if (dim) Modifier.background(Color.Transparent) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LifaIcon(icon, null, size = 26.dp, tint = when { on -> p.leaf; ready -> p.inkOf(p.star); else -> p.ink2 }, modifier = Modifier.offset(y = (-bob * 3).dp))
+        LifaIcon(icon, null, size = 26.dp, tint = when { on -> p.leaf; ready -> p.inkOf(p.star); else -> p.ink2 }, modifier = Modifier.graphicsLayer { translationY = -bob.value * 3.dp.toPx() })
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = if (dim) p.ink2 else p.ink, maxLines = 1)

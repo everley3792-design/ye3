@@ -42,6 +42,13 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -70,26 +77,29 @@ fun PaperBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     val motion = LifaTheme.motion
     val bg = p.mix(app, if (p.isDark) 0.16f else 0.10f, p.appBase)
     val pat = p.mix(app, if (p.isDark) 0.20f else 0.24f, p.paper)
-    val t = if (motion.enabled) {
-        val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "bg")
-        tr.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(26_000, easing = androidx.compose.animation.core.LinearEasing)), label = "t").value
-    } else 0f
+    val loop = rememberLoop(0f, 1f, 26_000, reverse = false, linear = true)
     Box(modifier.fillMaxSize().background(bg)) {
-        Canvas(Modifier.fillMaxSize()) {
-            // 圓點：34dp 一格、兩組錯開 17dp，半徑約 5dp
-            val cell = 34.dp.toPx()
-            val r = 4.6.dp.toPx()
-            val off = t * cell
-            var y = -cell + off
-            while (y < size.height + cell) {
-                var x = -cell + off
-                while (x < size.width + cell) {
-                    drawCircle(pat, r, Offset(x, y))
-                    drawCircle(pat, r, Offset(x + cell / 2, y + cell / 2))
-                    x += cell
+        // 圓點：34dp 一格、兩組錯開 17dp，半徑約 5dp。整片只畫成一條路徑，捲動時平移就好
+        androidx.compose.foundation.layout.Spacer(
+            Modifier.fillMaxSize().drawWithCache {
+                val cell = 34.dp.toPx()
+                val r = 4.6.dp.toPx()
+                val dots = androidx.compose.ui.graphics.Path()
+                var y = -cell
+                while (y < size.height + cell) {
+                    var x = -cell
+                    while (x < size.width + cell) {
+                        dots.addOval(androidx.compose.ui.geometry.Rect(Offset(x, y), r))
+                        dots.addOval(androidx.compose.ui.geometry.Rect(Offset(x + cell / 2, y + cell / 2), r))
+                        x += cell
+                    }
+                    y += cell
                 }
-                y += cell
-            }
+                onDrawBehind { val off = loop.value * cell; translate(off, off) { drawPath(dots, pat) } }
+            },
+        )
+        Canvas(Modifier.fillMaxSize()) {
+            val t = loop.value
             // 漂浮色塊（位置、大小、顏色比例照網頁版 s1～s6）
             val w = size.width; val h = size.height
             val sec = t * 26f
@@ -153,9 +163,11 @@ fun LifaCard(
             }
             .then(if (onClick != null) Modifier.clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick) else Modifier)
             .padding(padding),
-        content = content,
-    )
+    ) { CompositionLocalProvider(LocalOnWhite provides (accent == null)) { content() } }
 }
+
+/** 是不是放在白色卡片上：是的話，沒選中的小膠囊要換成淡色底，才看得出是按鈕。 */
+val LocalOnWhite = compositionLocalOf { false }
 
 /** 區塊標題（網頁版 .sec h2）：18sp 粗體，前面一片 App 色的小葉子。 */
 @Composable
@@ -196,13 +208,32 @@ fun ChoiceChipRow(
     modifier: Modifier = Modifier,
     accent: Color = LifaTheme.colors.mint,
 ) {
+    val scroll = rememberScrollState()
+    val spots = remember { androidx.compose.runtime.mutableStateMapOf<String, Pair<Int, Int>>() }
+    val spot = spots[selected]
+    val seen = remember { booleanArrayOf(false) }
+    // 選中的那一格如果在畫面外，自動捲到看得見的地方
+    LaunchedEffect(selected, spot, scroll.maxValue) {
+        val (x, w) = spot ?: return@LaunchedEffect
+        val view = scroll.viewportSize
+        if (view <= 0 || scroll.maxValue == Int.MAX_VALUE) return@LaunchedEffect
+        if (x < scroll.value || x + w > scroll.value + view) {
+            val to = (x + w / 2 - view / 2).coerceIn(0, scroll.maxValue)
+            if (seen[0]) scroll.animateScrollTo(to) else scroll.scrollTo(to)
+        }
+        seen[0] = true
+    }
     Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 6.dp),
+        modifier.fillMaxWidth().horizontalScroll(scroll).padding(top = 4.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Spacer(Modifier.width(2.dp))
         options.forEach { o ->
-            Chip(o.label, o.value == selected, { onSelect(o.value) }, icon = o.icon, count = o.count)
+            Chip(
+                o.label, o.value == selected, { onSelect(o.value) },
+                Modifier.onPlaced { c -> val at = c.positionInParent().x.toInt() to c.size.width; if (spots[o.value] != at) spots[o.value] = at },
+                icon = o.icon, count = o.count,
+            )
         }
         Spacer(Modifier.width(2.dp))
     }

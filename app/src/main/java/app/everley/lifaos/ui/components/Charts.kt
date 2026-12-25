@@ -215,15 +215,13 @@ fun MoonGlyph(age: Double, modifier: Modifier = Modifier, size: Dp = 40.dp) {
 fun BreathingHalo(modifier: Modifier = Modifier, color: Color = LifaTheme.colors.ice, size: Dp = 220.dp, showText: Boolean = true) {
     val p = LifaTheme.colors
     val motion = LifaTheme.motion
-    val k = if (motion.enabled) {
-        val t = rememberInfiniteTransition(label = "breath")
-        t.animateFloat(0f, 1f, infiniteRepeatable(tween(durationMillis = 10_000), RepeatMode.Restart), label = "breathv").value
-    } else 0.5f
-    val inhale = k < 0.4f
-    val scale = if (!motion.enabled) 0.8f else if (inhale) 0.6f + 0.4f * (k / 0.4f) else 1f - 0.4f * ((k - 0.4f) / 0.6f)
+    val k = rememberLoop(0f, 1f, 10_000, reverse = false, linear = true, rest = 0.5f)
+    val inhale by remember { androidx.compose.runtime.derivedStateOf { k.value < 0.4f } }
     Box(modifier.size(size).semantics { contentDescription = "呼吸光環，跟著圓圈慢慢吸氣、吐氣" }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val r = this.size.minDimension / 2
+            val kv = k.value
+            val scale = if (!motion.enabled) 0.8f else if (kv < 0.4f) 0.6f + 0.4f * (kv / 0.4f) else 1f - 0.4f * ((kv - 0.4f) / 0.6f)
             drawCircle(color.copy(alpha = 0.18f), r)
             drawCircle(color.copy(alpha = 0.32f), r * scale)
             drawCircle(color, r * scale * 0.72f, style = Stroke(4.dp.toPx()))

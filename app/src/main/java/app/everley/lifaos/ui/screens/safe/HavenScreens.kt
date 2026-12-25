@@ -221,7 +221,6 @@ private fun SanctuaryContent(scope: AppScope) {
                     Text("社交電量", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                     Text(if (bat < 20) "宇宙核准閉關中" else "${bat.toInt()}%", style = MaterialTheme.typography.labelLarge, color = p.inkOf(batColor))
                 }
-                LifaProgressBar(bat / 100f, color = batColor, height = 14.dp, modifier = Modifier.padding(vertical = 6.dp))
                 Slider(bat, { bat = it }, valueRange = 0f..100f, onValueChangeFinished = { val v = bat.toInt(); vm.exec { setSocialBattery(v) } }, colors = SliderDefaults.colors(thumbColor = batColor, activeTrackColor = batColor))
                 Hint(when { bat < 20 -> "電量很低的時候，不回訊息、不出門、不解釋，都是被允許的。"; bat < 50 -> "留一點電給自己就好，邀約可以溫柔地延後。"; else -> "電量還不錯，想見誰就去見，累了隨時回來。" })
             }

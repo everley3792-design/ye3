@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/components/Feedback.kt
 package app.everley.lifaos.ui.components
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.defaultMinSize
@@ -186,10 +187,7 @@ fun DialogueHost(modifier: Modifier = Modifier) {
             else -> { SoundFx.play(Cue.TAP); cur = null; tick++ }
         }
     }
-    val bob = if (motion.enabled) {
-        val t = rememberInfiniteTransition(label = "nx")
-        t.animateFloat(0f, 1f, infiniteRepeatable(tween(400), RepeatMode.Reverse), label = "b").value
-    } else 0f
+    val bob = rememberLoop(0f, 1f, 400)
     val c = whoColor(msg.who)
     Box(modifier.fillMaxSize()) {
         Box(
@@ -259,13 +257,10 @@ fun ItemGetDialog(
         SoundFx.play(Cue.FANFARE)
         if (motion.enabled) pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f))
     }
-    val spin = if (motion.enabled) {
-        val t = rememberInfiniteTransition(label = "rays")
-        t.animateFloat(0f, 360f, infiniteRepeatable(tween(12000)), label = "spin").value
-    } else 0f
+    val spin = rememberLoop(0f, 360f, 12000, reverse = false, linear = true)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss), contentAlignment = Alignment.Center) {
-            if (motion.enabled) Canvas(Modifier.size(360.dp).rotate(spin)) {
+            if (motion.enabled) Canvas(Modifier.size(360.dp).graphicsLayer { rotationZ = spin.value }) {
                 val c = Offset(size.width / 2, size.height / 2)
                 for (i in 0 until 12) {
                     val a = Math.toRadians(i * 30.0)

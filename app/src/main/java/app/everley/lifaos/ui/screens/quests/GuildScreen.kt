@@ -155,7 +155,7 @@ fun GuildScreen(scope: AppScope) {
                     val done = inTier.filter { it.status == QuestStatus.DONE }
                     item { TierHeader(tab, scope) }
                     item {
-                        SectionHeader("${QuestTier.label(tab)}　${done.size}/${inTier.count { it.status != QuestStatus.LATER }}")
+                        SectionHeader("${QuestTier.label(tab)}　${done.size}/${open.size + done.size}")
                     }
                     if (open.isEmpty() && locked.isEmpty()) item { EmptyState(if (done.isEmpty()) "這一階還沒有任務，點「新增」放一個進來。" else "這一階都蓋好章了！", icon = "flag") }
                     val recIds = GameMath.recommended(open, prefs.energy, 3).map { it.id }.toSet()
@@ -380,17 +380,17 @@ private fun DoneQuestRow(q: QuestEntity, onUndo: () -> Unit, onEdit: () -> Unit)
 private fun ResonancePicker(vm: LifaViewModel) {
     val p = LifaTheme.colors
     var open by rememberSaveable { mutableStateOf(false) }
-    LifaCard(accent = p.star) {
+    LifaCard(accent = p.star, padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LifaIcon("sparkle", null, size = 22.dp, tint = p.inkOf(p.star))
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text("今天想和什麼共鳴？", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                Text("選一類，今天這類任務技能經驗 +50%、鈴錢 +20%。塔羅與道具也能決定。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
             }
             NookButton(if (open) "收起" else "選擇", { open = !open }, kind = ButtonKind.GHOST)
         }
         if (open) {
+            Text("選一類，今天這類任務技能經驗 +50%、鈴錢 +20%。塔羅與道具也能決定。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
             Spacer(Modifier.height(8.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LifaTags.all.forEach { t -> PillToggle(t.name, false, { vm.setResonance(t.id, "今日心意"); open = false }, icon = t.icon, accent = hexColor(t.colorHex)) }
