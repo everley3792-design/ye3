@@ -53,6 +53,7 @@ suspend fun LifaRepository.collectionOverview(): List<Triple<String, Int, Int>> 
         Triple("去過的遠征地點", places.count { it.id in visited }, places.size),
         Triple("擊敗過的 Boss", bosses.count { it.defeatCount > 0 }, bosses.size),
         Triple("塔羅牌", cards.count { it.id in read }, cards.size),
+        Triple("小博物館", app.everley.lifaos.data.content.CritterCatalog.all.count { (p.stats["cat_${it.id}"] ?: 0) > 0 }, app.everley.lifaos.data.content.CritterCatalog.all.size),
         Triple("花草", GardenCatalog.seeds.count { (p.stats["harvest_${it.id}"] ?: 0) > 0 }, GardenCatalog.seeds.size),
         Triple("家具", RoomCatalog.items.count { it.id in furniture }, RoomCatalog.items.size),
         Triple("籤詩", slips.count { it.id in drawn }, slips.size),
@@ -232,3 +233,65 @@ suspend fun LifaRepository.doEventTask(key: String, index: Int): Pair<Gain, Bool
 }
 
 private suspend fun LifaRepository.roomEnsureLocked() = roomEnsure()
+
+// ───────────────────────────── 島上散步：每天的小發現、抓蟲釣魚、換裝 ─────────────────────────────
+
+private fun dayInt(): Int = TimeUtil.todayKey().replace("-", "").toIntOrNull() ?: 0
+
+/** 今天已經撿過的東西（0～5 樹、6～8 貝殼、9 發光的地面、10 漂流瓶），換日自動重來。 */
+fun PlayerStateEntity.islandMask(): Int = if ((stats["isl_day"] ?: 0) == dayInt()) stats["isl_mask"] ?: 0 else 0
+
+data class IslandFind(val gain: Gain, val critterId: String = "", val first: Boolean = false)
+
+private const val ISLAND_DAILY_BELLS = 400
+
+/** 抓到或撿到一種生物：第一次會多一點獎勵並放進小博物館。每天的鈴錢有上限，超過只算收藏。 */
+suspend fun LifaRepository.catchCritter(id: String): IslandFind? = db.withTransaction { catchLocked(id) }
+
+private suspend fun LifaRepository.catchLocked(id: String): IslandFind? {
+    val c = app.everley.lifaos.data.content.CritterCatalog.get(id) ?: return null
+    val g = Gain()
+    var p = loadPlayer()
+    val r = loadRules()
+    val first = (p.stats["cat_$id"] ?: 0) == 0
+    val today = dayInt()
+    val used = if ((p.stats["isl_bday"] ?: 0) == today) p.stats["isl_bells"] ?: 0 else 0
+    val bells = (c.bells * if (first) 3 else 1).coerceAtMost((ISLAND_DAILY_BELLS - used).coerceAtLeast(0))
+    if (bells > 0) p = award(p, r, bells, 0, g, raw = true)
+    p = p.copy(stats = p.stats + mapOf("isl_bday" to today, "isl_bells" to used + bells))
+    if (first) p = addPassExp(p, r, if (c.rarity == 3) 12 else 6, g).bump("museumKinds").bump(when (c.kind) { "fish" -> "fishKinds"; "bug" -> "bugKinds"; else -> "shellKinds" })
+    storePlayer(p.bump("cat_$id").bump(when (c.kind) { "fish" -> "fishCaught"; "bug" -> "bugCaught"; else -> "shellFound" }))
+    return IslandFind(g, id, first)
+}
+
+/** 搖樹、撿貝殼、挖發光的地面、打開漂流瓶。每個每天一次；沒撿也不會怎樣，明天還有。 */
+suspend fun LifaRepository.islandFind(slot: Int): IslandFind? = db.withTransaction {
+    rolloverLocked()
+    val p0 = loadPlayer()
+    val mask = p0.islandMask()
+    if (mask and (1 shl slot) != 0) return@withTransaction null
+    storePlayer(p0.copy(stats = p0.stats + mapOf("isl_day" to dayInt(), "isl_mask" to (mask or (1 shl slot)))).bump("islandFinds"))
+    when (slot) {
+        in 6..8 -> {
+            val pool = app.everley.lifaos.data.content.CritterCatalog.of("shell").filter { it.id != "s_bottle" }
+            val w = pool.flatMap { c -> List(when (c.rarity) { 3 -> 1; 2 -> 3; else -> 6 }) { c.id } }
+            catchLocked(w.random())
+        }
+        10 -> catchLocked("s_bottle")
+        else -> {
+            val g = Gain()
+            var p = loadPlayer()
+            val r = loadRules()
+            p = award(p, r, if (slot == 9) 120 else 20 + kotlin.random.Random.nextInt(4) * 10, 0, g, raw = true)
+            if (slot == 9 || kotlin.random.Random.nextInt(3) == 0) db.fragmentDao().getAll().randomOrNull()?.let { grantFragment(it.id, 1, g) }
+            storePlayer(p)
+            IslandFind(g)
+        }
+    }
+}
+
+/** 換裝：外觀存在玩家統計裡，跟著備份走。 */
+suspend fun LifaRepository.saveLook(values: Map<String, Int>) = db.withTransaction {
+    val p = loadPlayer()
+    storePlayer(p.copy(stats = p.stats + values, updatedAt = TimeUtil.nowIso()).bump("lookChanges"))
+}

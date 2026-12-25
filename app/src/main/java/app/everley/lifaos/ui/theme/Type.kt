@@ -26,8 +26,11 @@ val Fredoka: FontFamily = FontFamily(
     Font(R.font.fredoka, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
 )
 
+/** 介面主字體：jf open 粉圓 2.1（justfont，OFL 授權，原檔打包）——圓圓的繁體中文，像手寫在貼紙上。粗體由系統加粗。 */
+val Huninn: FontFamily = FontFamily(Font(R.font.huninn, FontWeight.Normal))
+
 fun lifaTypography(scale: Float = 1f): Typography {
-    val f = Fredoka
+    val f = Huninn
     fun s(size: Double, weight: FontWeight, line: Double, track: Double = 0.0) = TextStyle(
         fontFamily = f, fontWeight = weight, fontSize = (size * scale).sp, lineHeight = (line * scale).sp,
         letterSpacing = if (track == 0.0) TextUnit.Unspecified else track.sp,

@@ -46,6 +46,9 @@ import org.xmlpull.v1.XmlPullParser
  * fill／stroke／opacity／虛線、var(--c-xxx) 主題色。class 可以掛動畫（[SvgAnim]）。
  */
 class SvgNode(val tag: String, val attrs: Map<String, String>, val children: List<SvgNode>, val text: String = "") {
+    /** 形狀只算一次，之後每一格直接重畫 */
+    internal val shape: Path? by lazy(LazyThreadSafetyMode.NONE) { shapePath(this) }
+    internal val classes: List<String> by lazy(LazyThreadSafetyMode.NONE) { cls.split(' ').filter { it.isNotBlank() } }
     val cls: String get() = attrs["class"].orEmpty()
 }
 
@@ -62,7 +65,7 @@ object SvgParser {
 
     fun parse(svg: String): SvgDoc = synchronized(cache) { cache.getOrPut(svg) { doParse(svg) } }
 
-    private fun doParse(svg: String): SvgDoc {
+    internal fun doParse(svg: String): SvgDoc {
         val pp = Xml.newPullParser()
         pp.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
         pp.setInput(StringReader(svg))
@@ -165,7 +168,7 @@ private val pathCache = HashMap<String, Path>()
 private fun pathOf(d: String): Path = synchronized(pathCache) { pathCache.getOrPut(d) { runCatching { PathParser().parsePathString(d).toPath() }.getOrElse { Path() } } }
 
 private class Ctx(
-    val doc: SvgDoc, val p: LifaPalette, val tm: TextMeasurer, val t: Float, val anim: (String, Float) -> SvgAnim?,
+    val doc: SvgDoc, val p: LifaPalette, val tm: TextMeasurer?, val t: Float, val anim: (String, Float) -> SvgAnim?,
     val colorOverride: (String) -> String?,
 )
 
@@ -183,8 +186,7 @@ private fun DrawScope.drawNode(n: SvgNode, parent: Style, parentAlpha: Float, c:
     if (n.attrs["display"] == "none" || n.attrs["visibility"] == "hidden") return
     val s = parent.child(n.attrs)
     var alpha = parentAlpha * (n.attrs["opacity"]?.toFloatOrNull() ?: 1f)
-    val classes = n.cls.split(' ').filter { it.isNotBlank() }
-    val anims = classes.mapNotNull { c.anim(it, c.t) }
+    val anims = if (n.classes.isEmpty()) emptyList() else n.classes.mapNotNull { c.anim(it, c.t) }
     anims.forEach { alpha *= it.alpha }
     if (alpha <= 0.001f) return
     val a = n.attrs
@@ -193,13 +195,13 @@ private fun DrawScope.drawNode(n: SvgNode, parent: Style, parentAlpha: Float, c:
         when (n.tag) {
             "svg", "g", "a" -> {
                 val clipId = a["clip-path"]?.let { Regex("#([^)\"']+)").find(it)?.groupValues?.get(1) }
-                val clip = clipId?.let { c.doc.clips[it] }?.children?.firstOrNull()?.let { shapePath(it) }
+                val clip = clipId?.let { c.doc.clips[it] }?.children?.firstOrNull()?.shape
                 if (clip != null) clipPath(clip) { n.children.forEach { drawNode(it, s, alpha, c) } }
                 else n.children.forEach { drawNode(it, s, alpha, c) }
             }
-            "text" -> {
+            "text" -> c.tm?.let { tm ->
                 val col = parseSvgColor(s.fill?.let { c.colorOverride(it) ?: it }, c.p) ?: c.p.ink
-                val layout = c.tm.measure(n.text, TextStyle(color = col, fontSize = s.fontSize.sp, fontWeight = if (s.bold) FontWeight.Bold else FontWeight.Normal))
+                val layout = tm.measure(n.text, TextStyle(color = col, fontSize = s.fontSize.sp, fontWeight = if (s.bold) FontWeight.Bold else FontWeight.Normal))
                 // SVG 的 font-size 是 viewBox 單位：量的時候用 sp，再縮回 viewBox；y 是基線
                 val scale = 1f / (density * fontScale)
                 val w = layout.size.width * scale
@@ -207,7 +209,7 @@ private fun DrawScope.drawNode(n: SvgNode, parent: Style, parentAlpha: Float, c:
                 val y = f("y") - layout.firstBaseline * scale
                 withTransform({ translate(x, y); scale(scale, scale, Offset.Zero) }) { drawText(layout, alpha = alpha.coerceIn(0f, 1f)) }
             }
-            else -> shapePath(n)?.let { drawShape(it, s, alpha, c) }
+            else -> n.shape?.let { drawShape(it, s, alpha, c) }
         }
     }
     val withAnim: DrawScope.() -> Unit = {
@@ -279,6 +281,21 @@ fun SvgArt(
             drawNode(doc.root, Style(), 1f, Ctx(doc, p, tm, time?.value ?: 0f, anim, colorOverride))
         }
     }
+}
+
+/** 在背景執行緒把一段 SVG 烤成點陣圖（島嶼地面、建築、居民的每一格動作），之後只要貼圖，不用每格重算路徑。 */
+fun bakeSvg(svg: String, scale: Float, palette: LifaPalette = app.everley.lifaos.ui.theme.NookPalette): androidx.compose.ui.graphics.ImageBitmap {
+    val doc = SvgParser.doParse(svg)
+    val vb = doc.viewBox
+    val w = kotlin.math.ceil(vb.width * scale).toInt().coerceAtLeast(1)
+    val h = kotlin.math.ceil(vb.height * scale).toInt().coerceAtLeast(1)
+    val img = androidx.compose.ui.graphics.ImageBitmap(w, h)
+    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
+        androidx.compose.ui.unit.Density(1f), androidx.compose.ui.unit.LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(img), Size(w.toFloat(), h.toFloat()),
+    ) {
+        withTransform({ scale(scale, scale, Offset.Zero); translate(-vb.left, -vb.top) }) { drawNode(doc.root, Style(), 1f, Ctx(doc, palette, null, 0f, { _, _ -> null }, { null })) }
+    }
+    return img
 }
 
 /** 網頁版 CSS 動畫的對應（class 名稱 → 動作）。週期都是 [SvgArt] 的 periodMs 內循環。 */

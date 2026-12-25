@@ -114,7 +114,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
 
     CompositionLocalProvider(LocalAppColor provides appColor) {
         Box(Modifier.fillMaxSize()) {
-            PaperBackground(Modifier.fillMaxSize()) {
+            PaperBackground(Modifier.fillMaxSize(), motif = currentHub ?: if (route.startsWith("settings")) "workshop" else "growth") {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                     LifaTopBar(vm, onMe = { openApp("passport") }, onEscape = { openApp("escape") })
                     NavHost(
@@ -127,6 +127,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                         composable(Routes.HOME) {
                             HomeScreen(AppScope(vm, openApp, goHome), onOpenHub = { go(Routes.hub(it)) })
                         }
+                        composable(Routes.ISLAND) { app.everley.lifaos.ui.island.IslandScreen(AppScope(vm, openApp, goHome)) { go(Routes.hub(it)) } }
                         composable(
                             Routes.SETTINGS,
                             arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
@@ -170,6 +171,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                 onClose = { ring = false },
             )
             if (quickTx) QuickTxDialog(vm) { quickTx = false }
+            app.everley.lifaos.ui.island.IrisHost(motionOn)
             DialogueHost()
             PopupHost(vm)
             OnboardingHost(vm)

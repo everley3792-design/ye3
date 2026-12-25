@@ -17,7 +17,7 @@ import kotlinx.serialization.json.jsonObject
  *  - 每個版本只套用一次；之後再改內容只要把 VERSION 加一。
  */
 object ContentPack {
-    const val VERSION = 8
+    const val VERSION = 9
     private const val PREFS = "lifa_content"
     private const val KEY = "pack_version"
     private const val ASSET = "web_default.json"

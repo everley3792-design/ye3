@@ -45,18 +45,18 @@ tap_text() {
 sleep 3
 adb exec-out screencap -p > "$OUT/00_dialogue.png"
 for k in $(seq 1 14); do
-  adb shell input tap 540 640
+  adb shell input tap 400 2245
   sleep 0.8
 done
 for k in 1 2 3; do tap_text "收下" && sleep 2; done
-for k in $(seq 1 6); do adb shell input tap 540 640; sleep 0.8; done
+for k in $(seq 1 6); do adb shell input tap 400 2245; sleep 0.8; done
 adb exec-out screencap -p > "$OUT/01_home.png"
 adb shell input swipe 540 1800 540 600 300
 sleep 2
 adb exec-out screencap -p > "$OUT/02_home_scrolled.png"
 
 i=10
-for r in guild timers bounty boss shop gacha vault pockets fortune craft bag expedition skills pass dex stamps titles vocab books \
+for r in guild timers bounty boss shop gacha vault pockets fortune craft bag expedition skills pass dex museum wardrobe stamps titles vocab books \
          override shifting telekinesis tarot tulpa crystals oc calendar wallet pets affirm mailbox chronicle passport slipList \
          sanctuary moodHistory escape garden room genesis settings; do
   adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE "$r" >/dev/null
@@ -83,7 +83,7 @@ tap_text "澆水"; sleep 2; shot 72_garden_watered
 act 73_room_edit room "開始佈置" 2
 adb shell input swipe 330 1050 560 1150 600; sleep 2; shot 73_room_dragged
 act 74_omikuji fortune "抽今日籤" 2; sleep 1; shot 74_omikuji_b
-tap_text "收下籤詩（+10 鈴錢）" || adb shell input tap 540 300; sleep 1
+tap_text "收下籤詩（+10 鈴錢）" || adb shell input tap 400 2245; sleep 1
 act 75_gacha gacha "免費抽 1 次" 1; sleep 3; shot 75_gacha_b
 tap_text "收下"; sleep 2; shot 75_gacha_c; tap_text "收下"; sleep 1
 act 76_week calendar "週" 2
@@ -111,16 +111,28 @@ adb exec-out screencap -p > "$OUT/93_low_energy.png"
 adb shell am start -n $PKG/.MainActivity --es app.everley.lifaos.extra.ROUTE home >/dev/null; sleep 3
 adb exec-out screencap -p > "$OUT/94_home_after.png"
 
+# 小島：全畫面、釣魚、走進建築、黃昏主題
+go island; sleep 3; shot 60_island
+adb shell input swipe 900 1200 200 1200 400; sleep 2; shot 61_island_right
+adb shell input swipe 200 1200 1000 1200 200; adb shell input swipe 200 1200 1000 1200 200; adb shell input swipe 200 1200 1000 1200 200; sleep 2; shot 62_island_left
+adb shell input tap 500 1500; sleep 2; shot 63_island_walk
+adb shell input tap 540 2120; sleep 3; shot 64_fishing
+for k in $(seq 1 26); do adb shell input tap 540 1000; sleep 0.35; done; sleep 2; shot 65_fishing_got
+tap_text "收工"; sleep 2; shot 65_after_fish; tap_text "收下"; sleep 1
+go home; sleep 2; for k in 1 2 3 4 5; do adb shell input tap 400 2245; sleep 0.6; done; shot 66_home_island
+adb shell input tap 540 620; sleep 0.9; shot 67_enter; sleep 2; shot 67_entered
+go museum; shot 68_museum
+go settings; tap_text "黃昏星空"; sleep 2; go home; shot 69_dusk_home; go guild; shot 69_dusk_guild; go settings; tap_text "島嶼晨光"; sleep 1
 # 往下捲到指定文字再點
 scroll_tap() { for _ in $(seq 1 24); do tap_text "$1" && return 0; adb shell input swipe 540 1800 540 800 300; sleep 1; done; echo "MISS scroll $1"; return 1; }
 adb shell input swipe 540 1700 540 900 300; sleep 2; shot 95_home_grid
 adb shell input swipe 540 1700 540 700 300; sleep 2; shot 96_home_more
 go dex; shot 97_dex_overview
-go sanctuary; for _ in 1 2 3 4 5 6; do adb shell input tap 540 330; sleep 0.7; done; tap_text "收下"; sleep 1; tap_text "鬱期" || echo "MISS mood"; sleep 4; shot 98_mood_ask
+go sanctuary; for _ in 1 2 3 4 5 6; do adb shell input tap 400 2245; sleep 0.7; done; tap_text "收下"; sleep 1; tap_text "鬱期" || echo "MISS mood"; sleep 4; shot 98_mood_ask
 tap_text "維持現在"; sleep 2; tap_text "收下"; sleep 1
 go settings; scroll_tap "清空紀錄重新開始"; sleep 2; shot 99_wipe_ask
 tap_text "清空並重新開始" || echo "MISS wipe"; sleep 6; shot 99_wipe_done
-for _ in 1 2 3; do adb shell input tap 540 330; sleep 1; done
+for _ in 1 2 3; do adb shell input tap 400 2245; sleep 1; done
 go home; sleep 2; shot 99_wipe_home
 go mailbox; shot 99_wipe_mail; go guild; shot 99_wipe_guild
 

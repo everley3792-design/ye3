@@ -87,8 +87,8 @@ import java.time.LocalDateTime
 
 /**
  * 島嶼首頁（與網頁版相同的排版）：
- * 時間風景橫幅 → 大時鐘 → Lifa 的肯定語泡泡 → 島嶼導覽 → 印章／寶箱／通行證／星輝印章 → 奇遇與 Boss →
- * 8 個區域圖示與最近用過 → 今日焦點（左右滑）→ 推薦給現在的你。
+ * 活的小島（時鐘、天氣、居民、建築入口）→ Lifa 的肯定語泡泡 → 8 個區域圖示與最近用過 → 島嶼導覽 →
+ * 印章／寶箱／通行證／星輝印章 → 奇遇與 Boss → 節日活動 → 今日焦點（左右滑）→ 推薦給現在的你。
  */
 @Composable
 fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
@@ -115,9 +115,54 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val dt = remember(now / 60_000) { LocalDateTime.now() }
 
     ScreenList {
-        item { HeroScene(scope, player.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
-        item { ClockBox(dt) }
+        item(key = "island_view") {
+            Box(Modifier.fillMaxWidth().height(392.dp).clip(RoundedCornerShape(topStart = 38.dp, topEnd = 42.dp, bottomEnd = 36.dp, bottomStart = 44.dp)).background(p.surface).padding(5.dp).clip(RoundedCornerShape(topStart = 34.dp, topEnd = 38.dp, bottomEnd = 32.dp, bottomStart = 40.dp))) {
+                app.everley.lifaos.ui.island.IslandView(
+                    scope, false, Modifier.fillMaxSize(), onEnter = { id, at -> app.everley.lifaos.ui.island.enterPlace(scope, id, at, onOpenHub) },
+                    overlay = { IslandHud(scope, player.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) },
+                )
+            }
+        }
         item { AffCard(scope, player.nickname, dt.hour) }
+
+        // 8 個區域（網頁版 hub-grid）
+        item {
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                AppRegistry.availableHubs.chunked(4).forEach { row ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        row.forEachIndexed { i, h ->
+                            val badge = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
+                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 60.dp, description = "${h.name}：${h.desc}", phase = i)
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val apps = recent.mapNotNull { AppRegistry.get(it) }.take(4)
+                    if (apps.isEmpty()) Text("打開過的 App 會出現在這裡，方便直接回去。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3)
+                    else {
+                        Text("最近用過", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3)
+                        apps.forEach { a ->
+                            val c = hexColor(a.colorHex)
+                            Row(
+                                Modifier.clip(RoundedCornerShape(50)).background(p.mix(c, 0.16f)).clickable(role = Role.Button) { scope.open(a.id) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                LifaIcon(a.icon, null, size = 16.dp, tint = p.mix(c, 0.7f, p.ink))
+                                Spacer(Modifier.width(5.dp))
+                                Text(a.name, style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+                app.everley.lifaos.ui.components.IconCircleButton("sliders", "創世調校", { scope.open("genesis") }, size = 36.dp, background = Color.Transparent)
+                app.everley.lifaos.ui.components.IconCircleButton("dots", "設定", { scope.open("settings") }, size = 36.dp, background = Color.Transparent)
+            }
+        }
+
         if ((player.stats["g_active"] ?: 0) == 1 && !player.guideDone) item(key = "guide") { GuideCard(scope, player.guideStep) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -177,44 +222,6 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             }
         }
 
-        // 8 個區域（網頁版 hub-grid）
-        item {
-            Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                AppRegistry.availableHubs.chunked(4).forEach { row ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                        row.forEachIndexed { i, h ->
-                            val badge = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
-                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 60.dp, description = "${h.name}：${h.desc}", phase = i)
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val apps = recent.mapNotNull { AppRegistry.get(it) }.take(4)
-                    if (apps.isEmpty()) Text("打開過的 App 會出現在這裡，方便直接回去。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3)
-                    else {
-                        Text("最近用過", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3)
-                        apps.forEach { a ->
-                            val c = hexColor(a.colorHex)
-                            Row(
-                                Modifier.clip(RoundedCornerShape(50)).background(p.mix(c, 0.16f)).clickable(role = Role.Button) { scope.open(a.id) }.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                LifaIcon(a.icon, null, size = 16.dp, tint = p.mix(c, 0.7f, p.ink))
-                                Spacer(Modifier.width(5.dp))
-                                Text(a.name, style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1)
-                            }
-                        }
-                    }
-                }
-                app.everley.lifaos.ui.components.IconCircleButton("sliders", "創世調校", { scope.open("genesis") }, size = 36.dp, background = Color.Transparent)
-                app.everley.lifaos.ui.components.IconCircleButton("dots", "設定", { scope.open("settings") }, size = 36.dp, background = Color.Transparent)
-            }
-        }
-
         item(key = "events") { app.everley.lifaos.ui.screens.island.EventCards(scope) }
         item(key = "island") { app.everley.lifaos.ui.screens.island.IslandTiles(scope) }
 
@@ -265,32 +272,16 @@ fun QCheck(done: Boolean, count: String = "", onClick: () -> Unit) {
     }
 }
 
-/** 時間風景（網頁版 heroScene）：依現在的時段換天色、太陽／月亮的位置，雲與鳥慢慢飛過。 */
+/** 小島上的看板：左下時鐘、右上天氣與信件、奇遇氣球、全畫面散步。 */
 @Composable
-private fun HeroScene(scope: AppScope, name: String, title: String, energy: EnergyMode, unread: Int, social: Int, comeback: Int, fateKind: String?) {
+private fun androidx.compose.foundation.layout.BoxScope.IslandHud(scope: AppScope, name: String, title: String, energy: EnergyMode, unread: Int, social: Int, comeback: Int, fateKind: String?) {
     val p = LifaTheme.colors
-    val dt = LocalDateTime.now()
-    val hr = dt.hour + dt.minute / 60f
-    val ph = if (hr >= 6 && hr < 18) (if (hr < 8.5f) "dawn" else if (hr < 16) "day" else "dusk") else "night"
-    val svg = remember(ph, (hr * 4).toInt()) { heroSvg(hr, ph) }
-    val periods = mapOf("cl1" to 42f, "cl2" to 58f)
-    val delays = mapOf("cl1" to -8f, "cl2" to -30f, "bd1" to -4f, "bd2" to -9f)
-    Box(Modifier.fillMaxWidth().height(122.dp).clip(RoundedCornerShape(34.dp))) {
-        SvgArt(
-            svg, Modifier.fillMaxSize(), periodMs = 1_218_000, fill = true,
-            anim = { cls, t ->
-                when (cls) {
-                    "cl1", "cl2" -> { val per = periods.getValue(cls); val f = (((t - delays.getValue(cls)) % per) + per) % per / per; SvgAnim(dx = -90f + f * 540f) }
-                    "bd1", "bd2" -> { val f = (((t - delays.getValue(cls)) % 15f) + 15f) % 15f / 15f; SvgAnim(dx = -40f + f * 470f, dy = -26f * f) }
-                    "fl" -> SvgAnim(scaleY = 1f - 0.55f * ((kotlin.math.sin(t * Math.PI * 2).toFloat() * 0.5f) + 0.5f), pivot = Offset(10f, -3f))
-                    "sunb" -> SvgAnim(scaleX = 1f + 0.12f * ((kotlin.math.sin(t / 5f * Math.PI * 2).toFloat() * 0.5f) + 0.5f), scaleY = 1f + 0.12f * ((kotlin.math.sin(t / 5f * Math.PI * 2).toFloat() * 0.5f) + 0.5f))
-                    "tw" -> SvgAnim(alpha = 0.2f + 0.8f * ((kotlin.math.sin(t / 2.6f * Math.PI * 2).toFloat() * 0.5f) + 0.5f))
-                    "win" -> SvgAnim(alpha = 0.55f + 0.45f * ((kotlin.math.sin(t / 3.4f * Math.PI * 2).toFloat() * 0.5f) + 0.5f))
-                    else -> null
-                }
-            },
-        )
-        if (LifaTheme.motion.enabled) { if (energy == EnergyMode.LOW) RainFx(Modifier.fillMaxSize()) else SeasonFx(TimeUtil.seasonOf().id, ph == "night", Modifier.fillMaxSize()) }
+    Box(Modifier.fillMaxSize()) {
+        app.everley.lifaos.ui.island.ClockPlaque(Modifier.align(Alignment.BottomStart).padding(10.dp))
+        Row(
+            Modifier.align(Alignment.BottomEnd).padding(10.dp).clip(RoundedCornerShape(50)).background(p.star).clickable(role = Role.Button) { scope.open("island") }.padding(horizontal = 14.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) { LifaIcon("compass", null, size = 17.dp, tint = p.onStar); Spacer(Modifier.width(5.dp)); Text("出門散步", style = MaterialTheme.typography.labelLarge, color = p.onStar) }
         val chipBg = p.surface.copy(alpha = 0.88f)
         // 天氣（點了看稱號）
         Row(
@@ -314,12 +305,12 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
             if (social <= 25) add("shield" to hexColor("#5FBF8F"))
             if (comeback > 0) add("cup" to hexColor("#FF93B0"))
         }
-        if (buffs.isNotEmpty()) Row(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (buffs.isNotEmpty()) Row(Modifier.align(Alignment.TopEnd).padding(end = 52.dp, top = 48.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             buffs.forEach { (ic, c) -> Box(Modifier.size(22.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) { LifaIcon(ic, null, size = 13.dp, tint = Color.White) } }
         }
         // 名牌
         Row(
-            Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 8.dp).clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 10.dp, vertical = 3.dp),
+            Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 8.dp).clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 10.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(name, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black), color = p.ink)
@@ -329,7 +320,7 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
         if (fateKind != null) {
             val t = app.everley.lifaos.ui.components.rememberLoop(-1f, 1f, 2500)
             Box(
-                Modifier.align(Alignment.TopStart).padding(start = 120.dp, top = 6.dp).graphicsLayer { translationY = t.value * 4.dp.toPx(); rotationZ = t.value * 4f }
+                Modifier.align(Alignment.TopStart).padding(start = 60.dp, top = 40.dp).graphicsLayer { translationY = t.value * 4.dp.toPx(); rotationZ = t.value * 4f }
                     .clickable(role = Role.Button) {
                         val af = scope.vm.activeFate.value ?: return@clickable
                         LifaMessenger.ask("${if (af.fate.kind == "pigeon") "信鴿" else "氣球"}帶來一個小小的奇遇：${af.fate.title}${if (af.fate.note.isNotBlank()) "。" + af.fate.note else ""}", listOf("接下", "下次吧"), who = "宇宙暗示") { i ->
@@ -338,88 +329,6 @@ private fun HeroScene(scope: AppScope, name: String, title: String, energy: Ener
                     },
             ) { if (fateKind == "pigeon") app.everley.lifaos.ui.art.PigeonArt(size = 54.dp) else app.everley.lifaos.ui.art.BalloonArt(size = 54.dp) }
         }
-    }
-}
-
-@Composable
-private fun RainFx(modifier: Modifier) {
-    val time = rememberInfiniteTransition(label = "rain").animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "r")
-    Canvas(modifier) {
-        val t = time.value
-        for (i in 0 until 14) {
-            val x = size.width * (0.04f + i * 0.07f)
-            val y = ((t + i * 0.13f) % 1f) * (size.height + 20.dp.toPx()) - 20.dp.toPx()
-            drawLine(Color.White.copy(alpha = 0.7f), Offset(x, y), Offset(x - 3.dp.toPx(), y + 12.dp.toPx()), strokeWidth = 2.dp.toPx())
-        }
-    }
-}
-
-/** 跟著季節飄的東西：冬天的雪、春天的花瓣、夏夜的螢火蟲、秋天的葉子。 */
-@Composable
-private fun SeasonFx(season: String, night: Boolean, modifier: Modifier) {
-    if (season == "summer" && !night) return
-    val time = rememberInfiniteTransition(label = "season").animateFloat(0f, 1f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "s")
-    val color = when (season) { "winter" -> Color.White; "spring" -> Color(0xFFFBC6D4); "autumn" -> Color(0xFFF0A868); else -> Color(0xFFFFF29A) }
-    Canvas(modifier) {
-        val t = time.value
-        for (i in 0 until 16) {
-            val seed = (i * 0.618f) % 1f
-            val sway = kotlin.math.sin((t * 4 + seed * 6) * Math.PI * 2 / 2).toFloat()
-            if (season == "summer") {
-                val a = (kotlin.math.sin((t * 5 + seed * 7) * Math.PI * 2).toFloat() * 0.5f + 0.5f)
-                if (i < 9) drawCircle(color.copy(alpha = a * 0.9f), 2.2.dp.toPx(), Offset(size.width * ((seed + sway * 0.02f + 1f) % 1f), size.height * (0.45f + (i * 0.37f % 1f) * 0.5f)))
-                continue
-            }
-            val speed = 1 + i % 3
-            val y = ((t * speed + seed) % 1f) * (size.height + 16.dp.toPx()) - 8.dp.toPx()
-            val x = size.width * ((i * 0.377f) % 1f) + sway * 10.dp.toPx()
-            if (season == "winter") drawCircle(color.copy(alpha = 0.85f), (1.4f + i % 3 * 0.7f).dp.toPx(), Offset(x, y))
-            else rotate((t * 360f * speed + i * 40f) % 360f, Offset(x, y)) { drawOval(color.copy(alpha = 0.9f), Offset(x - 3.5.dp.toPx(), y - 2.dp.toPx()), androidx.compose.ui.geometry.Size(7.dp.toPx(), 4.dp.toPx())) }
-        }
-    }
-}
-
-/** 網頁版 heroScene 的同一張 SVG（358×122）。 */
-private fun heroSvg(hr: Float, ph: String): String {
-    val day = hr >= 6 && hr < 18
-    val sky = mapOf("dawn" to "#FFD9B0", "day" to "#9FE1F8", "dusk" to "#FFB48F", "night" to "#2F3573").getValue(ph)
-    val tt = if (day) (hr - 6) / 12 else ((if (hr >= 18) hr - 18 else hr + 6) / 12)
-    val x = 36 + tt * 286
-    val y = minOf(86f, (108 - kotlin.math.sin(Math.PI * tt) * 84).toFloat())
-    val far = mapOf("dawn" to "#F2B89A", "day" to "#8FD9A0", "dusk" to "#E7967A", "night" to "#3C4A8C").getValue(ph)
-    val near = mapOf("dawn" to "#7FCB6B", "day" to "#5CC24E", "dusk" to "#6BB45A", "night" to "#2E5C5E").getValue(ph)
-    val tree = mapOf("dawn" to "#4FA85A", "day" to "#3FA84B", "dusk" to "#4A9A52", "night" to "#244C4C").getValue(ph)
-    val night = ph == "night"
-    fun cloud(cls: String, cx: Int, cy: Int, k: Float) =
-        """<g class="$cls"><g transform="translate($cx $cy) scale($k)" fill="${if (night) "#5A60A8" else "#fff"}" opacity="${if (night) .7 else .95}"><rect x="-26" y="0" width="52" height="16" rx="8"/><circle cx="-6" cy="2" r="11"/><circle cx="10" cy="4" r="8"/></g></g>"""
-    val stars = if (night) listOf(40 to 24, 98 to 12, 160 to 34, 230 to 16, 300 to 30, 330 to 60, 70 to 58).joinToString("") { (a, b) -> """<circle class="tw" cx="$a" cy="$b" r="1.8" fill="#FFF6C8"/>""" } else ""
-    val fx = "%.1f".format(x); val fy = "%.1f".format(y)
-    val orb = if (day) """<g transform="translate($fx $fy)"><circle r="30" fill="#FFE27A" opacity=".28"/><circle class="sunb" r="17" fill="#FFC93C"/></g>"""
-    else """<g transform="translate($fx $fy)"><circle r="26" fill="#FFF6C8" opacity=".16"/><circle r="15" fill="#FFF3C0"/><circle cx="6" cy="-4" r="13" fill="$sky"/></g>"""
-    fun bird(cls: String, yy: Int) = """<g class="$cls"><g transform="translate(0 $yy)"><path class="fl" d="M0 0q5 -7 10 0q5 -7 10 0" fill="none" stroke="${if (night) "#C9CCF5" else "#4A4468"}" stroke-width="2.2" stroke-linecap="round"/></g></g>"""
-    return """<svg viewBox="0 0 358 122"><rect x="-20" y="-20" width="400" height="170" fill="$sky"/>
-$stars$orb${cloud("cl1", 40, 30, 1f)}${cloud("cl2", 220, 52, .75f)}${if (night) "" else bird("bd1", 40) + bird("bd2", 62)}
-<path d="M-10 92 Q50 52 120 82 T250 74 T380 90 V130 H-10Z" fill="$far"/>
-<path d="M-10 108 Q70 80 150 104 T290 98 T380 106 V130 H-10Z" fill="$near"/>
-<g transform="translate(46 98)"><rect x="-2" y="-2" width="4" height="12" rx="2" fill="#9A6B3E"/><circle cy="-10" r="12" fill="$tree"/></g>
-<g transform="translate(312 100) scale(.85)"><rect x="-2" y="-2" width="4" height="12" rx="2" fill="#9A6B3E"/><circle cy="-10" r="12" fill="$tree"/></g>
-<g transform="translate(262 92)"><rect x="-13" y="0" width="26" height="18" rx="2" fill="${if (night) "#4A4E96" else "#FFF3D6"}"/><path d="M-17 1L0 -13L17 1Z" fill="#FF7366"/><rect class="win" x="-4" y="5" width="8" height="8" rx="1.5" fill="${if (night) "#FFD25A" else "#9FD8EE"}"/></g>
-</svg>"""
-}
-
-/** 大時鐘（網頁版 .clockbox）：Fredoka 58sp，旁邊小小的 AM／PM。 */
-@Composable
-private fun ClockBox(dt: LocalDateTime) {
-    val p = LifaTheme.colors
-    val h12 = (dt.hour % 12).let { if (it == 0) 12 else it }
-    val wk = listOf("一", "二", "三", "四", "五", "六", "日")[dt.dayOfWeek.value - 1]
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text("$h12:%02d".format(dt.minute), style = MaterialTheme.typography.displayLarge, color = p.ink)
-            Spacer(Modifier.width(6.dp))
-            Text(if (dt.hour < 12) "AM" else "PM", style = MaterialTheme.typography.titleLarge.copy(fontFamily = Fredoka, fontWeight = FontWeight.Bold), color = p.ink, modifier = Modifier.padding(bottom = 6.dp))
-        }
-        Text("${dt.monthValue} 月 ${dt.dayOfMonth} 日 ・ 星期$wk", style = MaterialTheme.typography.titleMedium, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
     }
 }
 

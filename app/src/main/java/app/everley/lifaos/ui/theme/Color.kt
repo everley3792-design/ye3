@@ -59,17 +59,19 @@ data class LifaPalette(
     fun mix(accent: Color, amount: Float, base: Color = surface): Color = lerp(base, accent, amount)
 }
 
-/** 島嶼手機（網頁版扁平色票）：奶油紙、飽和色塊、深紫墨色。 */
+/** 島嶼手帳：奶油紙、木頭棕的字、海水藍綠與花朵色。 */
 val NookPalette = LifaPalette(
     isDark = false,
-    paper = Color(0xFFFFF6E0), paperDot = Color(0xFFF1E7CC), note = Color(0xFFFFEDB0), mintBg = Color(0xFFD2F6EE),
-    surface = Color(0xFFFFFFFF), surface2 = Color(0xFFFFF0C8), line = Color(0xFFF1E7CC),
-    ink = Color(0xFF352F55), ink2 = Color(0xFF645E86), ink3 = Color(0xFF6C668E),
-    mint = Color(0xFF17C3AD), leaf = Color(0xFF5CC24E), sprout = Color(0xFFB4EE8E), ice = Color(0xFF62CDEE),
-    wood = Color(0xFFE0A048), sakura = Color(0xFFFF93B0), star = Color(0xFFFFCF3F), indigo = Color(0xFF8189FF),
-    coral = Color(0xFFFF7366), orange = Color(0xFFFF9F45),
-    onMint = Color(0xFFFFFFFF), onStar = Color(0xFF4A3600), onIce = Color(0xFF0B4C52),
-    focus = Color(0xFFF5BC00), shadow = Color(0x4DAA8748), scrim = Color(0x61503E24),
+    paper = Color(0xFFFBF4DC), paperDot = Color(0xFFEFE4C6), note = Color(0xFFFFF6DA), mintBg = Color(0xFFD5F3EA),
+    surface = Color(0xFFFFFDF4), surface2 = Color(0xFFF7EDCF), line = Color(0xFFEFE3C6),
+    ink = Color(0xFF5B4636), ink2 = Color(0xFF7A6552), ink3 = Color(0xFF86725E),
+    mint = Color(0xFF12B5A2), leaf = Color(0xFF62BE54), sprout = Color(0xFFB4EE8E), ice = Color(0xFF5CC6E4),
+    wood = Color(0xFFD9994A), sakura = Color(0xFFFB93AE), star = Color(0xFFFFD04A), indigo = Color(0xFF8C8AF0),
+    coral = Color(0xFFF97A68), orange = Color(0xFFFDA04E),
+    onMint = Color(0xFFFFFFFF), onStar = Color(0xFF5B4018), onIce = Color(0xFF0B4C52),
+    focus = Color(0xFFF5BC00), shadow = Color(0x4D8A6A3A), scrim = Color(0x73503E24),
+    sel = Color(0xFFFFDD57), sel2 = Color(0xFFF5BC00), line2 = Color(0xFFE2D2AA), cream2 = Color(0xFFF9EFD0),
+    dot = Color(0xFFF2756A), appBase = Color(0xFFFCF6E2),
 )
 
 /** 暖桃色版本（同一套元件，只換紙色）。 */

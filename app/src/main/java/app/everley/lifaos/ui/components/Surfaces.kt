@@ -71,7 +71,7 @@ import app.everley.lifaos.ui.theme.TabularNumbers
  * 再加六個漂浮的幾何色塊（圓、方、三角、圈）。低刺激模式全部靜止。
  */
 @Composable
-fun PaperBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun PaperBackground(modifier: Modifier = Modifier, motif: String = "growth", content: @Composable BoxScope.() -> Unit) {
     val p = LifaTheme.colors
     val app = LifaTheme.app
     val motion = LifaTheme.motion
@@ -79,23 +79,24 @@ fun PaperBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     val pat = p.mix(app, if (p.isDark) 0.20f else 0.24f, p.paper)
     val loop = rememberLoop(0f, 1f, 26_000, reverse = false, linear = true)
     Box(modifier.fillMaxSize().background(bg)) {
-        // 圓點：34dp 一格、兩組錯開 17dp，半徑約 5dp。整片只畫成一條路徑，捲動時平移就好
+        // 每個區域有自己的小圖案（葉子、星月、信封、貝殼……），錯開排列、整片慢慢往斜下方漂
         androidx.compose.foundation.layout.Spacer(
             Modifier.fillMaxSize().drawWithCache {
-                val cell = 34.dp.toPx()
-                val r = 4.6.dp.toPx()
-                val dots = androidx.compose.ui.graphics.Path()
+                val cell = 62.dp.toPx()
+                val k = 1.05f * density
+                val one = androidx.compose.ui.graphics.vector.PathParser().parsePathString(Motifs.path(motif)).toPath()
+                val all = androidx.compose.ui.graphics.Path()
+                fun put(x: Float, y: Float, deg: Float) {
+                    val m = androidx.compose.ui.graphics.Matrix().apply { translate(x, y); rotateZ(deg); scale(k, k); translate(-12f, -12f) }
+                    all.addPath(androidx.compose.ui.graphics.Path().apply { addPath(one); transform(m) })
+                }
                 var y = -cell
                 while (y < size.height + cell) {
                     var x = -cell
-                    while (x < size.width + cell) {
-                        dots.addOval(androidx.compose.ui.geometry.Rect(Offset(x, y), r))
-                        dots.addOval(androidx.compose.ui.geometry.Rect(Offset(x + cell / 2, y + cell / 2), r))
-                        x += cell
-                    }
+                    while (x < size.width + cell) { put(x, y, -16f); put(x + cell / 2, y + cell / 2, 16f); x += cell }
                     y += cell
                 }
-                onDrawBehind { val off = loop.value * cell; translate(off, off) { drawPath(dots, pat) } }
+                onDrawBehind { val off = loop.value * cell; translate(off, off) { drawPath(all, pat) } }
             },
         )
         Canvas(Modifier.fillMaxSize()) {
@@ -144,7 +145,7 @@ fun LifaCard(
     val p = LifaTheme.colors
     val app = LifaTheme.app
     val bg = accent?.let { p.mix(it, if (p.isDark) 0.26f else 0.20f) } ?: p.surface
-    val corner = (accent ?: app).copy(alpha = 0.11f)
+    val corner = (accent ?: app).copy(alpha = 0.13f)
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed && onClick != null && LifaTheme.motion.enabled) 0.97f else 1f, tween(120), label = "card")
@@ -155,11 +156,13 @@ fun LifaCard(
             .clip(LifaShape.card)
             .background(bg)
             .drawBehind {
-                val s = 58.dp.toPx()
-                drawPath(androidx.compose.ui.graphics.Path().apply {
-                    moveTo(size.width - s, 0f); lineTo(size.width, 0f); lineTo(size.width, s)
-                    arcTo(androidx.compose.ui.geometry.Rect(size.width - 2 * s, -s, size.width, s), 90f, 90f, false); close()
-                }, corner)
+                // 右上角一枝小葉子（原創花樣）
+                val u = density
+                fun leaf(cx: Float, cy: Float, len: Float, deg: Float) = rotate(deg, Offset(cx, cy)) {
+                    drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(cx, cy); quadraticTo(cx + len * 0.5f, cy - len * 0.42f, cx + len, cy); quadraticTo(cx + len * 0.5f, cy + len * 0.42f, cx, cy); close() }, corner)
+                }
+                val x0 = size.width - 16f * u; val y0 = 14f * u
+                leaf(x0, y0, 34f * u, 128f); leaf(x0 - 4f * u, y0, 28f * u, 172f); leaf(x0, y0 + 3f * u, 28f * u, 84f)
             }
             .then(if (onClick != null) Modifier.clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick) else Modifier)
             .padding(padding),
@@ -364,6 +367,15 @@ fun Modifier.dashedBorder(color: Color, radius: Dp, width: Dp = 3.dp): Modifier 
     )
 }
 
+/** 縫線：膠囊裡面一圈細細的虛線，像布標。 */
+fun Modifier.dashedInner(color: Color, inset: Dp = 4.dp): Modifier = drawBehind {
+    val i = inset.toPx(); val w = 1.6.dp.toPx()
+    drawRoundRect(
+        color, topLeft = Offset(i, i), size = Size(size.width - i * 2, size.height - i * 2), cornerRadius = CornerRadius((size.height - i * 2) / 2),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx()))),
+    )
+}
+
 /** 新增方塊（網頁版 .add-tile）：虛線膠囊，「＋ 新增 xxx」。 */
 @Composable
 fun AddTile(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -378,5 +390,19 @@ fun AddTile(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
         LifaIcon("plus", null, size = 18.dp, tint = p.ink2)
         Spacer(Modifier.width(6.dp))
         Text(text, style = MaterialTheme.typography.labelLarge, color = p.ink2)
+    }
+}
+
+/** 背景小圖案（24×24，全部原創的簡單形狀）。 */
+object Motifs {
+    fun path(id: String): String = when (id) {
+        "adventure" -> "M5 3h2.6v18H5zM8.6 4c4-2 6 2 11 0v8.5c-5 2-7-2-11 0z"
+        "market" -> "M12 5c-5-3-9 1-8 7s5 9 8 7c3 2 7-1 8-7s-3-10-8-7zM12 5c0-2 1.5-3.5 3.5-3.5c0 2-1.5 3.5-3.5 3.5z"
+        "workshop" -> "M4 4h12a3 3 0 0 1 3 3v3H4zM8.5 11h4V21h-4z"
+        "manifest" -> "M15 3a9.5 9.5 0 1 0 6 13a8 8 0 0 1-6-13zM19.5 2.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"
+        "life" -> "M12 3L2 12h3v9h5v-6h4v6h5v-9h3z"
+        "letters" -> "M3 5h18l-9 7.5zM2 7l10 8 10-8v12H2z"
+        "haven" -> "M12 4C5 4 2 10 3 14c2 4 6 6 9 7c3-1 7-3 9-7C22 10 19 4 12 4zM12 8v9M7 9l3 8M17 9l-3 8"
+        else -> "M4 20C2 10 8 3 21 3C21 15 15 22 6 19L12 11L4.5 21z"
     }
 }

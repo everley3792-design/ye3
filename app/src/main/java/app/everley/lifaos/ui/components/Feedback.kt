@@ -211,7 +211,14 @@ fun DialogueHost(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(top = 17.dp)) {
+            val speaker = remember(msg.who) { app.everley.lifaos.ui.island.Folk.forSpeaker(msg.who) }
+            val isPet = remember(msg.who) { text.startsWith("（") }
+            Box(Modifier.fillMaxWidth().padding(top = 96.dp)) {
+                // 說話的居民從對話框後面探出頭，講話時輕輕點頭
+                if (!isPet) app.everley.lifaos.ui.art.SvgArt(
+                    remember(speaker) { app.everley.lifaos.ui.island.Folk.resident(speaker, 0) },
+                    Modifier.offset(x = 14.dp, y = (-94).dp).size(112.dp, 150.dp).graphicsLayer { translationY = if (!done) bob.value * 5.dp.toPx() else bob.value * 1.5.dp.toPx() }, animated = false,
+                )
                 Column(
                     Modifier.fillMaxWidth().defaultMinSize(minHeight = 132.dp)
                         .clip(RoundedCornerShape(topStart = 46.dp, topEnd = 40.dp, bottomEnd = 48.dp, bottomStart = 42.dp)).background(p.note)
@@ -223,7 +230,7 @@ fun DialogueHost(modifier: Modifier = Modifier) {
                 }
                 if (msg.who.isNotEmpty()) Text(
                     msg.who, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Black), color = Color(0xFF3D2400),
-                    modifier = Modifier.offset(x = 22.dp, y = (-17).dp).rotate(-5f).clip(RoundedCornerShape(50)).background(c).padding(horizontal = 18.dp, vertical = 4.dp),
+                    modifier = Modifier.offset(x = if (isPet) 22.dp else 122.dp, y = (-17).dp).rotate(-4f).clip(RoundedCornerShape(50)).background(c).padding(horizontal = 18.dp, vertical = 4.dp),
                 )
                 if (done && !(last && msg.choices.isNotEmpty())) androidx.compose.foundation.Canvas(
                     Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 14.dp).bobY(bob, 3f).size(18.dp, 12.dp),

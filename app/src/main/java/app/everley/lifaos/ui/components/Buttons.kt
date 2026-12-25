@@ -104,7 +104,14 @@ fun NookButton(
             .scale(sc)
             .defaultMinSize(minHeight = minH)
             .clip(RoundedCornerShape(50))
-            .background(c.bg)
+            .drawBehind {
+                // 像軟糖一樣有一點厚度：下緣深一階，按下去就扁掉
+                val lip = if (kind == ButtonKind.GHOST || small) 0f else (if (pressed) 1.dp else 3.dp).toPx()
+                val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+                if (lip > 0f) drawRoundRect(androidx.compose.ui.graphics.lerp(c.bg, Color(0xFF5B4636), 0.22f), cornerRadius = r)
+                drawRoundRect(c.bg, size = androidx.compose.ui.geometry.Size(size.width, size.height - lip), cornerRadius = r)
+                if (lip > 0f) drawRoundRect(Color.White.copy(alpha = 0.22f), topLeft = androidx.compose.ui.geometry.Offset(size.height * 0.36f, 4.dp.toPx()), size = androidx.compose.ui.geometry.Size((size.width - size.height * 0.72f).coerceAtLeast(0f), 3.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+            }
             .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button) { feedback(); onClick() }
             .alpha(if (enabled) 1f else 0.45f)
             .padding(horizontal = if (big) 24.dp else if (small) 12.dp else 18.dp),
@@ -176,8 +183,9 @@ fun Chip(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.93f else 1f, spring(dampingRatio = 0.45f, stiffness = 700f), label = "chip")
-    val bg = if (selected) p.ink else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface
-    val fg = if (selected) p.surface else p.ink2
+    val on = if (p.isDark) p.sel else androidx.compose.ui.graphics.lerp(LifaTheme.app, Color(0xFF3F5A3A), 0.34f)
+    val bg = if (selected) on else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface
+    val fg = if (selected) (if (p.isDark) p.onStar else Color.White) else p.ink2
     Row(
         modifier = modifier
             .scale(sc)

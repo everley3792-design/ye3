@@ -58,6 +58,17 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         vm.onResume()
+        app.everley.lifaos.audio.IslandMusic.onForeground(java.time.LocalTime.now().hour)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        app.everley.lifaos.audio.IslandMusic.onBackground()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_BACKGROUND) app.everley.lifaos.ui.island.IslandArt.trim()
     }
 
     /** 把 action／路由換成要打開的 App；有些 action 會順手做一件事（例如直接開起步鐘）。 */
