@@ -124,20 +124,26 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
 
     private val folderLock = kotlinx.coroutines.sync.Mutex()
 
-    /** 完整備份（資料、照片、錄音）放進資料夾，留最近 7 份。只會刪自己建立的舊檔，資料夾裡別的東西不碰。 */
+    private class Kid(val id: String, val name: String, val size: Long)
+
+    /** 完整備份（資料、照片、錄音）放進資料夾，最多留 7 份；照片很多的時候少留一點，不會把空間吃光。只會刪自己建立的舊檔，資料夾裡別的東西不碰。 */
     private suspend fun folderBackup(tree: Uri): String = withContext(Dispatchers.IO) {
         val cr = context.contentResolver
         val root = DocumentsContract.getTreeDocumentId(tree)
         val name = "$FOLDER_PREFIX${TimeUtil.todayKey()}.zip"
-        val kids = ArrayList<Pair<String, String>>()
-        cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, root), arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
-            ?.use { c -> while (c.moveToNext()) kids += c.getString(0) to c.getString(1).orEmpty() }
-        val old = kids.firstOrNull { it.second == name }
-        val target = if (old != null) DocumentsContract.buildDocumentUriUsingTree(tree, old.first)
+        val kids = ArrayList<Kid>()
+        cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, root), arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_SIZE), null, null, null)
+            ?.use { c -> while (c.moveToNext()) kids += Kid(c.getString(0), c.getString(1).orEmpty(), if (c.isNull(2)) 0L else c.getLong(2)) }
+        val old = kids.firstOrNull { it.name == name }
+        val target = if (old != null) DocumentsContract.buildDocumentUriUsingTree(tree, old.id)
         else DocumentsContract.createDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, root), "application/zip", name) ?: throw IllegalStateException("這個資料夾寫不進去")
         exportTo(target)
-        kids.filter { it.second.startsWith(FOLDER_PREFIX) && it.second != name }.sortedByDescending { it.second }.drop(6)
-            .forEach { runCatching { DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, it.first)) } }
+        var sum = 0L
+        kids.filter { it.name.startsWith(FOLDER_PREFIX) && it.name != name }.sortedByDescending { it.name }.forEachIndexed { i, k ->
+            sum += k.size
+            // 今天這份以外，最少再留一份；加起來超過 600MB 就不再往前留
+            if (i >= 6 || i >= 1 && sum > 600_000_000L) runCatching { DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, k.id)) }
+        }
         repo.prefs.markTreeBackup()
         name
     }

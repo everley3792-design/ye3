@@ -129,7 +129,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                 context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 store.setBackupTree(uri.toString())
                 vm.backup.folderBackupIfNeeded(force = true)
-            }.onSuccess { LifaMessenger.banner("放進去了。之後每天會自動放一份，留最近 7 份", "自動備份", "folder") }
+            }.onSuccess { LifaMessenger.banner("放進去了。之後每天會自動放一份，最多留 7 份", "自動備份", "folder") }
                 .onFailure { store.setBackupTree(""); LifaMessenger.banner("這個資料夾寫不進去，換一個試試", "自動備份", "folder") }
             busy = false
         }
