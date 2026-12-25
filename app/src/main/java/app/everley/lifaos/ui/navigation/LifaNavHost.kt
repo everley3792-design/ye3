@@ -1,6 +1,11 @@
 // File: app/src/main/java/app/everley/lifaos/ui/navigation/LifaNavHost.kt
 package app.everley.lifaos.ui.navigation
 
+import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.ui.screens.home.FolderPick
+import app.everley.lifaos.ui.components.QuickItem
+import app.everley.lifaos.ui.pad.PadKey
+import app.everley.lifaos.ui.pad.PadBus
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -279,16 +284,16 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     }
     LaunchedEffect(current) { NavMemory.noteOpen(context, current); onShown(current) }
     var rang by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) { if (!rang) { rang = true; app.everley.lifaos.audio.SoundFx.app(current) } }
+    LaunchedEffect(Unit) { if (!rang) { rang = true; SoundFx.app(current) } }
     val app = apps.firstOrNull { it.id == current } ?: first
     val badges by vm.badges.collectAsStateWithLifecycle()
     // 手把的 L／R：換到左右邊的分頁
     val tabs = apps.filter { !it.full }
     LaunchedEffect(tabs.size, hubId) {
-        app.everley.lifaos.ui.pad.PadBus.keys.collect { k ->
-            val d = when (k) { app.everley.lifaos.ui.pad.PadKey.PREV -> -1; app.everley.lifaos.ui.pad.PadKey.NEXT -> 1; else -> 0 }
+        PadBus.keys.collect { k ->
+            val d = when (k) { PadKey.PREV -> -1; PadKey.NEXT -> 1; else -> 0 }
             val i = tabs.indexOfFirst { it.id == current }
-            if (d != 0 && i >= 0) { val j = (i + d + tabs.size) % tabs.size; app.everley.lifaos.audio.SoundFx.step(j); current = tabs[j].id }
+            if (d != 0 && i >= 0) { val j = (i + d + tabs.size) % tabs.size; SoundFx.step(j); current = tabs[j].id }
         }
     }
     val p = LifaTheme.colors
@@ -298,10 +303,10 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
             apps.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, selected = current, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else current = id },
             menu = { id ->
                 listOf(
-                    app.everley.lifaos.ui.components.QuickItem("放進首頁的資料夾", "folder", p.star) { app.everley.lifaos.ui.screens.home.FolderPick.app = id },
-                    app.everley.lifaos.ui.components.QuickItem("往前排一格", "list", p.leaf) { NavMemory.moveUp(context, hubId, id) },
-                    app.everley.lifaos.ui.components.QuickItem("收起來", "eye", p.ice) {
-                        if (tabs.size > 1) { NavMemory.setHidden(context, id, true); if (current == id) tabs.firstOrNull { it.id != id }?.let { current = it.id }; app.everley.lifaos.ui.components.LifaMessenger.banner("收起來了，搜尋還是找得到。要放回來，到首頁的「整理 App」", AppRegistry.get(id)?.name.orEmpty(), "leaf") }
+                    QuickItem("放進首頁的資料夾", "folder", p.star) { FolderPick.app = id },
+                    QuickItem("往前排一格", "list", p.leaf) { NavMemory.moveUp(context, hubId, id) },
+                    QuickItem("收起來", "eye", p.ice) {
+                        if (tabs.size > 1) { NavMemory.setHidden(context, id, true); if (current == id) tabs.firstOrNull { it.id != id }?.let { current = it.id }; LifaMessenger.banner("收起來了，搜尋還是找得到。要放回來，到首頁的「整理 App」", AppRegistry.get(id)?.name.orEmpty(), "leaf") }
                     },
                 )
             },

@@ -1,5 +1,6 @@
 package app.everley.lifaos.ui.art
 
+import androidx.compose.ui.graphics.lerp
 import android.content.Context
 import androidx.compose.ui.graphics.Color
 import app.everley.lifaos.ui.theme.hexColor

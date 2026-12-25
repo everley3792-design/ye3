@@ -15,6 +15,13 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- 完全離線：不宣告 INTERNET。備份走 Storage Access Framework，不需要任何廣域檔案權限。 -->
 
+    <!-- 英文朗讀用手機內建的語音引擎 -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".LifaApp"
         android:allowBackup="false"

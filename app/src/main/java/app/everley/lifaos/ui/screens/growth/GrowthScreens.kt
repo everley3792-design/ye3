@@ -418,7 +418,7 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
                 } else {
                     Spacer(Modifier.height(8.dp))
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(c.word, style = MaterialTheme.typography.headlineMedium, color = p.ink)
+                        Row(verticalAlignment = Alignment.CenterVertically) { Text(c.word, style = MaterialTheme.typography.headlineMedium, color = p.ink, modifier = Modifier.weight(1f, fill = false)); Spacer(Modifier.width(10.dp)); SayButton(c.word, 38.dp) }
                         if (c.partOfSpeech.isNotBlank()) Text(c.partOfSpeech, style = MaterialTheme.typography.labelMedium, color = p.ink3)
                         if (flipped) {
                             Spacer(Modifier.height(8.dp))

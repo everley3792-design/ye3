@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/LifaViewModel.kt
 package app.everley.lifaos.ui
 
+import app.everley.lifaos.audio.Speak
+import app.everley.lifaos.ui.components.PicStore
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -207,7 +209,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             prefs.collect { p ->
                 SoundFx.enabled = p.sound
                 SoundFx.appSounds = p.appSounds
-                app.everley.lifaos.ui.components.PicStore.maxEdge = if (p.bigPhotos) 2600 else 1440
+                PicStore.maxEdge = if (p.bigPhotos) 2600 else 1440
                 Haptics.enabled = p.haptics
                 if (p.noise != NoiseKind.OFF && NoisePlayer.playing.value != p.noise) NoisePlayer.play(p.noise)
             }
@@ -314,6 +316,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 回到前景：跨日整理、奇遇刷新、遠征檢查；有歡迎訊息就播一次。 */
     fun onResume() = launch {
+        Speak.retry()
         repo.rollover()
         repo.tickFate()
         repo.tickExpeditions()

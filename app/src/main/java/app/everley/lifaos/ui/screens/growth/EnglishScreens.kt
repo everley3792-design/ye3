@@ -2,6 +2,7 @@
 package app.everley.lifaos.ui.screens.growth
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +68,18 @@ fun VocabScreen(scope: AppScope) {
     when (tab) { "oc" -> OcEnglish(scope, tabs); "talk" -> TalkPage(scope.vm, tabs); else -> VocabCards(scope, tabs) }
 }
 
+/** 唸給我聽。按住會慢慢唸。 */
+@Composable
+internal fun SayButton(text: String, size: androidx.compose.ui.unit.Dp = 44.dp) {
+    val p = LifaTheme.colors
+    val ctx = LocalContext.current
+    fun go(slow: Boolean) = app.everley.lifaos.audio.Speak.say(ctx, text, slow) { LifaMessenger.banner("這支手機還沒有英文語音，到系統設定搜尋「文字轉語音」就能下載", "英文", "sound") }
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(50)).background(p.mix(p.ice, 0.4f)).combinedClickable(role = Role.Button, onClickLabel = "唸給我聽", onLongClickLabel = "慢慢唸", onLongClick = { go(true) }) { go(false) },
+        contentAlignment = Alignment.Center,
+    ) { LifaIcon("sound", "唸給我聽，按住會唸慢一點", size = size * 0.52f) }
+}
+
 @Composable
 private fun TalkPage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
     val p = LifaTheme.colors
@@ -75,17 +88,25 @@ private fun TalkPage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
     val s = EnglishBook.scenes.first { it.id == id }
     val cards = vm.rows("vocab") { it.vocabCardDao().observeAll() }
     var show by rememberSaveable(id) { mutableStateOf(listOf<Int>()) }
+    var ear by rememberSaveable { mutableStateOf(false) }
     ScreenList {
         item { tabs() }
         item { ChoiceChipRow(EnglishBook.scenes.map { ChipOption(it.id, it.name, it.icon) }, id, { id = it }) }
-        item { Hint("先看中文想一下，點一下看英文。照著唸出聲音，唸錯也算。", Modifier.padding(horizontal = 6.dp)) }
+        item { ChoiceChipRow(listOf(ChipOption("zh", "先看中文", "eye"), ChipOption("ear", "先聽英文", "ear")), if (ear) "ear" else "zh", { ear = it == "ear"; show = emptyList() }) }
+        item { Hint(if (ear) "先聽，猜猜看在說什麼，再點開對答案。按住喇叭會唸慢一點。" else "先看中文想一下，點一下看英文。照著唸出聲音，唸錯也算。", Modifier.padding(horizontal = 6.dp)) }
         s.lines.forEachIndexed { i, l ->
             item(key = "${s.id}_$i") {
                 val open = i in show
                 LifaCard(accent = hexColor(s.colorHex), onClick = { SoundFx.play(Cue.POP); show = if (open) show - i else show + i }) {
-                    Text(l.zh, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    if (ear) Row(verticalAlignment = Alignment.CenterVertically) {
+                        SayButton(l.en, 52.dp); Spacer(Modifier.width(14.dp))
+                        Text(if (open) l.zh else "第 ${i + 1} 句", style = MaterialTheme.typography.titleMedium, color = if (open) p.ink else p.ink2)
+                    } else Text(l.zh, style = MaterialTheme.typography.titleMedium, color = p.ink)
                     if (open) {
-                        Text(l.en, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
+                        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(l.en, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f))
+                            if (!ear) { Spacer(Modifier.width(8.dp)); SayButton(l.en) }
+                        }
                         if (l.tip.isNotBlank()) Hint(l.tip, Modifier.padding(top = 4.dp))
                         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             NookButton("複製", { ShareOut.copy(ctx, l.en, "情境英文") }, kind = ButtonKind.SOFT, icon = "copy", small = true)
@@ -150,6 +171,7 @@ private fun OcEnglish(scope: AppScope, tabs: @Composable () -> Unit) {
                     mine.forEach { r ->
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(r.title, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f))
+                            SayButton(r.title, 36.dp); Spacer(Modifier.width(4.dp))
                             Box(Modifier.size(34.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button) { vm.delete(r) }, contentAlignment = Alignment.Center) { LifaIcon("x", "刪掉這句", size = 14.dp, tint = p.ink3) }
                         }
                     }
