@@ -688,12 +688,24 @@ part144b() {
   go dice/camp 3; tap_text "開一場新的戰役"; sleep 2; tap_text "名字"; sleep 1; adb shell input text "moonlit"; back; for _ in 1 2 3; do tap_text "儲存" && break; tap_text "收好" && break; tap_text "新增" && break; up 1700 1000; done; sleep 2; tap_text "moonlit"; sleep 3; shot 633_camp; tap_text "先攻"; sleep 2; shot 633_turn; scroll_tap "地圖" 2; sleep 2; shot 634_map; tap_text "丟一張地圖出來"; sleep 2; shot 634_map2
   see dice/solo 635_solo; see dice/tale 636_tale; tap_text "湖底的鐘"; sleep 3; shot 636_tale2; alive dice
 }
+# 從檔案打開電子書：上架、封面、閱讀、選字
+ebooks() {
+  python3 tools/test/mkbook.py bk; adb push bk/lifa_test.epub /sdcard/Download/ >/dev/null; adb push bk/lifa_test.pdf /sdcard/Download/ >/dev/null
+  for f in epub pdf; do
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/lifa_test.$f >/dev/null 2>&1; adb shell content call --uri content://media --method scan_file --arg /sdcard/Download/lifa_test.$f >/dev/null 2>&1; sleep 3
+    go books 4; tap_text "匯入電子書（EPUB、PDF、TXT）"; sleep 4; shot 680_pick_$f; tap_text "lifa_test.$f" || { tap_desc "Show roots"; sleep 2; tap_text "Downloads"; sleep 3; tap_text "lifa_test.$f" || echo "MISS pick $f"; }; sleep 1; tap_text "Select" || tap_text "SELECT" || tap_text "Open" || true; sleep 6; shot 681_added_$f
+    tap_text "翻開來讀" || { tap_desc "《貓和傘》"; sleep 2; tap_text "翻開來讀"; }; sleep 5; shot 682_read_$f
+    if [ $f = epub ]; then adb shell input swipe 950 1200 150 1200 250; sleep 2; shot 683_page2; adb shell input tap 980 1200; sleep 2; shot 683_page3; adb shell input swipe 500 700 500 700 900; sleep 2; shot 684_select; tap_text "整句"; sleep 1; adb shell input tap 540 300; sleep 1; adb shell input tap 540 1200; sleep 2; shot 685_bar; tap_text "字和紙"; sleep 2; shot 686_look; tap_text "深夜"; sleep 1; back; sleep 1; shot 687_night; tap_text "目錄"; sleep 2; tap_text "Chapter Two"; sleep 3; shot 688_ch2; fi
+    back; back; sleep 2
+  done
+  go books 4; shot 689_shelf; alive ebooks
+}
 part144c() {
   adb shell settings put global animator_duration_scale 1; go home 4; calm 3
   see notes 640_notes; tap_text "新的一本"; sleep 2; tap_text "名字"; sleep 1; adb shell input text "sketch"; back; for _ in 1 2 3; do tap_text "儲存" && break; tap_text "收好" && break; tap_text "新增" && break; up 1700 1000; done; sleep 2; shot 641_shelf; tap_text "sketch"; sleep 3; shot 642_book; tap_text "第 1 頁"; sleep 4; shot 643_page
   adb shell input swipe 200 700 800 760 500; adb shell input swipe 250 900 500 1200 400; adb shell input swipe 500 1200 800 880 400; sleep 1; shot 644_ink; tap_text "鋼筆"; adb shell input swipe 200 1300 850 1330 700; tap_text "螢光筆"; adb shell input swipe 200 760 800 760 600; sleep 1; shot 645_pens; tap_text "套索"; sleep 1; adb shell input tap 500 740; sleep 1; shot 646_lasso; tap_text "便利貼"; adb shell input tap 300 600; sleep 2; tap_text "寫在這裡"; adb shell input text "todo"; back; tap_text "放上去"; sleep 2; tap_text "放大書寫框"; sleep 2; shot 647_pad; tap_desc "收起來"; sleep 3; shot 648_back; tap_text "第 1 頁"; sleep 4; shot 649_kept; tap_desc "收起來"
   see oc 650_oc; dump; adb shell input tap 540 700; sleep 3; shot 651_oc_page; tap_text "造型"; sleep 2; shot 651_look; tap_text "訪問"; sleep 2; shot 651_talk; go oc/world 4; tap_text "新的世界"; sleep 2; tap_text "世界的名字"; sleep 1; adb shell input text "misty"; back; for _ in 1 2 3; do tap_text "儲存" && break; tap_text "收好" && break; tap_text "新增" && break; up 1700 1000; done; sleep 2; shot 652_world; tap_text "地名"; sleep 2; shot 652_make; tap_text "寫進百科"; sleep 2; shot 652_wiki; see oc/map 653_map
-  # 電子書：放一本進手機，直接開閱讀器很難用腳本選檔，先看書架和英文
+  ebooks
   see books 660_books; see vocab 661_vocab; tap_text "放十個進來"; sleep 3; shot 661_deck; adb shell input tap 540 900; sleep 2; shot 661_flip; adb shell input swipe 540 900 1000 860 160; sleep 2; shot 661_swiped; for t in read hear speak write rule scene; do see "vocab/$t" "662_$t"; done; go vocab/read 3; tap_text "The Umbrella Shop"; sleep 3; shot 663_text; adb shell input tap 500 900; sleep 6; shot 663_word; back
   see affirm 670_affirm; tap_text "開始"; sleep 6; shot 671_player; back; see affirm/do 672_do; see affirm/book 673_book; tap_text "描一次"; sleep 1; go affirm/do 2; scroll_tap "描一次" 3; sleep 2; shot 674_trace; back; see settings 675_settings; alive "part c"
 }
