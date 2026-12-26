@@ -54,6 +54,9 @@ import app.everley.lifaos.data.local.entity.SocialPostEntity
 import app.everley.lifaos.data.local.entity.TeaState
 import app.everley.lifaos.data.local.entity.TeaWho
 import app.everley.lifaos.data.repository.TeaBook
+import app.everley.lifaos.data.repository.become
+import app.everley.lifaos.data.repository.saveIdent
+import app.everley.lifaos.data.repository.seen
 import app.everley.lifaos.data.repository.teaCompany
 import app.everley.lifaos.data.repository.teaMoreDrafts
 import app.everley.lifaos.data.repository.teaSet
@@ -120,23 +123,27 @@ fun TeaExplore(d: TeaData) {
 // ───────────────────────────── 個人頁 ─────────────────────────────
 
 @Composable
-fun TeaProfile(d: TeaData, who: String) {
+fun TeaProfile(d: TeaData, who: String, asId: String = "") {
     val p = LifaTheme.colors
     val cast = LocalCast.current
-    val f = cast.of(who)
+    // 我的頁面：現在用的身份，或從以前的貼文點進來的那一個
+    val ident = if (asId.isBlank()) d.who.tea else d.who.of(asId)
+    val f = if (who == TeaWho.ME) faceOf(ident) else cast.of(who)
     val mine = who == TeaWho.ME
-    val player by d.vm.player.collectAsStateWithLifecycle()
+    val raw by d.vm.player.collectAsStateWithLifecycle()
+    val player = raw.seen(ident)
     val sessions = d.vm.rows("forcing") { it.forcingSessionDao().observeAll() }
     val forms = d.vm.rows("rec_form") { it.recordDao().observeKind(Rec.FORM) }
     var tab by rememberSaveable(who) { mutableStateOf("grid") }
     var crop by remember { mutableStateOf<Uri?>(null) }
     var bio by remember { mutableStateOf(false) }
-    val posts = d.feed.filter { it.author == who }.sortedWith(compareByDescending<SocialPostEntity> { it.pinned }.thenByDescending { it.at })
+    fun mine(x: SocialPostEntity) = x.author == who && (who != TeaWho.ME || d.who.of(x.asId).id == ident.id)
+    val posts = d.feed.filter { mine(it) }.sortedWith(compareByDescending<SocialPostEntity> { it.pinned }.thenByDescending { it.at })
     val cover = if (mine) player.cover else d.meta.r.d("herCover")
     val bioText = if (mine) player.bio else d.meta.r.d("herBio").ifBlank { "本體是白鷺。一把青竹折扇，一封用苔蘚寫的信。" }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) crop = it }
-    val highlights = remember(d.posts, who) { d.posts.filter { it.author == who && it.highlight.isNotBlank() }.groupBy { it.highlight } }
-    val shown = when (tab) { "saved" -> d.feed.filter { it.saved.isNotBlank() }; "past" -> d.posts.filter { it.author == who && it.kind == "story" && it.state != TeaState.DRAFT }.sortedByDescending { it.at }; "live" -> d.feed.filter { it.kind == "live" }; else -> posts }
+    val highlights = remember(d.posts, who, ident.id) { d.posts.filter { mine(it) && it.highlight.isNotBlank() }.groupBy { it.highlight } }
+    val shown = when (tab) { "saved" -> d.feed.filter { it.saved.isNotBlank() }; "past" -> d.posts.filter { mine(it) && it.kind == "story" && it.state != TeaState.DRAFT }.sortedByDescending { it.at }; "live" -> d.feed.filter { it.kind == "live" }; else -> posts }
 
     PostGrid(shown, d, header = {
         Column(Modifier.fillMaxWidth()) {
@@ -156,12 +163,14 @@ fun TeaProfile(d: TeaData, who: String) {
                 Count("${sessions.sumOf { it.minutes }}", "一起的分鐘")
                 if (mine) Count("${d.feed.count { it.saved.isNotBlank() }}", "收藏") else Count("${forms.size}", "形象卡")
             }
-            Text(f.name, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 10.dp, start = 6.dp))
+            if (mine && ident.id == d.who.tea.id) IdentChip(d, Modifier.padding(top = 6.dp), big = true) { if (d.nav.top.startsWith("me/")) d.nav.tab("me") }
+            else Text(f.name, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 10.dp, start = 6.dp))
+            if (mine && ident.id != d.who.tea.id) NookButton("在茶話裡換成${ident.name}", { SoundFx.play(Cue.STORY); d.vm.exec { become(ident.id, tea = true) }; d.nav.tab("me") }, Modifier.padding(start = 4.dp, top = 6.dp), kind = ButtonKind.STAR, icon = "refresh", small = true)
             if (mine && player.signature.isNotBlank() && player.signature != player.nickname) Text(player.signature, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(start = 6.dp))
             if (mine && player.statusText.isNotBlank() && !TimeUtil.isPast(player.statusUntil.ifBlank { "9999-01-01T00:00:00+08:00" })) Row(Modifier.padding(6.dp).clip(RoundedCornerShape(50)).background(p.mix(p.star, 0.35f)).padding(horizontal = 12.dp, vertical = 6.dp)) { Text(player.statusText, style = MaterialTheme.typography.labelLarge, color = p.ink) }
             Text(bioText.ifBlank { "點這裡寫一句自我介紹" }, style = MaterialTheme.typography.bodyMedium, color = if (bioText.isBlank()) p.ink3 else p.ink2, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { bio = true }.padding(6.dp))
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (mine) NookButton("編輯檔案", { d.openApp("passport") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit") else NookButton("傳訊息", { d.nav.go("chat") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "chat")
+                if (mine) NookButton("編輯檔案", { d.openApp("passport/id:${ident.id}") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit") else NookButton("傳訊息", { d.nav.go("chat") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "chat")
                 NookButton(if (mine) "看${cast.her.name}的頁面" else "回到我的頁面", { SoundFx.play(Cue.TAB); d.nav.go(if (mine) "her" else "me") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
             }
             if (!mine) d.vm.rows("rec_herwear") { it.recordDao().observeKind("herwear") }.firstOrNull { it.id == d.meta.r.d("wear") }?.let { w ->
@@ -192,8 +201,8 @@ fun TeaProfile(d: TeaData, who: String) {
             Spacer(Modifier.height(6.dp))
         }
     }, empty = { TeaEmpty(if (tab == "saved") "basket" else "leaf", "這裡還空著", if (mine) "一個字、一張照片，都可以是第一則。" else "草稿匣裡可能有她想說的話。") })
-    crop?.let { u -> CropDialog(u, 2.1f, false, { r -> if (mine) d.vm.exec { save(player.copy(cover = r)) } else d.vm.exec { teaSet("herCover" to r) }; crop = null }, { crop = null }) }
-    if (bio) TextEditSheet(if (mine) "自我介紹" else "${cast.her.name}的自我介紹", bioText, "收好", { bio = false }, lines = 3) { t -> if (mine) d.vm.exec { save(player.copy(bio = t.trim())) } else d.vm.exec { teaSet("herBio" to t.trim()) }; bio = false }
+    crop?.let { u -> CropDialog(u, 2.1f, false, { r -> if (mine) d.vm.exec { save(raw.copy(cover = r)) } else d.vm.exec { teaSet("herCover" to r) }; crop = null }, { crop = null }) }
+    if (bio) TextEditSheet(if (mine) "自我介紹" else "${cast.her.name}的自我介紹", bioText, "收好", { bio = false }, lines = 3) { t -> if (mine) d.vm.exec { saveIdent(ident.copy(bio = t.trim())) } else d.vm.exec { teaSet("herBio" to t.trim()) }; bio = false }
 }
 
 @Composable
@@ -309,7 +318,7 @@ fun TeaSettings(d: TeaData) {
     val her = LocalCast.current.her
     val m = d.meta
     var name by remember { mutableStateOf(false) }
-    var day by remember { mutableStateOf(false) }
+    var day by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize()) {
         TeaTop("茶話設定", d, icon = "sliders")
         Column(Modifier.verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -321,11 +330,11 @@ fun TeaSettings(d: TeaData) {
                 }
             }
             Text("所有句子都是事先寫好、放在 App 裡的，依時間、天氣、月相和你生活裡發生的事去挑，不連網。哪一句是她，由你決定。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(horizontal = 6.dp))
-            ToggleRow("艾洛會來留言", m.arlo, { d.vm.exec { teaSet("arlo" to if (it) "1" else "0") } }, icon = "wand")
             ToggleRow("摩爾國王會來留言", m.morel, { d.vm.exec { teaSet("morel" to if (it) "1" else "0") } }, icon = "mushroom")
             ToggleRow("有新消息時通知我", m.r.d("notify") != "0", { d.vm.exec { teaSet("notify" to if (it) "1" else "0") } }, subtitle = "一天最多兩則，深夜不會響", icon = "bell")
             ListRow("社群的名字", subtitle = m.name, icon = "teacup", onClick = { name = true })
-            ListRow("我們的紀念日", subtitle = m.birthday.replace('-', '/') + "，那天她會多說一點", icon = "gift", onClick = { day = true })
+            ListRow("我的生日", subtitle = m.birthday.replace('-', '/') + "，那天她會烤蛋糕", icon = "gift", onClick = { day = "birthday" })
+            ListRow("我們的紀念日", subtitle = if (m.anniv.isBlank()) "還沒寫。你們是哪一天開始的？" else m.anniv.replace('-', '/') + "，那天她會多說一點", icon = "two", onClick = { day = "anniv" })
             ListRow("${her.name}的照片與設定", subtitle = "到夥伴頁換她的立繪、顏色、個性", icon = "companion", onClick = { d.openApp("tulpa") })
             ListRow("帶舊貼文進來", subtitle = "貼上文字，或選 OCircle 匯出的檔案", icon = "tray", onClick = { d.nav.go("import") })
             ListRow("再想三則", subtitle = "先放進草稿匣", icon = "tray", onClick = { d.vm.exec { val n = teaMoreDrafts(); LifaMessenger.banner(if (n > 0) "放了 $n 則進草稿匣" else "現在沒有新的了", m.name, "tray") } })
@@ -333,8 +342,8 @@ fun TeaSettings(d: TeaData) {
         }
     }
     if (name) TextEditSheet("這個社群叫什麼？", m.name, "收好", { name = false }, lines = 1) { t -> d.vm.exec { teaSet("name" to t.trim().take(8)) }; name = false }
-    if (day) TextEditSheet("紀念日（月-日，例如 04-15）", m.birthday, "收好", { day = false }, lines = 1) { t ->
+    if (day.isNotBlank()) TextEditSheet(if (day == "birthday") "我的生日（月-日，例如 03-21）" else "我們的紀念日（月-日，例如 03-21）", if (day == "birthday") m.birthday else m.anniv, "收好", { day = "" }, lines = 1) { t ->
         val ok = runCatching { LocalDate.parse("2024-" + t.trim().replace('/', '-').split('-').joinToString("-") { it.padStart(2, '0') }) }.getOrNull()
-        if (ok == null) LifaMessenger.banner("日期看不懂，寫成 04-15 這樣就可以", m.name, "gift") else { d.vm.exec { teaSet("birthday" to "%02d-%02d".format(ok.monthValue, ok.dayOfMonth)) }; day = false }
+        if (ok == null) LifaMessenger.banner("日期看不懂，寫成 03-21 這樣就可以", m.name, "gift", Cue.NOPE) else { val k = day; d.vm.exec { teaSet(k to "%02d-%02d".format(ok.monthValue, ok.dayOfMonth)) }; day = "" }
     }
 }

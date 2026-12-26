@@ -90,6 +90,7 @@ import app.everley.lifaos.ui.components.LifaIcon
 import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.squish
+import app.everley.lifaos.ui.components.wrongOnLong
 import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.screens.safe.PinGate
 import app.everley.lifaos.ui.screens.tulpa.RainneDay
@@ -119,7 +120,7 @@ private val NavSaver = listSaver<TeaNav, String>(save = { it.stack.toList() }, r
 /** 畫面共用的一包資料。 */
 class TeaData(
     val vm: LifaViewModel, val nav: TeaNav, val meta: TeaMeta, val posts: List<SocialPostEntity>, val comments: Map<String, List<SocialCommentEntity>>, val messages: List<SocialMessageEntity>,
-    val act: PostActions, val openApp: (String) -> Unit, val exit: () -> Unit,
+    val act: PostActions, val openApp: (String) -> Unit, val exit: () -> Unit, val who: app.everley.lifaos.data.repository.Who,
 ) {
     val feed: List<SocialPostEntity> get() = posts.filter { it.state == TeaState.LIVE && it.kind != "story" }
     val drafts: List<SocialPostEntity> get() = posts.filter { it.state == TeaState.DRAFT }
@@ -135,7 +136,7 @@ fun TeaApp(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp: (String)
 @Composable
 private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp: (String) -> Unit) {
     val p = LifaTheme.colors
-    val player by vm.player.collectAsStateWithLifecycle()
+    val who by vm.who.collectAsStateWithLifecycle()
     val tulpas = vm.rows("tulpas") { it.tulpaDao().observeAll() }
     val posts = vm.rows("tea_posts") { it.socialPostDao().observeAll() }
     val comments = vm.rows("tea_comments") { it.socialCommentDao().observeAll() }
@@ -151,11 +152,11 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
     LaunchedEffect(want) { if (want.isNotBlank()) { jump(want); TeaJump.want.value = "" } }
     LaunchedEffect(Unit) { vm.exec { teaImportDuo(); teaTick() } }
     val her = tulpas.firstOrNull { RainneDay.isRainne(it.name) } ?: tulpas.firstOrNull()
-    val cast = remember(player, her) {
+    val cast = remember(who, her) {
         TeaCast(
-            me = Face(TeaWho.ME, player.nickname, player.avatar, p.sakura, "leaf", if (player.avatar.isBlank()) player.nickname.take(1).uppercase() else "", player.bio),
+            me = faceOf(who.tea),
             her = Face(TeaWho.HER, her?.name?.substringBefore(' ')?.ifBlank { "霖蘅" } ?: "霖蘅", her?.imageUri.orEmpty(), hexColor(her?.colorHex ?: "#4FB3A5"), "fan", "", her?.note.orEmpty()),
-            arlo = Face(TeaWho.ARLO, "艾洛", "", hexColor("#8B9DF2"), "wand"), morel = Face(TeaWho.MOREL, "摩爾國王", "", hexColor("#C98B6B"), "mushroom"),
+            morel = Face(TeaWho.MOREL, "摩爾國王", "", hexColor("#C98B6B"), "mushroom"), mine = { id -> faceOf(who.of(id)) },
         )
     }
     var editC by remember { mutableStateOf<SocialCommentEntity?>(null) }
@@ -163,17 +164,17 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
     val byPost = remember(comments) { comments.groupBy { it.postId } }
     val act = remember(nav) {
         PostActions(
-            open = { nav.go("post/$it") }, profile = { if (it == TeaWho.ME) nav.go("me") else if (it == TeaWho.HER) nav.go("her") else LifaMessenger.banner(if (it == TeaWho.ARLO) "艾洛今天沒有開放參觀，她說頭髮還沒整理。" else "國王正在上朝。大臣都在花盆裡。", "茶話", "teacup") },
+            open = { nav.go("post/$it") }, profile = { if (it.startsWith("me:")) { val w = vm.who.value; val i = w.of(it.drop(3)); nav.go(if (i.id == w.tea.id) "me" else "me/${i.id}") } else if (it == TeaWho.HER) nav.go("her") else LifaMessenger.banner("國王正在上朝。大臣都在花盆裡。", "茶話", "teacup") },
             like = { vm.exec { save(it.copy(likedMe = !it.likedMe)) } },
             save = { vm.exec { save(it.copy(saved = if (it.saved.isBlank()) "全部" else "")) }; if (it.saved.isBlank()) LifaMessenger.banner("放進小籃子了", "茶話", "basket") },
-            share = { post -> vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.ME, postId = post.id, at = TimeUtil.nowIso())) }; nav.go("chat") },
+            share = { post -> vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.ME, postId = post.id, at = TimeUtil.nowIso(), asId = vm.who.value.tea.id)) }; nav.go("chat") },
             menu = { menuFor = it }, tag = { nav.go("tag/$it") }, place = { nav.go("place/$it") },
             approve = { c -> SoundFx.play(Cue.COMMENT); vm.exec { teaApproveComment(c.id) } }, reroll = { c -> SoundFx.play(Cue.TURN); vm.exec { teaRerollComment(c.id) } },
             edit = { editC = it }, drop = { c -> vm.exec { delete(c) } },
             vote = { post, i -> SoundFx.play(Cue.PICK); vm.exec { save(if (post.author == TeaWho.HER || post.pollMine != i && post.pollMine < 0) post.copy(pollMine = i) else post.copy(pollHers = i)) } },
         )
     }
-    val d = TeaData(vm, nav, meta, posts, byPost, messages, act, openApp, onExit)
+    val d = TeaData(vm, nav, meta, posts, byPost, messages, act, openApp, onExit, who)
     val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     BackHandler { if (!nav.back()) onExit() }
 
@@ -213,7 +214,7 @@ private fun TeaRoute(r: String, d: TeaData) {
         "place" -> TeaPlacePage(d, arg)
         "saved" -> TeaSaved(d)
         "chat" -> TeaChat(d)
-        "me" -> TeaProfile(d, TeaWho.ME)
+        "me" -> TeaProfile(d, TeaWho.ME, arg)
         "her" -> TeaProfile(d, TeaWho.HER)
         "post" -> TeaPostPage(d, arg)
         "drafts" -> TeaDrafts(d)
@@ -246,7 +247,7 @@ private fun TeaBar(d: TeaData) {
         val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         Box(Modifier.size(56.dp).squish(src, 0.86f).clip(CircleShape).background(cast.her.color).clickable(src, null, role = Role.Button) { SoundFx.play(Cue.OPEN); d.nav.go("compose/post") }.semantics { contentDescription = "貼文" }, contentAlignment = Alignment.Center) { LifaIcon("plus", null, size = 30.dp, tint = androidx.compose.ui.graphics.Color.White) }
         BarItem("two", "一起", top == "together") { d.nav.go("together") }
-        val on = top == "me" || top == "her"
+        val on = top.startsWith("me") || top == "her"
         Box(Modifier.size(56.dp).clip(CircleShape).background(if (on) p.sel else androidx.compose.ui.graphics.Color.Transparent).clickable(role = Role.Button) { SoundFx.play(Cue.TAP); d.nav.tab("me") }.semantics { contentDescription = "我的頁面" }, contentAlignment = Alignment.Center) { FaceDot(cast.me, 38.dp) }
     }
 }
@@ -272,7 +273,7 @@ fun TeaTop(title: String, d: TeaData, modifier: Modifier = Modifier, icon: Strin
         RoundBack { if (!d.nav.back()) d.exit() }
         Spacer(Modifier.width(10.dp))
         if (icon.isNotEmpty()) { LifaIcon(icon, null, size = 26.dp); Spacer(Modifier.width(6.dp)) }
-        Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f).wrongOnLong("茶話・$title"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         trailing()
     }
 }
@@ -310,7 +311,7 @@ private fun TeaFeed(d: TeaData) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundBack(d.exit)
-            Row(Modifier.weight(1f).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).padding(start = 12.dp).wrongOnLong("茶話"), verticalAlignment = Alignment.CenterVertically) {
                 LifaIcon("teacup", null, size = 32.dp)
                 Text(" ${d.meta.name}", style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 2.sp), color = p.ink)
             }
@@ -332,7 +333,9 @@ private fun TeaFeed(d: TeaData) {
                     NookButton("貼文", { d.nav.go("compose/post") }, Modifier.padding(top = 10.dp), kind = ButtonKind.STAR, icon = "plus")
                 }
             }
-            items(feed.take(120), key = { it.id }) { post -> PostCard(post, d.comments[post.id].orEmpty(), d.act, Modifier.animateItem()) }
+            // 她最新的幾則、你還沒回過的，下面直接放三句可以回的話
+            val fresh = feed.asSequence().filter { it.author == TeaWho.HER && it.kind == "post" && d.comments[it.id].orEmpty().none { c -> c.author == TeaWho.ME } }.take(2).map { it.id }.toSet()
+            items(feed.take(120), key = { it.id }) { post -> PostCard(post, d.comments[post.id].orEmpty(), d.act, Modifier.animateItem()) { if (post.id in fresh) MineReplies(post, d, Modifier.padding(top = 12.dp)) } }
             if (feed.isNotEmpty()) item(key = "end") {
                 Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     LifaIcon("teacup", null, size = 46.dp)
@@ -432,7 +435,7 @@ private fun TeaPostPage(d: TeaData, id: String) {
         val now = TimeUtil.nowIso()
         val who = if (asHer) TeaWho.HER else TeaWho.ME
         d.vm.exec {
-            save(SocialCommentEntity(TimeUtil.newId("sc"), id, who, t.trim(), sticker, source = if (asHer) "proxy" else "me", at = now))
+            save(SocialCommentEntity(TimeUtil.newId("sc"), id, who, t.trim(), sticker, source = if (asHer) "proxy" else "me", at = now, asId = if (asHer) "" else d.who.tea.id))
             if (who == TeaWho.HER) teaCompany(1)
         }
         text = ""; stickers = false
@@ -443,6 +446,7 @@ private fun TeaPostPage(d: TeaData, id: String) {
             item(key = "card") { PostCard(post, comments, d.act, full = true) }
             if (live.isNotEmpty()) item { Text("留言 ${live.size}", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 8.dp, start = 6.dp)) }
             items(live, key = { it.id }) { c -> CommentRow(c, d, onReply = { text = "@${it} " }) }
+            if (post.author == TeaWho.HER && !asHer) item(key = "mine") { MineReplies(post, d, Modifier.padding(top = 4.dp)) }
             item { Spacer(Modifier.height(10.dp)) }
         }
         if (stickers) StickerTray(d) { send("", it) }
@@ -460,7 +464,7 @@ private fun TeaPostPage(d: TeaData, id: String) {
 @Composable
 private fun CommentRow(c: SocialCommentEntity, d: TeaData, onReply: (String) -> Unit) {
     val p = LifaTheme.colors
-    val f = LocalCast.current.of(c.author)
+    val f = LocalCast.current.of(c.author, c.asId)
     var ask by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.Top) {
         FaceDot(f, 36.dp); Spacer(Modifier.width(10.dp))
@@ -491,7 +495,7 @@ private fun TeaNotif(d: TeaData) {
         LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (list.isEmpty()) item { TeaEmpty("teacup", "現在很安靜", "有人留言的時候會出現在這裡。") }
             items(list, key = { it.id }) { c ->
-                val f = cast.of(c.author)
+                val f = cast.of(c.author, c.asId)
                 val post = d.posts.firstOrNull { it.id == c.postId }
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (c.at > since) p.mix(p.star, 0.22f) else p.surface).clickable { d.nav.go("post/${c.postId}") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     FaceDot(f, 42.dp); Spacer(Modifier.width(12.dp))

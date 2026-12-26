@@ -101,4 +101,11 @@ object Migrations {
             db.execSQL("CREATE TABLE IF NOT EXISTS `social_messages` (`id` TEXT NOT NULL, `author` TEXT NOT NULL, `text` TEXT NOT NULL, `image` TEXT NOT NULL, `sticker` TEXT NOT NULL, `audio` TEXT NOT NULL, `seconds` INTEGER NOT NULL, `postId` TEXT NOT NULL, `reaction` TEXT NOT NULL, `source` TEXT NOT NULL, `seen` INTEGER NOT NULL, `at` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, PRIMARY KEY(`id`))")
         }
     }
+
+    /** 12.x（版本 4）→ 13（版本 5）：貼文、留言、私訊記得是我的哪一個身份說的。 */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            listOf("social_posts", "social_comments", "social_messages").forEach { db.execSQL("ALTER TABLE `$it` ADD COLUMN `asId` TEXT NOT NULL DEFAULT ''") }
+        }
+    }
 }

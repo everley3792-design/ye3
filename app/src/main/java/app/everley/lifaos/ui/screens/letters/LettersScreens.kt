@@ -393,6 +393,7 @@ private fun StampPage(scope: AppScope, tabs: @Composable () -> Unit) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val player by vm.player.collectAsStateWithLifecycle()
+    val face by vm.face.collectAsStateWithLifecycle()
     val rules by vm.rules.collectAsStateWithLifecycle()
     val list = vm.rows("achievements") { it.achievementDao().observeAll() }
     val progress by androidx.compose.runtime.produceState(emptyMap<String, Int>(), list.size, list.count { it.unlockedAt.isNotBlank() }) { value = vm.repo.achievementProgress() }
@@ -410,7 +411,7 @@ private fun StampPage(scope: AppScope, tabs: @Composable () -> Unit) {
         item { tabs() }
         item {
             LifaCard(accent = p.wood) {
-                Text("${player.nickname} 的護照", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                Text("${face.nickname} 的護照", style = MaterialTheme.typography.titleLarge, color = p.ink)
                 Text("已蓋 $earned / ${list.size} 枚・每枚 +${rules.stampBells} ${rules.bellsName}", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
                 LifaProgressBar(if (list.isEmpty()) 0f else earned.toFloat() / list.size, color = p.wood, modifier = Modifier.padding(top = 6.dp))
             }

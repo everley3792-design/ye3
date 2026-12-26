@@ -49,7 +49,7 @@ import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 
-/** 共鬥：霖蘅把第一步折小，艾洛幫你擋一晚。兩個人都是一天幫一次。 */
+/** 共鬥：霖蘅把第一步折小，摩爾國王派大臣站崗，兩邊都是一天幫一次。「換我站前面」是你自己的招式，什麼時候都能用。 */
 @Composable
 fun AllyRow(vm: LifaViewModel, b: BossEntity) {
     val p = LifaTheme.colors
@@ -74,10 +74,16 @@ fun AllyRow(vm: LifaViewModel, b: BossEntity) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Ally("霖蘅", "折一小角", if (a.rainneUsed) "今天折過了" else "把第一步變小", "fan", "#7CCABB", !a.rainneUsed, Modifier.weight(1f)) { vm.exec { allyFold(b.id)?.let { SoundFx.play(Cue.ALLY) } } }
-            Ally("艾洛", "換我站前面", if (a.arloUsed) "今晚她守著" else if (b.unit == BossUnit.STEPS) "挑最短的一步" else "守一晚，下次更痛", "shield", "#9FB0EE", !a.arloUsed, Modifier.weight(1f)) {
-                vm.exec { allyGuard(b.id)?.let { t -> SoundFx.play(Cue.ALLY); LifaMessenger.say(t, who = "艾洛") } }
+            Ally("摩爾國王", "派大臣站崗", if (a.kingUsed) "大臣站好了" else if (b.unit == BossUnit.STEPS) "挑最短的一步" else "守一晚，下次更痛", "mushroom", "#F2A07E", !a.kingUsed, Modifier.weight(1f)) {
+                vm.exec { allyGuard(b.id)?.let { t -> SoundFx.play(Cue.ALLY); LifaMessenger.say(t, who = "摩爾國王") } }
             }
         }
+        NookButton("換我站前面，先五分鐘", {
+            SoundFx.play(Cue.ALLY)
+            if (b.unit == BossUnit.MINUTES) vm.exec { setTargetBoss(b.id) }
+            vm.startStarter()
+            LifaMessenger.banner("五分鐘，站著就算數。要停隨時可以停。", "起步鐘", "bolt")
+        }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "shield", cue = Cue.ALLY)
     }
 }
 

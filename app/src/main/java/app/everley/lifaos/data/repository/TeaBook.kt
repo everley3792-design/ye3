@@ -20,7 +20,9 @@ data class TeaLine(
     val moon: String = "",
     val date: List<String> = emptyList(),
     val first: Int = 0,
-    /** 其他人的留言：[[A 或 K, 內文]] */ val n: List<List<String>> = emptyList(),
+    /** 路過的留言：[[K（摩爾國王）, 內文]] */ val n: List<List<String>> = emptyList(),
+    /** 只有這一則才用的，你可以回的話 */ val r: List<String> = emptyList(),
+    /** 1：講的就是你，貼出來會標記你 */ val me: Int = 0,
 )
 
 @Serializable data class TeaReply(val k: String, val q: List<String> = emptyList(), val t: List<String> = emptyList())
@@ -29,6 +31,8 @@ data class TeaLine(
 data class TeaPack(
     val posts: List<TeaLine> = emptyList(), val stories: List<TeaLine> = emptyList(),
     val comments: Map<String, List<List<String>>> = emptyMap(), val replies: List<TeaReply> = emptyList(),
+    /** 標籤 → 你可以回的話是哪一類；mineArlo 是用「艾洛」這個身份才會出現的 */
+    val mineOf: Map<String, String> = emptyMap(), val mine: Map<String, List<String>> = emptyMap(), val mineArlo: Map<String, List<String>> = emptyMap(),
     val forms: List<List<String>> = emptyList(), val polls: List<List<String>> = emptyList(), val asks: List<String> = emptyList(),
 )
 
@@ -63,6 +67,18 @@ object TeaBook {
         val ok = hits.filter { (r, n) -> n >= 2 || t.trim().length <= 4 || r.k in setOf("tea", "pets", "bird", "rain", "food") }
         if (ok.isEmpty()) return list.first { it.k == "fallback" }
         return ok.maxWith(compareBy({ it.second + if (it.first.k in order) 2 else 0 }, { -order.indexOf(it.first.k).let { i -> if (i < 0) 99 else i } })).first
+    }
+
+    /** 霖蘅的貼文下面，你可以回的三句：先放只屬於那一則的，再從同一類裡挑。[turn] 每按一次「換三句」加一。 */
+    fun mineFor(p: app.everley.lifaos.data.local.entity.SocialPostEntity, arlo: Boolean, turn: Int): List<String> {
+        val l = if (p.lineId.isBlank()) null else pack.posts.firstOrNull { it.id == p.lineId } ?: pack.stories.firstOrNull { it.id == p.lineId }
+        val kinds = (l?.g ?: p.tags).mapNotNull { pack.mineOf[it] }.distinct()
+        fun of(k: String) = pack.mine[k].orEmpty() + if (arlo) pack.mineArlo[k].orEmpty() else emptyList()
+        val rnd = kotlin.random.Random(p.id.hashCode())
+        // 難過的日子和小船底下，不放開玩笑的句子
+        val soft = kinds.any { it == "low" || it == "boat" }
+        val all = (l?.r.orEmpty() + kinds.flatMap { of(it) }.shuffled(rnd) + if (soft) emptyList() else of("any").shuffled(rnd)).distinct()
+        return if (all.isEmpty()) emptyList() else List(minOf(3, all.size)) { all[(turn * 3 + it) % all.size] }
     }
 
     fun replies(kind: String): List<String> = pack.replies.firstOrNull { it.k == kind }?.t.orEmpty()

@@ -13,14 +13,16 @@ import kotlin.math.min
 data class TeaMeta(val r: RecordEntity) {
     /** review：先給你看過｜auto：自動貼出但標示草稿｜self：全部由你寫 */
     val mode: String get() = r.d("mode").ifBlank { "review" }
-    val arlo: Boolean get() = r.d("arlo") != "0"
     val morel: Boolean get() = r.d("morel") != "0"
     val seenAt: String get() = r.d("seenAt")
     val lastScan: String get() = r.d("lastScan")
     val started: Boolean get() = r.d("started") == "1"
     val name: String get() = r.d("name").ifBlank { "茶話" }
     val theme: String get() = r.d("theme").ifBlank { "paper" }
+    /** 我的生日 */
     val birthday: String get() = r.d("birthday").ifBlank { "04-15" }
+    /** 我們的紀念日；還沒寫就是空的 */
+    val anniv: String get() = r.d("anniv")
     val quiet: Boolean get() = r.d("quiet") == "1"
 }
 
@@ -60,7 +62,7 @@ private suspend fun LifaRepository.addDraft(l: TeaLine, kind: String) {
     val place = db.wonderlandCardDao().getAll().firstOrNull { c -> placeOf(l.a)?.let { it in c.title } == true }?.title.orEmpty()
     val p = SocialPostEntity(
         id = TimeUtil.newId("sp"), author = TeaWho.HER, kind = kind, text = l.t, images = listOf("art:" + l.a), place = if (kind == "post") place else "",
-        tags = if (kind == "post") l.g else emptyList(), state = if (auto) TeaState.LIVE else TeaState.DRAFT, source = "draft", lineId = l.id, seen = false,
+        tags = if (kind == "post") l.g else emptyList(), people = if (l.me == 1 && kind == "post") listOf(who().tea.name) else emptyList(), state = if (auto) TeaState.LIVE else TeaState.DRAFT, source = "draft", lineId = l.id, seen = false,
         at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "", updatedAt = now,
     )
     db.socialPostDao().upsert(p)
@@ -73,14 +75,13 @@ private fun placeOf(art: String): String? = when {
     else -> null
 }
 
-/** 艾洛、國王不是 Tulpa，直接留言；過幾分鐘才出現，比較像真的有人路過。 */
+/** 國王不是 Tulpa，直接留言；過幾分鐘才出現，比較像真的有人路過。 */
 private suspend fun LifaRepository.npcComments(postId: String, lines: List<List<String>>) {
     val m = teaMeta()
     lines.forEachIndexed { i, x ->
-        val who = when (x.getOrNull(0)) { "A" -> TeaWho.ARLO; "K" -> TeaWho.MOREL; else -> return@forEachIndexed }
-        if (who == TeaWho.ARLO && !m.arlo || who == TeaWho.MOREL && !m.morel) return@forEachIndexed
+        if (x.getOrNull(0) != "K" || !m.morel) return@forEachIndexed
         val at = TimeUtil.isoPlusMinutes((1 + i * 3 + random.nextInt(4)).toLong())
-        db.socialCommentDao().upsert(SocialCommentEntity(TimeUtil.newId("sc"), postId, who, x.getOrElse(1) { "" }, source = "npc", at = at, updatedAt = at))
+        db.socialCommentDao().upsert(SocialCommentEntity(TimeUtil.newId("sc"), postId, TeaWho.MOREL, x.getOrElse(1) { "" }, source = "npc", at = at, updatedAt = at))
     }
 }
 
@@ -114,7 +115,9 @@ suspend fun LifaRepository.teaTick() = db.withTransaction {
         if (made == 0) pickLine(TeaBook.pack.stories) { true }?.let { addDraft(it, "story") }
         teaSet("made" to (made + 1).toString())
     }
-    if ("%02d-%02d".format(LocalDate.now().monthValue, LocalDate.now().dayOfMonth) == meta.birthday) teaEventLocked("birthday")
+    val md = "%02d-%02d".format(LocalDate.now().monthValue, LocalDate.now().dayOfMonth)
+    if (md == meta.birthday) teaEventLocked("birthday")
+    if (md == meta.anniv) teaEventLocked("anniv")
 }
 
 /** 生活裡發生了一件事 → 她可能會想貼一則。同一種事一天最多一次，一天最多兩件。 */
@@ -122,7 +125,7 @@ private suspend fun LifaRepository.teaEventLocked(type: String) {
     val m = teaMeta()
     if (m.mode == "self") return
     val ev = m.r.d("ev").split(',').filter { it.isNotBlank() }
-    if (type in ev || ev.size >= 2 && type != "birthday" && type != "commission") return
+    if (type in ev || ev.size >= 2 && type !in setOf("birthday", "anniv", "commission")) return
     if (db.socialPostDao().getAll().count { it.state == TeaState.DRAFT } >= 10) return
     pickLine(TeaBook.pack.posts) { it.on == type }?.let { addDraft(it, "post"); teaSet("ev" to (ev + type).joinToString(",")) }
 }
@@ -219,7 +222,7 @@ fun teaKind(p: SocialPostEntity): String {
     }
 }
 
-/** 你貼文之後：霖蘅擬一句留言等你看，艾洛或國王有時候路過。 */
+/** 你貼文之後：霖蘅擬一句留言等你看，國王有時候路過。 */
 suspend fun LifaRepository.teaReact(post: SocialPostEntity) = db.withTransaction {
     val m = teaMeta()
     val kind = teaKind(post)
@@ -236,7 +239,6 @@ suspend fun LifaRepository.teaReact(post: SocialPostEntity) = db.withTransaction
         }
     }
     val list = mutableListOf<List<String>>()
-    if (m.arlo && random.nextInt(100) < (if (kind == "low") 25 else 45)) (pool("A", kind).ifEmpty { pool("A", "any") }).randomOrNull(random)?.let { list += listOf("A", it) }
     if (m.morel && random.nextInt(100) < (if (kind == "low") 15 else 32)) (pool("K", kind).ifEmpty { pool("K", "any") }).randomOrNull(random)?.let { list += listOf("K", it) }
     npcComments(post.id, list)
 }
@@ -266,7 +268,7 @@ suspend fun LifaRepository.teaSuggest(text: String, kind: String = ""): Pair<Str
     val pool = r.t.filter { it !in recent }.ifEmpty { r.t }
     if (r.k == "crisis") return r.k to pool.take(3)
     // 偶爾先叫你的名字，再說話
-    val call = db.playerStateDao().getPlayer()?.herCall.orEmpty()
+    val call = who().tea.let { it.call.ifBlank { it.name } }
     fun named(t: String) = if (call.isNotBlank() && t.length > 7 && !t.startsWith("…") && !t.startsWith("「") && random.nextInt(4) == 0) "$call，$t" else t
     val more = if (pool.size >= 3) emptyList() else TeaBook.replies("fallback")
     return r.k to (pool.shuffled(random) + more.shuffled(random)).distinct().take(3).map { named(it) }

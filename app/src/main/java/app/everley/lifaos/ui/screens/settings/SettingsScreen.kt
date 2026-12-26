@@ -68,18 +68,17 @@ import kotlinx.coroutines.launch
  * sub：從通知或其他畫面直接打開某一段（backup、affirm、genesis）。
  */
 @Composable
-fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
+fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBack: () -> Unit) {
+    if (sub == "sound") { SoundScreen(vm, open, onBack); return }
     val p = LifaTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val rules by vm.rules.collectAsStateWithLifecycle()
-    val player by vm.player.collectAsStateWithLifecycle()
     val foods = vm.rows("excludedFoods") { it.excludedFoodDao().observeAll() }
     var affSheet by remember { mutableStateOf(sub == "affirm") }
     var genesis by remember { mutableStateOf(sub == "genesis") }
     var pinSheet by remember { mutableStateOf(false) }
-    var profileSheet by remember { mutableStateOf(false) }
     var editFood by remember { mutableStateOf<ExcludedFoodEntity?>(null) }
     var newFood by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -140,7 +139,10 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
         ScreenHeader("設定", "sliders", onBack = onBack)
         ScreenList {
             item { SectionHeader("我") }
-            item { ListRow(player.nickname, subtitle = "簽名：${player.signature}", icon = "person", onClick = { profileSheet = true }) }
+            item {
+                val who by vm.who.collectAsStateWithLifecycle()
+                ListRow(who.all.joinToString("、") { it.name }, subtitle = "名字、頭像、說話的聲音。每一個都是你", icon = "person", onClick = { open("passport") })
+            }
 
             item { SectionHeader("外觀（全部免費）") }
             item {
@@ -156,16 +158,20 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                 }
             }
 
+            item { SectionHeader("聲音") }
+            item {
+                val now by app.everley.lifaos.audio.Soundscape.now.collectAsStateWithLifecycle()
+                ListRow(
+                    "聲音", subtitle = if (!prefs.sound) "App 的喇叭關著" else app.everley.lifaos.audio.SoundFx.tones.firstOrNull { it.first == prefs.sndTone }?.second.orEmpty() + (now?.let { "・現在是「${it.name}」" } ?: "") + "・音量、音色、聽不到的時候",
+                    icon = "sound", onClick = { open("settings/sound") },
+                )
+            }
+
             item { SectionHeader("手感") }
             item {
                 LifaCard {
                     if (prefs.lowStim) Hint("低刺激模式開著，下面每一項還是可以單獨打開。", Modifier.padding(start = 12.dp, bottom = 4.dp))
                     ToggleRow("動畫", prefs.anim, { v -> vm.exec { store.setAnim(v) } }, icon = "sparkle")
-                    ToggleRow("音效", prefs.sound, { v -> vm.exec { store.setSound(v) } }, icon = "sound")
-                    if (prefs.sound) {
-                        ToggleRow("每個 App 有自己的開門聲", prefs.appSounds, { v -> vm.exec { store.setAppSounds(v) } }, icon = "bell")
-                        ToggleRow("雨天的雨聲", prefs.rainSound, { v -> vm.exec { store.setRainSound(v) } }, subtitle = "低電量的日子，首頁會有很小聲的雨。手機靜音或正在放音樂時不會響", icon = "rain")
-                    }
                     ToggleRow("震動", prefs.haptics, { v -> vm.exec { store.setHaptics(v) } }, icon = "bolt")
                     ToggleRow("任天堂手把", prefs.padSwap, { v -> vm.exec { store.setPadSwap(v) } }, subtitle = "打開後，右邊的 A 是確認、下面的 B 是返回", icon = "gamepad")
                     Hint("手把：方向鍵移動、A 確認（按住是選單）、B 返回、X 避難、Y 工具輪、L／R 換分頁。手機橫放會變成左右兩欄。", Modifier.padding(start = 12.dp, top = 6.dp))
@@ -329,6 +335,8 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                 LifaCard {
                     Text("Lifa OS $ver", style = MaterialTheme.typography.titleMedium, color = p.ink)
                     Hint("Everley 專屬版。所有資料只存在這支手機裡，離線也能用。零懲罰：沒有扣分、沒有斷簽、沒有過期。")
+                    val view = androidx.compose.ui.platform.LocalView.current
+                    ListRow("哪裡怪怪的", subtitle = "每一頁長按最上面的標題也叫得出來。自動附上頁名、版本和截圖，由你按分享", icon = "wrench", onClick = { app.everley.lifaos.ui.components.Wrong.ask(view, "設定") })
                     NookButton("這一版多了什麼", { app.everley.lifaos.ui.screens.home.News.put(context, 0); LifaMessenger.banner("放在首頁了，一次看一個。", "設定", "sparkle"); onBack() }, kind = ButtonKind.GHOST, icon = "sparkle")
                     NookButton("重看一次新手導覽", { vm.exec { store.setOnboarded(false) }; onBack() }, kind = ButtonKind.GHOST, icon = "book")
                     NookButton("重新開始島嶼導覽", { vm.guideRestart(); onBack() }, kind = ButtonKind.GHOST, icon = "compass")
@@ -369,7 +377,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
             title = if (prefs.hasPin) "更換 PIN" else "設定 PIN",
             fields = listOf(FieldSpec.Text("pin", "新的 PIN（4–8 位數字）", required = true), FieldSpec.Text("again", "再輸入一次", required = true)),
             initial = mapOf("pin" to "", "again" to ""),
-            onDismiss = { pinSheet = false }, icon = "lock", isNew = false,
+            onDismiss = { pinSheet = false }, icon = "lock", isNew = false, keep = false,
             note = "忘記 PIN 的話，只能清除 App 資料（記得先備份）。",
             onSave = { v ->
                 val pin = v.str("pin").trim()
@@ -379,15 +387,6 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, onBack: () -> Unit) {
                 vm.unlockHaven()
                 null
             },
-        )
-    }
-    if (profileSheet) {
-        CrudSheet(
-            title = "我的名片",
-            fields = listOf(FieldSpec.Text("nickname", "暱稱", required = true), FieldSpec.Text("signature", "簽名"), FieldSpec.Picture("avatar", "頭像", hint = "只存在這台手機和你的備份檔裡")),
-            initial = mapOf("nickname" to player.nickname, "signature" to player.signature, "avatar" to player.avatar),
-            onDismiss = { profileSheet = false }, icon = "person", isNew = false,
-            onSave = { v -> vm.save(player.copy(nickname = v.str("nickname").trim(), signature = v.str("signature").trim(), avatar = v.str("avatar"))); null },
         )
     }
     if (newFood || editFood != null) {

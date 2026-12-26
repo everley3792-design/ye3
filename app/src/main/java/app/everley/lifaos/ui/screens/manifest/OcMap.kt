@@ -116,7 +116,7 @@ private fun ringSpot(i: Int, n: Int): Offset {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) {
+internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, self: Set<String> = emptySet(), onNew: () -> Unit) {
     val p = LifaTheme.colors
     val ctx = LocalContext.current
     val co = rememberCoroutineScope()
@@ -139,7 +139,10 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
     fun at(o: OcEntity): Offset {
         moving[o.id]?.let { return it }
         val s = spots[o.id]
-        val f = if (s != null && s.num > 0) Offset(s.num.toFloat(), s.num2.toFloat()) else ringSpot(here.indexOfFirst { it.id == o.id }.coerceAtLeast(0), here.size)
+        // 我自己站在中間，其他人圍著我
+        val mid = here.firstOrNull { it.id in self }?.id
+        val round = here.filter { it.id != mid }
+        val f = if (s != null && s.num > 0) Offset(s.num.toFloat(), s.num2.toFloat()) else if (o.id == mid && round.isNotEmpty()) Offset(0.5f, 0.48f) else ringSpot(round.indexOfFirst { it.id == o.id }.coerceAtLeast(0), if (mid == null) here.size else maxOf(round.size, 2))
         return Offset(f.x * box.width, f.y * box.height)
     }
     fun hold(v: Offset) = Offset(v.x.coerceIn(faceR + 6, (box.width - faceR - 6).coerceAtLeast(faceR + 7)), v.y.coerceIn(faceR + 6, (box.height - faceR * 1.7f).coerceAtLeast(faceR + 7)))
@@ -205,7 +208,7 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
                                 .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { SoundFx.play(Cue.PICK); on = if (sel) "" else o.id }
                                 .semantics { contentDescription = o.name }.padding(4.dp),
                         ) { Portrait(o.imageUri, size = face - 8.dp, background = p.mix(c, 0.45f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) } }
-                        Text(short(o.name), style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.86f)).padding(horizontal = 8.dp, vertical = 2.dp))
+                        Text(short(o.name) + if (o.id in self) "・我" else "", style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.86f)).padding(horizontal = 8.dp, vertical = 2.dp))
                     }
                 }
                 mids.forEach { (t, m) ->

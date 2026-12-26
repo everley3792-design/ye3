@@ -82,6 +82,13 @@ import app.everley.lifaos.ui.components.snap
 import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.data.repository.Ident
+import app.everley.lifaos.data.repository.Who
+import app.everley.lifaos.data.repository.become
+import app.everley.lifaos.data.repository.dropIdent
+import app.everley.lifaos.data.repository.saveIdent
+import app.everley.lifaos.data.repository.seen
+import app.everley.lifaos.data.repository.who
 import app.everley.lifaos.ui.screens.common.AddHeader
 import app.everley.lifaos.ui.screens.common.Hint
 import app.everley.lifaos.ui.screens.common.ScreenList
@@ -98,11 +105,11 @@ const val ME_CARD = "me_card"
 
 fun statusOf(p: PlayerStateEntity): String = if (p.statusText.isNotBlank() && !TimeUtil.isPast(p.statusUntil.ifBlank { "9999-01-01T00:00:00+08:00" })) p.statusText else ""
 
-/** 換頭像：舊的那張會自動收進「以前的樣子」。 */
-fun LifaViewModel.changeAvatar(ref: String) = exec {
-    val old = database.playerStateDao().getAll().firstOrNull() ?: PlayerStateEntity()
-    if (old.avatar.isNotBlank() && old.avatar != ref) save(RecordEntity(TimeUtil.newId("rc"), Rec.PAST, title = old.nickname, images = listOf(old.avatar), at = TimeUtil.nowIso(), data = mapOf("frame" to old.avatarFrame, "pronoun" to old.pronoun, "since" to old.updatedAt)))
-    save(old.copy(avatar = ref))
+/** 換頭像：舊的那張會自動收進「以前的樣子」。[id] 是哪一個身份，空白就是平常的那一個。 */
+fun LifaViewModel.changeAvatar(ref: String, id: String = "") = exec {
+    val i = who().all.firstOrNull { it.id == id } ?: who().all.first()
+    if (i.avatar.isNotBlank() && i.avatar != ref) save(RecordEntity(TimeUtil.newId("rc"), Rec.PAST, title = i.name, images = listOf(i.avatar), at = TimeUtil.nowIso(), data = mapOf("frame" to i.frame, "pronoun" to i.pronoun, "who" to i.id)))
+    saveIdent(i.copy(avatar = ref))
 }
 
 /** 個人檔案：封面、頭像、名字、今天的我、狀態、名片、以前的樣子。 */
@@ -111,11 +118,18 @@ fun LifaViewModel.changeAvatar(ref: String) = exec {
 fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
     val vm = scope.vm
     val p = LifaTheme.colors
-    val player by vm.player.collectAsStateWithLifecycle()
+    val raw by vm.player.collectAsStateWithLifecycle()
+    val who by vm.who.collectAsStateWithLifecycle()
+    // 正在看哪一個身份；平常就是現在用的那個
+    var view by rememberSaveable { mutableStateOf(scope.sub.substringAfter("id:", "")) }
+    val ident = who.all.firstOrNull { it.id == view } ?: who.app
+    val player = raw.seen(ident)
+    var newIdent by rememberSaveable { mutableStateOf(scope.sub == "new") }
     val title by vm.titleText.collectAsStateWithLifecycle()
     val looks = vm.rows("rec_look") { it.recordDao().observeKind(Rec.LOOK) }
     val past = vm.rows("rec_past") { it.recordDao().observeKind(Rec.PAST) }
     val images = vm.rows("genderImages") { it.genderImageDao().observeAll() }
+    val ocs = vm.rows("ocs") { it.ocDao().observeAll() }
     var avatar by rememberSaveable { mutableStateOf(false) }
     var names by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf(false) }
@@ -130,6 +144,7 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
 
     ScreenList {
         item { tabs() }
+        item(key = "me_who") { IdentRow(who, ident, { i -> view = i.id }, { newIdent = true }) }
         item(key = "me_head") {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(34.dp)).background(p.surface).padding(bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth()) {
@@ -143,6 +158,10 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
                 }
                 Column(Modifier.offset(y = (-38).dp).padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(player.nickname, style = MaterialTheme.typography.headlineMedium, color = p.ink)
+                    Row(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (ident.id == who.app.id) TagChip("平常用這個", icon = "home", accent = hexColor(ident.color))
+                        if (ident.id == who.tea.id) TagChip("茶話用這個", icon = "teacup", accent = hexColor("#4FB3A5"))
+                    }
                     if (player.signature.isNotBlank()) Text(player.signature, style = MaterialTheme.typography.titleSmall, color = p.ink2)
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (player.pronoun.isNotBlank()) TagChip(player.pronoun, accent = p.sakura)
@@ -151,6 +170,10 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
                     }
                     Text(player.bio.ifBlank { "點「名字與介紹」寫一句關於自己的話。" }, style = MaterialTheme.typography.bodyMedium, color = if (player.bio.isBlank()) p.ink3 else p.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
                 }
+                if (ident.id != who.app.id || ident.id != who.tea.id) Row(Modifier.fillMaxWidth().offset(y = (-28).dp).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (ident.id != who.app.id) NookButton("平常也用${ident.name}", { SoundFx.play(Cue.GLOW); vm.exec { become(ident.id, tea = false) }; LifaMessenger.banner("之後 App 叫你${ident.name}", "身份", "leaf") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "home", small = true)
+                    if (ident.id != who.tea.id) NookButton("茶話用${ident.name}", { SoundFx.play(Cue.GLOW); vm.exec { become(ident.id, tea = true) }; LifaMessenger.banner("在茶話裡，霖蘅會叫你${ident.call.ifBlank { ident.name }}", "身份", "teacup") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "teacup", small = true)
+                }
                 Row(Modifier.fillMaxWidth().offset(y = (-24).dp).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("名字與介紹", { names = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true)
                     NookButton(if (now.isBlank()) "放個狀態" else "改狀態", { status = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "bubble", small = true)
@@ -158,40 +181,44 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
                 }
             }
         }
-        item { AddHeader("今天的我", { editLook = RecordEntity(TimeUtil.newId("rc"), Rec.LOOK, at = TimeUtil.nowIso(), sortOrder = looks.size) }, "存一個樣子") }
-        item {
-            LifaCard {
-                Text("今天比較像哪一種？可以每天換，也可以一天換三次。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
-                FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { images.forEach { g -> Chip(g.name, player.genderImageId == g.id, { vm.exec { save(player.copy(genderImageId = g.id)) } }) } }
-                if (looks.isNotEmpty()) Row(Modifier.padding(top = 12.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    looks.forEach { l ->
-                        val on = player.lookId == l.id
-                        Column(
-                            Modifier.width(126.dp).clip(RoundedCornerShape(26.dp)).background(p.mix(hexColor(l.d("color").ifBlank { "#F6C1D0" }), if (on) 0.6f else 0.24f)).then(if (on) Modifier.border(3.dp, p.sel2, RoundedCornerShape(26.dp)) else Modifier)
-                                .clickable { SoundFx.play(Cue.HANGER); wear(vm, player, l) }.padding(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Portrait(l.images.firstOrNull().orEmpty(), size = 64.dp, background = p.surface) { LifaIcon("shirt", null, size = 40.dp) }
-                            Text(l.title, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 6.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            Text(listOf(l.tag, l.d("temper")).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            Text("編輯", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.clickable { editLook = l }.padding(6.dp))
+        item(key = "me_voice") { VoicePick(vm, ident) }
+        // 今天的樣子和以前的頭像跟著平常的那個我
+        if (ident.main) {
+            item { AddHeader("今天的我", { editLook = RecordEntity(TimeUtil.newId("rc"), Rec.LOOK, at = TimeUtil.nowIso(), sortOrder = looks.size) }, "存一個樣子") }
+            item {
+                LifaCard {
+                    Text("今天比較像哪一種？可以每天換，也可以一天換三次。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                    FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { images.forEach { g -> Chip(g.name, player.genderImageId == g.id, { vm.exec { save(raw.copy(genderImageId = g.id)) } }) } }
+                    if (looks.isNotEmpty()) Row(Modifier.padding(top = 12.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        looks.forEach { l ->
+                            val on = player.lookId == l.id
+                            Column(
+                                Modifier.width(126.dp).clip(RoundedCornerShape(26.dp)).background(p.mix(hexColor(l.d("color").ifBlank { "#F6C1D0" }), if (on) 0.6f else 0.24f)).then(if (on) Modifier.border(3.dp, p.sel2, RoundedCornerShape(26.dp)) else Modifier)
+                                    .clickable { SoundFx.play(Cue.HANGER); wear(vm, raw, l) }.padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Portrait(l.images.firstOrNull().orEmpty(), size = 64.dp, background = p.surface) { LifaIcon("shirt", null, size = 40.dp) }
+                                Text(l.title, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 6.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(listOf(l.tag, l.d("temper")).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text("編輯", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.clickable { editLook = l }.padding(6.dp))
+                            }
                         }
                     }
-                }
-                looks.firstOrNull { it.id == player.lookId }?.let { l ->
-                    listOf("頭髮" to l.d("hair"), "穿著" to l.d("outfit"), "氣質" to l.d("temper"), "提醒自己" to l.body).filter { it.second.isNotBlank() }.forEach { (k, v) -> Text("$k：$v", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 6.dp)) }
+                    looks.firstOrNull { it.id == player.lookId }?.let { l ->
+                        listOf("頭髮" to l.d("hair"), "穿著" to l.d("outfit"), "氣質" to l.d("temper"), "提醒自己" to l.body).filter { it.second.isNotBlank() }.forEach { (k, v) -> Text("$k：$v", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 6.dp)) }
+                    }
                 }
             }
-        }
-        item { AddHeader("以前的樣子", null) }
-        item {
-            if (past.isEmpty()) Hint("換頭像的時候，舊的那張會自動收在這裡，旁邊記著日期。")
-            else Row(Modifier.sideScroll().padding(vertical = 8.dp, horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                past.sortedByDescending { it.at }.forEachIndexed { i, r ->
-                    Column(Modifier.rotate(if (i % 2 == 0) -2.4f else 2f).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFFDF4)).clickable { openPast = r }.padding(start = 9.dp, end = 9.dp, top = 9.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Portrait(r.images.firstOrNull().orEmpty(), size = 96.dp, shape = RoundedCornerShape(8.dp), background = p.surface2) { LifaIcon("person", null, size = 50.dp) }
-                        Text(r.title, style = MaterialTheme.typography.labelMedium, color = Color(0xFF5B4636), modifier = Modifier.padding(top = 6.dp))
-                        TimeUtil.dateOf(r.at)?.let { Text("到 ${it.year}/${it.monthValue}/${it.dayOfMonth}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF86725E)) }
+            item { AddHeader("以前的樣子", null) }
+            item {
+                if (past.isEmpty()) Hint("換頭像的時候，舊的那張會自動收在這裡，旁邊記著日期。")
+                else Row(Modifier.sideScroll().padding(vertical = 8.dp, horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    past.sortedByDescending { it.at }.forEachIndexed { i, r ->
+                        Column(Modifier.rotate(if (i % 2 == 0) -2.4f else 2f).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFFDF4)).clickable { openPast = r }.padding(start = 9.dp, end = 9.dp, top = 9.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Portrait(r.images.firstOrNull().orEmpty(), size = 96.dp, shape = RoundedCornerShape(8.dp), background = p.surface2) { LifaIcon("person", null, size = 50.dp) }
+                            Text(r.title, style = MaterialTheme.typography.labelMedium, color = Color(0xFF5B4636), modifier = Modifier.padding(top = 6.dp))
+                            TimeUtil.dateOf(r.at)?.let { Text("到 ${it.year}/${it.monthValue}/${it.dayOfMonth}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF86725E)) }
+                        }
                     }
                 }
             }
@@ -206,18 +233,39 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
         }
     }
 
-    if (avatar) AvatarSheet(player, onDismiss = { avatar = false }, onPick = { vm.changeAvatar(it) }, onFrame = { f -> vm.exec { save(player.copy(avatarFrame = f)) } })
-    if (status) StatusSheet(player, { status = false }) { t, h -> vm.exec { save(player.copy(statusText = t, statusUntil = if (t.isBlank()) "" else TimeUtil.isoPlusHours(h.toLong()))) }; status = false }
+    if (avatar) AvatarSheet(player, onDismiss = { avatar = false }, onPick = { vm.changeAvatar(it, ident.id) }, onFrame = { f -> vm.exec { saveIdent(ident.copy(frame = f)) } })
+    if (status) StatusSheet(player, { status = false }) { t, h -> vm.exec { save(raw.copy(statusText = t, statusUntil = if (t.isBlank()) "" else TimeUtil.isoPlusHours(h.toLong()))) }; status = false }
     if (names) CrudSheet(
         "名字與介紹",
-        listOf(
-            FieldSpec.Text("nickname", "暱稱", hint = "首頁、茶話、名片上的名字", required = true), FieldSpec.Text("signature", "簽名", hint = "照你寫的樣子顯示，不會改字"),
-            FieldSpec.Text("herCall", "霖蘅怎麼叫你"), FieldSpec.Text("appCall", "App 怎麼叫你", hint = "空白就用暱稱"),
-            FieldSpec.Text("pronoun", "稱呼", hint = "她、他、TA，或任何你喜歡的字"), FieldSpec.Text("bio", "一句介紹", multiline = true),
+        listOfNotNull(
+            FieldSpec.Text("nickname", "名字", hint = if (ident.main) "首頁、茶話、名片上的名字" else "這個身份的名字", required = true), FieldSpec.Text("signature", "簽名", hint = if (ident.main) "照你寫的樣子顯示，不會改字" else "空白就和平常的簽名一樣"),
+            FieldSpec.Text("herCall", "霖蘅怎麼叫你"), if (ident.main) FieldSpec.Text("appCall", "App 怎麼叫你", hint = "空白就用名字") else null,
+            FieldSpec.Text("pronoun", "稱呼", hint = "她、他、TA，或任何你喜歡的字"), FieldSpec.Text("bio", "一句介紹", multiline = true), FieldSpec.ColorPick("color", "代表色", IDENT_COLORS),
         ),
-        mapOf("nickname" to player.nickname, "signature" to player.signature, "herCall" to player.herCall, "appCall" to player.appCall, "pronoun" to player.pronoun, "bio" to player.bio),
+        mapOf("nickname" to ident.name, "signature" to ident.sign, "herCall" to ident.call, "appCall" to raw.appCall, "pronoun" to ident.pronoun, "bio" to ident.bio, "color" to ident.color),
         onDismiss = { names = false }, icon = "edit", isNew = false,
-        onSave = { v -> vm.save(player.copy(nickname = v.str("nickname").trim(), signature = v.str("signature").trim(), herCall = v.str("herCall").trim().ifBlank { v.str("nickname").trim() }, appCall = v.str("appCall").trim(), pronoun = v.str("pronoun").trim(), bio = v.str("bio").trim()), "個人檔案"); null },
+        note = if (ident.main) "" else "這是你的另一個名字，不是另一個人。拿掉它，貼文和紀錄都還在。",
+        onSave = { v ->
+            val i = ident.copy(name = v.str("nickname").trim(), sign = v.str("signature").trim(), call = v.str("herCall").trim().ifBlank { v.str("nickname").trim() }, pronoun = v.str("pronoun").trim(), bio = v.str("bio").trim(), color = v.str("color").ifBlank { ident.color })
+            val call = v.str("appCall").trim()
+            vm.exec { saveIdent(i); if (i.main) database.playerStateDao().getPlayer()?.let { save(it.copy(appCall = call)) } }
+            LifaMessenger.banner("收好了：${i.name}", "身份", "check"); null
+        },
+        onDelete = if (ident.main) null else ({ val id = ident.id; view = ""; vm.exec { dropIdent(id) } }),
+    )
+    if (newIdent) CrudSheet(
+        "多一個身份",
+        listOf(
+            FieldSpec.Text("name", "名字", required = true), FieldSpec.Picture("pic", "頭像"), FieldSpec.Text("call", "霖蘅怎麼叫你", hint = "空白就用名字"), FieldSpec.Text("pronoun", "稱呼"), FieldSpec.Text("bio", "一句介紹", multiline = true),
+            FieldSpec.ColorPick("color", "代表色", IDENT_COLORS), FieldSpec.Pick("oc", "是哪一個角色", listOf(Option("", "不對應角色")) + ocs.map { Option(it.id, it.name) }, hint = "選了之後，沒放頭像就用那張角色卡的圖"),
+        ),
+        mapOf("name" to "", "pic" to "", "call" to "", "pronoun" to "", "bio" to "", "color" to IDENT_COLORS[who.all.size % IDENT_COLORS.size], "oc" to ""),
+        onDismiss = { newIdent = false }, icon = "person", note = "同一個你，換一個名字、頭像和聲音。鈴錢、任務和紀錄都是共用的。",
+        onSave = { v ->
+            val i = Ident(TimeUtil.newId("id"), v.str("name").trim(), v.str("pic"), color = v.str("color").ifBlank { IDENT_COLORS[0] }, pronoun = v.str("pronoun").trim(), bio = v.str("bio").trim(), call = v.str("call").trim(), oc = v.str("oc"))
+            vm.exec { saveIdent(i) }; view = i.id
+            LifaMessenger.banner("你好，${i.name}", "身份", "sparkle"); null
+        },
     )
     editLook?.let { l ->
         val isNew = looks.none { it.id == l.id }
@@ -240,14 +288,57 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
                 Portrait(r.images.firstOrNull().orEmpty(), size = 250.dp, shape = RoundedCornerShape(10.dp), background = p.surface2) { LifaIcon("person", null, size = 120.dp) }
                 Text(r.title, style = MaterialTheme.typography.titleLarge, color = Color(0xFF5B4636), modifier = Modifier.padding(top = 10.dp))
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NookButton("換回這張", { vm.changeAvatar(r.images.firstOrNull().orEmpty()); vm.delete(r); openPast = null }, kind = ButtonKind.LEAF, icon = "refresh")
+                    NookButton("換回這張", { vm.changeAvatar(r.images.firstOrNull().orEmpty(), r.d("who")); vm.delete(r); openPast = null }, kind = ButtonKind.LEAF, icon = "refresh")
                     NookButton("不留了", { vm.delete(r); openPast = null }, kind = ButtonKind.GHOST, icon = "x")
                 }
             }
         }
     }
-    cropCover?.let { u -> CropDialog(u, 2.1f, false, { r -> vm.exec { save(player.copy(cover = r)) }; cropCover = null }, { cropCover = null }) }
+    cropCover?.let { u -> CropDialog(u, 2.1f, false, { r -> vm.exec { save(raw.copy(cover = r)) }; cropCover = null }, { cropCover = null }) }
     if (card) CardStage(vm, player, title) { card = false }
+}
+
+private val IDENT_COLORS = listOf("#F49AB5", "#8B9DF2", "#3CC7B5", "#F5A44C", "#77C35B", "#B39CE6", "#5EB9E8", "#EF6F61", "#C98F4E", "#F2B23A")
+
+/** 我的每一個身份排成一列，點了看那一張；最後面可以再加。 */
+@Composable
+private fun IdentRow(who: Who, now: Ident, onPick: (Ident) -> Unit, onAdd: () -> Unit) {
+    val p = LifaTheme.colors
+    Row(Modifier.fillMaxWidth().sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        who.all.forEach { i ->
+            val on = i.id == now.id
+            val f = app.everley.lifaos.ui.screens.tea.faceOf(i)
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(if (on) p.mix(f.color, 0.42f) else p.surface).then(if (on) Modifier.border(3.dp, p.sel2, RoundedCornerShape(50)) else Modifier)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { SoundFx.step(who.all.indexOf(i) + 2); onPick(i) }.padding(start = 5.dp, end = 16.dp, top = 5.dp, bottom = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                app.everley.lifaos.ui.screens.tea.FaceDot(f, 38.dp)
+                Text(i.name, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+        Box(Modifier.size(46.dp).clip(CircleShape).background(p.surface).clickable(role = androidx.compose.ui.semantics.Role.Button) { SoundFx.play(Cue.SHEET_UP); onAdd() }, contentAlignment = Alignment.Center) { LifaIcon("plus", "多一個身份", size = 20.dp, tint = p.ink2) }
+    }
+}
+
+/** 這個身份說話的聲音：六種挑一種，點了就說給你聽。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun VoicePick(vm: LifaViewModel, i: Ident) {
+    val p = LifaTheme.colors
+    val lines = listOf("今天也慢慢來。", "我在這裡喔。", "欸，你聽，是這個聲音。", "先喝一口水吧。")
+    LifaCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            app.everley.lifaos.ui.screens.tea.FaceDot(app.everley.lifaos.ui.screens.tea.faceOf(i), 36.dp)
+            Text("${i.name}的聲音", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(start = 10.dp).weight(1f))
+            Text("點一下就會說話", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+        }
+        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            app.everley.lifaos.audio.Voices.mineAll.forEach { (id, n) ->
+                Chip(n, i.voice == id, { app.everley.lifaos.audio.Voices.say("@v:$id", lines.random(), 12, from = 60); if (i.voice != id) vm.exec { saveIdent(i.copy(voice = id)) } })
+            }
+        }
+    }
 }
 
 /** 換上這個樣子：稱呼、形象、頭像一起換。 */

@@ -79,7 +79,7 @@ fun TeaStory(d: TeaData, who: String) {
         bar.animateTo(1f, tween(((1f - bar.value) * 6500).toInt().coerceAtLeast(1), easing = LinearEasing))
         next()
     }
-    val f = cast.of(x.author)
+    val f = cast.of(x.author, x.asId)
     Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp).graphicsLayer { translationY = pull; alpha = 1f - (pull / 1400f).coerceIn(0f, 0.6f) }.clip(RoundedCornerShape(34.dp)).background(hexColor(x.bg.ifBlank { "#5B4636" }))) {
         if (x.images.isNotEmpty()) {
             Pic(x.images.first(), Modifier.fillMaxSize().blur(26.dp), edge = 220)
@@ -122,7 +122,7 @@ fun TeaStory(d: TeaData, who: String) {
 private fun sendReply(d: TeaData, x: SocialPostEntity, t: String) {
     if (t.isBlank()) return
     SoundFx.play(Cue.MSG_OUT)
-    d.vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), if (x.author == TeaWho.ME) TeaWho.HER else TeaWho.ME, t.trim(), postId = x.id, source = if (x.author == TeaWho.ME) "proxy" else "me", at = TimeUtil.nowIso())) }
+    d.vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), if (x.author == TeaWho.ME) TeaWho.HER else TeaWho.ME, t.trim(), postId = x.id, source = if (x.author == TeaWho.ME) "proxy" else "me", at = TimeUtil.nowIso(), asId = if (x.author == TeaWho.ME) "" else d.who.tea.id)) }
     d.nav.go("chat")
 }
 

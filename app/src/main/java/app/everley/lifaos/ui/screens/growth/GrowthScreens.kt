@@ -301,6 +301,7 @@ fun TitlesScreen(scope: AppScope) {
     val p = LifaTheme.colors
     val parts = vm.rows("titleParts") { it.titlePartDao().observeAll() }
     val player by vm.player.collectAsStateWithLifecycle()
+    val face by vm.face.collectAsStateWithLifecycle()
     val title by vm.titleText.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<TitlePartEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -311,11 +312,11 @@ fun TitlesScreen(scope: AppScope) {
             LifaCard(accent = p.star) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     LifaIcon("crown", null, size = 28.dp, tint = p.inkOf(p.star))
-                    Text(title.ifBlank { player.nickname }, style = MaterialTheme.typography.headlineMedium, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(title.ifBlank { face.nickname }, style = MaterialTheme.typography.headlineMedium, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                         val job = parts.firstOrNull { it.id == player.subJobId }
                         if (job != null) { LifaIcon(job.icon, null, size = 16.dp, tint = p.ink2); Spacer(Modifier.width(4.dp)); Text("${job.text}　·　", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
-                        Text(player.nickname, style = MaterialTheme.typography.labelLarge, color = p.ink2)
+                        Text(face.nickname, style = MaterialTheme.typography.labelLarge, color = p.ink2)
                     }
                 }
             }

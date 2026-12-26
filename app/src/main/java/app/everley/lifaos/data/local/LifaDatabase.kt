@@ -110,7 +110,7 @@ import kotlinx.coroutines.launch
         SocialCommentEntity::class,
         SocialMessageEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -221,7 +221,7 @@ abstract class LifaDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(context.applicationContext, LifaDatabase::class.java, DB_NAME)
                     .addCallback(SeedCallback(context.applicationContext))
-                    .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4)
+                    .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5)
                     .build()
                     .also { instance = it }
             }

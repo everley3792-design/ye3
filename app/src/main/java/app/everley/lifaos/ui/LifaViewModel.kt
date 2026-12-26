@@ -11,6 +11,7 @@ import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Haptics
 import app.everley.lifaos.audio.NoisePlayer
 import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.audio.Soundscape
 import app.everley.lifaos.data.local.entity.*
 import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.data.preferences.NoiseKind
@@ -49,6 +50,11 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
 
     val prefs: StateFlow<UserPrefs> = container.prefs.prefs.state(UserPrefs())
     val player: StateFlow<PlayerStateEntity> = repo.player.state(PlayerStateEntity())
+    private val whoFlow: Flow<Who> = combine(repo.player, db.recordDao().observeKind(Rec.IDENT), db.recordDao().observeKind("meta"), db.ocDao().observeAll()) { p, ids, m, ocs -> Me.who(p, ids, m.firstOrNull { it.id == Me.NOW }, ocs) }
+    /** 我的幾個身份，和現在是哪一個：平常一個，茶話裡一個。 */
+    val who: StateFlow<Who> = whoFlow.state(Who(listOf(Ident(Me.MAIN, "", main = true)), "", ""))
+    /** 現在這個身份看起來的樣子。只拿來顯示名字和頭像，存東西還是用 [player]。 */
+    val face: StateFlow<PlayerStateEntity> = combine(repo.player, whoFlow) { p, w -> p.seen(w.app) }.state(PlayerStateEntity())
     val rules: StateFlow<GameRulesEntity> = repo.rules.state(GameRulesEntity())
     val quests: StateFlow<List<QuestEntity>> = repo.quests.state(emptyList())
     val skills: StateFlow<List<LifeSkillEntity>> = db.lifeSkillDao().observeAll().state(emptyList())
@@ -208,7 +214,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         TimerController.load(app)
         viewModelScope.launch {
             prefs.collect { p ->
-                app.everley.lifaos.audio.Soundscape.use(p)
+                Soundscape.use(p)
                 PicStore.maxEdge = if (p.bigPhotos) 2600 else 1440
                 Haptics.enabled = p.haptics
                 if (p.noise != NoiseKind.OFF && NoisePlayer.playing.value != p.noise) NoisePlayer.play(p.noise)

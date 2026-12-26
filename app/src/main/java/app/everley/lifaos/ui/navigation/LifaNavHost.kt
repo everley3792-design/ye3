@@ -103,11 +103,15 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
     val lastGo = remember { longArrayOf(0L) }
     fun go(r: String) {
         val e = nav.currentBackStackEntry
-        val hubTop = e?.destination?.route == Routes.HUB
+        val here = when (e?.destination?.route) {
+            Routes.HUB -> Routes.hub(e.arguments?.getString(Routes.ARG_HUB).orEmpty(), e.arguments?.getString(Routes.ARG_TAB).orEmpty())
+            Routes.SETTINGS -> Routes.settings(e.arguments?.getString(Routes.ARG_SUB).orEmpty())
+            else -> ""
+        }
         val now = android.os.SystemClock.uptimeMillis()
-        if (hubTop && now - lastGo[0] < 700 && Routes.hub(e?.arguments?.getString(Routes.ARG_HUB).orEmpty(), e?.arguments?.getString(Routes.ARG_TAB).orEmpty()) == r) return
+        if (here == r && (r.startsWith("settings") || now - lastGo[0] < 700)) return
         lastGo[0] = now
-        nav.navigate(r) { if (!r.startsWith("hub/")) launchSingleTop = true }
+        nav.navigate(r) { if (r.startsWith("tea")) launchSingleTop = true }
     }
     val goHome: () -> Unit = { nav.popBackStack(Routes.HOME, inclusive = false) }
     val openApp: (String) -> Unit = { id ->
@@ -155,7 +159,10 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
     val press = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val back: () -> Unit = { press?.onBackPressed() }
     val leave: () -> Unit = { if (!nav.popBackStack()) goHome() }
+    val who by vm.who.collectAsStateWithLifecycle()
+    LaunchedEffect(full, who) { app.everley.lifaos.audio.Voices.mine = (if (full) who.tea else who.app).voice }
     LaunchedEffect(route, currentHub, currentApp) {
+        app.everley.lifaos.util.CrashNote.at(if (full) "茶話" else if (currentHub != null) AppRegistry.get(currentApp)?.name.orEmpty() else if (route.startsWith("settings")) "設定" else "首頁")
         app.everley.lifaos.audio.Soundscape.at(if (full) "tea" else currentHub ?: if (route.startsWith("settings")) "settings" else "home", if (currentHub != null) currentApp else "")
     }
 
@@ -171,7 +178,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                             SideDock(vm, currentHub, inApp, homeBadges["vault"] ?: 0, homeBadges, onHub = { go(Routes.hub(it)) }, open = openApp, onBack = back, onRing = { ring = true }, onHome = goHome)
                         }
                         Column(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().navigationBarsPadding()) {
-                            if (!full && !wide) LifaTopBar(vm, onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onEscape = { openApp("escape") })
+                            if (!full && !wide) LifaTopBar(vm, onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onSound = { openApp("settings/sound") }, onEscape = { openApp("escape") })
                             NavHost(
                                 nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f),
                                 enterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 0.94f) else EnterTransition.None },
@@ -186,7 +193,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                                     Routes.SETTINGS,
                                     arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
                                 ) { e ->
-                                    SettingsScreen(vm, e.arguments?.getString(Routes.ARG_SUB).orEmpty(), onBack = back)
+                                    SettingsScreen(vm, e.arguments?.getString(Routes.ARG_SUB).orEmpty(), openApp, onBack = back)
                                 }
                                 composable(
                                     Routes.TEA,
@@ -261,6 +268,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                 },
             )
             app.everley.lifaos.ui.components.ViewerHost()
+            app.everley.lifaos.ui.components.WrongHost()
             DialogueHost()
             PopupHost(vm)
             OnboardingHost(vm)

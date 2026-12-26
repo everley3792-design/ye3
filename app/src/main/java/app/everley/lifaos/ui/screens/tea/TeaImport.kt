@@ -139,7 +139,7 @@ fun TeaImport(d: TeaData) {
                 if (text in have) return@mapIndexedNotNull null
                 SocialPostEntity(
                     TimeUtil.newId("tp"), author = who, text = text, images = x.pics.mapNotNull { keepPic(ctx, it, parcel) }, tags = TAG.findAll(tail).map { it.groupValues[1] }.distinct().take(8).toList(),
-                    source = if (mine) "me" else "proxy", lineId = "import_" + TimeUtil.todayKey(), at = x.at.ifBlank { TimeUtil.isoAt(Instant.ofEpochMilli(now - i * 60_000L)) }, updatedAt = TimeUtil.nowIso(),
+                    source = if (mine) "me" else "proxy", lineId = "import_" + TimeUtil.todayKey(), at = x.at.ifBlank { TimeUtil.isoAt(Instant.ofEpochMilli(now - i * 60_000L)) }, updatedAt = TimeUtil.nowIso(), asId = if (mine) d.who.tea.id else "",
                 )
             }
         }

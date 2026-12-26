@@ -18,12 +18,12 @@ import kotlinx.serialization.json.jsonObject
  *  - 每個版本只套用一次；已經套過第 8 版的，第 9 版只補 [SINCE_9] 列的新內容，你刪掉的舊項目不會跑回來。
  */
 object ContentPack {
-    const val VERSION = 9
+    const val VERSION = 10
     private const val PREFS = "lifa_content"
     private const val KEY = "pack_version"
     private const val ASSET = "web_default.json"
     private val SINCE_9 = setOf(
-        "np_rainne", "np_arlo", "np_morel", "th_r1", "th_r2", "th_r3", "th_r4", "th_r5", "th_r6", "th_a1", "th_a2", "th_a3", "th_m1", "th_m2", "th_m3",
+        "np_rainne", "np_morel", "th_r1", "th_r2", "th_r3", "th_r4", "th_r5", "th_r6", "th_m1", "th_m2", "th_m3",
         "mr10_1", "mr10_2", "mr10_3", "wl_04", "wl_05", "dg_r1", "gb10_1",
     )
 
@@ -48,7 +48,8 @@ object ContentPack {
         val from = applied(context)
         if (from >= VERSION) return 0
         val w = load(context)
-        val only: Set<String>? = if (from >= 8) SINCE_9 else null
+        // 第 10 版沒有新內容，只是要在改口之前多留一份快照
+        val only: Set<String>? = if (from >= 9) emptySet() else if (from >= 8) SINCE_9 else null
         var added = 0
 
         /** 依 id 與名稱補上缺的項目 */

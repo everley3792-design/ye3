@@ -221,7 +221,7 @@ private fun ChapterTwo(level: Int) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("雪夜茶會", style = MaterialTheme.typography.titleLarge, color = p.ink)
-            Hint(if (level >= 31) "霖蘅、艾洛和國王都到了，你的杯子在中間。" else "31 級開始。霖蘅在燒水，還早，慢慢走。")
+            Hint(if (level >= 31) "霖蘅和國王都到了，你的杯子在中間。" else "31 級開始。霖蘅在燒水，還早，慢慢走。")
         }
     }
 }

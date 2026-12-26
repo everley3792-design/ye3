@@ -189,7 +189,7 @@ private fun Finish(d: TeaData, act: TeaDo, minutes: Int) {
             teaSet("liveStart" to "", "liveMin" to "", "liveAct" to "")
             teaCompany(minutes)
             if (post) {
-                val x = SocialPostEntity(TimeUtil.newId("sp"), TeaWho.ME, "live", text.trim().ifBlank { "一起${act.name}。" }, listOf("art:${act.art}"), tags = listOf("一起待著", act.name), state = TeaState.LIVE, minutes = minutes, at = now)
+                val x = SocialPostEntity(TimeUtil.newId("sp"), TeaWho.ME, "live", text.trim().ifBlank { "一起${act.name}。" }, listOf("art:${act.art}"), tags = listOf("一起待著", act.name), state = TeaState.LIVE, minutes = minutes, at = now, asId = d.who.tea.id)
                 save(x); teaReact(x)
             }
             practiceSkill(act.skill, (minutes / 3).coerceIn(1, 15))

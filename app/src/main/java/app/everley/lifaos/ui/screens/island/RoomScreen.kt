@@ -63,6 +63,7 @@ fun RoomScreen(scope: AppScope) {
     val p = LifaTheme.colors
     val items = vm.rows("roomItems") { it.roomItemDao().observeAll() }
     val player by vm.player.collectAsStateWithLifecycle()
+    val face by vm.face.collectAsStateWithLifecycle()
     var edit by rememberSaveable { mutableStateOf(false) }
     var sel by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf("shop") }
@@ -92,7 +93,7 @@ fun RoomScreen(scope: AppScope) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("${player.nickname} 的小屋", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                    Text("${face.nickname} 的小屋", style = MaterialTheme.typography.titleLarge, color = p.ink)
                     Hint(if (edit) "拖曳移動，點一下選起來" else "擺了 ${furniture.count { it.placed }} 件・收藏 ${furniture.map { it.defId }.distinct().size}/${RoomCatalog.items.size} 種")
                 }
                 NookButton(if (edit) "佈置好了" else "開始佈置", { edit = !edit; sel = "" }, kind = if (edit) ButtonKind.LEAF else ButtonKind.PRIMARY, icon = if (edit) "check" else "edit")

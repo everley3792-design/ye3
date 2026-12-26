@@ -72,8 +72,8 @@ object IslandEvents {
         listOf("聞一個喜歡的味道，聞久一點", "泡一杯熱的，或買一杯熱的", "把一片落葉夾進書裡，拍下來也算"), "ev_osmanthus", 300, 2, "10/1～10/15",
     )
     private val snowTea = IslandEvent(
-        "snowtea", "冬天雪夜茶會", "snow", "#8BB9E8", "艾洛",
-        listOf("外面在下雪。校長小姐泡了一大壺，杯子多放了一個，是你的。", "不用帶東西來，也不用講很多話，坐著就好。", "國王也來了。他帶了椅子，因為他覺得我們的椅子太矮。"),
+        "snowtea", "冬天雪夜茶會", "snow", "#8BB9E8", "霖蘅",
+        listOf("外面在下雪。我泡了一大壺，杯子多放了一個，是你的。", "不用帶東西來，也不用講很多話，坐著就好。", "國王也來了。他帶了椅子，因為他覺得我們的椅子太矮。"),
         listOf("泡一杯熱的，用兩隻手捧著", "關掉大燈，只留一盞小的", "跟霖蘅說一件今天的小事"), "ev_snowtea", 400, 2, "12/21～1/31",
     )
     val all = listOf(xmas, snowTea, newYear, cny, blossom, birdWeek, dragon, iceFest, moon, osmanthus, halloween, anniversary)

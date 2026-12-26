@@ -29,6 +29,8 @@ object Voices {
     )
 
     fun of(who: String): Spec = when {
+        // 試聽：「@v:聲音」直接用那一種
+        who.startsWith("@v:") -> spec(who.drop(3), pace = 42)
         who == ME || who.contains("未來的自己") -> spec(mine, if (who == ME) 1f else 0.94f, 42)
         who.contains("霖蘅") || who.contains("Rainne") || who.contains("綠蔭") -> her
         who.contains("摩爾") || who.contains("國王") -> king

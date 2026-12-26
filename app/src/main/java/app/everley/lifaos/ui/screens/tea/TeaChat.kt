@@ -128,7 +128,7 @@ fun TeaChat(d: TeaData) {
         if (m.author == TeaWho.ME) { if (TeaBook.needsCare(m.text)) care = true else if (TeaBook.wantsDrink(m.text)) boat = true }
         tray = ""
     }
-    fun blank(who: String = if (asHer) TeaWho.HER else TeaWho.ME) = SocialMessageEntity(TimeUtil.newId("sm"), who, source = if (who == TeaWho.HER) "proxy" else "me")
+    fun blank(who: String = if (asHer) TeaWho.HER else TeaWho.ME) = SocialMessageEntity(TimeUtil.newId("sm"), who, source = if (who == TeaWho.HER) "proxy" else "me", asId = if (who == TeaWho.HER) "" else d.who.tea.id)
     fun sendText() { if (text.isNotBlank()) { send(blank().copy(text = text.trim())); text = "" } }
 
     LaunchedEffect(last?.id, last?.text, again) {
@@ -283,7 +283,7 @@ private fun Bubble(m: SocialMessageEntity, d: TeaData, first: Boolean, onLong: (
     val p = LifaTheme.colors
     val cast = LocalCast.current
     val mine = m.author == TeaWho.ME
-    val f = cast.of(m.author)
+    val f = cast.of(m.author, m.asId)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start, verticalAlignment = Alignment.Bottom) {
         if (!mine) { if (first) FaceDot(f, 32.dp) else Spacer(Modifier.width(32.dp)); Spacer(Modifier.width(8.dp)) }
         Box {
@@ -306,7 +306,7 @@ private fun Bubble(m: SocialMessageEntity, d: TeaData, first: Boolean, onLong: (
 private fun SharedPost(post: SocialPostEntity?, modifier: Modifier) {
     val p = LifaTheme.colors
     if (post == null) { Text("這則貼文不在了", modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = p.ink3); return }
-    val f = LocalCast.current.of(post.author)
+    val f = LocalCast.current.of(post.author, post.asId)
     Column(modifier.width(210.dp).padding(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) { FaceDot(f, 24.dp); Text("　${f.name}", style = MaterialTheme.typography.labelLarge, color = p.ink) }
         if (post.images.isNotEmpty()) Pic(post.images.first(), Modifier.size(194.dp).clip(RoundedCornerShape(16.dp)), edge = 480)
@@ -348,7 +348,7 @@ private fun MessageMenu(m: SocialMessageEntity, d: TeaData, onClose: () -> Unit)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (m.text.isNotBlank()) {
                 ListRow("貼到牆上", subtitle = "變成一則貼文", icon = "leaf", onClick = {
-                    d.vm.exec { save(SocialPostEntity(TimeUtil.newId("sp"), m.author, text = m.text, bg = if (m.author == TeaWho.HER) "#CDEBE4" else "#FBD3DE", state = TeaState.LIVE, source = if (m.author == TeaWho.HER) m.source else "me", at = TimeUtil.nowIso())) }
+                    d.vm.exec { save(SocialPostEntity(TimeUtil.newId("sp"), m.author, text = m.text, bg = if (m.author == TeaWho.HER) "#CDEBE4" else "#FBD3DE", state = TeaState.LIVE, source = if (m.author == TeaWho.HER) m.source else "me", at = TimeUtil.nowIso(), asId = m.asId)) }
                     LifaMessenger.banner("貼到牆上了", d.meta.name, "leaf"); onClose()
                 })
                 ListRow("複製", icon = "memo", onClick = { ShareOut.copy(ctx, m.text, d.meta.name); onClose() })
@@ -393,7 +393,7 @@ fun TeaVoices(d: TeaData) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaceDot(f, 34.dp); Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleSmall, color = p.ink); Text(teaAgo(r.at), style = MaterialTheme.typography.labelSmall, color = p.ink3) }
-                            TeaIcon("send", "傳到私訊", mono = true) { d.vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), r.tag, audio = r.refId, seconds = r.num.toInt(), source = if (r.tag == TeaWho.HER) "proxy" else "me", at = TimeUtil.nowIso())) }; d.nav.go("chat") }
+                            TeaIcon("send", "傳到私訊", mono = true) { d.vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), r.tag, audio = r.refId, seconds = r.num.toInt(), source = if (r.tag == TeaWho.HER) "proxy" else "me", at = TimeUtil.nowIso(), asId = if (r.tag == TeaWho.HER) "" else d.who.tea.id)) }; d.nav.go("chat") }
                             TeaIcon("edit", "改名字", mono = true) { rename = r }
                             TeaIcon("x", "拿掉", mono = true) { LifaMessenger.ask("要拿掉「${r.title}」嗎？", listOf("拿掉", "先留著"), d.meta.name) { i -> if (i == 0) d.vm.exec { delete(r) } } }
                         }

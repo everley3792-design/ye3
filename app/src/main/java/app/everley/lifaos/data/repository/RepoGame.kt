@@ -107,7 +107,7 @@ suspend fun LifaRepository.schoolBuild(id: String): SchoolWork? = db.withTransac
 
 // ───────────────────────────── 共鬥 ─────────────────────────────
 
-data class AllyState(val tiny: String, val tinyDone: Boolean, val rainneUsed: Boolean, val arloUsed: Boolean, val times: Int)
+data class AllyState(val tiny: String, val tinyDone: Boolean, val rainneUsed: Boolean, val kingUsed: Boolean, val times: Int)
 
 fun allyOf(r: RecordEntity?): AllyState {
     val t = TimeUtil.todayKey()
@@ -147,7 +147,7 @@ suspend fun LifaRepository.allyFoldDone(bossId: String): Pair<Gain, HitResult?>?
     g to hit
 }
 
-/** 艾洛「換我站前面」：把最短的一步排到最前面，再守一晚：下一次專注傷害 +50%。一天一次。 */
+/** 摩爾國王「派大臣站崗」：把最短的一步排到最前面，或守一晚：下一次專注傷害 +50%。一天一次。 */
 suspend fun LifaRepository.allyGuard(bossId: String): String? = db.withTransaction {
     val b = db.bossDao().getById(bossId) ?: return@withTransaction null
     val r = allyRec(bossId)
@@ -158,10 +158,10 @@ suspend fun LifaRepository.allyGuard(bossId: String): String? = db.withTransacti
         val (done, todo) = b.steps.partition { it.done }
         val short = todo.minByOrNull { it.text.length } ?: return@withTransaction null
         db.bossDao().upsert(b.copy(steps = done + short + (todo - short), updatedAt = TimeUtil.nowIso()))
-        "先做「${short.text}」，這個最短。其他的我看著，它們跑不掉。"
+        "本王看過了，先做「${short.text}」，這個最短。其他的由大臣看著，跑不掉。"
     } else {
         db.buffDao().upsert(BuffEntity(TimeUtil.newId("bf"), "it_mint", "focusDmg", 50.0, "", 1, TimeUtil.nowIso(), TimeUtil.nowIso()))
-        "今晚我站前面，你去睡。下次你坐下來的時候，牠會少一半力氣。"
+        "今晚大臣站崗，你去睡。下次你坐下來的時候，牠會少一半力氣。這是國令。"
     }
 }
 

@@ -114,12 +114,14 @@ fun CrudSheet(
     note: String = "",
     isNew: Boolean = true,
     onDelete: (() -> Unit)? = null,
+    /** 滑掉的時候要不要留草稿；PIN 這種不該留在手機裡的就不留 */
+    keep: Boolean = true,
 ) {
     val p = LifaTheme.colors
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // 打到一半滑掉也不會不見：和原本不一樣的欄位一直留著，下次打開接著寫
     val draft = remember { draftKey(title, fields, initial, isNew) }
-    val left = remember { Drafts.get(draft).filterKeys { k -> fields.any { it.key == k } } }
+    val left = remember { if (!keep) emptyMap<String, Any?>() else Drafts.get(draft).filterKeys { k -> fields.any { it.key == k } } }
     var again by remember { mutableStateOf(left.isNotEmpty()) }
     var round by remember { mutableIntStateOf(0) }
     val values = remember { mutableStateMapOf<String, Any?>().apply { putAll(initial); putAll(left) } }
@@ -160,7 +162,7 @@ fun CrudSheet(
                         Spacer(Modifier.size(14.dp))
                         FieldEditor(f, values[f.key]) { v ->
                             values[f.key] = v; error = null
-                            Drafts.put(draft, values.filter { (k, x) -> !Drafts.same(x, initial[k]) })
+                            if (keep) Drafts.put(draft, values.filter { (k, x) -> !Drafts.same(x, initial[k]) })
                         }
                     }
                 }

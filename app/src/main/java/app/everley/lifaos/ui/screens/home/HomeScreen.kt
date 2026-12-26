@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.launch
 import app.everley.lifaos.ui.components.focusRing
 import app.everley.lifaos.ui.components.squish
+import app.everley.lifaos.ui.components.wrongOnLong
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
@@ -109,6 +110,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val items by vm.itemDefs.collectAsStateWithLifecycle()
     val unread by vm.unreadMail.collectAsStateWithLifecycle()
     val badges by vm.badges.collectAsStateWithLifecycle()
+    val face by vm.face.collectAsStateWithLifecycle()
     val recommended = remember(quests, prefs.energy, locks) {
         GameMath.recommended(quests.filter { it.id !in locks && !it.hidden }, prefs.energy, 3)
     }
@@ -132,9 +134,9 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     fun lampSeen(state: String) = vm.exec { val d = TimeUtil.todayKey(); save(app.everley.lifaos.data.local.entity.RecordEntity("lamp_$d", app.everley.lifaos.data.local.entity.Rec.LAMP, tag = d, state = state, at = TimeUtil.nowIso())) }
 
     ScreenList {
-        item { HeroScene(scope, dt, player.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
+        item { HeroScene(scope, dt, face.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
         if (!wide) item { ClockBox(dt) }
-        item { AffCard(scope, player.appCall.ifBlank { player.nickname }, dt.hour) }
+        item { AffCard(scope, face.appCall.ifBlank { face.nickname }, dt.hour) }
         item(key = "tea") { TeaHomeCard(scope) }
         if (lamp.isNotEmpty()) item(key = "lamp") {
             app.everley.lifaos.ui.screens.care.LampCard(lamp, onLock = { lampSeen("lock"); vm.exec { vm.prefsStore.setCoolingLock(true) }; LifaMessenger.banner("冷靜鎖打開了，想買的先放三天", "冷靜箱", "lock") }, onNo = { lampSeen("no") })
@@ -378,7 +380,7 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
         }
         // 名牌
         Row(
-            Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 8.dp).clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 10.dp, vertical = 3.dp),
+            Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 8.dp).clip(RoundedCornerShape(50)).wrongOnLong("首頁").background(chipBg).padding(horizontal = 10.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(name, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black), color = p.ink)

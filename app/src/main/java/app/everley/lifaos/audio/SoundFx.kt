@@ -188,6 +188,20 @@ object SoundFx {
         exec.execute { fire(key("notes"), gain(SndGroup.TAP) * 0.95f * gain, semi(scale[Math.floorMod(index, scale.size)])) }
     }
 
+    /** 連著彈幾個音（試聽音色用）；剛換的音色要先讀檔，所以等一下再彈。 */
+    fun riff(notes: IntArray, gap: Long = 118, wait: Long = 0) {
+        mark()
+        if (silentNow()) return
+        notes.forEachIndexed { i, n -> exec.schedule({ fire(key("notes"), gain(SndGroup.TAP), semi(scale[Math.floorMod(n, scale.size)])) }, wait + i * gap, TimeUnit.MILLISECONDS) }
+    }
+
+    /** 全部重來一次：把播放器丟掉、重新讀檔（「聽不到？」按了「沒有」的時候）。 */
+    fun reset() = exec.execute {
+        runCatching { pool?.release() }
+        pool = null; slots.clear(); byId.clear(); live.clear(); recent.clear()
+        ensure(); if (warmed) preload()
+    }
+
     private var slot8 = -1
     /** 滑桿走過一格：x 是 0～1 的位置，只在換格的時候叫。 */
     fun slide(x: Float) {

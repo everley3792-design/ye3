@@ -4,6 +4,7 @@ package app.everley.lifaos
 import app.everley.lifaos.data.local.seed.ContentPack
 import android.app.Application
 import android.content.Context
+import app.everley.lifaos.data.repository.oneSelf
 import app.everley.lifaos.di.AppContainer
 import app.everley.lifaos.worker.LifaNotifications
 import app.everley.lifaos.worker.WorkScheduler
@@ -19,6 +20,7 @@ class LifaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        app.everley.lifaos.util.CrashNote.install(this)
         app.everley.lifaos.ui.components.PicStore.init(this)
         app.everley.lifaos.audio.VoiceNotes.init(this)
         app.everley.lifaos.audio.Soundscape.init(this)
@@ -32,12 +34,16 @@ class LifaApp : Application() {
             if (pack in 1 until ContentPack.VERSION) runCatching { container.backup.snapshotTagged("v$pack") }
             ContentPack.apply(this@LifaApp, container.database)
             runCatching { app.everley.lifaos.data.local.seed.PackNext.apply(this@LifaApp, container.repository) }
+            runCatching { oneSelf(this@LifaApp, container.repository) }
             WorkScheduler.scheduleAll(this@LifaApp, container.prefs.current())
             runCatching { app.everley.lifaos.worker.Reminders.reschedule(this@LifaApp) }
         }
     }
 
     companion object {
+        /** 把舊版「另一個艾洛」收掉；開 App 和匯入備份之後都會檢查。 */
+        suspend fun oneSelf(context: Context, repo: app.everley.lifaos.data.repository.LifaRepository): Int = repo.oneSelf(context.assets.open("oneself.json").use { it.readBytes().toString(Charsets.UTF_8) })
+
         fun container(context: Context): AppContainer = (context.applicationContext as LifaApp).container
     }
 }

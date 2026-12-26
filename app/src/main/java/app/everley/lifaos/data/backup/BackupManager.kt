@@ -245,6 +245,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         }
         EverleySeed.ensureCoreRows(repo.database)
         app.everley.lifaos.data.local.seed.ContentPack.afterImport(context, repo.database)
+        runCatching { app.everley.lifaos.LifaApp.oneSelf(context, repo) }
         repo.rollover()
         return report
     }

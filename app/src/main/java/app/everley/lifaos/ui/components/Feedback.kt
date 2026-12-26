@@ -112,7 +112,6 @@ fun whoColor(who: String): Color = when (who) {
     "印章護照" -> Color(0xFFC99A5B)
     "接案帳本" -> Color(0xFFEDC23A)
     "霖蘅", "霖蘅 Rainne", "綠蔭禮儀學堂" -> Color(0xFF7CCABB)
-    "艾洛" -> Color(0xFF9FB0EE)
     "摩爾國王" -> Color(0xFFF2A07E)
     else -> Color(0xFFF5A951)
 }

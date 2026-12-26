@@ -95,8 +95,9 @@ import kotlin.math.sin
 /** 茶話裡的一張臉。 */
 data class Face(val id: String, val name: String, val pic: String, val color: Color, val icon: String, val letter: String = "", val bio: String = "")
 
-class TeaCast(val me: Face, val her: Face, val arlo: Face, val morel: Face) {
-    fun of(id: String): Face = when (id) { TeaWho.ME -> me; TeaWho.HER -> her; TeaWho.ARLO -> arlo; TeaWho.MOREL -> morel; else -> me }
+/** me 是我現在用的身份；以前用別的身份說的話，照當時的名字和頭像顯示。 */
+class TeaCast(val me: Face, val her: Face, val morel: Face, private val mine: (String) -> Face) {
+    fun of(id: String, asId: String? = null): Face = when (id) { TeaWho.HER -> her; TeaWho.MOREL -> morel; else -> if (asId == null) me else mine(asId) }
 }
 
 val LocalCast = compositionLocalOf<TeaCast> { error("no cast") }
@@ -188,10 +189,11 @@ class PostActions(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: PostActions, modifier: Modifier = Modifier, full: Boolean = false) {
+fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: PostActions, modifier: Modifier = Modifier, full: Boolean = false, below: @Composable () -> Unit = {}) {
     val p = LifaTheme.colors
     val cast = LocalCast.current
-    val f = cast.of(post.author)
+    val f = cast.of(post.author, post.asId)
+    val whose = if (post.author == TeaWho.ME) "me:" + post.asId else post.author
     val ctx = LocalContext.current
     var pop by remember(post.id) { mutableIntStateOf(0) }
     val live = comments.filter { it.state == TeaState.LIVE && !isFuture(it.at) }
@@ -204,11 +206,11 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
     Box(modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(bottom = 14.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                FaceDot(f, 42.dp, Modifier.clip(CircleShape).clickable(role = Role.Button) { act.profile(post.author) })
+                FaceDot(f, 42.dp, Modifier.clip(CircleShape).clickable(role = Role.Button) { act.profile(whose) })
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(f.name, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { act.profile(post.author) })
+                        Text(f.name, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { act.profile(whose) })
                         if (post.mood.isNotBlank()) Text("　${post.mood}", style = MaterialTheme.typography.labelSmall, color = p.inkOf(f.color))
                         if (post.pinned) LifaIcon("pin", "置頂", Modifier.padding(start = 6.dp), size = 14.dp)
                     }
@@ -251,6 +253,7 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
                     live.takeLast(2).forEach { c -> CommentLine(c, Modifier.padding(top = 5.dp)) }
                 }
                 if (draft != null) DraftBubble(draft, act, Modifier.padding(top = 10.dp))
+                below()
                 if (post.source == "draft" && post.author == TeaWho.HER && full) Text("這則是 App 照她的設定擬的，你點頭之後貼出。", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 8.dp))
                 if (post.source == "proxy" && full) Text("你代她寫的。", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 8.dp))
             }
@@ -335,7 +338,7 @@ fun PostExtras(post: SocialPostEntity, act: PostActions) {
 @Composable
 fun CommentLine(c: SocialCommentEntity, modifier: Modifier = Modifier) {
     val p = LifaTheme.colors
-    val f = LocalCast.current.of(c.author)
+    val f = LocalCast.current.of(c.author, c.asId)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         FaceDot(f, 22.dp, Modifier.padding(top = 1.dp)); Spacer(Modifier.width(8.dp))
         Text(buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.Black)) { append(f.name) }; append("　"); append(if (c.sticker.isNotBlank()) "（${StickerBook.def(c.sticker)?.word ?: "貼圖"}）" else c.text) }, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)

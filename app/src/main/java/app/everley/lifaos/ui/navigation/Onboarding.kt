@@ -24,7 +24,7 @@ fun OnboardingHost(vm: LifaViewModel) {
     LaunchedEffect(prefs.onboarded) {
         delay(600)
         val cur = vm.prefsStore.current()
-        val name = vm.player.value.nickname.ifBlank { "你" }
+        val name = vm.face.value.nickname.ifBlank { "你" }
         val h = LocalTime.now().hour
         val hi = when { h < 5 -> "夜深了，$name。"; h < 11 -> "早安，$name！"; h < 18 -> "$name，回來啦！"; else -> "晚安，$name。" }
         if (!cur.onboarded) {

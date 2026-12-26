@@ -77,6 +77,9 @@ fun OcScreen(scope: AppScope) {
     val species = vm.rows("species") { it.speciesDao().observeAll() }
     val ocs = vm.rows("ocs") { it.ocDao().observeAll() }
     val ideas = vm.rows("ocIdeas") { it.ocIdeaDao().observeAll() }
+    // 哪一張卡是我自己：護照裡的身份對到的那張
+    val who by vm.who.collectAsStateWithLifecycle()
+    val self = who.all.map { it.oc }.filter { it.isNotBlank() }.toSet()
     val works = vm.rows("rec_artwork") { it.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.ARTWORK) }.filter { it.images.isNotEmpty() }
     var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub == "map" -> "map"; scope.sub.startsWith("pass") || scope.sub == "species" -> "species"; scope.sub == "ideas" -> "ideas"; else -> "oc" }) }
     var pass by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringAfter("pass/", "")) }
@@ -98,13 +101,16 @@ fun OcScreen(scope: AppScope) {
             "oc" -> {
                 item { AddHeader("角色", { newOc = true }) }
                 if (ocs.isEmpty()) item { EmptyState("還沒有角色。", icon = "brush") }
-                ocs.sortedByDescending { it.fav }.forEach { o ->
+                ocs.sortedWith(compareBy({ it.id !in self }, { !it.fav })).forEach { o ->
                     item(key = o.id) {
                         LifaCard(onClick = { editOc = o }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val oc = o.palette.firstOrNull()?.let { hexColor(it) } ?: p.sakura
                                 app.everley.lifaos.ui.components.Portrait(o.imageUri, Modifier.padding(end = 10.dp), size = 56.dp, background = p.mix(oc, 0.4f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(oc)) }
-                                Text(o.name + if (o.fav) " ★" else "", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                                Column(Modifier.weight(1f)) {
+                                    Text(o.name + if (o.fav) " ★" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                                    if (o.id in self) TagChip("我", Modifier.padding(top = 4.dp), icon = "person", accent = p.star)
+                                }
                                 o.palette.take(5).forEach { hx -> Box(Modifier.padding(start = 3.dp).size(16.dp).clip(CircleShape).background(hexColor(hx))) }
                             }
                             val line = listOf(species.firstOrNull { it.id == o.speciesId }?.name.orEmpty(), o.pronouns).filter { it.isNotBlank() }.joinToString("・")
@@ -115,7 +121,7 @@ fun OcScreen(scope: AppScope) {
                     }
                 }
             }
-            "map" -> item(key = "map") { OcBoard(vm, ocs) { newOc = true } }
+            "map" -> item(key = "map") { OcBoard(vm, ocs, self) { newOc = true } }
             "species" -> {
                 item { AddHeader("物種", { newSp = true }) }
                 if (species.isEmpty()) item { EmptyState("還沒有物種。", icon = "leaf") }

@@ -213,7 +213,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 tags = tags.split(' ', '　', ',', '，', '#').map { it.trim() }.filter { it.isNotBlank() }.distinct(), people = people, bg = if (done.isEmpty()) bg else "",
                 card = when (extra) { "temp" -> "temp|今天的心情溫度|${temp.toInt()}"; "ask" -> "ask|${poll.firstOrNull().orEmpty().ifBlank { "想問什麼都可以" }}"; "count" -> "count|${poll.getOrElse(0) { "倒數" }}|${poll.getOrElse(1) { "" }}"; else -> card },
                 poll = if (extra == "poll") poll.map { it.trim() }.filter { it.isNotBlank() }.takeIf { it.size >= 3 }.orEmpty() else emptyList(), stickers = stickers,
-                state = TeaState.LIVE, source = if (asHer) "proxy" else "me", seen = true, at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "",
+                state = TeaState.LIVE, source = if (asHer) "proxy" else "me", seen = true, at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "", asId = if (asHer) "" else d.who.tea.id,
             )
             Drafts.clear(draft)
             d.vm.exec { save(post); if (asHer) teaCompany(2) else if (kind == "post") teaReact(post) }
@@ -229,8 +229,8 @@ fun TeaCompose(d: TeaData, arg: String) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SpeakerSwitch(asHer, { asHer = it }, size = 46.dp)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                    Text(if (asHer) "以${cast.her.name}的身分" else cast.me.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                    Text(if (asHer) "你代她寫，會算進陪伴時間" else "點頭像可以換成她", style = MaterialTheme.typography.labelSmall, color = p.ink3)
+                    if (asHer) Text("以${cast.her.name}的身分", style = MaterialTheme.typography.titleMedium, color = p.ink) else IdentChip(d, Modifier.offset(x = (-6).dp))
+                    Text(if (asHer) "你代她寫，會算進陪伴時間" else "點名字換身份，點頭像換成她", style = MaterialTheme.typography.labelSmall, color = p.ink3)
                 }
             }
             if (again) DraftNote("重新寫") { fill(emptyMap()); Drafts.clear(draft); again = false }
@@ -295,7 +295,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 Label("心情")
                 Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { MOODS.forEach { m -> Chip(m, mood == m, { mood = if (mood == m) "" else m }) } }
                 Label("標記")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { (listOf("艾洛", "摩爾國王") + ocs.map { it.name } + pets.filter { !it.isGroup }.map { it.name }).distinct().take(24).forEach { n -> Chip(n, n in people, { people = if (n in people) people - n else people + n }) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { (listOf(cast.her.name, "摩爾國王") + ocs.map { it.name } + pets.filter { !it.isGroup }.map { it.name }).distinct().take(24).forEach { n -> Chip(n, n in people, { people = if (n in people) people - n else people + n }) } }
                 TeaField(tags, { tags = it }, "標籤，用空白分開", Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(10.dp))

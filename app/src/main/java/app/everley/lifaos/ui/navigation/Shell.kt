@@ -86,9 +86,9 @@ val ENERGY_ICON = mapOf(EnergyMode.LOW to "battery", EnergyMode.STEADY to "leaf"
  * 右邊是鈴錢、扭蛋券、音效開關、逃離現實。每個畫面都在。
  */
 @Composable
-fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifier: Modifier = Modifier, onMeLong: () -> Unit = onMe) {
+fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifier: Modifier = Modifier, onMeLong: () -> Unit = onMe, onSound: () -> Unit = {}) {
     val p = LifaTheme.colors
-    val player by vm.player.collectAsStateWithLifecycle()
+    val player by vm.face.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val images = vm.rows("genderImages") { it.genderImageDao().observeAll() }
     val gi = images.firstOrNull { it.id == player.genderImageId } ?: images.firstOrNull()
@@ -114,9 +114,9 @@ fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifi
         Spacer(Modifier.width(5.dp))
         CurrencyPill("ticket", player.tickets, p.indigo, p.inkOf(p.indigo), Currency.tickets)
         Spacer(Modifier.width(5.dp))
-        SmallRound(if (prefs.sound) "sound" else "mute", if (prefs.sound) "關閉音效" else "開啟音效", p.surface, p.ink) { vm.exec { vm.prefsStore.setSound(!prefs.sound) } }
+        SoundRound(vm, prefs.sound, onSound)
         Spacer(Modifier.width(5.dp))
-        SmallRound("umbrella", "逃離現實 3 分鐘", p.mix(p.ice, 0.22f), p.inkOf(p.ice), onEscape)
+        SmallRound("umbrella", "逃離現實 3 分鐘", p.mix(p.ice, 0.22f), p.inkOf(p.ice), onClick = onEscape)
     }
 }
 
@@ -156,10 +156,21 @@ private fun CurrencyPill(icon: String, value: Int, iconColor: Color, textColor: 
     }
 }
 
+/** 右上角的喇叭：點一下全部安靜，再點一下回來；按住打開聲音設定。 */
 @Composable
-private fun SmallRound(icon: String, label: String, bg: Color, tint: Color, onClick: () -> Unit) {
+private fun SoundRound(vm: LifaViewModel, on: Boolean, onMore: () -> Unit) {
+    val p = LifaTheme.colors
+    SmallRound(if (on) "sound" else "mute", if (on) "關掉聲音，按住打開聲音設定" else "打開聲音，按住打開聲音設定", p.surface, p.ink, onLong = onMore) {
+        // 打開的那一下先放一聲，馬上知道有沒有聲音
+        if (!on) { SoundFx.enabled = true; SoundFx.play(Cue.GLOW) }
+        vm.exec { vm.prefsStore.setSound(!on) }
+    }
+}
+
+@Composable
+private fun SmallRound(icon: String, label: String, bg: Color, tint: Color, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
     Box(
-        Modifier.size(34.dp).clip(CircleShape).background(bg).pressable(onClick).semantics { contentDescription = label },
+        Modifier.size(34.dp).clip(CircleShape).background(bg).pressable(onClick, onLong = onLong).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { LifaIcon(icon, null, size = 22.dp, tint = tint) }
 }
@@ -218,7 +229,7 @@ fun SideDock(
 ) {
     val p = LifaTheme.colors
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val player by vm.player.collectAsStateWithLifecycle()
+    val player by vm.face.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val dt = app.everley.lifaos.ui.screens.common.rememberMinute()
     Column(Modifier.width(262.dp).padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
@@ -236,7 +247,7 @@ fun SideDock(
             CurrencyPill("bells", player.bells, p.orange, p.inkOf(p.wood), Currency.bells)
             CurrencyPill("ticket", player.tickets, p.indigo, p.inkOf(p.indigo), Currency.tickets)
             Spacer(Modifier.weight(1f))
-            SmallRound(if (prefs.sound) "sound" else "mute", if (prefs.sound) "關閉音效" else "開啟音效", p.surface, p.ink) { vm.exec { vm.prefsStore.setSound(!prefs.sound) } }
+            SoundRound(vm, prefs.sound) { open("settings/sound") }
             SmallRound("umbrella", "逃離現實 3 分鐘", p.mix(p.ice, 0.22f), p.inkOf(p.ice)) { open("escape") }
         }
         Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(top = 6.dp), verticalArrangement = Arrangement.Center) {

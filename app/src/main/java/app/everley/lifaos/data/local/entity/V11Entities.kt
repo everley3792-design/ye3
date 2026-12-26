@@ -10,6 +10,7 @@ object Rec {
     // 個人檔案
     const val LOOK = "look"             // 今天的我：一組樣子
     const val PAST = "past"             // 以前的頭像與名字
+    const val IDENT = "ident"           // 我的每一個身份
     // 茶話
     const val FORM = "form"             // 形象卡的回答
     const val VOICE = "voice"           // 聲音筆記
@@ -36,7 +37,7 @@ object Rec {
     const val SCHOOL = "school"         // 學堂重建的房間
     const val DEX = "dex"               // 五本圖鑑
     const val STICKER = "sticker"
-    const val ALLY = "ally"             // 共鬥：霖蘅與艾洛的招式
+    const val ALLY = "ally"             // 共鬥：霖蘅與國王的招式
     const val WISH = "wish"             // 現實裡也想要的家具
     // 學習與日常
     const val EVIDENCE = "evidence"
@@ -83,7 +84,11 @@ data class RecordEntity(
     fun with(vararg pairs: Pair<String, String>): RecordEntity = copy(data = data + pairs)
 }
 
-object TeaWho { const val ME = "me"; const val HER = "her"; const val ARLO = "np_arlo"; const val MOREL = "np_morel" }
+object TeaWho {
+    const val ME = "me"; const val HER = "her"; const val MOREL = "np_morel"
+    /** 舊版把艾洛當成另一個人時用的代號，只剩清理舊資料會用到 */
+    const val ARLO = "np_arlo"
+}
 object TeaState { const val DRAFT = "draft"; const val LIVE = "live"; const val ARCHIVED = "archived"; const val REJECTED = "rejected" }
 
 /** 茶話的貼文、限時動態與「一起待著」。 */
@@ -125,6 +130,8 @@ data class SocialPostEntity(
     val at: String = "",
     val expireAt: String = "",
     val updatedAt: String = "",
+    /** 我的哪一個身份說的；空白就是艾洛（舊的都是） */
+    val asId: String = "",
 )
 
 @Serializable
@@ -142,6 +149,8 @@ data class SocialCommentEntity(
     val lineId: String = "",
     val at: String = "",
     val updatedAt: String = "",
+    /** 我的哪一個身份說的；空白就是艾洛（舊的都是） */
+    val asId: String = "",
 )
 
 @Serializable
@@ -162,4 +171,6 @@ data class SocialMessageEntity(
     val seen: Boolean = true,
     val at: String = "",
     val updatedAt: String = "",
+    /** 我的哪一個身份說的；空白就是艾洛（舊的都是） */
+    val asId: String = "",
 )

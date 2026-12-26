@@ -49,9 +49,11 @@ object Soundscape {
     private val _now = MutableStateFlow<IslandTune?>(null)
     /** 現在正在放的那一段；沒有就是 null */
     val now: StateFlow<IslandTune?> = _now
+    private val _why = MutableStateFlow("")
     /** 為什麼現在沒有音樂（給聲音頁說明用） */
-    @Volatile var why = ""
-        private set
+    val why: StateFlow<String> = _why
+    private var peekAmb = false
+    private var peekTune = false
 
     /** 這些地方要安靜：只留環境音，點按的聲音也小一點。 */
     private val calmHubs = setOf("haven")
@@ -106,6 +108,14 @@ object Soundscape {
     /** 試聽一段（再按一次就停，回到照時間）。 */
     fun trial(id: String) { _trial.value = if (_trial.value == id) "" else id; refresh() }
 
+    private val unpeek = Runnable { peekAmb = false; peekTune = false; refresh() }
+    /** 調音量的時候，就算現在沒有環境音或音樂，也先放幾秒給你聽大小。 */
+    fun peek(music: Boolean) {
+        if (music) peekTune = true else peekAmb = true
+        main.removeCallbacks(unpeek); main.postDelayed(unpeek, 5000)
+        refresh()
+    }
+
     fun refresh() {
         if (Looper.myLooper() != Looper.getMainLooper()) { main.post { refresh() }; return }
         val t = LocalDateTime.now()
@@ -131,12 +141,13 @@ object Soundscape {
         val tune = when {
             stop.isNotEmpty() -> null
             try1 != null -> try1
+            peekTune -> tuneAt(h)
             !prefs.sndMusicOn || prefs.sndMusic < 0.02f || prefs.lowStim -> null
             quietPlace -> null
             else -> tuneAt(h)
         }
-        why = stop.ifEmpty { if (tune != null) "" else if (!prefs.sndMusicOn || prefs.sndMusic < 0.02f) "音樂關著" else if (prefs.lowStim) "低刺激模式不放音樂" else "這裡只留最輕的聲音" }
-        val amb = if (stop.isNotEmpty() || prefs.sndAmb < 0.02f || prefs.lowStim) null else when {
+        _why.value = stop.ifEmpty { if (tune != null) "" else if (!prefs.sndMusicOn || prefs.sndMusic < 0.02f) "音樂關著" else if (prefs.lowStim) "低刺激模式不放音樂" else "這裡只留最輕的聲音" }
+        val amb = if (peekAmb && stop.isEmpty()) (if (rain || h !in 5..9) "rain" else "birds") else if (stop.isNotEmpty() || prefs.sndAmb < 0.02f || prefs.lowStim) null else when {
             rain && prefs.rainSound -> "rain"
             h in 5..9 -> "birds"
             // 蟲鳴只在暖的月份

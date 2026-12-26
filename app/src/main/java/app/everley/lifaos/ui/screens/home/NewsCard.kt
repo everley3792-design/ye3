@@ -47,22 +47,14 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 123
+    const val EDITION = 130
     private val list = listOf(
-        New("fan", "霖蘅的角落", "她的書桌會慢慢變滿。還有泡茶、共筆手札、課本、八音盒和來電。", "tea/corner"),
-        New("tray", "先丟進來", "說一句、打一行、放截圖，之後再分類。別的 App 也能分享進來。", "inbox"),
-        New("rice", "今天吃什麼", "照你的力氣、想花的錢和冰箱裡的東西，抽三個給你選。", "food"),
-        New("mushroom", "睡眠小燈", "開燈、放下手機，床邊會長蘑菇。中途拿起來也不會少。", "sats/lamp"),
-        New("comic", "創作工具箱", "抽配色、四格漫畫框、小說火車、一年的畫冊。", "kit"),
-        New("yarn", "OC 關係圖", "拖一條線把兩個人連起來，寫上誰欠誰一杯茶。", "oc/map"),
-        New("passport", "物種護照", "選好別人可以做什麼，存成一張公開版給人看。", "oc/species"),
-        New("train", "去哪裡", "不用錢又能坐著的地方，還有在自己家住一晚飯店。", "outing"),
-        New("camera", "拍照記帳", "收據先拍起來，金額有力氣再補。", "wallet"),
-        New("basket", "帶舊貼文進來", "OCircle 或別的社群匯出的檔案，照原本的日期排進茶話。貼上文字也可以。", "tea/import"),
-        New("folder", "長按看看", "長按任何一張卡片或 App，會跳出選單，也能放進首頁的資料夾。", ""),
-        New("gamepad", "手把和橫放", "接上藍牙手把，方向鍵移動、A 確認、B 返回；把手機轉橫會變成左右兩欄。", "settings"),
-        New("grid", "桌面小工具", "霖蘅、今天三件、毛孩清單，在設定裡可以直接放到桌面。", "settings"),
-        New("calendar", "日曆會準時叫", "寫了時間的事：毛孩和照顧自己準時叫，其他行程提早一小時。不想要的，在設定關掉。", "calendar"),
+        New("sound", "聽得到了", "點下去都有聲音，每個人說話的聲音也不一樣。音量和音色在這裡調，聽不到會幫你找原因。", "settings/sound"),
+        New("person", "你的每一個名字", "平常一個名字，在茶話裡你是艾洛。都是同一個你，護照裡隨時能換、能再加。", "passport"),
+        New("teacup", "你可以回的話", "霖蘅的貼文下面放了三句，點一下就是你回的。想自己打也行。", "tea"),
+        New("feather", "寫到一半也不怕", "表單、日記、留言滑掉了也會留著，下次打開接著寫。", ""),
+        New("compass", "返回真的是返回", "從哪一頁跳過來，按返回就回到哪一頁，停在剛剛看的地方。", ""),
+        New("wrench", "哪裡怪怪的", "長按任何一頁最上面的標題，就能把那一頁的狀況傳出去。", "settings"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

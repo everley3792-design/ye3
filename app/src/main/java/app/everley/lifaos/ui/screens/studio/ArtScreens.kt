@@ -173,7 +173,7 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
             Text(TimeUtil.friendly(w.at), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp))
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton("貼到茶話", {
-                    val x = SocialPostEntity(TimeUtil.newId("sp"), TeaWho.ME, text = w.body.ifBlank { w.title }, images = w.images, tags = listOf(w.tag), people = listOfNotNull(ocs.firstOrNull { it.id == w.d("oc") }?.name), card = "art|${w.title.ifBlank { "作品" }}|", state = TeaState.LIVE, at = TimeUtil.nowIso())
+                    val x = SocialPostEntity(TimeUtil.newId("sp"), TeaWho.ME, text = w.body.ifBlank { w.title }, images = w.images, tags = listOf(w.tag), people = listOfNotNull(ocs.firstOrNull { it.id == w.d("oc") }?.name), card = "art|${w.title.ifBlank { "作品" }}|", state = TeaState.LIVE, at = TimeUtil.nowIso(), asId = vm.who.value.tea.id)
                     vm.exec { save(x); teaReact(x) }; onClose(); scope.open("tea")
                 }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "teacup")
                 NookButton("幫這張寫貼文", { onClose(); scope.open("desk/post:${w.id}") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "feather")
