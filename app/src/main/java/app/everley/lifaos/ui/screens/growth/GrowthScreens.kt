@@ -38,8 +38,6 @@ import app.everley.lifaos.data.local.entity.RewardSpec
 import app.everley.lifaos.data.local.entity.TitlePartEntity
 import app.everley.lifaos.data.local.entity.VocabCardEntity
 import app.everley.lifaos.data.repository.ClaimOutcome
-import app.everley.lifaos.data.repository.SRS_MAX
-import app.everley.lifaos.data.repository.reviewWord
 import app.everley.lifaos.data.repository.selectTitlePart
 import app.everley.lifaos.ui.RewardPopup
 import app.everley.lifaos.ui.components.ButtonKind

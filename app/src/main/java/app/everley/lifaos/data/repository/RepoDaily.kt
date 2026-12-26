@@ -97,31 +97,6 @@ object SocialMath {
     }
 }
 
-// ───────────────────────────── 單字：每天最多五張 ─────────────────────────────
-
-/** 一天先給幾張；想多看可以自己加 */
-const val SRS_MAX = 12
-suspend fun LifaRepository.srsCount(): Int = db.recordDao().getById("srs")?.takeIf { it.d("day") == TimeUtil.todayKey() }?.num?.toInt() ?: 0
-
-suspend fun LifaRepository.reviewWord(id: String, remembered: Boolean) = db.withTransaction {
-    reviewVocab(id, remembered)
-    val n = srsCount() + 1
-    db.recordDao().upsert(RecordEntity("srs", "meta", num = n.toDouble(), data = mapOf("day" to TimeUtil.todayKey()), updatedAt = TimeUtil.nowIso()))
-}
-
-/** 用 FSRS 排下一次。久沒回來也不會歸零：隔越久還記得，反而會記得更牢。 */
-suspend fun LifaRepository.gradeWord(id: String, grade: Fsrs.Grade): Int = db.withTransaction {
-    val c = db.vocabCardDao().getById(id) ?: return@withTransaction 0
-    val r = db.recordDao().getById("fs_$id")
-    val mem = if (r != null) Fsrs.Mem(r.num, r.num2) else if (c.nextReview.isNotBlank() && c.box > 1) Fsrs.fromBox(c.box) else null
-    val since = r?.at?.takeIf { it.isNotBlank() }?.let { runCatching { java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(it), TimeUtil.today()).toDouble() }.getOrNull() } ?: mem?.s ?: 0.0
-    val m = Fsrs.next(mem, since, grade); val d = Fsrs.days(m, grade)
-    db.recordDao().upsert(RecordEntity("fs_$id", "fsrs", refId = id, num = m.s, num2 = m.d, at = TimeUtil.todayKey(), data = mapOf("n" to "${(r?.d("n")?.toIntOrNull() ?: 0) + 1}")))
-    db.vocabCardDao().upsert(c.copy(box = Fsrs.box(m), nextReview = TimeUtil.today().plusDays(d.toLong()).toString(), updatedAt = TimeUtil.nowIso()))
-    db.recordDao().upsert(RecordEntity("srs", "meta", num = (srsCount() + 1).toDouble(), data = mapOf("day" to TimeUtil.todayKey()), updatedAt = TimeUtil.nowIso()))
-    val g = Gain(); storePlayer(award(loadPlayer(), loadRules(), 5, 0, g).bump("vocabReviews")); skillGain("sk_lang", 4, "複習：${c.word}", null); d
-}
-
 // ───────────────────────────── 塔羅牌陣 ─────────────────────────────
 
 

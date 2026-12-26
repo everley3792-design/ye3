@@ -189,19 +189,6 @@ suspend fun LifaRepository.logMoonRitual(intention: String, ritual: String, note
     return e
 }
 
-// ───────────────────────────── 語言鍊金：單字卡 ─────────────────────────────
-
-/** Leitner 複習：記得 → 升一盒；不記得 → 只退一盒（溫柔版，不會直接打回第 1 盒）。 */
-suspend fun LifaRepository.reviewVocab(id: String, remembered: Boolean) {
-    val c = db.vocabCardDao().getById(id) ?: return
-    val box = if (remembered) min(5, c.box + 1) else max(1, c.box - 1)
-    val days = listOf(1L, 2L, 4L, 7L, 14L)[box - 1]
-    db.vocabCardDao().upsert(c.copy(box = box, nextReview = TimeUtil.today().plusDays(days).toString(), updatedAt = TimeUtil.nowIso()))
-    val g = Gain()
-    storePlayer(award(loadPlayer(), loadRules(), 5, 0, g).bump("vocabReviews"))
-    skillGain("sk_lang", 4, "複習：${c.word}", null)
-}
-
 // ───────────────────────────── 自我照顧（Lv.1 照樣滿分） ─────────────────────────────
 
 suspend fun LifaRepository.logSelfCare(level: Int, itemIds: List<String>): Gain = db.withTransaction {

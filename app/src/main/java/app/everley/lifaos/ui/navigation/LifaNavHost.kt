@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/navigation/LifaNavHost.kt
 package app.everley.lifaos.ui.navigation
 
+import app.everley.lifaos.ui.components.SegTabs
+import app.everley.lifaos.ui.components.ChipOption
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.ui.screens.home.FolderPick
 import app.everley.lifaos.ui.components.QuickItem
@@ -350,7 +352,7 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
             },
         )
         if (mates.size > 1) androidx.compose.foundation.layout.Box(Modifier.foldUp(fold, "mates:$hubId").padding(horizontal = 14.dp, vertical = 2.dp)) {
-            app.everley.lifaos.ui.components.SegTabs(mates.map { app.everley.lifaos.ui.components.ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } })
+            SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } })
         }
         Box(Modifier.foldUp(fold, "intro:$hubId")) { AppIntroCard(current) }
         val motion = LifaTheme.motion
