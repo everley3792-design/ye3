@@ -96,9 +96,11 @@ class Deck(ids: List<String>, seed: Long = System.nanoTime(), private val turn: 
         cards.clear(); cards += out; return from
     }
     /** 抹牌：全部打散，也會有牌轉了頭 */
-    fun smear() { cards.shuffle(r); cards.forEach { if (r.nextInt(5) == 0) it.rev = !it.rev }; val n = cards.count { it.rev }; val want = (cards.size * turn).toInt(); if (n > want * 1.6) cards.filter { it.rev }.shuffled(r).take(n - want).forEach { it.rev = false } }
+    fun smear() { cards.shuffle(r); if (turn <= 0) return; cards.forEach { if (r.nextInt(5) == 0) it.rev = !it.rev }; val n = cards.count { it.rev }; val want = (cards.size * turn).toInt(); if (n > want * 1.6) cards.filter { it.rev }.shuffled(r).take(n - want).forEach { it.rev = false } }
     /** 過手洗：一小疊一小疊搬到前面 */
     fun overhand() { val out = ArrayList<Card>(); var l: List<Card> = cards.toList(); while (l.isNotEmpty()) { val k = minOf(l.size, 3 + r.nextInt(9)); out.addAll(0, l.take(k)); l = l.drop(k) }; cards.clear(); cards += out }
     fun cut(at: Float) { val k = (cards.size * at.coerceIn(0.05f, 0.95f)).toInt(); val t = cards.take(k); val b = cards.drop(k); cards.clear(); cards += b; cards += t }
+    /** 自動洗的時候，停在哪裡也是隨機的 */
+    fun stopAt(): Int = (cards.size * (0.2 + r.nextDouble() * 0.6)).toInt()
     fun take(i: Int): Card = cards.removeAt(i.coerceIn(0, cards.size - 1))
 }

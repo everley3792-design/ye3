@@ -1,6 +1,10 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/spirit/TarotRoom.kt
 package app.everley.lifaos.ui.screens.spirit
 
+import app.everley.lifaos.data.content.TarotLore
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,7 +78,8 @@ fun TarotScreen(scope: AppScope) {
     var seg by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringBefore("/").ifBlank { "daily" }) }; var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringAfter("read/", "")) }
     var spread by remember { mutableStateOf<TarotBook.Spread?>(null) }; var q by rememberSaveable { mutableStateOf("") }; var side by rememberSaveable { mutableStateOf("SELF") }; var with by rememberSaveable { mutableStateOf(false) }
     var card by rememberSaveable { mutableStateOf("") }
-    spread?.let { sp -> TarotTable(cards, sp, own, tint, { spread = null }) { got, rest ->
+    val setR = vm.recs("meta").firstOrNull { it.id == "tarotset" }; var opts by remember { mutableStateOf(false) }
+    spread?.let { sp -> TarotTable(cards, sp, own, tint, TableSet.of(setR), { spread = null }) { got, rest ->
         val h = if (with) rest.randomOrNull() else null
         vm.exec { page = keepReading(sp, q, side, got.map { it.card to it.rev }, h?.let { it.card to it.rev }) }; q = ""; spread = null; SoundFx.play(Cue.PAGE)
     } }
@@ -83,6 +88,7 @@ fun TarotScreen(scope: AppScope) {
     fun start(s: TarotBook.Spread) { if (cards.size < s.spots.size + 1) LifaMessenger.banner("牌庫裡的牌不夠多", "塔羅", "cards") else { SoundFx.play(Cue.OPEN); spread = s } }
     ScreenList {
         item(key = "seg") { ChoiceChipRow(listOf(ChipOption("daily", "每日", "cards"), ChipOption("spread", "牌陣", "grid"), ChipOption("log", "日記", "book", books.size), ChipOption("dex", "圖鑑", "sparkle")), seg, { seg = it }) }
+        if (seg == "daily" || seg == "spread") item(key = "how") { val s = TableSet.of(setR); Row(verticalAlignment = Alignment.CenterVertically) { SegTabs(listOf(ChipOption("auto", "全部幫我"), ChipOption("semi", "只幫我洗"), ChipOption("hand", "自己來")), s.mode, { m -> vm.exec { save((setR ?: RecordEntity("tarotset", "meta")).with("mode" to m)) } }, Modifier.weight(1f)); Spacer(Modifier.width(8.dp)); IconCircleButton("sliders", "洗牌的設定", { opts = true }, size = 46.dp) } }
         val due = books.firstOrNull { it.until.isNotBlank() && it.until <= TimeUtil.today().toString() && it.d("after").isBlank() && it.tag != "one" }
         when (seg) {
             "spread" -> item(key = "spread") { SpreadPick(vm, q, { q = it }, side, { side = it }, with, { with = it }) { start(it) } }
@@ -102,6 +108,21 @@ fun TarotScreen(scope: AppScope) {
                 if (readings.size >= 5) item(key = "stat") { StatCard(readings, by) }
             }
         }
+    }
+    if (opts) TableSheet(vm, setR) { opts = false }
+}
+
+/** 洗幾次、怎麼洗、要不要逆位、多快 */
+@Composable
+private fun TableSheet(vm: LifaViewModel, r: RecordEntity?, onClose: () -> Unit) {
+    val p = LifaTheme.colors; val s = TableSet.of(r); fun put(k: String, v: String) = vm.exec { save((r ?: RecordEntity("tarotset", "meta")).with(k to v)) }
+    @Composable fun head(t: String) { Text(t, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) }
+    TeaSheet(onClose) {
+        Text("洗牌的設定", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("自動洗的時候，牌的順序也是真的一張一張換過，不是先決定好結果。")
+        head("自動洗的方式"); SegTabs(listOf(ChipOption("riffle", "鴿尾"), ChipOption("over", "過手"), ChipOption("smear", "抹牌"), ChipOption("mix", "先抹再洗")), s.way, { put("way", it) })
+        head("洗幾次"); SegTabs(listOf(ChipOption("1", "1"), ChipOption("3", "3"), ChipOption("7", "7"), ChipOption("0", "到我喊停")), "${s.times}", { put("times", it) }); Hint("鴿尾洗七次，一副牌就會很均勻。")
+        head("逆位"); SegTabs(listOf(ChipOption("0.0", "不用"), ChipOption("0.3", "少一點"), ChipOption("0.5", "一半一半")), "${s.turn}", { put("turn", it) })
+        head("速度"); SegTabs(listOf(ChipOption("0.7", "慢慢來"), ChipOption("1.0", "剛好"), ChipOption("1.8", "快一點")), "${s.fast}", { put("fast", it) })
     }
 }
 
@@ -208,7 +229,7 @@ private fun ReadingPage(vm: LifaViewModel, r: RecordEntity, by: Map<String, Taro
         l.forEachIndexed { i, x -> item(key = "c$i") { Meaning(if (l.size == 1) "" else "${i + 1}　${x.spot.name}", x.card, x.rev, sd, own[x.card.id].orEmpty(), readings.count { it.cardId == x.card.id }) } }
         extra.forEachIndexed { i, (c, rv) -> item(key = "e$i") { Meaning("補充牌", c, rv, sd, own[c.id].orEmpty(), 0) } }
         if (extra.size < 3) item(key = "more") { NookButton("哪裡不懂？補一張牌", { val used = l.map { it.card.id }.toSet() + extra.map { it.first.id }; by.values.filter { it.id !in used }.randomOrNull()?.let { c -> SoundFx.play(Cue.FLIP); vm.save(r.with("extra" to (r.d("extra").split(";").filter { it.isNotBlank() } + "${c.id}:${if (Random.nextDouble() < 0.3) 1 else 0}").joinToString(";"))) } }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "plus") }
-        val combo = TarotBook.combo((l.map { it.card.nameEn to it.rev }) + extra.map { it.first.nameEn to it.second })
+        val combo = TarotBook.combo((l.map { it.card.nameEn to it.rev }) + extra.map { it.first.nameEn to it.second }) + TarotLore.themes(l.map { it.card.nameEn } + extra.map { it.first.nameEn })
         if (combo.isNotEmpty()) item(key = "combo") { LifaCard(accent = p.star) { Text("合起來看", style = MaterialTheme.typography.titleMedium, color = p.ink); combo.forEach { Row(Modifier.padding(top = 8.dp)) { LifaIcon("sparkle", null, size = 18.dp); Text(it, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(start = 8.dp)) } } } }
         her?.let { (c, rv) -> item(key = "her") { LifaCard(accent = p.sakura) { Row(verticalAlignment = Alignment.CenterVertically) { TarotCardFace(c, rv, 78.dp, own = own[c.id].orEmpty(), names = false); Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text("霖蘅抽到${c.name}${if (rv) "，倒著的" else ""}", style = MaterialTheme.typography.titleSmall, color = p.ink); Text("「${TarotBook.her(c.nameEn, rv, r.id.hashCode())}」", style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 4.dp)) } }; l.firstOrNull()?.let { Text("她看了看你的${it.card.name}：「${TarotBook.her(it.card.nameEn, it.rev, r.id.hashCode() / 7)}」", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 10.dp)) } } } }
         if (tarotSerious(r.title)) item(key = "care") { CareNote("這是重要的決定，再多問一個人：家人、醫師，或懂這件事的人。", "chat") }
@@ -226,15 +247,22 @@ private fun ReadingPage(vm: LifaViewModel, r: RecordEntity, by: Map<String, Taro
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Meaning(spot: String, c: TarotCardEntity, rev: Boolean, side: TarotBook.Side, own: String, seen: Int) {
-    val p = LifaTheme.colors; val s = TarotBook.side(c.nameEn, side); val suit = TarotBook.suit(c.nameEn)
+    val p = LifaTheme.colors; val lore = remember(c.nameEn) { TarotLore.of(c.nameEn) }; val s = if (rev) lore?.side(side) ?: "" else TarotBook.side(c.nameEn, side); val suit = TarotBook.suit(c.nameEn); var more by rememberSaveable(c.id, spot) { mutableStateOf(false) }
+    val brain by app.everley.lifaos.data.repository.Brain.now.collectAsStateWithLifecycle(); val near = remember(brain, c.id) { if (brain.on) TarotLore.near(c.nameEn, brain.deeds, java.time.LocalDateTime.now()) else null }
     LifaCard {
         if (spot.isNotBlank()) Text(spot, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(bottom = 8.dp))
         Row { TarotCardFace(c, rev, 84.dp, own = own, names = false); Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) { Text(c.name + if (rev) "（逆位）" else "", style = MaterialTheme.typography.titleLarge, color = p.ink); Text(c.nameEn, style = MaterialTheme.typography.labelMedium, color = p.ink3); Text(if (rev) c.reversed else c.upright, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 6.dp)) } }
-        if (s.isNotBlank()) Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(p.surface2).padding(14.dp)) { LifaIcon(side.icon, null, size = 22.dp); Column(Modifier.padding(start = 10.dp)) { Text(side.label, style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(s, style = MaterialTheme.typography.bodyMedium, color = p.ink); if (rev) Text("逆位的時候，把這句話放慢、放輕一點讀，先從自己這一邊開始。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp)) } }
+        lore?.let { Text(if (rev) it.rev else it.up, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 12.dp)) }
+        if (s.isNotBlank()) Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(p.surface2).padding(14.dp)) { LifaIcon(side.icon, null, size = 22.dp); Column(Modifier.padding(start = 10.dp)) { Text(side.label, style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(s, style = MaterialTheme.typography.bodyMedium, color = p.ink) } }
+        near?.let { d -> Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp)).background(p.mix(hexColor(d.kind.color), 0.16f)).padding(14.dp)) { LifaIcon(d.kind.icon, null, size = 22.dp); Column(Modifier.padding(start = 10.dp)) { Text("和你最近有關的地方", style = MaterialTheme.typography.labelMedium, color = p.ink2); Text("${TimeUtil.friendly(d.at.toString())}：${d.title}。把這張牌放在這件事旁邊看看，像不像？", style = MaterialTheme.typography.bodyMedium, color = p.ink) } } }
+        if (more && lore != null) { LoreRow("畫面在說什麼", lore.symbol); LoreRow("身心", if (rev) lore.bodyRev else lore.bodyUp); LoreRow("可以做的一件事", lore.advice); lore.asks.forEach { LoreRow("問自己", it) } }
         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { TagChip(suit?.let { "${it.zh}・${it.element}" } ?: "大牌"); TarotBook.star(c.nameEn).takeIf { it.isNotBlank() }?.let { TagChip(it) }; TarotBook.numberNote(c.nameEn).takeIf { it.isNotBlank() }?.let { TagChip(it) }; if (seen > 1) TagChip("遇過 $seen 次", accent = p.star) }
+        if (lore != null) NookButton(if (more) "收起來" else "看更多", { more = !more; SoundFx.play(if (more) Cue.FOLD_OPEN else Cue.FOLD_CLOSE) }, Modifier.padding(top = 8.dp), kind = ButtonKind.GHOST, small = true)
     }
 }
+@Composable
+private fun LoreRow(t: String, body: String) { val p = LifaTheme.colors; if (body.isNotBlank()) Column(Modifier.padding(top = 12.dp)) { Text(t, style = MaterialTheme.typography.labelLarge, color = p.ink2); Text(body, style = MaterialTheme.typography.bodyMedium, color = p.ink) } }
 
 /** 最近的牌都在說什麼：四種元素的比例、最常來的牌 */
 @Composable
@@ -243,7 +271,13 @@ private fun StatCard(readings: List<TarotReadingEntity>, by: Map<String, TarotCa
     LifaCard { Text("最近 ${l.size} 張牌", style = MaterialTheme.typography.titleMedium, color = p.ink)
         val parts = TarotBook.Suit.entries.map { s -> Triple("${s.zh}（${s.element}）", l.count { TarotBook.suit(it.nameEn) == s }, s.color) } + Triple("大牌", l.count { TarotBook.suit(it.nameEn) == null }, "#8C8AF0"); val max = parts.maxOf { it.second }.coerceAtLeast(1)
         parts.forEach { (n, k, c) -> Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) { Text(n, style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.width(92.dp)); LifaProgressBar(k / max.toFloat(), Modifier.weight(1f), color = hexColor(c)); Text("  $k", style = MaterialTheme.typography.labelLarge, fontFamily = Fredoka, color = p.ink2) } }
-        if (top != null && top.value > 1) Hint("最常來找你的是「${by[top.key]?.name}」，${top.value} 次。", Modifier.padding(top = 8.dp)) }
+        if (top != null && top.value > 1) Hint("最常來找你的是「${by[top.key]?.name}」，${top.value} 次。", Modifier.padding(top = 8.dp))
+        // 一個月的小結：這個月的牌都往哪邊靠，和上個月比起來怎樣
+        fun part(d0: Long, d1: Long) = readings.filter { r -> TimeUtil.dateOf(r.at)?.let { val k = TimeUtil.daysBetween(it, TimeUtil.today()); k in d0..d1 } == true }.mapNotNull { by[it.cardId] }
+        val now = part(0, 30); val was = part(31, 60)
+        if (now.size >= 5) { fun lead(x: List<TarotCardEntity>) = TarotBook.Suit.entries.maxByOrNull { s -> x.count { TarotBook.suit(it.nameEn) == s } }
+            val a = lead(now); val b = lead(was)
+            Text("最近一個月", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 14.dp)); Text("抽了 ${now.size} 張，${a?.zh}最多，都在說${a?.about}。" + (if (was.size >= 5 && b != null && b != a) "上個月是${b.zh}，重心換了。" else "") + TarotLore.themes(now.map { it.nameEn }).firstOrNull()?.let { "\n$it" }.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp)) } }
 }
 
 private fun LazyListScope.dexTab(vm: LifaViewModel, decks: List<TarotDeckEntity>, cards: List<TarotCardEntity>, readings: List<TarotReadingEntity>, own: Map<String, String>, open: (String) -> Unit) {
@@ -256,26 +290,49 @@ private fun LazyListScope.dexTab(vm: LifaViewModel, decks: List<TarotDeckEntity>
 
 @Composable
 private fun DeckRow(vm: LifaViewModel, decks: List<TarotDeckEntity>) {
-    val sel = decks.firstOrNull { it.selected } ?: decks.firstOrNull(); var edit by remember { mutableStateOf<TarotDeckEntity?>(null) }
+    val sel = decks.firstOrNull { it.selected } ?: decks.firstOrNull(); var edit by remember { mutableStateOf<TarotDeckEntity?>(null) }; var put by remember { mutableStateOf<TarotDeckEntity?>(null) }
+    put?.let { DeckImport(vm, it) { put = null } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChoiceChipRow(decks.map { ChipOption(it.id, it.name, "cards") }, sel?.id.orEmpty(), { id -> vm.exec { selectDeck(id) } })
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("新增牌組", { edit = TarotDeckEntity(TimeUtil.newId("td"), "") }, kind = ButtonKind.GHOST, icon = "plus", small = true); sel?.let { d -> NookButton("編輯牌組", { edit = d }, kind = ButtonKind.GHOST, icon = "edit", small = true) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("新增牌組", { edit = TarotDeckEntity(TimeUtil.newId("td"), "") }, kind = ButtonKind.GHOST, icon = "plus", small = true); sel?.let { d -> NookButton("放進牌圖", { put = d }, kind = ButtonKind.GHOST, icon = "image", small = true); NookButton("編輯牌組", { edit = d }, kind = ButtonKind.GHOST, icon = "edit", small = true) } }
     }
     edit?.let { b -> val new = decks.none { it.id == b.id }; CrudSheet(if (new) "新增牌組" else "編輯牌組", listOf(FieldSpec.Text("name", "牌組名稱", required = true), FieldSpec.Text("note", "備註"), FieldSpec.ColorPick("colorHex", "牌背顏色")), mapOf("name" to b.name, "note" to b.note, "colorHex" to b.colorHex), { edit = null }, { v -> vm.save(b.copy(name = v.str("name").trim(), note = v.str("note"), colorHex = v.str("colorHex").ifBlank { b.colorHex }), v.str("name").trim()); null }, icon = "cards", isNew = new, onDelete = if (new) null else ({ vm.delete(b) })) }
+}
+
+/** 把你自己的一整副牌放進來：照順序選照片，從哪一張開始放都可以 */
+@Composable
+private fun DeckImport(vm: LifaViewModel, d: TarotDeckEntity, onClose: () -> Unit) {
+    val p = LifaTheme.colors; val ctx = LocalContext.current; val co = rememberCoroutineScope(); val cards = vm.rows("tarotCards") { it.tarotCardDao().observeAll() }.sortedBy { it.number }; val have = vm.recs(ART).filter { it.refId == d.id }.map { it.tag }.toSet()
+    var from by remember { mutableIntStateOf(0) }; var busy by remember { mutableStateOf("") }; val first = cards.indexOfFirst { it.id !in have }.coerceAtLeast(0); LaunchedEffect(first) { from = first }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(78)) { l -> if (l.isNotEmpty()) co.launch { var n = 0; l.take(cards.size - from).forEachIndexed { i, u -> busy = "放第 ${i + 1} 張……"; kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PicStore.save(ctx, u, 1000) }?.let { f -> val c = cards[from + i]; vm.exec { save(RecordEntity("ta_${d.id}_${c.id}", ART, c.name, images = listOf(f), refId = d.id, tag = c.id)) }; n++ } }; busy = ""; SoundFx.play(Cue.GLOW); LifaMessenger.banner("放好 $n 張了", d.name, "cards") } }
+    TeaSheet(onClose) {
+        Text("把牌圖放進「${d.name}」", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("順序是：大牌 0 到 21，再來權杖、聖杯、寶劍、錢幣，每組 A 到 10、侍者、騎士、皇后、國王。選照片的時候照這個順序點，可以分好幾次放。只存在這支手機裡。")
+        Text("從這張開始", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 14.dp)); Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("minus", "前一張", { if (from > 0) from-- }, size = 46.dp); Text(cards.getOrNull(from)?.let { "${it.number}　${it.name}" } ?: "", style = MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)); IconCircleButton("plus", "後一張", { if (from < cards.size - 1) from++ }, size = 46.dp) }
+        Hint(if (busy.isNotBlank()) busy else "已經放了 ${have.size} 張，還沒放的會用原本的圖。"); NookButton("選照片", { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "image", big = true, enabled = busy.isBlank())
+        if (have.isNotEmpty()) NookButton("全部換回原本的圖", { vm.exec { have.forEach { database.recordDao().deleteById("ta_${d.id}_$it") } } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "undo")
+    }
 }
 
 /** 一張牌自己的頁面：四個面向、可以換成自己畫的圖、改牌義 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CardPage(vm: LifaViewModel, c: TarotCardEntity, deck: String, own: String, readings: List<TarotReadingEntity>, onBack: () -> Unit) {
-    val p = LifaTheme.colors; BackHandler { onBack() }; val tilt = rememberTilt(); var rev by remember { mutableStateOf(false) }; var edit by remember { mutableStateOf(false) }
+    val p = LifaTheme.colors; BackHandler { onBack() }; val tilt = rememberTilt(); var rev by remember { mutableStateOf(false) }; var edit by remember { mutableStateOf(false) }; val saved = vm.recs("tarot_note").firstOrNull { it.refId == c.id }; var note by remember(c.id, saved?.id) { mutableStateOf(saved?.body.orEmpty()) }
     val turn by animateFloatAsState(if (rev) 180f else 0f, spring(0.6f, 200f), label = "rev"); val pick = rememberPhotoPick { vm.save(RecordEntity("ta_${deck}_${c.id}", ART, c.name, images = listOf(it), refId = deck, tag = c.id), "這張牌的新圖") }
     ScreenList {
         item(key = "h") { Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "回到圖鑑", onBack, size = 46.dp); Text(c.name, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 12.dp)); IconCircleButton("edit", "改牌義", { edit = true }, size = 46.dp) } }
         item(key = "card") { Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Box(Modifier.graphicsLayer { rotationZ = turn; rotationY = tilt.x * 10f; cameraDistance = 14f * density; shadowElevation = 24f; shape = RoundedCornerShape(24.dp) }.clickable(onClickLabel = "轉過來") { rev = !rev; SoundFx.play(Cue.TURN) }) { TarotCardFace(c, false, 220.dp, Modifier.glare { tilt.x }, own) } } }
         item(key = "m") { LifaCard { FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { c.keywords.forEach { TagChip(it) } }; Text("正位", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp)); Text(c.upright, style = MaterialTheme.typography.bodyLarge, color = p.ink); Text("逆位", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp)); Text(c.reversed, style = MaterialTheme.typography.bodyLarge, color = p.ink)
             val n = readings.count { it.cardId == c.id }; Hint(if (n == 0) "還沒有遇見過。" else "遇見過 $n 次，最近一次是${readings.filter { it.cardId == c.id }.maxOf { it.at }.let { TimeUtil.friendly(it) }}。", Modifier.padding(top = 10.dp)) } }
-        item(key = "s") { LifaCard { TarotBook.Side.entries.forEach { s -> val t = TarotBook.side(c.nameEn, s); if (t.isNotBlank()) Row(Modifier.padding(vertical = 7.dp)) { LifaIcon(s.icon, null, size = 24.dp); Column(Modifier.padding(start = 12.dp)) { Text(s.label, style = MaterialTheme.typography.labelLarge, color = p.ink2); Text(t, style = MaterialTheme.typography.bodyMedium, color = p.ink) } } }; TarotBook.star(c.nameEn).takeIf { it.isNotBlank() }?.let { Hint("星象：$it　${TarotBook.suit(c.nameEn)?.let { s -> "元素：${s.element}" }.orEmpty()}", Modifier.padding(top = 6.dp)) } } }
+        val lore = TarotLore.of(c.nameEn)
+        if (lore != null) { item(key = "sym") { LifaCard(accent = p.indigo) { Text("畫面在說什麼", style = MaterialTheme.typography.titleMedium, color = p.ink); Text(lore.symbol, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 6.dp)); Hint(listOf(TarotBook.suit(c.nameEn)?.let { "${it.zh}屬${it.element}，管${it.about}" } ?: "大阿爾克那：人生比較大的那一段", TarotBook.star(c.nameEn), TarotBook.numberNote(c.nameEn)).filter { it.isNotBlank() }.joinToString("。"), Modifier.padding(top = 6.dp)) } }
+            item(key = "pos") { SegTabs(listOf(ChipOption("up", "正位"), ChipOption("rev", "逆位")), if (rev) "rev" else "up", { rev = it == "rev"; SoundFx.play(Cue.TURN) }) }
+            item(key = "s") { LifaCard { Text(if (rev) lore.rev else lore.up, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+                (TarotBook.Side.entries.map { s -> Triple(s.icon, s.label, if (rev) lore.side(s) else TarotBook.side(c.nameEn, s)) } + Triple("soap", "身心", if (rev) lore.bodyRev else lore.bodyUp)).forEach { (ic, n, t) -> if (t.isNotBlank()) Row(Modifier.padding(top = 12.dp)) { LifaIcon(ic, null, size = 24.dp); Column(Modifier.padding(start = 12.dp)) { Text(n, style = MaterialTheme.typography.labelLarge, color = p.ink2); Text(t, style = MaterialTheme.typography.bodyMedium, color = p.ink) } } } } }
+            item(key = "do") { LifaCard(accent = p.star) { Text("可以做的一件事", style = MaterialTheme.typography.titleMedium, color = p.ink); Text(lore.advice, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 4.dp)); lore.asks.forEach { a -> Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) { Text(a, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.weight(1f)); NookButton("寫下來", { note = (note.trim() + "\n" + a + "\n").trimStart() }, kind = ButtonKind.GHOST, small = true) } } } }
+            val mates = TarotLore.mates(c.nameEn); if (mates.isNotEmpty()) item(key = "mates") { val all = vm.rows("tarotCards") { it.tarotCardDao().observeAll() }; LifaCard { Text("和這些牌一起出現，意思會加重", style = MaterialTheme.typography.titleMedium, color = p.ink); Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { mates.mapNotNull { m -> all.firstOrNull { it.nameEn == m } }.forEach { TarotCardFace(it, false, 66.dp) } }; TarotLore.themes(listOf(c.nameEn, mates[0])).forEach { Hint(it, Modifier.padding(top = 8.dp)) } } } }
+        item(key = "note") { LifaCard { Text("我對這張牌的筆記", style = MaterialTheme.typography.titleMedium, color = p.ink); TeaField(note, { note = it }, "第一次看到它的時候想到什麼？", Modifier.fillMaxWidth().padding(top = 8.dp), lines = 3); NookButton("記下來", { vm.save(RecordEntity("tn_${c.id}", "tarot_note", c.name, note.trim(), refId = c.id, at = TimeUtil.nowIso()), "牌的筆記") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "check") } }
+        val met = readings.filter { it.cardId == c.id }.sortedByDescending { it.at }.take(6); if (met.isNotEmpty()) item(key = "met") { LifaCard { Text("它來過的時候", style = MaterialTheme.typography.titleMedium, color = p.ink); met.forEach { m -> Text("・${TimeUtil.friendly(m.at)}${if (m.reversed) "（逆位）" else ""}　${m.question.ifBlank { "每日一牌" }}", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 6.dp)) } } }
         item(key = "own") { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("換成我畫的", { pick() }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "image"); if (own.isNotBlank()) NookButton("換回原本的", { vm.exec { database.recordDao().deleteById("ta_${deck}_${c.id}") } }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "undo") } }
     }
     if (edit) CrudSheet("編輯牌義", listOf(FieldSpec.Text("name", "名稱", required = true), FieldSpec.Lines("keywords", "關鍵字"), FieldSpec.Text("upright", "正位", multiline = true), FieldSpec.Text("reversed", "逆位", multiline = true)), mapOf("name" to c.name, "keywords" to c.keywords, "upright" to c.upright, "reversed" to c.reversed), { edit = false }, { v -> vm.save(c.copy(name = v.str("name").trim(), keywords = v.list("keywords"), upright = v.str("upright"), reversed = v.str("reversed")), v.str("name").trim()); null }, icon = "cards", isNew = false)

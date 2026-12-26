@@ -30,6 +30,7 @@ class LifaApp : Application() {
         app.everley.lifaos.data.repository.TeaBook.init(this)
         app.everley.lifaos.data.content.LifeBook.init(this)
         app.everley.lifaos.ink.Docs.init(this)
+        app.everley.lifaos.data.content.TarotLore.source = { assets.open("tarot_book.txt").bufferedReader().use { it.readText() } }
         app.everley.lifaos.data.content.WitchBook.source = { assets.open("witch.txt").bufferedReader().use { it.readText() } }
         app.everley.lifaos.data.content.EnglishPack.source = { assets.open("english.txt").bufferedReader().use { it.readText() } }
         container = AppContainer(this)
