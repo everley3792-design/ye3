@@ -32,6 +32,8 @@ object Reminders {
     private const val ID_TEA = 6900
 
     class Due(val r: RecordEntity, val at: LocalDateTime)
+    /** 不是自己設的、排好日子響一次的那幾種 */
+    private val PINGS = setOf("bill", "stock", "paper", "bday")
 
     private fun times(r: RecordEntity): List<LocalTime> = r.d("times").split(',', '\n').mapNotNull { t -> runCatching { LocalTime.parse(t.trim().padStart(5, '0')) }.getOrNull() }.distinct().sorted()
 
@@ -43,7 +45,7 @@ object Reminders {
             return when (d) { day.minusDays(1) -> listOf(d.atTime(20, 0)); day -> listOf(d.atTime((times(r).firstOrNull() ?: LocalTime.of(11, 0)).minusHours(2).let { if (it.hour < 7) LocalTime.of(7, 0) else it })); else -> emptyList() }
         }
         // 「等一下提醒我」：只響一次
-        if (r.tag == "once" || r.tag == "bill" || r.tag == "stock") return if (r.d("date") == d.toString()) times(r).map { d.atTime(it) } else emptyList()
+        if (r.tag == "once" || r.tag in PINGS) return if (r.d("date") == d.toString()) times(r).map { d.atTime(it) } else emptyList()
         val days = r.d("days").split(',').filter { it.isNotBlank() }
         if (days.isNotEmpty() && d.dayOfWeek.value.toString() !in days) return emptyList()
         return times(r).map { d.atTime(it) }
@@ -58,7 +60,10 @@ object Reminders {
         fun ping(id: String, tag: String, title: String, body: String, d: LocalDate) = RecordEntity(id, Rec.REMIND, title = title, body = body, tag = tag, at = "").with("date" to d.toString(), "times" to "10:00")
         val bills = dao.getKind(Rec.BILL).filter { it.state != "off" }.map { b -> val d = BillMath.next(b, today); ping("bill-${b.id}", "bill", "${b.title}要繳了", "${d.monthValue} 月 ${d.dayOfMonth} 日之前" + if (b.num > 0) "，${app.everley.lifaos.data.repository.GameMath.formatNt(b.num.toLong())}" else "", d.minusDays(BillMath.AHEAD)) }
         val low = mine.mapNotNull { r -> if (r.tag != "med" || r.state == "off") null else MedMath.until(r, cares, today)?.let { ping("stock-${r.id}", "stock", "${r.title}剩 ${MedMath.LOW} 天份", "這幾天去拿新的", it.minusDays(MedMath.LOW)) } }
-        return mine + bills + low
+        // 重要的東西放在鎖後面，通知也不寫是哪一份
+        val papers = dao.getKind(Rec.PAPER).mapNotNull { r -> runCatching { LocalDate.parse(r.d("until")) }.getOrNull()?.let { r to it } }.flatMap { (r, d) -> listOf(30L, 7L).map { n -> ping("paper-${r.id}-$n", "paper", "有一份重要的東西快到期", "還有 $n 天，點開看是哪一份", d.minusDays(n)) } }
+        val bdays = dao.getKind(Rec.FRIEND).mapNotNull { f -> app.everley.lifaos.data.repository.Drawers.birthday(f.d("bday"), today)?.let { ping("bday-${f.id}", "bday", "今天是${f.title}的生日", "傳一句也很好", it) } }
+        return mine + bills + low + papers + bdays
     }
 
     fun next(list: List<RecordEntity>, from: LocalDateTime): Due? = (0L..60L).firstNotNullOfOrNull { i -> val d = from.toLocalDate().plusDays(i); list.flatMap { r -> on(r, d).filter { it.isAfter(from) }.map { Due(r, it) } }.minByOrNull { it.at } }
@@ -150,13 +155,13 @@ object Reminders {
     private fun post(c: Context, r: RecordEntity, at: LocalDateTime, hide: Boolean) {
         val id = ID_BASE + (r.id.hashCode() and 0x1FF)
         val visit = r.tag == "visit"
-        val quiet = visit || r.tag == "bill" || r.tag == "stock"
+        val quiet = visit || r.tag in PINGS
         val key = logId(r, at)
         val b = NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setOnlyAlertOnce(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentTitle(if (hide) "Lifa" else if (visit) "回診提醒" else r.title)
             .setContentText(if (hide) "有一件小事要記得" else if (visit) "${if (r.d("date") == at.toLocalDate().toString()) "今天" else "明天"} ${r.d("times")}　${r.title}" else r.body.ifBlank { "時間到了" })
             .setVisibility(if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
-            .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = if (r.tag == "bill") "wallet" else "remind", requestCode = id))
+            .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = when (r.tag) { "bill" -> "wallet"; "paper" -> "papers"; "bday" -> "people/friends"; else -> "remind" }, requestCode = id))
         if (!quiet) {
             b.addAction(0, "記好了", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_DONE, id, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))
             b.addAction(0, "晚點再說", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_LATER, id + 1000, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))
