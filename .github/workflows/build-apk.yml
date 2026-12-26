@@ -104,10 +104,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # 保留幾個舊版給模擬器測升級路徑：7.0.0（資料庫 1）、10.0.0（內容包 8）、10.1.0（資料庫 3）、11.3.0（資料庫 4）、12.1.0（內容包 3）、12.3.0（還有另一個艾洛）
+          # 保留幾個舊版給模擬器測升級路徑：7.0.0（資料庫 1）、10.0.0（內容包 8）、10.1.0（資料庫 3）、11.3.0（資料庫 4）、12.1.0（內容包 3）、12.3.0（還有另一個艾洛）、13.0.0（資料庫 5）
           # 目前 Release 上的 LifaOS-native.apk 就是「上一版」，清單裡第一個還沒存過的版本就用它
           HAVE=$(gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null || true)
-          for v in 7.0.0 10.0.0 10.1.0 11.3.0 12.1.0 12.3.0; do
+          for v in 7.0.0 10.0.0 10.1.0 11.3.0 12.1.0 12.3.0 13.0.0; do
             if ! echo "$HAVE" | grep -qx "LifaOS-native-$v.apk"; then
               if gh release download native-latest -p LifaOS-native.apk -O "LifaOS-native-$v.apk" 2>/dev/null; then gh release upload native-latest "LifaOS-native-$v.apk"; fi
               break
@@ -132,7 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || contains(github.event.head_commit.message, '[smoke:last]') && '["last"]' || '["full"]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || contains(github.event.head_commit.message, '[smoke:last]') && '["last"]' || contains(github.event.head_commit.message, '[smoke:v131]') && '["v131"]' || contains(github.event.head_commit.message, '[smoke:ship]') && '["v131","aged"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -153,12 +153,13 @@ jobs:
           gh release download native-latest -p LifaOS-native-11.3.0.apk || true
           gh release download native-latest -p LifaOS-native-12.1.0.apk || true
           gh release download native-latest -p LifaOS-native-12.3.0.apk || true
+          gh release download native-latest -p LifaOS-native-13.0.0.apk || true
 
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
           SMOKE_PART: ${{ matrix.part }}
-          SMOKE_ZIP: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
+          SMOKE_ZIP: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]') || contains(github.event.head_commit.message, '[smoke:v131]') || contains(github.event.head_commit.message, '[smoke:ship]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
         with:
           api-level: ${{ matrix.part == 'aged' && 28 || 34 }}
           arch: x86_64
@@ -172,7 +173,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          Z: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
+          Z: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]') || contains(github.event.head_commit.message, '[smoke:v131]') || contains(github.event.head_commit.message, '[smoke:ship]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
         run: |
           [ -f "$Z" ] || { [ -d smoke ] && zip -qr "$Z" smoke; } || true
           if [ -f "$Z" ]; then gh release upload native-latest "$Z" --clobber; fi

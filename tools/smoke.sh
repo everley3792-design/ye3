@@ -57,12 +57,12 @@ hush() { for _ in $(seq 1 "${1:-14}"); do adb shell input tap 540 640; sleep 0.7
 
 # ───────── 升級路徑：一路從舊版裝上來，資料要留著 ─────────
 upgrade() {
-  if [ "$MODE" != last ] && [ -f LifaOS-native-7.0.0.apk ]; then   # 資料庫版本 1
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-7.0.0.apk ]; then   # 資料庫版本 1
     adb install -r LifaOS-native-7.0.0.apk
     adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
     adb shell am start -n $PKG/.MainActivity; sleep 25; adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
+  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
     adb install -r LifaOS-native-10.0.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 30; hush 20
     go tulpa 6; shot 00_before_tulpa
@@ -70,13 +70,13 @@ upgrade() {
     echo "logged forcing in 10.0.0: $OK"; sleep 3; shot 00_before_tulpa_logged
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
+  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
     adb install -r LifaOS-native-10.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14
     go tulpa 5; shot 00_before101_tulpa; go wallet 4; shot 00_before101_wallet
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != last ] && [ -f LifaOS-native-11.3.0.apk ]; then   # 資料庫版本 4：寫一則貼文，更新後要還在
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-11.3.0.apk ]; then   # 資料庫版本 4：寫一則貼文，更新後要還在
     adb install -r LifaOS-native-11.3.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 26
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "keepme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
@@ -84,7 +84,7 @@ upgrade() {
     go wallet 4; shot 00_before113_wallet
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != last ] && [ -f LifaOS-native-12.1.0.apk ]; then   # 再寫一則，更新後兩則都要在
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-12.1.0.apk ]; then   # 再寫一則，更新後兩則都要在
     adb install -r LifaOS-native-12.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 20
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "stayme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
@@ -364,7 +364,7 @@ wrap() {
   go sanctuary; hush 6; go sanctuary; tap_text "鬱期" || echo "MISS mood"; sleep 4; calm 6; shot 98_mood_ask; tap_text "維持現在" || tap_text "切到低電量"; sleep 2; calm 4; take
   if [ "$MODE" != old ]; then
     folder
-    go settings; scroll_tap "清空紀錄重新開始"; sleep 2; shot 99_wipe_ask; tap_text "清空並重新開始" || echo "MISS wipe"; sleep 6; shot 99_wipe_done
+    go home 2; calm 4; take; sleep 6; take; go settings; scroll_tap "清空紀錄重新開始"; sleep 2; if has "收下"; then take; scroll_tap "清空紀錄重新開始"; sleep 2; fi; shot 99_wipe_ask; tap_text "清空並重新開始" || echo "MISS wipe"; sleep 6; shot 99_wipe_done
     hush 3; go home; sleep 2; shot 99_wipe_home; go mailbox; shot 99_wipe_mail; go guild; shot 99_wipe_guild; go tea 3; if has stayme; then echo "WIPE: posts still there"; else echo "WIPE: posts cleared"; fi
     restore
   fi
@@ -433,7 +433,7 @@ sound13() {
 }
 who13() {
   go home 3; calm 4; shot 220_home; go passport 3; shot 220_me; tap_text "艾洛" || echo "MISS arlo"; sleep 2; shot 220_me_arlo; up 1700 1100; shot 220_me_arlo_b; up 900 1700
-  tap_text "平常也用艾洛" || echo "MISS app as arlo"; sleep 2; go home 3; shot 221_home_arlo; go passport 3; tap_text "Everley"; sleep 1; tap_text "平常也用Everley" || echo "MISS app as everley"; sleep 2; go home 2; shot 221_home_everley
+  sleep 1; tap_text "平常也用艾洛" || { up 1500 1100; tap_text "平常也用艾洛"; } || echo "MISS app as arlo"; sleep 2; go home 3; shot 221_home_arlo; go passport 3; tap_text "Everley"; sleep 1; tap_text "平常也用Everley" || { up 1500 1100; tap_text "平常也用Everley"; } || echo "MISS app as everley"; sleep 2; go home 2; shot 221_home_everley
   tap_text "Everley" ; go passport/new 3; shot 222_new_ident; back; back; go home 2
   go tea 4; calm 4; shot 223_feed; for _ in 1 2 3 4 5; do dump; grep -q '你可以回的話' "$OUT/ui.xml" && break; up 1700 900; done; shot 223_mine; tap_text "換三句" || echo "MISS other three"; sleep 1; shot 223_mine_b
   # 第一句的位置：在「你可以回的話」下面一點
@@ -486,6 +486,45 @@ db13() {
 }
 part13() { db13 after; sound13; who13; back13; wrong13; channels13; }
 
+# ───────── 13.1：覆寫重做、今天、一句話、復原、收合、工具輪 ─────────
+q131() { adb shell "sqlite3 /data/local/tmp/q/lifaos.db \"$1\"" 2>&1 | tr '\n' ' '; }
+db131() {
+  adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+  adb shell "rm -rf /data/local/tmp/q; mkdir -p /data/local/tmp/q; cp /data/data/$PKG/databases/lifaos.db* /data/local/tmp/q/"
+  echo "DB131 $1: version $(q131 'pragma user_version'), overrides $(q131 'select count(*) from reality_overrides'), shop $(q131 'select count(*) from shop_items'), quests $(q131 'select count(*) from quests'), events $(q131 'select count(*) from calendar_events'), logs $(q131 'select count(*) from manifest_logs')"
+  echo "  tidy: $(q131 "select data from records where id='tidy'")  todo: $(q131 "select title,state,data from records where kind='todo'")  combos: $(q131 "select title from records where kind='combo'")"
+  echo "  kg left: $(q131 "select label from reality_overrides where unit='kg'")  txs: $(q131 'select title,amount from transactions')"
+  mkdir -p "$OUT/db"; adb pull /data/local/tmp/q/lifaos.db "$OUT/db/$1.db" >/dev/null 2>&1; adb pull /data/local/tmp/q/lifaos.db-wal "$OUT/db/$1.db-wal" >/dev/null 2>&1
+}
+press() { adb shell input swipe "$X" "$Y" "$X" "$Y" "${1:-3600}"; }
+say() { go home 2; tap_text "記一下" || echo "MISS say"; sleep 2; adb shell input text "$1"; sleep 2; }
+part131() {
+  db131 after
+  go home 4; calm 5; take; shot 300_home; up 1700 900; shot 300_home_b; up 1700 700; shot 300_home_c
+  # 範例問一次
+  go home 2; for _ in 1 2 3 4; do has "範例" && break; up 1700 1000; done; tap_text "挑一下" || echo "MISS samples"; sleep 2; shot 301_samples; back; tap_text "都收走" || echo "MISS drop samples"; sleep 2; shot 301_ask; tap_text "現在填" || echo "MISS fill"; sleep 2; shot 302_fill1; tap_text "早上那包"; tap_text "下一步"; sleep 1; shot 302_fill2; tap_text "明天"; tap_text "下一步"; sleep 1; tap_text "例如 6000"; adb shell input text "6000"; sleep 1; shot 302_fill3; back; tap_text "下一步"; sleep 1; shot 302_fill4; tap_text "好了"; sleep 2; shot 302_filled
+  # 心情一下、電量一下、睡眠一下
+  go home 3; up 1700 1200; dump; shot 303_feel; for w in "平穩" "穩定" "7"; do tap_text "$w" || echo "MISS feel $w"; sleep 2; done; shot 303_feel_done
+  # 現實覆寫
+  go override 4; calm 2; shot 310_override; dump; if find_at content-desc "按住寫進現實[^\"]*" || find_at content-desc "按住[^\"]*寫進現實[^\"]*"; then press 900; sleep 1; if has "寫進現實了"; then echo "ORB: too early"; else echo "ORB: short press does nothing"; fi; press 3700; sleep 1; shot 311_sealed; sleep 2; if has "寫進現實"; then echo "ORB: ok"; else echo "ORB: MISS"; fi; else echo "MISS orb"; grep -o 'content-desc="[^"]\{2,\}"' "$OUT/ui.xml" | head -20; fi
+  shot 311_sealed_b; for _ in 1 2 3; do grep -q "放進今天" "$OUT/ui.xml" && break; up 1700 1300; dump; done; tap_desc "把「[^\"]*」放進今天" || echo "MISS act plus"; sleep 2; shot 312_act; tap_text "換三件"; sleep 1; shot 312_acts_b
+  up 1700 800; shot 313_sets; tap_text "早上[^\"]*" ; sleep 2; shot 314_combo; back; go override 2; for _ in 1 2 3 4; do up 1700 800; done; shot 313_list; go override 2; dump; tap_text "打開看" || echo "MISS open"; sleep 2; shot 315_page; up 1700 700; shot 315_page_b; up 1700 700; shot 315_page_c; up 1700 700; shot 315_page_d; tap_text "收一件"; sleep 2; shot 316_proof; back; back
+  go evidence 3; shot 317_evidence; go sats 3; shot 318_sats; go sanctuary 2
+  # 今天整頁、左右滑、復原
+  go today 3; shot 320_today; dump; db131 mid; up 1700 800; shot 320_today_b; up 900 1700; dump; grep -o 'content-desc="[^"]*打勾"' "$OUT/ui.xml" | head -8; tap_desc "[^\"]*打勾" || echo "MISS tick"; sleep 1; shot 321_ticked; if has "復原"; then tap_text "復原"; sleep 2; shot 321_undone; echo "UNDO pill: ok"; else echo "UNDO pill: MISS"; fi
+  adb shell input swipe 300 900 900 900 400; sleep 1; shot 322_swipe_right; sleep 6; adb shell input swipe 900 900 250 900 400; sleep 1; shot 322_swipe_left; sleep 6
+  go today/close 3; shot 323_close; up 1700 1000; shot 323_close_b; tap_text "收好，晚安" || echo "MISS goodnight"; sleep 4; shot 324_goodnight; adb shell input tap 540 300; sleep 2
+  # 一句話（模擬器只能打英文和數字，中文的部分有 SayTest）
+  say "tea%s65"; shot 330_say_spend; tap_text "放好" || echo "MISS put"; sleep 1; shot 330_said; say "draw"; shot 331_say_todo; tap_text "行程"; sleep 1; shot 331_say_event; tap_text "放好"; sleep 3
+  go home 2; tap_text "記一下"; sleep 2; shot 332_say_empty; back; back; go guild 3; shot 333_guild; tap_text "新增"; sleep 2; shot 333_guild_say; back; back; go calendar 3; shot 334_cal; up 1700 700; shot 334_cal_b
+  # 往下滑收成一排；往上滑回來
+  go wallet 3; shot 340_fold0; up 1700 900; shot 340_fold1; up 900 1300; shot 340_fold2; go shop 3; up 1700 800; shot 341_fold_shop
+  # 工具輪：點一下就開、按住滑過去、換十格
+  go home 2; tap_text "工具輪"; sleep 2; shot 350_ring; tap_text "點這裡換十格" || echo "MISS ring edit"; sleep 2; shot 351_ring_edit; back; go home 2; dump; find_at text "工具輪"; adb shell input swipe $X $Y 540 $((Y - 900)) 1800; sleep 2; shot 352_ring_slide
+  go settings 3; shot 360_settings; go home 2; adb shell am start -a app.everley.lifaos.action.LOW_ENERGY -p $PKG >/dev/null; sleep 4; go home 3; calm 4; take; shot 361_low; up 1700 1000; shot 361_low_b; go guild 2; tap_text "穩定"; sleep 2; calm 3
+  db131 end; alive "13.1"
+}
+
 olds() { apps 10 $PAGES; part9; part11; }
 news() { part12; part122; part123; widgets; intake; bigtext; small; rang; night; }
 
@@ -536,6 +575,7 @@ case "$MODE" in
   aged) aged;;
   # 上一輪沒過的、還有這次改到的，快速再看一遍
   last) upgrade; boot; part13; hold; wrap; fresh;;
+  v131) upgrade; boot; part131; who13; hold; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;
 esac
 

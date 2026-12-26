@@ -71,6 +71,13 @@ import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.RewardPopup
 import app.everley.lifaos.ui.components.BannerHost
 import app.everley.lifaos.ui.components.HubTabRow
+import app.everley.lifaos.ui.components.StageOverlay
+import app.everley.lifaos.ui.components.StageHold
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.IconCircleButton
+import app.everley.lifaos.ui.components.FoldBars
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.art.SvgArt
 import app.everley.lifaos.ui.components.foldUp
 import app.everley.lifaos.ui.components.ItemGetDialog
 import app.everley.lifaos.ui.components.LifaIcon
@@ -290,7 +297,7 @@ object MotionFlag { @Volatile var on: Boolean = true }
 
 /** 收納區：App 色膠囊標題＋分頁列（深色是目前這頁），下面是被選中的 App。 */
 @Composable
-private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp: (String) -> Unit, fold: app.everley.lifaos.ui.components.FoldBars, onHome: () -> Unit, onBack: () -> Unit, onSeek: () -> Unit, onShown: (String) -> Unit) {
+private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp: (String) -> Unit, fold: FoldBars, onHome: () -> Unit, onBack: () -> Unit, onSeek: () -> Unit, onShown: (String) -> Unit) {
     val context = LocalContext.current
     val hub = Hubs.get(hubId)
     val argId = tabArg.substringBefore('/')
@@ -327,7 +334,7 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     }
     val p = LifaTheme.colors
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(app.header, app.icon, onBack = onBack, trailing = { app.everley.lifaos.ui.components.IconCircleButton("search", "找東西", onSeek) })
+        ScreenHeader(app.header, app.icon, onBack = onBack, trailing = { IconCircleButton("search", "找東西", onSeek) })
         if (apps.size > 1) HubTabRow(
             modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, selected = current, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
             menu = { id ->
@@ -390,16 +397,16 @@ private fun PopupHost(vm: LifaViewModel) {
     // 第一次打開時先看完歡迎導覽，獎勵彈窗排隊等著，不要疊在一起
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val talking by LifaMessenger.talking.collectAsStateWithLifecycle()
-    val held by app.everley.lifaos.ui.components.StageHold.count.collectAsStateWithLifecycle()
+    val held by StageHold.count.collectAsStateWithLifecycle()
     if (!prefs.onboarded || talking || held > 0) return
     val top = queue.firstOrNull() ?: return
     // 休養歸來：不是獎勵彈窗，是一杯真的在冒煙的茶
     if (top.title == "comeback") {
-        app.everley.lifaos.ui.components.StageOverlay({ if (queue.isNotEmpty()) queue.removeAt(0) }, tint = Color(0xFF6B4A55), hold = false) {
-            app.everley.lifaos.ui.art.SvgArt("""<svg viewBox="0 0 160 150"><ellipse cx="80" cy="132" rx="56" ry="8" fill="#000" opacity=".12"/><g class="steam"><path d="M62 40q-8 -12 0 -22M80 36q-8 -12 0 -22M98 40q-8 -12 0 -22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g><path d="M126 66h8a16 16 0 0 1 0 32h-12" fill="none" stroke="#FF93B0" stroke-width="9" stroke-linecap="round"/><path d="M34 54h92v40a40 40 0 0 1-40 40h-12a40 40 0 0 1-40-40z" fill="#FF93B0"/><ellipse cx="80" cy="54" rx="46" ry="9" fill="#FFD9A8"/><circle cx="64" cy="92" r="5" fill="#fff" opacity=".5"/></svg>""", Modifier.size(220.dp, 206.dp))
+        StageOverlay({ if (queue.isNotEmpty()) queue.removeAt(0) }, tint = Color(0xFF6B4A55), hold = false) {
+            SvgArt("""<svg viewBox="0 0 160 150"><ellipse cx="80" cy="132" rx="56" ry="8" fill="#000" opacity=".12"/><g class="steam"><path d="M62 40q-8 -12 0 -22M80 36q-8 -12 0 -22M98 40q-8 -12 0 -22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g><path d="M126 66h8a16 16 0 0 1 0 32h-12" fill="none" stroke="#FF93B0" stroke-width="9" stroke-linecap="round"/><path d="M34 54h92v40a40 40 0 0 1-40 40h-12a40 40 0 0 1-40-40z" fill="#FF93B0"/><ellipse cx="80" cy="54" rx="46" ry="9" fill="#FFD9A8"/><circle cx="64" cy="92" r="5" fill="#fff" opacity=".5"/></svg>""", Modifier.size(220.dp, 206.dp))
             Text("歡迎回來", style = MaterialTheme.typography.displaySmall, color = Color.White)
             Text(top.subtitle, style = MaterialTheme.typography.bodyLarge, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
-            app.everley.lifaos.ui.components.NookButton("喝一口茶", { if (queue.isNotEmpty()) queue.removeAt(0) }, Modifier.padding(top = 18.dp), kind = app.everley.lifaos.ui.components.ButtonKind.STAR, big = true, icon = "cup")
+            NookButton("喝一口茶", { if (queue.isNotEmpty()) queue.removeAt(0) }, Modifier.padding(top = 18.dp), kind = ButtonKind.STAR, big = true, icon = "cup")
         }
         return
     }
