@@ -39,7 +39,7 @@ object MoneyMath {
     /** 這週還能花：能花的帳戶，扣掉這個月還沒付的固定支出，再平均分到剩下的週數。 */
     data class Safe(val left: Long, val week: Long, val spent: Long, val fixedLeft: Long, val pot: Long)
 
-    fun safe(r: GameRulesEntity, accounts: List<AccountEntity>, txs: List<TransactionEntity>, today: LocalDate = TimeUtil.today()): Safe {
+    fun safe(r: GameRulesEntity, accounts: List<AccountEntity>, txs: List<TransactionEntity>, today: LocalDate = TimeUtil.today(), bills: List<app.everley.lifaos.data.local.entity.RecordEntity> = emptyList()): Safe {
         val led = GameMath.ledger(accounts, txs)
         val open = accounts.filter { !it.protectedFloor && it.kind in setOf("fun", "life") }.ifEmpty { accounts.filter { !it.protectedFloor } }.map { it.id }.toSet()
         val pot = led.balances.filterKeys { it in open }.values.sum().coerceAtLeast(0)
@@ -47,7 +47,8 @@ object MoneyMath {
         val mine = txs.filter { it.scope != "home" && it.type == TxType.EXPENSE }
         val spent = mine.filter { it.accountId in open && TimeUtil.dateOf(it.at)?.isBefore(ws) == false }.sumOf { it.amount }
         val paid = mine.filter { it.category in setOf("帳單", "固定支出", "房租", "電信") && TimeUtil.dateOf(it.at)?.isBefore(ms) == false }.sumOf { it.amount }
-        val fixedLeft = (r.fixedMonthlyTwd - paid).coerceAtLeast(0)
+        // 固定支出一筆一筆列過的，就照那份清單；沒列的用大概的總數
+        val fixedLeft = if (bills.isNotEmpty()) BillMath.left(bills, today) else (r.fixedMonthlyTwd - paid).coerceAtLeast(0)
         val end = today.withDayOfMonth(today.lengthOfMonth())
         val weeks = (TimeUtil.daysBetween(ws, end) / 7 + 1).coerceAtLeast(1)
         val week = ((pot + spent - fixedLeft).coerceAtLeast(0)) / weeks

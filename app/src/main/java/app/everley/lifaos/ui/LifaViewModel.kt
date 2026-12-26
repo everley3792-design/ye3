@@ -99,7 +99,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     val budget: StateFlow<RewardBudget> = combine(repo.rules, db.transactionDao().observeAll()) { r, t -> MoneyMath.budget(r, t) }.state(RewardBudget())
 
     /** 這週還能花多少。 */
-    val safe: StateFlow<MoneyMath.Safe> = combine(repo.rules, db.accountDao().observeAll(), db.transactionDao().observeAll()) { r, a, t -> MoneyMath.safe(r, a, t) }.state(MoneyMath.Safe(0, 0, 0, 0, 0))
+    val safe: StateFlow<MoneyMath.Safe> = combine(repo.rules, db.accountDao().observeAll(), db.transactionDao().observeAll(), db.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.BILL)) { r, a, t, b -> MoneyMath.safe(r, a, t, bills = b) }.state(MoneyMath.Safe(0, 0, 0, 0, 0))
 
     /** 每個 App 圖示上的小數字。 */
     val badges: StateFlow<Map<String, Int>> = badgeFlow(repo, container.prefs.prefs).state(emptyMap())
@@ -445,6 +445,12 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         SoundFx.play(Cue.STAMP_BIG); offerUndo("填好了", "check", t)
         runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
         refreshAfterChange()
+    }
+
+    /** 做一件事，五秒內可以復原；聲音由呼叫的人先放。 */
+    fun undoable(text: String, icon: String = "check", block: suspend LifaRepository.() -> Unit) = launch {
+        val (_, t) = repo.undoable { block() }
+        offerUndo(text, icon, t); refreshAfterChange()
     }
 
     /** 放進一筆新的東西，五秒內可以拿回來。 */
