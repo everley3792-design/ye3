@@ -33,11 +33,15 @@ object EnglishPack {
         )
     }
 
-    /** 例句挖空：把那個字（包含變化形）換成底線；找不到就回 null */
+    private val ODD = mapOf("cling" to "clung", "creep" to "crept", "flee" to "fled", "foresee" to "foresaw", "kneel" to "knelt", "overcome" to "overcame", "shrink" to "shrank", "strike" to "struck", "sweep" to "swept", "weave" to "wove", "fall" to "fell", "leave" to "left", "let" to "let", "make" to "made", "lose" to "lost", "run" to "ran", "take" to "took", "get" to "got", "put" to "put", "go" to "went", "tidy" to "tidied", "vary" to "varies", "defy" to "defied", "cope" to "coping", "dive" to "dived", "jot" to "jotted", "drown" to "drowned", "conjure" to "conjures", "rely" to "relies", "bring" to "brought", "cut" to "cut")
+    private fun same(got: String, w: String): Boolean { val g = got.lowercase(); val stem = if (w.length > 3) w.dropLast(if (w.endsWith("e") || w.endsWith("y")) 1 else 0) else w; return g == w || ODD[w] == g || g.startsWith(stem) && g.length <= w.length + 4 || w in bases(g) }
+    /** 例句挖空：把那個字（包含變化形、片語）換成底線；找不到就回 null */
     fun hole(line: String, word: String): Pair<String, String>? {
-        val w = word.lowercase().trim(); val stem = if (w.length > 4) w.dropLast(if (w.endsWith("e") || w.endsWith("y")) 1 else 0) else w
-        val m = Regex("[A-Za-z']+(?:-[A-Za-z]+)*").findAll(line).firstOrNull { it.value.lowercase() == w } ?: Regex("[A-Za-z']+").findAll(line).firstOrNull { it.value.lowercase().startsWith(stem) && it.value.length <= w.length + 4 } ?: return if (" " in w && line.lowercase().contains(w)) { val i = line.lowercase().indexOf(w); line.replaceRange(i, i + w.length, "＿＿＿") to line.substring(i, i + w.length) } else null
-        return line.replaceRange(m.range, "＿".repeat(3)) to m.value
+        val w = word.lowercase().trim().split(' ').filter { it.isNotEmpty() }; if (w.isEmpty()) return null; val t = Regex("[A-Za-z']+(?:-[A-Za-z]+)*").findAll(line).toList(); if (w.size == 1) { val m = t.firstOrNull { it.value.lowercase() == w[0] } ?: t.firstOrNull { same(it.value, w[0]) } ?: return null; return line.replaceRange(m.range, "＿".repeat(3)) to m.value }
+        // 片語：第一個字可以變化，中間可以夾一兩個字（cheers me up）
+        for (i in t.indices) { if (!same(t[i].value, w[0])) continue; var k = i; var ok = true; for (x in w.drop(1)) { var j = k + 1; while (j < t.size && j <= k + 3 && t[j].value.lowercase() != x && !(x == "yourself" && t[j].value.endsWith("self"))) j++; if (j >= t.size || j > k + 3) { ok = false; break }; k = j }
+            if (ok) { val r = t[i].range.first..t[k].range.last; val got = line.substring(r); if (',' in got || '.' in got) continue; return line.replaceRange(r, "＿".repeat(3)) to got } }
+        return null
     }
     /** 查字典的時候先還原：去掉複數、過去式、進行式 */
     fun bases(w0: String): List<String> { val w = w0.lowercase().trim('\'', '’', '-', '.', ',').removeSuffix("'s").removeSuffix("’s"); val o = linkedSetOf(w); if (w.endsWith("ies") && w.length > 4) o += w.dropLast(3) + "y"; if (w.endsWith("es") && w.length > 3) o += w.dropLast(2); if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) o += w.dropLast(1); if (w.endsWith("ied")) o += w.dropLast(3) + "y"; for (e in listOf("ed", "ing", "er", "est")) if (w.endsWith(e) && w.length > e.length + 2) { val s = w.dropLast(e.length); o += s; o += s + "e"; if (s.length > 2 && s[s.length - 1] == s[s.length - 2]) o += s.dropLast(1) }; if (w.endsWith("ly") && w.length > 4) o += w.dropLast(2); return o.toList() }

@@ -39,14 +39,28 @@ object Speak {
     @Volatile private var total = 0; @Volatile private var onEnd: (() -> Unit)? = null
     private val ears = object : UtteranceProgressListener() {
         override fun onStart(id: String?) { id?.removePrefix("r")?.toIntOrNull()?.let { if (id.startsWith("r")) _at.value = it } }
-        override fun onDone(id: String?) { if (id == "r${total - 1}") { _at.value = -1; onEnd?.let { android.os.Handler(android.os.Looper.getMainLooper()).post(it) } } }
-        @Deprecated("Deprecated in Java") override fun onError(id: String?) { _at.value = -1 }
+        override fun onDone(id: String?) { if (id == "shape") { shaped?.invoke(true); return }; if (id == "r${total - 1}") { _at.value = -1; onEnd?.let { android.os.Handler(android.os.Looper.getMainLooper()).post(it) } } }
+        @Deprecated("Deprecated in Java") override fun onError(id: String?) { if (id == "shape") { shaped?.invoke(false); return }; _at.value = -1 }
     }
     /** 中文還是英文看哪一種字比較多 */
     fun read(context: Context, lines: List<String>, rate: Float, from: Int = 0, onFail: () -> Unit = {}, end: () -> Unit) = with(context, onFail) { e ->
         val all = lines.joinToString("").take(2000); val zh = all.count { it in '\u4e00'..'\u9fff' } * 3 > all.count { it.isLetter() }
         if (lang(e, if (zh) Locale.TAIWAN else if (uk) Locale.UK else Locale.US) || lang(e, if (zh) Locale.CHINESE else Locale.ENGLISH)) { e.stop(); e.setSpeechRate(rate); total = lines.size; onEnd = end; lines.drop(from).forEachIndexed { i, s -> e.speak(s, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "r${i + from}") } } else onFail()
     }
+
+    /** 唸出來的聲音長什麼樣子：唸成檔案再量大小聲，給跟讀對照用；做不到就回空的 */
+    suspend fun shape(context: Context, text: String, british: Boolean, bars: Int = 72): List<Float> {
+        val f = java.io.File(context.cacheDir, "say_shape.wav"); f.delete(); val done = kotlinx.coroutines.CompletableDeferred<Boolean>(); shaped = { done.complete(it) }
+        with(context, { done.complete(false) }) { e -> if (lang(e, if (british) Locale.UK else Locale.US) || lang(e, Locale.ENGLISH)) { e.setSpeechRate(0.9f); if (e.synthesizeToFile(text, null, f, "shape") != TextToSpeech.SUCCESS) done.complete(false) } else done.complete(false) }
+        if (kotlinx.coroutines.withTimeoutOrNull(6000) { done.await() } != true) return emptyList()
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { wav(f.readBytes(), bars) }.getOrDefault(emptyList()).also { f.delete() } }
+    }
+    private fun wav(b: ByteArray, bars: Int): List<Float> {
+        var at = 12; while (at + 8 < b.size && String(b, at, 4, Charsets.US_ASCII) != "data") { val n = (b[at + 4].toInt() and 255) or (b[at + 5].toInt() and 255 shl 8) or (b[at + 6].toInt() and 255 shl 16) or (b[at + 7].toInt() and 255 shl 24); if (n < 0) return emptyList(); at += 8 + n }
+        at += 8; val n = (b.size - at) / 2; if (n < bars * 4) return emptyList(); val each = n / bars
+        val l = List(bars) { k -> var s = 0.0; for (i in 0 until each) { val o = at + (k * each + i) * 2; val v = ((b[o + 1].toInt() shl 8) or (b[o].toInt() and 255)).toDouble(); s += v * v }; kotlin.math.sqrt(s / each).toFloat() }; val top = l.max().coerceAtLeast(1f); return l.map { (it / top).coerceIn(0f, 1f) }
+    }
+    @Volatile private var shaped: ((Boolean) -> Unit)? = null
 
     fun stop() { onEnd = null; _at.value = -1; runCatching { tts?.stop() } }
 

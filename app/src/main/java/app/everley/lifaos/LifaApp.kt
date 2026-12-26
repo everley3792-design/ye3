@@ -34,7 +34,7 @@ class LifaApp : Application() {
         app.everley.lifaos.data.content.TrpgMore.foeSrc = { assets.open("foes.txt").bufferedReader().use { it.readText() } }; app.everley.lifaos.data.content.TrpgMore.taleSrc = { assets.open("tales.txt").bufferedReader().use { it.readText() } }
         app.everley.lifaos.data.content.TarotLore.source = { assets.open("tarot_book.txt").bufferedReader().use { it.readText() } }
         app.everley.lifaos.data.content.WitchBook.source = { assets.open("witch.txt").bufferedReader().use { it.readText() } }
-        app.everley.lifaos.data.content.EnglishPack.source = { assets.open("english.txt").bufferedReader().use { it.readText() } }
+        app.everley.lifaos.data.content.EnglishPack.source = { listOf("english.txt", "english2.txt").joinToString("\n") { n -> assets.open(n).bufferedReader().use { it.readText() } } }
         container = AppContainer(this)
         LifaNotifications.ensureChannels(this)
         container.appScope.launch {

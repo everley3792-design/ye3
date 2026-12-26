@@ -17,12 +17,16 @@ object Dict {
     private fun JsonElement?.s() = (this as? JsonPrimitive)?.contentOrNull.orEmpty()
     private fun JsonElement?.l() = (this as? JsonArray).orEmpty()
 
+    /** 看不懂的相近字：大寫開頭的專有名詞、數字、符號、縮寫都不要 */
+    private fun clean(s: String) = s.length in 2..24 && s.all { it in 'a'..'z' || it == ' ' || it == '-' || it == '\'' } && s.count { it == ' ' } <= 2 && s.any { it in "aeiouy" }
+    private val ODD = Regex("^(Alternative|Obsolete|Misspelling|Initialism|Abbreviation|Eye dialect|A surname|A town|A city)\\b"); private val RARE = Regex("\\((obsolete|archaic|dated|rare|historical|nautical|heraldry|slang|vulgar)|obsolete", RegexOption.IGNORE_CASE)
+
     fun parse(raw: String, zh: String): WordInfo? = runCatching {
         val a = Json.parseToJsonElement(raw).jsonArray.map { it.jsonObject }; val ph = a.flatMap { it["phonetics"].l() }.map { it.jsonObject }; val aud = ph.map { it["audio"].s() }.filter { it.startsWith("https") }
         val me = a.flatMap { it["meanings"].l() }.map { it.jsonObject }
         WordInfo(a[0]["word"].s(), a.firstNotNullOfOrNull { it["phonetic"].s().ifBlank { null } } ?: ph.firstNotNullOfOrNull { it["text"].s().ifBlank { null } }.orEmpty(), aud.firstOrNull { "-uk" in it }.orEmpty(), aud.firstOrNull { "-us" in it }.orEmpty().ifBlank { aud.firstOrNull { "-uk" !in it }.orEmpty() },
-            me.flatMap { m -> m["definitions"].l().take(3).map { d -> d.jsonObject.let { Sense(m["partOfSpeech"].s(), it["definition"].s(), it["example"].s()) } } }.filter { it.def.isNotBlank() }.take(8),
-            me.flatMap { m -> m["synonyms"].l().map { it.s() } + m["definitions"].l().flatMap { it.jsonObject["synonyms"].l().map { s -> s.s() } } }.filter { it.isNotBlank() }.distinct().take(8), me.flatMap { m -> m["antonyms"].l().map { it.s() } }.filter { it.isNotBlank() }.distinct().take(6), zh)
+            me.flatMap { m -> m["definitions"].l().take(3).map { d -> d.jsonObject.let { Sense(m["partOfSpeech"].s(), it["definition"].s(), it["example"].s()) } } }.filter { it.def.isNotBlank() && !ODD.containsMatchIn(it.def) }.sortedBy { s -> if (RARE.containsMatchIn(s.def)) 1 else 0 }.take(6),
+            me.flatMap { m -> m["synonyms"].l().map { it.s() } + m["definitions"].l().flatMap { it.jsonObject["synonyms"].l().map { s -> s.s() } } }.filter { clean(it) && !it.equals(a[0]["word"].s(), true) }.distinct().take(8), me.flatMap { m -> m["antonyms"].l().map { it.s() } }.filter { clean(it) }.distinct().take(6), zh)
     }.getOrNull()
 
     suspend fun look(c: Context, word: String): WordInfo? {

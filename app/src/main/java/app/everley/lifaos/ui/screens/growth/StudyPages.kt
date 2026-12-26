@@ -60,14 +60,14 @@ private fun LifaViewModel.did(what: String, id: String, xp: Int) { exec { save(R
 
 /** 閱讀：分級短文，點哪個字查哪個字 */
 @Composable
-fun ReadPage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
+fun ReadPage(vm: LifaViewModel, tabs: @Composable () -> Unit, first: String = "") {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val l = EnglishPack.pack.reads; val done = vm.recs(DONE).filter { it.tag == "read" }.map { it.title }.toSet(); val cards = vm.rows("vocab") { it.vocabCardDao().observeAll() }.map { it.word.lowercase() }.toSet()
-    var i by rememberSaveable { mutableIntStateOf(-1) }; var w by remember { mutableStateOf<Pair<String, String>?>(null) }; val r = l.getOrNull(i); val reading by Speak.at.collectAsStateWithLifecycle()
+    var i by rememberSaveable { mutableIntStateOf(l.indexOfFirst { it.title == first }) }; val learn = learningWords(vm); var w by remember { mutableStateOf<Pair<String, String>?>(null) }; val r = l.getOrNull(i); val reading by Speak.at.collectAsStateWithLifecycle()
     ScreenList {
         item(key = "tabs") { tabs() }
         if (r == null) {
-            item(key = "hint") { Hint("照 B2 到 C1 排。先整篇讀過去，不懂的字先猜，第二次再點開查。") }
-            l.forEachIndexed { k, x -> item(key = "r$k") { ListRow(x.title, subtitle = "${x.level}・${x.words} 字・約 ${(x.words / 120 + 1)} 分鐘", icon = if (x.title in done) "check" else "book", iconTint = if (x.title in done) p.leaf else p.ice, onClick = { SoundFx.play(Cue.PAGE); i = k }) } }
+            item(key = "hint") { Hint("先整篇讀過去，不懂的字先猜，第二次再點開查。有你正在學的字的排在前面。") }
+            l.withIndex().sortedByDescending { (_, x) -> (if (x.title in done) -100 else 0) + app.everley.lifaos.data.content.EnglishRoute.shared(x.text, learn).size }.forEach { (k, x) -> item(key = "r$k") { val sh = app.everley.lifaos.data.content.EnglishRoute.shared(x.text, learn); ListRow(x.title, subtitle = "${x.level}・${x.words} 字" + if (sh.isNotEmpty()) "・有 ${sh.take(3).joinToString("、")}" else "・約 ${(x.words / 120 + 1)} 分鐘", icon = if (x.title in done) "check" else "book", iconTint = if (x.title in done) p.leaf else p.ice, onClick = { SoundFx.play(Cue.PAGE); i = k }) } }
         } else {
             item(key = "top") { Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "回到清單", { Speak.stop(); i = -1 }, size = 46.dp); Text(r.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 12.dp)); IconCircleButton(if (reading >= 0) "stop" else "sound", "整篇唸給我聽", { if (reading >= 0) Speak.stop() else Speak.read(ctx, sentences(r.text), 0.88f) {} }, size = 46.dp) } }
             item(key = "text") { LifaCard { TagChip(r.level, accent = p.ice); val ss = sentences(r.text); if (reading in ss.indices) Text(ss[reading], style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(top = 10.dp)) else TapText(r.text, Modifier.padding(top = 10.dp), MaterialTheme.typography.bodyLarge.copy(lineHeight = 30.sp), cards) { a, s -> w = a to s } } }
@@ -83,7 +83,7 @@ internal fun sentences(t: String): List<String> = Regex("[^.!?。！？…\\n]+[
 private fun Quizzes(l: List<EnglishPack.Quiz>, onDone: () -> Unit) {
     val p = LifaTheme.colors; val got = remember(l) { mutableStateMapOf<Int, Int>() }; val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        l.forEachIndexed { i, q -> LifaCard { Text(q.ask, style = MaterialTheme.typography.titleMedium, color = p.ink); q.picks.forEachIndexed { k, a -> val g = got[i]; val on = g == k; val good = g != null && k == q.right
+        l.forEachIndexed { i, q -> LifaCard { Text(q.ask, style = MaterialTheme.typography.titleMedium, color = p.ink); remember(q) { q.picks.indices.shuffled() }.forEach { k -> val a = q.picks[k]; val g = got[i]; val on = g == k; val good = g != null && k == q.right
             Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp)).background(if (good) p.mix(p.leaf, 0.4f) else if (on) p.mix(p.coral, 0.25f) else p.surface2).clickable(enabled = g == null) { got[i] = k; if (k == q.right) { SoundFx.play(Cue.CHECK); Haptics.tap(ctx) } else SoundFx.play(Cue.SOFT); if (got.size == l.size) onDone() }.padding(14.dp)) { Text(a, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f)); if (good) LifaIcon("check", "這個", size = 20.dp) } } } }
     }
 }
@@ -91,9 +91,9 @@ private fun Quizzes(l: List<EnglishPack.Quiz>, onDone: () -> Unit) {
 /** 聽力：聽寫（可以調速度），和跟讀（錄自己的聲音比對） */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HearPage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
+fun HearPage(vm: LifaViewModel, tabs: @Composable () -> Unit, first: String = "") {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val co = rememberCoroutineScope(); val l = EnglishPack.pack.hear; if (l.isEmpty()) return
-    var mode by rememberSaveable { mutableStateOf("write") }; var i by rememberSaveable { mutableIntStateOf((TimeUtil.today().toEpochDay() * 5 % l.size).toInt()) }; var rate by rememberSaveable { mutableFloatStateOf(0.9f) }; var uk by rememberSaveable { mutableStateOf(Speak.uk) }; val s = l[i % l.size]
+    var mode by rememberSaveable { mutableStateOf(first.ifBlank { "write" }) }; var model by remember { mutableStateOf<List<Float>>(emptyList()) }; var i by rememberSaveable { mutableIntStateOf((TimeUtil.today().toEpochDay() * 5 % l.size).toInt()) }; var rate by rememberSaveable { mutableFloatStateOf(0.9f) }; var uk by rememberSaveable { mutableStateOf(Speak.uk) }; val s = l[i % l.size]
     var t by rememberSaveable(i, mode) { mutableStateOf("") }; var open by rememberSaveable(i, mode) { mutableStateOf(false) }; val rec by VoiceNotes.recording.collectAsStateWithLifecycle(); var mine by rememberSaveable(i) { mutableStateOf("") }; val playing by VoiceNotes.playing.collectAsStateWithLifecycle(); val wave = remember(i) { mutableStateListOf<Float>() }; var heard by remember(i) { mutableStateOf("") }; var ear by remember { mutableStateOf(false) }
     LaunchedEffect(rec) { if (rec) { wave.clear(); while (true) { wave += VoiceNotes.level(); delay(60) } } }
     fun start() { VoiceNotes.start(); SoundFx.play(Cue.ON) }
@@ -112,6 +112,8 @@ fun HearPage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
             if (!open) NookButton("對答案", { open = true; SoundFx.play(Cue.CHECK); vm.did("hear", s, 8) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "check", enabled = t.isNotBlank())
             else { val c = EnglishPack.compare(s, t); FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) { c.forEach { (w, ok) -> Text(w, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.clip(RoundedCornerShape(9.dp)).background(if (ok) Color.Transparent else p.mix(p.star, 0.55f)).padding(horizontal = 3.dp)) } }; val miss = c.count { !it.second }; Hint(if (miss == 0) "一個字都沒漏！" else "黃色的 $miss 個字再聽一次，通常是連在一起唸、或唸得很輕的字。", Modifier.padding(top = 8.dp)); NookButton("下一句", { i = (i + 1) % l.size }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "chev") } } }
         else item(key = "s") { LifaCard { Text(s, style = MaterialTheme.typography.headlineSmall, color = p.ink)
+            LaunchedEffect(s, uk) { model = emptyList(); model = Speak.shape(ctx, s, uk) }
+            if (model.isNotEmpty()) { Text("示範", style = MaterialTheme.typography.labelMedium, color = p.ink3, modifier = Modifier.padding(top = 10.dp)); Wave(model, p.ice); Text("你", style = MaterialTheme.typography.labelMedium, color = p.ink3, modifier = Modifier.padding(top = 6.dp)) }
             Canvas(Modifier.fillMaxWidth().height(64.dp).padding(top = 10.dp)) { val n = wave.size.coerceAtLeast(1); val w = (size.width / maxOf(n, 40)); wave.forEachIndexed { k, v -> val h = (size.height * (0.08f + v * 0.9f)); drawRoundRect(p.leaf, Offset(k * w, (size.height - h) / 2), Size(w * 0.66f, h), CornerRadius(w)) } }
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton(if (rec) "說完了" else "錄我的聲音", { if (rec) { VoiceNotes.stop()?.let { if (mine.isNotBlank()) VoiceNotes.file(mine).delete(); mine = it.first; vm.did("shadow", s, 10) }; SoundFx.play(Cue.OFF) } else if (app.everley.lifaos.audio.Ear.allowed(ctx)) start() else ask.launch(android.Manifest.permission.RECORD_AUDIO) }, Modifier.weight(1f), kind = if (rec) ButtonKind.SAKURA else ButtonKind.LEAF, icon = if (rec) "stop" else "mic"); if (mine.isNotBlank() && !rec) NookButton(if (playing == mine) "停" else "聽我的", { VoiceNotes.toggle(mine) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "play") }
             if (mine.isNotBlank() && !rec) NookButton("先原句、再我的，連著聽", { co.launch { say(); delay((s.length * 75 / rate).toLong() + 900); VoiceNotes.stopPlay(); VoiceNotes.toggle(mine) } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "ear")
@@ -119,6 +121,10 @@ fun HearPage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
             Hint("跟讀的重點是節奏：重的字拉長，輕的字滑過去。唸錯了就算練過了。", Modifier.padding(top = 8.dp)) } }
     }
 }
+
+/** 一條聲音的形狀：高的是重音，平的是停頓 */
+@Composable
+private fun Wave(l: List<Float>, c: Color) = Canvas(Modifier.fillMaxWidth().height(56.dp).padding(top = 4.dp)) { val w = size.width / l.size.coerceAtLeast(1); l.forEachIndexed { k, v -> val h = size.height * (0.06f + v * 0.92f); drawRoundRect(c, Offset(k * w, (size.height - h) / 2), Size(w * 0.66f, h), CornerRadius(w)) } }
 
 /** 口說：一分鐘。只有題目和時間，說完聽一次自己的 */
 @Composable
@@ -141,26 +147,19 @@ fun SpeakPage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
 
 /** 寫作：題目＋檢查清單。不打分數，自己勾 */
 @Composable
-fun WritePage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
-    val p = LifaTheme.colors; val l = EnglishPack.pack.write; var i by rememberSaveable { mutableIntStateOf(-1) }; val x = l.getOrNull(i); val old = vm.recs("en_write").sortedByDescending { it.at }; var show by remember { mutableStateOf<RecordEntity?>(null) }; val ctx = LocalContext.current
+fun WritePage(vm: LifaViewModel, tabs: @Composable () -> Unit, first: String = "") {
+    val p = LifaTheme.colors; val l = EnglishPack.pack.write; var i by rememberSaveable { mutableIntStateOf(l.indexOfFirst { it.title == first }) }; val x = l.getOrNull(i); val old = vm.recs("en_write").sortedByDescending { it.at }; var show by remember { mutableStateOf<RecordEntity?>(null) }; val ctx = LocalContext.current
     ScreenList {
         item(key = "tabs") { tabs() }
         if (x == null) { l.forEachIndexed { k, w -> item(key = "w$k") { ListRow(w.title, subtitle = w.ask, icon = "feather", onClick = { SoundFx.play(Cue.PAGE); i = k }) } }; if (old.isNotEmpty()) item(key = "oh") { SectionHeader("寫過的") }; old.forEach { r -> item(key = r.id) { ListRow(r.title, subtitle = r.body.take(60), icon = "scroll", onClick = { show = r }) } } }
         else item(key = "write") { var t by rememberDraft("enw:${x.title}"); val on = remember(x.title) { mutableStateListOf<Int>() }; val n = Regex("[A-Za-z']+").findAll(t).count()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "回到題目", { i = -1 }, size = 46.dp); Text(x.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(start = 12.dp)) }
                 LifaCard(accent = p.star) { Text(x.ask, style = MaterialTheme.typography.titleMedium, color = p.ink) }; TeaField(t, { t = it }, "Start here…", Modifier.fillMaxWidth(), lines = 9); Hint("$n 個字。B2 考試通常是 140 到 190 個。")
-                LifaCard { Text("交出去之前看一遍", style = MaterialTheme.typography.titleMedium, color = p.ink); (x.checks + listOf("Third person -s", "Articles: a / an / the", "Tenses match")).forEachIndexed { k, c -> ToggleRow(c, k in on, { if (it) on += k else on -= k }) }; notes(t).forEach { Hint("・$it", Modifier.padding(top = 4.dp)) } }
+                LifaCard { Text("交出去之前看一遍", style = MaterialTheme.typography.titleMedium, color = p.ink); (x.checks + listOf("Third person -s", "Articles: a / an / the", "Tenses match")).forEachIndexed { k, c -> ToggleRow(c, k in on, { if (it) on += k else on -= k }) }; val fx = remember(t) { if (n < 8) emptyList() else app.everley.lifaos.data.content.EnglishRoute.check(t) + app.everley.lifaos.data.content.EnglishRoute.plain(t) }; FixList(fx) }
                 NookButton("收好", { vm.save(RecordEntity(TimeUtil.newId("ew"), "en_write", x.title, t.trim(), at = TimeUtil.nowIso()), x.title); Drafts.clear("enw:${x.title}"); vm.did("write", x.title, 25); i = -1 }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check", enabled = t.isNotBlank()) } }
     }
     show?.let { r -> CrudSheet(r.title, listOf(FieldSpec.Text("b", TimeUtil.friendly(r.at), multiline = true)), mapOf("b" to r.body), { show = null }, { v -> vm.save(r.copy(body = v.str("b"))); null }, icon = "scroll", isNew = false, onDelete = { vm.delete(r) }) }
 }
-/** 用規則找得到的小地方：太常用的字、太長的句子、a/an */
-private fun notes(t: String): List<String> { val o = ArrayList<String>(); val w = Regex("[A-Za-z']+").findAll(t.lowercase()).map { it.value }.toList(); if (w.size < 12) return o
-    listOf("very" to "really tired → exhausted、very big → enormous", "good" to "great、solid、rewarding、well made", "nice" to "lovely、kind、charming", "thing" to "把它的名字寫出來", "a lot" to "a great deal of、plenty of、countless").forEach { (a, b) -> val n = if (" " in a) Regex(Regex.escape(a)).findAll(t.lowercase()).count() else w.count { it == a }; if (n >= 2) o += "「$a」用了 $n 次，可以換成：$b" }
-    Regex("\\ba ([aeio]\\w+)", RegexOption.IGNORE_CASE).findAll(t).filter { it.groupValues[1].lowercase().let { x -> !x.startsWith("one") && !x.startsWith("eu") && !x.startsWith("once") } }.take(3).forEach { o += "「a ${it.groupValues[1]}」母音開頭通常用 an" }
-    sentences(t).filter { s -> s.split(" ").size > 32 }.take(2).forEach { o += "這句有點長，拆成兩句會更清楚：${it.take(36)}……" }
-    Regex("(^|[.!?]\\s+)([a-z])").find(t)?.let { o += "有句子的開頭忘了大寫" }; if (Regex("\\bi\\b").containsMatchIn(t)) o += "單獨的 i 要大寫"; return o.take(6) }
-
 /** 文法：C1 會用到的句型，一個規則、兩個例子、三題 */
 @Composable
 fun RulePage(vm: LifaViewModel, tabs: @Composable () -> Unit) {

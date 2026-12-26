@@ -63,11 +63,14 @@ import app.everley.lifaos.util.TimeUtil
 /** 英文：單字、閱讀、聽力、口說、寫作、文法、情境、OC。程度抓在 B2 往 C1。 */
 @Composable
 fun VocabScreen(scope: AppScope) {
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "cards" }) }; var scene by rememberSaveable { mutableIntStateOf(-1) }
-    val tabs: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("cards", "單字", "cards"), ChipOption("read", "閱讀", "book"), ChipOption("hear", "聽力", "ear"), ChipOption("speak", "口說", "mic"), ChipOption("write", "寫作", "feather"), ChipOption("rule", "文法", "list"), ChipOption("scene", "對話", "teacup"), ChipOption("talk", "情境句", "chat"), ChipOption("oc", "OC 英文", "heart")), tab, { app.everley.lifaos.audio.Speak.stop(); tab = it }) }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "today" }) }; var ref by rememberSaveable { mutableStateOf("") }; var scene by rememberSaveable { mutableIntStateOf(-1) }
+    val tabs: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("today", "今天", "sun"), ChipOption("cards", "單字", "cards"), ChipOption("read", "閱讀", "book"), ChipOption("hear", "聽力", "ear"), ChipOption("speak", "口說", "mic"), ChipOption("write", "寫作", "feather"), ChipOption("rule", "文法", "list"), ChipOption("scene", "對話", "teacup"), ChipOption("talk", "情境句", "chat"), ChipOption("oc", "OC 英文", "heart")), tab, { app.everley.lifaos.audio.Speak.stop(); ref = ""; tab = it }) }
+    val go: (String, String) -> Unit = { k, r -> ref = r; when (k) { "words" -> tab = "cards"; "shadow" -> { ref = "shadow"; tab = "hear" }; "hear" -> { ref = "write"; tab = "hear" }; "talk" -> tab = "speak"; "scene" -> scene = app.everley.lifaos.data.content.EnglishPack.pack.scenes.indexOfFirst { it.title == r }.coerceAtLeast(0); else -> tab = k } }
     if (scene >= 0) { ScenePage(scope.vm, { scene = -1 }, scene); return }
+    if (tab !in setOf("today", "test", "use")) androidx.activity.compose.BackHandler { app.everley.lifaos.audio.Speak.stop(); ref = ""; tab = "today" }
     when (tab) {
-        "oc" -> OcEnglish(scope, tabs); "talk" -> TalkPage(scope.vm, tabs); "read" -> ReadPage(scope.vm, tabs); "hear" -> HearPage(scope.vm, tabs); "speak" -> SpeakPage(scope.vm, tabs); "write" -> WritePage(scope.vm, tabs); "rule" -> RulePage(scope.vm, tabs)
+        "today" -> TodayPage(scope.vm, tabs, go); "use" -> UsePage(scope.vm, ref) { tab = "today" }; "test" -> TestPage(scope.vm, { tab = "today" }, go)
+        "oc" -> OcEnglish(scope, tabs); "talk" -> TalkPage(scope.vm, tabs); "read" -> ReadPage(scope.vm, tabs, ref); "hear" -> HearPage(scope.vm, tabs, ref); "speak" -> SpeakPage(scope.vm, tabs); "write" -> WritePage(scope.vm, tabs, ref); "rule" -> RulePage(scope.vm, tabs)
         "scene" -> ScreenList { item { tabs() }; app.everley.lifaos.data.content.EnglishPack.pack.scenes.forEachIndexed { i, s -> item(key = "sc$i") { app.everley.lifaos.ui.components.ListRow(s.title, subtitle = s.about, icon = if (i == 4) "teacup" else "chat", onClick = { SoundFx.play(Cue.OPEN); scene = i }) } } }
         else -> VocabCards(scope, tabs)
     }
