@@ -76,7 +76,7 @@ private class Line(val id: String, val text: String)
 private fun PlayTab(vm: LifaViewModel, tabs: @Composable () -> Unit) {
     val p = LifaTheme.colors; val affs = vm.rows("affirmations") { it.affirmationDao().observeAll() }; val folders = vm.rows("affFolders") { it.affirmationFolderDao().observeAll() }; val rec = vm.recs(AV).associateBy { it.refId }
     var src by rememberSaveable { mutableStateOf("fav") }; var voice by rememberSaveable { mutableStateOf("her") }; var gap by rememberSaveable { mutableFloatStateOf(4f) }; var noise by rememberSaveable { mutableStateOf("OFF") }; var mins by rememberSaveable { mutableIntStateOf(10) }; var fade by rememberSaveable { mutableStateOf(true) }; var who by rememberSaveable { mutableStateOf("me") }; var on by remember { mutableStateOf(false) }
-    val face by vm.face.collectAsStateWithLifecycle(); val name = face.displayName.ifBlank { "Everley" }
+    val face by vm.face.collectAsStateWithLifecycle(); val name = face.nickname.ifBlank { "Everley" }
     val list = when { src == "fav" -> affs.filter { it.fav }.map { Line(it.id, it.text) }.ifEmpty { AffirmBook.cats[0].lines.mapIndexed { i, t -> Line("c$i", t) } }; src == "rec" -> affs.filter { it.id in rec }.map { Line(it.id, it.text) }; src.startsWith("c:") -> AffirmBook.cats.first { "c:${it.id}" == src }.lines.mapIndexed { i, t -> Line("c$i", t) }; else -> affs.filter { it.folderId == src }.map { Line(it.id, it.text) } }
     ScreenList {
         item(key = "tabs") { tabs() }
