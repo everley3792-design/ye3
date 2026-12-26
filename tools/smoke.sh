@@ -57,12 +57,12 @@ hush() { for _ in $(seq 1 "${1:-14}"); do adb shell input tap 540 640; sleep 0.7
 
 # ───────── 升級路徑：一路從舊版裝上來，資料要留著 ─────────
 upgrade() {
-  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ -f LifaOS-native-7.0.0.apk ]; then   # 資料庫版本 1
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ "$MODE" != v150 ] && [ -f LifaOS-native-7.0.0.apk ]; then   # 資料庫版本 1
     adb install -r LifaOS-native-7.0.0.apk
     adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
     adb shell am start -n $PKG/.MainActivity; sleep 25; adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
+  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ "$MODE" != v150 ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
     adb install -r LifaOS-native-10.0.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 30; hush 20
     go tulpa 6; shot 00_before_tulpa
@@ -70,13 +70,13 @@ upgrade() {
     echo "logged forcing in 10.0.0: $OK"; sleep 3; shot 00_before_tulpa_logged
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
+  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ "$MODE" != v150 ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
     adb install -r LifaOS-native-10.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14
     go tulpa 5; shot 00_before101_tulpa; go wallet 4; shot 00_before101_wallet
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ -f LifaOS-native-11.3.0.apk ]; then   # 資料庫版本 4：寫一則貼文，更新後要還在
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ "$MODE" != v150 ] && [ -f LifaOS-native-11.3.0.apk ]; then   # 資料庫版本 4：寫一則貼文，更新後要還在
     adb install -r LifaOS-native-11.3.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 26
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "keepme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
@@ -84,14 +84,14 @@ upgrade() {
     go wallet 4; shot 00_before113_wallet
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ -f LifaOS-native-12.1.0.apk ]; then   # 再寫一則，更新後兩則都要在
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ "$MODE" != v150 ] && [ -f LifaOS-native-12.1.0.apk ]; then   # 再寫一則，更新後兩則都要在
     adb install -r LifaOS-native-12.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 20
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "stayme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
     has stayme && { W121=1; echo "12.1.0: post written"; }; shot 00_before121_tea
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ -f LifaOS-native-12.3.0.apk ]; then   # 上一版：還有「另一個艾洛」的那一版。貼幾則有他留言的，更新後那些要不見、我的要留著
+  if [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ "$MODE" != v150 ] && [ -f LifaOS-native-12.3.0.apk ]; then   # 上一版：還有「另一個艾洛」的那一版。貼幾則有他留言的，更新後那些要不見、我的要留著
     adb install -r LifaOS-native-12.3.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 24
     if [ -z "$W121" ]; then
@@ -103,7 +103,7 @@ upgrade() {
     go passport 3; shot 00_before123_me; go oc 3; shot 00_before123_oc; db13 before
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ -f LifaOS-native-13.0.0.apk ]; then   # 資料庫版本 5
+  if [ "$MODE" != v132 ] && [ "$MODE" != v133 ] && [ "$MODE" != v144 ] && [ "$MODE" != v150 ] && [ -f LifaOS-native-13.0.0.apk ]; then   # 資料庫版本 5
     adb install -r LifaOS-native-13.0.0.apk; adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14; shot 00_before130_home; go override 3; shot 00_before130_override; go home 2; [ "$MODE" = v131 ] && db131 before
     adb shell am force-stop $PKG
   fi
@@ -114,6 +114,11 @@ upgrade() {
     adb install -r LifaOS-native-13.3.0.apk; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true; adb shell am start -n $PKG/.MainActivity; sleep 25; hush 24; shot 00_before133_home
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "stayme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3; has stayme && { W121=1; echo "13.3.0: post written"; }
     go tarot 4; shot 00_before133_tarot; go books 3; shot 00_before133_books; adb shell am force-stop $PKG
+  fi
+  if [ "$MODE" = v150 ] && [ -f LifaOS-native-14.4.3.apk ]; then   # 15 從 14.4.3 裝上來：貼文、單字卡、筆記本都要在
+    adb install -r LifaOS-native-14.4.3.apk; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true; adb shell am start -n $PKG/.MainActivity; sleep 25; hush 24; shot 00_before144_home
+    go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "stayme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3; has stayme && { W121=1; echo "14.4.3: post ok"; }
+    go vocab 4; tap_text "放十個進來"; sleep 3; shot 00_before144_vocab; go notes 3; shot 00_before144_notes; adb shell am force-stop $PKG
   fi
   if [ "$MODE" = v132 ] && [ -f LifaOS-native-13.1.0.apk ]; then   # 13.2 只從上一版裝上來
     adb install -r LifaOS-native-13.1.0.apk; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true; adb shell am start -n $PKG/.MainActivity; sleep 25; hush 24; shot 00_before131_home; adb shell am force-stop $PKG
@@ -719,7 +724,29 @@ part144c() {
   see affirm 670_affirm; tap_text "開始"; sleep 6; shot 671_player; back; see affirm/do 672_do; see affirm/book 673_book; tap_text "描一次"; sleep 1; go affirm/do 2; scroll_tap "描一次" 3; sleep 2; shot 674_trace; back; see settings 675_settings; alive "part c"
 }
 
+ALL15="guild timers boss shop gacha vault pockets fortune art bounty batch desk clients income kit oc craft bag expedition skills pass dex stamps titles genesis vocab books override evidence sats dreamhome shifting telekinesis tarot dice tea tulpa witch crystals today calendar weather notes lists goals papers wallet inbox food pets house people closet outing garden room school affirm mailbox chronicle passport slipList sanctuary body safety insight weekly remind boat help moodHistory escape"
+# 15：每一頁都開一次，再把新東西點一遍
+part150a() {
+  adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity | grep -E "TotalTime|WaitTime"; sleep 6; shot 800_cold; calm 4
+  for a in $ALL15; do go "$a" 2; shot "801_$a"; alive "$a"; done
+}
+part150b() {
+  adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1; go home 4; calm 3; shot 810_home; up; shot 810_home2; up; shot 810_home3
+  tap_desc "找東西"; sleep 2; adb shell input text "moon"; sleep 2; shot 811_search; back; back
+  go guild 3; tap_desc "這一頁能做什麼"; sleep 2; shot 812_help; back; go settings/storage 4; shot 813_storage; go settings 3; shot 813_settings
+  go vocab 4; shot 820_en_today; up; shot 820_en_today2; go vocab/read 3; shot 821_read; go vocab/test 3; tap_text "開始"; sleep 3; shot 822_test; go vocab/use 3; adb shell input tap 540 1150; sleep 1; adb shell input text "She%shave%stwo%sadvices"; back; shot 823_use; go vocab/hear 3; tap_text "跟讀"; sleep 7; shot 824_shadow; go vocab/cards 4; shot 825_cards; alive english
+  go tulpa 4; shot 830_her; tap_text "練習"; sleep 2; shot 831_do; tap_text "開始"; sleep 4; shot 832_stage; for _ in 1 2 3 4 5 6; do tap_text "下一步"; sleep 1; done; shot 833_heard; tap_text "有點像"; tap_text "記下來"; sleep 3; take; tap_text "仙境"; sleep 2; shot 834_land; tap_text "回憶"; sleep 2; shot 835_past; alive tulpa
+  go tea 4; shot 840_tea; go tea/album 3; shot 841_album; go tea/map 4; shot 842_map; go tea/call 3; shot 843_calls; go tea/chat 4; shot 844_chat; go tea/together 3; shot 845_together; alive tea
+  go dice 5; shot 850_dice; adb shell input swipe 540 900 700 500 180; sleep 4; shot 851_thrown; go dice/solo 3; shot 852_solo; go dice/camp 3; shot 853_camp; alive dice
+  go tarot 4; shot 860_tarot; adb shell input swipe 300 1100 850 1250 350; sleep 4; shot 861_table; go witch 4; shot 862_witch; go witch/book 3; shot 862_book; alive tarot
+  go calendar 4; shot 870_month; tap_text "週"; sleep 2; shot 871_week; tap_text "日"; sleep 2; shot 872_day; go notes 4; shot 873_notes; go books 4; shot 874_books; alive calendar
+  go outing 3; shot 880_out; go people 3; shot 881_people; go insight 4; shot 882_insight; go skills 3; shot 883_skills; go kit/album 3; shot 884_album; go bounty 3; shot 885_jobs; go oc 3; shot 886_oc; alive life
+  # 暗色和大字
+  go settings 3; tap_text "特大"; sleep 2; go home 3; shot 890_big; go vocab 3; shot 890_big_en; go settings 3; tap_text "標準"; sleep 1; go home 3; alive end
+}
 case "$MODE" in
+  v150) upgrade; boot; part150a; part150b;;
+  v150b) adb install -r LifaOS-native.apk; boot; part150b;;
   v144) upgrade; boot; part144a; part144b; part144c; part144d;;
   v144d) adb install -r LifaOS-native.apk; boot; part144d;;
   v144a) adb install -r LifaOS-native.apk; boot; part144a;;

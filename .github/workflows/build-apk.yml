@@ -132,7 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || contains(github.event.head_commit.message, '[smoke:last]') && '["last"]' || contains(github.event.head_commit.message, '[smoke:v144d]') && '["v144d"]' || contains(github.event.head_commit.message, '[smoke:v144a]') && '["v144a"]' || contains(github.event.head_commit.message, '[smoke:v144b]') && '["v144b"]' || contains(github.event.head_commit.message, '[smoke:v144c]') && '["v144c"]' || contains(github.event.head_commit.message, '[smoke:v144]') && '["v144"]' || contains(github.event.head_commit.message, '[smoke:v131]') && '["v131"]' || contains(github.event.head_commit.message, '[smoke:v133c]') && '["v133c"]' || contains(github.event.head_commit.message, '[smoke:v133b]') && '["v133b"]' || contains(github.event.head_commit.message, '[smoke:v133]') && '["v133"]' || contains(github.event.head_commit.message, '[smoke:v132b]') && '["v132b"]' || contains(github.event.head_commit.message, '[smoke:v132]') && '["v132"]' || contains(github.event.head_commit.message, '[smoke:ship]') && '["v131","aged"]' || '["full"]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || contains(github.event.head_commit.message, '[smoke:last]') && '["last"]' || contains(github.event.head_commit.message, '[smoke:v150b]') && '["v150b"]' || contains(github.event.head_commit.message, '[smoke:v150]') && '["v150"]' || contains(github.event.head_commit.message, '[smoke:v144d]') && '["v144d"]' || contains(github.event.head_commit.message, '[smoke:v144a]') && '["v144a"]' || contains(github.event.head_commit.message, '[smoke:v144b]') && '["v144b"]' || contains(github.event.head_commit.message, '[smoke:v144c]') && '["v144c"]' || contains(github.event.head_commit.message, '[smoke:v144]') && '["v144"]' || contains(github.event.head_commit.message, '[smoke:v131]') && '["v131"]' || contains(github.event.head_commit.message, '[smoke:v133c]') && '["v133c"]' || contains(github.event.head_commit.message, '[smoke:v133b]') && '["v133b"]' || contains(github.event.head_commit.message, '[smoke:v133]') && '["v133"]' || contains(github.event.head_commit.message, '[smoke:v132b]') && '["v132b"]' || contains(github.event.head_commit.message, '[smoke:v132]') && '["v132"]' || contains(github.event.head_commit.message, '[smoke:ship]') && '["v131","aged"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -157,12 +157,13 @@ jobs:
           gh release download native-latest -p LifaOS-native-13.1.0.apk || true
           gh release download native-latest -p LifaOS-native-13.2.0.apk || true
           gh release download native-latest -p LifaOS-native-13.3.0.apk || true
+          gh release download native-latest -p LifaOS-native-14.4.3.apk || true
 
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
           SMOKE_PART: ${{ matrix.part }}
-          SMOKE_ZIP: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]') || contains(github.event.head_commit.message, '[smoke:v131]') || contains(github.event.head_commit.message, '[smoke:v13') || contains(github.event.head_commit.message, '[smoke:v14') || contains(github.event.head_commit.message, '[smoke:ship]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
+          SMOKE_ZIP: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]') || contains(github.event.head_commit.message, '[smoke:v131]') || contains(github.event.head_commit.message, '[smoke:v13') || contains(github.event.head_commit.message, '[smoke:v14') || contains(github.event.head_commit.message, '[smoke:v15') || contains(github.event.head_commit.message, '[smoke:ship]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
         with:
           api-level: ${{ matrix.part == 'aged' && 28 || 34 }}
           arch: x86_64
@@ -176,7 +177,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          Z: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]') || contains(github.event.head_commit.message, '[smoke:v131]') || contains(github.event.head_commit.message, '[smoke:v13') || contains(github.event.head_commit.message, '[smoke:v14') || contains(github.event.head_commit.message, '[smoke:ship]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
+          Z: ${{ (contains(github.event.head_commit.message, '[smoke:all]') || contains(github.event.head_commit.message, '[smoke:last]') || contains(github.event.head_commit.message, '[smoke:v131]') || contains(github.event.head_commit.message, '[smoke:v13') || contains(github.event.head_commit.message, '[smoke:v14') || contains(github.event.head_commit.message, '[smoke:v15') || contains(github.event.head_commit.message, '[smoke:ship]')) && format('smoke-{0}.zip', matrix.part) || 'smoke.zip' }}
         run: |
           [ -f "$Z" ] || { [ -d smoke ] && zip -qr "$Z" smoke; } || true
           if [ -f "$Z" ]; then gh release upload native-latest "$Z" --clobber; fi
