@@ -16,7 +16,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * Lifa OS 本機資料庫（完全離線，不連線任何雲端）。
+ * Lifa OS 本機資料庫（只存在這支手機裡，不連線任何雲端）。
  * 第一次建立時由 [SeedCallback] 寫入 Everley 專屬種子資料；之後所有資料都能在 App 內增刪改。
  */
 @Database(

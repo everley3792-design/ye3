@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * 當掉的紙條：App 突然關掉的時候，把當下在哪一頁、錯在哪裡寫成一個小檔案；
- * 下次打開會問要不要傳出去。App 不連網，所以不會自己送到任何地方。
+ * 下次打開會問要不要傳出去。這份紀錄不會自己送到任何地方。
  */
 object CrashNote {
     private const val FILE = "crash_note.txt"

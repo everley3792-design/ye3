@@ -244,6 +244,10 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                 }
             }
 
+            item(key = "online_h") { SectionHeader("連網") }
+            item(key = "online") { OnlineCard(open) }
+            item(key = "calset") { ListRow("日曆上的節日和手機日曆", subtitle = "農曆、連假、國際日、Google 日曆", icon = "calendar", onClick = { open("calendar") }) }
+
             item { AddHeader("忌口清單 ${foods.size}", { newFood = true }) }
             item { Hint("轉盤和扭蛋會自動避開這些食物（也會比對別名）。") }
             item {

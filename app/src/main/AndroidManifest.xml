@@ -16,18 +16,36 @@
     <!-- 只有按下「錄一段」才會問；錄音留在 App 裡 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- 完全離線：不宣告 INTERNET。備份走 Storage Access Framework，不需要任何廣域檔案權限。 -->
+    <!-- 14.0：天氣、放歌、字典、上網找。每一種在「設定 → 連網」都有自己的開關，日記和對話永遠不會送出去 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 只有打開「跟著我走」才會問；只拿大概位置 -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <!-- 只有打開「手機的日曆」才會問；只讀 -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
 
     <!-- 英文朗讀用手機內建的語音引擎 -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <package android:name="com.spotify.music" />
+        <package android:name="com.google.android.youtube" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.INSERT" />
+            <data android:mimeType="vnd.android.cursor.dir/event" />
+        </intent>
     </queries>
 
     <application
         android:name=".LifaApp"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:fullBackupContent="false"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"

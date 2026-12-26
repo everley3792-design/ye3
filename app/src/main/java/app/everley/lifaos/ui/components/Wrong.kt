@@ -171,7 +171,7 @@ private fun WrongSheet(s: Wrong.Shot, onClose: () -> Unit) {
                     facts.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.padding(top = 4.dp)) }
                     if (s.crash.isNotBlank()) SelectionContainer { Text(s.crash.substringAfter("\n\n").take(3000), style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 14.sp), color = p.ink2, modifier = Modifier.padding(top = 10.dp)) }
                 }
-                Text("App 不連網，不會自己送出去。按「傳出去」之後，由你選要給誰。", style = MaterialTheme.typography.bodySmall, color = p.ink3)
+                Text("不會自己送出去。按「傳出去」之後，由你選要給誰。", style = MaterialTheme.typography.bodySmall, color = p.ink3)
             }
         }
     }

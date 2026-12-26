@@ -58,6 +58,7 @@ import app.everley.lifaos.ui.components.SectionHeader
 import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.Option
 import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.CostRow
@@ -88,126 +89,14 @@ fun MarketHeader(vm: LifaViewModel) {
     }
 }
 
-private const val PINS = "#pin"
-
-/** 一條就看完：有多少鈴錢、這週獎勵還能花多少、冷靜鎖開著沒。點一下才展開細節。 */
 @Composable
-private fun ShopBar(vm: LifaViewModel) {
-    val p = LifaTheme.colors
-    val used by vm.rewardWeek.collectAsStateWithLifecycle()
-    val budget by vm.budget.collectAsStateWithLifecycle()
-    val player by vm.player.collectAsStateWithLifecycle()
-    val prefs by vm.prefs.collectAsStateWithLifecycle()
-    var open by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(6.dp)) {
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { app.everley.lifaos.audio.SoundFx.play(if (open) app.everley.lifaos.audio.Cue.FOLD_CLOSE else app.everley.lifaos.audio.Cue.FOLD_OPEN); open = !open }.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
-        ) {
-            LifaIcon("bells", null, size = 26.dp)
-            Text("%,d".format(player.bells), style = MaterialTheme.typography.titleLarge, color = p.ink)
-            LifaIcon("ticket", null, Modifier.padding(start = 6.dp), size = 22.dp)
-            Text("${player.tickets}", style = MaterialTheme.typography.titleMedium, color = p.ink)
-            Text(if (budget.limit < 0) "" else "這週還有 ${GameMath.formatNt((budget.limit - used).coerceAtLeast(0).toLong())}", style = MaterialTheme.typography.labelLarge, color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1, modifier = Modifier.weight(1f))
-            if (prefs.coolingLock) LifaIcon("lock", "冷靜鎖開著", size = 22.dp)
-            LifaIcon("chev", if (open) "收起來" else "看細節", Modifier.graphicsLayer { rotationZ = if (open) -90f else 90f }, size = 18.dp, tint = p.ink3)
-        }
-        if (open) Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { MarketHeader(vm); CoolingLockCard(vm); BudgetCard(vm) }
-    }
-}
-
-/** 買得起的一樣：圖、名字、價錢，按「兌換」才會買。 */
-@Composable
-private fun CanTile(x: ShopItemEntity, pinned: Boolean, cool: Boolean, onEdit: () -> Unit, onBuy: () -> Unit) {
-    val p = LifaTheme.colors
-    val (icon, c) = shopIcon(x, p)
-    Column(Modifier.width(150.dp).clip(RoundedCornerShape(30.dp)).background(p.surface).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "看這一樣", onClick = onEdit).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(64.dp).clip(CircleShape).background(p.mix(c, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 36.dp, tint = p.inkOf(c)) }
-        Text(x.title, style = MaterialTheme.typography.titleSmall, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center, minLines = 2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
-        Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (pinned) LifaIcon("pin", "釘選的", size = 16.dp)
-            LifaIcon("bells", null, size = 18.dp); Text("%,d".format(x.costBells), style = MaterialTheme.typography.labelLarge, color = p.ink)
-        }
-        NookButton(if (cool) "先冷靜" else "兌換", onBuy, Modifier.fillMaxWidth(), icon = if (cool) "hourglass" else "gift", small = true)
-    }
-}
-
-/**
- * 商城：鈴錢與印章換真實獎勵。花台幣的品項一律核對帳本可用餘額與每週額度；
- * 需要冷靜的先放進冷靜箱。主題永遠免費，不在這裡賣。
- */
-@Composable
-fun ShopScreen(scope: AppScope) {
-    val vm = scope.vm
-    val p = LifaTheme.colors
-    val items by vm.shop.collectAsStateWithLifecycle()
-    val vault by vm.vault.collectAsStateWithLifecycle()
-    val player by vm.player.collectAsStateWithLifecycle()
-    val ledger by vm.ledger.collectAsStateWithLifecycle()
-    val prefs by vm.prefs.collectAsStateWithLifecycle()
-    val rules by vm.rules.collectAsStateWithLifecycle()
-    val rewardUsed by vm.rewardWeek.collectAsStateWithLifecycle()
-    val budget by vm.budget.collectAsStateWithLifecycle()
-    val coolAll = prefs.coolingLock || prefs.energy == app.everley.lifaos.data.preferences.EnergyMode.SURGE || budget.near(rewardUsed, rules.autoCoolRatio)
-    var cat by rememberSaveable { mutableStateOf("") }
-    var showHidden by rememberSaveable { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<ShopItemEntity?>(null) }
-    var creating by remember { mutableStateOf(false) }
-    val visible = items.filter { it.enabled || showHidden }
-    val cats = visible.map { it.category }.filter { it.isNotBlank() }.distinct()
-    var find by rememberSaveable { mutableStateOf("") }
-    val pinRows = vm.recs(app.everley.lifaos.data.local.entity.Rec.PIN)
-    val pins = pinRows.map { it.refId }.toSet()
-    fun pin(x: ShopItemEntity) { val r = pinRows.firstOrNull { it.refId == x.id }; app.everley.lifaos.audio.SoundFx.play(if (r == null) app.everley.lifaos.audio.Cue.STEP else app.everley.lifaos.audio.Cue.UNCHECK); if (r != null) vm.exec { delete(r) } else vm.exec { save(app.everley.lifaos.data.local.entity.RecordEntity("pin_${x.id}", app.everley.lifaos.data.local.entity.Rec.PIN, title = x.title, refId = x.id, at = TimeUtil.nowIso())) } }
-    fun willCool(x: ShopItemEntity) = x.realMoneyTwd > 0 && (x.needsCooling || coolAll)
-    val kw = find.trim()
-    val shown = visible.filter { (cat.isEmpty() || cat == PINS && it.id in pins || it.category == cat) && (kw.isEmpty() || it.title.contains(kw, true) || it.description.contains(kw, true) || it.category.contains(kw, true)) }.sortedWith(compareBy({ if (it.id in pins) 0 else 1 }, { it.sortOrder }, { it.costBells }))
-    val room = if (budget.limit < 0) Int.MAX_VALUE else (budget.limit - rewardUsed).coerceAtLeast(0)
-    val can = items.filter { x -> x.enabled && player.bells >= x.costBells && player.starSeals >= x.costSeals && (x.requiresDepositTwd <= 0 || ledger.total >= x.requiresDepositTwd) && x.realMoneyTwd <= room && vault.none { v -> v.itemId == x.id && v.status == VaultStatus.COOLING } }
-        .sortedWith(compareBy({ if (it.id in pins) 0 else 1 }, { -it.costBells }))
-
-    ScreenList {
-        item(key = "bar") { ShopBar(vm) }
-        item(key = "find") { app.everley.lifaos.ui.screens.tea.TeaField(find, { find = it }, "找商品", Modifier.fillMaxWidth()) }
-        if (find.isBlank() && cat.isEmpty() && can.isNotEmpty()) item(key = "can") {
-            SectionHeader("現在就買得起") { app.everley.lifaos.ui.screens.common.Hint("${can.size} 樣") }
-            Row(Modifier.sideScroll().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { can.take(10).forEach { x -> CanTile(x, x.id in pins, willCool(x), { editing = x }) { vm.buy(x) } } }
-        }
-        item { ChoiceChipRow(listOf(ChipOption("", "全部"), ChipOption(PINS, "釘選的", "pin", pins.size)) + cats.map { ChipOption(it, it) }, cat, { cat = it }) }
-        item {
-            SectionHeader("商品 ${shown.size}") {
-                Row {
-                    NookButton(if (showHidden) "隱藏下架" else "看下架", { showHidden = !showHidden }, kind = ButtonKind.GHOST)
-                    NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus")
-                }
-            }
-        }
-        if (shown.isEmpty()) item { EmptyState(if (cat == PINS) "還沒有釘選的。商品右上角的圖釘點一下，就會排在最前面。" else if (kw.isNotEmpty()) "找不到「$kw」。" else "這一類還沒有商品。", icon = "bag") }
-        val groups = if (cat.isEmpty() && kw.isEmpty()) cats.map { c -> c to shown.filter { it.category == c } } + listOf("未分類" to shown.filter { it.category.isBlank() }) else listOf("" to shown)
-        groups.filter { it.second.isNotEmpty() }.forEach { (name, list) ->
-            if (name.isNotEmpty()) item(key = "cat_$name") { SectionHeader(name) { app.everley.lifaos.ui.screens.common.Hint("${list.size} 項") } }
-            list.forEach { it ->
-                item(key = it.id) {
-                    val cooling = vault.any { v -> v.itemId == it.id && v.status == VaultStatus.COOLING }
-                    ShopItemCard(it, cooling, player.bells, ledger.total, willCool = willCool(it), pinned = it.id in pins, onPin = { pin(it) }, onEdit = { editing = it }, onVault = { scope.open("vault") }, onBuy = { vm.buy(it) })
-                }
-            }
-        }
-        item { app.everley.lifaos.ui.components.AddTile("新增現實獎勵", { creating = true }) }
-        item { Text("商城只販售現實世界的獎勵：食物、收藏、休息與體驗。主題永遠免費，在設定裡隨時切換。", style = MaterialTheme.typography.bodySmall, color = p.ink3) }
-    }
-
-    if (creating || editing != null) ShopEditor(vm, editing) { creating = false; editing = null }
-}
-
-@Composable
-private fun ShopEditor(vm: LifaViewModel, it: ShopItemEntity?, onClose: () -> Unit) {
+internal fun ShopEditor(vm: LifaViewModel, it: ShopItemEntity?, onClose: () -> Unit) {
     val base = it ?: ShopItemEntity(id = TimeUtil.newId("shop"), title = "")
     CrudSheet(
         title = if (it == null) "新增商品" else "編輯商品",
         fields = listOf(
             FieldSpec.Text("title", "商品名稱", required = true),
-            FieldSpec.Text("category", "分類", placeholder = "美食飲品、休息放鬆、創作用品……"),
+            FieldSpec.Pick("category", "放在哪一條走道", (app.everley.lifaos.data.content.Aisle.entries.map { a -> Option(a.label, a.label) } + (if (base.category.isBlank() || app.everley.lifaos.data.content.Aisle.entries.any { a -> a.label == base.category }) emptyList() else listOf(Option(base.category, "${base.category}（自動分）"))))),
             FieldSpec.Text("description", "說明", multiline = true),
             FieldSpec.Number("costBells", "鈴錢", max = 999_999.0),
             FieldSpec.Number("costSeals", "星輝印章", max = 99.0),
@@ -304,6 +193,7 @@ fun VaultScreen(scope: AppScope) {
                 }
             }
         }
+        item(key = "lock") { CoolingLockCard(vm) }
         item(key = "slow") { NookButton("想買的東西，先放進來", { slow = true }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "camera", big = true) }
         if (cooling.isNotEmpty()) item { SectionHeader("冷靜中 ${cooling.size}") { app.everley.lifaos.ui.screens.common.Hint("預算 ${GameMath.formatNt(cooling.sumOf { it.realMoneyTwd }.toLong())}") } }
         if (cooling.isEmpty()) item { EmptyState("冷靜箱是空的。現在的你很穩。", icon = "hourglass") }
@@ -469,76 +359,5 @@ private fun PocketCard(r: RedemptionEntity, used: Boolean, onDelete: (() -> Unit
             NookButton(if (used) "還沒用" else "使用", onToggle, kind = if (used) ButtonKind.GHOST else ButtonKind.LEAF, icon = if (used) "back" else "check", small = true)
             if (onDelete != null) IconCircleButton("trash", "刪除紀錄", onDelete, size = 36.dp, background = androidx.compose.ui.graphics.Color.Transparent, tint = p.ink3)
         }
-    }
-}
-
-/** 網頁版 shopIcon：依名稱挑圖示與底色。 */
-private fun shopIcon(it: ShopItemEntity, p: app.everley.lifaos.ui.theme.LifaPalette): Pair<String, androidx.compose.ui.graphics.Color> {
-    val t = it.title
-    return when {
-        it.category == "終極自由體驗券" || Regex("飯店|旅行").containsMatchIn(t) -> "hotel" to p.indigo
-        t.contains("遊戲") -> "gamepad" to p.ice
-        t.contains("水晶") -> "gem" to p.indigo
-        Regex("週邊|收藏").containsMatchIn(t) -> "gift" to p.sakura
-        Regex("麵|湯包|火鍋|料理|定食|丼|披薩|海鮮").containsMatchIn(t) -> "noodle" to p.wood
-        Regex("奶茶|汽水|水|飲").containsMatchIn(t) -> "coffee" to p.mint
-        else -> "heart" to p.sakura
-    }
-}
-
-/** 商品卡（網頁版 .shop-item）：58dp 圓形圖示、價格膠囊、預算／免花錢／冷靜標籤、整條兌換鈕。 */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun ShopItemCard(it: ShopItemEntity, cooling: Boolean, bells: Int, assets: Long, willCool: Boolean = it.needsCooling, pinned: Boolean = false, onPin: () -> Unit = {}, onEdit: () -> Unit, onVault: () -> Unit, onBuy: () -> Unit) {
-    val p = LifaTheme.colors
-    val (icon, c) = shopIcon(it, p)
-    val bellOk = bells >= it.costBells
-    val depOk = it.requiresDepositTwd <= 0 || assets >= it.requiresDepositTwd
-    val dual = it.requiresDepositTwd > 0
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (dual) p.mix(p.indigo, 0.14f) else p.surface).padding(14.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Box(Modifier.size(58.dp).clip(CircleShape).background(p.mix(c, 0.22f)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 30.dp, tint = p.inkOf(c)) }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Text(it.title + if (!it.enabled) "（下架中）" else "", style = MaterialTheme.typography.titleMedium, color = if (it.enabled) p.ink else p.ink3, modifier = Modifier.weight(1f))
-                IconCircleButton("pin", if (pinned) "不釘了" else "釘選 ${it.title}", onPin, size = 36.dp, background = if (pinned) p.mix(p.star, 0.5f) else androidx.compose.ui.graphics.Color.Transparent, tint = if (pinned) p.ink else p.ink3)
-                IconCircleButton("edit", "編輯 ${it.title}", onEdit, size = 36.dp, background = androidx.compose.ui.graphics.Color.Transparent, tint = p.ink2)
-            }
-            if (it.description.isNotBlank()) Text(it.description, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2)
-            androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PricePill("bells", "%,d".format(it.costBells))
-                if (it.costSeals > 0) PricePill("star", "${it.costSeals}")
-                if (it.realMoneyTwd > 0) app.everley.lifaos.ui.components.TagChip("預算 NT$${it.realMoneyTwd}") else app.everley.lifaos.ui.components.TagChip("免花錢", accent = p.leaf)
-                if (willCool) app.everley.lifaos.ui.components.TagChip("冷靜 ${it.coolingHours}h", icon = "hourglass", accent = p.ice)
-            }
-            if (dual) {
-                Spacer(Modifier.height(10.dp))
-                Text("鈴錢門檻 ${minOf(bells, it.costBells)}/${it.costBells}", style = MaterialTheme.typography.labelSmall, color = p.ink)
-                app.everley.lifaos.ui.components.LifaProgressBar(bells.toFloat() / it.costBells.coerceAtLeast(1), color = p.wood, height = 8.dp, modifier = Modifier.padding(vertical = 3.dp))
-                Text("實際存款門檻 ${GameMath.formatNt(minOf(assets, it.requiresDepositTwd.toLong()))}/${GameMath.formatNt(it.requiresDepositTwd.toLong())}", style = MaterialTheme.typography.labelSmall, color = p.ink)
-                app.everley.lifaos.ui.components.LifaProgressBar(assets.toFloat() / it.requiresDepositTwd.coerceAtLeast(1), color = p.leaf, height = 8.dp, modifier = Modifier.padding(top = 3.dp))
-            }
-            Spacer(Modifier.height(12.dp))
-            when {
-                cooling -> NookButton("在冷靜箱裡等你", onVault, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "hourglass", small = true)
-                !it.enabled -> Unit
-                !depOk -> NookButton("存款達標後解鎖", onBuy, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "lock", small = true)
-                !bellOk -> NookButton("還差 %,d ${app.everley.lifaos.data.repository.Currency.bells}".format(it.costBells - bells), onBuy, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, small = true)
-                else -> NookButton(if (willCool) "放進冷靜箱" else "兌換", onBuy, Modifier.fillMaxWidth(), icon = if (willCool) "hourglass" else "gift", small = true)
-            }
-        }
-    }
-}
-
-@Composable
-private fun PricePill(icon: String, text: String) {
-    val p = LifaTheme.colors
-    Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(p.star, 0.45f)).padding(start = 6.dp, end = 10.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        LifaIcon(icon, null, size = 16.dp, tint = p.orange)
-        Spacer(Modifier.width(3.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.inkOf(p.wood))
     }
 }

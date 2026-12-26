@@ -94,8 +94,12 @@ fun GachaScreen(scope: AppScope) {
     var newMachine by remember { mutableStateOf(false) }
     var showPool by rememberSaveable { mutableStateOf(false) }
     val quick = !LifaTheme.motion.enabled
+    var falling by remember { mutableStateOf(false) }
+    var ten by rememberSaveable { mutableStateOf(false) }
     // 先看它轉完那一圈，蛋才掉下來
-    LaunchedEffect(quick) { vm.pullResults.collect { if (!quick) kotlinx.coroutines.delay(640); result = it } }
+    LaunchedEffect(quick) { vm.pullResults.collect { if (!quick) kotlinx.coroutines.delay(680); falling = false; result = it } }
+    // 沒抽成（券不夠、機台空了）就把狀態放回來
+    LaunchedEffect(falling) { if (falling) { kotlinx.coroutines.delay(2200); falling = false } }
 
     val m = machines.firstOrNull { it.id == sel } ?: machines.firstOrNull()
     val pool = prizes.filter { it.machineId == m?.id }
@@ -114,22 +118,17 @@ fun GachaScreen(scope: AppScope) {
                 val freeLeft = (freeTotal - if (mc.freeUsedDate == today) mc.freeUsedCount else 0).coerceAtLeast(0)
                 val pityEvery = (mc.pityEvery - Links.perkSum(skills, "pity").roundToInt()).coerceAtLeast(3)
                 val costText = when (mc.costType) { "bells" -> "${mc.cost} ${app.everley.lifaos.data.repository.Currency.bells}"; "free" -> "只有免費次數"; else -> "${mc.cost} 張${app.everley.lifaos.data.repository.Currency.tickets}" }
-                var turns by remember(mc.id) { androidx.compose.runtime.mutableIntStateOf(0) }
-                val knob by androidx.compose.animation.core.animateFloatAsState(turns * 360f, androidx.compose.animation.core.tween(if (LifaTheme.motion.enabled) 700 else 0), label = "knob")
+                val player by vm.player.collectAsStateWithLifecycle()
+                val sign = if (mc.costType == "free") "FREE" else if (mc.costType == "bells") "${mc.cost}" else "${mc.cost}券"
+                val have = if (mc.costType == "bells") player.bells else player.tickets
+                val n = if (ten && mc.costType != "free") 10 else 1
+                val can = result == null && !falling && (freeLeft > 0 && n == 1 || mc.costType != "free" && have >= mc.cost * n)
                 LifaCard(accent = c) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        app.everley.lifaos.ui.art.SvgArt(
-                            remember(mc.colorHex, mc.cost, mc.costType) { app.everley.lifaos.ui.art.Art.gacha(mc.colorHex, if (mc.costType == "bells") "${mc.cost}" else if (mc.costType == "free") "FREE" else "${mc.cost}券") },
-                            Modifier.size(180.dp, 216.dp), description = "${mc.name} 扭蛋機",
-                            anim = { cls, t ->
-                                when (cls) {
-                                    "knob" -> app.everley.lifaos.ui.art.SvgAnim(rotate = knob, pivot = androidx.compose.ui.geometry.Offset(110f, 194f))
-                                    "drop" -> { val f = (knob % 360f) / 360f; app.everley.lifaos.ui.art.SvgAnim(dy = if (f > 0f) -18f * (1f - f) else 0f, alpha = if (turns == 0) 0f else 1f) }
-                                    else -> app.everley.lifaos.ui.art.DefaultAnims.of(cls, t)
-                                }
-                            },
-                        )
+                        GachaMachine(c, sign, can, falling, { falling = true; vm.pull(mc.id, n) }, Modifier.widthIn(max = 340.dp))
                     }
+                    Text(when { can -> "用手指繞著轉鈕轉一圈"; result != null || falling -> "掉下來了……"; mc.costType == "free" -> "今天的免費次數轉完了，明天再來"; else -> "還差 ${mc.cost * n - have} ${if (mc.costType == "bells") app.everley.lifaos.data.repository.Currency.bells else "張" + app.everley.lifaos.data.repository.Currency.tickets}" }, style = MaterialTheme.typography.titleSmall, color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+                    if (mc.costType != "free") app.everley.lifaos.ui.components.SegTabs(listOf(ChipOption("1", if (freeLeft > 0) "免費 1 顆" else "1 顆"), ChipOption("10", "10 顆・${mc.cost * 10}")), if (ten) "10" else "1", { ten = it == "10" }, Modifier.padding(bottom = 12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(mc.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
@@ -144,11 +143,6 @@ fun GachaScreen(scope: AppScope) {
                         Text("${mc.pityCounter}/$pityEvery", style = MaterialTheme.typography.labelMedium, color = p.ink2)
                     }
                     Text("第 $pityEvery 次之前一定會遇到 ${mc.pityRarity} 以上，次數會留著，不用急・每抽 $costText" + (if (freeTotal > 0) "・今日免費剩 $freeLeft 次" else ""), style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton(if (freeLeft > 0) "免費抽 1 次" else "抽 1 次", { turns++; vm.pull(mc.id, 1) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "gacha", big = true, cue = if (freeLeft > 0) app.everley.lifaos.audio.Cue.TAP else if (mc.costType == "bells") app.everley.lifaos.audio.Cue.COIN_OUT else app.everley.lifaos.audio.Cue.TICKET)
-                        if (mc.costType != "free") NookButton("抽 10 次", { turns += 3; vm.pull(mc.id, 10) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "sparkle", big = true, cue = if (mc.costType == "bells") app.everley.lifaos.audio.Cue.COIN_OUT else app.everley.lifaos.audio.Cue.TICKET)
-                    }
                 }
             }
             val totalW = pool.filter { it.enabled }.sumOf { it.weight }.coerceAtLeast(1)
@@ -216,17 +210,6 @@ fun GachaScreen(scope: AppScope) {
     if (newMachine || editMachine != null) MachineEditor(vm, editMachine) { newMachine = false; editMachine = null }
 }
 
-/** 原創扭蛋球：上半透明、下半機身色，中間一條封口線。 */
-@Composable
-private fun GachaGlobe(color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
-    val p = LifaTheme.colors
-    Box(modifier.clip(CircleShape).background(p.surface).border(3.dp, p.ink.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.fillMaxWidth().fillMaxHeight(0.5f).background(color))
-        Box(Modifier.align(Alignment.Center).fillMaxWidth().height(4.dp).background(p.ink.copy(alpha = 0.5f)))
-        Box(Modifier.align(Alignment.Center).size(16.dp).clip(CircleShape).background(p.surface).border(3.dp, p.ink.copy(alpha = 0.5f), CircleShape))
-    }
-}
-
 @Composable
 private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
     val p = LifaTheme.colors
@@ -237,7 +220,7 @@ private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
     
     var opened by remember { mutableStateOf(!motion.enabled) }
     if (!opened) {
-        CapsuleStage(best) { opened = true }
+        CrackStage(best, hexColor(rarityColorHex(listOf("N", "R", "SR", "SSR")[best])).let { if (best == 0) p.sakura else it }, r.results.size) { opened = true }
         return
     }
     LaunchedEffect(Unit) { pop.animateTo(1f, tween(motion.ms(320))) }
@@ -278,52 +261,6 @@ private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             NookButton("收下", onDismiss, Modifier.fillMaxWidth(), icon = "check", big = true)
         }
-    }
-}
-
-/**
- * 膠囊落下、搖幾下、打開。
- * 每搖一下就往上亮一級顏色；越稀有搖得越多下，最好的那種會先安靜一下才打開。點一下直接打開。
- */
-@Composable
-private fun CapsuleStage(best: Int, onOpen: () -> Unit) {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val drop = remember { Animatable(0f) }
-    val tilt = remember { Animatable(0f) }
-    val open = remember { Animatable(0f) }
-    var level by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val shell by androidx.compose.animation.animateColorAsState(if (level == 0) androidx.compose.ui.graphics.Color(0xFFFFF3D2) else hexColor(rarityColorHex(listOf("N", "R", "SR", "SSR")[level - 1])), tween(260), label = "shell")
-    val calm = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.35f, stiffness = 900f)
-    LaunchedEffect(Unit) {
-        drop.animateTo(1f, tween(460, easing = androidx.compose.animation.core.FastOutLinearInEasing))
-        app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.DROP); app.everley.lifaos.audio.Haptics.stamp(ctx)
-        kotlinx.coroutines.delay(380)
-        for (i in 0..best) {
-            level = i + 1
-            app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.STEP, rate = 1f + i * 0.13f); app.everley.lifaos.audio.Haptics.tick(ctx)
-            tilt.animateTo(if (i % 2 == 0) 15f else -15f, tween(110)); tilt.animateTo(0f, calm)
-            kotlinx.coroutines.delay(140L + 70L * i)
-        }
-        // 最稀有的：整個安靜下來，再打開
-        if (best == 3) kotlinx.coroutines.delay(900) else if (best == 2) kotlinx.coroutines.delay(420)
-        open.animateTo(1f, tween(260))
-        onOpen()
-    }
-    app.everley.lifaos.ui.components.StageOverlay(onOpen) {
-        Box(Modifier.size(260.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(230.dp).graphicsLayer { val k = 0.7f + level * 0.1f + open.value * 0.5f; scaleX = k; scaleY = k; alpha = if (level == 0) 0f else (1f - open.value) }.clip(CircleShape).background(shell.copy(alpha = 0.24f)))
-            if (level >= 3) Sparkles(Modifier.size(250.dp), color = shell)
-            Column(Modifier.graphicsLayer {
-                translationY = -(1f - drop.value) * 460.dp.toPx()
-                rotationZ = tilt.value
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
-                scaleX = 1f + open.value * 0.25f; scaleY = scaleX; alpha = 1f - open.value * 0.7f
-            }) {
-                Box(Modifier.size(130.dp, 65.dp).graphicsLayer { translationY = -open.value * 60.dp.toPx() }.clip(RoundedCornerShape(topStart = 65.dp, topEnd = 65.dp)).background(shell))
-                Box(Modifier.size(130.dp, 65.dp).graphicsLayer { translationY = open.value * 60.dp.toPx() }.clip(RoundedCornerShape(bottomStart = 65.dp, bottomEnd = 65.dp)).background(androidx.compose.ui.graphics.Color.White))
-            }
-        }
-        Text(if (level == 0) "叩咚！" else "…", style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White)
     }
 }
 

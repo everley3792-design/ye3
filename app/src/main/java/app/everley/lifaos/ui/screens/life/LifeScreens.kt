@@ -125,6 +125,12 @@ fun CalendarScreen(scope: AppScope) {
     val dayEvents = events.filter { GameMath.isDueOn(it, day) }.sortedBy { it.time.ifBlank { "99" } }
     val isToday = day == TimeUtil.today()
 
+    val cx = androidx.compose.ui.platform.LocalContext.current
+    val sets = HolidayPick.sets(cx); val lunar = HolidayPick.lunar(cx)
+    val phone = rememberPhone(month.minusDays(7), month.plusMonths(1).plusDays(15))
+    val phoneBy = remember(phone) { phone.groupBy { it.day } }
+    var holi by remember { mutableStateOf(false) }
+    if (holi) HolidaySheet { holi = false }
     var view by rememberSaveable { mutableStateOf("month") }
     var pickSticker by remember { mutableStateOf(false) }
     if (pickSticker) {
@@ -151,22 +157,27 @@ fun CalendarScreen(scope: AppScope) {
                 Spacer(Modifier.height(6.dp))
                 MonthGrid(month) { d ->
                     val st = stickerOf(stickerByDay[d.toString()]?.sticker.orEmpty())
-                    val has = events.filter { GameMath.isDueOn(it, d) }.map { it.colorHex }.distinct().take(3)
+                    val has = events.filter { GameMath.isDueOn(it, d) }.map { it.colorHex }.plus(phoneBy[d].orEmpty().map { it.colorHex }).distinct().take(3)
+                    val (tiny, off) = dayNote(d, sets, lunar)
                     val sel = d == day
                     Box(
-                        Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp).clip(CircleShape)
+                        Modifier.fillMaxWidth().aspectRatio(1f).padding(2.dp).clip(RoundedCornerShape(16.dp))
                             .background(if (st != null) p.tint(hexColor(st[3]), 0.5f) else if (d == TimeUtil.today()) p.tint(p.mint) else p.surface)
-                            .then(if (sel) Modifier.border(2.dp, p.mint, CircleShape) else Modifier)
+                            .then(if (sel) Modifier.border(2.5.dp, p.sel2, RoundedCornerShape(16.dp)) else Modifier)
                             .combinedClickable(role = Role.Button, onLongClickLabel = "在這天加一件", onLongClick = { day = d; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.HOLD); ask() }) { app.everley.lifaos.audio.SoundFx.tap { day = d } },
                         contentAlignment = Alignment.Center,
                     ) {
                         if (st != null) LifaIcon(st[2], "${d.dayOfMonth} 日 ${st[1]}", size = 16.dp, tint = p.ink)
-                        else Text("${d.dayOfMonth}", style = MaterialTheme.typography.labelSmall, color = p.ink2)
+                        else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("${d.dayOfMonth}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka, lineHeight = androidx.compose.ui.unit.TextUnit(16f, androidx.compose.ui.unit.TextUnitType.Sp)), color = if (off || d.dayOfWeek.value == 7) p.inkOf(p.coral) else p.ink)
+                            if (tiny.isNotBlank()) Text(tiny, style = MaterialTheme.typography.labelSmall.copy(fontSize = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp), lineHeight = androidx.compose.ui.unit.TextUnit(10f, androidx.compose.ui.unit.TextUnitType.Sp)), color = if (off) p.inkOf(p.coral) else p.ink3, maxLines = 1, softWrap = false)
+                        }
                         if (has.isNotEmpty()) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) { has.forEach { c -> Box(Modifier.size(5.dp).clip(CircleShape).background(hexColor(c))) } }
                     }
                 }
             }
         }
+        item(key = "holi") { DayHolidayCard(day, sets) { holi = true } }
         item {
             LifaCard {
                 Text("${day.monthValue}/${day.dayOfMonth} 的心情天氣", style = MaterialTheme.typography.titleMedium, color = p.ink)
@@ -192,7 +203,8 @@ fun CalendarScreen(scope: AppScope) {
                 }
             }
         }
-        if (dayEvents.isEmpty()) item { EmptyState("這天沒有安排，是自由的一天。", icon = "sun", action = { NookButton("放一件", { ask() }, kind = ButtonKind.SOFT, icon = "plus") }) }
+        phoneBy[day].orEmpty().forEachIndexed { i, e -> item(key = "ph_${e.id}_$i") { PhoneEventRow(e) } }
+        if (dayEvents.isEmpty() && phoneBy[day].isNullOrEmpty()) item { EmptyState("這天沒有安排，是自由的一天。", icon = "sun", action = { NookButton("放一件", { ask() }, kind = ButtonKind.SOFT, icon = "plus") }) }
         dayEvents.forEach { e ->
             item(key = "ev_" + e.id) {
                 val done = e.lastDoneDate == day.toString()
@@ -202,6 +214,8 @@ fun CalendarScreen(scope: AppScope) {
                     onClick = { editing = e },
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconCircleButton("phone", "放進手機日曆", { app.everley.lifaos.util.PhoneCal.send(cx, e.title, day, e.time, e.endTime, e.note) }, size = 40.dp, background = p.surface2)
+                            Spacer(Modifier.width(6.dp))
                             IconCircleButton("flag", "把「${e.title}」變成任務", { val id = e.id; vm.exec { questFromEvent(id)?.let { q -> LifaMessenger.banner("「${q.title}」放進每日日課了", "任務公會", "flag") } } }, size = 40.dp, background = p.surface2)
                             Spacer(Modifier.width(6.dp))
                             if (done) LifaIcon("check", "完成了", size = 22.dp, tint = p.leaf)
@@ -216,6 +230,7 @@ fun CalendarScreen(scope: AppScope) {
             item { SectionHeader("接下來兩週") }
             upcoming.forEach { (d, e) -> item(key = "up_${d}_${e.id}") { ListRow(e.title, subtitle = "${d.monthValue}/${d.dayOfMonth}" + if (e.time.isNotBlank()) " ${e.time}" else "", icon = "calendar", iconTint = hexColor(e.colorHex), onClick = { day = d; month = d.withDayOfMonth(1) }) } }
         }
+        item(key = "coming") { ComingHolidays(sets) { day = it; month = it.withDayOfMonth(1); view = "month" } }
         item { AddHeader("分類 ${categories.size}", { newCat = true }) }
         item {
             Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

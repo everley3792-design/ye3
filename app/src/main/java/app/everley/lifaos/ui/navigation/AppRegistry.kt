@@ -94,6 +94,7 @@ object AppRegistry {
         AppDef("oc", "OC 靈感", "bulb", "#F7A27C", "manifest", "OC 靈感產生器") { OcScreen(it) },
         AppDef("today", "今天", "sun", "#F2B23A", "life", "今天") { app.everley.lifaos.ui.screens.today.TodayScreen(it) },
         AppDef("calendar", "日曆", "calendar", "#5EB9E8", "life", "日曆與行程") { CalendarScreen(it) },
+        AppDef("weather", "天氣", "cloud", "#5CC6E4", "life", "天氣") { app.everley.lifaos.ui.screens.life.WeatherScreen(it) },
         AppDef("lists", "清單", "list", "#77C35B", "life", "清單與固定的事") { app.everley.lifaos.ui.screens.drawers.ListsScreen(it) },
         AppDef("goals", "大目標", "target", "#F5A44C", "manifest", "大目標") { app.everley.lifaos.ui.screens.drawers.GoalsScreen(it) },
         AppDef("papers", "重要的東西", "folder", "#C98F4E", "haven", "重要的東西") { app.everley.lifaos.ui.screens.drawers.PapersScreen(it) },
