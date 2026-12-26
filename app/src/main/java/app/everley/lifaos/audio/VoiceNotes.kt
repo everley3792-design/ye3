@@ -97,5 +97,8 @@ object VoiceNotes {
     }
 
     fun progress(): Float = runCatching { player?.let { if (it.duration > 0) it.currentPosition.toFloat() / it.duration else 0f } ?: 0f }.getOrDefault(0f)
+    /** 現在播到第幾毫秒；跳到某一個地方 */
+    fun position(): Int = runCatching { player?.currentPosition ?: 0 }.getOrDefault(0)
+    fun seek(ms: Int) { runCatching { player?.seekTo(ms.coerceAtLeast(0)) } }
     fun stopPlay() { runCatching { player?.stop() }; runCatching { player?.release() }; player = null; _playing.value = "" }
 }

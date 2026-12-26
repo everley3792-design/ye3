@@ -47,7 +47,9 @@ import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.LazyListScope
 import app.everley.lifaos.data.content.TarotBook
+import androidx.compose.ui.zIndex
 import app.everley.lifaos.data.repository.keepReading
+import app.everley.lifaos.data.repository.selectDeck
 import app.everley.lifaos.data.repository.tarotSerious
 import app.everley.lifaos.ui.screens.daily.CareNote
 import app.everley.lifaos.ui.screens.daily.LeadCard

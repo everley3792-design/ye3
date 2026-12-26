@@ -48,6 +48,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import app.everley.lifaos.data.content.TarotBook
+import androidx.compose.ui.zIndex
 import app.everley.lifaos.physics.CardTable
 import app.everley.lifaos.physics.Deck
 import kotlin.math.abs
