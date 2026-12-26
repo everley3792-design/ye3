@@ -169,7 +169,7 @@ private fun ColumnScope.CutStage(deck: Deck, tint: Color, onNext: () -> Unit) {
         Canvas(Modifier.fillMaxSize().semantics { contentDescription = "切牌" }.pointerInput(Unit) {
             detectDragGestures(onDragStart = { o -> if (!busy) { val bottom = size.height / 2f + cpx * 0.75f; at = ((o.y - (bottom - n * gap)) / (n * gap)).let { if (o.y < bottom - n * gap) 0.5f else it }.coerceIn(0.12f, 0.88f); SoundFx.play(Cue.DRAG); Haptics.tap(ctx) } }, onDragEnd = {
                 if (!busy && off.value.getDistance() > cpx * 0.4f) co.launch { busy = true; Haptics.stamp(ctx); SoundFx.play(Cue.CUT); deck.cut(at); off.animateTo(Offset(cpx * 0.56f, (n * (1 - at)) * gap), spring(0.7f, 420f)); under.animateTo(1f, spring(0.72f, 300f)); SoundFx.play(Cue.CUT, 0.9f); Haptics.tap(ctx); delay(160); onNext() } else if (!busy) co.launch { off.animateTo(Offset.Zero, spring(0.6f, 500f)) }
-            }) { ch, d -> ch.consume(); if (!busy) co.launch { off.snapTo(off.value + d) } }
+            }) { ch, d -> ch.consume(); if (!busy) co.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { off.snapTo(off.value + d) } }
         }) {
             val x = size.width / 2; val base = size.height / 2; val k = (n * (1 - at)).toInt(); val u = under.value
             // 下半疊；切完之後搬到上半疊的上面
@@ -214,8 +214,8 @@ private fun ColumnScope.PickStage(deck: Deck, spread: TarotBook.Spread, tint: Co
                 while (true) {
                     val e = awaitPointerEvent(); val ch = e.changes.firstOrNull { it.id == d.id } ?: break; val m = ch.position - ch.previousPosition; sum += m; vt.addPosition(ch.uptimeMillis, ch.position)
                     if (mode == 0 && sum.getDistance() > viewConfiguration.touchSlop) mode = if (abs(sum.y) > abs(sum.x) && sum.y < 0 && i >= 0) 2 else 1
-                    if (mode == 1) { held = -1; co.launch { turn.snapTo((turn.value + m.x / R * 57.3f).coerceIn(-deck.cards.size * stepA / 2, deck.cards.size * stepA / 2)) } }
-                    if (mode == 2) co.launch { pull.snapTo(pull.value + m) }
+                    if (mode == 1) { held = -1; co.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { turn.snapTo((turn.value + m.x / R * 57.3f).coerceIn(-deck.cards.size * stepA / 2, deck.cards.size * stepA / 2)) } }
+                    if (mode == 2) co.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { pull.snapTo(pull.value + m) }
                     ch.consume(); if (!ch.pressed) break
                 }
                 val v = vt.calculateVelocity(); val a0 = Math.toRadians(ang(i).toDouble()); val rest = Offset(cx + R * sin(a0).toFloat(), cy - R * cos(a0).toFloat())

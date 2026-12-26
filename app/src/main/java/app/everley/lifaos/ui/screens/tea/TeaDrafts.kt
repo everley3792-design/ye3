@@ -101,7 +101,7 @@ private fun DragPaper(x: SocialPostEntity, d: TeaData, behind: Int, onEdit: () -
         Box(
             Modifier.graphicsLayer { translationX = off.value.x; translationY = off.value.y; rotationZ = (off.value.x / 40f).coerceIn(-14f, 14f) }
                 .pointerInput(x.id) {
-                    detectDragGestures(onDragEnd = { if (abs(off.value.x) > size.width * 0.28f) leave(off.value.x > 0) else scope.launch { off.animateTo(Offset.Zero, spring(dampingRatio = 0.55f)) } }) { ch, drag -> ch.consume(); scope.launch { off.snapTo(off.value + Offset(drag.x, drag.y * 0.35f)) } }
+                    detectDragGestures(onDragEnd = { if (abs(off.value.x) > size.width * 0.28f) leave(off.value.x > 0) else scope.launch { off.animateTo(Offset.Zero, spring(dampingRatio = 0.55f)) } }) { ch, drag -> ch.consume(); scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { off.snapTo(off.value + Offset(drag.x, drag.y * 0.35f)) } }
                 },
         ) {
             Paper(x)

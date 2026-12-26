@@ -704,8 +704,8 @@ ebooks() {
 part144d() {
   adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1; go home 4; calm 3
   see tarot 700_tarot; dump; find_at text "點一下，洗今天的牌" && adb shell input tap $X $((Y-300)); sleep 3; shot 701_table; adb shell input swipe 300 1100 850 1250 350; adb shell input swipe 850 1100 250 1300 350; shot 702_smear; tap_text "洗好了"; sleep 3; shot 704_cut; adb shell input swipe 540 1050 860 760 500; sleep 3; adb shell input swipe 700 1650 300 1650 200; sleep 2; adb shell input tap 540 1750; sleep 4; adb shell input tap 540 1750; sleep 3; tap_text "翻開"; sleep 3; shot 708_face; tap_text "看看它在說什麼"; sleep 4; tap_text "收下"; sleep 2; up; shot 709_read; alive tarot
-  go vocab 5; adb shell input tap 540 1560; sleep 3; shot 730_flip; adb shell input swipe 540 1500 1020 1450 160; sleep 3; shot 731_next; go vocab/read 3; tap_text "The Umbrella Shop"; sleep 3; adb shell input tap 480 1410; sleep 9; shot 733_word; back
-  go notes 4; tap_text "新的一本"; sleep 2; tap_text "名字"; sleep 1; adb shell input text "pens"; back; for _ in 1 2 3; do tap_text "儲存" && break; tap_text "收好" && break; tap_text "新增" && break; up 1700 1000; done; sleep 2; tap_text "pens"; sleep 3; tap_text "第 1 頁"; sleep 4
+  go vocab 5; adb shell input tap 540 1560; sleep 3; shot 730_flip; adb shell input swipe 540 1500 1020 1450 160; sleep 3; shot 731_next; go vocab/read 3; tap_text "The Umbrella Shop"; sleep 3; adb shell input tap 300 1410; sleep 9; shot 733_word; back
+  go notes 4; tap_text "新的一本"; sleep 2; tap_text "名字"; sleep 1; adb shell input text "4711"; back; for _ in 1 2 3; do tap_text "儲存" && break; tap_text "收好" && break; tap_text "新增" && break; up 1700 1000; done; sleep 2; tap_text "4711"; sleep 3; tap_text "第 1 頁"; sleep 4
   tap_text " 鋼筆"; adb shell input swipe 200 600 850 700 600; tap_text " 麥克筆"; adb shell input swipe 200 900 850 950 600; adb shell input swipe 900 1990 300 1990 200; tap_text " 螢光筆"; adb shell input swipe 200 620 850 720 600; adb shell input swipe 200 880 850 940 600; sleep 1; shot 740_pens; back; back
   ebooks; go home 3; alive "part d"
 }
@@ -745,6 +745,7 @@ grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 grep -q "CrashedByAdbException" "$OUT/crashes.txt" && echo "(one of these crashes is our own test)"
 # 沒有回應（ANR）和當機一樣嚴重，一起算
 grep -nE "ANR in (Window|app\.everley)" "$OUT/logcat.txt" | grep "$PKG" | cut -c1-260 >> "$OUT/crashes.txt" || true
+grep -q "ANR in" "$OUT/crashes.txt" && adb shell dumpsys dropbox --print data_app_anr | head -400 > "$OUT/anr.txt"
 grep -nE "Choreographer: Skipped|Davey!|Displayed $PKG" "$OUT/logcat.txt" | cut -c1-170 > "$OUT/jank.txt" || true
 grep -n "AndroidRuntime\|E LifaOS\|lifaos" "$OUT/logcat.txt" | grep -v AccessibilityNodeInfoDumper | grep -iE "exception|error" | cut -c1-400 | head -100 > "$OUT/errors.txt" || true
 # uiautomator 自己偶爾會跌倒，那不算 App 的
