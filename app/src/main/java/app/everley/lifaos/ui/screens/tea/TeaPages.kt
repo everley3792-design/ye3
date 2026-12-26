@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaPages.kt
 package app.everley.lifaos.ui.screens.tea
 
+import app.everley.lifaos.data.repository.herSet
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -137,6 +138,8 @@ fun TeaProfile(d: TeaData, who: String, asId: String = "") {
     var tab by rememberSaveable(who) { mutableStateOf("grid") }
     var crop by remember { mutableStateOf<Uri?>(null) }
     var bio by remember { mutableStateOf(false) }
+    var herEdit by remember { mutableStateOf(false) }
+    if (herEdit) HerEditSheet(d) { herEdit = false }
     fun mine(x: SocialPostEntity) = x.author == who && (who != TeaWho.ME || d.who.of(x.asId).id == ident.id)
     val posts = d.feed.filter { mine(it) }.sortedWith(compareByDescending<SocialPostEntity> { it.pinned }.thenByDescending { it.at })
     val cover = if (mine) player.cover else d.meta.r.d("herCover")
@@ -160,14 +163,19 @@ fun TeaProfile(d: TeaData, who: String, asId: String = "") {
             }
             Row(Modifier.fillMaxWidth().padding(start = 126.dp, top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Count("${posts.size}", "貼文")
-                Count("${sessions.sumOf { it.minutes }}", "一起的分鐘")
-                if (mine) Count("${d.feed.count { it.saved.isNotBlank() }}", "收藏") else Count("${forms.size}", "形象卡")
+                val fm = LocalFans.current
+                if (fm != null && fm.crowd && fm.showFans && (!mine || ident.id == d.who.tea.id)) {
+                    Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable { d.nav.go("fans/$who") }.padding(horizontal = 6.dp)) { Count(app.everley.lifaos.data.content.FanSim.short(if (mine) fm.myFans else fm.fans), "粉絲") }
+                    Count("${if (mine) fm.myFollowing else fm.following}", "追蹤中")
+                } else { Count("${sessions.sumOf { it.minutes }}", "一起的分鐘"); if (mine) Count("${d.feed.count { it.saved.isNotBlank() }}", "收藏") else Count("${forms.size}", "形象卡") }
             }
             if (mine && ident.id == d.who.tea.id) IdentChip(d, Modifier.padding(top = 6.dp), big = true) { if (d.nav.top.startsWith("me/")) d.nav.tab("me") }
             else Text(f.name, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 10.dp, start = 6.dp))
             if (mine && ident.id != d.who.tea.id) NookButton("在茶話裡換成${ident.name}", { SoundFx.play(Cue.STORY); d.vm.exec { become(ident.id, tea = true) }; d.nav.tab("me") }, Modifier.padding(start = 4.dp, top = 6.dp), kind = ButtonKind.STAR, icon = "refresh", small = true)
             if (mine && player.signature.isNotBlank() && player.signature != player.nickname) Text(player.signature, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(start = 6.dp))
             if (mine && player.statusText.isNotBlank() && !TimeUtil.isPast(player.statusUntil.ifBlank { "9999-01-01T00:00:00+08:00" })) Row(Modifier.padding(6.dp).clip(RoundedCornerShape(50)).background(p.mix(p.star, 0.35f)).padding(horizontal = 12.dp, vertical = 6.dp)) { Text(player.statusText, style = MaterialTheme.typography.labelLarge, color = p.ink) }
+            LocalFans.current?.let { fm -> Text("@" + if (mine) fm.myHandle else fm.handle, style = MaterialTheme.typography.labelLarge, color = p.ink3, modifier = Modifier.padding(start = 6.dp)) }
+            if (!mine) { val hn = rememberHerNow(d.vm); Row(Modifier.padding(6.dp).clip(RoundedCornerShape(50)).background(p.mix(f.color, 0.2f)).clickable { d.nav.go("day") }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).clip(CircleShape).background(hn.color(p))); Text("　${hn.line}", style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
             Text(bioText.ifBlank { "點這裡寫一句自我介紹" }, style = MaterialTheme.typography.bodyMedium, color = if (bioText.isBlank()) p.ink3 else p.ink2, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { bio = true }.padding(6.dp))
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (mine) NookButton("編輯檔案", { d.openApp("passport/id:${ident.id}") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit") else NookButton("傳訊息", { d.nav.go("chat") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "chat")
@@ -183,6 +191,10 @@ fun TeaProfile(d: TeaData, who: String, asId: String = "") {
                 NookButton("替她貼", { d.nav.go("compose/her") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus")
                 NookButton("形象卡", { d.nav.go("forms") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather")
                 NookButton("角落", { d.nav.go("corner") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "desk")
+            }
+            if (!mine) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NookButton("打給她", { d.nav.go("call") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "phone")
+                NookButton("編輯她的檔案", { herEdit = true }, Modifier.weight(1.4f), kind = ButtonKind.SOFT, icon = "edit")
             }
             Row(Modifier.sideScroll().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 highlights.forEach { (name, l) ->
@@ -323,15 +335,28 @@ fun TeaSettings(d: TeaData) {
         TeaTop("茶話設定", d, icon = "sliders")
         Column(Modifier.verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("${her.name}的話怎麼出現", style = MaterialTheme.typography.titleMedium, color = p.ink)
-            listOf(Triple("review", "先給我看過", "草稿放在草稿匣，你點頭才貼出去。"), Triple("auto", "直接貼出來", "App 照她的設定挑一句，自動貼文、留言、回私訊，會標示是擬的。"), Triple("self", "全部由我寫", "App 不擬稿，只有你替她寫的才會出現。")).forEach { (k, t, s) ->
+            listOf(Triple("review", "先給我看過", "草稿放在草稿匣，你點頭才貼出去。"), Triple("auto", "她過她自己的生活", "照自己的作息發限動、貼文、傳訊息、打電話，會已讀、會打字、忙的時候晚點回。"), Triple("self", "全部由我寫", "App 不擬稿，只有你替她寫的才會出現。")).forEach { (k, t, s) ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (m.mode == k) p.sel else p.surface).clickable { SoundFx.play(Cue.PICK); d.vm.exec { teaSet("mode" to k) } }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text(t, style = MaterialTheme.typography.titleSmall, color = if (m.mode == k) p.onStar else p.ink); Text(s, style = MaterialTheme.typography.bodySmall, color = if (m.mode == k) p.onStar else p.ink2) }
                     if (m.mode == k) LifaIcon("check", "目前的選擇", size = 26.dp)
                 }
             }
+            val hm = LocalFans.current
+            if (hm != null && m.mode == "auto") {
+                Text("一天最多主動找你幾次", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 6.dp))
+                ChoiceChipRow(listOf("0" to "不用", "2" to "兩次", "4" to "四次", "7" to "多一點").map { ChipOption(it.first, it.second) }, "${hm.pings}", { v -> d.vm.exec { herSet("pings" to v) } })
+                ToggleRow("她可以打電話給我", hm.calls, { v -> d.vm.exec { herSet("calls" to if (v) "1" else "0") } }, subtitle = "沒接到也沒關係，她只會留一句話", icon = "phone")
+                ListRow("她的一天", subtitle = "作息、現在在哪裡", icon = "clock", onClick = { d.nav.go("day") })
+                ListRow("她的聲音", subtitle = "手機語音，或錄成語音包", icon = "mic", onClick = { d.nav.go("pack") })
+                ListRow("安靜時段", subtitle = "這段時間不會響", icon = "moon", onClick = { d.openApp("settings/affirm") })
+            }
+            if (hm != null) {
+                ToggleRow("有人在看", hm.crowd, { v -> d.vm.exec { herSet("crowd" to if (v) "1" else "0") } }, subtitle = "粉絲、葉子和大家的留言。關掉就只有你們兩個", icon = "globe")
+                if (hm.crowd) ToggleRow("顯示數字", hm.showFans, { v -> d.vm.exec { herSet("showFans" to if (v) "1" else "0") } }, subtitle = "粉絲數和葉子數", icon = "chart")
+            }
             Text("所有句子都是事先寫好、放在 App 裡的，依時間、天氣、月相和你生活裡發生的事去挑，不連網。哪一句是她，由你決定。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(horizontal = 6.dp))
             ToggleRow("摩爾國王會來留言", m.morel, { d.vm.exec { teaSet("morel" to if (it) "1" else "0") } }, icon = "mushroom")
-            ToggleRow("有新消息時通知我", m.r.d("notify") != "0", { d.vm.exec { teaSet("notify" to if (it) "1" else "0") } }, subtitle = "一天最多兩則，深夜不會響", icon = "bell")
+            ToggleRow("有新消息時通知我", m.r.d("notify") != "0", { d.vm.exec { teaSet("notify" to if (it) "1" else "0") } }, subtitle = "只管貼文和留言的消息", icon = "bell")
             ListRow("社群的名字", subtitle = m.name, icon = "teacup", onClick = { name = true })
             ListRow("我的生日", subtitle = m.birthday.replace('-', '/') + "，那天她會烤蛋糕", icon = "gift", onClick = { day = "birthday" })
             ListRow("我們的紀念日", subtitle = if (m.anniv.isBlank()) "還沒寫。你們是哪一天開始的？" else m.anniv.replace('-', '/') + "，那天她會多說一點", icon = "two", onClick = { day = "anniv" })

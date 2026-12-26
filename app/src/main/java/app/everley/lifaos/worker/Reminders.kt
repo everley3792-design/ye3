@@ -107,6 +107,7 @@ object Reminders {
         val back = memo(c).all.values.filterIsInstance<Long>().filter { it > System.currentTimeMillis() && it != Long.MAX_VALUE }.minOrNull()
         val at = listOfNotNull(due, cal, back).minOrNull()
         if (at == null) Sharp.cancel(c, intent(c)) else Sharp.set(c, at, intent(c))
+        runCatching { HerAlarm.schedule(c) }
     }
 
     /** 哪些已經響過、哪些說了晚點再說。值是「什麼時候才能再響」；響過就是永遠不再響。 */

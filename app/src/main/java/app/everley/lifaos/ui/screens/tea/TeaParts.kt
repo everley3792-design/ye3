@@ -239,6 +239,7 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
                     FaceDot(if (post.likedHer && post.author != TeaWho.HER) cast.her else cast.me, 20.dp)
                     Text("　${likers.joinToString("和")}喜歡這則", style = MaterialTheme.typography.labelMedium, color = p.ink2)
                 }
+                FanLineTop(post)
                 if (post.text.isNotBlank() && !(post.images.isEmpty() && post.bg.isNotBlank())) Text(
                     buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.Black)) { append(f.name) }; append("　"); append(post.text) },
                     style = MaterialTheme.typography.bodyLarge, color = p.ink, maxLines = if (full) Int.MAX_VALUE else 6, overflow = TextOverflow.Ellipsis,
@@ -252,6 +253,7 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
                     if (live.size > 2) Text("看全部 ${live.size} 則留言", style = MaterialTheme.typography.labelLarge, color = p.ink3, modifier = Modifier.padding(top = 6.dp).clickable { act.open(post.id) })
                     live.takeLast(2).forEach { c -> CommentLine(c, Modifier.padding(top = 5.dp)) }
                 }
+                if (!full && post.kind != "story") FanTalk(post) { act.open(post.id) }
                 if (draft != null) DraftBubble(draft, act, Modifier.padding(top = 10.dp))
                 below()
                 if (post.source == "draft" && post.author == TeaWho.HER && full) Text("這則是 App 照她的設定擬的，你點頭之後貼出。", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 8.dp))

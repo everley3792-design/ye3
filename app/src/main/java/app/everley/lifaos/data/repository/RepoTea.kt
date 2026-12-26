@@ -109,7 +109,7 @@ suspend fun LifaRepository.teaTick() = db.withTransaction {
     val pending = db.socialPostDao().getAll().count { it.state == TeaState.DRAFT }
     val h = LocalDateTime.now().hour
     // 一天兩則貼文、一則限時，分開出現；草稿堆太多就先不寫
-    val want = if (h < 14) 1 else 2
+    val want = if (h < 14 || meta.mode == "auto") 1 else 2
     if (made < want && pending < 8) {
         pickLine(TeaBook.pack.posts) { it.on.isEmpty() && it.first == 0 }?.let { addDraft(it, "post") }
         if (made == 0) pickLine(TeaBook.pack.stories) { true }?.let { addDraft(it, "story") }

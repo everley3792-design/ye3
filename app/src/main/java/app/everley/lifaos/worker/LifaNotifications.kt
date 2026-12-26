@@ -85,7 +85,7 @@ object LifaNotifications {
         ringing(Reminders.CH, "吃藥與回診", "你自己設定的提醒", Cue.R_PILL, "lifa_remind")
         ringing(CH_CARE, "行程與毛孩", "日曆、毛孩的照顧、遠征回來", Cue.R_EVENT, "lifa_care")
         ringing(CH_TIMER_DONE, context.getString(R.string.channel_timer_done), context.getString(R.string.channel_timer_done_desc), Cue.R_TIMER, "lifa_timer_done")
-        ringing(Reminders.CH_TEA, "霖蘅來訊", "茶話，一天最多兩則，深夜不會響", Cue.R_HER, "lifa_tea", NotificationManager.IMPORTANCE_LOW)
+        ringing(Reminders.CH_TEA, "霖蘅來訊", "她傳來的訊息和電話；安靜時段不會響", Cue.R_HER, "lifa_tea", NotificationManager.IMPORTANCE_LOW)
         ringing(CH_AFFIRMATION, context.getString(R.string.channel_affirmation), context.getString(R.string.channel_affirmation_desc), Cue.R_SOFT, "lifa_affirmation")
         nm.createNotificationChannels(listOf(
             NotificationChannel(CH_TIMER, context.getString(R.string.channel_timer), NotificationManager.IMPORTANCE_LOW).apply {
@@ -152,7 +152,9 @@ object LifaNotifications {
             else if (Build.VERSION.SDK_INT < 26) tones[ring]?.let { builder.setSound(sound(context, it)); it.buzz?.let { z -> builder.setVibrate(z) } }
         }
         try {
-            NotificationManagerCompat.from(context).notify(id, builder.build())
+            val n = builder.build()
+            NotificationManagerCompat.from(context).notify(id, n)
+            if (id != ID_TIMER) app.everley.lifaos.util.NoticeLog.add(context, n.extras.getCharSequence("android.title")?.toString().orEmpty(), n.extras.getCharSequence("android.text")?.toString().orEmpty())
         } catch (_: SecurityException) {
             // 權限在背景被撤銷時，不讓任何流程因此中斷
         }

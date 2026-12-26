@@ -361,6 +361,7 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
         land?.let { SvgArt(it, Modifier.fillMaxWidth().height(126.dp * (1f + 0.42f * f)).align(Alignment.BottomCenter).graphicsLayer {}, animated = false, fill = true) }
         if (LifaTheme.motion.enabled) { if (energy == EnergyMode.LOW) RainFx(Modifier.fillMaxSize()) else SeasonFx(TimeUtil.seasonOf().id, ph == "night", Modifier.fillMaxSize()) }
         val chipBg = p.surface.copy(alpha = 0.88f)
+        SkyChip(scope.open, Modifier.align(Alignment.TopStart).padding(top = 8.dp, start = 10.dp))
         // 天氣（點了選今天的電量）
         Row(
             Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 10.dp).clip(RoundedCornerShape(50)).background(chipBg)
@@ -398,7 +399,7 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
         if (fateKind != null) {
             val t = app.everley.lifaos.ui.components.rememberLoop(-1f, 1f, 2500)
             Box(
-                Modifier.align(Alignment.TopStart).padding(start = 120.dp, top = 6.dp).graphicsLayer { translationY = t.value * 4.dp.toPx(); rotationZ = t.value * 4f }
+                Modifier.align(Alignment.TopStart).padding(start = 132.dp, top = 6.dp).graphicsLayer { translationY = t.value * 4.dp.toPx(); rotationZ = t.value * 4f }
                     .clickable(role = Role.Button) {
                         val af = scope.vm.activeFate.value ?: return@clickable
                         LifaMessenger.ask("${if (af.fate.kind == "pigeon") "信鴿" else "氣球"}帶來一個小小的奇遇：${af.fate.title}${if (af.fate.note.isNotBlank()) "。" + af.fate.note else ""}", listOf("接下", "下次吧"), who = "宇宙暗示") { i ->

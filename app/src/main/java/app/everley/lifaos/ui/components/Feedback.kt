@@ -137,7 +137,8 @@ fun BannerHost(modifier: Modifier = Modifier) {
     val queue = remember { ArrayDeque<BannerMsg>() }
     var current by remember { mutableStateOf<BannerMsg?>(null) }
     var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { LifaMessenger.banners.collect { queue.addLast(it); tick++ } }
+    val logTo = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    LaunchedEffect(Unit) { LifaMessenger.banners.collect { queue.addLast(it); tick++; if (it.icon != "bell") app.everley.lifaos.util.NoticeLog.add(logTo, it.who, it.text, it.icon) } }
     LaunchedEffect(tick, current) {
         if (current == null && queue.isNotEmpty()) { current = queue.removeFirst(); current?.let { ringBanner(it) } }
         val c = current ?: return@LaunchedEffect

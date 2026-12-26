@@ -30,6 +30,9 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <package android:name="com.spotify.music" />
         <package android:name="com.google.android.youtube" />
         <intent>
@@ -124,6 +127,10 @@
 
         <receiver
             android:name=".worker.RemindReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".worker.HerReceiver"
             android:exported="false" />
 
         <receiver

@@ -82,6 +82,7 @@ import app.everley.lifaos.data.repository.teaMoreDrafts
 import app.everley.lifaos.data.repository.teaRerollComment
 import app.everley.lifaos.data.repository.teaSet
 import app.everley.lifaos.data.repository.teaTick
+import app.everley.lifaos.data.repository.herSet
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.ChipOption
@@ -98,6 +99,7 @@ import app.everley.lifaos.ui.components.StickerArt
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
+import androidx.lifecycle.viewModelScope
 
 /** 茶話裡面的路：feed、explore、chat、me、her、post/…、drafts、compose/…、story/…、notif、saved、together、forms、voices、book、set、tag/…、place/… */
 class TeaNav(start: List<String> = listOf("feed")) {
@@ -122,6 +124,7 @@ class TeaData(
     val vm: LifaViewModel, val nav: TeaNav, val meta: TeaMeta, val posts: List<SocialPostEntity>, val comments: Map<String, List<SocialCommentEntity>>, val messages: List<SocialMessageEntity>,
     val act: PostActions, val openApp: (String) -> Unit, val exit: () -> Unit, val who: app.everley.lifaos.data.repository.Who,
 ) {
+    val scope: kotlinx.coroutines.CoroutineScope get() = vm.viewModelScope
     val feed: List<SocialPostEntity> get() = posts.filter { it.state == TeaState.LIVE && it.kind != "story" }
     val drafts: List<SocialPostEntity> get() = posts.filter { it.state == TeaState.DRAFT }
     fun stories(who: String): List<SocialPostEntity> = posts.filter { it.kind == "story" && it.author == who && it.state == TeaState.LIVE && !TimeUtil.isPast(it.expireAt) }.sortedBy { it.at }
@@ -150,7 +153,9 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
     LaunchedEffect(Unit) { if (!came) { came = true; jump(sub) } }
     val want by TeaJump.want.collectAsStateWithLifecycle()
     LaunchedEffect(want) { if (want.isNotBlank()) { jump(want); TeaJump.want.value = "" } }
-    LaunchedEffect(Unit) { vm.exec { teaImportDuo(); teaTick() } }
+    val ctxApp = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    LaunchedEffect(Unit) { vm.exec { teaImportDuo(); teaTick() }; app.everley.lifaos.worker.HerAlarm.run(ctxApp) }
+    val fans = rememberHerMeta(vm)
     val her = tulpas.firstOrNull { RainneDay.isRainne(it.name) } ?: tulpas.firstOrNull()
     val cast = remember(who, her) {
         TeaCast(
@@ -178,10 +183,10 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
     val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     BackHandler { if (!nav.back()) onExit() }
 
-    CompositionLocalProvider(LocalCast provides cast) {
+    CompositionLocalProvider(LocalCast provides cast, LocalFans provides fans) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                val bare = nav.top.startsWith("story/") || nav.top.startsWith("compose") || nav.top == "chat" || nav.top.startsWith("together") || nav.top.startsWith("corner/")
+                val bare = nav.top.startsWith("story/") || nav.top.startsWith("compose") || nav.top == "chat" || nav.top.startsWith("talk/") || nav.top.startsWith("together") || nav.top.startsWith("corner/")
                 val motion = LifaTheme.motion.enabled
                 AnimatedContent(
                     nav.top, Modifier.weight(1f).fillMaxWidth(), label = "tea",
@@ -228,6 +233,12 @@ private fun TeaRoute(r: String, d: TeaData) {
         "book" -> TeaBookPage(d)
         "set" -> TeaSettings(d)
         "import" -> TeaImport(d)
+        "call", "ring" -> CallPick(d)
+        "talk" -> TalkStage(d, arg)
+        "pack" -> VoicePackPage(d)
+        "date" -> DatePage(d, arg)
+        "day" -> HerDayPage(d)
+        "fans" -> FansPage(d, arg.ifBlank { TeaWho.HER })
         else -> TeaFeed(d)
     }
 }
@@ -315,14 +326,14 @@ private fun TeaFeed(d: TeaData) {
                 LifaIcon("teacup", null, size = 32.dp)
                 Text(" ${d.meta.name}", style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 2.sp), color = p.ink)
             }
-            TopBadge("tray", "草稿匣", d.drafts.size) { d.nav.go("drafts") }
-            Spacer(Modifier.width(7.dp))
+            if (d.drafts.isNotEmpty() || d.meta.mode == "review") { TopBadge("tray", "草稿匣", d.drafts.size) { d.nav.go("drafts") }; Spacer(Modifier.width(7.dp)) }
             TopBadge("bell", "動靜", teaNews(d)) { d.nav.go("notif") }
             Spacer(Modifier.width(7.dp))
-            TopBadge("chat", "私訊", d.messages.count { !it.seen }) { d.nav.go("chat") }
+            TopBadge("chat", "私訊", d.messages.count { !it.seen && !isFuture(it.at) }) { d.nav.go("chat") }
         }
         LazyColumn(Modifier.fillMaxSize(), state, contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             item(key = "stories") { StoryRow(d) }
+            item(key = "hernow") { HerNowRow(d) }
             if (d.drafts.isNotEmpty() || waiting > 0 && feed.isEmpty()) item(key = "drafts") { DraftInvite(d) }
             memoryOf(d)?.let { m -> item(key = "memory") { MemoryCard(m, d) } }
             if (feed.isEmpty() && d.drafts.isEmpty()) item(key = "empty") {
@@ -353,16 +364,23 @@ private fun StoryRow(d: TeaData) {
     val cast = LocalCast.current
     val mine = d.stories(TeaWho.ME)
     val hers = d.stories(TeaWho.HER)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)) {
+    val hm = LocalFans.current ?: app.everley.lifaos.data.repository.HerMeta(app.everley.lifaos.data.local.entity.RecordEntity("x", "meta"))
+    var noteOf by remember { mutableStateOf("") }
+    if (noteOf == "me") MyNoteSheet(d, hm) { noteOf = "" }
+    if (noteOf == "her") HerNoteSheet(d, hm) { noteOf = "" }
+    val myFresh = hm.myNoteAt.isNotBlank() && (TimeUtil.parse(hm.myNoteAt)?.toEpochMilli() ?: 0L) > System.currentTimeMillis() - 86_400_000L
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
         item {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            NoteBubble(if (myFresh) hm.myNote else "寫一句…", if (myFresh) hm.mySong else "", cast.me.color, Modifier.padding(bottom = 4.dp)) { noteOf = "me" }
             StoryDot("你的動態", {
                 Box {
                     Wreath(76.dp, cast.me.color, mine.any { !it.seen }) { FaceDot(cast.me, 60.dp) }
                     if (mine.isEmpty()) Box(Modifier.align(Alignment.BottomEnd).size(26.dp).clip(CircleShape).background(p.surface).padding(2.dp).clip(CircleShape).background(p.mint), contentAlignment = Alignment.Center) { LifaIcon("plus", null, size = 15.dp, tint = androidx.compose.ui.graphics.Color.White) }
                 }
-            }) { d.nav.go(if (mine.isEmpty()) "compose/story" else "story/${TeaWho.ME}") }
+            }) { d.nav.go(if (mine.isEmpty()) "compose/story" else "story/${TeaWho.ME}") } }
         }
-        item { StoryDot(cast.her.name, { Wreath(76.dp, cast.her.color, hers.any { !it.seen }) { FaceDot(cast.her, 60.dp) } }) { if (hers.isNotEmpty()) d.nav.go("story/${TeaWho.HER}") else d.nav.go("her") } }
+        item { Column(horizontalAlignment = Alignment.CenterHorizontally) { NoteBubble(hm.note, hm.song, cast.her.color, Modifier.padding(bottom = 4.dp)) { noteOf = "her" }; StoryDot(cast.her.name, { Wreath(76.dp, cast.her.color, hers.any { !it.seen }) { FaceDot(cast.her, 60.dp) } }) { if (hers.isNotEmpty()) d.nav.go("story/${TeaWho.HER}") else d.nav.go("her") } } }
         item { StoryDot("一起待著", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.star, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon("two", null, size = 46.dp) } }) { d.nav.go("together") } }
         item { StoryDot("角落", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.leaf, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon("desk", null, size = 44.dp) } }) { d.nav.go("corner") } }
         item { StoryDot("形象卡", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.indigo, 0.24f)), contentAlignment = Alignment.Center) { LifaIcon("feather", null, size = 44.dp) } }) { d.nav.go("forms") } }
@@ -446,6 +464,7 @@ private fun TeaPostPage(d: TeaData, id: String) {
             item(key = "card") { PostCard(post, comments, d.act, full = true) }
             if (live.isNotEmpty()) item { Text("留言 ${live.size}", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 8.dp, start = 6.dp)) }
             items(live, key = { it.id }) { c -> CommentRow(c, d, onReply = { text = "@${it} " }) }
+            item(key = "fans") { val lk = (LocalFans.current?.r?.d("fanLikes").orEmpty()).split(',').filter { it.isNotBlank() }; FanThread(post, lk.associateWith { true }, { k -> d.vm.exec { herSet("fanLikes" to (if (k in lk) lk - k else lk + k).takeLast(200).joinToString(",")) } }) { text = "@$it " } }
             if (post.author == TeaWho.HER && !asHer) item(key = "mine") { MineReplies(post, d, Modifier.padding(top = 4.dp)) }
             item { Spacer(Modifier.height(10.dp)) }
         }
@@ -538,5 +557,22 @@ fun CareCard(openApp: (String) -> Unit, modifier: Modifier = Modifier, onClose: 
             NookButton("撥 1925", { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:1925")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }, kind = ButtonKind.LEAF, icon = "phone")
             NookButton("我的平安卡", { openApp("safety") }, kind = ButtonKind.SOFT, icon = "shield")
         }
+    }
+}
+
+/** 牆的最上面：她現在在做什麼。點一下看她的一天。 */
+@Composable
+private fun HerNowRow(d: TeaData) {
+    val p = LifaTheme.colors
+    val her = LocalCast.current.her
+    val now = rememberHerNow(d.vm)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.mix(her.color, 0.16f)).clickable(role = Role.Button, onClickLabel = "看她的一天") { d.nav.go(now.date?.let { "date/${it.id}" } ?: "day") }.padding(start = 14.dp, end = 8.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(12.dp).clip(CircleShape).background(now.color(p))); Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(now.line, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(now.word() + if (now.act.place.isNotBlank()) "・${now.act.place}" else "", style = MaterialTheme.typography.labelSmall, color = p.ink2)
+        }
+        TeaIcon("phone", "打給她") { d.nav.go("call") }
+        TeaIcon("chat", "傳訊息") { d.nav.go("chat") }
     }
 }

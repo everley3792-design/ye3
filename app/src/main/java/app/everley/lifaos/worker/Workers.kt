@@ -65,6 +65,7 @@ class PetReminderWorker(context: Context, params: WorkerParameters) : CoroutineW
         }
         ExpeditionWorker.checkNow(ctx)
         runCatching { Reminders.fire(ctx); Reminders.reschedule(ctx); Reminders.tea(ctx) }
+        HerAlarm.run(ctx)
         runCatching { c.backup.folderBackupIfNeeded() }
         LifaWidgets.refreshAll(ctx)
         return Result.success()
