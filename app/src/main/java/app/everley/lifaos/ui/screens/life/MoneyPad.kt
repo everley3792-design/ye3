@@ -77,8 +77,8 @@ import java.time.LocalDate
 /** 每一類一個圖示，不用讀字也找得到。 */
 fun catIcon(c: String): String = when {
     Regex("毛孩|貓|狗|兔").containsMatchIn(c) -> "paw"; Regex("飲|食|餐").containsMatchIn(c) -> "bowl"; Regex("交通|車").containsMatchIn(c) -> "compass"
-    Regex("生活").containsMatchIn(c) -> "basket"; Regex("創作|美術").containsMatchIn(c) -> "brush"; Regex("娛樂|遊戲").containsMatchIn(c) -> "gamepad"
-    Regex("醫|藥").containsMatchIn(c) -> "pill"; Regex("帳單|固定|房租|電信").containsMatchIn(c) -> "mail"; Regex("委託|賣貨便|duidui|收入").containsMatchIn(c) -> "bells"; else -> "wallet"
+    Regex("生活").containsMatchIn(c) -> "basket"; Regex("創作|美術|繪|畫").containsMatchIn(c) -> "brush"; Regex("娛樂|遊戲").containsMatchIn(c) -> "gamepad"
+    Regex("醫|藥").containsMatchIn(c) -> "pill"; Regex("帳單|固定|房租|電信").containsMatchIn(c) -> "mail"; Regex("委託|賣貨便|duidui|收入").containsMatchIn(c) -> "bells"; Regex("水晶|週邊").containsMatchIn(c) -> "gem"; else -> "wallet"
 }
 
 /** 「65+30」→ 95；最後多出來的加號不算。 */
@@ -90,7 +90,7 @@ internal fun sumOf(s: String): Long = s.split('+').sumOf { it.toLongOrNull() ?: 
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List<String>, incomeCats: List<String>) {
+fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List<String>, incomeCats: List<String>, txs: List<TransactionEntity>) {
     val p = LifaTheme.colors
     val ctx = LocalContext.current
     var type by rememberSaveable { mutableStateOf(TxType.EXPENSE) }
@@ -107,6 +107,11 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
     val today = TimeUtil.today()
     val day = if (picked.isNotBlank()) runCatching { LocalDate.parse(picked) }.getOrDefault(today) else today.minusDays(ago)
     val n = sumOf(amount)
+    // 最近常記的排前面；不常用的照原本的順序跟在後面
+    val cats = remember(txs, type, expenseCats, incomeCats) {
+        val used = txs.sortedByDescending { it.at }.take(60).filter { it.type == type }.groupingBy { it.category }.eachCount()
+        (if (type == TxType.INCOME) incomeCats else expenseCats).sortedByDescending { used[it] ?: 0 }
+    }
 
     fun clear() { amount = ""; note = ""; ago = 0; picked = ""; more = false; home = false; acc = ""; mood = "平穩" }
     fun put(c: String) {
@@ -129,7 +134,7 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
     if (picking) DatePick(day, { picking = false }, "哪一天的？", max = today) { picked = if (it == today) "" else it.toString() }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(12.dp)) {
         SegTabs(listOf(ChipOption(TxType.EXPENSE, "花掉"), ChipOption(TxType.INCOME, "收到"), ChipOption(TxType.TRANSFER, "搬罐子")), type, { type = it })
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).defaultMinSize(minHeight = 74.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).defaultMinSize(minHeight = 62.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("NT\$", style = MaterialTheme.typography.titleLarge, color = p.ink3)
             Text(amount.ifBlank { "0" }, style = MaterialTheme.typography.displayMedium, color = if (amount.isBlank()) p.ink3 else p.ink, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.weight(1f).semantics { contentDescription = "金額 $n 元" })
         }
@@ -142,16 +147,16 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
                 else -> { val last = amount.substringAfterLast('+'); if (last.length + k.length > 7 || last.isEmpty() && k == "00") amount else if (last == "0") amount.dropLast(1) + k.trimStart('0').ifEmpty { "0" } else amount + k }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf(listOf("1", "2", "3", "⌫"), listOf("4", "5", "6", "+"), listOf("7", "8", "9", "00")).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { k -> RoundKey(k, Modifier.weight(1f), bg = p.cream2) { key(k) } } } }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(listOf("1", "2", "3", "⌫"), listOf("4", "5", "6", "+"), listOf("7", "8", "9", "00")).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { k -> RoundKey(k, Modifier.weight(1f), bg = p.cream2, tall = 48) { key(k) } } } }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                RoundKey("0", Modifier.weight(1f), bg = p.cream2) { key("0") }
-                RoundKey(when { picked.isNotBlank() -> "${day.monthValue}/${day.dayOfMonth}"; ago == 1L -> "昨天"; else -> "今天" }, Modifier.weight(1.5f), small = true, on = day != today) {
+                RoundKey("0", Modifier.weight(1f), bg = p.cream2, tall = 48) { key("0") }
+                RoundKey(when { picked.isNotBlank() -> "${day.monthValue}/${day.dayOfMonth}"; ago == 1L -> "昨天"; else -> "今天" }, Modifier.weight(1.5f), small = true, on = day != today, tall = 48) {
                     // 今天 → 昨天 → 選一天 → 今天
                     SoundFx.play(Cue.TURN)
                     if (picked.isNotBlank()) { picked = ""; ago = 0 } else if (ago == 0L) ago = 1 else { ago = 0; picking = true }
                 }
-                RoundKey(if (more) "收起來" else "備註…", Modifier.weight(1.5f), small = true, on = more) { SoundFx.play(Cue.TURN); more = !more }
+                RoundKey(if (more) "收起來" else "備註…", Modifier.weight(1.5f), small = true, on = more, tall = 48) { SoundFx.play(Cue.TURN); more = !more }
             }
         }
         if (more) Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -167,12 +172,12 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
                 if (!split) ChoiceChipRow(accounts.map { ChipOption(it.id, it.name) }, acc, { acc = it })
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(9.dp))
         if (type == TxType.TRANSFER) MoveRow(vm, accounts, n) { clear() }
         else {
             Hint(if (n > 0) "點一類就記好了" else "先打金額，再點一類", Modifier.padding(start = 6.dp, bottom = 7.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                (if (type == TxType.INCOME) incomeCats else expenseCats).forEach { c ->
+                cats.forEach { c ->
                     Row(
                         Modifier.defaultMinSize(minHeight = 50.dp).clip(RoundedCornerShape(25.dp)).background(if (n > 0) p.mix(p.star, 0.34f) else p.cream2).clickable(role = Role.Button) { put(c) }.padding(start = 11.dp, end = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,

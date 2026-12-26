@@ -139,7 +139,7 @@ fun CalendarScreen(scope: AppScope) {
         if (view == "week") item { WeekBoard(day, events, stickerByDay.mapValues { it.value.sticker }, onShift = { day = day.plusWeeks(it); month = day.withDayOfMonth(1) }, onPick = { day = it; month = it.withDayOfMonth(1) }) { editing = it } }
         if (view == "day") item { DayBoard(
             day, dayEvents, pets.associate { it.id to it.name }, onShift = { day = day.plusDays(it); month = day.withDayOfMonth(1) }, onNew = { ask(it) },
-            onMove = { e, t, end -> vm.undoable("${if (e.repeatDays != 0) "每次的" else ""}「${e.title}」改到 $t", "clock") { save(e.copy(time = t, endTime = end, updatedAt = TimeUtil.nowIso())) }; vm.reschedule() },
+            onMove = { e, t, end -> vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} $t・${e.title}", "clock") { save(e.copy(time = t, endTime = end, updatedAt = TimeUtil.nowIso())) }; vm.reschedule() },
         ) { editing = it } }
         if (view == "month") item {
             LifaCard {

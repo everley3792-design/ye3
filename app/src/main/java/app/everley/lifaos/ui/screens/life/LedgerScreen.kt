@@ -123,7 +123,7 @@ fun LedgerScreen(scope: AppScope) {
     ScreenList {
         item(key = "seg") { SegTabs(listOf(ChipOption("log", "記帳"), ChipOption("detail", "圖表"), ChipOption("comm", "接案"), ChipOption("cats", "分類")), seg, { seg = it }) }
         if (seg == "log") {
-            item(key = "pad") { MoneyPad(vm, accounts, expenseCats, incomeCats) }
+            item(key = "pad") { MoneyPad(vm, accounts, expenseCats, incomeCats, txs) }
             item(key = "receipt") { ReceiptCard(vm, expenseCats) }
             item(key = "safe") { SafeSpendCard(vm) }
             item(key = "bills") { BillsCard(vm, accounts, expenseCats) }

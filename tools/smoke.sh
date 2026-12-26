@@ -539,9 +539,9 @@ part131() {
 # ───────── 13.2：八個區逐一打磨 ─────────
 part132() {
   # 五分鐘表單：從設定打開（首頁那個問法打字打完才有選項，抓不準）
-  go settings 4; calm 3; take; tap_text "換成我的" || echo "MISS open fill"; sleep 2; shot 302_fill1; tap_text "早上那包" || echo "MISS fill med"; tap_text "下一步" || echo "MISS fill next1"; sleep 1; shot 302_fill2; tap_text "明天" || echo "MISS fill pet"; tap_text "下一步"; sleep 1; tap_text "例如 6000" || echo "MISS fill fixed"; adb shell input text "6000"; sleep 1; back; shot 302_fill3; tap_text "下一步"; sleep 1; shot 302_fill4; tap_text "填好了" || echo "MISS fill done"; sleep 3; shot 302_filled
+  go settings 4; calm 3; take; tap_text "換成我的" || echo "MISS open fill"; sleep 2; shot 302_fill1; tap_text "早上那包" || echo "MISS fill med"; tap_text "下一步" || echo "MISS fill next1"; sleep 1; shot 302_fill2; tap_text "明天" || echo "MISS fill pet"; tap_text "下一步"; sleep 1; tap_text "例如 6000" || echo "MISS fill fixed"; adb shell input text "6000"; sleep 1; back; shot 302_fill3; tap_text "下一步"; sleep 1; shot 302_fill4; tap_text "好了" || echo "MISS fill done"; sleep 3; shot 302_filled
   # 記帳：打數字、點一類
-  go wallet 4; calm 3; take; shot 400_pad; for k in 6 5; do tap_desc "$k" || echo "MISS pad $k"; done; shot 400_pad_65; tap_text "飲食" || echo "MISS cat"; sleep 1; shot 400_pad_done; sleep 6; take; tap_text "今天" || echo "MISS yesterday key"; sleep 1; tap_text "昨天" || echo "MISS day key"; sleep 2; shot 401_datepick; back
+  go wallet 4; calm 3; take; shot 400_pad; for k in 6 5; do tap_desc "$k" || echo "MISS pad $k"; done; shot 400_pad_65; tap_text "餐飲" || echo "MISS cat"; sleep 1; shot 400_pad_done; sleep 6; take; tap_text "今天" || echo "MISS yesterday key"; sleep 1; tap_text "昨天" || echo "MISS day key"; sleep 2; shot 401_datepick; back
   seek "固定支出"; tap_text "加一筆" || echo "MISS add bill"; sleep 2; shot 402_bill; tap_text "是什麼"; adb shell input text "phone"; back; sleep 1; tap_text "多少錢" || echo "MISS amount row"; sleep 2; shot 402_numpad; for k in 5 9 9; do tap_text "$k"; done; tap_text "好了" || echo "MISS num ok"; sleep 1; shot 402_bill_filled; for _ in 1 2 3; do tap_text "收好" && break; up 1700 1200; done; sleep 2; shot 402_bills
   # 藥：數一次
   go remind 3; shot 403_remind; tap_text "數一次" && { sleep 2; tap_text "6"; tap_text "好了"; sleep 2; }; shot 403_remind_counted; go today 3; shot 403_today
@@ -617,6 +617,19 @@ touchups() {
   adb shell settings put system font_scale 1.3; sleep 4; go home 4; shot 201_big_home; adb shell settings put system font_scale 1.0; sleep 3
 }
 
+# 13.2 補測：上一輪沒按到的、還有這次改到的
+part132b() {
+  go settings 4; calm 3; take; tap_text "換成我的" || echo "MISS open fill"; sleep 2; tap_text "早上那包" || echo "MISS fill med"; sleep 1; shot 440_fill1; tap_text "下一步"; sleep 1; tap_text "明天" || echo "MISS fill pet"; sleep 1; shot 440_fill2; tap_text "下一步"; sleep 1; tap_text "例如 6000" || echo "MISS fill fixed"; adb shell input text "6000"; sleep 1; back; tap_text "下一步"; sleep 1; tap_text "不想填就空著" || echo "MISS fill jar"; adb shell input text "1200"; sleep 1; back; shot 440_fill4; tap_text "好了" || echo "MISS fill done"; sleep 3; shot 440_filled; sleep 5; take
+  go wallet 4; calm 3; take; for k in 6 5; do tap_desc "$k" || echo "MISS pad $k"; done; shot 441_pad; tap_text "餐飲" || echo "MISS cat"; sleep 1; shot 441_done; sleep 6; take
+  tap_desc "1" ; tap_desc "2"; tap_desc "0"; tap_desc "今天" || echo "MISS today key"; sleep 1; tap_desc "昨天" || echo "MISS yesterday key"; sleep 2; shot 441_datepick; back; sleep 1; shot 441_after_pick
+  seek "固定支出"; up 1500 1200; tap_text "加一筆" || echo "MISS add bill"; sleep 2; tap_text "是什麼" || echo "MISS bill name"; adb shell input text "phone"; sleep 1; back; sleep 1; tap_text "多少錢" || echo "MISS amount row"; sleep 2; for k in 5 9 9; do tap_desc "$k" || echo "MISS num $k"; done; shot 442_num; tap_text "好了" || echo "MISS num ok"; sleep 1; shot 442_bill; for _ in 1 2 3; do tap_text "收好" && break; up 1700 1200; done; sleep 7; seek "phone"; shot 442_bills; tap_desc "phone[^\"]*" || echo "MISS pay"; sleep 1; shot 442_paid; sleep 6; take
+  go remind 3; shot 443_remind; { tap_text "數一次" || { seek "數一次" && tap_text "數一次"; }; } || echo "MISS count"; sleep 2; shot 443_count; tap_desc "6"; tap_text "好了"; sleep 3; shot 443_counted; go today 3; shot 443_today; up 1700 900; shot 443_today_b
+  go calendar 3; tap_text "日"; sleep 2; shot 444_day; dump; find_at content-desc "[^\"]*按住可以改時間" && { adb shell input motionevent DOWN $X $Y; sleep 1; for d in 20 40 60 80 100 120 140; do adb shell input motionevent MOVE $X $((Y + d)); done; shot 444_drag; adb shell input motionevent UP $X $((Y + 140)); sleep 1; shot 444_drop; }; sleep 6; take
+  go tarot 3; tap_text "抽一張" || { seek "抽一張" && tap_text "抽一張"; }; sleep 2; tap_text "好了，切牌" || echo "MISS cut"; sleep 1; tap_desc "第 2 疊" || echo "MISS stack"; sleep 1; tap_desc "一張牌" || echo "MISS card"; sleep 1; tap_text "翻開" || echo "MISS reveal"; sleep 3; tap_desc "蓋著的牌，點一下翻開" || echo "MISS flip"; sleep 2; shot 445_face; back; sleep 3; shot 445_after; take
+  go dreamhome 3; tap_text "臥室" || echo "MISS room"; dump; grep -q 'text="貼紙"' "$OUT/ui.xml" || { find_at text "臥室" && adb shell input tap $X $((Y - 250)); }; sleep 2; shot 446_board; tap_text "貼紙" || echo "MISS stickers"; sleep 2; shot 446_stickers; adb shell input tap 160 1700; sleep 2; shot 446_piece; dump; adb shell input swipe 540 1000 760 1300 600; sleep 1; shot 446_moved; tap_text "寫" ; sleep 2; shot 446_word; adb shell input text "home"; sleep 1; back; for w in "貼上" "好了" "放上去"; do tap_text "$w" && break; done; sleep 1; shot 446_word_on; back; sleep 2; shot 446_list; tap_text "走進去" && { sleep 3; shot 446_walk; back; sleep 2; }
+  go sanctuary 3; for _ in 1 2 3 4; do tap_text "寫一篇" && break; up 1700 900; done; sleep 2; shot 447_journal; adb shell input tap 540 1000; adb shell input text "hello%stoday"; sleep 2; shot 447_typed; back; sleep 1; back; sleep 2; go sanctuary 3; for _ in 1 2 3; do has "hello" && break; up 1700 900; done; shot 447_kept; for _ in 1 2; do up 1700 700; done; shot 447_care; alive "13.2b"
+}
+
 case "$MODE" in
   old)  upgrade; boot; olds; wrap;;
   new)  upgrade; boot; news; wrap; fresh;;
@@ -624,6 +637,7 @@ case "$MODE" in
   # 上一輪沒過的、還有這次改到的，快速再看一遍
   last) upgrade; boot; part13; hold; wrap; fresh;;
   v131) upgrade; boot; part131; hold; wrap; fresh;;
+  v132b) adb install -r LifaOS-native.apk; boot; part132b;;
   v132) upgrade; boot; part132; hold; wrap; fresh;;
   v133) upgrade; boot; part133; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;

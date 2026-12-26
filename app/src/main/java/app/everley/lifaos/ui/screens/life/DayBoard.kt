@@ -116,7 +116,7 @@ internal fun DayBoard(
             val left = 50.dp
             val wide = maxWidth - left
             for (h in from..to) {
-                Text(if (h == 24) "" else "%02d:00".format(h), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.offset(y = HOUR * (h - from)).width(46.dp))
+                Text(if (h == 24 || now != null && kotlin.math.abs(now - h * 60) < 18) "" else "%02d:00".format(h), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.offset(y = HOUR * (h - from)).width(46.dp))
                 Box(Modifier.offset(left, HOUR * (h - from) + 7.dp).width(wide).height(1.5.dp).background(p.line2))
             }
             slots.forEach { s ->
@@ -153,8 +153,9 @@ internal fun DayBoard(
                                 }
                             }.padding(horizontal = 11.dp, vertical = 5.dp),
                     ) {
-                        Text(s.e.title, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = if (long >= 60) 2 else 1, overflow = TextOverflow.Ellipsis)
-                        Text(hm(at) + (if (s.e.endTime.isNotBlank()) "－${hm((at + long).coerceAtMost(1439))}" else "") + pets[s.e.petId]?.let { "・$it" }.orEmpty(), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1)
+                        Text(if (held && long < 60) "${hm(at)}　${s.e.title}" else s.e.title, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = if (long >= 60) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        // 不到一小時的格子放不下第二行，時間看左邊的刻度就好
+                        if (long >= 60) Text(hm(at) + (if (s.e.endTime.isNotBlank()) "－${hm((at + long).coerceAtMost(1439))}" else "") + pets[s.e.petId]?.let { "・$it" }.orEmpty(), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1)
                     }
                 }
             }
