@@ -128,7 +128,7 @@ suspend fun LifaRepository.oneSelf(text: String): Int = db.withTransaction {
     db.mailRuleDao().getAll().forEach { r -> swap(r.body)?.let { db.mailRuleDao().upsert(r.copy(body = it, updatedAt = now)); n++ } }
     db.mailLetterDao().getAll().forEach { l -> swap(l.body)?.let { db.mailLetterDao().upsert(l.copy(body = it, updatedAt = now)); n++ } }
     db.achievementDao().getAll().forEach { a -> swap(a.desc)?.let { db.achievementDao().upsert(a.copy(desc = it, updatedAt = now)); n++ } }
-    db.recordDao().getAll().forEach { r ->
+    db.recordDao().getLight().forEach { r ->
         if (r.data.values.any { v -> v.split('|').any { swap(it) != null } }) { db.recordDao().upsert(r.copy(data = r.data.mapValues { (_, v) -> v.split('|').joinToString("|") { swap(it) ?: it } }, updatedAt = now)); n++ }
     }
     db.recordDao().upsert((w ?: RecordEntity(Me.NOW, "meta")).with("one" to "1", "app" to (w?.d("app").orEmpty().ifBlank { Me.MAIN }), "tea" to (w?.d("tea").orEmpty().ifBlank { Me.ARLO })).copy(updatedAt = now))

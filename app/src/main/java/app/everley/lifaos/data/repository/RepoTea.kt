@@ -157,7 +157,7 @@ suspend fun LifaRepository.teaScan() {
     if (db.petCareLogDao().getAll().any { new(it.at) }) ev += "pet"
     if (db.selfCareLogDao().getAll().any { new(it.at) }) ev += "care"
     db.journalDao().getAll().filter { new(it.at) }.forEach { j -> if (j.mood == "鬱期" || j.moodLevel <= 1) ev += "moodlow" else if (j.mood == "平穩") ev += "moodgood" }
-    db.recordDao().getAll().filter { new(it.at) }.forEach { r ->
+    db.recordDao().getLight().filter { new(it.at) }.forEach { r ->
         when (r.kind) {
             Rec.CRAVE -> if (r.state == "passed") ev += "boat"
             Rec.DAYDONE -> ev += "rest"; Rec.SCHOOL -> if (r.state == "built") ev += "school"; Rec.DEX -> ev += "dex"

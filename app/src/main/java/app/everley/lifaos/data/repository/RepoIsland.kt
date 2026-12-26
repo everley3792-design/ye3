@@ -36,7 +36,7 @@ suspend fun LifaRepository.collectionOverview(): List<Triple<String, Int, Int>> 
     val slips = db.omikujiSlipDao().getAll()
     val drawn = db.omikujiDrawDao().getAll().map { it.slipId }.toSet()
     val furniture = db.roomItemDao().getAll().map { it.defId }.toSet()
-    val rec = db.recordDao().getAll()
+    val rec = db.recordDao().getLight()
     return listOf(
         Triple("扭蛋獎項", prizes.count { it.id in pulls }, prizes.size),
         Triple("合成過的配方", recipes.count { it.crafted > 0 }, recipes.size),

@@ -11,8 +11,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RecordDao : BaseDao<RecordEntity> {
-    @Query("SELECT * FROM records ORDER BY sortOrder, at DESC") fun observeAll(): Flow<List<RecordEntity>>
+    /** 筆跡很大、擲骰和複習紀錄很多，列全部的時候不帶它們 */
+    @Query("SELECT * FROM records WHERE kind NOT IN ('nb_ink', 'dice_roll', 'fsrs') ORDER BY sortOrder, at DESC") fun observeAll(): Flow<List<RecordEntity>>
     @Query("SELECT * FROM records ORDER BY sortOrder, at DESC") suspend fun getAll(): List<RecordEntity>
+    @Query("SELECT * FROM records WHERE kind NOT IN ('nb_ink', 'dice_roll', 'fsrs') ORDER BY sortOrder, at DESC") suspend fun getLight(): List<RecordEntity>
     @Query("SELECT * FROM records WHERE kind = :kind ORDER BY sortOrder, at DESC") fun observeKind(kind: String): Flow<List<RecordEntity>>
     @Query("SELECT * FROM records WHERE kind = :kind ORDER BY sortOrder, at DESC") suspend fun getKind(kind: String): List<RecordEntity>
     @Query("SELECT * FROM records WHERE id = :id LIMIT 1") suspend fun getById(id: String): RecordEntity?

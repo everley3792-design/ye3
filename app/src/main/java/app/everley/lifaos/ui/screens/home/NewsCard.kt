@@ -47,16 +47,19 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 133
+    const val EDITION = 144
     private val list = listOf(
-        New("list", "清單和固定的事", "買菜、打包，勾完一鍵清空。換床單、洗牙到了才出現在「今天」，不會越積越多。", "lists"),
-        New("target", "大目標", "最多三個：一年後的樣子、哪一罐在存、現在的一小步。那一步會自己排進「今天」。", "goals"),
-        New("folder", "重要的東西", "護照、租約、保固拍一張，放在鎖後面。到期前三十天先說一聲。", "papers"),
-        New("heart", "不舒服，點兩下就記好", "哪裡、多明顯。看診的時候會排進給醫師的那一頁。", "body/ache"),
-        New("memo", "醫師說了什麼", "走出診間寫一句，下次想問的會自己排好。", "remind"),
-        New("cake", "生日不會忘", "朋友小卡上的生日會出現在「今天」，也記得送過什麼。", "people/friends"),
-        New("chart", "這一年靠畫畫賺了多少", "記帳本的「接案」，一個月一根。", "wallet"),
-        New("box", "東西收在哪裡", "備用鑰匙、說明書、冬天的被子。放好的時候記一下。", "lists/stash"),
+        New("teacup", "霖蘅有自己的一天了", "她會去散步、煮湯、發限動，也會主動私訊、約你、打電話來。點她的頭像看她現在在做什麼。", "tea"),
+        New("cards", "塔羅：自己洗、自己翻", "抹牌、鴿尾、切牌都是真的。七十八張新插畫，四個面向，也能和霖蘅一起抽。", "tarot"),
+        New("wheel", "骰桌", "會滾、會撞、會停的骰子。角色卡、戰役、地圖、先攻表，還有霖蘅主持的小冒險。", "dice"),
+        New("feather", "筆記本", "用手指就能寫。會自動扶正圖形、邊錄音邊寫、在 PDF 上批註，也能匯出。", "notes"),
+        New("book", "書架可以直接讀電子書了", "EPUB、PDF、TXT 都行。長按查字，直接變成單字卡。", "books"),
+        New("cloud", "真的天氣、真的節日", "首頁左上角是現在的天氣。日曆多了國定假日、農曆、節氣，還會提醒連假。", "weather"),
+        New("bag", "商店街和扭蛋機重新蓋過", "貨架、試比較、台中的價錢。扭蛋機的旋鈕要自己轉。", "shop"),
+        New("leaf", "英文：B2 往 C1", "查字、聽寫、跟讀、一分鐘口說、寫作。幾天沒來也不會歸零。", "vocab"),
+        New("bulb", "OC 有自己的頁面和世界觀", "造型、表情、經歷、每日訪問，還有會互相連結的百科。", "oc/world"),
+        New("bubble", "肯定語會放給你聽", "霖蘅唸，或錄自己的聲音。睡前模式會慢慢暗下來。", "affirm"),
+        New("sparkle", "點唱機", "貼上 YouTube 連結就能在 App 裡放，也能丟到便利貼上給她聽。", "music"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

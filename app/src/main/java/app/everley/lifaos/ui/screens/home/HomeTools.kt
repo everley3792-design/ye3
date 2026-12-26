@@ -131,8 +131,9 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
                 items(ps, key = { "p_" + it.id }) { x -> ListRow(x.text, icon = "teacup", onClick = { go("tea/post/${x.id}") }) }
                 val rs = recs.filter { it.kind in ROUTE_OF && !(sealed && behindDoor(it.kind)) && (k in it.title.lowercase() || k in it.body.lowercase()) }.take(6)
                 if (rs.isNotEmpty()) item { Text("紀錄", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
-                items(rs, key = { "r_" + it.id }) { x -> ListRow(x.title.ifBlank { x.body }, icon = "memo", onClick = { go(ROUTE_OF.getValue(x.kind)) }) }
+                items(rs, key = { "r_" + it.id }) { x -> ListRow(x.title.ifBlank { x.body }, icon = "memo", onClick = { go(when (x.kind) { "nb_book" -> "notes/b/${x.id}"; "oc_wiki" -> "oc/w/${x.id}"; "trpg_pc" -> "dice/pc/${x.id}"; "trpg_camp" -> "dice/camp/${x.id}"; "tarot_read" -> "tarot/read/${x.id}"; else -> ROUTE_OF.getValue(x.kind) }) }) }
                 if (sealed) item { SealedNote(vm, "茶話和安全屋還鎖著，裡面的字沒有列出來") }
+                if (app.everley.lifaos.net.Online.on(ctx, app.everley.lifaos.net.Wire.WEB)) item(key = "web") { ListRow("上網找「${q.trim()}」", subtitle = "Google", icon = "globe", onClick = { app.everley.lifaos.net.Online.open(ctx, "https://www.google.com/search?q=" + android.net.Uri.encode(q.trim())) }) }
                 if (apps.isEmpty() && qs.isEmpty() && ps.isEmpty() && rs.isEmpty()) item { Text("沒找到「$q」。換一個字試試？", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(14.dp)) }
             }
         }
@@ -140,7 +141,8 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
 }
 
 /** 搜尋到一筆紀錄時，要打開哪個畫面。 */
-internal val ROUTE_OF = mapOf("listitem" to "lists", "routine" to "lists/fixed", "stash" to "lists/stash", "goal" to "goals", "quote" to "books", "bill" to "wallet", "form" to "tea/forms", "look" to "passport", "remind" to "remind", "capture" to "weekly", "voice" to "tea/voices", "artwork" to "art", "batch" to "batch", "design" to "batch", "phrase" to "desk/say", "dex" to "dex", "wish" to "room", "school" to "school", "evidence" to "evidence", "dreamhome" to "dreamhome", "outfit" to "closet", "mirror" to "closet/mirror", "repair" to "house/repair", "mombox" to "house/box", "duotask" to "house/duo", "friend" to "people/friends", "replylater" to "people/later", "petrec" to "pets/cards", "spell" to "tarot/spell", "spread" to "tarot/spread", "inbox" to "inbox", "fridge" to "food/fridge", "dish" to "food/menu", "place" to "outing", "stay" to "outing/stay", "comic" to "kit/comic", "novel" to "kit/novel", "palette" to "kit/color", "oclink" to "oc/map", "conote" to "tea/corner/notes", "herwear" to "tea/corner/closet", "receipt" to "wallet")
+internal val ROUTE_OF = mapOf("listitem" to "lists", "routine" to "lists/fixed", "stash" to "lists/stash", "goal" to "goals", "quote" to "books", "bill" to "wallet", "form" to "tea/forms", "look" to "passport", "remind" to "remind", "capture" to "weekly", "voice" to "tea/voices", "artwork" to "art", "batch" to "batch", "design" to "batch", "phrase" to "desk/say", "dex" to "dex", "wish" to "room", "school" to "school", "evidence" to "evidence", "dreamhome" to "dreamhome", "outfit" to "closet", "mirror" to "closet/mirror", "repair" to "house/repair", "mombox" to "house/box", "duotask" to "house/duo", "friend" to "people/friends", "replylater" to "people/later", "petrec" to "pets/cards", "spell" to "tarot/spell", "spread" to "tarot/spread", "inbox" to "inbox", "fridge" to "food/fridge", "dish" to "food/menu", "place" to "outing", "stay" to "outing/stay", "comic" to "kit/comic", "novel" to "kit/novel", "palette" to "kit/color", "oclink" to "oc/map", "conote" to "tea/corner/notes", "herwear" to "tea/corner/closet", "receipt" to "wallet",
+    "nb_book" to "notes", "oc_wiki" to "oc/world", "oc_talk" to "oc", "trpg_pc" to "dice/pc", "trpg_camp" to "dice/camp", "trpg_bit" to "dice/camp", "tarot_read" to "tarot/log", "song" to "music", "en_write" to "vocab/write", "bk_mark" to "books", "herdate" to "tea")
 
 /** 整理首頁：每一區的 App 可以往前移、收起來。收起來只是不顯示，資料都在，搜尋也找得到。 */
 @Composable
