@@ -342,6 +342,7 @@ private fun NovelTab(scope: AppScope, tabs: @Composable () -> Unit) {
     val list = vm.recs(KitRec.NOVEL).sortedByDescending { it.updatedAt.ifBlank { it.at } }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     fun fresh() = RecordEntity(TimeUtil.newId("nv"), KitRec.NOVEL, at = TimeUtil.nowIso())
+    var ch by rememberSaveable { mutableStateOf("") }; list.firstOrNull { it.id == ch }?.let { n -> ChapterSheet(vm, n) { ch = "" } }
     ScreenList {
         item { tabs() }
         item { AddHeader("寫作中", { edit = fresh() }, "開一篇") }
@@ -367,6 +368,7 @@ private fun NovelTab(scope: AppScope, tabs: @Composable () -> Unit) {
                             if (to % 10 == 0) LifaMessenger.banner("到「${st[(to / 10).coerceAtMost(st.lastIndex)]}」了", n.title, "flag")
                             vm.act("寫了一段", "train") { save(n.copy(num = to.toDouble(), updatedAt = TimeUtil.nowIso()).with(k to "${today + 1}")); kitDone("novel", 60, "sk_write", 14, "write", n.title) }
                         }, Modifier.weight(1.6f), kind = ButtonKind.LEAF, icon = "feather", big = true)
+                        NookButton("章節", { ch = n.id }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "list")
                         NookButton("按多了", { if (done > 0) vm.save(n.copy(num = (done - 1).toDouble()).with("d_${TimeUtil.todayKey()}" to "${(today - 1).coerceAtLeast(0)}")) }, Modifier.weight(1f), kind = ButtonKind.GHOST, enabled = done > 0)
                     }
                 }

@@ -150,7 +150,7 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
     val ocs = vm.rows("ocs") { it.ocDao().observeAll() }
     val sps = vm.rows("species") { it.speciesDao().observeAll() }
     val bts = vm.rows("bounties") { it.bountyDao().observeAll() }
-    var export by remember { mutableStateOf("") }
+    var export by remember { mutableStateOf("") }; var cmp by remember { mutableStateOf(false) }; val more = app.everley.lifaos.ui.screens.notes.rememberRawPick { r -> vm.save(w.copy(images = w.images + r), "新的版本") }
     if (export.isNotBlank()) ExportSheet(vm, export, w.title) { export = "" }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         app.everley.lifaos.ui.components.BarsTone(p.isDark)
@@ -163,6 +163,8 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
             }
             val pager = rememberPagerState { w.images.size.coerceAtLeast(1) }
             HorizontalPager(pager, Modifier.fillMaxWidth().padding(top = 14.dp).height(400.dp).clip(RoundedCornerShape(28.dp))) { i -> Pic(w.images.getOrElse(i) { "" }, Modifier.fillMaxSize().viewable(w.images, i, w.title), edge = 1440, contentScale = ContentScale.Fit, background = p.surface) }
+            if (w.images.size > 1 && cmp) CompareView(w.images[0], w.images[pager.currentPage.coerceAtLeast(1).coerceAtMost(w.images.size - 1)], "第 1 版", "第 ${pager.currentPage.coerceAtLeast(1) + 1} 版", Modifier.fillMaxWidth().padding(top = 10.dp).height(400.dp))
+            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("疊一個新版本", { more() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus", small = true); if (w.images.size > 1) { NookButton(if (cmp) "不比較了" else "和第一版比", { cmp = !cmp }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "eye", small = true); NookButton("這張當封面", { val i = pager.currentPage; vm.save(w.copy(images = listOf(w.images[i]) + w.images.filterIndexed { k, _ -> k != i })) }, Modifier.weight(1f), kind = ButtonKind.GHOST, small = true) } }
             if (w.images.size > 1) Text("${pager.currentPage + 1} / ${w.images.size}", style = MaterialTheme.typography.labelMedium, color = p.ink3, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp))
             FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TagChip(w.tag, accent = p.sakura)
@@ -227,6 +229,7 @@ fun BatchScreen(scope: AppScope) {
     var editD by remember { mutableStateOf<RecordEntity?>(null) }
     var sheet by remember { mutableStateOf<RecordEntity?>(null) }
     sheet?.let { b -> SaleSheet(vm, b, designs.filter { it.refId == b.id }.sortedBy { it.sortOrder }) { sheet = null } }
+    var line by remember { mutableStateOf("") }; designs.firstOrNull { it.id == line }?.let { d -> ClaimSheet(vm, d, { editD = it }) { line = "" } }
     val sold = designs.filter { it.state == "賣出" }
     ScreenList {
         item {
@@ -253,7 +256,8 @@ fun BatchScreen(scope: AppScope) {
                                 if (d.images.isNotEmpty()) Pic(d.images.first(), Modifier.size(102.dp).clip(RoundedCornerShape(16.dp)), edge = 220) else Box(Modifier.size(102.dp).clip(RoundedCornerShape(16.dp)).background(p.surface2), contentAlignment = Alignment.Center) { LifaIcon("rabbit", null, size = 54.dp) }
                                 Text(d.title.ifBlank { "第 ${d.sortOrder + 1} 隻" }, style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                                 Text(d.state + if (d.num2 > 0) "・${GameMath.formatNt(d.num2.toLong())}" else "", style = MaterialTheme.typography.labelSmall, color = if (d.state == "賣出") p.inkOf(p.leaf) else p.ink2, textAlign = TextAlign.Center)
-                                val i = D_STATES.indexOf(d.state)
+                                val i = D_STATES.indexOf(d.state); val q = Claim.list(d).size
+                                if (i >= 3) NookButton(if (d.state == "賣出") "歸屬" else if (q > 0) "排隊 $q" else "排隊", { line = d.id }, kind = if (q > 0 && d.state != "賣出") ButtonKind.STAR else ButtonKind.SOFT, small = true)
                                 if (i in 0..3) NookButton("→ ${D_STATES[if (i == 3) 5 else i + 1]}", { if (i == 3) editD = d.copy(state = "賣出") else vm.save(d.copy(state = D_STATES[i + 1])) }, kind = ButtonKind.GHOST, small = true)
                             }
                         }
