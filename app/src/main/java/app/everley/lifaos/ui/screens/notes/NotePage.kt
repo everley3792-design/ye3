@@ -101,7 +101,6 @@ fun NotePage(vm: LifaViewModel, page: RecordEntity, title: String, onClose: () -
     // 停筆不到一秒就存一次；離開再存一次
     val latest by rememberUpdatedState(page)
     LaunchedEffect(page.id, st.dirty) { if (st.dirty > 0) { delay(700); NoteStore.save(vm, latest, st.items.toList()) } }
-    DisposableEffect(page.id) { onDispose { if (st.dirty > 0) NoteStore.save(vm, latest, st.items.toList()); if (VoiceNotes.recording.value) VoiceNotes.cancel(); VoiceNotes.stopPlay() } }
     var edit by remember { mutableStateOf<NbText?>(null) }; var pad by remember { mutableStateOf(false) }; var colors by remember { mutableStateOf(false) }; var task by remember { mutableStateOf("") }
     // 錄音
     val rec by VoiceNotes.recording.collectAsStateWithLifecycle(); val playing by VoiceNotes.playing.collectAsStateWithLifecycle(); var pos by remember { mutableIntStateOf(-1) }
@@ -109,7 +108,11 @@ fun NotePage(vm: LifaViewModel, page: RecordEntity, title: String, onClose: () -
     val voices = page.d("voice").split(",").filter { it.isNotBlank() }
     fun at() = if (rec) VoiceNotes.elapsedMs().toInt() else -1
     val mic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok -> if (ok) { VoiceNotes.start(); SoundFx.play(Cue.ON) } else LifaMessenger.banner("沒有麥克風權限就不能邊錄邊寫", title, "mic") }
-    fun record() { if (rec) { val g = VoiceNotes.stop(); if (g != null) { st.set(st.items.map { i -> if (i.rec != "cur") i else when (i) { is InkStroke -> InkStroke(i.id, i.pen, i.color, i.pts, i.at, g.first, i.fill); is NbText -> NbText(i.id, i.kind, i.x, i.y, i.w, i.h, i.text, i.size, i.color, i.at, g.first, i.open); is NbPic -> NbPic(i.id, i.ref, i.x, i.y, i.w, i.h, i.rot, i.at, g.first) } }); vm.save(page.with("voice" to (voices + g.first).joinToString(","))) }; SoundFx.play(Cue.OFF) } else if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) { VoiceNotes.start(); SoundFx.play(Cue.ON) } else mic.launch(android.Manifest.permission.RECORD_AUDIO) }
+    /** 錄好了：剛剛寫的每一筆都對到這段錄音 */
+    fun wrap(): String? { val g = VoiceNotes.stop() ?: return null; st.set(st.items.map { i -> if (i.rec != "cur") i else when (i) { is InkStroke -> InkStroke(i.id, i.pen, i.color, i.pts, i.at, g.first, i.fill); is NbText -> NbText(i.id, i.kind, i.x, i.y, i.w, i.h, i.text, i.size, i.color, i.at, g.first, i.open); is NbPic -> NbPic(i.id, i.ref, i.x, i.y, i.w, i.h, i.rot, i.at, g.first) } }); NoteStore.save(vm, latest, st.items.toList(), g.first); return g.first }
+    fun record() { if (rec) { wrap(); SoundFx.play(Cue.OFF) } else if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) { VoiceNotes.start(); SoundFx.play(Cue.ON) } else mic.launch(android.Manifest.permission.RECORD_AUDIO) }
+    // 錄到一半翻頁或收起來：先把錄音收好，不會不見
+    DisposableEffect(page.id) { onDispose { if (VoiceNotes.recording.value) wrap(); if (st.dirty > 0) NoteStore.save(vm, latest, st.items.toList()); VoiceNotes.stopPlay() } }
     val pick = rememberRawPick { ref -> co.launch { val b = withContext(Dispatchers.IO) { PicStore.decode(ref, 480) }; val r = if (b != null) b.height / b.width.toFloat() else 1f; val c = st.page(Offset(st.view.width / 2f, st.view.height / 2.6f)); val w = 460f; st.mark(); val i = NbPic(TimeUtil.newId("i"), ref, c.x - w / 2, c.y - w * r / 2, w, w * r, 0f, at(), if (rec) "cur" else ""); st.put(i); st.tool = Tool.LASSO; st.sel.clear(); st.sel += i.id } }
     Dialog({ onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)) {
         BarsTone(p.isDark); HoldPopups()

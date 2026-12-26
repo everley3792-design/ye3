@@ -25,8 +25,23 @@ class DropInActivity : ComponentActivity() {
         val uris: List<Uri> = when (intent.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
             Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+            Intent.ACTION_VIEW -> listOfNotNull(intent.data)
             else -> emptyList()
         }.filter { it.scheme == "content" && it.authority != "$packageName.files" }.take(20)
+        // 電子書：直接上架，再打開書架
+        val books = uris.filter { app.everley.lifaos.reader.BookIn.kind(this, it, app.everley.lifaos.ink.Docs.name(this, it)) in setOf("epub", "pdf") }
+        if (books.isNotEmpty()) {
+            Toast.makeText(applicationContext, "正在把書放上書架……", Toast.LENGTH_SHORT).show()
+            c.appScope.launch {
+                val got = withContext(Dispatchers.IO) { books.map { app.everley.lifaos.reader.BookIn.take(applicationContext, c.database, it) } }; val ok = got.filter { it.id.isNotBlank() }
+                withContext(Dispatchers.Main) {
+                    if (ok.isEmpty()) Toast.makeText(applicationContext, got.first().why, Toast.LENGTH_LONG).show()
+                    else startActivity(Intent(this@DropInActivity, MainActivity::class.java).putExtra(app.everley.lifaos.worker.LifaNotifications.EXTRA_ROUTE, if (ok.size == 1) "books/${ok[0].id}" else "books").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+                    finish()
+                }
+            }
+            return
+        }
         c.appScope.launch {
             // 圖片要在這個畫面關掉之前讀完，不然就沒有權限了
             val pics = withContext(Dispatchers.IO) { uris.mapNotNull { u -> runCatching { PicStore.load(applicationContext, u, PicStore.maxEdge)?.let { PicStore.saveBitmap(it) } }.getOrNull() } }

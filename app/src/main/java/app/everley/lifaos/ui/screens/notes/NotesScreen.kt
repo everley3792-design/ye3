@@ -75,7 +75,7 @@ object NoteStore {
         parts.forEachIndexed { i, s -> db.recordDao().upsert(RecordEntity("ink_$id#$i", NoteRec.INK, body = s, refId = id)) }
         var i = parts.size; while (db.recordDao().getById("ink_$id#$i") != null) { db.recordDao().deleteById("ink_$id#$i"); i++ }
     }
-    fun save(vm: LifaViewModel, page: RecordEntity, l: List<NbItem>) { vm.exec { write(database, page.id, l); val now = TimeUtil.nowIso(); database.recordDao().getById(page.id)?.let { database.recordDao().upsert(it.copy(body = Ink.words(l), num = l.size.toDouble(), updatedAt = now, images = l.filterIsInstance<NbPic>().map { p -> p.ref }.distinct())) }; database.recordDao().getById(page.refId)?.let { database.recordDao().upsert(it.copy(at = now)) }; Thumbs.drop(page.id) } }
+    fun save(vm: LifaViewModel, page: RecordEntity, l: List<NbItem>, voice: String = "") { vm.exec { write(database, page.id, l); val now = TimeUtil.nowIso(); database.recordDao().getById(page.id)?.let { r0 -> val it = if (voice.isBlank()) r0 else r0.with("voice" to (r0.d("voice").split(",").filter { v -> v.isNotBlank() } + voice).distinct().joinToString(",")); database.recordDao().upsert(it.copy(body = Ink.words(l), num = l.size.toDouble(), updatedAt = now, images = l.filterIsInstance<NbPic>().map { p -> p.ref }.distinct())) }; database.recordDao().getById(page.refId)?.let { database.recordDao().upsert(it.copy(at = now)) }; Thumbs.drop(page.id) } }
 
     /** 畫成一張圖 */
     suspend fun render(vm: LifaViewModel, page: RecordEntity, w: Int): Bitmap = withContext(Dispatchers.Default) {

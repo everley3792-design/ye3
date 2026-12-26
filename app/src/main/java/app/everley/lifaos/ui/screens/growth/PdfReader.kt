@@ -46,7 +46,6 @@ import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import android.graphics.Bitmap
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.LazyColumn
@@ -88,14 +87,6 @@ internal object ShelfPos { fun page(x: RecordEntity) = x.d("pos").substringBefor
 @Composable
 internal fun rememberImport(vm: LifaViewModel, onDone: (String) -> Unit): () -> Unit {
     val ctx = LocalContext.current; val co = rememberCoroutineScope(); val done by rememberUpdatedState(onDone)
-    suspend fun one(u: Uri): String? {
-        val name = Docs.name(ctx, u); val low = name.lowercase(); val mime = ctx.contentResolver.getType(u).orEmpty(); val ext = when { low.endsWith(".epub") || "epub" in mime -> "epub"; low.endsWith(".pdf") || "pdf" in mime -> "pdf"; low.endsWith(".txt") || mime.startsWith("text/plain") -> "txt"; else -> { LifaMessenger.banner("「${name.take(30)}」不是 EPUB、PDF 或 TXT", "書架", "book"); return null } }
-        val ref = Docs.take(ctx, u, ext) ?: run { LifaMessenger.banner("這個檔案讀不到，再選一次看看", "書架", "book"); return null }
-        val base = name.substringBeforeLast('.').take(80).ifBlank { "一本書" }; var title = base; var author = ""; var cover = ""; var pages = 0
-        try { if (ext == "epub") EpubBook(Docs.file(ref), base).let { e -> title = e.title; author = e.author; e.cover?.let { c -> android.graphics.BitmapFactory.decodeByteArray(c, 0, c.size)?.let { bm -> val k = 700f / maxOf(bm.width, bm.height); cover = PicStore.saveBitmap(if (k < 1) Bitmap.createScaledBitmap(bm, (bm.width * k).toInt().coerceAtLeast(1), (bm.height * k).toInt().coerceAtLeast(1), true) else bm) } }; e.close() } else if (ext == "pdf") { pages = Docs.pages(ref); if (pages == 0) error("pdf"); Docs.page(ref, 0, 600)?.let { cover = PicStore.saveBitmap(it) } } }
-        catch (_: LockedBook) { Docs.file(ref).delete(); LifaMessenger.banner("《$base》有版權保護（DRM），只能在買的那個 App 裡讀", "書架", "lock"); return null } catch (_: Exception) { Docs.file(ref).delete(); LifaMessenger.banner("《$base》打不開，可能沒有下載完整，或有密碼", "書架", "book"); return null }
-        val id = TimeUtil.newId("bk"); vm.repo.database.run { bookDao().upsert(BookEntity(id, title, author, "want", updatedAt = TimeUtil.nowIso())); recordDao().upsert(RecordEntity("bx_$id", Rec.BOOKX, title, images = listOf(cover).filter { it.isNotBlank() }, refId = id, at = TimeUtil.nowIso(), data = mapOf("file" to ref, "fmt" to ext, "pages" to if (pages > 0) "$pages" else ""))) }; return id
-    }
-    val l = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { us -> if (us.isNotEmpty()) co.launch { LifaMessenger.banner("正在把書放上書架……", "書架", "book"); val got = withContext(Dispatchers.IO) { us.mapNotNull { one(it) } }; if (got.isNotEmpty()) { SoundFx.play(Cue.STAMP); LifaMessenger.banner("${got.size} 本上架了", "書架", "book"); if (got.size == 1) done(got[0]) } } }
+    val l = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { us -> if (us.isNotEmpty()) co.launch { LifaMessenger.banner("正在把書放上書架……", "書架", "book"); val got = withContext(Dispatchers.IO) { us.map { BookIn.take(ctx, vm.repo.database, it) } }.let { r -> r.firstOrNull { it.why.isNotBlank() }?.let { LifaMessenger.banner(it.why, "書架", "book") }; r.filter { it.id.isNotBlank() }.map { it.id } }; if (got.isNotEmpty()) { SoundFx.play(Cue.STAMP); LifaMessenger.banner("${got.size} 本上架了", "書架", "book"); if (got.size == 1) done(got[0]) } } }
     return { l.launch(arrayOf("application/epub+zip", "application/pdf", "text/plain", "application/octet-stream")) }
 }
