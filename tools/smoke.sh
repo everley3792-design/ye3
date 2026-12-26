@@ -57,12 +57,12 @@ hush() { for _ in $(seq 1 "${1:-14}"); do adb shell input tap 540 640; sleep 0.7
 
 # ───────── 升級路徑：一路從舊版裝上來，資料要留著 ─────────
 upgrade() {
-  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-7.0.0.apk ]; then   # 資料庫版本 1
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ -f LifaOS-native-7.0.0.apk ]; then   # 資料庫版本 1
     adb install -r LifaOS-native-7.0.0.apk
     adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
     adb shell am start -n $PKG/.MainActivity; sleep 25; adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
+  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ -f LifaOS-native-10.0.0.apk ]; then   # 內容包第 8 版：打開夥伴頁記一次陪伴
     adb install -r LifaOS-native-10.0.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 30; hush 20
     go tulpa 6; shot 00_before_tulpa
@@ -70,13 +70,13 @@ upgrade() {
     echo "logged forcing in 10.0.0: $OK"; sleep 3; shot 00_before_tulpa_logged
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
+  if [ "$MODE" != new ] && [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ -f LifaOS-native-10.1.0.apk ]; then   # 資料庫版本 3
     adb install -r LifaOS-native-10.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14
     go tulpa 5; shot 00_before101_tulpa; go wallet 4; shot 00_before101_wallet
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-11.3.0.apk ]; then   # 資料庫版本 4：寫一則貼文，更新後要還在
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ -f LifaOS-native-11.3.0.apk ]; then   # 資料庫版本 4：寫一則貼文，更新後要還在
     adb install -r LifaOS-native-11.3.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 26
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "keepme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
@@ -84,14 +84,14 @@ upgrade() {
     go wallet 4; shot 00_before113_wallet
     adb shell am force-stop $PKG
   fi
-  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ -f LifaOS-native-12.1.0.apk ]; then   # 再寫一則，更新後兩則都要在
+  if [ "$MODE" != last ] && [ "$MODE" != v131 ] && [ "$MODE" != v132 ] && [ -f LifaOS-native-12.1.0.apk ]; then   # 再寫一則，更新後兩則都要在
     adb install -r LifaOS-native-12.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 20
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "stayme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
     has stayme && { W121=1; echo "12.1.0: post written"; }; shot 00_before121_tea
     adb shell am force-stop $PKG
   fi
-  if [ -f LifaOS-native-12.3.0.apk ]; then   # 上一版：還有「另一個艾洛」的那一版。貼幾則有他留言的，更新後那些要不見、我的要留著
+  if [ "$MODE" != v132 ] && [ -f LifaOS-native-12.3.0.apk ]; then   # 上一版：還有「另一個艾洛」的那一版。貼幾則有他留言的，更新後那些要不見、我的要留著
     adb install -r LifaOS-native-12.3.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 24
     if [ -z "$W121" ]; then
@@ -103,9 +103,12 @@ upgrade() {
     go passport 3; shot 00_before123_me; go oc 3; shot 00_before123_oc; db13 before
     adb shell am force-stop $PKG
   fi
-  if [ -f LifaOS-native-13.0.0.apk ]; then   # 資料庫版本 5
+  if [ "$MODE" != v132 ] && [ -f LifaOS-native-13.0.0.apk ]; then   # 資料庫版本 5
     adb install -r LifaOS-native-13.0.0.apk; adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14; shot 00_before130_home; go override 3; shot 00_before130_override; go home 2; [ "$MODE" = v131 ] && db131 before
     adb shell am force-stop $PKG
+  fi
+  if [ "$MODE" = v132 ] && [ -f LifaOS-native-13.1.0.apk ]; then   # 13.2 只從上一版裝上來
+    adb install -r LifaOS-native-13.1.0.apk; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true; adb shell am start -n $PKG/.MainActivity; sleep 25; hush 24; shot 00_before131_home; adb shell am force-stop $PKG
   fi
 }
 
@@ -530,6 +533,33 @@ part131() {
   db131 end; alive "13.1"
 }
 
+# ───────── 13.2：八個區逐一打磨 ─────────
+part132() {
+  # 記帳：打數字、點一類
+  go wallet 4; calm 3; take; shot 400_pad; for k in 6 5; do tap_desc "$k" || echo "MISS pad $k"; done; shot 400_pad_65; tap_text "飲食" || echo "MISS cat"; sleep 1; shot 400_pad_done; sleep 6; take; tap_text "今天" || echo "MISS yesterday key"; sleep 1; tap_text "昨天" || echo "MISS day key"; sleep 2; shot 401_datepick; back
+  seek "固定支出"; tap_text "加一筆" || echo "MISS add bill"; sleep 2; shot 402_bill; tap_text "是什麼"; adb shell input text "phone"; back; sleep 1; tap_text "多少錢" || echo "MISS amount row"; sleep 2; shot 402_numpad; for k in 5 9 9; do tap_text "$k"; done; tap_text "好了" || echo "MISS num ok"; sleep 1; shot 402_bill_filled; for _ in 1 2 3; do tap_text "收好" && break; up 1700 1200; done; sleep 2; shot 402_bills
+  # 藥：數一次
+  go remind 3; shot 403_remind; tap_text "數一次" && { sleep 2; tap_text "6"; tap_text "好了"; sleep 2; }; shot 403_remind_counted; go today 3; shot 403_today
+  tap_text "新增" ; go remind 2; tap_text "加一次" ; sleep 2; tap_text "10:00"; sleep 2; shot 404_timepick; back; back
+  # 日曆：長按、拖著改時間
+  go calendar 3; shot 405_month; tap_text "日" || true; sleep 2; shot 405_day; dump; if find_at content-desc "[^\"]*按住可以改時間"; then adb shell input swipe $X $Y $X $Y 100; sleep 1; back; dump; find_at content-desc "[^\"]*按住可以改時間"; adb shell input motionevent DOWN $X $Y; sleep 1; for d in 20 40 60 80 100 120 140; do adb shell input motionevent MOVE $X $((Y + d)); done; shot 405_drag; adb shell input motionevent UP $X $((Y + 140)); sleep 1; shot 405_dropped; else echo "MISS day block"; fi
+  sleep 5; go pets 3; shot 406_pets; tap_text "今天都做了" || echo "MISS all chores"; sleep 1; shot 406_pets_done; sleep 6; take
+  # 冒險、市集、工坊、成長
+  go guild 3; calm 2; take; shot 410_guild; go timers 3; shot 411_timers; seek "開始專注"; tap_text "開始專注" || echo "MISS focus"; sleep 3; shot 411_running; adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 9; calm 4; go timers 3; shot 411_again
+  go shop 3; shot 412_shop; tap_text "找商品" && { adb shell input text "a"; sleep 1; shot 412_find; back; }; go gacha 3; for _ in 1 2 3; do tap_text "抽 1 次" && break; tap_text "免費抽 1 次" && break; up 1700 1100; done; sleep 1.3; shot 413_drop; sleep 0.7; shot 413_shake; sleep 3; shot 413_open; take
+  go practice 3; shot 414_practice; tap_text "攤開紙來畫" || echo "MISS paper"; sleep 2; for y in 700 900 1100; do adb shell input swipe 200 $y 850 $((y + 60)) 300; done; sleep 1; shot 414_full; tap_desc "復原一筆"; sleep 1; shot 414_undo; back; shot 414_kept
+  go desk 3; shot 415_desk; tap_text "對方答應了，變成委託" || echo "MISS deal"; sleep 2; shot 415_deal; back; back; go skills 3; shot 416_tree; go books 3; shot 417_shelf; tap_text "放一本" || tap_text "新增" || echo "MISS book"; sleep 2; tap_text "書名"; adb shell input text "Momo"; back; for _ in 1 2 3; do tap_text "收好" && break; up 1700 1200; done; sleep 2; shot 417_shelf_b; tap_desc "《Momo》" || echo "MISS open book"; sleep 2; shot 418_book; tap_text "開始讀" || echo "MISS read"; sleep 3; shot 418_reading; tap_text "讀到這裡"; sleep 2; shot 418_page; back
+  go vocab 3; shot 419_vocab; tap_text "拼字" || echo "MISS spell"; sleep 1; shot 419_spell; tap_text "聽寫"; sleep 2; shot 419_hear
+  # 顯化
+  go tarot 3; shot 420_tarot; tap_text "抽一張" || { seek "抽一張" && tap_text "抽一張"; }; sleep 2; adb shell input swipe 300 1000 800 1200 500; sleep 1; shot 420_shuffle; sleep 1; tap_text "好了，切牌" || echo "MISS cut"; sleep 1; shot 421_cut; tap_desc "第 2 疊" || echo "MISS stack"; sleep 1; shot 421_fan; tap_desc "一張牌" || echo "MISS card"; sleep 1; tap_text "翻開" || echo "MISS reveal"; sleep 2; shot 422_back; tap_desc "蓋著的牌，點一下翻開" || echo "MISS flip"; sleep 2; shot 422_face; back
+  go dreamhome 3; shot 423_dream; tap_desc "[^\"]*的家[^\"]*" ; adb shell input tap 280 900; sleep 2; shot 423_board; tap_text "東西" || echo "MISS things"; sleep 2; shot 423_things; adb shell input tap 160 1500; sleep 2; shot 423_piece; adb shell input swipe 480 800 800 1300 600; sleep 1; shot 423_moved; back; sleep 1; shot 423_dream_b; tap_text "走進去" && { sleep 3; shot 423_walk; back; }
+  go shifting 3; shot 424_shift; tap_text "開始" || echo "MISS shift start"; sleep 3; shot 424_shift_on; tap_text "我回來了"; sleep 1; shot 424_shift_back
+  # 信箱、日記、要出門、聲音
+  go mailbox 3; shot 425_mail; tap_text "連著讀" || echo "MISS read on"; sleep 2; shot 425_letter; up 1700 700; sleep 1; shot 425_letter_next; back; go sanctuary 3; for _ in 1 2 3 4 5 6; do tap_text "寫一篇" && break; up 1700 900; done; sleep 2; shot 426_journal; adb shell input tap 540 1000; adb shell input text "hello%stoday"; sleep 2; shot 426_journal_typed; back; back; sleep 1; go outing 3; shot 427_goout; up 1700 700; shot 427_goout_b; go settings/sound 3; up 1700 1100; shot 428_sound
+  # 首頁往下拉
+  top; adb shell input motionevent DOWN 540 700; for d in 60 120 200 280 360 440 520; do adb shell input motionevent MOVE 540 $((700 + d)); done; shot 430_pulled; adb shell input motionevent UP 540 1220; sleep 1; shot 430_back; alive "13.2"
+}
+
 olds() { apps 10 $PAGES; part9; part11; }
 news() { part12; part122; part123; widgets; intake; bigtext; small; rang; night; }
 
@@ -581,6 +611,7 @@ case "$MODE" in
   # 上一輪沒過的、還有這次改到的，快速再看一遍
   last) upgrade; boot; part13; hold; wrap; fresh;;
   v131) upgrade; boot; part131; hold; wrap; fresh;;
+  v132) upgrade; boot; part132; hold; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;
 esac
 

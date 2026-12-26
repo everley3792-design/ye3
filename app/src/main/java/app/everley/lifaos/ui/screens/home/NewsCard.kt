@@ -47,14 +47,18 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 131
+    const val EDITION = 132
     private val list = listOf(
-        New("wand", "現實覆寫重做了", "一天看一格就好：唸那句話、按住三秒、帶一件小事走。數字和舊故事都收進裡面。", "override"),
-        New("sun", "今天，一條線", "行程、藥、毛孩、三件任務排在一起，首頁就能打勾。往右滑是做好了，往左滑是改天。", "today"),
-        New("edit", "打一句就好", "「奶茶 65」「明天下午三點交稿」「晚上十點提醒我吃藥」，聽得懂就幫你放好。首頁左下角。", ""),
-        New("undo", "按錯了沒關係", "刪掉、打勾、改天，五秒內都能按復原。", ""),
-        New("moon", "晚上收尾", "看一眼今天做了什麼，先挑明天的三件，然後關燈。", "today/close"),
-        New("gamepad", "工具輪換成你的", "點一下就開；按住 Y 滑過去放手也行。中間那顆可以換十格。", ""),
+        New("wallet", "數字盤記帳", "打開就是數字盤：打 65，點「飲食」，好了。昨天的也能補，固定支出一筆一筆列。", "wallet"),
+        New("pill", "藥還剩幾天", "數一次就好，之後吃一次扣一次。剩七天會提醒你去拿。", "remind"),
+        New("door", "要出門", "去哪裡、穿什麼、包包帶什麼、電量夠不夠，一頁看完就能走。", "outing"),
+        New("home", "夢想家可以自由拼貼", "照片、貼紙、一句話，用手指搬、放大、轉。拼好可以走進去。", "dreamhome"),
+        New("book", "書架會記得", "讀到第幾頁、抄一句、邊讀邊計時。讀完蓋一個章在封面上。", "books"),
+        New("cards", "塔羅先洗牌", "抹一抹、切一疊、自己從扇形裡挑。每張牌都記得上次你寫了什麼。", "tarot"),
+        New("tree", "技能長成一棵樹", "做什麼事，就長哪一根枝。解鎖一個被動，枝上開一朵花。", "skills"),
+        New("calendar", "日曆拖得動", "在「日」裡按住一件事往下拖就改時間；在月曆上長按哪天就加在哪天。", "calendar"),
+        New("mail", "信連著讀", "往上滑就是下一封。", "mailbox"),
+        New("sound", "一天八段音樂", "從天快亮到月亮掛好，每段一首。下雨、計時、霖蘅的角落也有自己的。", "settings/sound"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

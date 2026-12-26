@@ -18,6 +18,17 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 13.2：八個區逐一打磨
+
+- **記帳數字盤**（`ui/screens/life/MoneyPad.kt`、`RepoBills.kt`）：打數字、點一類就記好；固定支出一筆一筆列（`Rec.BILL`），三天內要繳的進「今天」。
+- **藥量**（`RepoMeds.kt`）：吃藥提醒上的 `stock`／`stockAt`／`per`，之後每記一次扣一次，剩七天提醒。
+- **自己畫的選擇器**（`ui/components/Pickers.kt`）：日期、時間滾輪、數字盤、滑桿；系統的對話框都不用了。
+- **日曆**（`DayBoard.kt`）：按住拖著改時間，長按日期或空白處新增。
+- **任務公會／計時器／商城／扭蛋**：三件搬到最上面、可以左右滑；上次那一組排第一；商城說明收成一條、搜尋、釘選（`Rec.PIN`）；越稀有的蛋搖得越久。
+- **三條線全螢幕**（`SketchPad.kt` 的 `FullSketch`）、**報價變委託**（`SPLIT_JARS`：訂金尾款照比例進罐子）、**技能樹**（`SkillTree.kt`）。
+- **書架**（`BookShelf.kt`、`RepoBooks.kt`）、**聽寫和拼字**（`WordPlay.kt`）、**塔羅抽牌**（`TarotStage.kt`）、**夢想家拼貼**（`DreamBoard.kt`，板子存在 `data["board"]`）、**信箱連讀**、**日記整頁**（`JournalPage.kt`）、**要出門**（`GoOut.kt`）。
+- **音樂**：八段＋下雨、茶話、計時、Boss 各一段，市集、工坊、安全屋、冬夜的環境音。全部在 `tools/sound/synth.js`。
+
 ## 13.1：今天一格、今天一條線、打一句就好
 
 - **現實覆寫**（`ui/screens/manifest/Override*.kt`、`data/repository/RepoOverride.kt`、`assets/override.json`）：打開是今天這一格，按住三秒寫進現實，再挑一件小事放進「今天」。42 格各有六件小事和一段場景，原稿在 `tools/content/override.py`。可以接真的數字（帳戶、讀完的書、委託、睡前次數），可以錄自己的聲音，睡前流程會用同一格。
@@ -88,7 +99,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24（versionName 13.0.0，資料庫版本 5） |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 13.2.0，資料庫版本 6） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |
