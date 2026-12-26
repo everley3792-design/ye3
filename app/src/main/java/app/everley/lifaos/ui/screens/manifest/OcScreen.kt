@@ -56,6 +56,7 @@ import app.everley.lifaos.ui.screens.common.Hint
 import app.everley.lifaos.ui.screens.common.DexProgress
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.daily.recs
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
@@ -69,7 +70,7 @@ private fun WorkStrip(works: List<app.everley.lifaos.data.local.entity.RecordEnt
     }
 }
 
-/** OC 工作室：物種、角色與靈感題（扭蛋與遠征帶回來的也會出現在這裡）。 */
+/** OC 工作室：角色、關係圖、世界觀百科、物種與靈感題（扭蛋與遠征帶回來的也會出現在這裡）。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OcScreen(scope: AppScope) {
@@ -82,10 +83,14 @@ fun OcScreen(scope: AppScope) {
     val who by vm.who.collectAsStateWithLifecycle()
     val self = who.all.map { it.oc }.filter { it.isNotBlank() }.toSet()
     val works = vm.rows("rec_artwork") { it.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.ARTWORK) }.filter { it.images.isNotEmpty() }
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub == "map" -> "map"; scope.sub.startsWith("pass") || scope.sub == "species" -> "species"; scope.sub == "ideas" -> "ideas"; else -> "oc" }) }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub == "map" -> "map"; scope.sub == "world" || scope.sub.startsWith("w/") -> "world"; scope.sub.startsWith("pass") || scope.sub == "species" -> "species"; scope.sub == "ideas" -> "ideas"; else -> "oc" }) }
     var pass by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringAfter("pass/", "")) }
     val passport = species.firstOrNull { it.id == pass }
     if (passport != null) { SpeciesPassport(scope, passport) { pass = "" }; return }
+    var one by rememberSaveable(scope.sub) { mutableStateOf(if (scope.sub.startsWith("c/")) scope.sub.substringAfter("c/") else "") }
+    var term by rememberSaveable(scope.sub) { mutableStateOf(if (scope.sub.startsWith("w/")) scope.sub.substringAfter("w/") else "") }
+    var world by rememberSaveable { mutableStateOf("") }
+    val worlds = vm.recs(OcRec.WORLD).sortedBy { it.sortOrder }; val wiki = vm.recs(OcRec.WIKI)
     var idea by app.everley.lifaos.ui.components.rememberDraft("oc:idea")
     var editOc by remember { mutableStateOf<OcEntity?>(null) }
     var newOc by remember { mutableStateOf(false) }
@@ -95,16 +100,19 @@ fun OcScreen(scope: AppScope) {
     var rolled by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var editPool by remember { mutableStateOf<app.everley.lifaos.data.local.entity.OcTraitPoolEntity?>(null) }
 
-    ScreenList {
-        if (tab != "map") item(key = "dex_progress") { DexProgress(vm, "OC 靈感收藏", "張", ideas.size, "sk_art", listOf(5, 10, 30), "扭蛋、遠征、骰子抽到的靈感都算。") }
-        item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("map", "關係圖", "yarn"), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
+    val single = ocs.firstOrNull { it.id == one }; val entry = wiki.firstOrNull { it.id == term }
+    if (entry != null) WikiPage(scope, entry, wiki, ocs, { term = it }) { term = "" }
+    else if (single != null) OcPage(scope, single, ocs, species, works.filter { it.d("oc") == single.id }, single.id in self, { editOc = single }) { one = "" }
+    else ScreenList {
+        if (tab == "ideas") item(key = "dex_progress") { DexProgress(vm, "OC 靈感收藏", "張", ideas.size, "sk_art", listOf(5, 10, 30), "扭蛋、遠征、骰子抽到的靈感都算。") }
+        item { ChoiceChipRow(listOf(ChipOption("oc", "角色", "brush", ocs.size), ChipOption("map", "關係圖", "yarn"), ChipOption("world", "世界觀", "globe", wiki.size), ChipOption("species", "物種", "leaf", species.size), ChipOption("ideas", "靈感題", "bulb", ideas.count { !it.fav })), tab, { tab = it }) }
         when (tab) {
             "oc" -> {
                 item { AddHeader("角色", { newOc = true }) }
                 if (ocs.isEmpty()) item { EmptyState("還沒有角色。", icon = "brush", action = { NookButton("想一個角色", { newOc = true }, icon = "plus") }) }
                 ocs.sortedWith(compareBy({ it.id !in self }, { !it.fav })).forEach { o ->
                     item(key = o.id) {
-                        LifaCard(onClick = { editOc = o }) {
+                        LifaCard(onClick = { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.PAGE); one = o.id }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val oc = o.palette.firstOrNull()?.let { hexColor(it) } ?: p.sakura
                                 app.everley.lifaos.ui.components.Portrait(o.imageUri, Modifier.padding(end = 10.dp), size = 56.dp, background = p.mix(oc, 0.4f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(oc)) }
@@ -123,6 +131,7 @@ fun OcScreen(scope: AppScope) {
                 }
             }
             "map" -> item(key = "map") { OcBoard(vm, ocs, self) { newOc = true } }
+            "world" -> worldTab(scope, worlds, wiki, world, { world = it }) { term = it }
             "species" -> {
                 item { AddHeader("物種", { newSp = true }) }
                 if (species.isEmpty()) item { EmptyState("還沒有物種。", icon = "leaf", action = { NookButton("想一個物種", { newSp = true }, icon = "plus") }) }
@@ -210,7 +219,7 @@ fun OcScreen(scope: AppScope) {
                 vm.save(base.copy(imageUri = v.str("imageUri"), name = v.str("name").trim(), speciesId = v.str("speciesId"), pronouns = v.str("pronouns"), personality = v.str("personality"), appearance = v.str("appearance"), palette = pal, note = v.str("note"), fav = v.bool("fav")), v.str("name").trim())
                 null
             },
-            onDelete = editOc?.let { e -> { vm.delete(e) } },
+            onDelete = editOc?.let { e -> { vm.delete(e); one = "" } },
         )
     }
     editPool?.let { pl ->

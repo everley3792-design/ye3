@@ -148,7 +148,16 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, self: Set<String> =
     fun hold(v: Offset) = Offset(v.x.coerceIn(faceR + 6, (box.width - faceR - 6).coerceAtLeast(faceR + 7)), v.y.coerceIn(faceR + 6, (box.height - faceR * 1.7f).coerceAtLeast(faceR + 7)))
     fun keep(id: String, v: Offset) { if (box.width > 0) vm.save(RecordEntity("spot_$id", KitRec.OCSPOT, refId = id, num = (v.x / box.width).toDouble(), num2 = (v.y / box.height).toDouble())) }
 
+    var tidy by remember { mutableStateOf(false) }
+    // 用彈簧把大家拉開、把有關係的拉近，看著它自己排好
+    androidx.compose.runtime.LaunchedEffect(tidy) {
+        if (!tidy || box.width == 0) return@LaunchedEffect
+        val sp = app.everley.lifaos.data.content.WorldBook.Springs(here.map { it.id }, ties.map { it.refId to it.d("to") }, here.associate { o -> val v = at(o); o.id to (v.x / box.width to v.y / box.height) })
+        var n = 0; while (n++ < 260) androidx.compose.runtime.withFrameNanos { sp.step(1 / 60f); sp.ids.forEachIndexed { i, id -> moving[id] = hold(Offset(sp.x[i] * box.width, sp.y[i] * box.height)) } }
+        sp.ids.forEach { id -> moving[id]?.let { keep(id, it) } }; tidy = false; SoundFx.play(Cue.STAMP)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (here.size > 2) NookButton(if (tidy) "正在排……" else "自動排好", { if (!tidy) { tidy = true; SoundFx.play(Cue.PULL) } }, kind = ButtonKind.GHOST, icon = "yarn", small = true)
         Box(
             Modifier.fillMaxWidth().aspectRatio(0.82f).snap(snapper).clip(RoundedCornerShape(34.dp)).background(p.surface).onSizeChanged { box = it }
                 .clickable(remember { MutableInteractionSource() }, null) { on = "" },

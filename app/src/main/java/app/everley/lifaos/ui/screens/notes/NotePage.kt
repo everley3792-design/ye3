@@ -159,7 +159,7 @@ private fun PageCanvas(st: NoteState, page: RecordEntity, now: Pair<String, Int>
             begin(); if (st.tool == Tool.ERASE) rub(d.position)
             while (true) {
                 // 筆停著不動：看看是不是圖形
-                val e = if (mode == 0 && st.tool == Tool.PEN && !tidied && st.pen != Pen.HILITE) kotlinx.coroutines.withTimeoutOrNull(90) { awaitPointerEvent() } else awaitPointerEvent()
+                val e = if (mode == 0 && st.tool == Tool.PEN && !tidied && st.pen != Pen.HILITE) withTimeoutOrNull(90) { awaitPointerEvent() } else awaitPointerEvent()
                 if (e == null) { val lv = st.live; if (lv != null && lv.size > 9 && android.os.SystemClock.uptimeMillis() - holdAt > 430) { tidied = true; Ink.tidy(InkStroke("x", st.pen, st.ink(), lv.raw()))?.let { st.shape = it; Haptics.stamp(ctx); SoundFx.play(Cue.POP, 1.2f, 0.6f) } ; if (st.shape == null) tidied = false; holdAt = android.os.SystemClock.uptimeMillis() + 100_000 }; continue }
                 val on = e.changes.filter { it.pressed }; fingers = maxOf(fingers, on.size)
                 if (mode != 2 && on.size >= 2 && !stylus && (d.uptimeMillis + 260 > e.changes[0].uptimeMillis || moved < 22f || st.tool == Tool.LOOK)) { mode = 2; st.live = null; st.shape = null; st.lasso = emptyList(); st.rub = null; st.tick++; prevC = Offset.Zero }
