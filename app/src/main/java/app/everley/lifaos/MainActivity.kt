@@ -123,6 +123,7 @@ class MainActivity : FragmentActivity() {
             LifaNotifications.ACTION_QUICK_LEDGER -> "wallet"
             LifaNotifications.ACTION_ESCAPE -> "escape"
             LifaNotifications.ACTION_TAROT -> "tarot"
+            "app.everley.lifaos.action.SAY" -> "say"
             else -> ""
         }
         val target = route.ifBlank { fromAction }

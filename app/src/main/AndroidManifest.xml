@@ -16,7 +16,7 @@
     <!-- 只有按下「錄一段」才會問；錄音留在 App 裡 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- 14.0：天氣、放歌、字典、上網找。每一種在「設定 → 連網」都有自己的開關，日記和對話永遠不會送出去 -->
+    <!-- 天氣、字典、上網找。每一種在「設定 → 連網」都有自己的開關，日記和對話永遠不會送出去 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 只有打開「跟著我走」才會問；只拿大概位置 -->
@@ -74,6 +74,7 @@
                 <action android:name="app.everley.lifaos.action.QUICK_LEDGER" />
                 <action android:name="app.everley.lifaos.action.ESCAPE" />
                 <action android:name="app.everley.lifaos.action.TAROT" />
+                <action android:name="app.everley.lifaos.action.SAY" />
                 <action android:name="app.everley.lifaos.action.STARTER" />
                 <action android:name="app.everley.lifaos.action.LOW_ENERGY" />
                 <action android:name="app.everley.lifaos.action.AFFIRMATION" />
@@ -126,6 +127,17 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Personal focus timer with lock-screen pause/resume controls" />
+        </service>
+
+        <service
+            android:name=".worker.SayTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_say"
+            android:label="@string/say_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
         </service>
 
         <receiver

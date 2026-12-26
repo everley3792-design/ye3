@@ -141,7 +141,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
 
     LaunchedEffect(pendingRoute) {
         val r = pendingRoute ?: return@LaunchedEffect
-        openApp(r)
+        if (r == "say") app.everley.lifaos.ui.screens.home.SayBox.open() else openApp(r)
         onRouteHandled()
     }
 

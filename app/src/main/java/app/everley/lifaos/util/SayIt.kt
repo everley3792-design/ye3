@@ -11,6 +11,7 @@ import java.time.temporal.TemporalAdjusters
 enum class SaidKind(val label: String, val icon: String) {
     TODO("小事", "check"), EVENT("行程", "calendar"), REMIND("提醒我", "bell"), MED("吃藥", "pill"), VISIT("回診", "calendar"),
     SPEND("花費", "wallet"), EARN("收入", "bells"), DONE("做完了", "stamp"),
+    BUY("要買", "basket"), IDEA("想法", "bulb"), MOOD("心情", "heart"), DREAM("夢", "moon"), WORD("單字", "feather"), CARD("抽到的牌", "cards"), READ("讀到哪", "book"), PET("毛孩", "paw"), ART("作品靈感", "palette"), HER("霖蘅說的", "companion"), BOX("先放籃子", "tray"),
 }
 
 /** 從一句話裡聽出來的東西。每一樣都可以在送出之前改。 */
@@ -20,6 +21,7 @@ data class Said(
     /** 星期一到日是 1～7；一週好幾天的時候才會有 */ val days: Set<Int> = emptySet(),
     /** 一天不只一次的提醒：早上八點和晚上十點 */ val more: List<LocalTime> = emptyList(),
     val amount: Long = 0,
+    /** 單字的中文、牌的逆位、讀到第幾頁、哪一隻毛孩、哪一種心情 */ val extra: String = "", val ref: String = "",
 ) {
     /** 「明天（日）15:00・每週」這種一行說明 */
     fun whenText(today: LocalDate): String = buildList {

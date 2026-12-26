@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- File: app/src/main/res/xml/shortcuts.xml -->
-<!-- 長按 App 圖示的四個捷徑。targetPackage 必須等於 applicationId（debug 版因此不加後綴）。 -->
+<!-- 長按 App 圖示的五個捷徑。targetPackage 必須等於 applicationId（debug 版因此不加後綴）。 -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="say"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_starter"
+        android:shortcutShortLabel="@string/say_label"
+        android:shortcutLongLabel="@string/say_label">
+        <intent
+            android:action="app.everley.lifaos.action.SAY"
+            android:targetPackage="app.everley.lifaos"
+            android:targetClass="app.everley.lifaos.MainActivity" />
+    </shortcut>
     <shortcut
         android:shortcutId="quick_ledger"
         android:enabled="true"

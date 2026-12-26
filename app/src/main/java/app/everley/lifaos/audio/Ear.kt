@@ -66,6 +66,26 @@ object Ear {
         } catch (_: Exception) { null } finally { _level.value = 0f; runCatching { r.cancel(); r.destroy() } }
     }
 
+    /** 按住說話：一邊講一邊把聽到的字送回來；放開手就收尾。手機沒有語音輸入的話回傳 false。 */
+    class Talk internal constructor(private val r: SpeechRecognizer) { fun done() { runCatching { r.stopListening() } }; fun drop() { runCatching { r.cancel(); r.destroy() }; _level.value = 0f } }
+    fun talk(c: Context, onText: (String) -> Unit, onEnd: (String?) -> Unit): Talk? {
+        if (!allowed(c) || !SpeechRecognizer.isRecognitionAvailable(c)) return null
+        val r = runCatching { if (smart(c) && Build.VERSION.SDK_INT >= 33) SpeechRecognizer.createOnDeviceSpeechRecognizer(c) else SpeechRecognizer.createSpeechRecognizer(c) }.getOrNull() ?: return null
+        val t = Talk(r)
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(b: Bundle?) = Unit
+            override fun onBeginningOfSpeech() = Unit
+            override fun onRmsChanged(v: Float) { _level.value = ((v + 2f) / 12f).coerceIn(0f, 1f) }
+            override fun onBufferReceived(b: ByteArray?) = Unit
+            override fun onEndOfSpeech() { _level.value = 0f }
+            override fun onError(e: Int) { t.drop(); onEnd(if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_CLIENT) "" else null) }
+            override fun onResults(b: Bundle?) { val s = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty(); t.drop(); onEnd(s) }
+            override fun onPartialResults(b: Bundle?) { b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let(onText) }
+            override fun onEvent(t: Int, b: Bundle?) = Unit
+        })
+        return runCatching { r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-TW").putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true).putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L)); t }.getOrElse { t.drop(); null }
+    }
+
     @SuppressLint("MissingPermission")
     private suspend fun hear(waitMs: Long, maxMs: Long): String? = withContext(Dispatchers.IO) {
         val rate = 16_000

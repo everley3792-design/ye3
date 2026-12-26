@@ -427,9 +427,11 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun setEnergy(m: EnergyMode) = launch { repo.setEnergy(m); repo.logEnergy(m); SoundFx.play(Cue.BATTERY) }
     /** 一句話放好：有聲音、五秒內可以復原；有時間的順便把鬧鈴排好。 */
-    fun say(s: app.everley.lifaos.util.Said) = launch {
-        val (done, t) = repo.undoable { applySaid(s) }
-        SoundFx.play(when (s.kind) { app.everley.lifaos.util.SaidKind.SPEND, app.everley.lifaos.util.SaidKind.EARN -> Cue.RECEIPT; app.everley.lifaos.util.SaidKind.DONE -> streak(); else -> Cue.SAVE })
+    fun say(s: app.everley.lifaos.util.Said) = say(listOf(s))
+    fun say(l: List<app.everley.lifaos.util.Said>) = launch {
+        if (l.isEmpty()) return@launch
+        val (done, t) = repo.undoable { applyMany(l) }
+        SoundFx.play(when (l[0].kind) { app.everley.lifaos.util.SaidKind.SPEND, app.everley.lifaos.util.SaidKind.EARN -> Cue.RECEIPT; app.everley.lifaos.util.SaidKind.DONE -> streak(); else -> Cue.SAVE })
         done.gain?.let { gainBanner(it, done.text, "stamp") }
         offerUndo(done.text, done.icon, t)
         runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
