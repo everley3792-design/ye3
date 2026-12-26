@@ -22,6 +22,8 @@ object InkPaint {
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pic = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    /** 貼紙外面那圈白邊 */
+    private val rim = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { colorFilter = android.graphics.PorterDuffColorFilter(0xFFFFFDF8.toInt(), PorterDuff.Mode.SRC_IN) }
     private val paths = WeakHashMap<InkStroke, Path>()
     private val texts = WeakHashMap<NbText, StaticLayout>()
     fun rgb(hex: String, a: Float = 1f): Int { val c = runCatching { android.graphics.Color.parseColor(hex) }.getOrDefault(0xFF3A3040.toInt()); return android.graphics.Color.argb((a * 255).toInt(), android.graphics.Color.red(c), android.graphics.Color.green(c), android.graphics.Color.blue(c)) }
@@ -73,12 +75,11 @@ object InkPaint {
             }
         }
     }
-    fun pic(c: Canvas, p: NbPic, b: Bitmap?) { c.save(); c.rotate(p.rot, p.x + p.w / 2, p.y + p.h / 2); if (b != null) c.drawBitmap(b, null, RectF(p.x, p.y, p.x + p.w, p.y + p.h), pic) else { fill.color = 0x22000000; c.drawRoundRect(RectF(p.x, p.y, p.x + p.w, p.y + p.h), 16f, 16f, fill) }; c.restore() }
+    fun pic(c: Canvas, p: NbPic, b: Bitmap?) { c.save(); c.rotate(p.rot, p.x + p.w / 2, p.y + p.h / 2); if (b != null) { if (p.ref.startsWith("art:") && '/' in p.ref) for (k in 0 until 8) { val a = k * Math.PI / 4; val e = p.w * 0.022f; val ox = (kotlin.math.cos(a) * e).toFloat(); val oy = (kotlin.math.sin(a) * e).toFloat(); c.drawBitmap(b, null, RectF(p.x + ox, p.y + oy, p.x + p.w + ox, p.y + p.h + oy), rim) }; c.drawBitmap(b, null, RectF(p.x, p.y, p.x + p.w, p.y + p.h), pic) } else { fill.color = 0x22000000; c.drawRoundRect(RectF(p.x, p.y, p.x + p.w, p.y + p.h), 16f, 16f, fill) }; c.restore() }
     fun items(c: Canvas, l: List<NbItem>, now: Pair<String, Int>? = null, skip: Set<String> = emptySet(), pics: (String) -> Bitmap?) {
         fun pale(i: NbItem) = now != null && i.rec == now.first && i.at > now.second
-        l.forEach { if (it is NbPic && it.id !in skip) pic(c, it, pics(it.ref)) }
-        l.forEach { if (it is InkStroke && it.pen == Pen.HILITE && it.id !in skip) stroke(c, it, pale(it)) }
-        l.forEach { if (it.id !in skip) when (it) { is InkStroke -> if (it.pen != Pen.HILITE) stroke(c, it, pale(it)); is NbText -> if (it.kind != "tape") text(c, it); else -> Unit } }
+        // 照放上去的順序畫，後來的在上面；膠帶永遠在最上面
+        l.forEach { if (it.id !in skip) when (it) { is NbPic -> pic(c, it, pics(it.ref)); is InkStroke -> stroke(c, it, pale(it)); is NbText -> if (it.kind != "tape") text(c, it) } }
         l.forEach { if (it is NbText && it.kind == "tape" && it.id !in skip) text(c, it) }
     }
 }

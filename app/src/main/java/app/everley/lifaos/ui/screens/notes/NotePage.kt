@@ -101,7 +101,7 @@ fun NotePage(vm: LifaViewModel, page: RecordEntity, title: String, onClose: () -
     // 停筆不到一秒就存一次；離開再存一次
     val latest by rememberUpdatedState(page)
     LaunchedEffect(page.id, st.dirty) { if (st.dirty > 0) { delay(700); NoteStore.save(vm, latest, st.items.toList()) } }
-    var edit by remember { mutableStateOf<NbText?>(null) }; var pad by remember { mutableStateOf(false) }; var colors by remember { mutableStateOf(false) }; var task by remember { mutableStateOf("") }
+    var edit by remember { mutableStateOf<NbText?>(null) }; var pad by remember { mutableStateOf(false) }; var colors by remember { mutableStateOf(false) }; var task by remember { mutableStateOf("") }; var stick by remember { mutableStateOf(false) }
     // 錄音
     val rec by VoiceNotes.recording.collectAsStateWithLifecycle(); val playing by VoiceNotes.playing.collectAsStateWithLifecycle(); var pos by remember { mutableIntStateOf(-1) }
     LaunchedEffect(playing) { while (playing.isNotEmpty()) { pos = VoiceNotes.position(); delay(80) }; pos = -1 }
@@ -132,9 +132,16 @@ fun NotePage(vm: LifaViewModel, page: RecordEntity, title: String, onClose: () -
                 Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.92f)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "上一頁", { NoteStore.save(vm, page, st.items.toList()); onTurn(-1) }, size = 40.dp); Text("${(st.zoom / st.fit.coerceAtLeast(0.01f) * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, fontFamily = Fredoka, color = p.ink2, modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = "回到整頁") { st.zoom = st.fit; st.pan = st.clampPan(Offset.Zero) }.padding(8.dp)); IconCircleButton("play", "下一頁", { NoteStore.save(vm, page, st.items.toList()); onTurn(1) }, size = 40.dp) }
             }
             if (pad) EasyPad(st, page, { at() }, rec) { pad = false }
-            ToolBar(st, { colors = true }, { pick() }, pad) { pad = !pad; if (pad) st.tool = Tool.PEN }
+            ToolBar(st, { colors = true }, { pick() }, { stick = true }, pad) { pad = !pad; if (pad) st.tool = Tool.PEN }
         }
         if (colors) InkSheet(st) { colors = false }
+        if (stick) TeaSheet({ stick = false }) {
+            Text("貼紙", style = MaterialTheme.typography.titleLarge, color = p.ink)
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(5), Modifier.fillMaxWidth().height(420.dp).padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val l = app.everley.lifaos.data.content.StickerBook.DEX
+                items(l.size) { i -> val a = "art:dex/${l[i]}"; DieCut(a, 62.dp, Modifier.clickable(onClickLabel = "貼上") { val c = st.page(Offset(st.view.width / 2f, st.view.height / 2.6f)); st.mark(); val x = NbPic(TimeUtil.newId("i"), a, c.x - 90f, c.y - 90f, 180f, 180f, 0f, at(), if (rec) "cur" else ""); st.put(x); st.tool = Tool.LASSO; st.sel.clear(); st.sel += x.id; stick = false; SoundFx.play(Cue.STAMP) }) }
+            }
+        }
         edit?.let { t -> TextSheet(t, st.items.any { it.id == t.id }, { edit = null }, { st.mark(); st.swap(t.id, null); edit = null }) { n -> st.mark(); val lay = InkPaint.layout(n); val f = n.copy(h = if (n.kind == "note") maxOf(n.h, lay.height + 56f) else lay.height.toFloat().coerceAtLeast(n.size * 1.3f)); if (st.items.any { it.id == n.id }) st.swap(n.id, f) else st.put(f); edit = null } }
         if (task.isNotBlank()) TaskSheet(vm, task) { task = "" }
     }
@@ -229,13 +236,14 @@ private fun BoxScope.SelectionBox(st: NoteState, onTask: (String) -> Unit) {
     if (m == null) Row(Modifier.align(Alignment.TopCenter).padding(8.dp).sideScroll().clip(RoundedCornerShape(26.dp)).background(p.surface).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         COLORS.take(8).forEach { c -> Box(Modifier.size(28.dp).clip(CircleShape).background(hexColor(c)).clickable(onClickLabel = "換顏色") { st.mark(); st.set(st.items.map { i -> if (i.id !in st.sel) i else when (i) { is InkStroke -> InkStroke(i.id, i.pen, c, i.pts, i.at, i.rec, i.fill); is NbText -> if (i.kind == "text") i.copy(color = c) else i; else -> i } }) }) }
         Chip("複製", false, { st.mark(); val n = l.map { i -> val mv = i.moved(Move(34f, 34f)); val id = TimeUtil.newId("k"); when (mv) { is InkStroke -> InkStroke(id, mv.pen, mv.color, mv.pts); is NbText -> NbText(id, mv.kind, mv.x, mv.y, mv.w, mv.h, mv.text, mv.size, mv.color); is NbPic -> NbPic(id, mv.ref, mv.x, mv.y, mv.w, mv.h, mv.rot) } }; st.set(st.items + n); st.sel.clear(); st.sel.addAll(n.map { it.id }); SoundFx.play(Cue.POP) })
+        Chip("移到最上面", false, { st.mark(); st.set(st.items.filter { it.id !in st.sel } + l); SoundFx.play(Cue.TURN) }); Chip("移到最下面", false, { st.mark(); st.set(l + st.items.filter { it.id !in st.sel }); SoundFx.play(Cue.TURN) })
         if (Ink.words(l).isNotBlank()) Chip("變成任務", false, { onTask(Ink.words(l)) }, icon = "stamp")
         Chip("刪掉", false, { st.mark(); st.set(st.items.filter { it.id !in st.sel }); st.sel.clear(); SoundFx.play(Cue.DELETE) }, icon = "trash")
     }
 }
 
 @Composable
-private fun ToolBar(st: NoteState, onColor: () -> Unit, onPic: () -> Unit, pad: Boolean, onPad: () -> Unit) {
+private fun ToolBar(st: NoteState, onColor: () -> Unit, onPic: () -> Unit, onSticker: () -> Unit, pad: Boolean, onPad: () -> Unit) {
     val p = LifaTheme.colors
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(p.surface).navigationBarsPadding().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.sideScroll().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -252,7 +260,7 @@ private fun ToolBar(st: NoteState, onColor: () -> Unit, onPic: () -> Unit, pad: 
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Tool.entries.forEach { t -> val on = st.tool == t; Column(Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) p.sel else Color.Transparent).clickable { SoundFx.play(Cue.TAB); st.tool = t; if (t != Tool.LASSO) st.sel.clear() }.padding(horizontal = 5.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) { LifaIcon(t.icon, null, size = 23.dp); Text(t.label, style = MaterialTheme.typography.labelSmall, color = p.ink) } }
         }
-        Row(Modifier.sideScroll().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip("放大書寫框", pad, onPad, icon = "search"); Chip("尺", st.ruler, { st.ruler = !st.ruler }, icon = "minus"); Chip("放圖片", false, onPic, icon = "image"); Chip("顏色和粗細", false, onColor, icon = "palette") }
+        Row(Modifier.sideScroll().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip("放大書寫框", pad, onPad, icon = "search"); Chip("尺", st.ruler, { st.ruler = !st.ruler }, icon = "minus"); Chip("放圖片", false, onPic, icon = "image"); Chip("貼紙", false, onSticker, icon = "sticker"); Chip("顏色和粗細", false, onColor, icon = "palette") }
     }
 }
 
