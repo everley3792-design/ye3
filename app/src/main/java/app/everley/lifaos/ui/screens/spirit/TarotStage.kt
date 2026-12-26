@@ -112,6 +112,7 @@ fun TarotStage(vm: LifaViewModel, spots: List<String>, got: List<TarotDraw>, his
     var step by remember { mutableIntStateOf(0) }
     Dialog({ SoundFx.play(Cue.SHEET_DOWN); onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BarsTone(true)
+        app.everley.lifaos.ui.components.HoldPopups()
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF3A3566), Color(0xFF574C86), Color(0xFF6E5C8E)))).statusBarsPadding().navigationBarsPadding()) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {

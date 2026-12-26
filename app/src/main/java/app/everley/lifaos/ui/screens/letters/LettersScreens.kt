@@ -317,6 +317,7 @@ private fun LetterReader(ids: List<String>, start: String, letters: List<MailLet
     androidx.compose.runtime.LaunchedEffect(pager.settledPage) { ids.getOrNull(pager.settledPage)?.let(onSeen); if (!first) app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.PAGE); first = false }
     androidx.compose.ui.window.Dialog({ app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.SHEET_DOWN); onClose() }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         app.everley.lifaos.ui.components.BarsTone(p.isDark)
+        app.everley.lifaos.ui.components.HoldPopups()
         Column(Modifier.fillMaxSize().background(p.mix(p.sakura, 0.14f, p.appBase)).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("x", "收好", { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.SHEET_DOWN); onClose() }, size = 48.dp)
