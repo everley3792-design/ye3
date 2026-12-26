@@ -60,12 +60,17 @@ import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 
-/** 英文：每天五張卡、一天一句介紹 OC、情境 30 句；書架在旁邊的 App。 */
+/** 英文：單字、閱讀、聽力、口說、寫作、文法、情境、OC。程度抓在 B2 往 C1。 */
 @Composable
 fun VocabScreen(scope: AppScope) {
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "cards" }) }
-    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("cards", "卡片", "cards"), ChipOption("oc", "OC 英文", "heart"), ChipOption("talk", "情境", "chat")), tab, { tab = it }) }
-    when (tab) { "oc" -> OcEnglish(scope, tabs); "talk" -> TalkPage(scope.vm, tabs); else -> VocabCards(scope, tabs) }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "cards" }) }; var scene by rememberSaveable { mutableIntStateOf(-1) }
+    val tabs: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("cards", "單字", "cards"), ChipOption("read", "閱讀", "book"), ChipOption("hear", "聽力", "ear"), ChipOption("speak", "口說", "mic"), ChipOption("write", "寫作", "feather"), ChipOption("rule", "文法", "list"), ChipOption("scene", "對話", "teacup"), ChipOption("talk", "情境句", "chat"), ChipOption("oc", "OC 英文", "heart")), tab, { app.everley.lifaos.audio.Speak.stop(); tab = it }) }
+    if (scene >= 0) { ScenePage(scope.vm, { scene = -1 }, scene); return }
+    when (tab) {
+        "oc" -> OcEnglish(scope, tabs); "talk" -> TalkPage(scope.vm, tabs); "read" -> ReadPage(scope.vm, tabs); "hear" -> HearPage(scope.vm, tabs); "speak" -> SpeakPage(scope.vm, tabs); "write" -> WritePage(scope.vm, tabs); "rule" -> RulePage(scope.vm, tabs)
+        "scene" -> ScreenList { item { tabs() }; app.everley.lifaos.data.content.EnglishPack.pack.scenes.forEachIndexed { i, s -> item(key = "sc$i") { app.everley.lifaos.ui.components.ListRow(s.title, subtitle = s.about, icon = if (i == 4) "teacup" else "chat", onClick = { SoundFx.play(Cue.OPEN); scene = i }) } } }
+        else -> VocabCards(scope, tabs)
+    }
 }
 
 /** 唸給我聽。按住會慢慢唸。 */

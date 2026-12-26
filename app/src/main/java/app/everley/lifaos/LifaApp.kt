@@ -29,6 +29,7 @@ class LifaApp : Application() {
         app.everley.lifaos.data.repository.TeaBook.init(this)
         app.everley.lifaos.data.content.LifeBook.init(this)
         app.everley.lifaos.ink.Docs.init(this)
+        runCatching { app.everley.lifaos.data.content.EnglishPack.init { assets.open("english.txt").bufferedReader().use { it.readText() } } }
         container = AppContainer(this)
         LifaNotifications.ensureChannels(this)
         container.appScope.launch {
