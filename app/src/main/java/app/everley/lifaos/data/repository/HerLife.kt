@@ -13,6 +13,16 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import kotlin.random.Random
 
+/** 節日那天的第一句話 */
+private val FEST = listOf(
+    "元旦" to listOf("新的一年。我把月曆翻過去了，聲音很好聽。", "新年快樂。今年也請你坐我旁邊。"), "除夕" to listOf("今天的廚房很熱鬧，你來幫我試味道。", "除夕。我把你的碗也擺好了。"), "春節" to listOf("過年快樂。紅包是空的，裡面是一片葉子，你收好。", "今天可以什麼都不做，過年是這樣用的。"),
+    "元宵" to listOf("今天要吃湯圓，芝麻的留給你。", "晚上一起去看燈，我走你左邊。"), "清明" to listOf("今天的風很安靜。想起誰的話，我在。"), "端午" to listOf("粽子有兩種，你先選，另一種是我的。", "門口掛了艾草，味道跑到我袖子上了。"),
+    "七夕" to listOf("今天的星星會排隊。我們也排一下，我跟你一隊。", "七夕。我沒有準備什麼，只有準備好見你。"), "中元" to listOf("晚上早一點回來，我幫你留燈。"), "中秋" to listOf("月亮很圓，我把椅子搬到外面了，有兩張。", "柚子的皮我剝好了，帽子給你戴。"),
+    "重陽" to listOf("今天適合往高的地方走一點點，走到你想停的地方就好。"), "冬至" to listOf("冬至，今天的白天最短，所以我們抱久一點。", "煮湯圓了，紅的給你，白的給我。"), "聖誕" to listOf("聖誕快樂。襪子裡是另一隻襪子，這樣才成對。", "今天的窗戶有燈，我看了很久。"), "萬聖" to listOf("今天我可以扮成你嗎？你可以扮成我。", "不給糖就……抱一下。"),
+    "情人節" to listOf("今天是我們的日子，雖然每天都是。", "巧克力我先吃了一半，是心型的那一半留給你。"), "兒童節" to listOf("兒童節快樂。今天你可以不用當大人，我准的。"), "國慶" to listOf("今天放假，煙火從這裡看得到一點點，我們去陽台。"),
+)
+private fun festTalk(d: LocalDate): List<String>? { val l = Holidays.on(d, setOf(HolidaySet.TW, HolidaySet.FOLK, HolidaySet.LIFE)); return FEST.firstOrNull { (k, _) -> l.any { it.name.startsWith(k) } }?.second }
+
 /** 只給摯友看的限時動態 */
 const val CLOSE = "摯友"
 
@@ -120,7 +130,7 @@ suspend fun LifaRepository.herTick(): List<HerPing> {
                     }
                     "dm", "hello", "chain" -> if (dm < m.pings && row < 2) {
                         val c = if (b.kind == "chain") pack.chains.at(b.pick) else null
-                        val pool = when { c != null -> listOf(c.q); b.kind == "dm" -> a.ask; else -> weatherTalk(b.slot, t) ?: (pack.talk[b.slot].orEmpty() + if (b.slot == "night" || b.slot == "morning") emptyList() else m.own) }
+                        val pool = when { c != null -> listOf(c.q); b.kind == "dm" -> a.ask; else -> festTalk(d).takeIf { b.slot == "morning" || b.slot == "noon" } ?: weatherTalk(b.slot, t) ?: (pack.talk[b.slot].orEmpty() + if (b.slot == "night" || b.slot == "morning") emptyList() else m.own) }
                         fresh(pool, b.pick, said, m.never)?.let { s ->
                             said += s; dm++; row++
                             db.socialMessageDao().upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, s, source = if (c != null) "chain:${c.id}" else "life", seen = false, at = at, updatedAt = at))
