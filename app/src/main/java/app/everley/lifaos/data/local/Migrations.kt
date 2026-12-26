@@ -116,4 +116,9 @@ object Migrations {
                 .forEach { db.execSQL("ALTER TABLE `reality_overrides` ADD COLUMN $it") }
         }
     }
+
+    /** 14（版本 6）→ 15（版本 7）：行程可以跨好幾天。 */
+    val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) { db.execSQL("ALTER TABLE `calendar_events` ADD COLUMN `endDate` TEXT NOT NULL DEFAULT ''") }
+    }
 }

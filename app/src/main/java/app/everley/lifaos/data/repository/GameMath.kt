@@ -65,7 +65,12 @@ object GameMath {
     }
 
     /** 重複事件在 d 這天是否到期（date 起算、每 repeatDays 天一次） */
-    fun isDueOn(ev: CalendarEventEntity, d: LocalDate): Boolean {
+    fun isDueOn(ev: CalendarEventEntity, d: LocalDate): Boolean = startOf(ev, d) != null
+    /** 跨幾天（0＝只有一天） */
+    fun span(ev: CalendarEventEntity): Long = if (ev.endDate.isBlank()) 0 else runCatching { TimeUtil.daysBetween(LocalDate.parse(ev.date), LocalDate.parse(ev.endDate)).coerceIn(0, 60) }.getOrDefault(0)
+    /** d 這天落在哪一次裡面：回傳那一次的第一天 */
+    fun startOf(ev: CalendarEventEntity, d: LocalDate): LocalDate? { for (k in 0..span(ev)) { val s = d.minusDays(k); if (startsOn(ev, s)) return s }; return null }
+    fun startsOn(ev: CalendarEventEntity, d: LocalDate): Boolean {
         val start = runCatching { LocalDate.parse(ev.date) }.getOrNull() ?: return false
         if (d.isBefore(start)) return false
         if (d == start) return true
@@ -80,7 +85,7 @@ object GameMath {
         val start = runCatching { LocalDate.parse(ev.date) }.getOrNull() ?: return null
         if (!from.isAfter(start)) return start
         if (ev.repeatDays == 0) return null
-        if (ev.repeatDays < 0 || ev.repeatUntil.isNotBlank()) return (0L..400L).firstNotNullOfOrNull { i -> from.plusDays(i).takeIf { isDueOn(ev, it) } }
+        if (ev.repeatDays < 0 || ev.repeatUntil.isNotBlank()) return (0L..400L).firstNotNullOfOrNull { i -> from.plusDays(i).takeIf { startsOn(ev, it) } }
         val diff = TimeUtil.daysBetween(start, from)
         val k = (diff + ev.repeatDays - 1) / ev.repeatDays
         return start.plusDays(k * ev.repeatDays)

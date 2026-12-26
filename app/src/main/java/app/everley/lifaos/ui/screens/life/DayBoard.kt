@@ -95,7 +95,8 @@ internal fun DayBoard(
     val to = maxOf(22, slots.maxOfOrNull { (it.to + 59) / 60 } ?: 22).coerceAtMost(24)
     val px = with(LocalDensity.current) { HOUR.toPx() } / 60f
     val add by rememberUpdatedState(onNew)
-    LifaCard {
+    var swipe by remember { mutableFloatStateOf(0f) }; val shift by rememberUpdatedState(onShift)
+    LifaCard(Modifier.pointerInput(Unit) { androidx.compose.foundation.gestures.detectHorizontalDragGestures(onDragStart = { swipe = 0f }, onDragEnd = { if (kotlin.math.abs(swipe) > size.width * 0.2f) { SoundFx.play(Cue.PAGE, gain = 0.6f); shift(if (swipe < 0) 1 else -1) } }) { c, d -> c.consume(); swipe += d } }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconCircleButton("back", "前一天", { onShift(-1) }, background = p.surface2)
             Text("${day.monthValue} 月 ${day.dayOfMonth} 日・週${"一二三四五六日"[day.dayOfWeek.value - 1]}", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
@@ -107,7 +108,7 @@ internal fun DayBoard(
                 Hint(listOf("整天", pets[e.petId].orEmpty(), e.note).filter { it.isNotBlank() }.joinToString("・"))
             }
         }
-        Hint("按住一件事可以拖著改時間，按住空白的地方就在那時候加一件。", Modifier.padding(top = 8.dp, start = 4.dp))
+        Hint("按住一件事拖著改時間，拉底下的小把手改長短；按住空白的地方加一件；左右滑換天。", Modifier.padding(top = 8.dp, start = 4.dp))
         BoxWithConstraints(
             Modifier.fillMaxWidth().padding(top = 8.dp).height(HOUR * (to - from) + 14.dp).pointerInput(from) {
                 detectTapGestures(onLongPress = { o -> Haptics.tick(ctx); SoundFx.play(Cue.HOLD); add(hm(((o.y / px / 15).toInt() * 15 + from * 60).coerceIn(0, 1425))) })
@@ -128,7 +129,8 @@ internal fun DayBoard(
                     val move by rememberUpdatedState(onMove)
                     val slot by rememberUpdatedState(s)
                     val at = s.from + step * 15
-                    val long = s.to - s.from
+                    var grow by remember(s.e.endTime, s.e.time) { mutableIntStateOf(0) }; var pull by remember { mutableFloatStateOf(0f) }
+                    val long = (s.to - s.from + grow * 15).coerceAtLeast(15)
                     Column(
                         Modifier.offset(left + 4.dp + (wide - 4.dp) / s.cols * s.col, HOUR * (s.from - from * 60) / 60 + 7.dp).width((wide - 4.dp) / s.cols - 3.dp).height(HOUR * long / 60 - 3.dp)
                             .zIndex(if (held) 5f else 1f)
@@ -155,8 +157,12 @@ internal fun DayBoard(
                     ) {
                         Text(if (held && long < 60) "${hm(at)}　${s.e.title}" else s.e.title, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = if (long >= 60) 2 else 1, overflow = TextOverflow.Ellipsis)
                         // 不到一小時的格子放不下第二行，時間看左邊的刻度就好
-                        if (long >= 60) Text(hm(at) + (if (s.e.endTime.isNotBlank()) "－${hm((at + long).coerceAtMost(1439))}" else "") + pets[s.e.petId]?.let { "・$it" }.orEmpty(), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1)
+                        if (long >= 60 || grow != 0) Text(hm(at) + (if (s.e.endTime.isNotBlank()) "－${hm((at + long).coerceAtMost(1439))}" else "") + pets[s.e.petId]?.let { "・$it" }.orEmpty(), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1)
                     }
+                    // 底下的小把手：直接拉長或縮短
+                    Box(Modifier.offset(left + 4.dp + (wide - 4.dp) / s.cols * s.col + (wide - 4.dp) / s.cols / 2 - 26.dp, HOUR * (s.from + long - from * 60) / 60 - 7.dp).zIndex(6f).width(52.dp).height(26.dp).semantics { contentDescription = "拉一下改結束時間" }.pointerInput(s.e.id, s.e.endTime, s.e.time) {
+                        androidx.compose.foundation.gestures.detectVerticalDragGestures(onDragStart = { pull = 0f; grow = 0; Haptics.tick(ctx) }, onDragCancel = { grow = 0 }, onDragEnd = { if (grow != 0) { SoundFx.play(Cue.DROP); move(slot.e, hm(slot.from), hm((slot.to + grow * 15).coerceIn(slot.from + 15, 1439))) } }) { c, d -> c.consume(); pull += d; val n = Math.round(pull / px / 15).coerceIn((15 - (slot.to - slot.from)) / 15, (to * 60 - slot.to) / 15); if (n != grow) { grow = n; Haptics.tick(ctx); SoundFx.play(Cue.WHEEL_TICK, gain = 0.4f) } }
+                    }, contentAlignment = Alignment.Center) { Box(Modifier.width(26.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(p.ink.copy(alpha = 0.28f))) }
                 }
             }
             if (now != null && now in from * 60..to * 60) Row(Modifier.offset(y = HOUR * (now - from * 60) / 60 + 2.dp).zIndex(3f), verticalAlignment = Alignment.CenterVertically) {
