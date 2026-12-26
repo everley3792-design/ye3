@@ -57,9 +57,11 @@ object InkPaint {
     fun stroke(c: Canvas, s: InkStroke, pale: Boolean = false) {
         val a = s.pen.alpha * (if (pale) 0.22f else 1f)
         if (s.pen.vary) { fill.color = rgb(s.color, a); c.drawPath(path(s), fill) }
-        else { stroke.color = rgb(s.color, a); stroke.strokeWidth = s.pts.getOrElse(2) { 4f }; stroke.xfermode = if (s.pen == Pen.HILITE) MUL else null; c.drawPath(path(s), stroke); stroke.xfermode = null }
+        else { stroke.color = rgb(s.color, a); stroke.strokeWidth = s.pts.getOrElse(2) { 4f }; val hi = s.pen == Pen.HILITE; if (hi) blend(stroke, true); c.drawPath(path(s), stroke); if (hi) blend(stroke, false) }
     }
-    private val MUL = PorterDuffXfermode(PorterDuff.Mode.MULTIPLY)
+    // 舊的 PorterDuff MULTIPLY 會連透明度一起乘，把紙塗穿；Android 10 以上用真正的相乘，更早的用變暗
+    private val DARK = PorterDuffXfermode(PorterDuff.Mode.DARKEN)
+    private fun blend(p: Paint, on: Boolean) { if (android.os.Build.VERSION.SDK_INT >= 29) p.blendMode = if (on) android.graphics.BlendMode.MULTIPLY else null else p.xfermode = if (on) DARK else null }
 
     fun layout(t: NbText): StaticLayout = texts.getOrPut(t) {
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = t.size; color = if (t.kind == "note") 0xFF4A3A2C.toInt() else rgb(t.color); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }

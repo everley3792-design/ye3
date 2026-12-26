@@ -97,7 +97,7 @@ private fun setup(ctx: android.content.Context, b: BookText, ch: Int, k: Look, w
         if (sb.length > a) { val e = sb.length; sb.append("\n"); val g = sb.length; sb.append("\n"); sb.setSpan(AbsoluteSizeSpan((em * (if (x.kind.name.startsWith("H")) 0.6f else 0.34f)).toInt()), g, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); e }
     }
     if (sb.isEmpty()) sb.append(" ")
-    val tp = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = em; color = k.skin.ink.toInt(); typeface = if (k.serif) Typeface.SERIF else Typeface.create("sans-serif", Typeface.NORMAL) }
+    val tp = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = em; color = k.skin.ink.toInt(); typeface = if (k.serif) Typeface.SERIF else Typeface.create("sans-serif", Typeface.NORMAL); textLocale = if (zh) java.util.Locale.TRADITIONAL_CHINESE else java.util.Locale.UK }
     val lay = StaticLayout.Builder.obtain(sb, 0, sb.length, tp, w).setLineSpacing(0f, k.gap / 1.17f).setIncludePad(false).apply { if (android.os.Build.VERSION.SDK_INT >= 26 && !zh) setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD); setBreakStrategy(if (zh) Layout.BREAK_STRATEGY_SIMPLE else Layout.BREAK_STRATEGY_HIGH_QUALITY); if (!zh) setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL) }.build()
     val pages = ArrayList<IntRange>(); var a = 0; while (a < lay.lineCount) { val top = lay.getLineTop(a); var e = a; while (e + 1 < lay.lineCount && lay.getLineBottom(e + 1) - top <= h) e++; pages += a..e; a = e + 1; while (a < lay.lineCount && lay.text.subSequence(lay.getLineStart(a), lay.getLineEnd(a)).isBlank()) a++ }
     return Set1(lay, pages, ids)
@@ -123,7 +123,7 @@ fun ReaderScreen(vm: LifaViewModel, b: BookEntity, x: RecordEntity, onClose: () 
         vm.exec { val r = database.recordDao().getById(latest.id) ?: latest; database.recordDao().upsert(r.with("pos" to "$ch:$o", "page" to "$pg", "pages" to "$total").copy(updatedAt = TimeUtil.nowIso())); database.bookDao().getById(b.id)?.let { n -> if (n.progress != pc) database.bookDao().upsert(n.copy(progress = pc, status = if (n.status == "want" || n.status == "paused") "reading" else n.status, updatedAt = TimeUtil.nowIso())) } }
     }
     Dialog({ if (sel != null) sel = null else if (bar) bar = false else onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        BarsTone(k.skin.dark); HoldPopups()
+        BarsTone(k.skin.dark && !bar); HoldPopups()
         BoxWithConstraints(Modifier.fillMaxSize().background(bg)) {
             val bk = book; val w = (constraints.maxWidth - 2 * k.side * den).toInt(); val topPad = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this) } + 34 * den; val h = (constraints.maxHeight - topPad - 62 * den).toInt()
             var set by remember { mutableStateOf<Set1?>(null) }; var back by remember { mutableStateOf(false) }
@@ -184,7 +184,7 @@ fun ReaderScreen(vm: LifaViewModel, b: BookEntity, x: RecordEntity, onClose: () 
         note?.let { n -> TextEditSheet("想到什麼？", "", "寫好了", { note = null }, 3) { vm.save(n.copy(body = it.trim())); note = null; sel = null; SoundFx.play(Cue.PENCIL) } }
     }
 }
-private fun sentence(t: String, o: Int): IntRange { val e = "。！？!?…\n"; var a = o.coerceIn(0, (t.length - 1).coerceAtLeast(0)); while (a > 0 && t[a - 1] !in e && !(t[a - 1] == ' ' && a > 1 && t[a - 2] == '.')) a--; var b = o.coerceIn(0, (t.length - 1).coerceAtLeast(0)); while (b < t.length - 1 && t[b] !in e && !(t[b] == '.' && t[b + 1] == ' ')) b++; while (b < t.length - 1 && t[b + 1] in "」』”’）") b++; if (b > a && t[b] == '\n') b--; return a..b }
+private fun sentence(t: String, o: Int): IntRange { val e = "。！？!?…\n"; val tail = "」』”’）"; var a = o.coerceIn(0, (t.length - 1).coerceAtLeast(0)); while (a > 0 && t[a - 1] !in e && !(t[a - 1] == ' ' && a > 1 && t[a - 2] == '.')) a--; while (a < o && a < t.length - 1 && t[a] in tail) a++; var b = o.coerceIn(0, (t.length - 1).coerceAtLeast(0)); while (b < t.length - 1 && t[b] !in e && !(t[b] == '.' && t[b + 1] == ' ')) b++; while (b < t.length - 1 && t[b + 1] in "」』”’）") b++; if (b > a && t[b] == '\n') b--; return a..b }
 
 /** 一頁的文字，加上畫線和選取的顏色 */
 @Composable

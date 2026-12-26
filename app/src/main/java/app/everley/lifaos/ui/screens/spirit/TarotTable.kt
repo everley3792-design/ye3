@@ -116,7 +116,7 @@ private fun ColumnScope.ShuffleStage(deck: Deck, tint: Color, onNext: () -> Unit
     Text(when (way) { "smear" -> "整隻手放上去，抹亂它"; "riffle" -> "往上滑，讓兩半的牌交錯落下"; else -> "往上滑，一小疊一小疊搬到前面" }, style = MaterialTheme.typography.bodyLarge, color = CREAM.copy(alpha = 0.8f))
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         val cw = (minOf(maxWidth, maxHeight * 0.7f) * 0.27f); val cpx = with(LocalDensity.current) { cw.roundToPx() }; val back = rememberBack(cpx, cpx * 3 / 2, tint)
-        LaunchedEffect(cpx) { table.w = constraints.maxWidth.toFloat(); table.h = constraints.maxHeight.toFloat(); table.cw = cpx.toFloat(); table.ch = cpx * 1.5f; table.pile() }
+        remember(cpx, constraints.maxWidth, constraints.maxHeight) { table.w = constraints.maxWidth.toFloat(); table.h = constraints.maxHeight.toFloat(); table.cw = cpx.toFloat(); table.ch = cpx * 1.5f; table.pile(); 0 }
         LaunchedEffect(way) {
             if (way != "smear") { table.gather() }
             var last = 0L; var heard = 0L
@@ -174,8 +174,10 @@ private fun ColumnScope.CutStage(deck: Deck, tint: Color, onNext: () -> Unit) {
             val x = size.width / 2; val base = size.height / 2; val k = (n * (1 - at)).toInt(); val u = under.value
             // 下半疊；切完之後搬到上半疊的上面
             val bx = x + off.value.x * u - cpx * 0.5f * u * (1 - u) * 1.6f; val by = base - (n - k) * gap * u - sin(u * Math.PI).toFloat() * cpx * 0.7f
-            fun low() { for (i in 0 until k) card(back, bx, by - i * gap, 0f, lift = if (i == 0) 1f else 0f) }
-            fun top() { for (i in k until n) card(back, x + off.value.x, base + off.value.y - i * gap, off.value.x / cpx * 2.2f * (1 - u), lift = if (i == k && off.value != Offset.Zero) 1.5f else 0f) }
+            // 牌的側邊：每隔幾張一條淡淡的線，看得出是一疊牌
+            fun edge(cx: Float, cy: Float, i: Int) { if (i % 4 == 0) drawLine(Color(0xFF8A7440), Offset(cx - cpx * 0.44f, cy + cpx * 0.75f), Offset(cx + cpx * 0.44f, cy + cpx * 0.75f), cpx * 0.004f, alpha = 0.4f) }
+            fun low() { for (i in 0 until k) { card(back, bx, by - i * gap, 0f, lift = if (i == 0) 1f else 0f); edge(bx, by - i * gap, i) } }
+            fun top() { val a = off.value.x / cpx * 2.2f * (1 - u); for (i in k until n) { card(back, x + off.value.x, base + off.value.y - i * gap, a, lift = if (i == k && off.value != Offset.Zero) 1.5f else 0f); if (abs(a) < 0.6f) edge(x + off.value.x, base + off.value.y - i * gap, i) } }
             if (u < 0.5f) { low(); top() } else { top(); low() }
         }
     }
