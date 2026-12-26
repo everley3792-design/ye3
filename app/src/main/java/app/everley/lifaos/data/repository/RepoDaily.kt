@@ -115,7 +115,7 @@ suspend fun LifaRepository.drawSpread(name: String, spots: List<String>, questio
     val cards = db.tarotCardDao().getAll().shuffled(random).take(spots.size)
     val now = TimeUtil.nowIso()
     val out = cards.mapIndexed { i, c ->
-        val r = TarotReadingEntity(TimeUtil.newId("tr") + i, deck?.id.orEmpty(), c.id, random.nextInt(100) < 35, question, "$name・${spots[i]}", now, now)
+        val r = TarotReadingEntity(TimeUtil.newId("tr") + i, deck?.id.orEmpty(), c.id, random.nextInt(100) < 35, "牌陣・$name・${spots[i]}" + if (question.isNotBlank()) "：$question" else "", "", now, now)
         db.tarotReadingDao().upsert(r)
         TarotDraw(r, c, deck)
     }

@@ -92,47 +92,37 @@ fun DreamHomeScreen(scope: AppScope) {
     val p = LifaTheme.colors
     val all = vm.recs(Rec.DREAMHOME)
     var open by remember { mutableStateOf<RecordEntity?>(null) }
+    var walk by remember { mutableStateOf<RecordEntity?>(null) }
+    walk?.let { r -> WalkIn(r) { walk = null } }
+    open?.let { r -> BoardEditor(vm, all.firstOrNull { it.id == r.id } ?: r, all.any { it.id == r.id }) { open = null } }
+    val places = PLACES.map { (n, ic) -> all.firstOrNull { it.title == n } ?: RecordEntity("dh_" + n.hashCode().toUInt(), Rec.DREAMHOME, title = n, tag = ic) } + all.filter { r -> PLACES.none { it.first == r.title } }
     ScreenList {
-        item(key = "lead") { LeadCard("home", "夢想家", "一次只想一個地方。摸得到的東西先寫：木頭的溫度、水龍頭的顏色。", p.sakura) { if (all.isNotEmpty()) TagChip("拼好 ${all.size} 個地方", Modifier.padding(top = 10.dp), icon = "check", accent = p.leaf) } }
-        PLACES.chunked(2).forEach { row ->
-            item(key = "pl_" + row.first().first) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { (n, ic) ->
-                        val r = all.firstOrNull { it.title == n }
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(if (r != null) p.mix(p.sakura, 0.16f) else p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.DOOR); open = r ?: RecordEntity(TimeUtil.newId("dh"), Rec.DREAMHOME, title = n, tag = ic) }.padding(8.dp)) {
-                            Box(Modifier.fillMaxWidth().aspectRatio(1.25f).clip(RoundedCornerShape(22.dp)).background(p.surface2), contentAlignment = Alignment.Center) { if (r?.images?.isNotEmpty() == true) Pic(r.images.first(), Modifier.fillMaxSize(), edge = 480) else LifaIcon(ic, null, size = 52.dp) }
-                            Text(n, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
-                            Hint(r?.body?.lineSequence()?.firstOrNull()?.take(22).orEmpty().ifBlank { "還是空的" }, Modifier.padding(start = 4.dp, bottom = 4.dp))
+        item(key = "lead") { LeadCard("home", "夢想家", "一次只想一個地方。照片、貼紙、一句話，貼上去再用手指搬到喜歡的位置。", p.sakura) { if (all.isNotEmpty()) TagChip("拼好 ${all.size} 個地方", Modifier.padding(top = 10.dp), icon = "check", accent = p.leaf) } }
+        places.chunked(2).forEach { row ->
+            item(key = "pl_" + row.first().id) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { r ->
+                        val real = all.any { it.id == r.id }
+                        Column(Modifier.weight(1f)) {
+                            BoardView(r, Modifier.fillMaxWidth().aspectRatio(0.75f).clickable(role = Role.Button, onClickLabel = "布置${r.title}") { SoundFx.play(Cue.DOOR); open = r })
+                            Row(Modifier.padding(top = 6.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(r.body.lineSequence().firstOrNull()?.take(16).orEmpty().ifBlank { if (real) "" else "還是空的" }) }
+                                if (real) NookButton("走進去", { walk = r }, kind = ButtonKind.SOFT, small = true, cue = Cue.TAP)
+                            }
                         }
                     }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
-        all.filter { r -> PLACES.none { it.first == r.title } }.forEach { r -> item(key = r.id) { LifaCard(onClick = { open = r }) { Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(r.body.take(60)) } } }
         item { AddTile("加一個自己的地方", { open = RecordEntity(TimeUtil.newId("dh"), Rec.DREAMHOME, tag = "home") }) }
         item { NookButton("今晚睡前走進去", { scope.open("sats") }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon", big = true) }
-    }
-    open?.let { r ->
-        val known = all.firstOrNull { it.id == r.id }
-        val dk = if (known == null) "new" else r.id
-        var name by app.everley.lifaos.ui.components.rememberDraft("dream:$dk:name", r.title)
-        var t by app.everley.lifaos.ui.components.rememberDraft("dream:$dk:text", r.body)
-        var pics by rememberSaveable(r.id) { mutableStateOf(r.images) }
-        TeaSheet({ open = null }) {
-            Column {
-                if (PLACES.none { it.first == r.title }) TeaField(name, { name = it }, "這是哪裡", Modifier.fillMaxWidth()) else Text(r.title, style = MaterialTheme.typography.headlineSmall, color = p.ink)
-                PhotoStrip(pics, { pics = it }, Modifier.padding(top = 12.dp), size = 96.dp)
-                TeaField(t, { t = it }, "我推開門，先看到……\n摸起來……\n聞起來……", Modifier.fillMaxWidth().padding(top = 12.dp), lines = 6)
-                NookButton("收好", { vm.save(r.copy(title = name.trim().ifBlank { "一個地方" }, body = t.trim(), images = pics, at = TimeUtil.nowIso()), name); app.everley.lifaos.ui.components.Drafts.clear("dream:$dk:name"); app.everley.lifaos.ui.components.Drafts.clear("dream:$dk:text"); open = null }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.SAKURA, icon = "check", big = true)
-                if (known != null) NookButton("清空這裡", { vm.delete(known); open = null }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "x")
-            }
-        }
     }
 }
 
 // ───────────────────────────── 睡前（SATS） ─────────────────────────────
 
-private data class NightScene(val title: String, val body: String, val pic: String, val tag: String = "", val voice: String = "")
+private data class NightScene(val title: String, val body: String, val pic: String, val tag: String = "", val voice: String = "", val board: RecordEntity? = null)
 
 /** 睡前流程：呼吸、場景、一句話、關燈，一鍵跑完。睡著就是完成。 */
 @Composable
@@ -151,7 +141,7 @@ fun SatsScreen(scope: AppScope) {
     val room = rememberOverrideRoom(scope)
     val cell = room.today
     val scenes = listOfNotNull(cell?.takeIf { it.story4d.isNotBlank() }?.let { NightScene(it.label, it.story4d, "", "今天這一格", it.voiceRef) }) +
-        homes.map { NightScene("夢想家的${it.title}", it.body, it.images.firstOrNull().orEmpty()) } + cards.map { NightScene(it.title, (listOf(it.description) + it.senses).filter { x -> x.isNotBlank() }.joinToString("\n"), "") }
+        homes.map { NightScene("夢想家的${it.title}", it.body, it.images.firstOrNull().orEmpty(), board = it.takeIf { r -> r.d("board").isNotBlank() }) } + cards.map { NightScene(it.title, (listOf(it.description) + it.senses).filter { x -> x.isNotBlank() }.joinToString("\n"), "") }
     var pick by rememberSaveable { mutableStateOf("") }
     val sc = scenes.firstOrNull { it.title == pick } ?: scenes.firstOrNull()
     val night = TimeUtil.nightDay().toString()
@@ -179,7 +169,7 @@ fun SatsScreen(scope: AppScope) {
             item(key = "sc_" + s.title) {
                 val on = s.title == sc?.title
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(p.indigo, 0.26f) else p.surface).clickable(role = Role.RadioButton) { pick = s.title; SoundFx.play(Cue.PICK) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (s.pic.isNotBlank()) Pic(s.pic, Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)), edge = 220) else LifaIcon(if (s.tag.isNotBlank()) "wand" else "lotus", null, Modifier.padding(12.dp), size = 40.dp)
+                    if (s.board != null) BoardView(s.board, Modifier.size(64.dp, 85.dp)) else if (s.pic.isNotBlank()) Pic(s.pic, Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)), edge = 220) else LifaIcon(if (s.tag.isNotBlank()) "wand" else "lotus", null, Modifier.padding(12.dp), size = 40.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) { if (s.tag.isNotBlank()) TagChip(s.tag, Modifier.padding(bottom = 3.dp), accent = p.indigo); Text(s.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(s.body.replaceFirst("\n", "").replace("\n", "、").let { if (it.length > 46) it.take(45) + "……" else it }) }
                     if (on) LifaIcon("check", null, size = 22.dp, tint = p.leaf)
@@ -228,7 +218,8 @@ private fun NightRun(vm: LifaViewModel, s: NightScene, line: String, onClose: ()
             view.keepScreenOn = false
         }
         Box(Modifier.fillMaxSize().background(Color(0xFF141832)).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { if (phase == 3) onClose() }, contentAlignment = Alignment.Center) {
-            if (s.pic.isNotBlank()) Pic(s.pic, Modifier.fillMaxSize().graphicsLayer { alpha = if (phase == 0) 0.10f else 0.34f * (1f - dark.value) }, edge = 1440, background = Color.Transparent)
+            if (s.board != null) BoardView(s.board, Modifier.fillMaxWidth().aspectRatio(0.75f).graphicsLayer { alpha = if (phase == 0) 0.12f else 0.42f * (1f - dark.value) })
+            else if (s.pic.isNotBlank()) Pic(s.pic, Modifier.fillMaxSize().graphicsLayer { alpha = if (phase == 0) 0.10f else 0.34f * (1f - dark.value) }, edge = 1440, background = Color.Transparent)
             Column(Modifier.padding(horizontal = 36.dp).graphicsLayer { alpha = 1f - dark.value * 0.94f }, horizontalAlignment = Alignment.CenterHorizontally) {
                 when (phase) {
                     0 -> {

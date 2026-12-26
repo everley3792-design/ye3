@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/growth/GrowthScreens.kt
 package app.everley.lifaos.ui.screens.growth
 
+import app.everley.lifaos.ui.components.SegTabs
 import app.everley.lifaos.ui.components.bool
 import androidx.compose.foundation.border
 import app.everley.lifaos.data.repository.resonanceToday

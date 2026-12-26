@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.everley.lifaos.audio.Cue
-import app.everley.lifaos.audio.NoiseKind
+import app.everley.lifaos.data.preferences.NoiseKind
 import app.everley.lifaos.audio.NoisePlayer
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.data.local.entity.BookEntity

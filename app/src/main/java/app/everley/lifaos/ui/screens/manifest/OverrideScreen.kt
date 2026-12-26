@@ -1,6 +1,9 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/manifest/OverrideScreen.kt
 package app.everley.lifaos.ui.screens.manifest
 
+import androidx.compose.foundation.layout.aspectRatio
+import app.everley.lifaos.ui.components.sideScroll
+import app.everley.lifaos.ui.components.SectionHeader
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -168,10 +171,19 @@ fun OverrideScreen(scope: AppScope) {
         QuickItem("改一改", "edit", p.ice) { edit = o },
         QuickItem(if (o.archived) "放回來" else "收起來", "box", p.leaf) { vm.save(o.copy(archived = !o.archived, pinned = false)) },
     )
+    val homes = vm.recs(Rec.DREAMHOME)
+    var walk by remember { mutableStateOf<RecordEntity?>(null) }
+    walk?.let { h -> WalkIn(h) { walk = null } }
     ScreenList(state = listState) {
         room.today?.let { o ->
             item(key = "today") { TodayCell(room, o, onNext = { SoundFx.play(Cue.FLIP); vm.exec { overrideNext() } }) { view = o.id } }
             item(key = "acts") { ActsCard(room, o) }
+            if (homes.isNotEmpty()) item(key = "homes") {
+                Column {
+                    SectionHeader("走進夢想家") { NookButton("布置", { scope.open("dreamhome") }, kind = ButtonKind.GHOST, icon = "home", small = true) }
+                    Row(Modifier.sideScroll().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { homes.forEach { h -> Column(Modifier.width(118.dp).clickable(role = Role.Button) { walk = h }, horizontalAlignment = Alignment.CenterHorizontally) { BoardView(h, Modifier.fillMaxWidth().aspectRatio(0.75f)); Text(h.title, style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(top = 5.dp)) } } }
+                }
+            }
         }
         item(key = "sets") { ComboRow(room, combos, onRun = { run = it.id }, onEdit = { editSet = it }) { editSet = RecordEntity(TimeUtil.newId("cb"), Rec.COMBO, tag = "sparkle", sortOrder = combos.size, at = TimeUtil.nowIso()) } }
         item(key = "new") {

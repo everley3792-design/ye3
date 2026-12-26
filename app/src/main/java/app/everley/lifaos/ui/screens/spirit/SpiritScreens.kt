@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/spirit/SpiritScreens.kt
 package app.everley.lifaos.ui.screens.spirit
 
+import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import app.everley.lifaos.ui.components.clickable
@@ -107,6 +108,10 @@ fun ShiftingScreen(scope: AppScope) {
     var editMethod by remember { mutableStateOf<ShiftMethodEntity?>(null) }
     var newMethod by remember { mutableStateOf(false) }
     val m = methods.firstOrNull { it.id == method }
+    // 開始的時間存著，離開畫面、關掉 App 都還在算；超過十小時就當作忘了按
+    val run = vm.recs("shiftnow").firstOrNull()
+    val started = run?.d("t0")?.toLongOrNull()?.takeIf { System.currentTimeMillis() - it < 10 * 3_600_000L } ?: 0L
+    fun setStart(t: Long) = vm.exec { if (t == 0L) database.recordDao().deleteById("shift_now") else save(app.everley.lifaos.data.local.entity.RecordEntity("shift_now", "shiftnow", title = "穿梭練習", at = TimeUtil.nowIso(), data = mapOf("t0" to t.toString()))) }
     val anchors = vm.rows("shiftAnchors") { it.shiftAnchorDao().observeAll() }
     var seg by rememberSaveable { mutableStateOf("practice") }
     var folder by rememberSaveable { mutableStateOf("") }
@@ -124,7 +129,21 @@ fun ShiftingScreen(scope: AppScope) {
                 ChoiceChipRow(listOf(ChipOption("", "不指定方法")) + methods.map { ChipOption(it.id, it.name) }, method, { method = it; methods.firstOrNull { x -> x.id == it }?.let { x -> minutes = x.defaultMinutes } })
                 m?.steps?.forEachIndexed { i, s -> Text("${i + 1}. $s", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
                 ChoiceChipRow(listOf(ChipOption("", "不指定腳本")) + scripts.map { ChipOption(it.id, it.title) }, script, { script = it })
-                Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 240, step = 5, label = "分鐘")
+                // 按開始就計時，回來按「我回來了」，幾分鐘自己填好
+                if (started > 0) {
+                    val t = app.everley.lifaos.ui.screens.common.rememberNow(true, 1000)
+                    val sec = ((t - started) / 1000).coerceAtLeast(0)
+                    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(34.dp)).background(p.mix(p.indigo, 0.28f)).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("%02d:%02d".format(sec / 60, sec % 60), style = MaterialTheme.typography.displayLarge, color = p.ink)
+                        Text("可以把手機蓋著，它會繼續算", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+                        NookButton("我回來了", { minutes = ((sec + 30) / 60).toInt().coerceIn(1, 480); setStart(0L); app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.GLOW) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "check", big = true)
+                        NookButton("這次不算", { setStart(0L) }, kind = ButtonKind.GHOST, small = true)
+                    }
+                    return@LifaCard
+                }
+                NookButton("開始", { setStart(System.currentTimeMillis()) }, Modifier.fillMaxWidth().padding(vertical = 10.dp), kind = ButtonKind.INDIGO, icon = "play", big = true, cue = app.everley.lifaos.audio.Cue.MOON)
+                Hint("已經練完了也可以直接記：")
+                Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 480, step = 5, label = "分鐘")
                 Stepper(depth, { depth = it }, Modifier.fillMaxWidth(), min = 0, max = 10, label = "放鬆深度（0–10）")
                 Text("感覺到的徵兆", style = MaterialTheme.typography.labelLarge, color = p.ink2)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -334,8 +353,12 @@ fun TarotScreen(scope: AppScope) {
     var editCard by remember { mutableStateOf<TarotCardEntity?>(null) }
     var showCards by rememberSaveable { mutableStateOf(false) }
     var three by remember { mutableStateOf<List<TarotDraw>>(emptyList()) }
-    LaunchedEffect(Unit) { vm.tarotDraws.collect { last = it; three = emptyList() } }
-    LaunchedEffect(Unit) { vm.tarotSpreads.collect { three = it; last = null } }
+    // 抽之前先洗牌、切牌、自己挑；0 是沒在抽
+    var stage by remember { mutableIntStateOf(0) }
+    var got by remember { mutableStateOf<List<TarotDraw>>(emptyList()) }
+    if (stage > 0) TarotStage(vm, if (stage == 3) listOf("過去", "現在", "未來") else listOf(""), got, readings, onDraw = { if (stage == 3) vm.tarotThree(question.trim()) else vm.tarot(question.trim()) }) { stage = 0; got = emptyList() }
+    LaunchedEffect(Unit) { vm.tarotDraws.collect { last = it; three = emptyList(); if (stage > 0) got = listOf(it) } }
+    LaunchedEffect(Unit) { vm.tarotSpreads.collect { three = it; last = null; if (stage > 0) got = it } }
     LaunchedEffect(Unit) { if (last == null) last = vm.repo.todaysCard() }
     val selected = decks.firstOrNull { it.selected } ?: decks.firstOrNull()
 
@@ -352,14 +375,14 @@ fun TarotScreen(scope: AppScope) {
                 selected?.let { d -> NookButton("編輯牌組", { editDeck = d }, kind = ButtonKind.GHOST, icon = "edit") }
             }
         }
-        item { DailyTarotCard(last) { vm.tarot(question.trim()) } }
+        item { DailyTarotCard(last) { got = emptyList(); stage = 1 } }
         item {
             LifaCard(accent = selected?.colorHex?.let { hexColor(it) } ?: p.indigo) {
                 OutlinedTextField(question, { app.everley.lifaos.audio.SoundFx.type(); question = it }, Modifier.fillMaxWidth(), label = { Text("想問的事（可空白）") })
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NookButton("抽一張", { vm.tarot(question.trim()) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "cards", big = true)
-                    NookButton("三張牌", { vm.tarotThree(question.trim()) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "cards", big = true)
+                    NookButton("抽一張", { got = emptyList(); stage = 1 }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "cards", big = true)
+                    NookButton("三張牌", { got = emptyList(); stage = 3 }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "cards", big = true)
                 }
                 if (app.everley.lifaos.data.repository.tarotSerious(question)) Hint("重要的決定再多問一個人：家人、醫師，或懂這件事的人。", Modifier.padding(top = 6.dp))
                 Hint("一張牌決定今天的共鳴；三張牌看過去、現在、未來。", Modifier.padding(top = 4.dp))
@@ -394,6 +417,7 @@ fun TarotScreen(scope: AppScope) {
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 6.dp)) { d.card.keywords.forEach { TagChip(it) } }
                     Text(if (d.reading.reversed) d.card.reversed else d.card.upright, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+                    SeenBefore(readings.filter { it.cardId == d.card.id && it.id != d.reading.id }.sortedByDescending { it.at })
                     Hint("今天的共鳴換成「${LifaTags.name(app.everley.lifaos.data.repository.tarotResonance(d.card.number, d.card.nameEn))}」了。", Modifier.padding(top = 6.dp))
                 }
             }
@@ -412,7 +436,8 @@ fun TarotScreen(scope: AppScope) {
         if (showCards) cards.sortedBy { it.number }.forEach { c ->
             item(key = c.id) {
                 val got = c.id in drawn
-                ListRow(if (got) "${c.name}　${c.nameEn}" else "？？？（${if (c.minor) "小阿爾克那" else "大阿爾克那"}）", subtitle = if (got) c.upright else "抽到過一次就會收進圖鑑", icon = if (got) c.art.ifBlank { "cards" } else "lock", iconTint = if (got) p.indigo else p.line, onClick = { editCard = c })
+                val seen = readings.count { it.cardId == c.id }
+                ListRow(if (got) "${c.name}　${c.nameEn}" else "？？？（${if (c.minor) "小阿爾克那" else "大阿爾克那"}）", subtitle = if (seen > 0) "遇到過 $seen 次・${c.upright}" else "抽到過一次就會收進圖鑑", icon = if (got) c.art.ifBlank { "cards" } else "lock", iconTint = if (got) p.indigo else p.line, onClick = { editCard = c })
             }
         }
     }

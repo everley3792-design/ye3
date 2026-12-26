@@ -90,12 +90,15 @@ fun SpreadTab(vm: LifaViewModel, decks: List<TarotDeckEntity>) {
     var out by remember { mutableStateOf<List<TarotDraw>>(emptyList()) }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     val spots = (all.firstOrNull { it.first == name } ?: all.first()).second
+    val readings = vm.rows("tarotReadings") { it.tarotReadingDao().observeAll() }
+    var on by remember { mutableStateOf(false) }
+    if (on) TarotStage(vm, spots, out, readings, onDraw = { val n = name; val sp = spots; val qq = q.trim(); vm.exec { out = drawSpread(n, sp, qq) } }) { on = false }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadCard("cards", "牌陣", "位置可以自己寫。牌只是陪你想，決定還是你的。", p.indigo) {
             FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { all.forEach { (n, l) -> Chip("$n・${l.size}", n == name, { name = n; out = emptyList() }) } }
             TeaField(q, { q = it }, "想問什麼？（可以不寫）", Modifier.fillMaxWidth().padding(top = 12.dp))
             FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { spots.forEachIndexed { i, s -> TagChip("${i + 1} $s") } }
-            NookButton("洗牌，翻開 ${spots.size} 張", { val n = name; val sp = spots; val qq = q.trim(); vm.exec { out = drawSpread(n, sp, qq); SoundFx.play(Cue.SHUFFLE) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "cards", big = true)
+            NookButton("洗牌，翻開 ${spots.size} 張", { out = emptyList(); on = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "cards", big = true)
         }
         out.forEachIndexed { i, d ->
             LifaCard(accent = if (d.reading.reversed) null else p.star) {

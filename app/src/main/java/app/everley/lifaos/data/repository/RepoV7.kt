@@ -98,7 +98,7 @@ suspend fun LifaRepository.threeCardSpread(question: String): List<TarotDraw> = 
 /** 今天已經抽過的每日一張（沒有就是 null）。 */
 suspend fun LifaRepository.todaysCard(): TarotDraw? {
     val today = TimeUtil.todayKey()
-    val r = db.tarotReadingDao().getAll().filter { TimeUtil.dateOf(it.at)?.toString() == today && !it.question.startsWith("三張牌") }.maxByOrNull { it.at } ?: return null
+    val r = db.tarotReadingDao().getAll().filter { TimeUtil.dateOf(it.at)?.toString() == today && !it.question.startsWith("三張牌") && !it.question.startsWith("牌陣・") }.maxByOrNull { it.at } ?: return null
     val c = db.tarotCardDao().getById(r.cardId) ?: return null
     return TarotDraw(r, c, db.tarotDeckDao().getAll().firstOrNull { it.id == r.deckId })
 }
