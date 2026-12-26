@@ -538,6 +538,8 @@ part131() {
 
 # ───────── 13.2：八個區逐一打磨 ─────────
 part132() {
+  # 五分鐘表單：從設定打開（首頁那個問法打字打完才有選項，抓不準）
+  go settings 4; calm 3; take; tap_text "換成我的" || echo "MISS open fill"; sleep 2; shot 302_fill1; tap_text "早上那包" || echo "MISS fill med"; tap_text "下一步" || echo "MISS fill next1"; sleep 1; shot 302_fill2; tap_text "明天" || echo "MISS fill pet"; tap_text "下一步"; sleep 1; tap_text "例如 6000" || echo "MISS fill fixed"; adb shell input text "6000"; sleep 1; back; shot 302_fill3; tap_text "下一步"; sleep 1; shot 302_fill4; tap_text "填好了" || echo "MISS fill done"; sleep 3; shot 302_filled
   # 記帳：打數字、點一類
   go wallet 4; calm 3; take; shot 400_pad; for k in 6 5; do tap_desc "$k" || echo "MISS pad $k"; done; shot 400_pad_65; tap_text "飲食" || echo "MISS cat"; sleep 1; shot 400_pad_done; sleep 6; take; tap_text "今天" || echo "MISS yesterday key"; sleep 1; tap_text "昨天" || echo "MISS day key"; sleep 2; shot 401_datepick; back
   seek "固定支出"; tap_text "加一筆" || echo "MISS add bill"; sleep 2; shot 402_bill; tap_text "是什麼"; adb shell input text "phone"; back; sleep 1; tap_text "多少錢" || echo "MISS amount row"; sleep 2; shot 402_numpad; for k in 5 9 9; do tap_text "$k"; done; tap_text "好了" || echo "MISS num ok"; sleep 1; shot 402_bill_filled; for _ in 1 2 3; do tap_text "收好" && break; up 1700 1200; done; sleep 2; shot 402_bills
