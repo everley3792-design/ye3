@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/life/CalendarBoards.kt
 package app.everley.lifaos.ui.screens.life
 
+import androidx.compose.foundation.combinedClickable
 import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.Canvas
@@ -79,7 +80,7 @@ internal fun monthBars(first: LocalDate, events: List<CalendarEventEntity>, phon
  * 月：左右滑換月，按住一件事拖到別天，按住空白的地方拖過幾天就圈出一段。
  */
 @Composable
-internal fun MonthBoard(month: LocalDate, day: LocalDate, events: List<CalendarEventEntity>, phone: Map<LocalDate, List<PhoneEvent>>, stickers: Map<String, String>, note: (LocalDate) -> Pair<String, Boolean>, onMonth: (LocalDate) -> Unit, onDay: (LocalDate) -> Unit, onOpen: (LocalDate) -> Unit, onMove: (CalendarEventEntity, LocalDate, LocalDate) -> Unit, onRange: (LocalDate, LocalDate) -> Unit, onEdit: (CalendarEventEntity) -> Unit) {
+internal fun MonthBoard(month: LocalDate, day: LocalDate, events: List<CalendarEventEntity>, phone: Map<LocalDate, List<PhoneEvent>>, stickers: Map<String, String>, note: @Composable (LocalDate) -> Pair<String, Boolean>, onMonth: (LocalDate) -> Unit, onDay: (LocalDate) -> Unit, onOpen: (LocalDate) -> Unit, onMove: (CalendarEventEntity, LocalDate, LocalDate) -> Unit, onRange: (LocalDate, LocalDate) -> Unit, onEdit: (CalendarEventEntity) -> Unit) {
     val p = LifaTheme.colors; val base = remember { TimeUtil.today().withDayOfMonth(1) }; val mid = 600
     val pager = rememberPagerState(mid + ChronoUnit.MONTHS.between(base, month).toInt()) { 1200 }; val co = rememberCoroutineScope(); val shown = base.plusMonths((pager.currentPage - mid).toLong()); var lock by remember { mutableStateOf(false) }
     LaunchedEffect(pager.settledPage) { val m = base.plusMonths((pager.settledPage - mid).toLong()); if (m != month) { SoundFx.play(Cue.PAGE, gain = 0.6f); onMonth(m) } }
@@ -98,7 +99,7 @@ internal fun MonthBoard(month: LocalDate, day: LocalDate, events: List<CalendarE
 }
 
 @Composable
-private fun MonthPage(m: LocalDate, day: LocalDate, events: List<CalendarEventEntity>, phone: Map<LocalDate, List<PhoneEvent>>, stickers: Map<String, String>, note: (LocalDate) -> Pair<String, Boolean>, onLock: (Boolean) -> Unit, onDay: (LocalDate) -> Unit, onOpen: (LocalDate) -> Unit, onMove: (CalendarEventEntity, LocalDate, LocalDate) -> Unit, onRange: (LocalDate, LocalDate) -> Unit, onEdit: (CalendarEventEntity) -> Unit) {
+private fun MonthPage(m: LocalDate, day: LocalDate, events: List<CalendarEventEntity>, phone: Map<LocalDate, List<PhoneEvent>>, stickers: Map<String, String>, note: @Composable (LocalDate) -> Pair<String, Boolean>, onLock: (Boolean) -> Unit, onDay: (LocalDate) -> Unit, onOpen: (LocalDate) -> Unit, onMove: (CalendarEventEntity, LocalDate, LocalDate) -> Unit, onRange: (LocalDate, LocalDate) -> Unit, onEdit: (CalendarEventEntity) -> Unit) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val today = TimeUtil.today(); val (start, bars, more) = remember(m, events, phone) { monthBars(m, events, phone) }
     val rows = if (start.plusDays(35).monthValue != m.monthValue) (if (start.plusDays(28).monthValue != m.monthValue) 4 else 5) else 6
     val rh = 78.dp; val head = 27.dp; val lane = 15.dp; val den = LocalDensity.current

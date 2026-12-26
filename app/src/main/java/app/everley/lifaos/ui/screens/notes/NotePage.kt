@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/notes/NotePage.kt
 package app.everley.lifaos.ui.screens.notes
 
+import app.everley.lifaos.ui.screens.daily.recs
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
