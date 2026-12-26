@@ -72,8 +72,8 @@ fun TulpaScreen(scope: AppScope) {
     var sel by rememberSaveable { mutableStateOf("") }
     var mode by rememberSaveable { mutableStateOf("active") }
     var minutes by rememberSaveable { mutableIntStateOf(10) }
-    var note by rememberSaveable { mutableStateOf("") }
-    var duoText by rememberSaveable { mutableStateOf("") }
+    var note by app.everley.lifaos.ui.components.rememberDraft("tulpa:note")
+    var duoText by app.everley.lifaos.ui.components.rememberDraft("tulpa:duo")
     var duoAuthor by rememberSaveable { mutableStateOf("me") }
     var forceStart by rememberSaveable { androidx.compose.runtime.mutableLongStateOf(0L) }
     var editTulpa by remember { mutableStateOf<TulpaEntity?>(null) }
@@ -141,7 +141,7 @@ fun TulpaScreen(scope: AppScope) {
                         PillToggle("被動陪伴", mode == "passive", { mode = "passive" }, Modifier.weight(1f))
                     }
                     Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 180, step = 5, label = "分鐘")
-                    OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("想記下的話（可空白）") })
+                    OutlinedTextField(note, { app.everley.lifaos.audio.SoundFx.type(); note = it }, Modifier.fillMaxWidth(), label = { Text("想記下的話（可空白）") })
                     Spacer(Modifier.height(8.dp))
                     NookButton("記下來", {
                         val id = t.id; val m = mode; val min = minutes; val n = note
@@ -159,7 +159,7 @@ fun TulpaScreen(scope: AppScope) {
                         PillToggle("我寫", duoAuthor == "me", { duoAuthor = "me" }, Modifier.weight(1f))
                         PillToggle("${t.name} 說", duoAuthor == "tulpa", { duoAuthor = "tulpa" }, Modifier.weight(1f))
                     }
-                    OutlinedTextField(duoText, { duoText = it }, Modifier.fillMaxWidth(), minLines = 2, label = { Text("今天想說什麼") })
+                    OutlinedTextField(duoText, { app.everley.lifaos.audio.SoundFx.type(); duoText = it }, Modifier.fillMaxWidth(), minLines = 2, label = { Text("今天想說什麼") })
                     Spacer(Modifier.height(8.dp))
                     NookButton("寫進日記", {
                         if (duoText.isNotBlank()) {

@@ -4,7 +4,7 @@ package app.everley.lifaos.ui.screens.manifest
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -197,12 +197,12 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
                             Modifier.size(face).shadow(if (sel) 10.dp else 3.dp, CircleShape).clip(CircleShape).background(if (sel) p.sel else Color.White)
                                 .pointerInput(o.id, box) {
                                     detectDragGestures(
-                                        onDragStart = { moving[o.id] = now; SoundFx.play(Cue.POP); Haptics.tick(ctx) },
-                                        onDragEnd = { moving[o.id]?.let { keep(o.id, it) }; SoundFx.play(Cue.SOFT) },
+                                        onDragStart = { moving[o.id] = now; SoundFx.play(Cue.DRAG); Haptics.tick(ctx) },
+                                        onDragEnd = { moving[o.id]?.let { keep(o.id, it) }; SoundFx.play(Cue.DROP) },
                                         onDragCancel = { moving.remove(o.id) },
                                     ) { ch, d -> ch.consume(); moving[o.id] = hold((moving[o.id] ?: now) + d) }
                                 }
-                                .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { SoundFx.play(Cue.TAP); on = if (sel) "" else o.id }
+                                .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { SoundFx.play(Cue.PICK); on = if (sel) "" else o.id }
                                 .semantics { contentDescription = o.name }.padding(4.dp),
                         ) { Portrait(o.imageUri, size = face - 8.dp, background = p.mix(c, 0.45f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) } }
                         Text(short(o.name), style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.86f)).padding(horizontal = 8.dp, vertical = 2.dp))
@@ -228,12 +228,12 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, onNew: () -> Unit) 
                         Modifier.offset { val v = thread ?: home; IntOffset((v.x - 20.dp.toPx()).roundToInt(), (v.y - 20.dp.toPx()).roundToInt()) }.size(40.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(p.surface).border(3.dp, p.star, CircleShape)
                             .pointerInput(o.id, box) {
                                 detectDragGestures(
-                                    onDragStart = { thread = pos; SoundFx.play(Cue.XYLO); Haptics.tick(ctx) },
+                                    onDragStart = { thread = pos; SoundFx.play(Cue.DRAG); Haptics.tick(ctx) },
                                     onDragEnd = {
                                         val e = thread
                                         val hit = here.filter { it.id != o.id }.minByOrNull { x -> val v = at(x); hypot(v.x - (e?.x ?: 0f), v.y - (e?.y ?: 0f)) }?.takeIf { x -> val v = at(x); e != null && hypot(v.x - e.x, v.y - e.y) < faceR * 1.7f }
                                         thread = null
-                                        if (hit != null) { SoundFx.play(Cue.STAMP); make = o.id to hit.id }
+                                        if (hit != null) { SoundFx.play(Cue.STEP); make = o.id to hit.id }
                                     },
                                     onDragCancel = { thread = null },
                                 ) { ch, d -> ch.consume(); thread = (thread ?: pos) + d }

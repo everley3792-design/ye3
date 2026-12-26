@@ -10,7 +10,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
@@ -279,7 +278,7 @@ private fun QuickMenuBody(spec: QuickSpec, remind: (String, Int) -> Unit, toTea:
         Column(
             Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }.width(menuW).heightIn(max = with(dens) { menuH.toDp() })
                 .graphicsLayer { val k = 0.86f + 0.14f * rise.value; scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, if (below) 0f else 1f) }
-                .clip(RoundedCornerShape(30.dp)).background(p.surface).clickable(remember { MutableInteractionSource() }, null) { }.padding(9.dp).verticalScroll(roll),
+                .clip(RoundedCornerShape(30.dp)).background(p.surface).catchTaps().padding(9.dp).verticalScroll(roll),
         ) {
             list.forEachIndexed { i, it -> key(page, i) { QuickRow(it, i, motion, byPad && i == pick) } }
         }
@@ -310,7 +309,7 @@ private fun QuickRow(item: QuickItem, index: Int, motion: Boolean, on: Boolean =
 private fun BigWords(spec: QuickSpec, onClose: () -> Unit) {
     val p = LifaTheme.colors
     Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(p.note).clickable(remember { MutableInteractionSource() }, null) { }.padding(24.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(p.note).catchTaps().padding(24.dp)) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 spec.text.lines().forEach { Text(it, style = MaterialTheme.typography.titleLarge.copy(fontSize = 25.sp, lineHeight = 40.sp), color = p.ink) }
             }

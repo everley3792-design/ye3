@@ -4,7 +4,7 @@ package app.everley.lifaos.ui.screens.adventure
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -132,7 +132,7 @@ private fun Notice(vm: LifaViewModel, b: BountyEntity, i: Int, onEdit: () -> Uni
         Spacer(Modifier.height(8.dp))
         when {
             done -> Row(verticalAlignment = Alignment.CenterVertically) { app.everley.lifaos.ui.art.SealArt(size = 34.dp); Spacer(Modifier.width(6.dp)); Hint("已送達\n${TimeUtil.friendly(b.sealedAt)}") }
-            b.stage == BountyStage.POSTED -> NookButton("揭榜", onTear, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "check", small = true, cue = Cue.STAMP)
+            b.stage == BountyStage.POSTED -> NookButton("揭榜", onTear, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "check", small = true, cue = Cue.TAP)
             else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (b.depositTwd > 0 && !b.depositPaid) NookButton("收到定金", { vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("定金 ${GameMath.formatNt(n)} 入帳", "公會木板", "wallet") } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "wallet", small = true)
                 NookButton("${BountyStage.label(b.stage)}・看下一步", onFlow, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "chat", small = true)
@@ -148,7 +148,7 @@ private fun TearStage(title: String, onDone: () -> Unit) {
     val p = LifaTheme.colors
     val t = remember { Animatable(0f) }
     val on = LifaTheme.motion.enabled
-    LaunchedEffect(Unit) { SoundFx.play(Cue.STAMP); if (on) { kotlinx.coroutines.delay(320); t.animateTo(1f, tween(760, easing = FastOutSlowInEasing)); kotlinx.coroutines.delay(260) } else kotlinx.coroutines.delay(500); onDone() }
+    LaunchedEffect(Unit) { SoundFx.play(Cue.BOUNTY); if (on) { kotlinx.coroutines.delay(320); t.animateTo(1f, tween(760, easing = FastOutSlowInEasing)); kotlinx.coroutines.delay(260) } else kotlinx.coroutines.delay(500); onDone() }
     StageOverlay({}) {
         Row(Modifier.width(240.dp).height(170.dp)) {
             listOf(-1f, 1f).forEach { side ->

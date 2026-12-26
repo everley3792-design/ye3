@@ -49,8 +49,10 @@ class MainActivity : FragmentActivity() {
         app.everley.lifaos.ui.art.IconArt.warmUp(this)
         app.everley.lifaos.ui.art.HeroArt.warmUp(this)
         super.onCreate(savedInstanceState)
-        // 音效等第一個畫面出來之後再合成，不跟開啟動畫搶 CPU
-        window.decorView.postDelayed({ SoundFx.warmUp() }, 1800)
+        // 旁邊的音量鍵直接調媒體音量，App 的聲音都接在那裡
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
+        // 音效等第一個畫面出來之後再讀，不跟開啟動畫搶
+        window.decorView.postDelayed({ SoundFx.warmUp() }, 900)
         preferHighRefresh()
         pad = app.everley.lifaos.ui.pad.PadFocus(this).also { it.attach() }
         if (savedInstanceState == null) handleIntent(intent)
@@ -85,9 +87,10 @@ class MainActivity : FragmentActivity() {
     }
 
     private var leftAt = 0L
-    override fun onStop() { super.onStop(); leftAt = android.os.SystemClock.elapsedRealtime() }
+    override fun onStop() { super.onStop(); leftAt = android.os.SystemClock.elapsedRealtime(); app.everley.lifaos.audio.Soundscape.front(false); app.everley.lifaos.ui.components.Drafts.flush() }
     override fun onStart() {
         super.onStart()
+        app.everley.lifaos.audio.Soundscape.front(true)
         val p = vm.prefs.value
         if (leftAt > 0 && p.lockEnabled && !isChangingConfigurations && android.os.SystemClock.elapsedRealtime() - leftAt > p.relockMin * 60_000L) vm.lockHaven()
     }

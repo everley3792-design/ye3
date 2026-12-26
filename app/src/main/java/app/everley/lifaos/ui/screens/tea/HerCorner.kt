@@ -15,7 +15,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -145,7 +145,7 @@ private fun CornerHome(d: TeaData) {
         LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(NOOKS, key = { it.id }) { n ->
                 val src = remember { MutableInteractionSource() }
-                Column(Modifier.squish(src, 0.96f).clip(RoundedCornerShape(30.dp)).background(p.surface).clickable(src, null, role = Role.Button) { SoundFx.play(Cue.POP); d.nav.go("corner/${n.id}") }.padding(8.dp)) {
+                Column(Modifier.squish(src, 0.96f).clip(RoundedCornerShape(30.dp)).background(p.surface).clickable(src, null, role = Role.Button) { SoundFx.play(Cue.OPEN); d.nav.go("corner/${n.id}") }.padding(8.dp)) {
                     Pic("art:${n.art}", Modifier.fillMaxWidth().aspectRatio(1.18f).clip(RoundedCornerShape(24.dp)), edge = 480)
                     Text(n.name, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(start = 8.dp, top = 8.dp))
                     Text(n.sub, style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
@@ -239,7 +239,7 @@ private fun Brew(d: TeaData) {
     LaunchedEffect(start, idx) { if (start > 0 && !over) { SoundFx.play(if (idx == 0) Cue.OPEN else Cue.SOFT); Haptics.tick(ctx) } }
     LaunchedEffect(sec >= total) {
         if (start > 0 && sec >= total && !over) {
-            over = true; SoundFx.play(Cue.CHORD); Haptics.success(ctx)
+            over = true; SoundFx.play(Cue.GLOW); Haptics.success(ctx)
             d.vm.act("一起泡了${t.name}", "teacup") { teaCompany(3); kitDone("brew", 40, "sk_heal", 8, "light", "泡茶") }
         }
     }
@@ -404,7 +404,7 @@ private fun HerCloset(d: TeaData) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (say.isNotBlank()) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(her.color, 0.18f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) { FaceDot(her, 34.dp); Spacer(Modifier.width(12.dp)); Text(say, style = MaterialTheme.typography.bodyLarge, color = p.ink) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("畫一件", { draw = true }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "brush"); NookButton("放圖片", pick, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image") }
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.POP); idea = HerCornerBook.wearIdeas.filter { it != idea }.random() }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.HANGER); idea = HerCornerBook.wearIdeas.filter { it != idea }.random() }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                         LifaIcon("bulb", null, size = 28.dp)
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text("不知道畫什麼的話", style = MaterialTheme.typography.labelSmall, color = p.ink3); Text(idea, style = MaterialTheme.typography.titleSmall, color = p.ink) }
                         LifaIcon("refresh", "換一題", size = 18.dp, tint = p.ink3)
@@ -419,7 +419,7 @@ private fun HerCloset(d: TeaData) {
                         Text(w.title, style = MaterialTheme.typography.titleSmall, color = if (on) p.onStar else p.ink, modifier = Modifier.weight(1f).padding(8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         LifaIcon("x", "拿掉", Modifier.clip(CircleShape).clickable { d.vm.delete(w) }.padding(9.dp), size = 12.dp, tint = p.ink3)
                     }
-                    NookButton(if (on) "今天穿這件" else "換這件", { SoundFx.play(Cue.CHORD); d.vm.exec { teaSet("wear" to if (on) "" else w.id) }; if (!on) say = WEAR_SAY.random() }, Modifier.fillMaxWidth(), kind = if (on) ButtonKind.LEAF else ButtonKind.SOFT, icon = if (on) "check" else "shirt", small = true)
+                    NookButton(if (on) "今天穿這件" else "換這件", { SoundFx.play(Cue.HANGER); d.vm.exec { teaSet("wear" to if (on) "" else w.id) }; if (!on) say = WEAR_SAY.random() }, Modifier.fillMaxWidth(), kind = if (on) ButtonKind.LEAF else ButtonKind.SOFT, icon = if (on) "check" else "shirt", small = true)
                 }
             }
         }
@@ -468,7 +468,7 @@ private fun Lessons(d: TeaData) {
                                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface2).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("feather", null, size = 24.dp); Spacer(Modifier.width(10.dp)); Text("小練習：${l.act}", style = MaterialTheme.typography.bodyMedium, color = p.ink) }
                                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     NookButton("去試試看", { d.openApp(l.route) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "chev")
-                                    NookButton(if (ok) "讀過了" else "讀完了", { if (!ok) { SoundFx.play(Cue.STAMP); d.vm.act("《$name》第 ${i + 1} 課", "school") { lessonDone(l.id, l.title) }; open = c.lessons.getOrNull(i + 1)?.id.orEmpty() } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check", enabled = !ok)
+                                    NookButton(if (ok) "讀過了" else "讀完了", { if (!ok) { SoundFx.play(Cue.PAGE); d.vm.act("《$name》第 ${i + 1} 課", "school") { lessonDone(l.id, l.title) }; open = c.lessons.getOrNull(i + 1)?.id.orEmpty() } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check", enabled = !ok)
                                 }
                             }
                         }
@@ -597,7 +597,7 @@ private fun Calls(d: TeaData, arg: String) {
         TeaTop("${her.name}來電", d, icon = "phone")
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp).padding(bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             HerCornerBook.calls.forEach { x ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); ringing = true; id = x.id }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.CLOCK); ringing = true; id = x.id }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Pic("art:${x.art}", Modifier.size(84.dp).clip(RoundedCornerShape(24.dp)), edge = 220)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(x.name, style = MaterialTheme.typography.titleLarge, color = p.ink); Text(x.sub, style = MaterialTheme.typography.bodyMedium, color = p.ink2) }
                     Box(Modifier.size(50.dp).clip(CircleShape).background(p.leaf), contentAlignment = Alignment.Center) { LifaIcon("phone", null, size = 26.dp, tint = Color.White) }
@@ -612,7 +612,7 @@ private fun Calls(d: TeaData, arg: String) {
 private fun Ringing(c: HerCornerBook.Call, her: Face, onYes: () -> Unit, onNo: () -> Unit) {
     val ctx = LocalContext.current
     val wave = rememberLoop(0f, 1f, 2200, reverse = false, linear = true)
-    LaunchedEffect(Unit) { repeat(8) { SoundFx.play(Cue.CHORD); Haptics.success(ctx); delay(2300) } }
+    LaunchedEffect(Unit) { repeat(8) { SoundFx.play(Cue.R_HER); Haptics.success(ctx); delay(2300) } }
     Box(Modifier.fillMaxSize()) {
         app.everley.lifaos.ui.components.BarsTone(true)
         Pic("art:${c.art}", Modifier.fillMaxSize().bleedBars(), edge = 820)

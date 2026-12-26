@@ -3,7 +3,7 @@ package app.everley.lifaos.ui.screens.daily
 
 import app.everley.lifaos.ui.components.viewable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,6 +76,15 @@ import kotlinx.coroutines.launch
 private val SPECIES = listOf("貓", "兔子", "狗", "其他")
 private val WHO = listOf("我", "弟弟", "家人")
 private fun speciesIcon(s: String) = when (s) { "貓" -> "cat"; "兔子" -> "rabbit"; else -> "paw" }
+/** 打開每一隻的卡片：聽得出來是誰。 */
+private fun speciesCue(s: String) = when (s) { "貓" -> Cue.CAT; "狗" -> Cue.DOG; "兔子" -> Cue.RABBIT; else -> Cue.OPEN }
+private fun choreCue(t: String) = when {
+    "水" in t -> Cue.WATER
+    "砂" in t || "便" in t || "尿" in t -> Cue.LITTER
+    "飼料" in t || "草" in t || "飯" in t || "罐" in t || "餵" in t -> Cue.KIBBLE
+    "掃" in t || "清" in t -> Cue.BROOM
+    else -> Cue.CHECK
+}
 
 /** 一次照顧全部：水、飼料、貓砂共用一張清單，全家誰做都可以勾。 */
 @OptIn(ExperimentalLayoutApi::class)
@@ -94,7 +103,7 @@ fun SharedChores(vm: LifaViewModel, list: List<RecordEntity>) {
         list.sortedBy { it.sortOrder }.forEach { c ->
             val on = c.d("day") == today
             Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp)).background(if (on) p.mix(p.leaf, 0.28f) else p.surface).clickable(role = Role.Checkbox) {
-                vm.exec { val g = petChore(c.id, who); SoundFx.play(if (g != null) Cue.STAMP else Cue.BACK); if (g != null && !g.isEmpty) { LifaMessenger.banner(g.lines().take(3).joinToString("、"), c.title, "paw"); g.stickers.lastOrNull()?.let { LifaMessenger.banner("新貼紙，收進貼紙簿了", "貼紙簿", "stk:$it") } } }
+                vm.exec { val g = petChore(c.id, who); SoundFx.play(if (g != null) choreCue(c.title) else Cue.UNCHECK); if (g != null && !g.isEmpty) { LifaMessenger.banner(g.lines().take(3).joinToString("、"), c.title, "paw"); g.stickers.lastOrNull()?.let { LifaMessenger.banner("新貼紙，收進貼紙簿了", "貼紙簿", "stk:$it") } } }
             }.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 LifaIcon(c.d("icon").ifBlank { "paw" }, null, size = 26.dp); Spacer(Modifier.width(10.dp))
                 Text(c.title, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
@@ -151,7 +160,7 @@ fun LazyListScope.petCards(vm: LifaViewModel, all: List<RecordEntity>, onOpen: (
             val p = LifaTheme.colors
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { c ->
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); onOpen(c.id) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(speciesCue(c.d("species"))); onOpen(c.id) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(21.dp)).background(p.mix(p.leaf, 0.18f)), contentAlignment = Alignment.Center) { if (c.images.isNotEmpty()) Pic(c.images.first(), Modifier.fillMaxSize(), edge = 480, description = c.title) else LifaIcon(speciesIcon(c.d("species")), null, size = 52.dp) }
                         Text(c.title, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                     }

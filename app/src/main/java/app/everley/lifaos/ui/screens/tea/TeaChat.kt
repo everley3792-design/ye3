@@ -16,7 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +68,7 @@ import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Haptics
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.audio.VoiceNotes
+import app.everley.lifaos.audio.Voices
 import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.data.local.entity.SocialMessageEntity
@@ -107,7 +108,7 @@ fun TeaChat(d: TeaData) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var asHer by rememberSaveable { mutableStateOf(false) }
-    var text by rememberSaveable { mutableStateOf("") }
+    var text by app.everley.lifaos.ui.components.rememberDraft("tea:chat")
     var tray by remember { mutableStateOf("") }
     var menu by remember { mutableStateOf<SocialMessageEntity?>(null) }
     var care by rememberSaveable { mutableStateOf(false) }
@@ -121,7 +122,8 @@ fun TeaChat(d: TeaData) {
     val auto = d.meta.mode == "auto"
 
     fun send(m: SocialMessageEntity) {
-        SoundFx.play(Cue.POP)
+        SoundFx.play(if (m.author == TeaWho.ME) Cue.MSG_OUT else Cue.MSG_IN)
+        if (m.text.isNotBlank()) Voices.say(if (m.author == TeaWho.ME) Voices.ME else "霖蘅", m.text, from = 190)
         d.vm.exec { save(m.copy(at = TimeUtil.nowIso())); if (m.author == TeaWho.HER) teaCompany(1) }
         if (m.author == TeaWho.ME) { if (TeaBook.needsCare(m.text)) care = true else if (TeaBook.wantsDrink(m.text)) boat = true }
         tray = ""
@@ -139,7 +141,7 @@ fun TeaChat(d: TeaData) {
         val fresh = (TimeUtil.parse(m.at)?.toEpochMilli() ?: 0L) > System.currentTimeMillis() - 90_000
         if (auto && fresh && again == 0) {
             delay(1500)
-            three.firstOrNull()?.let { d.vm.exec { save(blank(TeaWho.HER).copy(text = it, source = "draft", at = TimeUtil.nowIso())); teaCompany(1) } }
+            three.firstOrNull()?.let { SoundFx.play(Cue.MSG_IN); Voices.say("霖蘅", it, from = 190); d.vm.exec { save(blank(TeaWho.HER).copy(text = it, source = "draft", at = TimeUtil.nowIso())); teaCompany(1) } }
         } else sug = three
     }
     LaunchedEffect(list.size) { if (list.isNotEmpty()) state.animateScrollToItem(0) }
@@ -340,7 +342,7 @@ private fun MessageMenu(m: SocialMessageEntity, d: TeaData, onClose: () -> Unit)
     TeaSheet(onClose) {
         Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             REACTIONS.forEach { r ->
-                Box(Modifier.size(50.dp).clip(CircleShape).background(if (m.reaction == r) p.sel else p.surface).clickable { SoundFx.play(Cue.POP); d.vm.exec { save(m.copy(reaction = if (m.reaction == r) "" else r)) }; onClose() }, contentAlignment = Alignment.Center) { LifaIcon(r, null, size = 30.dp) }
+                Box(Modifier.size(50.dp).clip(CircleShape).background(if (m.reaction == r) p.sel else p.surface).clickable { SoundFx.play(Cue.LIKE); d.vm.exec { save(m.copy(reaction = if (m.reaction == r) "" else r)) }; onClose() }, contentAlignment = Alignment.Center) { LifaIcon(r, null, size = 30.dp) }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

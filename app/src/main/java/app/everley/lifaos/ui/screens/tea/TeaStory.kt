@@ -5,7 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,8 +66,8 @@ fun TeaStory(d: TeaData, who: String) {
     val p = LifaTheme.colors
     var i by remember { mutableIntStateOf(list.indexOfFirst { !it.seen }.coerceAtLeast(0)) }
     var hold by remember { mutableStateOf(false) }
-    var reply by remember { mutableStateOf("") }
-    var typing by remember { mutableStateOf(false) }
+    var reply by rememberSaveable { mutableStateOf("") }
+    var typing by remember { mutableStateOf(reply.isNotEmpty()) }
     var pull by remember { mutableFloatStateOf(0f) }
     var menu by remember { mutableStateOf(false) }
     val x = d.posts.firstOrNull { it.id == list[i].id } ?: list[i]
@@ -108,7 +109,7 @@ fun TeaStory(d: TeaData, who: String) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TeaField(reply, { reply = it; typing = it.isNotEmpty() }, if (x.author == TeaWho.ME) "她會怎麼回你？" else "回她一句", Modifier.weight(1f), background = Color(0xE6FFFDF4), onSend = { sendReply(d, x, reply); reply = ""; typing = false })
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.size(50.dp).clip(CircleShape).background(Color(0xE6FFFDF4)).clickable { SoundFx.play(Cue.POP); d.vm.exec { save(if (x.author == TeaWho.ME) x.copy(likedHer = !x.likedHer) else x.copy(likedMe = !x.likedMe)) } }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(50.dp).clip(CircleShape).background(Color(0xE6FFFDF4)).clickable { SoundFx.play(Cue.LIKE); d.vm.exec { save(if (x.author == TeaWho.ME) x.copy(likedHer = !x.likedHer) else x.copy(likedMe = !x.likedMe)) } }, contentAlignment = Alignment.Center) {
                     LifaIcon("leaf", "喜歡", Modifier.graphicsLayer { alpha = if (x.likedMe || x.likedHer) 1f else 0.4f }, size = 28.dp)
                 }
                 if (reply.isNotBlank()) { Spacer(Modifier.width(8.dp)); Box(Modifier.size(50.dp).clip(CircleShape).background(p.leaf).clickable { sendReply(d, x, reply); reply = ""; typing = false }, contentAlignment = Alignment.Center) { LifaIcon("send", "送出", size = 24.dp, tint = Color.White) } }
@@ -120,7 +121,7 @@ fun TeaStory(d: TeaData, who: String) {
 
 private fun sendReply(d: TeaData, x: SocialPostEntity, t: String) {
     if (t.isBlank()) return
-    SoundFx.play(Cue.POP)
+    SoundFx.play(Cue.MSG_OUT)
     d.vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), if (x.author == TeaWho.ME) TeaWho.HER else TeaWho.ME, t.trim(), postId = x.id, source = if (x.author == TeaWho.ME) "proxy" else "me", at = TimeUtil.nowIso())) }
     d.nav.go("chat")
 }
@@ -134,7 +135,7 @@ private fun StoryExtra(x: SocialPostEntity, d: TeaData) {
         Text(x.poll[0], style = MaterialTheme.typography.titleMedium, color = ink)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             x.poll.drop(1).forEachIndexed { k, o ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (x.pollMine == k || x.pollHers == k) Color(0xFFFFDD57) else Color(0xFFF7EDCF)).clickable { SoundFx.play(Cue.XYLO); d.act.vote(x, k) }.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (x.pollMine == k || x.pollHers == k) Color(0xFFFFDD57) else Color(0xFFF7EDCF)).clickable { SoundFx.play(Cue.PICK); d.act.vote(x, k) }.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(o, style = MaterialTheme.typography.titleSmall, color = ink)
                     Row { if (x.pollMine == k) FaceDot(cast.me, 22.dp); if (x.pollHers == k) FaceDot(cast.her, 22.dp) }
                 }

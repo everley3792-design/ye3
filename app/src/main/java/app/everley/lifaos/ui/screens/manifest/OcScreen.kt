@@ -2,7 +2,7 @@
 package app.everley.lifaos.ui.screens.manifest
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,7 +82,7 @@ fun OcScreen(scope: AppScope) {
     var pass by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringAfter("pass/", "")) }
     val passport = species.firstOrNull { it.id == pass }
     if (passport != null) { SpeciesPassport(scope, passport) { pass = "" }; return }
-    var idea by rememberSaveable { mutableStateOf("") }
+    var idea by app.everley.lifaos.ui.components.rememberDraft("oc:idea")
     var editOc by remember { mutableStateOf<OcEntity?>(null) }
     var newOc by remember { mutableStateOf(false) }
     var editSp by remember { mutableStateOf<SpeciesEntity?>(null) }

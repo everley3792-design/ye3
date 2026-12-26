@@ -2,7 +2,7 @@
 package app.everley.lifaos.ui.screens.daily
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -130,7 +130,7 @@ private fun SetCard(vm: LifaViewModel, s: RecordEntity, clothes: List<RecordEnti
                 Hint((s.vibes() + s.warms()).joinToString("・").ifBlank { "點一下補上氣質和溫度" })
                 if (s.num > 0) TagChip("穿過 ${s.num.toInt()} 次", Modifier.padding(top = 6.dp), icon = "check", accent = p.leaf)
             }
-            NookButton("今天穿", { vm.save(s.copy(num = s.num + 1, at = TimeUtil.nowIso()), s.title.ifBlank { "這一套" }); SoundFx.play(Cue.STAMP); LifaMessenger.banner("今天就這套。${listOf("很好看。", "我喜歡這個顏色。", "袖子要捲起來嗎？").random()}", "霖蘅", "fan") }, kind = ButtonKind.LEAF, small = true)
+            NookButton("今天穿", { vm.save(s.copy(num = s.num + 1, at = TimeUtil.nowIso()), s.title.ifBlank { "這一套" }); SoundFx.play(Cue.HANGER); LifaMessenger.banner("今天就這套。${listOf("很好看。", "我喜歡這個顏色。", "袖子要捲起來嗎？").random()}", "霖蘅", "fan") }, kind = ButtonKind.LEAF, small = true)
         }
     }
 }
@@ -159,7 +159,7 @@ private fun LazyListScope.today(vm: LifaViewModel, clothes: List<RecordEntity>, 
                 Text("現在的溫度", style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ClosetBook.warm.forEach { w -> Chip(w, warm == w, { warm = w }) } }
             }
-            if (fitSets.isNotEmpty()) { SetCard(vm, fitSets[seed % fitSets.size], clothes) {}; if (fitSets.size > 1) NookButton("換一套", { seed++; SoundFx.play(Cue.POP) }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "refresh") }
+            if (fitSets.isNotEmpty()) { SetCard(vm, fitSets[seed % fitSets.size], clothes) {}; if (fitSets.size > 1) NookButton("換一套", { seed++; SoundFx.play(Cue.HANGER) }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "refresh") }
             else {
                 val one = listOfNotNull(pick("連身")).takeIf { seed % 2 == 0 && it.isNotEmpty() } ?: listOfNotNull(pick("上衣"), pick("下身")).ifEmpty { listOfNotNull(pick("連身")) }
                 val look = one + listOfNotNull(if (warm in setOf("涼", "冷")) pick("外套") else null, pick("鞋子"))
@@ -168,7 +168,7 @@ private fun LazyListScope.today(vm: LifaViewModel, clothes: List<RecordEntity>, 
                     Text("這樣配看看", style = MaterialTheme.typography.titleMedium, color = p.ink)
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { look.take(4).forEach { c -> ClothTile(c, Modifier.weight(1f)) {} }; repeat((3 - look.size).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) } }
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton("換一套", { seed++; SoundFx.play(Cue.POP) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
+                        NookButton("換一套", { seed++; SoundFx.play(Cue.HANGER) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
                         NookButton("穿起來開心，記住它", { vm.save(RecordEntity(TimeUtil.newId("st"), Rec.OUTFIT, title = listOf(vibe, warm).filter { it.isNotBlank() }.joinToString("・"), tag = "set", num = 1.0, at = TimeUtil.nowIso(), data = mapOf("items" to look.joinToString(",") { it.id }, "vibes" to vibe, "warm" to warm)), "這一套") }, Modifier.weight(1.4f), kind = ButtonKind.SAKURA, icon = "heart")
                     }
                 }
@@ -182,20 +182,20 @@ private fun LazyListScope.mirror(vm: LifaViewModel) {
         val p = LifaTheme.colors
         val all = vm.recs(Rec.MIRROR)
         var i by rememberSaveable { mutableIntStateOf((TimeUtil.today().toEpochDay() % BodyBook.mirrorAsk.size).toInt()) }
-        var t by rememberSaveable { mutableStateOf("") }
+        var t by app.everley.lifaos.ui.components.rememberDraft("mirror")
         var past by remember { mutableStateOf<RecordEntity?>(null) }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LeadCard("mirror", "鏡子小卡", "寫一句中性的描述，或一個喜歡的地方。寫不出來就跳過。", p.ice) {
                 Text(BodyBook.mirrorAsk[i % BodyBook.mirrorAsk.size], style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 14.dp))
                 TeaField(t, { t = it }, "寫在這裡", Modifier.fillMaxWidth().padding(top = 10.dp), lines = 2)
                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NookButton("換一題", { i++; SoundFx.play(Cue.POP) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
+                    NookButton("換一題", { i++; SoundFx.play(Cue.PAGE) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
                     NookButton("收起來", {
                         if (t.isNotBlank()) { vm.save(RecordEntity(TimeUtil.newId("mi"), Rec.MIRROR, title = BodyBook.mirrorAsk[i % BodyBook.mirrorAsk.size], body = t.trim(), at = TimeUtil.nowIso()), "鏡子小卡"); t = ""; i++ }
                     }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check", enabled = t.isNotBlank())
                 }
             }
-            if (all.isNotEmpty()) NookButton("翻一張以前寫的", { past = all.filter { it.id != past?.id }.randomOrNull() ?: all.first(); SoundFx.play(Cue.CHORD) }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "sparkle")
+            if (all.isNotEmpty()) NookButton("翻一張以前寫的", { past = all.filter { it.id != past?.id }.randomOrNull() ?: all.first(); SoundFx.play(Cue.PAGE) }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "sparkle")
             past?.let { r ->
                 LifaCard(accent = p.star) {
                     Hint("${r.title}・${TimeUtil.friendly(r.at)}")

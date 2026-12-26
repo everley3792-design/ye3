@@ -1,7 +1,6 @@
 // File: app/src/main/java/app/everley/lifaos/audio/NoisePlayer.kt
 package app.everley.lifaos.audio
 
-import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import app.everley.lifaos.data.preferences.NoiseKind
@@ -20,10 +19,7 @@ import kotlin.random.Random
  */
 object NoisePlayer : NoiseEngine("lifa-noise", 0.6f)
 
-/** 首頁雨天的背景雨聲，和白噪音分開，音量很小、慢慢進來。 */
-object RainAmbience : NoiseEngine("lifa-rain", 0.13f, slow = 6.0)
-
-open class NoiseEngine(private val label: String, level: Float, private val slow: Double = 1.0) {
+open class NoiseEngine(private val label: String, level: Float) {
     private val _playing = MutableStateFlow(NoiseKind.OFF)
     val playing: StateFlow<NoiseKind> = _playing.asStateFlow()
     @Volatile private var target = NoiseKind.OFF
@@ -51,7 +47,7 @@ open class NoiseEngine(private val label: String, level: Float, private val slow
         val minBuf = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(CHUNK * 4)
         val track = runCatching {
             AudioTrack.Builder()
-                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                .setAudioAttributes(SoundFx.attrs(music = true))
                 .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
                 .setBufferSizeInBytes(minBuf)
                 .setTransferMode(AudioTrack.MODE_STREAM)
@@ -68,7 +64,7 @@ open class NoiseEngine(private val label: String, level: Float, private val slow
                 if (want != current && want != NoiseKind.OFF && gain <= 0.001) current = want
                 val goal = if (want == current && want != NoiseKind.OFF) volume.toDouble() else 0.0
                 for (i in 0 until CHUNK) {
-                    gain += (goal - gain) * 0.00035 / slow
+                    gain += (goal - gain) * 0.00035
                     val s = gen.sample(current) * gain
                     out[i] = (s * 26000).toInt().coerceIn(-32767, 32767).toShort()
                 }

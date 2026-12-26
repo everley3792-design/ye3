@@ -3,7 +3,7 @@ package app.everley.lifaos.ui.screens.growth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,7 +97,7 @@ private fun TalkPage(vm: LifaViewModel, tabs: @Composable () -> Unit) {
         s.lines.forEachIndexed { i, l ->
             item(key = "${s.id}_$i") {
                 val open = i in show
-                LifaCard(accent = hexColor(s.colorHex), onClick = { SoundFx.play(Cue.POP); show = if (open) show - i else show + i }) {
+                LifaCard(accent = hexColor(s.colorHex), onClick = { SoundFx.play(if (open) Cue.FOLD_CLOSE else Cue.FOLD_OPEN); show = if (open) show - i else show + i }) {
                     if (ear) Row(verticalAlignment = Alignment.CenterVertically) {
                         SayButton(l.en, 52.dp); Spacer(Modifier.width(14.dp))
                         Text(if (open) l.zh else "第 ${i + 1} 句", style = MaterialTheme.typography.titleMedium, color = if (open) p.ink else p.ink2)
@@ -137,7 +137,7 @@ private fun OcEnglish(scope: AppScope, tabs: @Composable () -> Unit) {
     val name = oc?.name?.let { n -> Regex("[A-Za-z][A-Za-z'’ -]*").find(n)?.value?.trim() ?: n } ?: "Moss"
     val (en, zh) = EnglishBook.oc[idx]
     val first = en.replace("{n}", name).replaceFirstChar { it.uppercase() }
-    var t by rememberSaveable(oc?.id, idx) { mutableStateOf(first) }
+    var t by app.everley.lifaos.ui.components.rememberDraft("ocen:${oc?.id}:$idx", first)
     ScreenList {
         item { tabs() }
         if (oc == null) item { EmptyState("先到「OC 靈感」放一個角色，就能開始寫英文介紹。", icon = "heart", action = { NookButton("去放角色", { scope.open("oc") }, icon = "plus") }) }
@@ -148,11 +148,12 @@ private fun OcEnglish(scope: AppScope, tabs: @Composable () -> Unit) {
                     Text(zh.replace("{n}", oc.name), style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 14.dp))
                     TeaField(t, { t = it }, first, Modifier.fillMaxWidth().padding(top = 8.dp), lines = 2)
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton("換一句", { i = (idx + 1) % EnglishBook.oc.size; SoundFx.play(Cue.POP) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
+                        NookButton("換一句", { i = (idx + 1) % EnglishBook.oc.size; SoundFx.play(Cue.PAGE) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
                         NookButton("寫好了", {
                             if ("___" in t) LifaMessenger.banner("還有底線沒換掉，寫中文也可以先放著", "OC 英文", "feather")
                             else {
                                 vm.save(RecordEntity("ocen_${oc.id}_$idx", Rec.OCEN, title = t.trim(), body = zh, refId = oc.id, sortOrder = idx, at = TimeUtil.nowIso()))
+                                app.everley.lifaos.ui.components.Drafts.clear("ocen:${oc.id}:$idx")
                                 vm.act("OC 英文", "feather") { practiceSkill("sk_lang", 12) }
                                 i = EnglishBook.oc.indices.firstOrNull { it !in used && it != idx } ?: 0
                             }

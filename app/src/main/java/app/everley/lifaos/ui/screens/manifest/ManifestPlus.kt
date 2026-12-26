@@ -7,7 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,7 +99,7 @@ fun EvidenceScreen(scope: AppScope) {
             LeadCard("sparkle", "證據簿", "成真的事不分大小。撿到十塊、有人回信、今天有冷氣，都收進來。", p.star) {
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("收一件", { edit = RecordEntity(TimeUtil.newId("ev"), Rec.EVIDENCE, tag = tag.ifBlank { "小事" }) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "plus")
-                    if (all.isNotEmpty()) NookButton("翻一件給我看", { flip = all.filter { it.id != flip?.id }.randomOrNull() ?: all.first(); SoundFx.play(Cue.CHORD) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
+                    if (all.isNotEmpty()) NookButton("翻一件給我看", { flip = all.filter { it.id != flip?.id }.randomOrNull() ?: all.first(); SoundFx.play(Cue.FLIP) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
                 }
             }
         }
@@ -125,6 +125,7 @@ fun EvidenceScreen(scope: AppScope) {
             if (new) "收一件證據" else "編輯", listOf(FieldSpec.Text("title", "發生了什麼", required = true, placeholder = "例如：想喝的那杯剛好第二件半價"), FieldSpec.Pick("tag", "哪一類", DOMAINS.map { Option(it.first, it.first) }), FieldSpec.Text("from", "原本假設的那句話（可以不寫）"), FieldSpec.Picture("pic", "照片或截圖", round = false), FieldSpec.Text("body", "想記的細節", multiline = true)),
             mapOf("title" to e.title, "tag" to e.tag, "from" to e.d("from"), "pic" to e.images.firstOrNull().orEmpty(), "body" to e.body), onDismiss = { edit = null }, icon = "sparkle", isNew = new,
             onSave = { v ->
+                SoundFx.play(Cue.PROOF)
                 vm.save(e.with("from" to v.str("from")).copy(title = v.str("title").trim(), tag = v.str("tag").ifBlank { "小事" }, body = v.str("body"), images = listOf(v.str("pic")).filter { it.isNotBlank() }, at = e.at.ifBlank { TimeUtil.nowIso() }), if (new) "" else v.str("title").trim())
                 if (new) vm.act("證據簿", "sparkle") { practiceSkill("sk_manifest", 12) }
                 null
@@ -151,7 +152,7 @@ fun DreamHomeScreen(scope: AppScope) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { (n, ic) ->
                         val r = all.firstOrNull { it.title == n }
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(if (r != null) p.mix(p.sakura, 0.16f) else p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); open = r ?: RecordEntity(TimeUtil.newId("dh"), Rec.DREAMHOME, title = n, tag = ic) }.padding(8.dp)) {
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(if (r != null) p.mix(p.sakura, 0.16f) else p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.DOOR); open = r ?: RecordEntity(TimeUtil.newId("dh"), Rec.DREAMHOME, title = n, tag = ic) }.padding(8.dp)) {
                             Box(Modifier.fillMaxWidth().aspectRatio(1.25f).clip(RoundedCornerShape(22.dp)).background(p.surface2), contentAlignment = Alignment.Center) { if (r?.images?.isNotEmpty() == true) Pic(r.images.first(), Modifier.fillMaxSize(), edge = 480) else LifaIcon(ic, null, size = 52.dp) }
                             Text(n, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
                             Hint(r?.body?.lineSequence()?.firstOrNull()?.take(22).orEmpty().ifBlank { "還是空的" }, Modifier.padding(start = 4.dp, bottom = 4.dp))
@@ -166,15 +167,16 @@ fun DreamHomeScreen(scope: AppScope) {
     }
     open?.let { r ->
         val known = all.firstOrNull { it.id == r.id }
-        var name by rememberSaveable(r.id) { mutableStateOf(r.title) }
-        var t by rememberSaveable(r.id) { mutableStateOf(r.body) }
+        val dk = if (known == null) "new" else r.id
+        var name by app.everley.lifaos.ui.components.rememberDraft("dream:$dk:name", r.title)
+        var t by app.everley.lifaos.ui.components.rememberDraft("dream:$dk:text", r.body)
         var pics by rememberSaveable(r.id) { mutableStateOf(r.images) }
         TeaSheet({ open = null }) {
             Column {
                 if (PLACES.none { it.first == r.title }) TeaField(name, { name = it }, "這是哪裡", Modifier.fillMaxWidth()) else Text(r.title, style = MaterialTheme.typography.headlineSmall, color = p.ink)
                 PhotoStrip(pics, { pics = it }, Modifier.padding(top = 12.dp), size = 96.dp)
                 TeaField(t, { t = it }, "我推開門，先看到……\n摸起來……\n聞起來……", Modifier.fillMaxWidth().padding(top = 12.dp), lines = 6)
-                NookButton("收好", { vm.save(r.copy(title = name.trim().ifBlank { "一個地方" }, body = t.trim(), images = pics, at = TimeUtil.nowIso()), name); open = null }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.SAKURA, icon = "check", big = true)
+                NookButton("收好", { vm.save(r.copy(title = name.trim().ifBlank { "一個地方" }, body = t.trim(), images = pics, at = TimeUtil.nowIso()), name); app.everley.lifaos.ui.components.Drafts.clear("dream:$dk:name"); app.everley.lifaos.ui.components.Drafts.clear("dream:$dk:text"); open = null }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.SAKURA, icon = "check", big = true)
                 if (known != null) NookButton("清空這裡", { vm.delete(known); open = null }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "x")
             }
         }
@@ -207,7 +209,7 @@ fun SatsScreen(scope: AppScope) {
         item { tabs() }
         item(key = "lead") {
             LeadCard("moon", "睡前", "躺好再按。流程跑完螢幕會自己變暗，睡著了就算完成。", p.indigo) {
-                NookButton("開始，大約五分鐘", { if (line.isNotBlank()) vm.save(RecordEntity("sats_meta", "meta", data = mapOf("line" to line.trim()))); run = true }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.INDIGO, icon = "moon", big = true)
+                NookButton("開始，大約五分鐘", { if (line.isNotBlank()) vm.save(RecordEntity("sats_meta", "meta", data = mapOf("line" to line.trim()))); run = true }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.INDIGO, icon = "moon", big = true, cue = Cue.MOON)
                 if (nights.isNotEmpty()) Hint("一起走過 ${nights.size} 個晚上", Modifier.padding(top = 8.dp))
             }
         }
@@ -223,7 +225,7 @@ fun SatsScreen(scope: AppScope) {
         scenes.forEach { s ->
             item(key = "sc_" + s.title) {
                 val on = s.title == sc?.title
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(p.indigo, 0.26f) else p.surface).clickable(role = Role.RadioButton) { pick = s.title; SoundFx.play(Cue.TAP) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(p.indigo, 0.26f) else p.surface).clickable(role = Role.RadioButton) { pick = s.title; SoundFx.play(Cue.PICK) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (s.pic.isNotBlank()) Pic(s.pic, Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)), edge = 220) else LifaIcon("lotus", null, Modifier.padding(12.dp), size = 40.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) { Text(s.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(s.body.replaceFirst("\n", "").replace("\n", "、").let { if (it.length > 46) it.take(45) + "……" else it }) }
@@ -253,9 +255,9 @@ private fun NightRun(vm: LifaViewModel, s: NightScene, line: String, onClose: ()
             // 1 呼吸：吸 4、停 2、吐 6，五輪。秒數照時鐘走，手機關掉動畫的時候節奏也不會跑掉
             suspend fun breathe(to: Float, ms: Int) = kotlinx.coroutines.coroutineScope { if (motion) launch { ball.animateTo(to, tween(ms, easing = LinearEasing)) }; delay(ms.toLong()) }
             repeat(5) {
-                word = "吸氣"; breathe(1f, 4000)
+                word = "吸氣"; SoundFx.play(Cue.INHALE); breathe(1f, 4000)
                 word = "停一下"; delay(2000)
-                word = "慢慢吐"; breathe(0.5f, 6000)
+                word = "慢慢吐"; SoundFx.play(Cue.EXHALE); breathe(0.5f, 6000)
             }
             phase = 1
             // 2 場景：一句一句帶進去
@@ -263,6 +265,7 @@ private fun NightRun(vm: LifaViewModel, s: NightScene, line: String, onClose: ()
             phase = 2
             delay(24_000)
             phase = 3
+            SoundFx.play(Cue.LAMP_OFF)
             vm.save(RecordEntity("sats_${TimeUtil.todayKey()}", "sats", title = s.title, body = line, at = TimeUtil.nowIso()))
             dark.animateTo(1f, tween(70_000, easing = LinearEasing))
             view.keepScreenOn = false

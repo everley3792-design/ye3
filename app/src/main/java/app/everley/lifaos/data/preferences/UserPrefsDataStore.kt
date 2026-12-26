@@ -87,6 +87,20 @@ data class UserPrefs(
     val lockAll: Boolean = false,
     /** 新放進來的照片留大一點的尺寸 */
     val bigPhotos: Boolean = false,
+    /** 音色：wood 木琴｜glass 玻璃｜felt 毛氈 */
+    val sndTone: String = "wood",
+    /** 五條音量（0～1），都疊在手機的媒體音量上面 */
+    val sndTap: Float = 0.70f,
+    val sndTalk: Float = 0.60f,
+    val sndAmb: Float = 0.38f,
+    val sndMusic: Float = 0.30f,
+    val sndAlert: Float = 0.80f,
+    /** 島上的音樂 */
+    val sndMusicOn: Boolean = true,
+    /** 晚上十點到早上七點自動小聲 */
+    val sndNight: Boolean = true,
+    /** 手機開靜音的時候跟著安靜（預設不跟，和遊戲一樣看媒體音量） */
+    val sndFollow: Boolean = false,
 ) {
     val hasPin: Boolean get() = pinHash.isNotBlank()
 }
@@ -131,6 +145,15 @@ class UserPrefsDataStore(private val context: Context) {
         val backupTreeAt = stringPreferencesKey("backup_tree_at")
         val lockAll = booleanPreferencesKey("lock_all")
         val bigPhotos = booleanPreferencesKey("big_photos")
+        val sndTone = stringPreferencesKey("snd_tone")
+        val sndTap = floatPreferencesKey("snd_tap")
+        val sndTalk = floatPreferencesKey("snd_talk")
+        val sndAmb = floatPreferencesKey("snd_amb")
+        val sndMusic = floatPreferencesKey("snd_music")
+        val sndAlert = floatPreferencesKey("snd_alert")
+        val sndMusicOn = booleanPreferencesKey("snd_music_on")
+        val sndNight = booleanPreferencesKey("snd_night")
+        val sndFollow = booleanPreferencesKey("snd_follow")
         val legacyFolders = stringSetPreferencesKey("aff_folders")
     }
 
@@ -174,6 +197,15 @@ class UserPrefsDataStore(private val context: Context) {
             backupTreeAt = p[K.backupTreeAt] ?: "",
             lockAll = p[K.lockAll] ?: false,
             bigPhotos = p[K.bigPhotos] ?: false,
+            sndTone = p[K.sndTone] ?: "wood",
+            sndTap = p[K.sndTap] ?: 0.70f,
+            sndTalk = p[K.sndTalk] ?: 0.60f,
+            sndAmb = p[K.sndAmb] ?: 0.38f,
+            sndMusic = p[K.sndMusic] ?: 0.30f,
+            sndAlert = p[K.sndAlert] ?: 0.80f,
+            sndMusicOn = p[K.sndMusicOn] ?: true,
+            sndNight = p[K.sndNight] ?: true,
+            sndFollow = p[K.sndFollow] ?: false,
         )
     }
 
@@ -199,6 +231,19 @@ class UserPrefsDataStore(private val context: Context) {
     suspend fun setBackupTree(v: String) = context.lifaPrefs.edit { it[K.backupTree] = v; if (v.isBlank()) it.remove(K.backupTreeAt) }
     suspend fun setLockAll(v: Boolean) = context.lifaPrefs.edit { it[K.lockAll] = v }
     suspend fun setBigPhotos(v: Boolean) = context.lifaPrefs.edit { it[K.bigPhotos] = v }
+    suspend fun setTone(v: String) = context.lifaPrefs.edit { it[K.sndTone] = v }
+    suspend fun setSndVolume(g: app.everley.lifaos.audio.SndGroup, v: Float) = context.lifaPrefs.edit {
+        it[when (g) {
+            app.everley.lifaos.audio.SndGroup.TAP -> K.sndTap
+            app.everley.lifaos.audio.SndGroup.TALK -> K.sndTalk
+            app.everley.lifaos.audio.SndGroup.AMB -> K.sndAmb
+            app.everley.lifaos.audio.SndGroup.MUSIC -> K.sndMusic
+            app.everley.lifaos.audio.SndGroup.ALERT -> K.sndAlert
+        }] = v.coerceIn(0f, 1f)
+    }
+    suspend fun setMusicOn(v: Boolean) = context.lifaPrefs.edit { it[K.sndMusicOn] = v }
+    suspend fun setSndNight(v: Boolean) = context.lifaPrefs.edit { it[K.sndNight] = v }
+    suspend fun setSndFollow(v: Boolean) = context.lifaPrefs.edit { it[K.sndFollow] = v }
     suspend fun markTreeBackup() = context.lifaPrefs.edit { it[K.backupTreeAt] = TimeUtil.nowIso() }
     suspend fun setSound(v: Boolean) = context.lifaPrefs.edit { it[K.sound] = v }
     suspend fun setHaptics(v: Boolean) = context.lifaPrefs.edit { it[K.haptics] = v }

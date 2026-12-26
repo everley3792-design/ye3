@@ -24,7 +24,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +65,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.audio.Voices
 import app.everley.lifaos.data.repository.Gain
 import app.everley.lifaos.ui.theme.LifaShape
 import app.everley.lifaos.ui.pad.PadGrip
@@ -81,7 +81,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** 一則從上方滑下來的小橫幅（例如「蓋章成功」「Boss 受到 12 點傷害」）。 */
-data class BannerMsg(val text: String, val who: String = "", val icon: String = "leaf", val id: Long = System.nanoTime())
+data class BannerMsg(val text: String, val who: String = "", val icon: String = "leaf", val id: Long = System.nanoTime(), val cue: Cue? = null)
 
 /** Lifa 對話框的一段話（可以有好幾頁、最後一頁可以帶選項）。 */
 data class SayMsg(val pages: List<String>, val who: String = "Lifa", val choices: List<String> = emptyList(), val onPick: (Int) -> Unit = {}, val id: Long = System.nanoTime())
@@ -90,7 +90,7 @@ data class SayMsg(val pages: List<String>, val who: String = "Lifa", val choices
 object LifaMessenger {
     private val _banners = MutableSharedFlow<BannerMsg>(extraBufferCapacity = 16)
     val banners: SharedFlow<BannerMsg> = _banners.asSharedFlow()
-    fun banner(text: String, who: String = "", icon: String = "leaf") { _banners.tryEmit(BannerMsg(text, who, icon)) }
+    fun banner(text: String, who: String = "", icon: String = "leaf", cue: Cue? = null) { _banners.tryEmit(BannerMsg(text, who, icon, cue = cue)) }
 
     /** 對話框是否開著（開著的時候獎勵彈窗先排隊） */
     val talking = kotlinx.coroutines.flow.MutableStateFlow(false)
@@ -117,6 +117,20 @@ fun whoColor(who: String): Color = when (who) {
     else -> Color(0xFFF5A951)
 }
 
+private val CANT = listOf("還差", "鎖著", "還不能", "還沒到", "沒有成功", "找不到", "是空的", "寫不進去", "錄不了", "還在路上", "還在冷靜")
+
+/** 橫幅滑下來的那一聲。剛剛才出過聲的（蓋章、買東西）就不再疊一聲。 */
+private fun ringBanner(b: BannerMsg) {
+    if (android.os.SystemClock.uptimeMillis() - SoundFx.playedAt < 420) return
+    SoundFx.play(b.cue ?: when {
+        b.icon == "lock" || CANT.any { it in b.text } -> Cue.NOPE
+        b.icon == "mail" -> Cue.KNOCK
+        b.icon == "balloon" -> Cue.FATE
+        b.icon.startsWith("stk:") -> Cue.GIFT
+        else -> Cue.SOFT
+    }, gain = 0.8f)
+}
+
 /** 放在最上層的橫幅區（網頁版 .banner）：白色膠囊＋黃色圓形圖示，約 3 秒後自己收起，點一下也能收。 */
 @Composable
 fun BannerHost(modifier: Modifier = Modifier) {
@@ -126,7 +140,7 @@ fun BannerHost(modifier: Modifier = Modifier) {
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { LifaMessenger.banners.collect { queue.addLast(it); tick++ } }
     LaunchedEffect(tick, current) {
-        if (current == null && queue.isNotEmpty()) current = queue.removeFirst()
+        if (current == null && queue.isNotEmpty()) { current = queue.removeFirst(); current?.let { ringBanner(it) } }
         val c = current ?: return@LaunchedEffect
         delay(3000)
         if (current?.id == c.id) current = null
@@ -171,8 +185,8 @@ fun DialogueHost(modifier: Modifier = Modifier) {
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { LifaMessenger.says.collect { queue.addLast(it); tick++ } }
     LaunchedEffect(tick, cur) { if (cur == null && queue.isNotEmpty()) { cur = queue.removeFirst(); page = 0; shown = 0 } }
-    LaunchedEffect(cur) { LifaMessenger.talking.value = cur != null }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { LifaMessenger.talking.value = false } }
+    LaunchedEffect(cur) { LifaMessenger.talking.value = cur != null; app.everley.lifaos.audio.LoopMixer.talking = cur != null }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { LifaMessenger.talking.value = false; app.everley.lifaos.audio.LoopMixer.talking = false } }
     val msg = cur ?: return
     val text = msg.pages.getOrElse(page) { "" }
     val last = page >= msg.pages.size - 1
@@ -180,11 +194,12 @@ fun DialogueHost(modifier: Modifier = Modifier) {
     LaunchedEffect(msg.id, page) {
         if (!motion.enabled) { shown = text.length; return@LaunchedEffect }
         shown = 0
+        val pace = Voices.of(msg.who).pace
         while (shown < text.length) {
             val ch = text[shown]
             shown++
-            SoundFx.babble(ch)
-            delay(if (ch in "，。！？…") 140 else 32)
+            SoundFx.babble(ch, msg.who, text.getOrNull(shown))
+            delay(if (ch in "，。！？…") 150 else pace)
         }
     }
     val advance: () -> Unit = {
@@ -283,12 +298,14 @@ fun ItemGetDialog(
     gain: Gain? = null,
     who: String = "",
     confirmText: String = "收下",
+    cue: Cue = Cue.FANFARE,
 ) {
     val p = LifaTheme.colors
     val motion = LifaTheme.motion
     val pop = remember { Animatable(if (motion.enabled) 0.4f else 1f) }
     LaunchedEffect(Unit) {
-        SoundFx.play(Cue.FANFARE)
+        SoundFx.play(cue)
+        app.everley.lifaos.audio.LoopMixer.dip(1800)
         if (motion.enabled) pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f))
     }
     val spin = rememberLoop(0f, 360f, 12000, reverse = false, linear = true)
@@ -303,7 +320,7 @@ fun ItemGetDialog(
             }
             Column(
                 Modifier.padding(24.dp).widthIn(max = 360.dp).fillMaxWidth().scale(pop.value).clip(RoundedCornerShape(32.dp)).background(p.paper)
-                    .border(3.dp, color, RoundedCornerShape(32.dp)).focusProperties { canFocus = false }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}.padding(22.dp),
+                    .border(3.dp, color, RoundedCornerShape(32.dp)).focusProperties { canFocus = false }.catchTaps().padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (who.isNotEmpty()) TagChip(who, accent = color)
@@ -362,7 +379,8 @@ fun DialogueBubble(
     LaunchedEffect(index) {
         shown = 0
         if (!motion.enabled) { shown = line.length; return@LaunchedEffect }
-        while (shown < line.length) { delay(28); shown++; if (shown % 3 == 0) SoundFx.play(Cue.TAP) }
+        val pace = Voices.of(who).pace
+        while (shown < line.length) { delay(pace); val ch = line[shown]; shown++; Voices.tick(who, ch, line.getOrNull(shown)) }
     }
     val last = index >= lines.lastIndex
     Column(

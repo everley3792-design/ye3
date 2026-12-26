@@ -4,7 +4,7 @@ package app.everley.lifaos.ui.screens.island
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,7 +67,7 @@ fun RoomScreen(scope: AppScope) {
     var sel by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf("shop") }
     var cat by rememberSaveable { mutableStateOf("家具") }
-    LaunchedEffect(Unit) { vm.exec { roomEnsure() } }
+    LaunchedEffect(Unit) { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.DOOR); vm.exec { roomEnsure() } }
     val furniture = items.filter { RoomCatalog.item(it.defId) != null }
     val wall = items.firstOrNull { i -> i.placed && RoomCatalog.walls.any { it.id == i.defId } }?.let { RoomCatalog.style(it.defId) } ?: RoomCatalog.walls.first()
     val floor = items.firstOrNull { i -> i.placed && RoomCatalog.floors.any { it.id == i.defId } }?.let { RoomCatalog.style(it.defId) } ?: RoomCatalog.floors.first()
@@ -127,7 +127,7 @@ fun RoomScreen(scope: AppScope) {
                 Hint("收納箱（點一下放回房間）", Modifier.padding(start = 4.dp, bottom = 6.dp))
                 Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     stored.forEach { s -> RoomCatalog.item(s.defId)?.let { d ->
-                        Box(Modifier.size(72.dp).clip(RoundedCornerShape(20.dp)).background(p.surface).clickable(role = Role.Button) { vm.save(s.copy(placed = true)); SoundFx.play(Cue.POP) }.padding(8.dp), contentAlignment = Alignment.Center) { SvgArt(d.svg, Modifier.fillMaxSize(), description = d.name, animated = false) }
+                        Box(Modifier.size(72.dp).clip(RoundedCornerShape(20.dp)).background(p.surface).clickable(role = Role.Button) { vm.save(s.copy(placed = true)); SoundFx.play(Cue.DROP) }.padding(8.dp), contentAlignment = Alignment.Center) { SvgArt(d.svg, Modifier.fillMaxSize(), description = d.name, animated = false) }
                     } }
                 }
             }
@@ -160,7 +160,7 @@ fun RoomScreen(scope: AppScope) {
                             when {
                                 on -> TagChip("使用中", icon = "check", accent = p.leaf)
                                 own || s.price == 0 -> NookButton("換上", { vm.exec { if (own) useRoomStyle(s.id) else buyRoomItem(s.id) } }, kind = ButtonKind.SOFT, small = true)
-                                else -> NookButton("${s.price}", { LifaMessenger.ask("把「${s.name}」貼上去？要 ${s.price} ${Currency.bells}。", listOf("就決定是它", "再看看"), who = "家具店") { k -> if (k == 0) vm.exec { val r = buyRoomItem(s.id); if (r > 0) LifaMessenger.banner("${Currency.bells}還差 $r", "家具店", "bells") else SoundFx.play(Cue.COIN) } } }, kind = ButtonKind.STAR, icon = "bells", small = true)
+                                else -> NookButton("${s.price}", { LifaMessenger.ask("把「${s.name}」貼上去？要 ${s.price} ${Currency.bells}。", listOf("就決定是它", "再看看"), who = "家具店") { k -> if (k == 0) vm.exec { val r = buyRoomItem(s.id); if (r > 0) LifaMessenger.banner("${Currency.bells}還差 $r", "家具店", "bells") else SoundFx.play(Cue.COIN_OUT) } } }, kind = ButtonKind.STAR, icon = "bells", small = true)
                             }
                         }
                     }
@@ -194,7 +194,7 @@ private fun buy(vm: LifaViewModel, d: RoomDef) {
     LifaMessenger.ask("要把「${d.name}」帶回家嗎？\n${d.desc}\n${d.price} ${Currency.bells}", listOf("帶回家", "再看看"), who = "家具店") { k ->
         if (k == 0) vm.exec {
             val r = buyRoomItem(d.id)
-            if (r > 0) LifaMessenger.banner("${Currency.bells}還差 $r，再蓋幾個章就到了", "家具店", "bells") else { SoundFx.play(Cue.COIN); LifaMessenger.banner("${d.name}搬進來了，拖一拖放到喜歡的位置", "家具店", "sofa") }
+            if (r > 0) LifaMessenger.banner("${Currency.bells}還差 $r，再蓋幾個章就到了", "家具店", "bells") else { SoundFx.play(Cue.COIN_OUT); LifaMessenger.banner("${d.name}搬進來了，拖一拖放到喜歡的位置", "家具店", "sofa") }
         }
     }
 }

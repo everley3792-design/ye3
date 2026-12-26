@@ -16,7 +16,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -38,6 +38,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.data.local.entity.*
@@ -129,8 +131,8 @@ private fun OmikujiStage(d: OmikujiOutcome.Drawn, onDone: () -> Unit) {
     val shake = remember { Animatable(0f) }
     var shown by remember { mutableStateOf(!on) }
     LaunchedEffect(Unit) {
-        if (on) { shake.animateTo(1f, tween(1100, easing = LinearEasing)); shown = true }
-        SoundFx.play(Cue.CHORD)
+        if (on) { SoundFx.play(Cue.SHUFFLE); SoundFx.later(420, Cue.SHUFFLE, rate = 1.06f, gain = 0.8f); shake.animateTo(1f, tween(1100, easing = LinearEasing)); shown = true }
+        SoundFx.play(Cue.CHEST)
     }
     StageOverlay(onDone) {
         val k = shake.value
@@ -164,11 +166,19 @@ private fun WheelCard(vm: LifaViewModel, w: WheelEntity, rules: GameRulesEntity,
             val center = (ws.take(r.index).sum() + (ws.getOrNull(r.index) ?: 1f) / 2) / total * 360f
             val target = angle.value - angle.value.mod(360f) + 360f * 6 + (360f - center).mod(360f)
             spinning = true
-            SoundFx.play(Cue.GACHA)
-            if (motion.enabled) angle.animateTo(target, tween(4200, easing = CubicBezierEasing(.12f, .7f, .1f, 1f))) else angle.snapTo(target)
+            if (motion.enabled) coroutineScope {
+                // 指針每掃過一格就「喀」一聲，越轉越慢
+                val edges = ws.runningFold(0f) { a, b -> a + b }.drop(1).map { it / total * 360f }
+                val ticks = launch {
+                    var was = -1
+                    snapshotFlow { val at = (360f - angle.value.mod(360f)).mod(360f); edges.indexOfFirst { at < it } }.collect { if (it != was) { if (was >= 0) SoundFx.play(Cue.WHEEL_TICK, rate = 1f + (it % 3) * 0.05f); was = it } }
+                }
+                angle.animateTo(target, tween(4200, easing = CubicBezierEasing(.12f, .7f, .1f, 1f)))
+                ticks.cancel()
+            } else angle.snapTo(target)
             spinning = false
             last = r
-            SoundFx.play(Cue.CHORD)
+            SoundFx.play(Cue.WHEEL_STOP)
             LifaMessenger.say("轉盤停在了：\n「${r.label}」\n就這個吧！（+${r.bells} 鈴錢）", who = "幸運轉盤")
         }
     }
@@ -177,7 +187,7 @@ private fun WheelCard(vm: LifaViewModel, w: WheelEntity, rules: GameRulesEntity,
             WheelDial(slices, { angle.value }, Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f).padding(top = 14.dp))
             Pointer(Modifier.width(28.dp).height(30.dp))
         }
-        NookButton(if (spinning) "轉動中…" else "轉！", { if (!spinning) vm.spin(w.id) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.PRIMARY, icon = "refresh", big = true, enabled = !spinning, cue = Cue.POP)
+        NookButton(if (spinning) "轉動中…" else "轉！", { if (!spinning) vm.spin(w.id) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.PRIMARY, icon = "refresh", big = true, enabled = !spinning, cue = Cue.CLOCK)
         last?.takeIf { it.filteredOut.isNotEmpty() }?.let { Hint("已避開：${it.filteredOut.joinToString("、")}", Modifier.padding(top = 6.dp)) }
         Hint("選擇癱瘓的時候，交給轉盤決定。每次附贈 ${rules.wheelMin}～${rules.wheelMax} ${rules.bellsName}。轉過 ${w.spins} 次${if (w.filterFoods) "，會避開排除清單裡的食物" else ""}。", Modifier.padding(top = 8.dp))
         NookButton("編輯選項", onEdit, Modifier.align(Alignment.CenterHorizontally), kind = ButtonKind.GHOST, icon = "edit", small = true)

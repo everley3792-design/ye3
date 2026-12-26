@@ -3,7 +3,7 @@ package app.everley.lifaos.ui.screens.island
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -173,7 +173,7 @@ fun HerAtWindow(pic: String, weather: String, season: String, talk: Boolean, mod
     Pic(
         pic.ifBlank { "art:school/sit" },
         modifier.then(if (talk) Modifier.clickable(src, null, role = Role.Button) {
-            SoundFx.play(Cue.POP)
+            SoundFx.play(Cue.DROP)
             val h = LocalTime.now().hour
             val pool = WindowLines.any + when (weather) { "rain", "storm" -> WindowLines.rain + WindowLines.rain; "snow" -> WindowLines.snow + WindowLines.snow; else -> emptyList() } + (if (h >= 19 || h < 5) WindowLines.night else emptyList()) + (if (season == "summer") WindowLines.hot else emptyList())
             LifaMessenger.say(pool.random(), who = "霖蘅")

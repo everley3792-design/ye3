@@ -4,7 +4,7 @@ package app.everley.lifaos.ui.screens.island
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -71,7 +71,7 @@ fun GardenScreen(scope: AppScope) {
                         Text("小花園", style = MaterialTheme.typography.titleLarge, color = p.ink)
                         Text(when { ripe > 0 -> "有 $ripe 朵開好了，可以收成。"; plots.all { it.seedId.isBlank() } -> "點一塊空地，種下第一顆種子。"; else -> "蓋章、專注都會讓它們長大。" }, style = MaterialTheme.typography.labelSmall, color = p.ink2)
                     }
-                    if (thirsty > 0) NookButton("澆水", { vm.exec { val n = waterGarden(); if (n > 0) { SoundFx.play(Cue.SOFT); LifaMessenger.banner("澆了 $n 塊地，喝飽的泥土聞起來很舒服", "小花園", "drop") } } }, kind = ButtonKind.SAKURA, icon = "drop", small = true)
+                    if (thirsty > 0) NookButton("澆水", { vm.exec { val n = waterGarden(); if (n > 0) { SoundFx.play(Cue.SPRINKLE); LifaMessenger.banner("澆了 $n 塊地，喝飽的泥土聞起來很舒服", "小花園", "drop") } } }, kind = ButtonKind.SAKURA, icon = "drop", small = true)
                     else if (plots.any { it.seedId.isNotBlank() }) TagChip("今天喝飽了", icon = "drop", accent = p.ice)
                 }
                 Spacer(Modifier.height(8.dp))
@@ -88,7 +88,7 @@ fun GardenScreen(scope: AppScope) {
                                 val s = GardenCatalog.seed(pl.seedId)
                                 when {
                                     s == null -> planting = pl
-                                    pl.growth >= s.need -> vm.exec { harvest(pl.id)?.let { got = it; SoundFx.play(if (it.shiny) Cue.FANFARE else Cue.CHORD) } }
+                                    pl.growth >= s.need -> vm.exec { harvest(pl.id)?.let { got = it; SoundFx.play(if (it.shiny) Cue.FANFARE else Cue.HARVEST) } }
                                     else -> looking = pl
                                 }
                             }
@@ -127,7 +127,7 @@ fun GardenScreen(scope: AppScope) {
 
     planting?.let { pl -> SeedPicker(player.bells, player.stats, fragments, onDismiss = { planting = null }) { s ->
         planting = null
-        vm.exec { val r = plantSeed(pl.id, s.id); if (r > 0) LifaMessenger.banner("${Currency.bells}還差 $r，蓋一個章就快到了", "小花園", "bells") else if (r == 0) { SoundFx.play(Cue.POP); LifaMessenger.banner("${s.name}種好了，大約 ${s.need} 點成長就會開", "小花園", "flower") } }
+        vm.exec { val r = plantSeed(pl.id, s.id); if (r > 0) LifaMessenger.banner("${Currency.bells}還差 $r，蓋一個章就快到了", "小花園", "bells") else if (r == 0) { SoundFx.play(Cue.SEED); LifaMessenger.banner("${s.name}種好了，大約 ${s.need} 點成長就會開", "小花園", "flower") } }
     } }
     looking?.let { l0 ->
         val pl = plots.firstOrNull { it.id == l0.id } ?: l0

@@ -9,7 +9,7 @@ import app.everley.lifaos.ui.components.ChoiceChipRow
 import app.everley.lifaos.ui.components.ChipOption
 import app.everley.lifaos.ui.components.SegTabs
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -169,7 +169,7 @@ fun CraftScreen(scope: AppScope) {
                         }
                         NookButton(
                             if (!gateOk) "${Links.skillGateText(rc.needSkill, skills)} 解鎖" else if (can) "合成" else "素材還不夠", { vm.craft(rc.id) }, Modifier.fillMaxWidth().padding(top = 12.dp),
-                            kind = if (can) ButtonKind.PRIMARY else ButtonKind.SOFT, icon = if (gateOk) "hammer" else "lock", enabled = can,
+                            kind = if (can) ButtonKind.PRIMARY else ButtonKind.SOFT, icon = if (gateOk) "hammer" else "lock", enabled = can, cue = app.everley.lifaos.audio.Cue.BREW,
                         )
                     }
                 }

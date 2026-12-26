@@ -8,7 +8,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -71,7 +70,7 @@ private fun colorsFor(kind: ButtonKind, p: LifaPalette, app: Color): ButtonColor
     ButtonKind.NIGHT -> ButtonColors(Color(0x29FFF6DC), Color(0xFFFFF0CF))
 }
 
-/** 點擊共用回饋：木琴音效＋輕震動（設定可關）。 */
+/** 點擊共用回饋：音效＋輕震動（設定可關）。 */
 @Composable
 fun rememberTapFeedback(cue: Cue = Cue.TAP): () -> Unit {
     val ctx = LocalContext.current
@@ -101,7 +100,8 @@ fun NookButton(
     val motion = LifaTheme.motion
     val sc = animateFloatAsState(if (pressed && enabled && motion.enabled) 0.94f else 1f, if (motion.enabled) (if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f)) else tween(0), label = "press")
     val minH = if (big) LifaTheme.sizes.bigTouch else if (small) 36.dp else LifaTheme.sizes.minTouch
-    val feedback = rememberTapFeedback(cue)
+    val ctx = LocalContext.current
+    val snd = if (cue == Cue.TAP) cueFor(icon) else cue
     Row(
         modifier = modifier
             .semantics { contentDescription = text }
@@ -117,7 +117,7 @@ fun NookButton(
                 drawRoundRect(c.bg, size = androidx.compose.ui.geometry.Size(size.width, size.height - lip), cornerRadius = r)
                 if (lip > 0f) drawRoundRect(Color.White.copy(alpha = 0.22f), topLeft = androidx.compose.ui.geometry.Offset(size.height * 0.36f, 4.dp.toPx()), size = androidx.compose.ui.geometry.Size((size.width - size.height * 0.72f).coerceAtLeast(0f), 3.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
             }
-            .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button) { feedback(); onClick() }
+            .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button) { Haptics.tap(ctx); SoundFx.tap(snd) { onClick() } }
             .padding(horizontal = if (big) 24.dp else if (small) 12.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -147,14 +147,14 @@ fun IconCircleButton(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.86f else 1f, if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f), label = "press")
-    val feedback = rememberTapFeedback()
+    val ctx = LocalContext.current
     Box(
         modifier = modifier
             .size(size)
             .scale(s)
             .clip(CircleShape)
             .background(background)
-            .clickable(interactionSource = source, indication = null, role = Role.Button) { feedback(); onClick() }
+            .clickable(interactionSource = source, indication = null, role = Role.Button) { Haptics.tap(ctx); SoundFx.tap(cueFor(icon)) { onClick() } }
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
@@ -187,7 +187,6 @@ fun Chip(
     menu: List<QuickItem> = emptyList(),
 ) {
     val p = LifaTheme.colors
-    val feedback = rememberTapFeedback()
     val source = remember { MutableInteractionSource() }
     val ctx = LocalContext.current
     val bg by animateColorAsState(if (bare) Color.Transparent else if (selected) chipOnColor() else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface, tween(LifaTheme.motion.ms(140)), label = "bg")
@@ -200,7 +199,7 @@ fun Chip(
             .defaultMinSize(minHeight = 38.dp)
             .clip(RoundedCornerShape(50))
             .background(bg)
-            .clickable(interactionSource = source, indication = null, role = Role.Tab) { if (bare) app.everley.lifaos.audio.Haptics.tick(ctx) else feedback(); onClick() }
+            .clickable(interactionSource = source, indication = null, role = Role.Tab) { if (bare) { Haptics.tick(ctx); onClick() } else { Haptics.tap(ctx); SoundFx.tap(Cue.PICK) { onClick() } } }
             .then(if (quick != null) Modifier.quickTouch(quick) else Modifier)
             .padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically,

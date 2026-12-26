@@ -6,7 +6,7 @@ import android.content.ContextWrapper
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -249,7 +249,7 @@ private fun SanctuaryContent(scope: AppScope) {
                     Text("社交電量", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                     Text(if (bat < 20) "宇宙核准閉關中" else "${bat.toInt()}%", style = MaterialTheme.typography.labelLarge, color = p.inkOf(batColor))
                 }
-                Slider(bat, { bat = it }, valueRange = 0f..100f, onValueChangeFinished = { val v = bat.toInt(); vm.exec { setSocialBattery(v) } }, colors = SliderDefaults.colors(thumbColor = batColor, activeTrackColor = batColor))
+                Slider(bat, { bat = it; app.everley.lifaos.audio.SoundFx.slide(it / 100f) }, valueRange = 0f..100f, onValueChangeFinished = { val v = bat.toInt(); vm.exec { setSocialBattery(v) } }, colors = SliderDefaults.colors(thumbColor = batColor, activeTrackColor = batColor))
                 Hint(when { bat < 20 -> "電量很低的時候，不回訊息、不出門、不解釋，都是被允許的。"; bat < 50 -> "留一點電給自己就好，邀約可以溫柔地延後。"; else -> "電量還不錯，想見誰就去見，累了隨時回來。" })
             }
         }
@@ -281,7 +281,7 @@ private fun SanctuaryContent(scope: AppScope) {
                     Text("今天的我：${img?.name ?: "流動中"}", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                     Text("${spectrum.toInt()}", style = MaterialTheme.typography.labelLarge, color = p.ink2)
                 }
-                Slider(spectrum, { spectrum = it }, valueRange = 0f..100f, onValueChangeFinished = { val v = spectrum.toInt(); vm.exec { setGenderSpectrum(v) } },
+                Slider(spectrum, { spectrum = it; app.everley.lifaos.audio.SoundFx.slide(it / 100f) }, valueRange = 0f..100f, onValueChangeFinished = { val v = spectrum.toInt(); vm.exec { setGenderSpectrum(v) } },
                     colors = SliderDefaults.colors(thumbColor = img?.colorHex?.let { hexColor(it) } ?: p.sakura, activeTrackColor = p.sakura))
                 Row(Modifier.fillMaxWidth()) {
                     listOf("柔和陰性", "中性流動", "俐落陽性").forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f), textAlign = TextAlign.Center) }

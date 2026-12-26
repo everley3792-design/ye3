@@ -9,7 +9,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -159,7 +159,7 @@ fun HoldStart(size: Dp, modifier: Modifier = Modifier, label: String = "開始",
                         launch { fill.animateTo(1f, tween(ms, easing = LinearEasing)) }
                         delay(ms.toLong())
                         done = true
-                        Haptics.success(ctx); SoundFx.play(Cue.CHORD)
+                        Haptics.success(ctx); SoundFx.play(Cue.GLOW)
                         onStart()
                         // 外圈歸零；不然下一次只是滑過去碰到，就會馬上開始
                         fill.snapTo(0f)
@@ -193,13 +193,13 @@ fun StartStage(title: String, onClose: () -> Unit, onDone: () -> Unit) {
     val motion = LifaTheme.motion.enabled
     LaunchedEffect(Unit) {
         while (n > 0) {
-            SoundFx.play(Cue.POP); Haptics.stamp(ctx)
+            SoundFx.play(Cue.TURN); Haptics.stamp(ctx)
             if (motion) { pop.snapTo(0.4f); pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 700f)) }
             delay(560); n--
         }
-        if (endAt == 0L) { endAt = System.currentTimeMillis() + 120_000; SoundFx.play(Cue.FANFARE) }
+        if (endAt == 0L) { endAt = System.currentTimeMillis() + 120_000; SoundFx.play(Cue.CLOCK) }
         while (true) { left = endAt - System.currentTimeMillis(); if (left <= 0) break; delay(200) }
-        SoundFx.play(Cue.CHORD); Haptics.success(ctx)
+        SoundFx.play(Cue.R_TIMER); Haptics.success(ctx)
     }
     val view = LocalView.current
     androidx.compose.runtime.DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
@@ -232,7 +232,7 @@ fun DayDoneStage(vm: LifaViewModel, already: Boolean, onClose: () -> Unit) {
     HoldPopups()
     val line = remember { REST_LINES[(TimeUtil.today().toEpochDay() % REST_LINES.size).toInt()] }
     val fade = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { SoundFx.play(Cue.SOFT); if (!already) vm.act("今天先這樣", "moon") { dayDone() }; fade.animateTo(1f, tween(1400)) }
+    LaunchedEffect(Unit) { SoundFx.play(Cue.DAY_END); if (!already) vm.act("今天先這樣", "moon") { dayDone() }; fade.animateTo(1f, tween(1400)) }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         app.everley.lifaos.ui.components.BarsTone(true)
         Box(Modifier.fillMaxSize().background(Color(0xFF2E2A45)).clickable(role = Role.Button, onClick = onClose)) {

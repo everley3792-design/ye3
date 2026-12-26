@@ -21,6 +21,8 @@ class LifaApp : Application() {
         super.onCreate()
         app.everley.lifaos.ui.components.PicStore.init(this)
         app.everley.lifaos.audio.VoiceNotes.init(this)
+        app.everley.lifaos.audio.Soundscape.init(this)
+        app.everley.lifaos.ui.components.Drafts.init(this)
         app.everley.lifaos.data.repository.TeaBook.init(this)
         container = AppContainer(this)
         LifaNotifications.ensureChannels(this)

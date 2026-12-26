@@ -73,7 +73,7 @@ fun RemindScreen(scope: AppScope) {
             val key = Reminders.logId(r, at)
             item(key = key) {
                 Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).clip(RoundedCornerShape(30.dp)).background(p.surface).padding(start = 10.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    QCheck(key in done) { if (key in done) logs.firstOrNull { it.id == key }?.let { vm.delete(it) } else vm.exec { Reminders.done(this, key) } }
+                    QCheck(key in done) { if (key in done) logs.firstOrNull { it.id == key }?.let { vm.delete(it) } else { app.everley.lifaos.audio.SoundFx.play(if (r.tag == "med") app.everley.lifaos.audio.Cue.PILL else app.everley.lifaos.audio.Cue.CHECK); vm.exec { Reminders.done(this, key) } } }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Text((if (at.toLocalDate() < today) "昨天 " else if (at.toLocalDate() > today) "明天 " else "") + "%02d:%02d".format(at.hour, at.minute) + if (r.body.isNotBlank()) "・${r.body}" else "", style = MaterialTheme.typography.labelMedium, color = p.ink2) }
                     LifaIcon(if (r.tag == "med") "pill" else "bell", null, size = 28.dp)

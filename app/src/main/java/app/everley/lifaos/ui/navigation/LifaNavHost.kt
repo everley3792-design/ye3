@@ -20,7 +20,7 @@ import app.everley.lifaos.ui.components.DialogueHost
 import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.theme.LocalAppColor
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -99,16 +99,25 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
     val inApp = route.isNotEmpty() && route != Routes.HOME
     val full = route.startsWith("tea")
 
+    // 從哪一頁跳過來，返回就回到哪一頁，捲到哪也還在；同一格連點兩下不會疊兩層
+    val lastGo = remember { longArrayOf(0L) }
     fun go(r: String) {
-        nav.navigate(r) {
-            popUpTo(Routes.HOME) { saveState = false }
-            launchSingleTop = true
-        }
+        val e = nav.currentBackStackEntry
+        val hubTop = e?.destination?.route == Routes.HUB
+        val now = android.os.SystemClock.uptimeMillis()
+        if (hubTop && now - lastGo[0] < 700 && Routes.hub(e?.arguments?.getString(Routes.ARG_HUB).orEmpty(), e?.arguments?.getString(Routes.ARG_TAB).orEmpty()) == r) return
+        lastGo[0] = now
+        nav.navigate(r) { if (!r.startsWith("hub/")) launchSingleTop = true }
     }
     val goHome: () -> Unit = { nav.popBackStack(Routes.HOME, inclusive = false) }
     val openApp: (String) -> Unit = { id ->
         val r = Routes.resolve(id)
-        if (r == Routes.HOME) goHome() else go(r)
+        when {
+            r == Routes.HOME -> goHome()
+            // 已經在茶話裡：直接翻到那一頁，不要再開一個茶話
+            r.startsWith("tea") && nav.currentBackStackEntry?.destination?.route == Routes.TEA -> app.everley.lifaos.ui.screens.tea.TeaJump.want.value = id.substringAfter('/', "")
+            else -> go(r)
+        }
     }
 
     LaunchedEffect(pendingRoute) {
@@ -142,7 +151,13 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
             }
         }
     }
-    val back: () -> Unit = { if (!nav.popBackStack()) goHome() }
+    // 畫面上的返回鍵和手機的返回手勢走同一條路：先收掉開著的東西，再回上一頁
+    val press = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val back: () -> Unit = { press?.onBackPressed() }
+    val leave: () -> Unit = { if (!nav.popBackStack()) goHome() }
+    LaunchedEffect(route, currentHub, currentApp) {
+        app.everley.lifaos.audio.Soundscape.at(if (full) "tea" else currentHub ?: if (route.startsWith("settings")) "settings" else "home", if (currentHub != null) currentApp else "")
+    }
 
     CompositionLocalProvider(LocalAppColor provides appColor) {
         val cfg = androidx.compose.ui.platform.LocalConfiguration.current
@@ -171,7 +186,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                                     Routes.SETTINGS,
                                     arguments = listOf(navArgument(Routes.ARG_SUB) { type = NavType.StringType; defaultValue = "" }),
                                 ) { e ->
-                                    SettingsScreen(vm, e.arguments?.getString(Routes.ARG_SUB).orEmpty(), onBack = goHome)
+                                    SettingsScreen(vm, e.arguments?.getString(Routes.ARG_SUB).orEmpty(), onBack = back)
                                 }
                                 composable(
                                     Routes.TEA,
@@ -182,7 +197,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                                     LaunchedEffect(Unit) { NavMemory.noteOpen(ctx, "tea"); if (!rang) { rang = true; app.everley.lifaos.audio.SoundFx.app("tea") } }
                                     val sub = entryArgs.arguments?.getString(Routes.ARG_SUB).orEmpty()
                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                                        Box(Modifier.fillMaxHeight().widthIn(max = 640.dp)) { app.everley.lifaos.ui.screens.tea.TeaApp(vm, sub, onExit = back, openApp = openApp) }
+                                        Box(Modifier.fillMaxHeight().widthIn(max = 640.dp)) { app.everley.lifaos.ui.screens.tea.TeaApp(vm, sub, onExit = leave, openApp = openApp) }
                                     }
                                 }
                                 composable(
@@ -194,7 +209,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                                 ) { e ->
                                     val hubId = e.arguments?.getString(Routes.ARG_HUB).orEmpty()
                                     val tab = e.arguments?.getString(Routes.ARG_TAB).orEmpty()
-                                    HubScreen(vm, hubId, tab, openApp, onHome = goHome, onShown = { currentApp = it })
+                                    HubScreen(vm, hubId, tab, openApp, onHome = goHome, onBack = back, onShown = { currentApp = it })
                                 }
                             }
                             if (!full) TimerMiniPill(vm, hidden = currentHub != null && currentApp == "timers", onOpen = { openApp("timers") })
@@ -273,7 +288,7 @@ private fun QuickTxDialog(vm: LifaViewModel, onClose: () -> Unit) {
 
 /** 收納區：App 色膠囊標題＋分頁列（深色是目前這頁），下面是被選中的 App。 */
 @Composable
-private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp: (String) -> Unit, onHome: () -> Unit, onShown: (String) -> Unit) {
+private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp: (String) -> Unit, onHome: () -> Unit, onBack: () -> Unit, onShown: (String) -> Unit) {
     val context = LocalContext.current
     val hub = Hubs.get(hubId)
     val argId = tabArg.substringBefore('/')
@@ -288,6 +303,13 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
         mutableStateOf(argApp.takeIf { a -> apps.any { it.id == a && !it.full } } ?: NavMemory.hubLast(context, hubId).takeIf { a -> apps.any { it.id == a && !it.full } } ?: first.id)
     }
     LaunchedEffect(current) { NavMemory.noteOpen(context, current); onShown(current) }
+    // 從這一區的某個 App 跳去同一區的另一個：返回先回到剛剛那個。自己按分頁切換的不算
+    val trail = rememberSaveable(saver = androidx.compose.runtime.saveable.listSaver<androidx.compose.runtime.snapshots.SnapshotStateList<String>, String>(save = { it.toList() }, restore = { l -> mutableStateListOf<String>().apply { addAll(l) } })) { mutableStateListOf<String>() }
+    fun jump(id: String) { if (id != current) { if (trail.size > 11) trail.removeAt(0); trail.add(current); current = id } }
+    androidx.activity.compose.BackHandler(trail.isNotEmpty()) { current = trail.removeAt(trail.lastIndex) }
+    // 帶進來的子頁（例如「護照／換頭像」）只用一次，回來的時候不會又自己打開
+    var fresh by rememberSaveable { mutableStateOf(true) }
+    val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var rang by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!rang) { rang = true; SoundFx.app(current) } }
     val app = apps.firstOrNull { it.id == current } ?: first
@@ -298,14 +320,14 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
         PadBus.keys.collect { k ->
             val d = if (LifaMessenger.talking.value) 0 else when (k) { PadKey.PREV -> -1; PadKey.NEXT -> 1; else -> 0 }
             val i = tabs.indexOfFirst { it.id == current }
-            if (d != 0 && i >= 0) { val j = (i + d + tabs.size) % tabs.size; SoundFx.step(j); current = tabs[j].id }
+            if (d != 0 && i >= 0) { val j = (i + d + tabs.size) % tabs.size; SoundFx.step(j); trail.clear(); current = tabs[j].id }
         }
     }
     val p = LifaTheme.colors
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(app.header, app.icon, onBack = onHome)
+        ScreenHeader(app.header, app.icon, onBack = onBack)
         if (apps.size > 1) HubTabRow(
-            apps.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, selected = current, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else current = id },
+            apps.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, selected = current, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
             menu = { id ->
                 listOf(
                     QuickItem("放進首頁的資料夾", "folder", p.star) { FolderPick.app = id },
@@ -329,10 +351,13 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
             },
         ) { cur ->
             val a = apps.firstOrNull { it.id == cur } ?: app
-            Box(Modifier.fillMaxSize()) {
-                a.content(
-                    AppScope(vm, open = { id -> if (apps.any { it.id == id && !it.full }) current = id else openApp(id) }, home = onHome, sub = if (cur == argApp) argSub else ""),
-                )
+            // 每個分頁各自記得打到一半的字和捲到哪裡
+            keep.SaveableStateProvider(cur) {
+                val sub = remember { if (cur == argApp && fresh) argSub else "" }
+                LaunchedEffect(Unit) { if (cur == argApp) fresh = false }
+                Box(Modifier.fillMaxSize()) {
+                    a.content(AppScope(vm, open = { id -> if (apps.any { it.id == id && !it.full }) jump(id) else openApp(id) }, home = onHome, sub = sub))
+                }
             }
         }
     }
@@ -384,5 +409,6 @@ private fun PopupHost(vm: LifaViewModel) {
         color = hexColor(top.colorHex),
         gain = top.gain,
         who = top.who,
+        cue = top.cue,
     )
 }

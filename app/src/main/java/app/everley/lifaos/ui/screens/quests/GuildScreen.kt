@@ -13,7 +13,7 @@ import app.everley.lifaos.ui.components.LifaMessenger
 import app.everley.lifaos.ui.screens.common.rewardText
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -341,7 +341,7 @@ fun QuestCard(
                 if (lockReason != null) Text("還鎖著：$lockReason", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
                 else FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (onStarter != null) NookButton("5 分鐘起步", onStarter, kind = ButtonKind.SOFT, icon = "bolt", small = true)
-                    if (q.target > 1) NookButton("+1 進度", onStamp, kind = ButtonKind.SOFT, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.STAMP)
+                    if (q.target > 1) NookButton("+1 進度", onStamp, kind = ButtonKind.SOFT, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.TAP)
                     NookButton("改天再試", onLater, kind = ButtonKind.GHOST, icon = "leaf", small = true)
                     if (onEdit != null) NookButton("編輯", onEdit, kind = ButtonKind.GHOST, icon = "edit", small = true)
                 }

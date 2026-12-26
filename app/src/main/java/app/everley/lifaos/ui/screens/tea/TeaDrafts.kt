@@ -61,7 +61,7 @@ fun TeaDrafts(d: TeaData) {
         if (list.isEmpty()) {
             TeaEmpty("tray", "都看完了", "她想到新的事情時，會再放進來。你生活裡發生的事，也會變成她想說的話。") {
                 Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NookButton("再想三則", { SoundFx.play(Cue.XYLO); d.vm.exec { if (teaMoreDrafts() == 0) LifaMessenger.banner("現在這個時間沒有新的了，晚一點再來", d.meta.name, "tray") } }, kind = ButtonKind.SOFT, icon = "feather")
+                    NookButton("再想三則", { SoundFx.play(Cue.PENCIL); d.vm.exec { if (teaMoreDrafts() == 0) LifaMessenger.banner("現在這個時間沒有新的了，晚一點再來", d.meta.name, "tray") } }, kind = ButtonKind.SOFT, icon = "feather")
                     NookButton("我替她寫", { d.nav.go("compose/her") }, kind = ButtonKind.LEAF, icon = "edit")
                 }
             }
@@ -72,7 +72,7 @@ fun TeaDrafts(d: TeaData) {
             key(list.first().id) { DragPaper(list.first(), d, behind = (list.size - 1).coerceAtMost(2)) { edit = list.first() } }
         }
     }
-    edit?.let { x -> TextEditSheet("她會怎麼說？", x.text, "貼出去", { edit = null }, lines = 4) { t -> SoundFx.play(Cue.CHORD); d.vm.exec { teaApprove(x.id, t) }; edit = null } }
+    edit?.let { x -> TextEditSheet("她會怎麼說？", x.text, "貼出去", { edit = null }, lines = 4) { t -> SoundFx.play(Cue.POST); d.vm.exec { teaApprove(x.id, t) }; edit = null } }
 }
 
 @Composable
@@ -84,7 +84,7 @@ private fun DragPaper(x: SocialPostEntity, d: TeaData, behind: Int, onEdit: () -
     fun leave(right: Boolean) {
         if (gone) return
         gone = true
-        SoundFx.play(if (right) Cue.CHORD else Cue.SOFT)
+        SoundFx.play(if (right) Cue.POST else Cue.SOFT)
         scope.launch {
             off.animateTo(Offset(if (right) 1500f else -1500f, off.value.y + 120f), tween(260))
             d.vm.exec { if (right) teaApprove(x.id) else teaReject(x.id) }

@@ -8,7 +8,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -125,7 +125,7 @@ private fun ColorTab(scope: AppScope, tabs: @Composable () -> Unit) {
         busy = true
         val got = withContext(Dispatchers.IO) { PicStore.load(ctx, u, 1200)?.let { b -> PicStore.saveBitmap(b) to fiveColors(b) } }
         if (got == null) LifaMessenger.banner("這張讀不到，換一張試試", "靈感相機", "camera")
-        else { photo = got.first; now = got.second.mapIndexed { i, h -> "第 ${i + 1} 多的顏色|$h" }; lock = emptySet(); topic = CreateBook.prompts.random(); SoundFx.play(Cue.CHORD) }
+        else { photo = got.first; now = got.second.mapIndexed { i, h -> "第 ${i + 1} 多的顏色|$h" }; lock = emptySet(); topic = CreateBook.prompts.random(); SoundFx.play(Cue.SHUTTER) }
         busy = false
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) fromPhoto(it) }
@@ -152,7 +152,7 @@ private fun ColorTab(scope: AppScope, tabs: @Composable () -> Unit) {
                         Text(CreateBook.jars.getOrNull(i)?.name.orEmpty(), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.width(36.dp)); Text(s.substringBefore('|'), style = MaterialTheme.typography.bodyMedium, color = p.ink)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(22.dp)).background(p.mix(p.star, 0.26f)).clickable(role = Role.Button) { SoundFx.play(Cue.POP); topic = CreateBook.prompts.filter { it != topic }.random() }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(22.dp)).background(p.mix(p.star, 0.26f)).clickable(role = Role.Button) { SoundFx.play(Cue.PAGE); topic = CreateBook.prompts.filter { it != topic }.random() }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     LifaIcon("bulb", null, size = 26.dp); Spacer(Modifier.width(10.dp)); Text("用這五個顏色畫：$topic", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f)); LifaIcon("refresh", "換一題", size = 18.dp, tint = p.ink3)
                 }
             }
@@ -160,7 +160,7 @@ private fun ColorTab(scope: AppScope, tabs: @Composable () -> Unit) {
         item(key = "go") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton(if (lock.isEmpty()) "抽一組顏色" else "留下鎖住的，其他再抽", {
-                    SoundFx.play(Cue.GACHA); photo = ""
+                    SoundFx.play(Cue.SHUFFLE); photo = ""
                     now = CreateBook.jars.mapIndexed { i, j -> if (i in lock && now.size > i) now[i] else j.inks.random().let { "${it.name}|${it.hex}" } }
                     topic = CreateBook.prompts.random()
                 }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "palette", big = true)

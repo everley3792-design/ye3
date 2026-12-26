@@ -7,7 +7,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -154,7 +154,7 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("back", "返回", onClose)
                 Text(w.title.ifBlank { "沒有名字的一張" }, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 10.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                IconCircleButton("star", if (w.fav) "從作品集拿掉" else "放進作品集", { SoundFx.play(Cue.XYLO); vm.save(w.copy(fav = !w.fav)) }, tint = if (w.fav) p.star else p.ink3)
+                IconCircleButton("star", if (w.fav) "從作品集拿掉" else "放進作品集", { SoundFx.play(Cue.PICK); vm.save(w.copy(fav = !w.fav)) }, tint = if (w.fav) p.star else p.ink3)
                 IconCircleButton("edit", "編輯", onEdit, Modifier.padding(start = 6.dp))
             }
             val pager = rememberPagerState { w.images.size.coerceAtLeast(1) }

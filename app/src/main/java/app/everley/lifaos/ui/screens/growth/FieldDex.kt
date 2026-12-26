@@ -4,7 +4,7 @@ package app.everley.lifaos.ui.screens.growth
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -165,7 +165,7 @@ private fun Shelf(scope: AppScope, tabs: @Composable () -> Unit, all: List<Recor
                 val list = all.filter { it.refId == b.id }
                 val n = list.count { it.state == "seen" }
                 val c = hexColor(b.colorHex)
-                LifaCard(accent = c, onClick = { SoundFx.play(Cue.OPEN); onOpen(b.id) }) {
+                LifaCard(accent = c, onClick = { SoundFx.play(Cue.PAGE); onOpen(b.id) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(58.dp, 72.dp).clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp)).background(p.mix(c, 0.55f)), contentAlignment = Alignment.Center) {
                             Box(Modifier.align(Alignment.CenterStart).size(8.dp, 72.dp).background(p.ink.copy(alpha = 0.10f)))

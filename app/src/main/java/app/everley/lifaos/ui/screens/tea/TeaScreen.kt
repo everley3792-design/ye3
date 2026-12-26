@@ -17,7 +17,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,10 +103,16 @@ class TeaNav(start: List<String> = listOf("feed")) {
     val stack = mutableStateListOf<String>().apply { addAll(start) }
     val top: String get() = stack.last()
     var forward by mutableStateOf(true)
-    fun go(r: String) { if (stack.last() != r) { forward = true; stack.add(r) } }
+    /** 打開過幾次寫貼文 */
+    var trips = 0
+        private set
+    fun go(r: String) { if (stack.last() != r) { forward = true; if (r.startsWith("compose")) trips++; stack.add(r) } }
     fun tab(r: String) { forward = true; stack.clear(); if (r != "feed") stack.add("feed"); stack.add(r) }
     fun back(): Boolean { if (stack.size <= 1) return false; forward = false; stack.removeAt(stack.lastIndex); return true }
 }
+
+/** 已經在茶話裡的時候，從通知或搜尋要跳去的那一頁。 */
+object TeaJump { val want = kotlinx.coroutines.flow.MutableStateFlow("") }
 
 private val NavSaver = listSaver<TeaNav, String>(save = { it.stack.toList() }, restore = { TeaNav(it) })
 
@@ -137,7 +143,12 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
     val metaRows = vm.rows("rec_meta") { it.recordDao().observeKind("meta") }
     val meta = remember(metaRows) { TeaMeta(metaRows.firstOrNull { it.id == TEA_META } ?: app.everley.lifaos.data.local.entity.RecordEntity(TEA_META, "meta")) }
     val nav = rememberSaveable(saver = NavSaver) { TeaNav() }
-    LaunchedEffect(sub) { if (sub.isNotBlank()) { nav.tab("feed"); sub.split('+').filter { it != "feed" }.forEach { nav.go(it) } } }
+    fun jump(to: String) { if (to.isNotBlank()) { nav.tab("feed"); to.split('+').filter { it != "feed" }.forEach { nav.go(it) } } }
+    // 帶進來的那一頁只跳一次；從別的 App 返回的時候，停在剛剛看的地方
+    var came by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (!came) { came = true; jump(sub) } }
+    val want by TeaJump.want.collectAsStateWithLifecycle()
+    LaunchedEffect(want) { if (want.isNotBlank()) { jump(want); TeaJump.want.value = "" } }
     LaunchedEffect(Unit) { vm.exec { teaImportDuo(); teaTick() } }
     val her = tulpas.firstOrNull { RainneDay.isRainne(it.name) } ?: tulpas.firstOrNull()
     val cast = remember(player, her) {
@@ -157,12 +168,13 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
             save = { vm.exec { save(it.copy(saved = if (it.saved.isBlank()) "全部" else "")) }; if (it.saved.isBlank()) LifaMessenger.banner("放進小籃子了", "茶話", "basket") },
             share = { post -> vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.ME, postId = post.id, at = TimeUtil.nowIso())) }; nav.go("chat") },
             menu = { menuFor = it }, tag = { nav.go("tag/$it") }, place = { nav.go("place/$it") },
-            approve = { c -> SoundFx.play(Cue.CHORD); vm.exec { teaApproveComment(c.id) } }, reroll = { c -> SoundFx.play(Cue.TAP); vm.exec { teaRerollComment(c.id) } },
+            approve = { c -> SoundFx.play(Cue.COMMENT); vm.exec { teaApproveComment(c.id) } }, reroll = { c -> SoundFx.play(Cue.TURN); vm.exec { teaRerollComment(c.id) } },
             edit = { editC = it }, drop = { c -> vm.exec { delete(c) } },
-            vote = { post, i -> SoundFx.play(Cue.POP); vm.exec { save(if (post.author == TeaWho.HER || post.pollMine != i && post.pollMine < 0) post.copy(pollMine = i) else post.copy(pollHers = i)) } },
+            vote = { post, i -> SoundFx.play(Cue.PICK); vm.exec { save(if (post.author == TeaWho.HER || post.pollMine != i && post.pollMine < 0) post.copy(pollMine = i) else post.copy(pollHers = i)) } },
         )
     }
     val d = TeaData(vm, nav, meta, posts, byPost, messages, act, openApp, onExit)
+    val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     BackHandler { if (!nav.back()) onExit() }
 
     CompositionLocalProvider(LocalCast provides cast) {
@@ -180,7 +192,10 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
                         else if (up) fadeIn(tween(140)).togetherWith(fadeOut(tween(140)) + slideOutVertically(glide) { it / 4 })
                         else { val k = if (nav.forward) 1 else -1; (fadeIn(tween(130)) + slideInHorizontally(glide) { k * it / 7 }).togetherWith(fadeOut(tween(90)) + slideOutHorizontally(glide) { -k * it / 9 }) }
                     },
-                ) { r -> TeaRoute(r, d) }
+                ) { r ->
+                    // 牆捲到哪、打到一半的回覆，翻去別頁再回來都還在；寫貼文的草稿另外存，每次打開都是新的一張
+                    keep.SaveableStateProvider(if (r.startsWith("compose")) "$r#${nav.trips}" else r) { TeaRoute(r, d) }
+                }
                 if (!bare) TeaBar(d)
             }
         }
@@ -241,7 +256,7 @@ private fun BarItem(icon: String, label: String, on: Boolean, onClick: () -> Uni
     val p = LifaTheme.colors
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
-        Modifier.size(62.dp, 56.dp).squish(src, 0.84f).clip(RoundedCornerShape(26.dp)).background(if (on) p.sel else androidx.compose.ui.graphics.Color.Transparent).clickable(src, null, role = Role.Tab) { SoundFx.play(Cue.TAP); onClick() },
+        Modifier.size(62.dp, 56.dp).squish(src, 0.84f).clip(RoundedCornerShape(26.dp)).background(if (on) p.sel else androidx.compose.ui.graphics.Color.Transparent).clickable(src, null, role = Role.Tab) { SoundFx.play(Cue.TAB); onClick() },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         LifaIcon(icon, null, size = 27.dp)
@@ -355,7 +370,7 @@ private fun StoryRow(d: TeaData) {
 @Composable
 private fun StoryDot(label: String, dot: @Composable () -> Unit, onClick: () -> Unit) {
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Column(Modifier.squish(src, 0.9f).clickable(src, null, role = Role.Button) { SoundFx.play(Cue.POP); onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.squish(src, 0.9f).clickable(src, null, role = Role.Button) { SoundFx.play(Cue.STORY); onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
         dot()
         Text(label, style = MaterialTheme.typography.labelMedium, color = LifaTheme.colors.ink2, modifier = Modifier.padding(top = 4.dp))
     }
@@ -408,12 +423,12 @@ private fun TeaPostPage(d: TeaData, id: String) {
     val p = LifaTheme.colors
     val comments = d.comments[id].orEmpty()
     var asHer by rememberSaveable(id) { mutableStateOf(false) }
-    var text by rememberSaveable(id) { mutableStateOf("") }
+    var text by app.everley.lifaos.ui.components.rememberDraft("tea:cmt:$id")
     var stickers by remember { mutableStateOf(false) }
     val live = comments.filter { it.state == TeaState.LIVE && !isFuture(it.at) }
     fun send(t: String, sticker: String = "") {
         if (t.isBlank() && sticker.isBlank()) return
-        SoundFx.play(Cue.POP)
+        SoundFx.play(Cue.COMMENT)
         val now = TimeUtil.nowIso()
         val who = if (asHer) TeaWho.HER else TeaWho.ME
         d.vm.exec {
@@ -457,7 +472,7 @@ private fun CommentRow(c: SocialCommentEntity, d: TeaData, onReply: (String) -> 
             Row(Modifier.padding(start = 8.dp, top = 3.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(teaAgo(c.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
                 Text("回覆", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.clickable { onReply(f.name) })
-                Text(if (c.liked) "已喜歡" else "喜歡", style = MaterialTheme.typography.labelSmall, color = if (c.liked) p.inkOf(p.leaf) else p.ink2, modifier = Modifier.clickable { SoundFx.play(Cue.POP); d.vm.exec { save(c.copy(liked = !c.liked)) } })
+                Text(if (c.liked) "已喜歡" else "喜歡", style = MaterialTheme.typography.labelSmall, color = if (c.liked) p.inkOf(p.leaf) else p.ink2, modifier = Modifier.clickable { SoundFx.play(Cue.LIKE); d.vm.exec { save(c.copy(liked = !c.liked)) } })
                 Text(if (ask) "確定拿掉" else "拿掉", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.clickable { if (ask) d.vm.exec { delete(c) } else ask = true })
             }
         }

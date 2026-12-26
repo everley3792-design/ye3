@@ -217,6 +217,8 @@ fun BreathingHalo(modifier: Modifier = Modifier, color: Color = LifaTheme.colors
     val motion = LifaTheme.motion
     val k = rememberLoop(0f, 1f, 10_000, reverse = false, linear = true, rest = 0.5f)
     val inhale by remember { androidx.compose.runtime.derivedStateOf { k.value < 0.4f } }
+    // 閉著眼睛也跟得上
+    if (showText && motion.enabled) androidx.compose.runtime.LaunchedEffect(inhale) { app.everley.lifaos.audio.SoundFx.play(if (inhale) app.everley.lifaos.audio.Cue.INHALE else app.everley.lifaos.audio.Cue.EXHALE) }
     Box(modifier.size(size).semantics { contentDescription = "呼吸光環，跟著圓圈慢慢吸氣、吐氣" }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val r = this.size.minDimension / 2

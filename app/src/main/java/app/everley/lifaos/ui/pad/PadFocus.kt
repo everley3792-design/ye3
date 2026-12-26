@@ -130,7 +130,7 @@ class PadFocus(private val act: ComponentActivity) {
         if (found) {
             val fresh = ring.shown < 0.02f
             val jump = abs(goal.centerX() - ring.at.centerX()) + abs(goal.centerY() - ring.at.centerY())
-            if (!fresh && jump > 2f * density && ring.settled) { SoundFx.play(Cue.TAP); ring.settled = false }
+            if (!fresh && jump > 2f * density && ring.settled) { SoundFx.play(Cue.FOCUS); ring.settled = false }
             val k = if (fresh || !PadBus.motion) 1f else 1f - exp(-dt * 24f)
             ring.at.set(mix(ring.at.left, goal.left, k), mix(ring.at.top, goal.top, k), mix(ring.at.right, goal.right, k), mix(ring.at.bottom, goal.bottom, k))
             if (jump < 1.5f * density) ring.settled = true
@@ -222,7 +222,7 @@ class PadFocus(private val act: ComponentActivity) {
 
     private fun back(root: View) {
         // 在首頁按 B 不會離開 App，跟掌機一樣
-        if (root === decor && !act.onBackPressedDispatcher.hasEnabledCallbacks()) { SoundFx.play(Cue.SOFT); return }
+        if (root === decor && !act.onBackPressedDispatcher.hasEnabledCallbacks()) { SoundFx.play(Cue.NOPE); return }
         SoundFx.play(Cue.BACK)
         val owner: OnBackPressedDispatcherOwner = if (root === decor) act else root.findViewTreeOnBackPressedDispatcherOwner() ?: act
         owner.onBackPressedDispatcher.onBackPressed()

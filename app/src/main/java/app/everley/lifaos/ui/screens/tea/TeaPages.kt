@@ -6,7 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -162,7 +162,7 @@ fun TeaProfile(d: TeaData, who: String) {
             Text(bioText.ifBlank { "點這裡寫一句自我介紹" }, style = MaterialTheme.typography.bodyMedium, color = if (bioText.isBlank()) p.ink3 else p.ink2, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { bio = true }.padding(6.dp))
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (mine) NookButton("編輯檔案", { d.openApp("passport") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit") else NookButton("傳訊息", { d.nav.go("chat") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "chat")
-                NookButton(if (mine) "看${cast.her.name}的頁面" else "回到我的頁面", { SoundFx.play(Cue.XYLO); d.nav.go(if (mine) "her" else "me") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
+                NookButton(if (mine) "看${cast.her.name}的頁面" else "回到我的頁面", { SoundFx.play(Cue.TAB); d.nav.go(if (mine) "her" else "me") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
             }
             if (!mine) d.vm.rows("rec_herwear") { it.recordDao().observeKind("herwear") }.firstOrNull { it.id == d.meta.r.d("wear") }?.let { w ->
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(f.color, 0.18f)).clickable { d.nav.go("corner/closet") }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -178,7 +178,7 @@ fun TeaProfile(d: TeaData, who: String) {
             Row(Modifier.sideScroll().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 highlights.forEach { (name, l) ->
                     val c = l.maxBy { it.at }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { SoundFx.play(Cue.POP); d.nav.go("story/hl:$name") }) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { SoundFx.play(Cue.STORY); d.nav.go("story/hl:$name") }) {
                         Box(Modifier.size(70.dp).clip(CircleShape).background(p.surface).padding(4.dp).clip(CircleShape)) { if (c.images.isNotEmpty()) Pic(c.images.first(), Modifier.fillMaxSize(), edge = 220) else Box(Modifier.fillMaxSize().background(hexColor(c.bg.ifBlank { "#FFE9A8" })), contentAlignment = Alignment.Center) { Text(c.text.take(1), style = MaterialTheme.typography.titleLarge, color = Color(0xFF5B4636)) } }
                         Text(name, style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
@@ -247,7 +247,7 @@ fun TeaForms(d: TeaData) {
     edit?.let { i ->
         val a = byQ["f$i"]
         TextEditSheet(all[i][1], a?.body.orEmpty(), "收好", { edit = null }, lines = 4) { t ->
-            SoundFx.play(Cue.CHORD)
+            SoundFx.play(Cue.SAVE)
             d.vm.exec { save((a ?: RecordEntity("form_$i", Rec.FORM, title = all[i][1], refId = "f$i", tag = all[i][0], at = TimeUtil.nowIso())).copy(body = t.trim())); if (a == null) teaCompany(2) }
             edit = null
         }
@@ -315,7 +315,7 @@ fun TeaSettings(d: TeaData) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("${her.name}的話怎麼出現", style = MaterialTheme.typography.titleMedium, color = p.ink)
             listOf(Triple("review", "先給我看過", "草稿放在草稿匣，你點頭才貼出去。"), Triple("auto", "直接貼出來", "App 照她的設定挑一句，自動貼文、留言、回私訊，會標示是擬的。"), Triple("self", "全部由我寫", "App 不擬稿，只有你替她寫的才會出現。")).forEach { (k, t, s) ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (m.mode == k) p.sel else p.surface).clickable { SoundFx.play(Cue.XYLO); d.vm.exec { teaSet("mode" to k) } }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (m.mode == k) p.sel else p.surface).clickable { SoundFx.play(Cue.PICK); d.vm.exec { teaSet("mode" to k) } }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text(t, style = MaterialTheme.typography.titleSmall, color = if (m.mode == k) p.onStar else p.ink); Text(s, style = MaterialTheme.typography.bodySmall, color = if (m.mode == k) p.onStar else p.ink2) }
                     if (m.mode == k) LifaIcon("check", "目前的選擇", size = 26.dp)
                 }

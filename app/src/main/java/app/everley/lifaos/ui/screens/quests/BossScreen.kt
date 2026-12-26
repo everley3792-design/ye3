@@ -8,7 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -210,6 +210,7 @@ fun BossScreen(scope: AppScope) {
                 val m = v.int("min"); val n = v.str("note")
                 vm.exec {
                     val hit = manualBossHit(m, n)
+                    if (hit != null) app.everley.lifaos.audio.SoundFx.play(if (hit.defeated) app.everley.lifaos.audio.Cue.BOSS_DOWN else if (hit.crit) app.everley.lifaos.audio.Cue.HIT_BIG else app.everley.lifaos.audio.Cue.HIT)
                     if (hit != null) LifaMessenger.banner(if (hit.defeated) "擊敗了 ${hit.bossName}！" else "${hit.bossName} 受到 ${hit.damage} 點傷害${if (hit.crit) "（會心一擊！）" else ""}", "Boss 討伐", "sword")
                 }
                 null

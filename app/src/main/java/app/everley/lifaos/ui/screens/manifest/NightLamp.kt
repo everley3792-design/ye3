@@ -9,7 +9,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -170,7 +170,7 @@ internal fun LampTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 else Terrarium(lamp.at, seen.keys, n, (min % 45) / 45f, Modifier.fillMaxWidth().aspectRatio(1.15f).clip(RoundedCornerShape(28.dp)))
                 Text(if (lamp == null) "睡眠小燈" else if (n == 0) "剛冒出第一顆頭" else "長了 $n 朵", style = MaterialTheme.typography.headlineSmall, color = if (lamp != null) Color(0xFFFFE9B8) else p.ink, modifier = Modifier.padding(start = 6.dp, top = 12.dp))
                 Text(if (lamp == null) "開燈、放下手機，蘑菇就會自己長。半夜拿起來看，也不會少一朵。" else "燈開了 ${hours(min)}" + if (n in 1..11) "，再 ${45 - min % 45} 分鐘長下一朵" else if (n >= 12) "，床邊已經是一片森林" else "，放下手機就好", style = MaterialTheme.typography.bodyMedium, color = if (lamp != null) Color(0xFFC9CFF6) else p.ink2, modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 12.dp))
-                if (lamp == null) NookButton("開燈，去睡", { SoundFx.play(Cue.SOFT); vm.exec { lampOn() }; stage = true }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon", big = true)
+                if (lamp == null) NookButton("開燈，去睡", { SoundFx.play(Cue.LAMP_ON); vm.exec { lampOn() }; stage = true }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon", big = true)
                 else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("回去睡", { stage = true }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "moon")
                     NookButton(if (n > 0) "起床，收蘑菇" else "關燈", { vm.exec { val r = lampCollect(); if (r != null && r.kinds.isNotEmpty()) got = r } }, Modifier.weight(1.2f), kind = if (n > 0) ButtonKind.STAR else ButtonKind.NIGHT, icon = if (n > 0) "mushroom" else "lamp")

@@ -11,7 +11,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -198,7 +198,7 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
     val draft = comments.firstOrNull { it.state == TeaState.DRAFT }
     fun like(force: Boolean) {
         if (force && post.likedMe) { pop++; return }
-        if (!post.likedMe) { pop++; SoundFx.play(Cue.POP); Haptics.stamp(ctx) } else SoundFx.play(Cue.BACK)
+        if (!post.likedMe) { pop++; SoundFx.play(Cue.LIKE); Haptics.stamp(ctx) } else SoundFx.play(Cue.UNLIKE)
         act.like(post)
     }
     Box(modifier.fillMaxWidth()) {
@@ -229,7 +229,7 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
                 TeaIcon("chat", "留言") { act.open(post.id) }
                 TeaIcon("send", "傳給她看", mono = true) { act.share(post) }
                 Spacer(Modifier.weight(1f))
-                TeaIcon("basket", if (post.saved.isBlank()) "收藏" else "已收藏", dim = post.saved.isBlank()) { SoundFx.play(Cue.XYLO); act.save(post) }
+                TeaIcon("basket", if (post.saved.isBlank()) "收藏" else "已收藏", dim = post.saved.isBlank()) { SoundFx.play(Cue.BASKET); act.save(post) }
             }
             Column(Modifier.padding(horizontal = 16.dp)) {
                 val likers = listOfNotNull(cast.me.name.takeIf { post.likedMe && post.author != TeaWho.ME }, cast.her.name.takeIf { post.likedHer && post.author != TeaWho.HER })
@@ -372,7 +372,7 @@ fun SpeakerSwitch(asHer: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
     val p = LifaTheme.colors
     val r by animateFloatAsState(if (asHer) 180f else 0f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow), label = "flip")
     Box(
-        modifier.size(size + 8.dp).clip(CircleShape).background(p.mix(if (asHer) cast.her.color else p.sakura, 0.4f)).clickable(role = Role.Button) { SoundFx.play(Cue.XYLO); onChange(!asHer) }
+        modifier.size(size + 8.dp).clip(CircleShape).background(p.mix(if (asHer) cast.her.color else p.sakura, 0.4f)).clickable(role = Role.Button) { SoundFx.play(Cue.STORY); onChange(!asHer) }
             .semantics { contentDescription = "現在是${if (asHer) cast.her.name else cast.me.name}在說話，點一下換人" }.graphicsLayer { rotationY = r; cameraDistance = 12f * density },
         contentAlignment = Alignment.Center,
     ) { Box(Modifier.graphicsLayer { rotationY = if (r > 90f) 180f else 0f }) { FaceDot(if (r > 90f) cast.her else cast.me, size) } }

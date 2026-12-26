@@ -5,7 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -140,7 +140,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
     var ids by rememberSaveable { mutableStateOf(listOf<String>()) }
     var turn by rememberSaveable { mutableIntStateOf(0) }
     var done by remember { mutableStateOf<RecordEntity?>(null) }
-    fun go() { ids = draw(dishes, fridge, cost, pw, filter, ids.toSet()).map { it.id }; turn++; SoundFx.play(Cue.GACHA); if (ids.isEmpty()) app.everley.lifaos.ui.components.LifaMessenger.banner("這個條件沒有東西，換一個試試", "今天吃什麼", "rice") }
+    fun go() { ids = draw(dishes, fridge, cost, pw, filter, ids.toSet()).map { it.id }; turn++; SoundFx.play(Cue.DISH); if (ids.isEmpty()) app.everley.lifaos.ui.components.LifaMessenger.banner("這個條件沒有東西，換一個試試", "今天吃什麼", "rice") }
     val soon = fridge.filter { (daysLeft(it) ?: 99L) in 0L..3L }.sortedBy { daysLeft(it) }
 
     ScreenList {
@@ -181,7 +181,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
                                 Text(d.title, style = MaterialTheme.typography.titleLarge, color = p.ink)
                                 Text("${price(d)}・${effort(d)}", style = MaterialTheme.typography.labelMedium, color = p.ink2)
                             }
-                            NookButton("吃這個", { SoundFx.play(Cue.STAMP); vm.save(RecordEntity(FOOD_NOW, "meta", refId = d.id, at = TimeUtil.nowIso())); ids = emptyList() }, kind = ButtonKind.LEAF, small = true)
+                            NookButton("吃這個", { SoundFx.play(Cue.DISH); vm.save(RecordEntity(FOOD_NOW, "meta", refId = d.id, at = TimeUtil.nowIso())); ids = emptyList() }, kind = ButtonKind.LEAF, small = true)
                         }
                         val line = when { urgent.isNotEmpty() -> "剛好用掉快到期的${urgent.joinToString("、") { it.title }}"; have.isNotEmpty() && lack.isEmpty() -> "材料家裡都有"; have.isNotEmpty() -> "家裡有${have.joinToString("、")}，還差${lack.joinToString("、")}"; else -> d.body }
                         if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = if (urgent.isNotEmpty()) p.inkOf(p.coral) else p.ink2, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
@@ -270,7 +270,7 @@ private fun FridgeTab(scope: AppScope, tabs: @Composable () -> Unit, onDraw: () 
                 Text("放進去", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     LivingBook.stocks.take(if (more) 99 else 10).forEach { s ->
-                        Chip(s.name, false, { SoundFx.play(Cue.POP); vm.save(RecordEntity(TimeUtil.newId("fr"), KitRec.FRIDGE, title = s.name, tag = s.where, until = TimeUtil.today().plusDays(s.days.toLong()).toString(), at = TimeUtil.nowIso()).with("icon" to s.icon, "guess" to "1"), s.name) }, icon = s.icon)
+                        Chip(s.name, false, { SoundFx.play(Cue.FRIDGE); vm.save(RecordEntity(TimeUtil.newId("fr"), KitRec.FRIDGE, title = s.name, tag = s.where, until = TimeUtil.today().plusDays(s.days.toLong()).toString(), at = TimeUtil.nowIso()).with("icon" to s.icon, "guess" to "1"), s.name) }, icon = s.icon)
                     }
                     Chip(if (more) "收起來" else "更多", false, { more = !more }, icon = "dots")
                     Chip("自己寫", false, { edit = RecordEntity(TimeUtil.newId("fr"), KitRec.FRIDGE, tag = "冷藏", until = TimeUtil.today().plusDays(7).toString(), at = TimeUtil.nowIso()) }, icon = "edit")
@@ -290,7 +290,7 @@ private fun FridgeTab(scope: AppScope, tabs: @Composable () -> Unit, onDraw: () 
                         Text(f.tag + if ((d ?: 0) < 0) "・看一看、聞一聞，不確定就丟掉" else "", style = MaterialTheme.typography.labelSmall, color = p.ink2)
                     }
                     TagChip(leftText(d), accent = c)
-                    NookButton("用完", { SoundFx.play(Cue.STAMP); vm.delete(f) }, Modifier.padding(start = 8.dp), kind = ButtonKind.SOFT, small = true)
+                    NookButton("用完", { SoundFx.play(Cue.BASKET); vm.delete(f) }, Modifier.padding(start = 8.dp), kind = ButtonKind.SOFT, small = true)
                 }
             }
         }
@@ -325,7 +325,7 @@ private fun MenuTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 ListRow(
                     d.title + if (d.state == "off") "（不抽）" else "", subtitle = listOf(price(d), effort(d), d.d("times").takeIf { it.isNotBlank() }?.let { "吃過 $it 次" }.orEmpty()).filter { it.isNotBlank() }.joinToString("・"),
                     icon = d.d("icon").ifBlank { "rice" }, onClick = { edit = d },
-                    trailing = { LifaIcon("heart", if (d.fav) "取消愛吃" else "愛吃", Modifier.clip(CircleShape).clickable { SoundFx.play(Cue.POP); vm.save(d.copy(fav = !d.fav)) }.padding(9.dp), size = 22.dp, tint = if (d.fav) p.ink else p.ink3) },
+                    trailing = { LifaIcon("heart", if (d.fav) "取消愛吃" else "愛吃", Modifier.clip(CircleShape).clickable { SoundFx.play(Cue.LIKE); vm.save(d.copy(fav = !d.fav)) }.padding(9.dp), size = 22.dp, tint = if (d.fav) p.ink else p.ink3) },
                 )
             }
         }

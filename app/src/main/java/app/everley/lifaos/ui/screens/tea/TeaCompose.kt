@@ -14,7 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,7 +82,13 @@ import app.everley.lifaos.ui.components.DoodleDialog
 import app.everley.lifaos.ui.components.Portrait
 import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.DraftNote
+import app.everley.lifaos.ui.components.Drafts
 import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.ui.components.int
+import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.num
+import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.Pic
 import app.everley.lifaos.ui.components.PicStore
@@ -172,6 +178,22 @@ fun TeaCompose(d: TeaData, arg: String) {
     var busy by remember { mutableStateOf(false) }
     var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
 
+    // 寫到一半離開，下次打開接著寫；貼出去或按「重新寫」才清掉
+    val draft = "tea:compose:$arg"
+    var came by rememberSaveable { mutableStateOf(false) }
+    var again by rememberSaveable { mutableStateOf(false) }
+    fun fill(m: Map<String, Any?>) {
+        text = m.str("text"); pics = m.list("pics"); bg = m.str("bg").ifBlank { "#FFE9A8" }; filter = m.int("filter").coerceIn(0, TEA_FILTERS.lastIndex); place = m.str("place"); mood = m.str("mood")
+        people = m.list("people"); tags = m.str("tags"); stickers = m.list("stickers"); poll = m.list("poll"); extra = m.str("extra"); card = m.str("card")
+        temp = if (m["temp"] == null) 60f else m.num("temp").toFloat()
+    }
+    LaunchedEffect(Unit) {
+        if (!came) { came = true; if (arg != "share" && text.isBlank() && pics.isEmpty()) Drafts.get(draft).takeIf { it.isNotEmpty() }?.let { fill(it); again = true } }
+        androidx.compose.runtime.snapshotFlow {
+            mapOf<String, Any?>("text" to text, "pics" to pics, "bg" to bg, "filter" to filter.toDouble(), "place" to place, "mood" to mood, "people" to people, "tags" to tags, "stickers" to stickers, "poll" to poll, "extra" to extra, "card" to card, "temp" to temp.toDouble())
+        }.collect { m -> if (!busy) Drafts.put(draft, if (text.isBlank() && pics.isEmpty() && stickers.isEmpty() && card.isBlank()) emptyMap() else m) }
+    }
+
     LaunchedEffect(Unit) { if (arg == "share") { val (t, l) = TeaShare.take(); if (t.isNotBlank() && text.isBlank()) text = t; if (l.isNotEmpty() && pics.isEmpty()) pics = l } }
     fun take(list: List<Uri>) { scope.launch { busy = true; val got = withContext(Dispatchers.IO) { list.mapNotNull { PicStore.save(ctx, it) } }; pics = (pics + got).take(if (kind == "story") 1 else 10).ifEmpty { pics }; if (kind == "story" && got.isNotEmpty()) pics = got.take(1); busy = false } }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { if (it.isNotEmpty()) take(it) }
@@ -193,8 +215,9 @@ fun TeaCompose(d: TeaData, arg: String) {
                 poll = if (extra == "poll") poll.map { it.trim() }.filter { it.isNotBlank() }.takeIf { it.size >= 3 }.orEmpty() else emptyList(), stickers = stickers,
                 state = TeaState.LIVE, source = if (asHer) "proxy" else "me", seen = true, at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "",
             )
+            Drafts.clear(draft)
             d.vm.exec { save(post); if (asHer) teaCompany(2) else if (kind == "post") teaReact(post) }
-            SoundFx.play(Cue.FANFARE)
+            SoundFx.play(Cue.POST)
             if (!asHer && TeaBook.needsCare(post.text)) careAsk(ctx, d.openApp)
             d.nav.tab("feed")
         }
@@ -210,6 +233,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                     Text(if (asHer) "你代她寫，會算進陪伴時間" else "點頭像可以換成她", style = MaterialTheme.typography.labelSmall, color = p.ink3)
                 }
             }
+            if (again) DraftNote("重新寫") { fill(emptyMap()); Drafts.clear(draft); again = false }
             SegTabs(listOf(ChipOption("post", "貼文"), ChipOption("story", "限時動態")), kind, { kind = it; if (it == "story") pics = pics.take(1) })
 
             // 預覽
@@ -263,7 +287,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                     "poll" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { (0 until maxOf(3, poll.size)).forEach { i -> TeaField(poll.getOrElse(i) { "" }, { v -> poll = List(maxOf(3, poll.size)) { k -> if (k == i) v else poll.getOrElse(k) { "" } } }, if (i == 0) "問題" else "選項 $i", Modifier.fillMaxWidth()) } }
                     "ask" -> TeaField(poll.firstOrNull().orEmpty(), { poll = listOf(it) }, "想問什麼", Modifier.fillMaxWidth())
                     "count" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { TeaField(poll.getOrElse(0) { "" }, { poll = listOf(it, poll.getOrElse(1) { "" }) }, "在等什麼？", Modifier.fillMaxWidth()); TeaField(poll.getOrElse(1) { "" }, { poll = listOf(poll.getOrElse(0) { "" }, it) }, "日期，例如 2027-04-15", Modifier.fillMaxWidth()) }
-                    "temp" -> Slider(temp, { temp = it }, valueRange = 0f..100f, colors = SliderDefaults.colors(thumbColor = p.coral, activeTrackColor = p.coral, inactiveTrackColor = p.surface2))
+                    "temp" -> Slider(temp, { temp = it; app.everley.lifaos.audio.SoundFx.slide(it / 100f) }, valueRange = 0f..100f, colors = SliderDefaults.colors(thumbColor = p.coral, activeTrackColor = p.coral, inactiveTrackColor = p.surface2))
                 }
             } else {
                 Label("在哪裡")
@@ -334,7 +358,7 @@ private fun BringSheet(d: TeaData, onDismiss: () -> Unit, onPick: (Bring) -> Uni
         androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().height(430.dp).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(list.size) { i ->
                 val b = list[i]
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.surface).clickable { SoundFx.play(Cue.POP); onPick(b) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.surface).clickable { SoundFx.play(Cue.PICK); onPick(b) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Portrait(b.pic, size = 54.dp, shape = RoundedCornerShape(16.dp), background = p.surface2) { LifaIcon(b.icon, null, size = 32.dp) }
                     Spacer(Modifier.width(12.dp)); Column { Text(b.title, style = MaterialTheme.typography.titleSmall, color = p.ink); Text(b.sub, style = MaterialTheme.typography.labelSmall, color = p.ink3) }
                 }

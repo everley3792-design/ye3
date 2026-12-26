@@ -122,7 +122,7 @@ fun CropDialog(uri: Uri, aspect: Float, round: Boolean, onDone: (String) -> Unit
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 LifaIcon("image", null, tint = Color.White.copy(alpha = 0.7f))
-                Slider(zoom, { zoom = it }, Modifier.weight(1f), valueRange = 1f..6f, colors = SliderDefaults.colors(thumbColor = Color(0xFFFFDD57), activeTrackColor = Color(0xFFFFDD57), inactiveTrackColor = Color(0x55FFF6DC)))
+                Slider(zoom, { zoom = it; app.everley.lifaos.audio.SoundFx.slide((it - 1f) / 5f) }, Modifier.weight(1f), valueRange = 1f..6f, colors = SliderDefaults.colors(thumbColor = Color(0xFFFFDD57), activeTrackColor = Color(0xFFFFDD57), inactiveTrackColor = Color(0x55FFF6DC)))
                 IconCircleButton("refresh", "轉 90 度", { turns++ }, tint = Color(0xFF5B4636), background = Color(0xFFFFF6DC))
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

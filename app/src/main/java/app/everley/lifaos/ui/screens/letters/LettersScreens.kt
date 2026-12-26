@@ -15,7 +15,8 @@ import app.everley.lifaos.ui.components.SegTabs
 import app.everley.lifaos.data.local.entity.OmikujiSlipEntity
 import app.everley.lifaos.data.local.entity.MailLetterEntity
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.catchTaps
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -144,7 +145,7 @@ fun MailboxScreen(scope: AppScope) {
                     val n = npcs.firstOrNull { it.id == l.npcId }
                     ListRow(
                         l.subject, subtitle = "${n?.name ?: l.fromName.ifBlank { "夥伴" }}・${TimeUtil.friendly(l.at)}", icon = letterIcon(l.kind), iconTint = n?.colorHex?.let { hexColor(it).calmer() } ?: p.sakura,
-                        onClick = { open = l.id; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.OPEN); if (!l.read) { val id = l.id; vm.exec { readLetter(id) } } },
+                        onClick = { open = l.id; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.PAGE); if (!l.read) { val id = l.id; vm.exec { readLetter(id) } } },
                         trailing = { if (!l.read) Box(Modifier.size(12.dp).clip(RoundedCornerShape(6.dp)).background(p.coral)) else if (l.reply.isNotBlank()) LifaIcon("send", "已回信", size = 16.dp, tint = p.ink3) else LifaIcon("chev", null, size = 18.dp, tint = p.ink3) },
                     )
                 }
@@ -267,12 +268,12 @@ private fun NpcAvatar(n: MailNpcEntity, on: Boolean, unread: Boolean, onClick: (
 private fun LetterSheet(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, onReply: (String) -> Unit) {
     val p = LifaTheme.colors
     val c = n?.colorHex?.let { hexColor(it).calmer() } ?: p.sakura
-    var own by remember(l.id) { mutableStateOf(false) }
-    var text by remember(l.id) { mutableStateOf("") }
+    var text by app.everley.lifaos.ui.components.rememberDraft("mail:${l.id}")
+    var own by remember(l.id) { mutableStateOf(text.isNotBlank()) }
     StageOverlay(onClose) {
         val rule = p.mix(c, 0.22f)
         Column(
-            Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(max = 600.dp).clip(RoundedCornerShape(26.dp)).background(p.paper).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
+            Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(max = 600.dp).clip(RoundedCornerShape(26.dp)).background(p.paper).catchTaps()
                 .border(4.dp, p.mix(c, 0.5f), RoundedCornerShape(26.dp)).verticalScroll(rememberScrollState()).padding(22.dp),
         ) {
             Hint("${n?.name ?: l.fromName.ifBlank { "夥伴" }}・${TimeUtil.friendly(l.at)}")
@@ -286,12 +287,12 @@ private fun LetterSheet(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> U
             if (l.reply.isNotBlank()) Text("你回了：${l.reply}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
             else if (l.kind != "word") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("謝謝你，我收到了", "我會好好的", "我也想你").forEach { t -> NookButton(t, { onReply(t); onClose() }, kind = ButtonKind.SOFT, small = true, cue = app.everley.lifaos.audio.Cue.POP) }
+                    listOf("謝謝你，我收到了", "我會好好的", "我也想你").forEach { t -> NookButton(t, { onReply(t); onClose() }, kind = ButtonKind.SOFT, small = true, cue = app.everley.lifaos.audio.Cue.MSG_OUT) }
                     NookButton("自己寫", { own = !own }, kind = ButtonKind.GHOST, icon = "feather", small = true)
                 }
                 if (own) {
-                    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 2, label = { Text("回信") })
-                    NookButton("寄出", { onReply(text.trim()); onClose() }, Modifier.padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "send", enabled = text.isNotBlank())
+                    OutlinedTextField(text, { app.everley.lifaos.audio.SoundFx.type(); text = it }, Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 2, label = { Text("回信") })
+                    NookButton("寄出", { onReply(text.trim()); text = ""; onClose() }, Modifier.padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "send", enabled = text.isNotBlank())
                 }
             }
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -331,7 +332,7 @@ fun ChronicleScreen(scope: AppScope) {
         item { SegTabs(listOf(ChipOption("week", "週報"), ChipOption("month", "月報"), ChipOption("year", "年報")), kind, { kind = it }) }
         item {
             val label = when (kind) { "month" -> "本月"; "year" -> "今年"; else -> "本週" }
-            NookButton("翻開${label}的冒險紀", { vm.exec { generateChronicle(kind); LifaMessenger.banner("詩人寫好了，你今天也值得被好好記錄", "吟遊詩人", "scroll") } }, Modifier.fillMaxWidth(), icon = "scroll", big = true, cue = app.everley.lifaos.audio.Cue.OPEN)
+            NookButton("翻開${label}的冒險紀", { vm.exec { generateChronicle(kind); LifaMessenger.banner("詩人寫好了，你今天也值得被好好記錄", "吟遊詩人", "scroll") } }, Modifier.fillMaxWidth(), icon = "scroll", big = true, cue = app.everley.lifaos.audio.Cue.PAGE)
         }
         if (mine.isEmpty()) item { EmptyState("還沒有這一類的紀錄，按上面的按鈕讓詩人寫一篇。", icon = "scroll") }
         mine.firstOrNull()?.let { c -> item(key = c.id) { ChronCard(c, true) { vm.delete(c) } } }

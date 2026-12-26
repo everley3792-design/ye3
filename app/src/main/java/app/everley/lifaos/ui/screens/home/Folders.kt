@@ -5,7 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -121,7 +121,7 @@ private fun FolderTile(f: RecordEntity, tile: Dp, modifier: Modifier, onOpen: ()
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val quick = rememberQuick(f.title, menu, common = false)
     Column(
-        modifier.quickDraw(quick).squish(src, 0.92f).clickable(src, null, role = Role.Button) { SoundFx.play(Cue.POP); onOpen() }.quickTouch(quick)
+        modifier.quickDraw(quick).squish(src, 0.92f).clickable(src, null, role = Role.Button) { SoundFx.play(Cue.FOLD_OPEN); onOpen() }.quickTouch(quick)
             .semantics(mergeDescendants = true) { contentDescription = "資料夾 ${f.title}" }.padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -184,7 +184,7 @@ fun FolderEditor(vm: LifaViewModel, f: RecordEntity, isNew: Boolean, onClose: ()
         Text(if (isNew) "新的資料夾" else "改資料夾", style = MaterialTheme.typography.titleLarge, color = p.ink)
         TeaField(name, { name = it.take(10) }, "名字，例如「早上」", Modifier.fillMaxWidth().padding(vertical = 10.dp))
         Row(Modifier.sideScroll().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FOLDER_COLORS.forEach { h -> Box(Modifier.size(38.dp).clip(CircleShape).background(hexColor(h)).then(if (h == color) Modifier.border(4.dp, p.sel2, CircleShape) else Modifier).clickable { color = h; SoundFx.play(Cue.TAP) }.semantics { contentDescription = "顏色" }) }
+            FOLDER_COLORS.forEach { h -> Box(Modifier.size(38.dp).clip(CircleShape).background(hexColor(h)).then(if (h == color) Modifier.border(4.dp, p.sel2, CircleShape) else Modifier).clickable { color = h; SoundFx.play(Cue.PICK) }.semantics { contentDescription = "顏色" }) }
         }
         Text("放了 ${apps.size} 個，照點的順序排。", style = MaterialTheme.typography.labelMedium, color = p.ink2)
         LazyColumn(Modifier.heightIn(max = 340.dp).fillMaxHeight(0.5f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

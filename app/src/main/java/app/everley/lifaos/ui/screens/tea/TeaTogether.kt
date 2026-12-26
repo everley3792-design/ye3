@@ -3,7 +3,7 @@ package app.everley.lifaos.ui.screens.tea
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,7 +105,7 @@ private fun PickDo(d: TeaData) {
             item(span = { GridItemSpan(maxLineSpan) }) { Text("選一件事，${her.name}會在旁邊做同一件。做多少都算。", style = MaterialTheme.typography.bodyMedium, color = p.ink2) }
             items(TEA_DOS, key = { it.id }) { x ->
                 val on = x.id == sel
-                Column(Modifier.clip(RoundedCornerShape(24.dp)).background(if (on) p.sel else p.surface).clickable { SoundFx.play(Cue.POP); sel = x.id }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.clip(RoundedCornerShape(24.dp)).background(if (on) p.sel else p.surface).clickable { SoundFx.play(Cue.PICK); sel = x.id }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Pic("art:${x.art}", Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(19.dp)), edge = 220)
                     Text(x.name, style = MaterialTheme.typography.titleSmall, color = if (on) p.onStar else p.ink, modifier = Modifier.padding(vertical = 6.dp))
                 }
@@ -120,7 +120,7 @@ private fun PickDo(d: TeaData) {
         }
         NookButton("坐下來", {
             val x = TEA_DOS.first { it.id == sel }
-            SoundFx.play(Cue.OPEN)
+            SoundFx.play(Cue.TEA)
             if (noise) NoisePlayer.play(x.noise)
             app.everley.lifaos.worker.PingReceiver.at(ctx, "together", System.currentTimeMillis() + min * 60_000L, "$min 分鐘到了", "想繼續就繼續，想停也可以。", "tea/together")
             d.vm.exec { teaSet("liveStart" to TimeUtil.nowIso(), "liveMin" to min.toString(), "liveAct" to x.id) }
@@ -183,7 +183,7 @@ private fun Finish(d: TeaData, act: TeaDo, minutes: Int) {
     var text by rememberSaveable { mutableStateOf("") }
     fun close(post: Boolean) {
         NoisePlayer.stop()
-        SoundFx.play(Cue.CHORD)
+        SoundFx.play(Cue.GLOW)
         val now = TimeUtil.nowIso()
         d.vm.act("和${cast.her.name}一起${act.name} $minutes 分鐘", "two") {
             teaSet("liveStart" to "", "liveMin" to "", "liveAct" to "")

@@ -5,7 +5,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -173,7 +173,7 @@ fun GuideBar(inApp: Boolean, onBack: () -> Unit, onRing: () -> Unit, onHome: () 
     Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK) else GuideKey("A", "開啟", null)
         Spacer(Modifier.weight(1f))
-        GuideKey("Y", "工具輪", onRing, cue = Cue.POP)
+        GuideKey("Y", "工具輪", onRing, cue = Cue.TURN)
         Spacer(Modifier.width(6.dp))
         if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", onEscape)
     }
@@ -254,7 +254,7 @@ fun SideDock(
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK)
-            GuideKey("Y", "工具", onRing, cue = Cue.POP)
+            GuideKey("Y", "工具", onRing, cue = Cue.TURN)
             if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", { open("escape") })
         }
     }
@@ -271,13 +271,13 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
     val motion = LifaTheme.motion
     var sel by remember { mutableIntStateOf(0) }
     var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true; SoundFx.play(Cue.POP) }
+    LaunchedEffect(Unit) { shown = true; SoundFx.play(Cue.RING) }
     androidx.activity.compose.BackHandler { onClose() }
     val byPad = padMode()
     PadGrip { m ->
         when (m) {
-            PadMove.NEXT -> { sel = (sel + 1) % items.size.coerceAtLeast(1); SoundFx.play(Cue.TAP) }
-            PadMove.PREV -> { sel = (sel - 1 + items.size) % items.size.coerceAtLeast(1); SoundFx.play(Cue.TAP) }
+            PadMove.NEXT -> { sel = (sel + 1) % items.size.coerceAtLeast(1); SoundFx.play(Cue.TURN) }
+            PadMove.PREV -> { sel = (sel - 1 + items.size) % items.size.coerceAtLeast(1); SoundFx.play(Cue.TURN) }
             PadMove.OK -> { onClose(); items.getOrNull(sel)?.action?.invoke() }
             PadMove.BACK -> { SoundFx.play(Cue.BACK); onClose() }
         }
@@ -301,7 +301,7 @@ fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
                     Modifier.offset(x = (114 * cos(a)).dp, y = (114 * sin(a)).dp).size(58.dp).scale(sc)
                         .then(if (on) Modifier.border(4.dp, p.sel, CircleShape) else Modifier)
                         .clip(CircleShape).background(it.bg)
-                        .clickable { if (sel != i) { sel = i; SoundFx.play(Cue.TAP) } else { onClose(); it.action() } }
+                        .clickable { if (sel != i) { sel = i; SoundFx.play(Cue.TURN) } else { onClose(); it.action() } }
                         .semantics { contentDescription = it.label },
                     contentAlignment = Alignment.Center,
                 ) { LifaIcon(it.icon, null, size = 26.dp, tint = it.fg) }

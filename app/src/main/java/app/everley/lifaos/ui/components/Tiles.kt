@@ -10,7 +10,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -80,7 +79,7 @@ fun AppTile(
     val p = LifaTheme.colors
     val source = remember { MutableInteractionSource() }
     val spot = remember { arrayOf(Offset.Zero) }
-    val feedback = rememberTapFeedback(Cue.OPEN)
+    val feedback = rememberTapFeedback(Cue.TAP)
     val idle = rememberLoop(0f, 1f, 4400, reverse = false, linear = true, delayMs = listOf(400, 1700, 3000)[phase % 3])
     val quick = if (menu.isEmpty()) null else rememberQuick(label, menu, common = false)
     Column(

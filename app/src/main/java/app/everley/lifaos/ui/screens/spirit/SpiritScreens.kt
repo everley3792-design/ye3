@@ -3,7 +3,7 @@ package app.everley.lifaos.ui.screens.spirit
 
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.border
@@ -101,7 +101,7 @@ fun ShiftingScreen(scope: AppScope) {
     var minutes by rememberSaveable { mutableIntStateOf(20) }
     var depth by rememberSaveable { mutableIntStateOf(3) }
     var signs by remember { mutableStateOf(setOf<String>()) }
-    var note by rememberSaveable { mutableStateOf("") }
+    var note by app.everley.lifaos.ui.components.rememberDraft("shift:note")
     var editScript by remember { mutableStateOf<ShiftScriptEntity?>(null) }
     var newScript by remember { mutableStateOf(false) }
     var editMethod by remember { mutableStateOf<ShiftMethodEntity?>(null) }
@@ -130,7 +130,7 @@ fun ShiftingScreen(scope: AppScope) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SHIFT_SIGNS.forEach { s -> PillToggle(s, s in signs, { signs = if (s in signs) signs - s else signs + s }) }
                 }
-                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), minLines = 2, label = { Text("想記下的事（可空白）") })
+                OutlinedTextField(note, { app.everley.lifaos.audio.SoundFx.type(); note = it }, Modifier.fillMaxWidth(), minLines = 2, label = { Text("想記下的事（可空白）") })
                 Spacer(Modifier.height(8.dp))
                 NookButton("記下來", {
                     val log = ShiftLogEntity(id = "", methodId = method, scriptId = script, minutes = minutes, signs = signs.toList(), depth = depth, note = note.trim())
@@ -231,10 +231,10 @@ fun TelekinesisScreen(scope: AppScope) {
     var tool by rememberSaveable { mutableStateOf(TK_TOOLS.first()) }
     var minutes by rememberSaveable { mutableIntStateOf(10) }
     var result by rememberSaveable { mutableStateOf("none") }
-    var note by rememberSaveable { mutableStateOf("") }
+    var note by app.everley.lifaos.ui.components.rememberDraft("tk:note")
     var editing by remember { mutableStateOf<TkLogEntity?>(null) }
     var direction by rememberSaveable { mutableStateOf("") }
-    var feeling by rememberSaveable { mutableStateOf("") }
+    var feeling by app.everley.lifaos.ui.components.rememberDraft("tk:feel")
     var cond by remember { mutableStateOf(mapOf<String, String>()) }
     val conds = vm.rows("rec_tkx") { it.recordDao().observeKind("tkx") }
     var startAt by rememberSaveable { mutableLongStateOf(0L) }
@@ -281,8 +281,8 @@ fun TelekinesisScreen(scope: AppScope) {
                 Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 120, step = 5, label = "分鐘")
                 ChoiceChipRow(TK_RESULTS.map { ChipOption(it.value, it.label) }, result, { result = it })
                 TkConditions(cond) { cond = it }
-                OutlinedTextField(feeling, { feeling = it }, Modifier.fillMaxWidth(), label = { Text("手上的感覺（溫熱、刺麻、壓力…）") })
-                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("備註（可空白）") })
+                OutlinedTextField(feeling, { app.everley.lifaos.audio.SoundFx.type(); feeling = it }, Modifier.fillMaxWidth(), label = { Text("手上的感覺（溫熱、刺麻、壓力…）") })
+                OutlinedTextField(note, { app.everley.lifaos.audio.SoundFx.type(); note = it }, Modifier.fillMaxWidth(), label = { Text("備註（可空白）") })
                 Spacer(Modifier.height(8.dp))
                 NookButton("記下來", {
                     val log = TkLogEntity(id = TimeUtil.newId("tk"), tool = tool, minutes = minutes, result = result, note = note.trim(), direction = direction, feeling = feeling.trim())
@@ -355,7 +355,7 @@ fun TarotScreen(scope: AppScope) {
         item { DailyTarotCard(last) { vm.tarot(question.trim()) } }
         item {
             LifaCard(accent = selected?.colorHex?.let { hexColor(it) } ?: p.indigo) {
-                OutlinedTextField(question, { question = it }, Modifier.fillMaxWidth(), label = { Text("想問的事（可空白）") })
+                OutlinedTextField(question, { app.everley.lifaos.audio.SoundFx.type(); question = it }, Modifier.fillMaxWidth(), label = { Text("想問的事（可空白）") })
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("抽一張", { vm.tarot(question.trim()) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "cards", big = true)
@@ -461,8 +461,8 @@ fun CrystalsScreen(scope: AppScope) {
     val ritualTemplates = vm.rows("ritualTemplates") { it.ritualTemplateDao().observeAll() }
     val playerState by vm.player.collectAsStateWithLifecycle()
     val carry = playerState.carryCrystalId
-    var intention by rememberSaveable { mutableStateOf("") }
-    var ritual by rememberSaveable { mutableStateOf("") }
+    var intention by app.everley.lifaos.ui.components.rememberDraft("ritual:will")
+    var ritual by app.everley.lifaos.ui.components.rememberDraft("ritual:did")
     var editing by remember { mutableStateOf<CrystalEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     val age = TimeUtil.moonAge()
@@ -487,8 +487,8 @@ fun CrystalsScreen(scope: AppScope) {
                     TimeUtil.isFullMoonWindow(age) -> Hint("滿月前後適合感謝、放下，也適合淨化水晶。", Modifier.padding(top = 6.dp))
                 }
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(intention, { intention = it }, Modifier.fillMaxWidth(), label = { Text("意圖") })
-                OutlinedTextField(ritual, { ritual = it }, Modifier.fillMaxWidth(), label = { Text("做了什麼小儀式") })
+                OutlinedTextField(intention, { app.everley.lifaos.audio.SoundFx.type(); intention = it }, Modifier.fillMaxWidth(), label = { Text("意圖") })
+                OutlinedTextField(ritual, { app.everley.lifaos.audio.SoundFx.type(); ritual = it }, Modifier.fillMaxWidth(), label = { Text("做了什麼小儀式") })
                 if (ritualTemplates.isNotEmpty()) FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ritualTemplates.filter { it.moon == "任何月相" || it.moon == phase.zh || (it.moon.contains("新月") && TimeUtil.isNewMoonWindow(age)) || (it.moon.contains("滿月") && TimeUtil.isFullMoonWindow(age)) }
                         .forEach { r -> PillToggle(r.name, ritual == r.name, { ritual = r.name }, icon = "moon", accent = p.indigo) }
@@ -508,7 +508,7 @@ fun CrystalsScreen(scope: AppScope) {
                 Text("今天帶哪一顆出門？", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    crystals.forEach { c -> PillToggle(c.name, carry == c.id, { val id = if (carry == c.id) "" else c.id; vm.exec { setCarryCrystal(id) } }, icon = "gem", accent = hexColor(c.colorHex)) }
+                    crystals.forEach { c -> PillToggle(c.name, carry == c.id, { val id = if (carry == c.id) "" else c.id; if (id.isNotBlank()) app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.CRYSTAL); vm.exec { setCarryCrystal(id) } }, icon = "gem", accent = hexColor(c.colorHex)) }
                 }
                 crystals.firstOrNull { it.id == carry }?.let { Hint("今天陪著你的是${it.name}：${it.meaning}", Modifier.padding(top = 6.dp)) }
             }
@@ -533,7 +533,7 @@ fun CrystalsScreen(scope: AppScope) {
                         style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp),
                     )
                     Spacer(Modifier.height(6.dp))
-                    NookButton("淨化好了", { val id = c.id; vm.exec { cleanseCrystal(id) } }, kind = ButtonKind.SOFT, icon = "drop")
+                    NookButton("淨化好了", { val id = c.id; vm.exec { cleanseCrystal(id) } }, kind = ButtonKind.SOFT, icon = "drop", cue = app.everley.lifaos.audio.Cue.CRYSTAL)
                 }
             }
         }

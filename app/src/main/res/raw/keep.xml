@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 提醒的鈴聲是用名字找的，瘦身時不要當成沒用到的檔案拿掉 -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/n_*" />

@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +70,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import app.everley.lifaos.ui.theme.lifted
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.ui.theme.LifaShape
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.TabularNumbers
@@ -307,7 +308,7 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, modi
     val p = LifaTheme.colors
     Row(
         modifier.fillMaxWidth().defaultMinSize(minHeight = LifaTheme.sizes.minTouch).clip(RoundedCornerShape(18.dp))
-            .clickable(role = Role.Switch) { onChange(!checked) }.padding(horizontal = 12.dp, vertical = 8.dp),
+            .clickable(role = Role.Switch) { SoundFx.tap(if (checked) Cue.OFF else Cue.ON) { onChange(!checked) } }.padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) { LifaIcon(icon, null, tint = p.ink2); Spacer(Modifier.width(12.dp)) }
@@ -316,7 +317,7 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, modi
             if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = p.ink2)
         }
         Switch(
-            checked = checked, onCheckedChange = onChange,
+            checked = checked, onCheckedChange = { v -> SoundFx.tap(if (v) Cue.ON else Cue.OFF) { onChange(v) } },
             colors = SwitchDefaults.colors(checkedTrackColor = p.mint, checkedThumbColor = p.surface, uncheckedTrackColor = p.surface2, uncheckedThumbColor = p.ink3, uncheckedBorderColor = p.line),
         )
     }

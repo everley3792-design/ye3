@@ -2,7 +2,7 @@
 package app.everley.lifaos.ui.screens.daily
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -145,7 +145,7 @@ private fun WaterStation(vm: LifaViewModel) {
         LifaCard {
             if (step < 0) {
                 s.forEachIndexed { i, (t, _) -> StepLine(i + 1, t) }
-                NookButton("一步一步帶我做", { step = 0; SoundFx.play(Cue.OPEN) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "play", big = true)
+                NookButton("一步一步帶我做", { step = 0; SoundFx.play(Cue.CLOCK) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "play", big = true)
             } else {
                 val (t, d) = s[step]
                 LifaProgressBar((step + 1f) / s.size, color = p.ice, height = 8.dp)
@@ -154,7 +154,7 @@ private fun WaterStation(vm: LifaViewModel) {
                 Text(d, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 6.dp))
                 Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (step > 0) NookButton("上一步", { step-- }, Modifier.weight(1f), kind = ButtonKind.SOFT)
-                    NookButton(if (step == s.lastIndex) "洗好了" else "下一步", { if (step == s.lastIndex) { step = -1; done(vm, "clean", "bath", "溫水洗澡") } else { step++; SoundFx.play(Cue.POP) } }, Modifier.weight(2f), kind = ButtonKind.LEAF, icon = "check", big = true)
+                    NookButton(if (step == s.lastIndex) "洗好了" else "下一步", { if (step == s.lastIndex) { step = -1; done(vm, "clean", "bath", "溫水洗澡") } else { step++; SoundFx.play(Cue.WASH) } }, Modifier.weight(2f), kind = ButtonKind.LEAF, icon = "check", big = true)
                 }
             }
             CareNote("滾水離身體和毛孩遠一點。燙到的話，先用流動的冷水沖 15 到 30 分鐘。")
@@ -183,7 +183,7 @@ private fun LazyListScope.routes(vm: LifaViewModel, logs: List<RecordEntity>, me
                     Text(r.name, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f))
                     TagChip(if (last == null) "還沒記過" else agoText(last.at))
                 }
-                r.steps.forEachIndexed { i, s -> StepLine(i + 1, s, i in ticked) { SoundFx.play(Cue.TAP); ticked = if (i in ticked) ticked - i else ticked + i } }
+                r.steps.forEachIndexed { i, s -> StepLine(i + 1, s, i in ticked) { SoundFx.play(Cue.CHECK); ticked = if (i in ticked) ticked - i else ticked + i } }
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(18.dp)).background(p.surface.copy(alpha = 0.75f)).padding(12.dp)) { Text("最懶版本　${r.lazy}", style = MaterialTheme.typography.bodyMedium, color = p.ink) }
                 NookButton(if (ticked.isEmpty()) "做了最懶版本" else "記下來", { ticked = emptySet(); done(vm, "route", r.id, r.name) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "check")
                 Hint(r.note, Modifier.padding(top = 8.dp))
@@ -259,7 +259,7 @@ private fun HeatTab(scope: AppScope, vm: LifaViewModel, on: Boolean) {
         }
         LifaCard {
             Text("先降溫", style = MaterialTheme.typography.titleMedium, color = p.ink)
-            BodyBook.heat.forEachIndexed { i, (t, _) -> StepLine(i + 1, t, i in ticked) { SoundFx.play(Cue.TAP); ticked = if (i in ticked) ticked - i else ticked + i } }
+            BodyBook.heat.forEachIndexed { i, (t, _) -> StepLine(i + 1, t, i in ticked) { SoundFx.play(Cue.CHECK); ticked = if (i in ticked) ticked - i else ticked + i } }
             CareNote(BodyBook.heatWarn, "sun")
         }
         LyingCard(vm)

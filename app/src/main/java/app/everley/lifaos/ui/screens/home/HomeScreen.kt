@@ -9,7 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -324,6 +324,8 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
     }
     val periods = mapOf("cl1" to 42f, "cl2" to 58f)
     val delays = mapOf("cl1" to -8f, "cl2" to -30f, "bd1" to -4f, "bd2" to -9f)
+    var pick by remember { mutableStateOf(false) }
+    if (pick) EnergyPick(energy, { scope.vm.setEnergy(it); pick = false }, { pick = false })
     Box(Modifier.fillMaxWidth().height(134.dp).clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 34.dp)).background(p.surface).padding(4.dp).clip(RoundedCornerShape(topStart = 36.dp, topEnd = 32.dp, bottomEnd = 38.dp, bottomStart = 30.dp))) {
         SvgArt(
             sky, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(light.top, light.bottom))), periodMs = 13_000, fill = true,
@@ -349,10 +351,10 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
         land?.let { SvgArt(it, Modifier.fillMaxSize().graphicsLayer {}, animated = false, fill = true) }
         if (LifaTheme.motion.enabled) { if (energy == EnergyMode.LOW) RainFx(Modifier.fillMaxSize()) else SeasonFx(TimeUtil.seasonOf().id, ph == "night", Modifier.fillMaxSize()) }
         val chipBg = p.surface.copy(alpha = 0.88f)
-        // 天氣（點了看稱號）
+        // 天氣（點了選今天的電量）
         Row(
             Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 10.dp).clip(RoundedCornerShape(50)).background(chipBg)
-                .clickable(role = Role.Button) { scope.open("titles") }.padding(horizontal = 10.dp, vertical = 3.dp),
+                .clickable(role = Role.Button) { pick = true }.padding(horizontal = 10.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val (ic, label) = when (energy) { EnergyMode.LOW -> "rain" to "低電量休養雨天"; EnergyMode.SURGE -> "storm" to "高能閃電風暴"; else -> "sun" to "穩穩的晴天" }
@@ -398,23 +400,35 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
     }
 }
 
-/** 低電量的雨天：首頁有很小聲的雨。手機靜音、正在放音樂、或已經開著白噪音的時候都不出聲。 */
+/** 低電量的雨天會下很小聲的雨；要不要真的出聲，由 Soundscape 一起決定（在聽歌、錄音、關掉音效的時候都不會）。 */
 @Composable
-private fun RainSound(on: Boolean) {
-    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    val ctx = LocalContext.current
-    val other by app.everley.lifaos.audio.NoisePlayer.playing.collectAsStateWithLifecycle()
-    val go = on && other == app.everley.lifaos.data.preferences.NoiseKind.OFF
-    androidx.compose.runtime.DisposableEffect(go, owner) {
-        if (!go) return@DisposableEffect onDispose { }
-        val am = ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as? android.media.AudioManager
-        val ob = androidx.lifecycle.LifecycleEventObserver { _, e ->
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                if (am?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL && (!am.isMusicActive || app.everley.lifaos.audio.RainAmbience.alive)) app.everley.lifaos.audio.RainAmbience.play(app.everley.lifaos.data.preferences.NoiseKind.RAIN)
-            } else if (e == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) app.everley.lifaos.audio.RainAmbience.stop()
+private fun RainSound(on: Boolean) = androidx.compose.runtime.LaunchedEffect(on) { app.everley.lifaos.audio.Soundscape.weather(on) }
+
+/** 點天氣選今天的電量：天空、推薦的任務和 App 的樣子都跟著換。 */
+@Composable
+private fun EnergyPick(now: EnergyMode, onPick: (EnergyMode) -> Unit, onClose: () -> Unit) {
+    val p = LifaTheme.colors
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(p.paper).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("今天的電量", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(start = 6.dp, top = 2.dp))
+            EnergyMode.entries.forEach { m ->
+                val on = m == now
+                val c = when (m) { EnergyMode.LOW -> p.ice; EnergyMode.STEADY -> p.star; EnergyMode.SURGE -> p.indigo }
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(c, 0.42f) else p.surface)
+                        .then(if (on) Modifier.border(3.dp, p.sel2, RoundedCornerShape(26.dp)) else Modifier)
+                        .clickable(role = Role.RadioButton) { onPick(m) }.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(p.mix(c, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(when (m) { EnergyMode.LOW -> "rain"; EnergyMode.STEADY -> "sun"; EnergyMode.SURGE -> "storm" }, null, size = 28.dp, tint = p.ink) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(m.label, style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        Text(energyTip(m), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2)
+                    }
+                }
+            }
         }
-        owner.lifecycle.addObserver(ob)
-        onDispose { owner.lifecycle.removeObserver(ob); app.everley.lifaos.audio.RainAmbience.stop() }
     }
 }
 

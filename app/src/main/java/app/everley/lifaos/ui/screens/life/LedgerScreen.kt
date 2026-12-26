@@ -3,7 +3,7 @@ package app.everley.lifaos.ui.screens.life
 
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
@@ -187,7 +187,8 @@ fun LedgerScreen(scope: AppScope) {
                 Spacer(Modifier.height(8.dp))
                 NookButton("記下來", {
                     val n = amount.toLongOrNull() ?: 0L
-                    if (n <= 0) { LifaMessenger.banner("先填金額", "記帳本", "wallet"); return@NookButton }
+                    if (n <= 0) { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.NOPE); LifaMessenger.banner("先填金額", "記帳本", "wallet"); return@NookButton }
+                    app.everley.lifaos.audio.SoundFx.play(when (type) { TxType.TRANSFER -> app.everley.lifaos.audio.Cue.JAR; TxType.INCOME -> app.everley.lifaos.audio.Cue.COIN_IN; else -> app.everley.lifaos.audio.Cue.RECEIPT })
                     val t = type; val c = cat; val a = acc; val to = toAcc; val md = mood; val sp = split; val nt = note.trim()
                     if (home && t != TxType.TRANSFER) {
                         vm.exec { save(TransactionEntity(TimeUtil.newId("tx"), t, n, c, note = nt, at = TimeUtil.nowIso(), scope = "home")); LifaMessenger.banner("家裡的 ${GameMath.formatNt(n)}・$c", "記帳本", "home") }

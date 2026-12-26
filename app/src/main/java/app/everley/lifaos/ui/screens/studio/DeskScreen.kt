@@ -3,7 +3,7 @@ package app.everley.lifaos.ui.screens.studio
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -144,7 +144,7 @@ private fun PriceTool(scope: AppScope, works: List<RecordEntity>) {
         }
         LifaCard {
             Text("大概畫 ${"%.1f".format(hours)} 小時", style = MaterialTheme.typography.titleSmall, color = p.ink)
-            Slider(hours, { hours = (it * 2).toInt() / 2f }, valueRange = 0.5f..40f, colors = SliderDefaults.colors(thumbColor = p.sakura, activeTrackColor = p.sakura))
+            Slider(hours, { hours = (it * 2).toInt() / 2f; app.everley.lifaos.audio.SoundFx.slide(it / 40f) }, valueRange = 0.5f..40f, colors = SliderDefaults.colors(thumbColor = p.sakura, activeTrackColor = p.sakura))
             Text("複雜度", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
             Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("很簡單", "普通", "有細節", "很多細節", "爆炸多").forEachIndexed { i, n -> Chip(n, level == i + 1, { level = i + 1 }) } }
             Text("用途", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
@@ -398,7 +398,7 @@ fun CommissionFlow(vm: LifaViewModel, b: BountyEntity, onClose: () -> Unit) {
                 if (b.sealedAt.isBlank()) NookButton(
                     when (flow[now]) { BountyStage.ACCEPTED -> "收到訂金了"; BountyStage.PAID -> "結案，蓋蠟印"; BountyStage.FINAL -> "收到尾款了"; else -> "到「${BountyStage.label(flow[now + 1])}」" },
                     {
-                        SoundFx.play(Cue.CHORD)
+                        SoundFx.play(Cue.RECEIPT)
                         when (flow[now]) {
                             BountyStage.POSTED -> vm.exec { acceptBounty(b.id) }
                             BountyStage.ACCEPTED -> vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("定金 ${GameMath.formatNt(n)} 入帳", "公會木板", "wallet") }

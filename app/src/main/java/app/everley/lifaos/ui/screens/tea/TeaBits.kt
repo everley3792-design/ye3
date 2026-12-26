@@ -4,7 +4,7 @@ package app.everley.lifaos.ui.screens.tea
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,7 +71,7 @@ import app.everley.lifaos.util.TimeUtil
 fun TeaField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, lines: Int = 1, onSend: (() -> Unit)? = null, background: Color = LifaTheme.colors.surface) {
     val p = LifaTheme.colors
     BasicTextField(
-        value, onChange, modifier.clip(RoundedCornerShape(24.dp)).background(background).defaultMinSize(minHeight = 46.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        value, { app.everley.lifaos.audio.SoundFx.type(); onChange(it) }, modifier.clip(RoundedCornerShape(24.dp)).background(background).defaultMinSize(minHeight = 46.dp).padding(horizontal = 16.dp, vertical = 12.dp),
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = p.ink), cursorBrush = SolidColor(p.mint), minLines = lines, maxLines = if (lines > 1) 12 else 4,
         keyboardOptions = KeyboardOptions(imeAction = if (onSend != null && lines == 1) ImeAction.Send else ImeAction.Default), keyboardActions = KeyboardActions(onSend = { onSend?.invoke() }),
         decorationBox = { inner -> Box { if (value.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = p.ink3); inner() } },
@@ -95,7 +95,8 @@ fun Modifier.bleedBars(): Modifier {
 @Composable
 fun TeaSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val p = LifaTheme.colors
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp), containerColor = p.paper) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.SHEET_UP) }
+    ModalBottomSheet(onDismissRequest = { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.SHEET_DOWN); onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp), containerColor = p.paper) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 18.dp).padding(bottom = 18.dp)) { content() }
     }
 }
@@ -103,11 +104,14 @@ fun TeaSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
 @Composable
 fun TextEditSheet(title: String, initial: String, ok: String, onDismiss: () -> Unit, lines: Int = 3, onOk: (String) -> Unit) {
     val p = LifaTheme.colors
-    var t by rememberSaveable { mutableStateOf(initial) }
+    val key = "text:$title:${initial.hashCode()}"
+    var again by remember { mutableStateOf(app.everley.lifaos.ui.components.Drafts.has(key)) }
+    var t by app.everley.lifaos.ui.components.rememberDraft(key, initial)
     TeaSheet(onDismiss) {
         Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink)
+        if (again) app.everley.lifaos.ui.components.DraftNote(if (initial.isBlank()) "重新寫" else "回到原本的", Modifier.padding(top = 10.dp)) { t = initial; again = false }
         TeaField(t, { t = it }, "寫在這裡", Modifier.fillMaxWidth().padding(vertical = 12.dp), lines = lines)
-        NookButton(ok, { if (t.isNotBlank()) onOk(t) }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check")
+        NookButton(ok, { if (t.isNotBlank()) { val done = t; app.everley.lifaos.ui.components.Drafts.clear(key); onOk(done) } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check")
     }
 }
 

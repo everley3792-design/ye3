@@ -179,13 +179,14 @@ fun SafetyScreen(scope: AppScope) {
 @Composable
 private fun PartSheet(x: SafePart, initial: List<String>, onDismiss: () -> Unit, onSave: (List<String>) -> Unit) {
     val p = LifaTheme.colors
-    var t by rememberSaveable { mutableStateOf(initial.joinToString("\n")) }
+    val dk = "safe:${x.title}"
+    var t by app.everley.lifaos.ui.components.rememberDraft(dk, initial.joinToString("\n"))
     app.everley.lifaos.ui.screens.tea.TeaSheet(onDismiss) {
         Text(x.title, style = MaterialTheme.typography.titleLarge, color = p.ink)
         Hint(x.hint, Modifier.padding(top = 4.dp))
         app.everley.lifaos.ui.screens.tea.TeaField(t, { t = it }, "一行一個", Modifier.fillMaxWidth().padding(vertical = 12.dp), lines = 4)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { x.ideas.forEach { i -> Chip(i, i in t.lines(), { t = if (i in t.lines()) t.lines().filter { it != i }.joinToString("\n") else (t.trimEnd() + "\n" + i).trim() }) } }
-        NookButton("收好", { onSave(t.lines().map { it.trim() }.filter { it.isNotBlank() }) }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "check")
+        NookButton("收好", { app.everley.lifaos.ui.components.Drafts.clear(dk); onSave(t.lines().map { it.trim() }.filter { it.isNotBlank() }) }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "check")
     }
 }
 
@@ -235,7 +236,7 @@ fun BoatScreen(scope: AppScope) {
             item {
                 LifaCard {
                     Text("現在有多想喝？", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                    Slider(level, { level = it }, valueRange = 0f..10f, steps = 9, colors = SliderDefaults.colors(thumbColor = p.ice, activeTrackColor = p.ice))
+                    Slider(level, { level = it; app.everley.lifaos.audio.SoundFx.slide(it / 10f) }, valueRange = 0f..10f, steps = 9, colors = SliderDefaults.colors(thumbColor = p.ice, activeTrackColor = p.ice))
                     Row { Text("一點點", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f)); Text("${level.toInt()}", style = MaterialTheme.typography.titleMedium, color = p.ink); Text("很想很想", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End) }
                     Text("剛剛發生了什麼？（可以不選）", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { listOf("無聊", "難過", "焦慮", "生氣", "睡不著", "身邊有酒", "想慶祝", "說不上來").forEach { x -> Chip(x, trigger == x, { trigger = if (trigger == x) "" else x }) } }
@@ -259,7 +260,7 @@ fun BoatScreen(scope: AppScope) {
         } else item {
             LifaCard(accent = p.leaf) {
                 Text("靠岸了。浪現在多高？", style = MaterialTheme.typography.titleLarge, color = p.ink)
-                Slider(end, { end = it }, valueRange = 0f..10f, steps = 9, colors = SliderDefaults.colors(thumbColor = p.leaf, activeTrackColor = p.leaf))
+                Slider(end, { end = it; app.everley.lifaos.audio.SoundFx.slide(it / 10f) }, valueRange = 0f..10f, steps = 9, colors = SliderDefaults.colors(thumbColor = p.leaf, activeTrackColor = p.leaf))
                 Text("上船時 ${b?.num?.toInt() ?: 0}，現在 ${end.toInt()}", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
                 NookButton("退了，下船", { land("passed") }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "check")
                 NookButton("還在，再坐一趟", { land("still") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "boat")

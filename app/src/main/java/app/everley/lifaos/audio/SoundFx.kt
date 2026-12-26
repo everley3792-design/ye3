@@ -1,219 +1,235 @@
 // File: app/src/main/java/app/everley/lifaos/audio/SoundFx.kt
 package app.everley.lifaos.audio
 
+import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
+import android.media.AudioManager
+import android.media.SoundPool
+import android.os.Process
+import android.os.SystemClock
+import android.util.Log
+import app.everley.lifaos.data.local.LifaJson
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.util.concurrent.Executors
-import kotlin.math.PI
-import kotlin.math.exp
-import kotlin.math.min
-import kotlin.math.sin
-
-/** 介面音效的種類（全部即時合成，零外部音檔）。 */
-enum class Cue { TAP, POP, XYLO, CHORD, STAMP, FANFARE, BACK, OPEN, COIN, GACHA, SOFT }
+import java.util.concurrent.TimeUnit
+import kotlin.math.pow
 
 /**
- * 木琴、氣泡、和弦等短音效：開機時用正弦波與衰減包絡合成成 PCM，
- * 每個音效一個 AudioTrack（MODE_STATIC），播放時從頭重播，不卡主執行緒。
+ * 音效與說話聲。聲音檔是自己算出來的（tools/sound），放在 assets/snd；
+ * 全部走同一個 SoundPool（最多同時 [MAX] 聲），接在「媒體音量」上，手機開靜音或震動時照樣聽得到。
  */
 object SoundFx {
-    private const val RATE = 22050
-    private val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "lifa-sfx").apply { isDaemon = true } }
-    private val tracks = HashMap<Cue, AudioTrack>()
-    @Volatile var enabled: Boolean = true
-    @Volatile var volume: Float = 0.55f
+    private const val MAX = 12
+    private const val TAG = "LifaSnd"
 
-    private data class Note(val freq: Double, val startSec: Double, val durSec: Double, val amp: Double = 1.0, val decay: Double = 9.0, val sweepTo: Double = 0.0, val bright: Double = 0.35)
+    /** 遊戲用的音訊屬性：走媒體音量，不搶別的 App 的聲音。 */
+    fun attrs(music: Boolean = false): AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+        .setContentType(if (music) AudioAttributes.CONTENT_TYPE_MUSIC else AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
 
-    private fun score(cue: Cue): List<Note> = when (cue) {
-        Cue.TAP -> listOf(Note(1046.5, 0.0, 0.07, 0.5, 40.0))
-        Cue.POP -> listOf(Note(520.0, 0.0, 0.12, 0.8, 26.0, sweepTo = 980.0, bright = 0.1))
-        Cue.XYLO -> listOf(Note(784.0, 0.0, 0.35, 0.8, 11.0), Note(1046.5, 0.08, 0.35, 0.7, 11.0))
-        Cue.CHORD -> listOf(Note(523.3, 0.0, 0.9, 0.55, 4.0), Note(659.3, 0.05, 0.9, 0.5, 4.0), Note(784.0, 0.1, 0.9, 0.45, 4.0), Note(1046.5, 0.15, 0.9, 0.35, 4.5))
-        Cue.STAMP -> listOf(Note(180.0, 0.0, 0.18, 0.9, 22.0, sweepTo = 120.0, bright = 0.6), Note(880.0, 0.02, 0.1, 0.25, 30.0))
-        Cue.FANFARE -> listOf(Note(523.3, 0.0, 0.18, 0.7, 10.0), Note(659.3, 0.14, 0.18, 0.7, 10.0), Note(784.0, 0.28, 0.18, 0.7, 10.0), Note(1046.5, 0.42, 0.6, 0.75, 5.0))
-        Cue.BACK -> listOf(Note(660.0, 0.0, 0.12, 0.55, 22.0, sweepTo = 440.0, bright = 0.1))
-        Cue.OPEN -> listOf(Note(440.0, 0.0, 0.14, 0.55, 18.0, sweepTo = 880.0, bright = 0.1))
-        Cue.COIN -> listOf(Note(1318.5, 0.0, 0.1, 0.6, 22.0), Note(1760.0, 0.07, 0.3, 0.6, 12.0))
-        Cue.GACHA -> listOf(Note(392.0, 0.0, 0.08, 0.6, 30.0), Note(523.3, 0.08, 0.08, 0.6, 30.0), Note(392.0, 0.16, 0.08, 0.6, 30.0), Note(659.3, 0.26, 0.5, 0.7, 7.0))
-        Cue.SOFT -> listOf(Note(587.3, 0.0, 0.5, 0.4, 6.0, bright = 0.05))
+    private val exec = Executors.newSingleThreadScheduledExecutor { r ->
+        Thread({ runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) }; r.run() }, "lifa-sfx").apply { isDaemon = true }
     }
+    private var app: Context? = null
+    private val am by lazy { app?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
 
-    private fun synth(cue: Cue): ShortArray {
-        val notes = score(cue)
-        val total = notes.maxOf { it.startSec + it.durSec } + 0.02
-        val n = (total * RATE).toInt()
-        val buf = DoubleArray(n)
-        notes.forEach { note ->
-            val start = (note.startSec * RATE).toInt()
-            val len = (note.durSec * RATE).toInt()
-            var phase = 0.0
-            var phase2 = 0.0
-            for (i in 0 until len) {
-                val idx = start + i
-                if (idx >= n) break
-                val t = i.toDouble() / RATE
-                val f = if (note.sweepTo > 0) note.freq + (note.sweepTo - note.freq) * (i.toDouble() / len) else note.freq
-                phase += 2 * PI * f / RATE
-                phase2 += 2 * PI * f * 3.0 / RATE
-                val attack = min(1.0, t / 0.004)
-                val env = attack * exp(-note.decay * t)
-                buf[idx] += note.amp * env * (sin(phase) + note.bright * sin(phase2) * exp(-note.decay * 2 * t))
-            }
-        }
-        val peak = buf.maxOf { kotlin.math.abs(it) }.coerceAtLeast(1e-6)
-        val scale = 0.8 / peak
-        return ShortArray(n) { (buf[it] * scale * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort() }
-    }
-
-    private fun track(cue: Cue): AudioTrack? = tracks[cue] ?: runCatching {
-        val pcm = synth(cue)
-        val t = AudioTrack.Builder()
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-            .setBufferSizeInBytes(pcm.size * 2)
-            .setTransferMode(AudioTrack.MODE_STATIC)
-            .build()
-        t.write(pcm, 0, pcm.size)
-        tracks[cue] = t
-        t
-    }.getOrNull()
-
-    /** App 啟動時在背景先合成好，之後播放零延遲。 */
-    fun warmUp() { executor.execute { Cue.entries.forEach { track(it) } } }
-
-    fun play(cue: Cue) {
-        if (!enabled) return
-        executor.execute {
-            val t = track(cue) ?: return@execute
-            runCatching {
-                if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
-                t.reloadStaticData()
-                t.setVolume(volume)
-                t.play()
-            }
-        }
-    }
-
-    // ───────── 對話框的「小動物說話聲」：9 個音高的短方波，依字元挑一個（與網頁版 babble 相同的算法） ─────────
-    private val babbleTracks = arrayOfNulls<AudioTrack>(9)
-    private const val SILENT = " \t\n，。、！？…「」『』（）：；,.!?()~—-"
-
-    private fun babblePcm(k: Int): ShortArray {
-        val f0 = 260.0 * Math.pow(2.0, k / 12.0)
-        val n = (0.085 * RATE).toInt()
-        var phase = 0.0
-        var lp = 0.0
-        return ShortArray(n) { i ->
-            val t = i.toDouble() / RATE
-            val f = f0 * (1.15 - 0.15 * min(1.0, t / 0.05))
-            phase += f / RATE
-            val sq = if ((phase % 1.0) < 0.5) 1.0 else -1.0
-            lp += (sq - lp) * 0.28            // 柔化方波，比較像「嗶嚕」不刺耳
-            val env = min(1.0, t / 0.008) * exp(-t * 46.0)
-            (lp * env * 0.42 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort()
-        }
-    }
-
-    private fun babbleTrack(k: Int): AudioTrack? = babbleTracks[k] ?: runCatching {
-        val pcm = babblePcm(k)
-        AudioTrack.Builder()
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-            .setBufferSizeInBytes(pcm.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build()
-            .also { it.write(pcm, 0, pcm.size); babbleTracks[k] = it }
-    }.getOrNull()
-
-    /** 對話框打一個字就叫一聲；標點和空白不出聲。 */
-    fun babble(ch: Char) {
-        if (!enabled || ch in SILENT) return
-        val k = ((ch.code * 7) % 9)
-        executor.execute {
-            val t = babbleTrack(k) ?: return@execute
-            runCatching {
-                if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
-                t.reloadStaticData(); t.setVolume(volume * 0.8f); t.play()
-            }
-        }
-    }
-
-    // ───────── 分頁一格一格的音階：越右邊越高，切分頁像在彈木琴 ─────────
-    private val stepTracks = arrayOfNulls<AudioTrack>(8)
-    private val stepScale = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16)
-
-    fun step(index: Int) {
-        if (!enabled) return
-        val k = index.coerceAtLeast(0) % stepTracks.size
-        executor.execute {
-            val t = stepTracks[k] ?: runCatching {
-                val f = 659.3 * Math.pow(2.0, stepScale[k] / 12.0)
-                val n = (0.16 * RATE).toInt()
-                val pcm = ShortArray(n) { i -> val s = i.toDouble() / RATE; ((sin(2 * PI * f * s) + 0.22 * sin(2 * PI * f * 4 * s) * exp(-s * 60)) * min(1.0, s / 0.003) * exp(-s * 26) * 0.42 * Short.MAX_VALUE).toInt().coerceIn(-32767, 32767).toShort() }
-                AudioTrack.Builder()
-                    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                    .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                    .setBufferSizeInBytes(n * 2).setTransferMode(AudioTrack.MODE_STATIC).build().also { it.write(pcm, 0, n); stepTracks[k] = it }
-            }.getOrNull() ?: return@execute
-            runCatching { if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop(); t.reloadStaticData(); t.setVolume(volume * 0.8f); t.play() }
-        }
-    }
-
-    // ───────── 每個 App 自己的打開音：三個音的小動機，由名字決定，同一個 App 永遠是同一段 ─────────
+    @Volatile var enabled = true
+    /** 打開 App 時各自的小音 */
     @Volatile var appSounds = true
-    private val appTracks = object : LinkedHashMap<String, AudioTrack>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, AudioTrack>): Boolean = (size > 14).also { if (it) runCatching { eldest.value.release() } }
-    }
-    private val penta = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16)
+    /** 錄音的時候全部安靜 */
+    @Volatile var hush = false
+    /** 晚上、安全屋和睡前會自動變小聲 */
+    @Volatile var quiet = 1f
+    @Volatile var calm = 1f
+    /** 手機開靜音的時候要不要跟著安靜（預設不要，跟遊戲一樣） */
+    @Volatile var followRinger = false
+    private val level = floatArrayOf(0.70f, 0.60f, 0.38f, 0.30f, 0.80f)
 
-    private fun appPcm(id: String): ShortArray {
+    fun setVolume(g: SndGroup, v: Float) { level[g.ordinal] = v.coerceIn(0f, 1f) }
+    fun volume(g: SndGroup): Float = level[g.ordinal]
+
+    /** 滑桿的位置換成實際大小：音樂和環境直接算，其他的低一點的地方調得細。 */
+    fun gain(g: SndGroup): Float {
+        val v = level[g.ordinal]
+        val base = if (g == SndGroup.MUSIC || g == SndGroup.AMB) v * 1.1f else min1(v.pow(1.4f) * 1.15f)
+        return if (g == SndGroup.ALERT) base else base * quiet * (if (g == SndGroup.MUSIC) 1f else calm)
+    }
+    private fun min1(x: Float) = if (x > 1f) 1f else x
+
+    /** 到目前為止放過幾聲。點按的共用元件靠它知道「這一下已經有自己的聲音了」。 */
+    @Volatile var plays = 0
+        private set
+    /** 最後一次出聲是什麼時候；橫幅靠它決定要不要自己補一聲 */
+    @Volatile var playedAt = 0L
+        private set
+    /** 最後放的是哪一聲（「聽不到？」和測試用） */
+    @Volatile var last = ""
+        private set
+
+    // ───────────────────────────── 音色與檔案 ─────────────────────────────
+
+    val tones = listOf("wood" to "木琴", "glass" to "玻璃", "felt" to "毛氈")
+    @Volatile private var toneKey = 'w'
+    val tone: String get() = when (toneKey) { 'g' -> "glass"; 'f' -> "felt"; else -> "wood" }
+
+    private class Slot(val id: Int) { var ready = false; var since = 0L; var gain = 0f; var rate = 1f }
+    private var pool: SoundPool? = null
+    private val slots = HashMap<String, Slot>()
+    private val byId = HashMap<Int, Slot>()
+    private val recent = HashMap<String, Long>()
+    private val live = HashMap<Cue, Int>()
+    private var shared: Set<String> = emptySet()
+    private var turn = 0
+    private var warmed = false
+
+    fun init(c: Context) { app = c.applicationContext }
+
+    fun setTone(t: String) {
+        val k = when (t) { "glass" -> 'g'; "felt" -> 'f'; else -> 'w' }
+        if (k == toneKey) return
+        toneKey = k
+        exec.execute {
+            // 換音色：舊的那套先放掉，不佔記憶體
+            slots.keys.filter { it[0] in "wgf" && it[0] != k }.forEach { n -> slots.remove(n)?.let { byId.remove(it.id); pool?.unload(it.id) } }
+            if (warmed) preload()
+        }
+    }
+
+    private fun ensure(): SoundPool? {
+        pool?.let { return it }
+        val c = app ?: return null
+        shared = runCatching {
+            LifaJson.parseToJsonElement(c.assets.open("snd/index.json").use { it.readBytes().toString(Charsets.UTF_8) }).jsonObject["cues"]!!.jsonObject.filterValues { it.jsonPrimitive.content == "x" }.keys.toHashSet()
+        }.getOrDefault(emptySet())
+        val p = SoundPool.Builder().setMaxStreams(MAX).setAudioAttributes(attrs()).build()
+        p.setOnLoadCompleteListener { sp, id, status ->
+            exec.execute {
+                val s = byId[id] ?: return@execute
+                if (status != 0) return@execute
+                s.ready = true
+                // 剛剛按的時候還沒讀好：不到半秒就補放，太久就算了
+                if (s.since > 0 && SystemClock.uptimeMillis() - s.since < 500) sp.play(id, s.gain, s.gain, 1, 0, s.rate)
+                s.since = 0
+            }
+        }
+        pool = p
+        return p
+    }
+
+    private fun key(file: String): String = if (file in shared) "x_$file" else "${toneKey}_$file"
+
+    private fun slot(key: String): Slot? {
+        slots[key]?.let { return it }
+        val p = ensure() ?: return null
+        val id = runCatching { app!!.assets.openFd("snd/$key.ogg").use { p.load(it, 1) } }.getOrDefault(0)
+        return if (id == 0) null else Slot(id).also { slots[key] = it; byId[id] = it }
+    }
+
+    /** App 打開後在背景先讀好：最常用的先讀，其他的慢慢讀，不跟畫面搶。 */
+    fun warmUp() { exec.execute { warmed = true; ensure(); preload() } }
+
+    private fun preload() {
+        val core = listOf(Cue.TAP, Cue.BACK, Cue.OPEN, Cue.POP, Cue.TAB, Cue.PICK, Cue.ON, Cue.OFF, Cue.SHEET_UP, Cue.SHEET_DOWN, Cue.CHECK, Cue.STEP, Cue.STAMP, Cue.GLOW, Cue.SOFT, Cue.HOLD)
+        val files = listOf("notes", "note") + (core + (Cue.entries - core.toSet())).flatMap { c -> (0 until c.vars).map { c.file(it) } }
+        val k = toneKey
+        files.forEachIndexed { i, f -> exec.schedule({ if (k == toneKey) slot(key(f)) }, if (i < 24) i * 12L else 1500L + i * 45L, TimeUnit.MILLISECONDS) }
+    }
+
+    // ───────────────────────────── 播放 ─────────────────────────────
+
+    /** 現在 App 自己叫得出聲音嗎（開著、沒在錄音、媒體音量不是零） */
+    fun canRing(): Boolean = !silentNow() && level[SndGroup.ALERT.ordinal] > 0.02f && runCatching { (am?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0) > 0 }.getOrDefault(false)
+
+    private fun silentNow(): Boolean = !enabled || hush || followRinger && runCatching { am?.ringerMode != AudioManager.RINGER_MODE_NORMAL }.getOrDefault(false)
+
+    private fun fire(key: String, gain: Float, rate: Float): Int {
+        if (gain <= 0.004f) return 0
+        val now = SystemClock.uptimeMillis()
+        if (now - (recent[key] ?: 0L) < 28) return 0
+        recent[key] = now
+        last = key
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "play $key ${"%.2f".format(gain)} ${"%.2f".format(rate)}")
+        val s = slot(key) ?: return 0
+        if (!s.ready) { s.since = now; s.gain = gain; s.rate = rate; return 0 }
+        return pool?.play(s.id, gain, gain, 1, 0, rate.coerceIn(0.5f, 2f)) ?: 0
+    }
+
+    /** 放一聲。rate 是音高（1 是原本的），gain 是這一次要多大聲。 */
+    fun play(cue: Cue, rate: Float = 1f, gain: Float = 1f) { mark(); emit(cue, rate, gain) }
+    private fun mark() { plays++; playedAt = SystemClock.uptimeMillis() }
+
+    private fun emit(cue: Cue, rate: Float, gain: Float) {
+        if (silentNow()) return
+        val n = turn++
+        // 常按的那幾種每次差一點點，才不會像機器
+        val wob = if (cue.vars > 1) 1f + ((n * 7) % 5 - 2) * 0.006f else 1f
+        exec.execute { val id = fire(key(cue.file(n)), gain(cue.group) * cue.gain * gain, rate * wob); if (id != 0) live[cue] = id }
+    }
+
+    /** 晚一點再放（跟動畫對拍子用）。 */
+    fun later(ms: Long, cue: Cue, rate: Float = 1f, gain: Float = 1f) { plays++; exec.schedule({ emit(cue, rate, gain) }, ms, TimeUnit.MILLISECONDS) }
+
+    /** 按住的聲音放手時收掉，不會硬切。 */
+    fun stop(cue: Cue) {
+        exec.execute {
+            val id = live.remove(cue) ?: return@execute
+            val v = gain(cue.group) * cue.gain
+            for (i in 1..6) exec.schedule({ pool?.setVolume(id, v * (6 - i) / 6f, v * (6 - i) / 6f); if (i == 6) pool?.stop(id) }, i * 14L, TimeUnit.MILLISECONDS)
+        }
+    }
+
+    private val scale = intArrayOf(-7, -5, -3, 0, 2, 5, 7, 9)
+    private fun semi(n: Int) = 2f.pow(n / 12f)
+
+    /** 一格一格的音階：分頁、圖示列、滑桿，越右邊越高，像在彈木琴。 */
+    fun step(index: Int, gain: Float = 1f) {
+        mark()
+        if (silentNow()) return
+        exec.execute { fire(key("notes"), gain(SndGroup.TAP) * 0.95f * gain, semi(scale[Math.floorMod(index, scale.size)])) }
+    }
+
+    private var slot8 = -1
+    /** 滑桿走過一格：x 是 0～1 的位置，只在換格的時候叫。 */
+    fun slide(x: Float) {
+        val i = (x.coerceIn(0f, 1f) * (scale.size - 1) + 0.5f).toInt()
+        if (i != slot8) { slot8 = i; step(i, 0.7f) }
+    }
+
+    /** 打開 App 的時候放它自己的三個音，由名字決定，同一個 App 永遠是同一段；關掉「App 小音」就用共同的那一聲。 */
+    fun app(id: String) {
+        if (!appSounds) { play(Cue.OPEN); return }
+        mark()
+        if (silentNow()) return
         var h = 17
         id.forEach { h = h * 31 + it.code }
         h = h and 0x7FFFFFFF
-        val root = 392.0 * Math.pow(2.0, ((h shr 9) % 5) / 12.0)
-        // 起點、往上或往下、最後落在哪裡，都從名字來
-        val a = h % 5; val b = (a + 1 + (h shr 3) % 3) % penta.size; val c = if ((h shr 6) % 3 == 0) a else (b + 1 + (h shr 7) % 2) % penta.size
-        val gap = 0.075 + ((h shr 11) % 3) * 0.012
-        val soft = (h shr 13) % 3
-        val n = ((gap * 2 + 0.34) * RATE).toInt()
-        val buf = DoubleArray(n)
-        intArrayOf(a, b, c).forEachIndexed { k, deg ->
-            val f = root * Math.pow(2.0, penta[deg] / 12.0)
-            val start = (gap * k * RATE).toInt()
-            for (i in 0 until n - start) {
-                val t = i.toDouble() / RATE
-                val env = min(1.0, t / 0.004) * exp(-t * (if (k == 2) 11.0 else 17.0))
-                if (env < 0.0008 && i > 400) break
-                val x = 2 * PI * f * t
-                // 三種音色：木琴、小鈴、吹管
-                buf[start + i] += env * when (soft) { 0 -> sin(x) + 0.28 * sin(4 * x) * exp(-t * 60); 1 -> sin(x) + 0.32 * sin(2.76 * x) * exp(-t * 24); else -> sin(x) + 0.18 * sin(2 * x) + 0.09 * sin(3 * x) } * (0.62 + 0.14 * k)
-            }
-        }
-        val peak = buf.maxOf { kotlin.math.abs(it) }.coerceAtLeast(1e-6)
-        return ShortArray(n) { (buf[it] / peak * 0.5 * Short.MAX_VALUE).toInt().toShort() }
+        val a = h % 5; val b = (a + 1 + (h shr 3) % 3) % 8; val c = if ((h shr 6) % 3 == 0) a else (b + 1 + (h shr 7) % 2) % 8
+        val gap = 78L + (h shr 11) % 3 * 10
+        val g = gain(SndGroup.TAP)
+        exec.execute { fire(key("notes"), g * 0.7f, semi(scale[a])) }
+        exec.schedule({ fire(key("notes"), g * 0.8f, semi(scale[b])) }, gap, TimeUnit.MILLISECONDS)
+        exec.schedule({ fire(key("note"), g * 0.95f, semi(scale[c])) }, gap * 2, TimeUnit.MILLISECONDS)
     }
 
-    /** 打開 App 的時候放它自己的音；關掉「App 小音」就用共同的那一聲。 */
-    fun app(id: String) {
-        if (!enabled) return
-        if (!appSounds) { play(Cue.OPEN); return }
-        executor.execute {
-            val t = appTracks[id] ?: runCatching {
-                val pcm = appPcm(id)
-                AudioTrack.Builder()
-                    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                    .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                    .setBufferSizeInBytes(pcm.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build().also { it.write(pcm, 0, pcm.size); appTracks[id] = it }
-            }.getOrNull() ?: return@execute
-            runCatching { if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop(); t.reloadStaticData(); t.setVolume(volume * 0.9f); t.play() }
-        }
+    /** 說話聲的一個音（檔名 v_誰_第幾個）。 */
+    internal fun voice(file: String, rate: Float) {
+        if (silentNow()) return
+        exec.execute { fire(file, gain(SndGroup.TALK), rate) }
+    }
+    internal fun voiceLater(ms: Long, file: String, rate: Float) { exec.schedule({ if (!silentNow()) fire(file, gain(SndGroup.TALK), rate) }, ms, TimeUnit.MILLISECONDS) }
+
+    /** 對話框打一個字就叫一聲；每個人的聲音不一樣。 */
+    fun babble(ch: Char, who: String = "Lifa", next: Char? = null) = Voices.tick(who, ch, next)
+
+    private var typedAt = 0L
+    /** 打字：一下一聲，打得很快也不會糊成一片。 */
+    fun type() {
+        val now = SystemClock.uptimeMillis()
+        if (now - typedAt < 42) return
+        typedAt = now
+        play(Cue.TYPE)
     }
 
-    fun release() {
-        executor.execute {
-            tracks.values.forEach { runCatching { it.release() } }
-            tracks.clear()
-            babbleTracks.forEachIndexed { i, t -> runCatching { t?.release() }; babbleTracks[i] = null }
-        }
-    }
+    /** 有自己的聲音就用自己的，沒有才補一聲輕的「點」。 */
+    inline fun tap(cue: Cue = Cue.TAP, action: () -> Unit) { val n = plays; action(); if (plays == n) play(cue) }
 }

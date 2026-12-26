@@ -90,7 +90,7 @@ object VoiceNotes {
         val f = file(ref)
         if (!f.exists()) return false
         return runCatching {
-            player = MediaPlayer().apply { setDataSource(f.path); setOnCompletionListener { stopPlay() }; prepare(); start() }
+            player = MediaPlayer().apply { setAudioAttributes(SoundFx.attrs(music = true)); setDataSource(f.path); setOnCompletionListener { stopPlay() }; prepare(); start() }
             _playing.value = ref; true
         }.getOrElse { stopPlay(); false }
     }

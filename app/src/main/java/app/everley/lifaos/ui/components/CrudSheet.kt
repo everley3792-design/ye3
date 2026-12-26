@@ -5,7 +5,6 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +34,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +50,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.ui.theme.LifaShape
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
@@ -115,12 +117,22 @@ fun CrudSheet(
 ) {
     val p = LifaTheme.colors
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val values = remember { mutableStateMapOf<String, Any?>().apply { putAll(initial) } }
+    // 打到一半滑掉也不會不見：和原本不一樣的欄位一直留著，下次打開接著寫
+    val draft = remember { draftKey(title, fields, initial, isNew) }
+    val left = remember { Drafts.get(draft).filterKeys { k -> fields.any { it.key == k } } }
+    var again by remember { mutableStateOf(left.isNotEmpty()) }
+    var round by remember { mutableIntStateOf(0) }
+    val values = remember { mutableStateMapOf<String, Any?>().apply { putAll(initial); putAll(left) } }
     var error by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { SoundFx.play(Cue.SHEET_UP) }
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            SoundFx.play(Cue.SHEET_DOWN)
+            if (Drafts.has(draft)) LifaMessenger.banner("寫到一半的先留著，再打開就在", title, "feather")
+            onDismiss()
+        },
         sheetState = state,
         shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
         containerColor = p.surface,
@@ -140,11 +152,17 @@ fun CrudSheet(
                 Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink)
             }
             if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 10.dp))
+            if (again) DraftNote(if (isNew) "重新寫" else "回到原本的", Modifier.padding(top = 12.dp)) { Drafts.clear(draft); values.clear(); values.putAll(initial); again = false; round++ }
             // 紙片是白底：選項要有自己的底色，才看得出來可以點
             androidx.compose.runtime.CompositionLocalProvider(LocalOnWhite provides true) {
-                fields.forEach { f ->
-                    Spacer(Modifier.size(14.dp))
-                    FieldEditor(f, values[f.key]) { v -> values[f.key] = v; error = null }
+                androidx.compose.runtime.key(round) {
+                    fields.forEach { f ->
+                        Spacer(Modifier.size(14.dp))
+                        FieldEditor(f, values[f.key]) { v ->
+                            values[f.key] = v; error = null
+                            Drafts.put(draft, values.filter { (k, x) -> !Drafts.same(x, initial[k]) })
+                        }
+                    }
                 }
             }
             if (error != null) {
@@ -155,10 +173,10 @@ fun CrudSheet(
             Spacer(Modifier.size(18.dp))
             NookButton("收好", onClick = {
                 val missing = fields.filterIsInstance<FieldSpec.Text>().firstOrNull { it.required && values.str(it.key).isBlank() }
-                if (missing != null) { error = "「${missing.label}」還空著，填一點點就好。"; return@NookButton }
+                if (missing != null) { SoundFx.play(Cue.NOPE); error = "「${missing.label}」還空著，填一點點就好。"; return@NookButton }
                 val msg = onSave(values.toMap())
-                if (msg == null) onDismiss() else error = msg
-            }, modifier = Modifier.fillMaxWidth(), icon = "check", big = true)
+                if (msg == null) { Drafts.clear(draft); onDismiss() } else { SoundFx.play(Cue.NOPE); error = msg }
+            }, modifier = Modifier.fillMaxWidth(), icon = "check", big = true, cue = Cue.SAVE)
             if (onDelete != null) {
                 Spacer(Modifier.size(10.dp))
                 if (!confirmDelete) {
@@ -168,7 +186,7 @@ fun CrudSheet(
                         Text("要放下這一筆嗎？放下之後就不會再出現了。", style = MaterialTheme.typography.bodyMedium, color = p.ink)
                         Spacer(Modifier.size(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            NookButton("放下", onClick = { onDelete(); onDismiss() }, modifier = Modifier.weight(1f), kind = ButtonKind.WOOD)
+                            NookButton("放下", onClick = { Drafts.clear(draft); onDelete(); onDismiss() }, modifier = Modifier.weight(1f), kind = ButtonKind.WOOD)
                             NookButton("留著", onClick = { confirmDelete = false }, modifier = Modifier.weight(1f), kind = ButtonKind.SOFT)
                         }
                     }
@@ -176,6 +194,15 @@ fun CrudSheet(
             }
         }
     }
+}
+
+/**
+ * 同一張表單的草稿要找得回來：編輯舊的看原本的內容；新增的看標題和欄位，
+ * 日期、時間、顏色這些每次預設都不一樣的不算。
+ */
+private fun draftKey(title: String, fields: List<FieldSpec>, initial: FormValues, isNew: Boolean): String {
+    val base = fields.filter { !isNew || it is FieldSpec.Text || it is FieldSpec.Lines || it is FieldSpec.Chips }.joinToString("|") { f -> f.key + "=" + (initial[f.key]?.toString().orEmpty()) }
+    return "form:$title:${fields.joinToString(",") { it.key }}:${base.hashCode()}"
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -194,7 +221,7 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
         }
         when (f) {
             is FieldSpec.Text -> OutlinedTextField(
-                value = value as? String ?: "", onValueChange = { onChange(it) }, label = { Text(f.label) },
+                value = value as? String ?: "", onValueChange = { SoundFx.type(); onChange(it) }, label = { Text(f.label) },
                 placeholder = { if (f.placeholder.isNotEmpty()) Text(f.placeholder, color = p.ink3) },
                 singleLine = !f.multiline, minLines = if (f.multiline) 3 else 1, shape = RoundedCornerShape(20.dp), colors = fieldColors,
                 modifier = Modifier.fillMaxWidth(),
@@ -204,6 +231,7 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { t ->
+                        SoundFx.type()
                         text = t.filter { it.isDigit() || it == '.' || it == '-' }
                         // 清空就是歸零，不會偷偷留著舊的數字
                         (text.toDoubleOrNull() ?: if (text.isBlank()) 0.0 else null)?.let { onChange(it.coerceIn(f.min, f.max)) }
@@ -262,7 +290,7 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
                 @Suppress("UNCHECKED_CAST") val cur = (value as? List<String>).orEmpty()
                 var text by remember { mutableStateOf(cur.joinToString("\n")) }
                 OutlinedTextField(
-                    value = text, onValueChange = { t -> text = t; onChange(t.lines().map { it.trim() }.filter { it.isNotEmpty() }) },
+                    value = text, onValueChange = { t -> SoundFx.type(); text = t; onChange(t.lines().map { it.trim() }.filter { it.isNotEmpty() }) },
                     label = { Text(f.label) }, minLines = 3, shape = RoundedCornerShape(20.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth(),
                 )
             }

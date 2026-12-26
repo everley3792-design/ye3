@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -244,7 +244,7 @@ private fun StayTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("拍房間", { shot() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "camera")
                     NookButton("存房卡", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "房卡"), "image/png", "房卡") } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "send")
-                    NookButton("退房", { vm.save(now.copy(state = "out", until = TimeUtil.nowIso())); SoundFx.play(Cue.CHORD); LifaMessenger.banner("謝謝入住，歡迎再來", now.title, "hotel") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "door")
+                    NookButton("退房", { vm.save(now.copy(state = "out", until = TimeUtil.nowIso())); SoundFx.play(Cue.KEY); LifaMessenger.banner("謝謝入住，歡迎再來", now.title, "hotel") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "door")
                 }
             }
             item { Hint("做了：${now.d("did")}") }

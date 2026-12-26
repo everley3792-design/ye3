@@ -15,7 +15,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,7 +106,7 @@ fun InboxScreen(scope: AppScope) {
     val all = vm.recs(KitRec.INBOX).sortedByDescending { it.at }
     val open = all.filter { it.state.isBlank() }
     val done = all.filter { it.state.isNotBlank() }
-    var text by rememberSaveable { mutableStateOf("") }
+    var text by app.everley.lifaos.ui.components.rememberDraft("inbox:new")
     var sorting by rememberSaveable { mutableStateOf(scope.sub == "sort") }
     val recording by VoiceNotes.recording.collectAsStateWithLifecycle()
     val mic = rememberMic()
@@ -119,7 +119,7 @@ fun InboxScreen(scope: AppScope) {
         if (l.isNotEmpty()) co.launch {
             val got = withContext(Dispatchers.IO) { l.mapNotNull { u: Uri -> PicStore.load(ctx, u, PicStore.maxEdge)?.let { PicStore.saveBitmap(it) } } }
             got.forEachIndexed { i, ref -> vm.save(fresh().copy(id = TimeUtil.newId("in") + i, images = listOf(ref))) }
-            LifaMessenger.banner("收進 ${got.size} 張，想到再分類", "先丟進來", "image"); SoundFx.play(Cue.XYLO)
+            LifaMessenger.banner("收進 ${got.size} 張，想到再分類", "先丟進來", "image"); SoundFx.play(Cue.SAVE)
         }
     }
     if (sorting && open.isNotEmpty()) { Sorter(scope, open) { sorting = false }; return }
@@ -143,7 +143,7 @@ fun InboxScreen(scope: AppScope) {
             LifaCard(accent = p.star) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text("籃子裡有 ${open.size} 件", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("一次看一件。不想分的可以一直放著。") }
-                    NookButton("來分類", { SoundFx.play(Cue.OPEN); sorting = true }, kind = ButtonKind.STAR, icon = "box")
+                    NookButton("來分類", { SoundFx.play(Cue.PAGE); sorting = true }, kind = ButtonKind.STAR, icon = "box")
                 }
             }
         } else item { EmptyState(if (done.isEmpty()) "想到什麼就丟進來，現在不用決定它是什麼。" else "籃子空了。", icon = "basket") }
@@ -190,8 +190,8 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
     fun close(tag: String) = vm.save(now.copy(body = word.trim(), state = "done", tag = tag))
     fun go(s: Spot) {
         // 只有圖或聲音的，先寫幾個字，不然任務會叫做「一張圖」
-        if (word.isBlank() && s.id in setOf("quest", "remind", "reply")) { SoundFx.play(Cue.SOFT); LifaMessenger.banner("先在上面補幾個字，之後才認得出來", s.name, "edit"); return }
-        SoundFx.play(Cue.STAMP); Haptics.tap(ctx)
+        if (word.isBlank() && s.id in setOf("quest", "remind", "reply")) { SoundFx.play(Cue.NOPE); LifaMessenger.banner("先在上面補幾個字，之後才認得出來", s.name, "edit"); return }
+        SoundFx.play(Cue.DROP); Haptics.tap(ctx)
         when (s.id) {
             "quest" -> { vm.exec { createMicroQuest(title.take(40)) }; close("變成任務") }
             "remind" -> whenAsk = true
@@ -209,7 +209,7 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
     }
     androidx.activity.compose.BackHandler { onClose() }
     ScreenList {
-        item { Row(verticalAlignment = Alignment.CenterVertically) { NookButton("先到這裡", onClose, kind = ButtonKind.GHOST, icon = "back", small = true); Text("還有 ${open.size} 件", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 10.dp)); NookButton("等一下再看", { skip = skip - now.id + now.id; SoundFx.play(Cue.TAP) }, kind = ButtonKind.SOFT, small = true, enabled = open.size > 1) } }
+        item { Row(verticalAlignment = Alignment.CenterVertically) { NookButton("先到這裡", onClose, kind = ButtonKind.GHOST, icon = "back", small = true); Text("還有 ${open.size} 件", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 10.dp)); NookButton("等一下再看", { skip = skip - now.id + now.id; SoundFx.play(Cue.PAGE) }, kind = ButtonKind.SOFT, small = true, enabled = open.size > 1) } }
         item(key = "card") {
             AnimatedContent(now, transitionSpec = { if (!motion) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None else (slideInVertically { it / 5 } + fadeIn() + scaleIn(initialScale = 0.94f)) togetherWith (slideOutHorizontally { it / 2 } + fadeOut() + scaleOut(targetScale = 0.8f)) }, contentKey = { it.id }, label = "sort") { r ->
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(p.note).padding(14.dp)) {

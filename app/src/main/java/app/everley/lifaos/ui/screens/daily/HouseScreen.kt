@@ -3,7 +3,7 @@ package app.everley.lifaos.ui.screens.daily
 
 import app.everley.lifaos.ui.components.viewable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -130,7 +130,7 @@ private fun CornerTab(vm: LifaViewModel) {
     // 手機放在旁邊、螢幕暗掉，五分鐘到了也會叫一聲
     val ctx = LocalContext.current
     fun hush() = app.everley.lifaos.worker.PingReceiver.cancel(ctx, "corner")
-    androidx.compose.runtime.LaunchedEffect(start, left == 0L) { if (start > 0L && left == 0L) { hush(); SoundFx.play(Cue.CHORD); app.everley.lifaos.audio.Haptics.success(ctx) } }
+    androidx.compose.runtime.LaunchedEffect(start, left == 0L) { if (start > 0L && left == 0L) { hush(); SoundFx.play(Cue.R_TIMER); app.everley.lifaos.audio.Haptics.success(ctx) } }
     val pickBefore = rememberPhotoPick { before = it }
     val pickAfter = rememberPhotoPick { after = it }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -148,12 +148,12 @@ private fun CornerTab(vm: LifaViewModel) {
             Text("%d:%02d".format(left / 60, left % 60), style = MaterialTheme.typography.displayMedium, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
             LifaProgressBar(1f - left / 300f, color = p.leaf, height = 10.dp, modifier = Modifier.padding(vertical = 8.dp))
             if (start == 0L) NookButton("開始五分鐘", {
-                start = System.currentTimeMillis(); SoundFx.play(Cue.CHORD)
+                start = System.currentTimeMillis(); SoundFx.play(Cue.CLOCK)
                 app.everley.lifaos.worker.PingReceiver.at(ctx, "corner", start + 300_000L, "五分鐘到了", "停在這裡就好，沒弄完也算完成。", "house/corner")
             }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true)
             else NookButton(if (left == 0L) "時間到，收工" else "先到這裡", {
                 val t = pick; val b = before; val a = after; hush()
-                vm.exec { val g = cornerDone(t, b, a); SoundFx.play(Cue.STAMP); vm.popup(RewardPopup("${t}好了", "五分鐘就是五分鐘，其他的明天再說。", "broom", "#A5D68A", g, "家")) }
+                vm.exec { val g = cornerDone(t, b, a); SoundFx.play(Cue.BROOM); vm.popup(RewardPopup("${t}好了", "五分鐘就是五分鐘，其他的明天再說。", "broom", "#A5D68A", g, "家")) }
                 pick = ""; start = 0L
             }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check", big = true)
             NookButton("換一個角落", { hush(); pick = ""; start = 0L }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST)
@@ -227,7 +227,7 @@ private fun RepairSheet(vm: LifaViewModel, r: RecordEntity, onEdit: () -> Unit, 
     val ctx = LocalContext.current
     val co = rememberCoroutineScope()
     val snapper = rememberSnapper()
-    var line by rememberSaveable { mutableStateOf("") }
+    var line by app.everley.lifaos.ui.components.rememberDraft("fix:${r.id}")
     val log = r.d("log").lines().filter { it.isNotBlank() }
     TeaSheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -356,7 +356,8 @@ private fun LazyListScope.letterBox(list: List<RecordEntity>, onOpen: (RecordEnt
 private fun LetterSheet(vm: LifaViewModel, l: RecordEntity, isNew: Boolean, onClose: () -> Unit) {
     val p = LifaTheme.colors
     var to by rememberSaveable(l.id) { mutableStateOf(l.tag.ifBlank { "兩個人" }) }
-    var t by rememberSaveable(l.id) { mutableStateOf(l.body) }
+    val dk = "box:" + if (isNew) "new" else l.id
+    var t by app.everley.lifaos.ui.components.rememberDraft(dk, l.body)
     var pics by rememberSaveable(l.id) { mutableStateOf(l.images) }
     TeaSheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -364,7 +365,7 @@ private fun LetterSheet(vm: LifaViewModel, l: RecordEntity, isNew: Boolean, onCl
             ChoiceChipRow(listOf(ChipOption("兩個人", "給兩個人", "two"), ChipOption("媽媽", "給媽媽", "heart"), ChipOption("阿姨", "給阿姨", "flower")), to, { to = it }, Modifier.padding(top = 10.dp))
             TeaField(t, { t = it }, "今天吃了什麼、毛孩做了什麼、想跟她們說的一句話……", Modifier.fillMaxWidth().padding(top = 12.dp), lines = 6)
             PhotoStrip(pics, { pics = it }, Modifier.padding(top = 12.dp))
-            NookButton(if (isNew) "放進去" else "收好", { vm.save(l.copy(tag = to, body = t.trim(), images = pics, at = l.at.ifBlank { TimeUtil.nowIso() }), "盒子"); onClose() }, Modifier.fillMaxWidth().padding(top = 16.dp), kind = ButtonKind.SAKURA, icon = "box", big = true, enabled = t.isNotBlank() || pics.isNotEmpty())
+            NookButton(if (isNew) "放進去" else "收好", { vm.save(l.copy(tag = to, body = t.trim(), images = pics, at = l.at.ifBlank { TimeUtil.nowIso() }), "盒子"); app.everley.lifaos.ui.components.Drafts.clear(dk); onClose() }, Modifier.fillMaxWidth().padding(top = 16.dp), kind = ButtonKind.SAKURA, icon = "box", big = true, enabled = t.isNotBlank() || pics.isNotEmpty())
             if (!isNew) NookButton("拿掉這一封", { vm.delete(l); onClose() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "x")
         }
     }

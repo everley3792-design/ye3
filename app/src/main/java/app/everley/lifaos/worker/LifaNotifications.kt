@@ -8,13 +8,19 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.everley.lifaos.R
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.audio.Soundscape
 import app.everley.lifaos.data.local.entity.AffirmationEntity
 import app.everley.lifaos.data.local.entity.CalendarEventEntity
+import app.everley.lifaos.ui.components.LifaMessenger
 
 /**
  * 通知頻道與所有通知的建立。
@@ -22,10 +28,10 @@ import app.everley.lifaos.data.local.entity.CalendarEventEntity
  * 不直接引用 Activity 類別，讓 worker 套件和畫面層彼此獨立。
  */
 object LifaNotifications {
-    const val CH_AFFIRMATION = "lifa_affirmation"
+    const val CH_AFFIRMATION = "lifa_affirmation2"
     const val CH_TIMER = "lifa_timer"
-    const val CH_TIMER_DONE = "lifa_timer_done"
-    const val CH_CARE = "lifa_care"
+    const val CH_TIMER_DONE = "lifa_timer_done2"
+    const val CH_CARE = "lifa_care2"
     const val CH_BACKUP = "lifa_backup"
 
     const val ID_TIMER = 1001
@@ -45,28 +51,51 @@ object LifaNotifications {
     const val ACTION_ESCAPE = "app.everley.lifaos.action.ESCAPE"
     const val ACTION_TAROT = "app.everley.lifaos.action.TAROT"
 
+    /** 每一種提醒的鈴聲和震動；不看手機也分得出來是哪一種。 */
+    private class Tone(val ring: Cue, val file: String, val buzz: LongArray?)
+    private val tones = listOf(
+        Tone(Cue.R_PILL, "n_pill", longArrayOf(0, 90, 130, 90)),
+        Tone(Cue.R_EVENT, "n_event", longArrayOf(0, 110)),
+        Tone(Cue.R_TIMER, "n_timer", longArrayOf(0, 60, 90, 60, 90, 130)),
+        Tone(Cue.R_HER, "n_her", longArrayOf(0, 40, 90, 40)),
+        Tone(Cue.R_SOFT, "n_soft", null),
+    ).associateBy { it.ring }
+
+    // 用名字找檔案，不用編號：編號每一版都可能變，頻道的鈴聲設定好就不會再改
+    private fun sound(c: Context, t: Tone): Uri = Uri.parse("android.resource://${c.packageName}/raw/${t.file}")
+
+    /**
+     * 頻道的聲音一旦建立就改不了，所以有鈴聲的都換成新的一組；
+     * 舊的那組如果被你關掉或調成靜音，新的也照著關。
+     */
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        val channels = listOf(
-            NotificationChannel(CH_AFFIRMATION, context.getString(R.string.channel_affirmation), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = context.getString(R.string.channel_affirmation_desc)
-            },
+        fun ringing(id: String, name: String, desc: String, ring: Cue, old: String, oldDefault: Int = NotificationManager.IMPORTANCE_DEFAULT) {
+            val was = nm.getNotificationChannel(old)
+            val level = if (was != null && was.importance < oldDefault) was.importance else NotificationManager.IMPORTANCE_DEFAULT
+            val t = tones.getValue(ring)
+            nm.createNotificationChannel(NotificationChannel(id, name, level).apply {
+                description = desc
+                setSound(sound(context, t), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                t.buzz?.let { enableVibration(true); vibrationPattern = it }
+            })
+            if (was != null) nm.deleteNotificationChannel(old)
+        }
+        ringing(Reminders.CH, "吃藥與回診", "你自己設定的提醒", Cue.R_PILL, "lifa_remind")
+        ringing(CH_CARE, "行程與毛孩", "日曆、毛孩的照顧、遠征回來", Cue.R_EVENT, "lifa_care")
+        ringing(CH_TIMER_DONE, context.getString(R.string.channel_timer_done), context.getString(R.string.channel_timer_done_desc), Cue.R_TIMER, "lifa_timer_done")
+        ringing(Reminders.CH_TEA, "霖蘅來訊", "茶話，一天最多兩則，深夜不會響", Cue.R_HER, "lifa_tea", NotificationManager.IMPORTANCE_LOW)
+        ringing(CH_AFFIRMATION, context.getString(R.string.channel_affirmation), context.getString(R.string.channel_affirmation_desc), Cue.R_SOFT, "lifa_affirmation")
+        nm.createNotificationChannels(listOf(
             NotificationChannel(CH_TIMER, context.getString(R.string.channel_timer), NotificationManager.IMPORTANCE_LOW).apply {
                 description = context.getString(R.string.channel_timer_desc)
                 setShowBadge(false)
             },
-            NotificationChannel(CH_TIMER_DONE, context.getString(R.string.channel_timer_done), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = context.getString(R.string.channel_timer_done_desc)
-            },
-            NotificationChannel(CH_CARE, context.getString(R.string.channel_care), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = context.getString(R.string.channel_care_desc)
-            },
             NotificationChannel(CH_BACKUP, context.getString(R.string.channel_backup), NotificationManager.IMPORTANCE_LOW).apply {
                 description = context.getString(R.string.channel_backup_desc)
             },
-        )
-        nm.createNotificationChannels(channels)
+        ))
     }
 
     /** Android 13 以上需要使用者同意通知權限；沒同意就安靜地什麼都不發。 */
@@ -107,9 +136,21 @@ object LifaNotifications {
         return b.setContentTitle("Lifa").setContentText("有新消息").setStyle(null).clearActions().setVisibility(NotificationCompat.VISIBILITY_SECRET)
     }
 
-    internal fun notify(context: Context, id: Int, builder: NotificationCompat.Builder) {
+    /**
+     * 發通知。App 開在前面的時候由 App 自己響（跟著「提醒」那條音量），通知就不重複叫；
+     * App 靜音或媒體音量是零，就還是交給手機的鈴聲，提醒不會漏掉。
+     */
+    internal fun notify(context: Context, id: Int, builder: NotificationCompat.Builder, ring: Cue? = null, say: Pair<String, String>? = null) {
+        val here = ring != null && Soundscape.inFront
+        val mine = here && SoundFx.canRing()
+        if (mine) SoundFx.play(ring!!)
+        if (here && say != null) LifaMessenger.banner(say.second, say.first, "bell")
         if (!canPost(context)) return
         quiet(context, builder)
+        if (ring != null) {
+            if (mine) builder.setSilent(true)
+            else if (Build.VERSION.SDK_INT < 26) tones[ring]?.let { builder.setSound(sound(context, it)); it.buzz?.let { z -> builder.setVibrate(z) } }
+        }
         try {
             NotificationManagerCompat.from(context).notify(id, builder.build())
         } catch (_: SecurityException) {
@@ -137,7 +178,7 @@ object LifaNotifications {
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-        notify(context, id, b)
+        notify(context, id, b, Cue.R_SOFT)
     }
 
     // ───────────────────────────── 毛孩照護與行程 ─────────────────────────────
@@ -161,7 +202,7 @@ object LifaNotifications {
             .addAction(0, "做完了", done)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-        notify(context, id, b)
+        notify(context, id, b, Cue.R_EVENT, (if (ev.kind == "pet") "毛孩照護提醒" else "今天的行程") to text)
     }
 
     // ───────────────────────────── 遠征歸來 ─────────────────────────────
@@ -174,7 +215,7 @@ object LifaNotifications {
             .setContentText("$unitName 揉著眼睛回來了，帶了伴手禮。")
             .setContentIntent(openApp(context, route = "expedition", requestCode = id))
             .setAutoCancel(true)
-        notify(context, id, b)
+        notify(context, id, b, Cue.R_EVENT)
     }
 
     // ───────────────────────────── 備份 ─────────────────────────────
@@ -237,6 +278,6 @@ object LifaNotifications {
             .setContentIntent(openApp(context, route = route, requestCode = ID_TIMER_DONE))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-        notify(context, ID_TIMER_DONE, b)
+        notify(context, ID_TIMER_DONE, b, Cue.R_TIMER)
     }
 }

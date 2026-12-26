@@ -7,7 +7,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -137,7 +137,7 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
                     Row(Modifier.align(Alignment.TopEnd).padding(10.dp).clip(RoundedCornerShape(50)).background(Color(0xCCFFFDF4)).clickable { coverPick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("camera", null, size = 18.dp); Text(" 換封面", style = MaterialTheme.typography.labelMedium, color = Color(0xFF5B4636)) }
                     if (now.isNotBlank()) Box(Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp).clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 5.dp)).background(Color(0xF2FFFDF4)).clickable { status = true }.padding(horizontal = 14.dp, vertical = 8.dp)) { Text(now, style = MaterialTheme.typography.labelLarge, color = Color(0xFF5B4636)) }
                 }
-                Box(Modifier.offset(y = (-48).dp).clip(CircleShape).background(p.surface).padding(5.dp).clickable { SoundFx.play(Cue.POP); avatar = true }) {
+                Box(Modifier.offset(y = (-48).dp).clip(CircleShape).background(p.surface).padding(5.dp).clickable { SoundFx.play(Cue.SHEET_UP); avatar = true }) {
                     MeAvatar(player, 112.dp)
                     Box(Modifier.align(Alignment.BottomEnd).size(34.dp).clip(CircleShape).background(p.star), contentAlignment = Alignment.Center) { LifaIcon("camera", "換頭像", size = 21.dp) }
                 }
@@ -168,7 +168,7 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
                         val on = player.lookId == l.id
                         Column(
                             Modifier.width(126.dp).clip(RoundedCornerShape(26.dp)).background(p.mix(hexColor(l.d("color").ifBlank { "#F6C1D0" }), if (on) 0.6f else 0.24f)).then(if (on) Modifier.border(3.dp, p.sel2, RoundedCornerShape(26.dp)) else Modifier)
-                                .clickable { SoundFx.play(Cue.CHORD); wear(vm, player, l) }.padding(12.dp),
+                                .clickable { SoundFx.play(Cue.HANGER); wear(vm, player, l) }.padding(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Portrait(l.images.firstOrNull().orEmpty(), size = 64.dp, background = p.surface) { LifaIcon("shirt", null, size = 40.dp) }
@@ -278,11 +278,11 @@ fun AvatarSheet(player: PlayerStateEntity, onDismiss: () -> Unit, onPick: (Strin
             }
             Text("或者用小圖案", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp))
             Row(Modifier.fillMaxWidth().sideScroll(), horizontalArrangement = Arrangement.spacedBy(9.dp)) { EMBLEM_COLORS.forEach { c -> Box(Modifier.size(34.dp).clip(CircleShape).background(hexColor(c)).border(if (c == color) 3.dp else 1.dp, if (c == color) p.sel2 else p.line2, CircleShape).clickable { color = c }) } }
-            EMBLEMS.chunked(6).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) { row.forEach { e -> Portrait("emblem:$e:$color", Modifier.clip(CircleShape).clickable { SoundFx.play(Cue.POP); onPick("emblem:$e:$color") }, size = 48.dp, background = p.surface) {} }; repeat(6 - row.size) { Spacer(Modifier.size(48.dp)) } } }
+            EMBLEMS.chunked(6).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) { row.forEach { e -> Portrait("emblem:$e:$color", Modifier.clip(CircleShape).clickable { SoundFx.play(Cue.PICK); onPick("emblem:$e:$color") }, size = 48.dp, background = p.surface) {} }; repeat(6 - row.size) { Spacer(Modifier.size(48.dp)) } } }
             Text("頭像框", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp))
             Row(Modifier.fillMaxWidth().sideScroll(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AVATAR_FRAMES.forEach { f ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (f.id == player.avatarFrame) p.sel else Color.Transparent).clickable { SoundFx.play(Cue.XYLO); onFrame(f.id) }.padding(8.dp)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (f.id == player.avatarFrame) p.sel else Color.Transparent).clickable { SoundFx.play(Cue.PICK); onFrame(f.id) }.padding(8.dp)) {
                         MeAvatar(player, 62.dp, frame = f.id); Text(f.name, style = MaterialTheme.typography.labelSmall, color = if (f.id == player.avatarFrame) p.onStar else p.ink2, modifier = Modifier.padding(top = 6.dp))
                     }
                 }

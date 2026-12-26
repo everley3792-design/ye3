@@ -2,7 +2,7 @@
 package app.everley.lifaos.ui.screens.quests
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,8 +64,8 @@ fun AllyRow(vm: LifaViewModel, b: BossEntity) {
                 NookButton("做了", {
                     vm.exec {
                         val (g, hit) = allyFoldDone(b.id) ?: return@exec
-                        SoundFx.play(Cue.STAMP)
-                        if (hit?.defeated == true) vm.popup(RewardPopup("擊敗「${b.name}」！", "最後一下是折小的那一步。", "crown", "#FFB84D", g, "共鬥"))
+                        if (hit?.defeated != true) SoundFx.play(if (hit?.crit == true) Cue.HIT_BIG else Cue.HIT)
+                        if (hit?.defeated == true) vm.popup(RewardPopup("擊敗「${b.name}」！", "最後一下是折小的那一步。", "crown", "#FFB84D", g, "共鬥", Cue.BOSS_DOWN))
                         else LifaMessenger.banner(if (hit != null) "${b.name}受到 ${hit.damage} 點傷害" else g.lines().take(2).joinToString("、"), "霖蘅", "fan")
                     }
                 }, kind = ButtonKind.LEAF, icon = "check", small = true)
@@ -73,9 +73,9 @@ fun AllyRow(vm: LifaViewModel, b: BossEntity) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Ally("霖蘅", "折一小角", if (a.rainneUsed) "今天折過了" else "把第一步變小", "fan", "#7CCABB", !a.rainneUsed, Modifier.weight(1f)) { vm.exec { allyFold(b.id)?.let { SoundFx.play(Cue.CHORD) } } }
+            Ally("霖蘅", "折一小角", if (a.rainneUsed) "今天折過了" else "把第一步變小", "fan", "#7CCABB", !a.rainneUsed, Modifier.weight(1f)) { vm.exec { allyFold(b.id)?.let { SoundFx.play(Cue.ALLY) } } }
             Ally("艾洛", "換我站前面", if (a.arloUsed) "今晚她守著" else if (b.unit == BossUnit.STEPS) "挑最短的一步" else "守一晚，下次更痛", "shield", "#9FB0EE", !a.arloUsed, Modifier.weight(1f)) {
-                vm.exec { allyGuard(b.id)?.let { t -> SoundFx.play(Cue.CHORD); LifaMessenger.say(t, who = "艾洛") } }
+                vm.exec { allyGuard(b.id)?.let { t -> SoundFx.play(Cue.ALLY); LifaMessenger.say(t, who = "艾洛") } }
             }
         }
     }

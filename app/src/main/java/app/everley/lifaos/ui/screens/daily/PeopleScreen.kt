@@ -2,7 +2,7 @@
 package app.everley.lifaos.ui.screens.daily
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -121,7 +121,7 @@ fun PeopleScreen(scope: AppScope) {
 private fun Cells(n: Int, onPick: ((Int) -> Unit)? = null) {
     val p = LifaTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        (1..5).forEach { i -> Box(Modifier.size(34.dp, 26.dp).clip(RoundedCornerShape(9.dp)).background(if (i <= n) p.mix(p.leaf, 0.75f) else p.surface2).then(if (onPick != null) Modifier.clickable(role = Role.Button) { SoundFx.play(Cue.TAP); onPick(i) } else Modifier)) }
+        (1..5).forEach { i -> Box(Modifier.size(34.dp, 26.dp).clip(RoundedCornerShape(9.dp)).background(if (i <= n) p.mix(p.leaf, 0.75f) else p.surface2).then(if (onPick != null) Modifier.clickable(role = Role.Button) { SoundFx.play(Cue.PICK); onPick(i) } else Modifier)) }
     }
 }
 
@@ -173,7 +173,7 @@ private fun ReplyCard(vm: LifaViewModel, r: RecordEntity, onEdit: () -> Unit) {
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NookButton("複製", { ShareOut.copy(ctx, r.body, "慢慢回") }, kind = ButtonKind.SOFT, icon = "copy", small = true)
             NookButton("換一個開頭", { val first = PeopleBook.openers.firstOrNull { r.body.startsWith(it) }; val next = PeopleBook.openers.filter { it != first }.random(); vm.save(r.copy(body = if (first != null) next + r.body.removePrefix(first) else if (r.body.isBlank()) next else "$next\n${r.body}")) }, kind = ButtonKind.GHOST, small = true)
-            NookButton("回了", { vm.save(r.copy(state = "done", until = TimeUtil.nowIso())); SoundFx.play(Cue.STAMP); LifaMessenger.banner("回得剛剛好。", "霖蘅", "fan") }, kind = ButtonKind.LEAF, icon = "check", small = true)
+            NookButton("回了", { vm.save(r.copy(state = "done", until = TimeUtil.nowIso())); SoundFx.play(Cue.MSG_OUT); LifaMessenger.banner("回得剛剛好。", "霖蘅", "fan") }, kind = ButtonKind.LEAF, icon = "check", small = true)
         }
     }
 }

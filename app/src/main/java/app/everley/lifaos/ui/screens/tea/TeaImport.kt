@@ -98,7 +98,7 @@ fun TeaImport(d: TeaData) {
     val cast = LocalCast.current
     val ctx = LocalContext.current
     val co = rememberCoroutineScope()
-    var raw by remember { mutableStateOf("") }
+    var raw by app.everley.lifaos.ui.components.rememberDraft("tea:import")
     var parcel by remember { mutableStateOf(Parcel(emptyList(), emptyMap())) }
     var found by remember { mutableStateOf<List<TeaIntake.Item>?>(null) }
     var from by remember { mutableStateOf("") }
@@ -114,7 +114,7 @@ fun TeaImport(d: TeaData) {
         from = l.map { it.who }.firstOrNull { it.isNotBlank() && RainneDay.isRainne(it) }.orEmpty()
         mine = l.isNotEmpty() && l.all { it.who.equals(cast.me.name, true) || it.who == "我" }
         busy = false
-        SoundFx.play(if (l.isEmpty()) Cue.SOFT else Cue.CHORD)
+        SoundFx.play(if (l.isEmpty()) Cue.NOPE else Cue.SAVE)
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
         if (u != null) co.launch {

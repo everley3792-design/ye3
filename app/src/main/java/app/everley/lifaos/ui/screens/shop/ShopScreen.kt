@@ -6,7 +6,7 @@ import app.everley.lifaos.data.repository.ledgerNow
 import app.everley.lifaos.data.repository.slowBuyDone
 import app.everley.lifaos.data.repository.transfer
 import app.everley.lifaos.ui.components.LifaMessenger
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.draw.clip

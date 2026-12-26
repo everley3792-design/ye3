@@ -2,7 +2,7 @@
 package app.everley.lifaos.ui.screens.spirit
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,7 +95,7 @@ fun SpreadTab(vm: LifaViewModel, decks: List<TarotDeckEntity>) {
             FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { all.forEach { (n, l) -> Chip("$n・${l.size}", n == name, { name = n; out = emptyList() }) } }
             TeaField(q, { q = it }, "想問什麼？（可以不寫）", Modifier.fillMaxWidth().padding(top = 12.dp))
             FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { spots.forEachIndexed { i, s -> TagChip("${i + 1} $s") } }
-            NookButton("洗牌，翻開 ${spots.size} 張", { val n = name; val sp = spots; val qq = q.trim(); vm.exec { out = drawSpread(n, sp, qq); SoundFx.play(Cue.CHORD) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "cards", big = true)
+            NookButton("洗牌，翻開 ${spots.size} 張", { val n = name; val sp = spots; val qq = q.trim(); vm.exec { out = drawSpread(n, sp, qq); SoundFx.play(Cue.SHUFFLE) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "cards", big = true)
         }
         out.forEachIndexed { i, d ->
             LifaCard(accent = if (d.reading.reversed) null else p.star) {
@@ -125,7 +125,7 @@ private fun DeckNotes(vm: LifaViewModel, decks: List<TarotDeckEntity>) {
     val notes = vm.recs("decknote")
     var id by rememberSaveable { mutableStateOf("") }
     val deck = decks.firstOrNull { it.id == id } ?: decks.firstOrNull() ?: return
-    var t by rememberSaveable(deck.id) { mutableStateOf("") }
+    var t by app.everley.lifaos.ui.components.rememberDraft("deck:${deck.id}")
     LifaCard(accent = hexColor(deck.colorHex)) {
         Text("每副牌的筆記", style = MaterialTheme.typography.titleLarge, color = p.ink)
         ChoiceChipRow(decks.map { ChipOption(it.id, it.name) }, deck.id, { id = it }, Modifier.padding(top = 8.dp))
@@ -151,7 +151,7 @@ fun SpellTab(vm: LifaViewModel) {
         all.forEach { s ->
             val on = open == s.id
             val n = done.count { it.refId == s.id }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(p.sakura, 0.18f) else p.surface).clickable(role = Role.Button) { open = if (on) "" else s.id; SoundFx.play(Cue.TAP) }.padding(14.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(p.sakura, 0.18f) else p.surface).clickable(role = Role.Button) { open = if (on) "" else s.id; SoundFx.play(if (on) Cue.FOLD_CLOSE else Cue.FOLD_OPEN) }.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LifaIcon(s.icon, null, size = 32.dp); Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) { Text(s.name, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("需要：${s.need}") }

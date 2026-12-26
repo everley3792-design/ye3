@@ -4,7 +4,7 @@ package app.everley.lifaos.ui.screens.manifest
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -241,10 +241,11 @@ private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: Reality
             Box(
                 Modifier.fillMaxWidth().graphicsLayer { rotationY = rot; cameraDistance = 14f * density }
                     .clip(RoundedCornerShape(18.dp)).background(if (showing4d) p.tint(c, 0.22f) else p.surface2)
-                    .clickable { val n = if (side == "3D") "4D" else "3D"; side = n; vm.save(o.copy(showSide = n)) }
+                    .clickable { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.FLIP); val n = if (side == "3D") "4D" else "3D"; side = n; vm.save(o.copy(showSide = n)) }
                     .padding(12.dp),
             ) {
-                Column(Modifier.graphicsLayer { rotationY = if (showing4d) 180f else 0f }) {
+                // 裡面這層要和外面一樣寬，翻回來的時候字才會回到左邊
+                Column(Modifier.fillMaxWidth().graphicsLayer { rotationY = if (showing4d) 180f else 0f }) {
                     Text(if (showing4d) "4D・已實現" else "3D・舊故事", style = MaterialTheme.typography.labelSmall, color = if (showing4d) p.inkOf(c) else p.ink3)
                     Text(story.ifBlank { "（還沒寫）" }, style = MaterialTheme.typography.bodyMedium, color = if (showing4d) p.ink else p.ink3)
                 }
@@ -261,7 +262,7 @@ private fun OverrideCard(vm: LifaViewModel, o: RealityOverrideEntity, d: Reality
             val lo = minOf(o.min, o.max).toFloat()
             val hi = maxOf(o.min, o.max).toFloat().let { if (it <= lo) lo + 1f else it }
             Slider(
-                value = cur.coerceIn(lo, hi), onValueChange = { cur = it }, valueRange = lo..hi,
+                value = cur.coerceIn(lo, hi), onValueChange = { cur = it; app.everley.lifaos.audio.SoundFx.slide((it - lo) / (hi - lo)) }, valueRange = lo..hi,
                 onValueChangeFinished = {
                     val st = o.step.takeIf { it > 0 } ?: 1.0
                     val snapped = (Math.round(cur / st) * st)
@@ -337,7 +338,7 @@ private fun RitualDialog(o: RealityOverrideEntity, onClose: () -> Unit) {
     val p = LifaTheme.colors
     val motion = LifaTheme.motion
     var shown by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { shown = true; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.STAMP) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { shown = true; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.WRITE_IN) }
     val sc by androidx.compose.animation.core.animateFloatAsState(if (shown || !motion.enabled) 1f else 2.2f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 320f), label = "seal")
     val al by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(if (motion.enabled) 260 else 0), label = "a")
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {

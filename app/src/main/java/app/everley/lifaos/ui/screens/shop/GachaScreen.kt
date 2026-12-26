@@ -144,8 +144,8 @@ fun GachaScreen(scope: AppScope) {
                     Text("第 $pityEvery 次之前一定會遇到 ${mc.pityRarity} 以上，次數會留著，不用急・每抽 $costText" + (if (freeTotal > 0) "・今日免費剩 $freeLeft 次" else ""), style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton(if (freeLeft > 0) "免費抽 1 次" else "抽 1 次", { turns++; vm.pull(mc.id, 1) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "gacha", big = true, cue = app.everley.lifaos.audio.Cue.GACHA)
-                        if (mc.costType != "free") NookButton("抽 10 次", { turns += 3; vm.pull(mc.id, 10) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "sparkle", big = true, cue = app.everley.lifaos.audio.Cue.GACHA)
+                        NookButton(if (freeLeft > 0) "免費抽 1 次" else "抽 1 次", { turns++; vm.pull(mc.id, 1) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "gacha", big = true, cue = app.everley.lifaos.audio.Cue.TAP)
+                        if (mc.costType != "free") NookButton("抽 10 次", { turns += 3; vm.pull(mc.id, 10) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "sparkle", big = true, cue = app.everley.lifaos.audio.Cue.TAP)
                     }
                 }
             }
@@ -239,7 +239,7 @@ private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
         return
     }
     LaunchedEffect(Unit) { pop.animateTo(1f, tween(motion.ms(320))) }
-    LaunchedEffect(opened) { if (best >= 2) app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.FANFARE) else app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.POP) }
+    LaunchedEffect(opened) { app.everley.lifaos.audio.SoundFx.play(if (best == 3) app.everley.lifaos.audio.Cue.GACHA_RARE else if (best == 2) app.everley.lifaos.audio.Cue.GACHA_GOOD else app.everley.lifaos.audio.Cue.GACHA_OPEN); if (best >= 2) app.everley.lifaos.audio.LoopMixer.dip(2200) }
     Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier.widthIn(max = 440.dp).fillMaxWidth().scale(pop.value).clip(LifaShape.card).background(p.paper).padding(18.dp),
@@ -286,7 +286,7 @@ private fun CapsuleStage(color: androidx.compose.ui.graphics.Color, best: Int, o
     val open = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         drop.animateTo(1f, tween(520, easing = androidx.compose.animation.core.FastOutLinearInEasing))
-        app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.POP)
+        app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.DROP)
         drop.animateTo(2f, tween(if (best >= 2) 900 else 560, easing = androidx.compose.animation.core.LinearEasing))
         open.animateTo(1f, tween(300))
         onOpen()

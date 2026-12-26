@@ -1,7 +1,7 @@
 package app.everley.lifaos.ui.navigation
 
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.clickable
+import app.everley.lifaos.ui.components.clickable
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeOut
