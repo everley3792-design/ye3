@@ -226,7 +226,7 @@ fun BillsCard(vm: LifaViewModel, accounts: List<AccountEntity>, cats: List<Strin
                     LifaIcon(b.tag.ifBlank { "mail" }, null, size = 30.dp); Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(b.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                        Hint("每月 ${BillMath.dayOf(b)} 號・" + when { b.state == "off" -> "先停著"; done -> "這個月繳了"; left < 0 -> "過了 ${-left} 天，有空再繳"; left == 0L -> "今天"; else -> "還有 $left 天" })
+                        Hint("每月 ${BillMath.dayOf(b)} 號・" + when { b.state == "off" -> "先停著"; done -> BillMath.next(b, today).let { "下一次 ${it.monthValue}/${it.dayOfMonth}" }; left < 0 -> "過了 ${-left} 天，有空再繳"; left == 0L -> "今天"; else -> "還有 $left 天" })
                     }
                     Text(GameMath.formatNt(b.num.toLong()), style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(end = 10.dp))
                     if (b.state != "off") TickRing(done && left > BillMath.AHEAD, b.title) { SoundFx.play(if (done) Cue.UNCHECK else Cue.RECEIPT); vm.undoable(if (done) "「${b.title}」還沒繳" else "繳了「${b.title}」", "mail") { billPay(b.id) } }

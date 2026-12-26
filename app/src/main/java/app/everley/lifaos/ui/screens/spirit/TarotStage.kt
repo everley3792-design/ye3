@@ -212,6 +212,8 @@ private fun Reveal(vm: LifaViewModel, spots: List<String>, got: List<TarotDraw>,
     val open = remember { mutableStateListOf<Int>() }
     val notes = remember { mutableStateListOf(*Array(got.size) { "" }) }
     fun keep(i: Int) { val t = notes[i].trim(); if (t.isNotBlank()) vm.save(got[i].reading.copy(note = t)) }
+    // 寫到一半按叉叉離開，寫的也留著
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (at in got.indices) keep(at) } }
     val d = got[at.coerceIn(got.indices)]
     val up = at in open
     val rot by animateFloatAsState(if (up) 180f else 0f, tween(if (moving) 620 else 0), label = "flip$at")

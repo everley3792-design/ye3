@@ -91,7 +91,7 @@ fun UndoHost(modifier: Modifier = Modifier) {
                 .semantics { liveRegion = LiveRegionMode.Polite }.padding(start = 14.dp, end = 5.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LifaIcon(o.icon, null, size = 24.dp)
+            LifaIcon(o.icon, null, size = 24.dp, tint = if (o.icon == "check") p.star else p.ink)
             Spacer(Modifier.width(9.dp))
             Text(o.text, style = MaterialTheme.typography.labelLarge, color = p.surface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.width(12.dp))
