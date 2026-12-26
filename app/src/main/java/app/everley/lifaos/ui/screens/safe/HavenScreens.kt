@@ -236,6 +236,7 @@ private fun SanctuaryContent(scope: AppScope) {
     var newItemLv by remember { mutableStateOf<Int?>(null) }
     var editJournal by remember { mutableStateOf<JournalEntity?>(null) }
     var newJournal by remember { mutableStateOf(false) }
+    var allDiary by rememberSaveable { mutableStateOf(false) }
     val today = TimeUtil.todayKey()
     val todayMood = journals.filter { TimeUtil.dateOf(it.at)?.toString() == today }.maxByOrNull { it.at }
     val batColor = when { bat < 20 -> p.indigo; bat < 50 -> p.ice; else -> p.leaf }
@@ -299,6 +300,11 @@ private fun SanctuaryContent(scope: AppScope) {
                 }
             }
         }
+        item { AddHeader("私密日記", { newJournal = true }, "寫一篇") }
+        val diary = journals.filter { it.text.isNotBlank() }.sortedByDescending { it.at }
+        if (diary.isEmpty()) item { Hint("寫給自己看的，誰都看不到。") }
+        diary.take(if (allDiary) 200 else 3).forEach { j -> item(key = j.id) { ListRow(j.text.lines().first().take(30), subtitle = "${TimeUtil.friendly(j.at)}・${j.mood}", icon = "book", iconTint = p.wood, onClick = { editJournal = j }) } }
+        if (diary.size > 3) item { NookButton(if (allDiary) "收起來" else "全部 ${diary.size} 篇", { allDiary = !allDiary }, kind = ButtonKind.GHOST, icon = "book") }
         item { SectionHeader("環境再差也能完成") }
         listOf(1 to "Lv.1 極簡救急", 2 to "Lv.2 完整洗護").forEach { (lv, label) ->
             val list = items.filter { it.level == lv }.sortedBy { it.sortOrder }
@@ -332,10 +338,6 @@ private fun SanctuaryContent(scope: AppScope) {
                 }
             }
         }
-        item { AddHeader("私密日記", { newJournal = true }, "寫一篇") }
-        val diary = journals.filter { it.text.isNotBlank() }.sortedByDescending { it.at }
-        if (diary.isEmpty()) item { Hint("寫給自己看的，誰都看不到。") }
-        diary.take(30).forEach { j -> item(key = j.id) { ListRow(j.text.lines().first().take(30), subtitle = "${TimeUtil.friendly(j.at)}・${j.mood}", icon = "book", iconTint = p.wood, onClick = { editJournal = j }) } }
         item { NookButton("我的平安卡", { scope.open("safety") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "buoy", big = true) }
         item { NookButton("逃離現實 3 分鐘", { scope.open("escape") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "umbrella", big = true) }
         if (prefs.lockEnabled && prefs.hasPin) item { NookButton("重新上鎖", { vm.lockHaven() }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "lock") }

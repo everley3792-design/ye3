@@ -209,10 +209,10 @@ fun Wheel(count: Int, value: Int, label: String, modifier: Modifier = Modifier, 
 
 /** 圓圓的數字鍵。 */
 @Composable
-fun RoundKey(k: String, modifier: Modifier, small: Boolean = false, on: Boolean = false, bg: Color? = null, onClick: () -> Unit) {
+fun RoundKey(k: String, modifier: Modifier, small: Boolean = false, on: Boolean = false, bg: Color? = null, tall: Int = 56, onClick: () -> Unit) {
     val p = LifaTheme.colors
     Box(
-        modifier.height(56.dp).clip(RoundedCornerShape(22.dp)).background(if (on) p.mix(p.star, 0.5f) else if (k == "⌫" || k == "+") p.mix(p.wood, 0.2f) else bg ?: if (small) p.cream2 else p.surface)
+        modifier.height(tall.dp).clip(RoundedCornerShape(22.dp)).background(if (on) p.mix(p.star, 0.5f) else if (k == "⌫" || k == "+") p.mix(p.wood, 0.2f) else bg ?: if (small) p.cream2 else p.surface)
             .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = when (k) { "⌫" -> "刪一格"; "+" -> "加"; else -> k }; selected = on },
         contentAlignment = Alignment.Center,
     ) { Text(k, style = if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall, color = p.ink) }

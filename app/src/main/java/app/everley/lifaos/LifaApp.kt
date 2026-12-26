@@ -48,10 +48,22 @@ class LifaApp : Application() {
 
         /** 兩份內建內容裡重複的合成一件（13.1）。做過一次就不再讀那份原稿；again 是匯入之後再檢查一次。 */
         suspend fun tidy(context: Context, repo: app.everley.lifaos.data.repository.LifaRepository, again: Boolean = false): Int {
+            runCatching { tidyCare(repo.database) }
             val rec = repo.database.recordDao()
             val mark = rec.getById(app.everley.lifaos.data.repository.TIDY)
             if (mark?.d("v") == "1") { if (!again) return 0; rec.upsert(mark.with("v" to "")) }
             return repo.tidy(app.everley.lifaos.data.content.OverrideBook.load(context), ContentPack.load(context))
+        }
+
+        /** 洗護步驟也有兩份幾乎一樣的（「刷牙＋牙線」和「刷牙與牙線」）。沒有改過字的那一份收掉，改過的都留著。 */
+        private suspend fun tidyCare(db: app.everley.lifaos.data.local.LifaDatabase) {
+            val dao = db.selfCareItemDao()
+            val all = dao.getAll()
+            val old = mapOf(
+                "sc_1_wipe" to ("用濕紙巾擦臉、脖子和腋下" to "濕紙巾擦臉、脖子與耳後"), "sc_1_dry" to ("乾洗髮抓一抓" to "乾洗髮抓一抓髮根"), "sc_1_shirt" to ("換一件乾淨上衣" to "換一件乾淨的上衣"),
+                "sc_2_shower" to ("完整洗澡洗頭" to "洗澡沖洗全身"), "sc_2_face" to ("全臉保養" to "潔面與保濕"), "sc_2_teeth" to ("刷牙＋牙線" to "刷牙與牙線"), "sc_2_lotion" to ("身體乳" to "擦乳液、換上乾淨睡衣"),
+            )
+            all.forEach { i -> old[i.id]?.let { (mine, other) -> if (i.text == mine && all.any { it.id != i.id && it.level == i.level && it.text == other }) dao.delete(i) } }
         }
 
         fun container(context: Context): AppContainer = (context.applicationContext as LifaApp).container
