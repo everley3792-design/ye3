@@ -97,12 +97,12 @@ fun WeatherScreen(scope: AppScope) {
             }
         }
         if (s == null) { item { Hint(if (busy) "正在抬頭看……" else if (on) "還沒拿到天氣，等有網路再試一次。" else "") }; return@ScreenList }
-        val tips = Sky.tips(s, clock)
+        val tips = Sky.tips(s, s.local())
         if (tips.isNotEmpty()) item(key = "tips") {
             LifaCard(accent = p.star) { tips.forEach { (ic, t) -> Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon(ic, null, size = 24.dp); Spacer(Modifier.width(10.dp)); Text(t, style = MaterialTheme.typography.bodyLarge, color = p.ink) } } }
         }
         item(key = "hours") {
-            val list = s.hours.filter { it.at >= clock.minusMinutes(50) }.take(24)
+            val list = s.hours.filter { it.at >= s.local().minusMinutes(50) }.take(24)
             LifaCard {
                 Text("接下來一天", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 if (list.size > 2) HourCurve(list, Modifier.padding(top = 10.dp))

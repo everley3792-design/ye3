@@ -102,7 +102,7 @@ internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>,
         item(key = "party") {
             LifaCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("隊伍", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f)); NookButton("約時間", { plan = true }, kind = ButtonKind.SOFT, icon = "calendar", small = true) }
-                if (pcs.isEmpty()) Hint("還沒有角色卡，先去「角色卡」開一張。", Modifier.padding(top = 6.dp))
+                if (pcs.isEmpty()) Hint("還沒有角色卡，先去「角色卡」開一張。", Modifier.padding(top = 6.dp)) else if (party.isEmpty()) Hint("點頭像，請他們加入這一場。")
                 Row(Modifier.padding(top = 8.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     pcs.forEach { x -> val on = x.id in party
                         Column(Modifier.width(66.dp).graphicsLayer { alpha = if (on) 1f else 0.42f }.clip(RoundedCornerShape(18.dp)).clickable(onClickLabel = if (on) "請他先休息" else "加進隊伍") { SoundFx.play(if (on) Cue.OFF else Cue.ON); vm.save(c.with("party" to (if (on) party - x.id else party + x.id).joinToString(","))) }, horizontalAlignment = Alignment.CenterHorizontally) { PcFace(x, 54.dp); Text(x.title, style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis); if (on) Text("${x.num.toInt()}/${x.num2.toInt()}", style = MaterialTheme.typography.labelSmall, color = p.ink2) }

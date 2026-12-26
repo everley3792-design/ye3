@@ -200,7 +200,7 @@ private fun GiveToOc(ocs: List<OcEntity>, onClose: () -> Unit, onPick: (OcEntity
     TeaSheet(onClose) {
         Text("這組顏色給誰？", style = MaterialTheme.typography.titleLarge, color = p.ink)
         Hint("會換掉那個角色原本的配色。", Modifier.padding(bottom = 10.dp))
-        if (ocs.isEmpty()) Text("還沒有角色，先到「OC 靈感」放一個。", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+        if (ocs.isEmpty()) Text("還沒有角色，先到「OC」放一個。", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) { ocs.forEach { o -> NookButton(o.name, { onPick(o) }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT) } }
     }
 }

@@ -700,6 +700,18 @@ ebooks() {
   done
   go books 4; shot 689_shelf; alive ebooks
 }
+# 第二輪：上一輪沒有真的點到的（塔羅整套、角色頁、單字卡、查字、筆的種類、電子書）
+part144d() {
+  adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1; go home 4; calm 3
+  see tarot 700_tarot; dump; find_at text "點一下，洗今天的牌" && adb shell input tap $X $((Y-300)); sleep 3; shot 701_table; for k in 1 2 3; do adb shell input swipe 250 900 850 1300 350; adb shell input swipe 850 900 250 1300 350; adb shell input swipe 540 700 540 1400 300; done; shot 702_smear; tap_text "鴿尾"; sleep 2; tap_text "洗一次"; sleep 0; shot 703_riffle; sleep 1; tap_text "洗好了"; sleep 3; shot 704_cut; adb shell input swipe 540 1050 860 760 500; sleep 3; shot 705_fan; adb shell input swipe 700 1650 300 1650 200; sleep 2; adb shell input tap 540 1750; sleep 4; shot 706_back; adb shell input tap 540 1150; sleep 0; shot 707_flip; sleep 3; shot 708_face; tap_text "看看它在說什麼"; sleep 4; shot 709_read; up; shot 709_read2; alive tarot
+  go tarot/spread 4; scroll_tap "凱爾特十字・10" 3; sleep 1; go tarot/spread 1; shot 710_celtic; tap_desc "和霖蘅一起抽" || true; scroll_tap "開始洗牌" 3; sleep 3; tap_text "洗好了"; sleep 2; tap_text "不用切"; sleep 2; for k in 1 2 3 4 5 6 7 8 9 10; do adb shell input tap $((380+k*30)) 1760; sleep 2; done; shot 711_celtic; tap_text "一張一張翻開"; sleep 6; shot 712_celtic; tap_text "看看它在說什麼"; sleep 4; shot 713_celtic; for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 540 1800 540 500 200; done; sleep 1; shot 714_celtic; alive celtic
+  go oc 4; tap_text "Sylvie Winters ★"; sleep 3; shot 720_oc; tap_text "造型"; sleep 2; shot 721_look; tap_text "訪問"; sleep 2; shot 722_talk; go oc 3; tap_text "Sylvie Winters ★"; sleep 2; tap_desc "做成設定圖"; sleep 3; shot 723_card; back; back
+  go vocab 5; adb shell input tap 540 1150; sleep 2; shot 730_flip; adb shell input swipe 540 1150 1000 1100 160; sleep 3; shot 731_next; tap_text "挖空"; sleep 2; shot 732_cloze; go vocab/read 3; tap_text "The Umbrella Shop"; sleep 3; adb shell input tap 480 1190; sleep 8; shot 733_word; back
+  go notes 4; tap_text "新的一本"; sleep 2; tap_text "名字"; sleep 1; adb shell input text "pens"; back; for _ in 1 2 3; do tap_text "儲存" && break; tap_text "收好" && break; tap_text "新增" && break; up 1700 1000; done; sleep 2; tap_text "pens"; sleep 3; tap_text "第 1 頁"; sleep 4
+  tap_text " 鋼筆"; adb shell input swipe 200 600 850 700 600; tap_text " 鉛筆"; adb shell input swipe 200 750 850 800 600; tap_text " 麥克筆"; adb shell input swipe 200 900 850 950 600; adb shell input swipe 900 1900 300 1900 200; tap_text " 螢光筆"; adb shell input swipe 200 620 850 720 600; sleep 1; shot 740_pens; tap_text "便利貼"; adb shell input tap 400 1200; sleep 2; tap_text "寫在這裡"; sleep 1; adb shell input text "todo"; sleep 1; back; tap_text "放上去"; sleep 2; shot 741_note; tap_text "膠帶"; adb shell input swipe 200 1500 800 1500 500; sleep 1; shot 742_tape; tap_text "貼紙"; sleep 3; shot 743_stickers; adb shell input tap 540 1500; sleep 2; shot 744_sticker; tap_desc "收起來"; sleep 2
+  ebooks
+  go affirm 3; tap_text "開始"; sleep 6; shot 750_player; back; go weather 5; shot 751_weather; go dice/camp 3; go music 3; alive "part d"
+}
 part144c() {
   adb shell settings put global animator_duration_scale 1; go home 4; calm 3
   see notes 640_notes; tap_text "新的一本"; sleep 2; tap_text "名字"; sleep 1; adb shell input text "sketch"; back; for _ in 1 2 3; do tap_text "儲存" && break; tap_text "收好" && break; tap_text "新增" && break; up 1700 1000; done; sleep 2; shot 641_shelf; tap_text "sketch"; sleep 3; shot 642_book; tap_text "第 1 頁"; sleep 4; shot 643_page
@@ -711,7 +723,8 @@ part144c() {
 }
 
 case "$MODE" in
-  v144) upgrade; boot; part144a; part144b; part144c;;
+  v144) upgrade; boot; part144a; part144b; part144c; part144d;;
+  v144d) adb install -r LifaOS-native.apk; boot; part144d;;
   v144a) adb install -r LifaOS-native.apk; boot; part144a;;
   v144b) adb install -r LifaOS-native.apk; boot; part144b;;
   v144c) adb install -r LifaOS-native.apk; boot; part144c;;

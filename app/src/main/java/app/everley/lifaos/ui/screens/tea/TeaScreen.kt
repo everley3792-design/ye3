@@ -326,7 +326,7 @@ private fun TeaFeed(d: TeaData) {
                 LifaIcon("teacup", null, size = 32.dp)
                 Text(" ${d.meta.name}", style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 2.sp), color = p.ink)
             }
-            if (d.drafts.isNotEmpty() || d.meta.mode == "review") { TopBadge("tray", "草稿匣", d.drafts.size) { d.nav.go("drafts") }; Spacer(Modifier.width(7.dp)) }
+            if (d.meta.mode == "review") { TopBadge("tray", "草稿匣", d.drafts.size) { d.nav.go("drafts") }; Spacer(Modifier.width(7.dp)) }
             TopBadge("bell", "動靜", teaNews(d)) { d.nav.go("notif") }
             Spacer(Modifier.width(7.dp))
             TopBadge("chat", "私訊", d.messages.count { !it.seen && !isFuture(it.at) }) { d.nav.go("chat") }
@@ -334,7 +334,7 @@ private fun TeaFeed(d: TeaData) {
         LazyColumn(Modifier.fillMaxSize(), state, contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             item(key = "stories") { StoryRow(d) }
             item(key = "hernow") { HerNowRow(d) }
-            if (d.drafts.isNotEmpty() || waiting > 0 && feed.isEmpty()) item(key = "drafts") { DraftInvite(d) }
+            if (d.meta.mode == "review" && (d.drafts.isNotEmpty() || waiting > 0 && feed.isEmpty())) item(key = "drafts") { DraftInvite(d) }
             memoryOf(d)?.let { m -> item(key = "memory") { MemoryCard(m, d) } }
             if (feed.isEmpty() && d.drafts.isEmpty()) item(key = "empty") {
                 Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {

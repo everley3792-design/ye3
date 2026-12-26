@@ -126,7 +126,7 @@ internal fun RollPad(desk: DiceDesk, meta: RecordEntity, modifier: Modifier = Mo
         Box(Modifier.fillMaxWidth().height(height)) {
             DiceTrayView(desk.st, skin, felt, Modifier.fillMaxSize(), desk.expr?.let { desk.canPhys(it) } == true) { x, y, k -> go(x, y, k) }
             val o = desk.out
-            androidx.compose.animation.AnimatedVisibility(o != null && !desk.st.rolling, Modifier.align(Alignment.TopCenter).padding(top = 16.dp), enter = scaleIn(spring(0.5f, 500f)) + fadeIn(), exit = fadeOut(tween(90))) {
+            androidx.compose.animation.AnimatedVisibility(o != null && !desk.st.rolling, Modifier.align(if (desk.st.tray.dice.isNotEmpty() && desk.st.tray.dice.map { it.p.y }.average() > 0) Alignment.BottomCenter else Alignment.TopCenter).padding(vertical = 14.dp), enter = scaleIn(spring(0.5f, 500f)) + fadeIn(), exit = fadeOut(tween(90))) {
                 val r = desk.out ?: return@AnimatedVisibility
                 val hide = desk.secret
                 Column(Modifier.clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(enabled = hide) { desk.secret = false; SoundFx.play(Cue.FLIP) }.padding(horizontal = 22.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {

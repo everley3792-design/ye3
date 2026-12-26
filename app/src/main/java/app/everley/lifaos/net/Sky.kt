@@ -22,7 +22,9 @@ enum class SkyKind(val label: String, val icon: String) { CLEAR("晴", "sun"), P
 
 data class HourSky(val at: LocalDateTime, val temp: Double, val rain: Int, val kind: SkyKind)
 data class DaySky(val date: LocalDate, val hi: Double, val lo: Double, val rain: Int, val kind: SkyKind, val sunrise: String, val sunset: String, val uv: Double)
-data class SkyNow(val place: String, val at: Long, val temp: Double, val feels: Double, val humid: Int, val wind: Double, val kind: SkyKind, val day: Boolean, val hours: List<HourSky>, val days: List<DaySky>, val pm25: Double? = null, val aqi: Int? = null) {
+data class SkyNow(val place: String, val at: Long, val temp: Double, val feels: Double, val humid: Int, val wind: Double, val kind: SkyKind, val day: Boolean, val hours: List<HourSky>, val days: List<DaySky>, val pm25: Double? = null, val aqi: Int? = null, /** 那個地方和格林威治差幾秒 */ val off: Int = java.util.TimeZone.getDefault().getOffset(at) / 1000) {
+    /** 那個地方現在幾點（看外國天氣的時候會和手機不一樣） */
+    fun local(): LocalDateTime = LocalDateTime.now(java.time.ZoneOffset.ofTotalSeconds(off))
     val today: DaySky? get() = days.firstOrNull()
     /** 接下來幾小時最高的降雨機率 */
     fun rainSoon(now: LocalDateTime, h: Long = 8): Int = hours.filter { it.at >= now.minusHours(1) && it.at <= now.plusHours(h) }.maxOfOrNull { it.rain } ?: 0
@@ -65,7 +67,7 @@ object Sky {
             place, at, c["temperature_2m"].num()!!, c["apparent_temperature"].num() ?: c["temperature_2m"].num()!!, c["relative_humidity_2m"].num()?.roundToInt() ?: 0, c["wind_speed_10m"].num() ?: 0.0, kindOf(c["weather_code"].num()?.toInt() ?: 3), c["is_day"].num() != 0.0,
             h.arr("time").mapIndexedNotNull { i, t -> h.arr("temperature_2m").getOrNull(i).num()?.let { HourSky(LocalDateTime.parse(t.str()), it, h.arr("precipitation_probability").getOrNull(i).num()?.toInt() ?: 0, kindOf(h.arr("weather_code").getOrNull(i).num()?.toInt() ?: 3)) } },
             d.arr("time").mapIndexedNotNull { i, t -> d.arr("temperature_2m_max").getOrNull(i).num()?.let { DaySky(LocalDate.parse(t.str()), it, d.arr("temperature_2m_min").getOrNull(i).num() ?: it, d.arr("precipitation_probability_max").getOrNull(i).num()?.toInt() ?: 0, kindOf(d.arr("weather_code").getOrNull(i).num()?.toInt() ?: 3), d.arr("sunrise").getOrNull(i).str().substringAfter('T'), d.arr("sunset").getOrNull(i).str().substringAfter('T'), d.arr("uv_index_max").getOrNull(i).num() ?: 0.0) } },
-            a?.get("pm2_5").num(), a?.get("us_aqi").num()?.toInt(),
+            a?.get("pm2_5").num(), a?.get("us_aqi").num()?.toInt(), r["utc_offset_seconds"].num()?.toInt() ?: 28_800,
         )
     }.getOrNull()
 

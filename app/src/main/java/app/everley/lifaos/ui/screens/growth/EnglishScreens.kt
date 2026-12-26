@@ -145,7 +145,7 @@ private fun OcEnglish(scope: AppScope, tabs: @Composable () -> Unit) {
     var t by app.everley.lifaos.ui.components.rememberDraft("ocen:${oc?.id}:$idx", first)
     ScreenList {
         item { tabs() }
-        if (oc == null) item { EmptyState("先到「OC 靈感」放一個角色，就能開始寫英文介紹。", icon = "heart", action = { NookButton("去放角色", { scope.open("oc") }, icon = "plus") }) }
+        if (oc == null) item { EmptyState("先到「OC」放一個角色，就能開始寫英文介紹。", icon = "heart", action = { NookButton("去放角色", { scope.open("oc") }, icon = "plus") }) }
         else {
             if (ocs.size > 1) item { ChoiceChipRow(ocs.take(30).map { ChipOption(it.id, it.name) }, oc.id, { who = it }) }
             item(key = "write") {
