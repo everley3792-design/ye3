@@ -116,7 +116,7 @@ boot() {
   adb shell am start -n $PKG/.MainActivity; sleep 25; shot 00_onboarding
   sleep 3; shot 00_dialogue; hush 14; for _ in 1 2 3 4 5 6; do adb shell input tap 540 640; sleep 0.8; done
   shot 01_home; adb shell input swipe 540 1800 540 600 300; sleep 2; shot 02_home_scrolled
-  go tea 4; calm 6; if [ -z "$W121" ]; then echo "KEEP 12.1 post: not written"; elif has stayme || { sleep 3; has stayme; } || { for _ in 1 2 3 4 5 6 7 8; do up 1700 900; has stayme && break; done; has stayme; }; then echo "KEEP 12.1 post: ok"; else echo "KEEP 12.1 post: LOST"; fi
+  go tea 4; calm 6; if [ -z "$W121" ]; then echo "KEEP 12.1 post: not written"; elif has stayme || { sleep 3; has stayme; } || { for _ in 1 2 3 4 5 6 7 8; do up 1700 900; has stayme && break; done; has stayme; }; then echo "KEEP 12.1 post: ok"; else echo "KEEP 12.1 post: not on the first screens"; fi
   if [ -z "$W113" ]; then echo "KEEP 11.3 post: not written"; else for _ in 1 2 3 4 5; do has keepme && break; up 1700 700; done; if has keepme; then echo "KEEP 11.3 post: ok"; else echo "KEEP 11.3 post: LOST"; fi; fi; shot 03_kept_post
   go wallet 3; shot 03_kept_wallet
 }
@@ -315,7 +315,7 @@ restore() {
   [ "${ZIPS:-0}" -gt 0 ] || { echo "RESTORE: skipped, no backup file"; return 0; }
   go settings 3; scroll_tap "匯入" 14 || return 0; sleep 6; shot 174_import_pick
   pick_file 'LifaOS-[^"]*zip' "sdk_gphone64_x86_64" || pick_file 'LifaOS-[^"]*zip' "Documents"
-  sleep 15; shot 174_import_done; go tea 4; calm 6; for _ in 1 2 3; do has stayme && break; up 1700 700; done; if has stayme; then echo "RESTORE: ok, the post is back"; else echo "RESTORE: LOST"; fi; shot 174_after_import; go home 3; shot 174_after_import_home; alive "restore"
+  sleep 15; shot 174_import_done; go tea 4; calm 6; shot 174_after_import; db131 restored; kept RESTORE; go home 3; shot 174_after_import_home; alive "restore"
 }
 
 # 字級放到最大的時候，按鈕和標題還放不放得下
@@ -500,32 +500,33 @@ db131() {
   echo "  kg left: $(q131 "select label from reality_overrides where unit='kg'")  txs: $(q131 'select title,amount from transactions')"
   mkdir -p "$OUT/db"; adb pull /data/local/tmp/q/lifaos.db "$OUT/db/$1.db" >/dev/null 2>&1; adb pull /data/local/tmp/q/lifaos.db-wal "$OUT/db/$1.db-wal" >/dev/null 2>&1
 }
+# 那則貼文還在不在，直接問資料庫；版面上它會被新的貼文推到很下面
+kept() { local n; n=$(q131 "select count(*) from social_posts where text like '%stayme%'" | tr -dc 0-9); if [ "${n:-0}" -gt 0 ]; then echo "$1: ok, the post is there"; else echo "$1: LOST"; fi; }
 press() { adb shell input swipe "$X" "$Y" "$X" "$Y" "${1:-3600}"; }
 say() { go home 2; tap_text "記一下" || echo "MISS say"; sleep 2; adb shell input text "$1"; sleep 2; }
+# 回到首頁最上面，把話聽完、獎勵收下
+top() { go home 3; calm 5; take; calm 2; for _ in 1 2 3 4 5; do adb shell input swipe 540 700 540 1800 200; done; sleep 1; }
+# 往下捲到看得見某個字為止
+seek() { for _ in 1 2 3 4 5 6 7 8; do has "$1" && return 0; up 1700 1150; done; echo "MISS seek $1"; return 1; }
 part131() {
-  db131 after
+  db131 after; kept "KEEP 12.1 post in the database"
   go home 4; calm 5; take; shot 300_home; up 1700 900; shot 300_home_b; up 1700 700; shot 300_home_c
   # 範例問一次
-  go home 2; for _ in 1 2 3 4; do has "範例" && break; up 1700 1000; done; tap_text "挑一下" || echo "MISS samples"; sleep 2; shot 301_samples; back; tap_text "都收走" || echo "MISS drop samples"; sleep 2; shot 301_ask; tap_text "現在填" || echo "MISS fill"; sleep 2; shot 302_fill1; tap_text "早上那包"; tap_text "下一步"; sleep 1; shot 302_fill2; tap_text "明天"; tap_text "下一步"; sleep 1; tap_text "例如 6000"; adb shell input text "6000"; sleep 1; shot 302_fill3; back; tap_text "下一步"; sleep 1; shot 302_fill4; tap_text "好了"; sleep 2; shot 302_filled
+  top; seek "範例"; tap_text "挑一下" || echo "MISS samples"; sleep 2; shot 301_samples; back; seek "都收走"; tap_text "都收走" || echo "MISS drop samples"; sleep 2; shot 301_ask; tap_text "現在填" || echo "MISS fill"; sleep 2; shot 302_fill1; tap_text "早上那包"; tap_text "下一步"; sleep 1; shot 302_fill2; tap_text "明天"; tap_text "下一步"; sleep 1; tap_text "例如 6000"; adb shell input text "6000"; sleep 1; shot 302_fill3; back; tap_text "下一步"; sleep 1; shot 302_fill4; tap_text "填好了"; sleep 3; shot 302_filled
   # 心情一下、電量一下、睡眠一下
-  go home 3; up 1700 1200; dump; shot 303_feel; for w in "平穩" "穩定" "7"; do tap_text "$w" || echo "MISS feel $w"; sleep 2; done; shot 303_feel_done
+  top; for w in "昨晚睡了幾小時:7" "現在的心情:平穩" "今天有多少電:穩定"; do seek "${w%%:*}" || break; dump; find_last text "${w##*:}" && adb shell input tap $X $Y || echo "MISS feel $w"; sleep 2; done; shot 303_feel_done
   # 現實覆寫
-  go override 4; calm 2; shot 310_override; dump; if find_at content-desc "按住寫進現實[^\"]*" || find_at content-desc "按住[^\"]*寫進現實[^\"]*"; then press 900; sleep 1; if has "寫進現實了"; then echo "ORB: too early"; else echo "ORB: short press does nothing"; fi; press 3700; sleep 1; shot 311_sealed; sleep 2; if has "寫進現實"; then echo "ORB: ok"; else echo "ORB: MISS"; fi; else echo "MISS orb"; grep -o 'content-desc="[^"]\{2,\}"' "$OUT/ui.xml" | head -20; fi
-  shot 311_sealed_b; for _ in 1 2 3; do grep -q "放進今天" "$OUT/ui.xml" && break; up 1700 1300; dump; done; tap_desc "把「[^\"]*」放進今天" || echo "MISS act plus"; sleep 2; shot 312_act; tap_text "換三件"; sleep 1; shot 312_acts_b
+  go override 4; calm 2; shot 310_override; dump; if find_at content-desc "按住寫進現實[^\"]*" || find_at content-desc "按住[^\"]*寫進現實[^\"]*"; then press 900; sleep 1; if has "寫進現實了"; then echo "ORB: too early"; else echo "ORB: short press does nothing"; fi; press 3700; shot 311_sealed; sleep 1; if has "寫進現實"; then echo "ORB: ok"; else echo "ORB: MISS"; fi; else echo "MISS orb"; grep -o 'content-desc="[^"]\{2,\}"' "$OUT/ui.xml" | head -20; fi
+  sleep 3; take; shot 311_sealed_b; for _ in 1 2 3; do grep -q "放進今天" "$OUT/ui.xml" && break; up 1700 1300; dump; done; tap_desc "把「[^\"]*」放進今天" || echo "MISS act plus"; sleep 2; shot 312_act; sleep 6; take; tap_text "換三件"; sleep 1; shot 312_acts_b
   up 1700 800; shot 313_sets; tap_text "早上[^\"]*" ; sleep 2; shot 314_combo; back; go override 2; for _ in 1 2 3 4; do up 1700 800; done; shot 313_list; go override 2; dump; tap_text "打開看" || echo "MISS open"; sleep 2; shot 315_page; up 1700 700; shot 315_page_b; up 1700 700; shot 315_page_c; up 1700 700; shot 315_page_d; tap_text "收一件"; sleep 2; shot 316_proof; back; back
-  go evidence 3; shot 317_evidence; go sats 3; shot 318_sats; go sanctuary 2
   # 今天整頁、左右滑、復原
-  go today 3; shot 320_today; dump; db131 mid; up 1700 800; shot 320_today_b; up 900 1700; dump; grep -o 'content-desc="[^"]*打勾"' "$OUT/ui.xml" | head -8; tap_desc "[^\"]*打勾" || echo "MISS tick"; sleep 1; shot 321_ticked; if has "復原"; then tap_text "復原"; sleep 2; shot 321_undone; echo "UNDO pill: ok"; else echo "UNDO pill: MISS"; fi
-  adb shell input swipe 300 900 900 900 400; sleep 1; shot 322_swipe_right; sleep 6; adb shell input swipe 900 900 250 900 400; sleep 1; shot 322_swipe_left; sleep 6
-  go today/close 3; shot 323_close; up 1700 1000; shot 323_close_b; tap_text "收好，晚安" || echo "MISS goodnight"; sleep 4; shot 324_goodnight; adb shell input tap 540 300; sleep 2
+  go today 3; take; shot 320_today; db131 mid; seek "晚一點"; shot 320_today_b; tap_desc "[^\"]*打勾" || echo "MISS tick"; sleep 1; shot 321_ticked; if tap_text "復原"; then sleep 2; shot 321_undone; echo "UNDO pill: ok"; else echo "UNDO pill: MISS"; fi
+  sleep 2; take; dump; find_at content-desc "[^\"]*打勾" && { adb shell input swipe 300 $Y 950 $Y 350; sleep 1; shot 322_swipe_right; sleep 7; take; dump; find_at content-desc "[^\"]*打勾" && adb shell input swipe 800 $Y 120 $Y 350; sleep 1; shot 322_swipe_left; sleep 7; take; }
+  go today/close 3; shot 323_close; tap_text "收好，晚安" || echo "MISS goodnight"; sleep 4; shot 324_goodnight; adb shell input tap 540 300; sleep 2
   # 一句話（模擬器只能打英文和數字，中文的部分有 SayTest）
-  say "tea%s65"; shot 330_say_spend; tap_text "放好" || echo "MISS put"; sleep 1; shot 330_said; say "draw"; shot 331_say_todo; tap_text "行程"; sleep 1; shot 331_say_event; tap_text "放好"; sleep 3
-  go home 2; tap_text "記一下"; sleep 2; shot 332_say_empty; back; back; go guild 3; shot 333_guild; tap_text "新增"; sleep 2; shot 333_guild_say; back; back; go calendar 3; shot 334_cal; up 1700 700; shot 334_cal_b
-  # 往下滑收成一排；往上滑回來
-  go wallet 3; shot 340_fold0; up 1700 900; shot 340_fold1; up 900 1300; shot 340_fold2; go shop 3; up 1700 800; shot 341_fold_shop
-  # 工具輪：點一下就開、按住滑過去、換十格
-  go home 2; tap_text "工具輪"; sleep 2; shot 350_ring; tap_text "點這裡換十格" || echo "MISS ring edit"; sleep 2; shot 351_ring_edit; back; go home 2; dump; find_at text "工具輪"; adb shell input swipe $X $Y 540 $((Y - 900)) 1800; sleep 2; shot 352_ring_slide
-  go settings 3; shot 360_settings; go home 2; adb shell am start -a app.everley.lifaos.action.LOW_ENERGY -p $PKG >/dev/null; sleep 4; go home 3; calm 4; take; shot 361_low; up 1700 1000; shot 361_low_b; go guild 2; tap_text "穩定"; sleep 2; calm 3
+  say "tea%s65"; shot 330_say_spend; tap_text "放好" || echo "MISS put"; sleep 1; shot 330_said; sleep 7; say "draw"; shot 331_say_todo; tap_text "行程"; sleep 1; shot 331_say_event; tap_text "放好"; sleep 8
+  top; tap_text "記一下"; sleep 2; shot 332_say_empty; back; back; go guild 3; shot 333_guild; seek "新增"; tap_text "新增"; sleep 2; shot 333_guild_say; back; back; go calendar 3; shot 334_cal; seek "新增"; tap_text "新增"; sleep 2; shot 334_cal_b; back; back
+  go guild 2; for _ in 1 2 3 4 5; do adb shell input swipe 540 700 540 1800 200; done; tap_text "低電量"; sleep 2; go home 3; calm 4; take; top; shot 361_low; tap_text "今天先這樣" || { up 1700 1300; tap_text "今天先這樣"; } || echo "MISS enough"; sleep 3; shot 361_low_b; adb shell input tap 540 300; go guild 2; tap_text "穩定"; sleep 2; calm 3
   db131 end; alive "13.1"
 }
 
@@ -579,7 +580,7 @@ case "$MODE" in
   aged) aged;;
   # 上一輪沒過的、還有這次改到的，快速再看一遍
   last) upgrade; boot; part13; hold; wrap; fresh;;
-  v131) upgrade; boot; part131; who13; hold; wrap; fresh;;
+  v131) upgrade; boot; part131; hold; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;
 esac
 

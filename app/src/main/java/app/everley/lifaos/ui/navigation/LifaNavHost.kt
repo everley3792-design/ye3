@@ -252,9 +252,9 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
             val ringAll = remember(p, openApp) {
                 listOf(
                     RingItem("say", "記一下", "edit", p.mint, Color.White) { app.everley.lifaos.ui.screens.home.SayBox.open() },
-                    RingItem("starter", "5 分鐘起步", "bolt", p.star, Color(0xFF5A4300)) { vm.startStarter(); openApp("timers") },
+                    RingItem("starter", "5 分鐘起步", "timer", p.star, Color(0xFF5A4300)) { vm.startStarter(); openApp("timers") },
                     RingItem("inbox", "先丟一件", "tray", Color(0xFFF7C873), Color(0xFF5A4300)) { openApp("inbox") },
-                    RingItem("escape", "逃離現實", "umbrella", p.ice, Color(0xFF0B4C52)) { openApp("escape") },
+                    RingItem("escape", "逃離現實", "umbrella", p.sakura, Color(0xFF0B4C52)) { openApp("escape") },
                     RingItem("affirm", "接收暗示", "bubble", p.orange, Color.White) { vm.pushAffirmationToSay() },
                 ) + AppRegistry.apps.filter { it.id != "escape" && it.id != "inbox" }.map { a -> RingItem("app:${a.id}", a.name, a.icon, hexColor(a.colorHex), Color.White) { openApp(a.id) } }
             }
@@ -398,7 +398,9 @@ private fun PopupHost(vm: LifaViewModel) {
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val talking by LifaMessenger.talking.collectAsStateWithLifecycle()
     val held by StageHold.count.collectAsStateWithLifecycle()
-    if (!prefs.onboarded || talking || held > 0) return
+    // 「復原」還在畫面上的時候先不要蓋住它
+    val undo by app.everley.lifaos.ui.components.Undo.now.collectAsStateWithLifecycle()
+    if (!prefs.onboarded || talking || held > 0 || undo != null) return
     val top = queue.firstOrNull() ?: return
     // 休養歸來：不是獎勵彈窗，是一杯真的在冒煙的茶
     if (top.title == "comeback") {

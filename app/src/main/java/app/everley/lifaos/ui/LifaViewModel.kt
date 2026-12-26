@@ -143,6 +143,8 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             val (g, n) = repo.overrideWrite(o.id)
             onDay(n)
             gainBanner(g, if (n <= 1) "「${o.label}」寫進現實了" else "「${o.label}」寫進現實，第 $n 天", "stamp")
+            // 章落下來的那一刻先留給它，別的獎勵等一下再出來
+            kotlinx.coroutines.delay(2200)
             refreshAfterChange()
         }
     }
