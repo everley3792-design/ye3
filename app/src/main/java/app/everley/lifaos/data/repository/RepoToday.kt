@@ -87,7 +87,7 @@ object DayMath {
         val today = now.toLocalDate().toString()
         val picked = plan?.d("q").orEmpty().split(',').toSet()
         three(quests, locks, energy, plan).forEach { q ->
-            out += DayItem("q:${q.id}", DayKind.QUEST, q.id, "flag", q.title, if (q.durationMin > 0) "${q.durationMin} 分鐘" else "", route = "guild", count = if (q.target > 1) "${q.progress}/${q.target}" else "")
+            out += DayItem("q:${q.id}", DayKind.QUEST, q.id, "flag", q.title, if (q.durationMin > 0 && "分鐘" !in q.title) "${q.durationMin} 分鐘" else "", route = "guild", count = if (q.target > 1) "${q.progress}/${q.target}" else "")
         }
         quests.filter { it.status == QuestStatus.DONE && it.doneAt.startsWith(today) && (it.tier == QuestTier.DAILY || it.tier == QuestTier.LOW || it.id in picked) }.forEach { q -> out += DayItem("q:${q.id}", DayKind.QUEST, q.id, "flag", q.title, done = true, route = "guild") }
         todos.forEach { t ->

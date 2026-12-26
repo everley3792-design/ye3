@@ -171,7 +171,7 @@ fun EveningSheet(scope: AppScope, rows: List<DayItem>, onClose: () -> Unit) {
         own = ""; lamp = true
     }
     TeaSheet(onClose) {
-        Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
+        Column(Modifier.heightIn(max = 470.dp).verticalScroll(rememberScrollState())) {
             Text(if (done.isEmpty()) "今天過完了" else "今天做了 ${done.size} 件", style = MaterialTheme.typography.headlineSmall, color = p.ink)
             if (done.isEmpty()) Hint("有把今天過完，這樣就夠了。", Modifier.padding(top = 4.dp))
             Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -201,7 +201,7 @@ fun EveningSheet(scope: AppScope, rows: List<DayItem>, onClose: () -> Unit) {
                 }
                 TeaField(own, { own = it }, "自己寫一件", Modifier.fillMaxWidth())
             }
-            NookButton("收好，晚安", { finish() }, Modifier.fillMaxWidth().padding(top = 18.dp), kind = ButtonKind.INDIGO, icon = "moon", big = true)
         }
+        NookButton("收好，晚安", { finish() }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.INDIGO, icon = "moon", big = true)
     }
 }

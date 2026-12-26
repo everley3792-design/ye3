@@ -209,6 +209,15 @@ fun DialogueHost(modifier: Modifier = Modifier) {
             else -> { SoundFx.play(Cue.TAP); cur = null; tick++ }
         }
     }
+    // 只有一句、不用選的，讀得完的時間過了就自己收起來，不用為了繼續用而多點一下；開著螢幕報讀的時候不收
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(msg.id, done) {
+        if (!done || msg.pages.size > 1 || msg.choices.isNotEmpty()) return@LaunchedEffect
+        val reader = ctx.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+        if (reader) return@LaunchedEffect
+        delay(2600L + 110L * text.length)
+        if (cur?.id == msg.id) { cur = null; tick++ }
+    }
     // 返回鍵先收起對話，不會連畫面一起離開；有選項的就當作先不選
     val leave: () -> Unit = { if (!done) shown = text.length else { SoundFx.play(Cue.BACK); cur = null; tick++ } }
     androidx.activity.compose.BackHandler { leave() }
