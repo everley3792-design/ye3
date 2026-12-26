@@ -327,6 +327,8 @@ fun QuestCard(
                 if (chainName != null) Text("$chainName・第 ${q.chainStep} 步", style = MaterialTheme.typography.labelSmall, color = p.ink3)
                 Text(q.title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), color = p.ink, modifier = Modifier.padding(end = if (recommended != null) 34.dp else 0.dp))
                 if (q.note.isNotBlank()) Text(q.note, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
+                val brain by app.everley.lifaos.data.repository.Brain.now.collectAsStateWithLifecycle()
+                if (lockReason == null && brain.on && brain.load != 1 && q.tier in setOf(QuestTier.DAILY, QuestTier.WEEKLY, QuestTier.LOW)) Text(if (brain.load == 0) "小份：" + app.everley.lifaos.data.content.Fit.small(q.title, q.durationMin, q.subtasks.firstOrNull { !it.done }?.text) else "大份：" + app.everley.lifaos.data.content.Fit.big(q.title, q.durationMin), style = MaterialTheme.typography.labelMedium, color = p.inkOf(if (brain.load == 0) p.ice else p.leaf), modifier = Modifier.padding(top = 3.dp))
                 FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (q.durationMin > 0) TagChip("${q.durationMin} 分", icon = "timer")
                     TagChip("+${q.rewardBells}", icon = "bells", accent = p.star)

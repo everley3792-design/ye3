@@ -163,6 +163,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     ScreenList(Modifier.nestedScroll(opened)) {
         item { HeroScene(scope, dt, face.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind, pull) }
         if (!wide) item { ClockBox(dt) }
+        item(key = "morning") { MorningCard(scope) }
         item { AffCard(scope, face.appCall.ifBlank { face.nickname }, dt.hour) }
         if (lamp.isNotEmpty()) item(key = "lamp") {
             app.everley.lifaos.ui.screens.care.LampCard(lamp, onLock = { lampSeen("lock"); vm.exec { vm.prefsStore.setCoolingLock(true) }; LifaMessenger.banner("冷靜鎖打開了，想買的先放三天", "冷靜箱", "lock") }, onNo = { lampSeen("no") })
@@ -544,12 +545,14 @@ private fun ClockBox(dt: LocalDateTime) {
 private fun AffCard(scope: AppScope, name: String, hour: Int) {
     val vm = scope.vm
     val p = LifaTheme.colors
-    val affs = vm.rows("affirmations") { it.affirmationDao().observeAll() }
+    val affAll = vm.rows("affirmations") { it.affirmationDao().observeAll() }; val brain by app.everley.lifaos.data.repository.Brain.now.collectAsStateWithLifecycle()
+    // 照最近的心情排：低的時候先給接住的，高的時候先給安靜的
+    val affs = remember(affAll, brain, TimeUtil.todayKey()) { val m = app.everley.lifaos.data.repository.moodNow(); val r = kotlin.random.Random(TimeUtil.today().toEpochDay()); affAll.map { it to app.everley.lifaos.data.content.Fit.affirm(it.text, m) * (0.6 + r.nextDouble() * 0.8) }.sortedByDescending { it.second }.map { it.first } }
     // 第一句是今天的那一格（和現實覆寫、桌面小工具是同一句），點一下才換成肯定語
     val cell = app.everley.lifaos.ui.screens.manifest.rememberTodayCell(vm)
     var turn by rememberSaveable { mutableIntStateOf(0) }
     val onCell = cell != null && turn == 0
-    val idx = (System.currentTimeMillis() / 3_600_000L).toInt() + turn
+    val idx = java.time.LocalTime.now().hour + turn
     val text = if (onCell) app.everley.lifaos.data.repository.OverrideMath.headline(cell!!.first) else if (affs.isEmpty()) "我已經被好好地接住了。" else affs[((idx % affs.size) + affs.size) % affs.size].text
     val bob = app.everley.lifaos.ui.components.rememberLoop(0f, 1f, 500)
     Box(Modifier.fillMaxWidth().padding(top = 18.dp)) {

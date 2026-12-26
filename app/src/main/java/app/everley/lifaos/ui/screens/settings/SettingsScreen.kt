@@ -190,6 +190,9 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                         Triple("今天", "行程、藥、毛孩和任務，點圈圈就打勾", "sun" to app.everley.lifaos.widget.TodayWidget::class.java),
                         Triple("今天這一格", "現實覆寫的那句話，和 App 裡是同一格", "wand" to app.everley.lifaos.widget.OverrideWidget::class.java),
                         Triple("毛孩清單", "水、飼料、貓砂，做了就勾", "paw" to app.everley.lifaos.widget.PetsWidget::class.java),
+                        Triple("今日牌", "今天抽到的那一張", "cards" to app.everley.lifaos.widget.CardWidget::class.java),
+                        Triple("單字卡", "路過看一眼，按一下看中文", "feather" to app.everley.lifaos.widget.WordWidget::class.java),
+                        Triple("截稿倒數", "委託和倒數，最近的一件還有幾天", "hourglass" to app.everley.lifaos.widget.DueWidget::class.java),
                         Triple("快速鍵", "肯定語、鈴錢、起步鐘、記一筆", "bolt" to app.everley.lifaos.widget.LifaQuickWidgetProvider::class.java),
                     ).forEach { (n, d, w) ->
                         ListRow(n, subtitle = d, icon = w.first, onClick = {

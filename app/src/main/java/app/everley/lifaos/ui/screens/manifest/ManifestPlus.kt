@@ -160,7 +160,7 @@ fun SatsScreen(scope: AppScope) {
             LifaCard {
                 Text("今晚的一句話", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 TeaField(line, { line = it }, "例如：我住在有大窗戶的房間裡。", Modifier.fillMaxWidth().padding(top = 8.dp), lines = 2, background = p.surface2)
-                NookButton("從肯定語挑一句", { affs.randomOrNull()?.let { line = it.text } }, Modifier.padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "refresh", small = true)
+                NookButton("從肯定語挑一句", { val m = app.everley.lifaos.data.repository.moodNow(); affs.shuffled().maxByOrNull { app.everley.lifaos.data.content.Fit.affirm(it.text, if (m == 0) 1 else m) * (0.5 + Math.random()) }?.let { line = it.text } }, Modifier.padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "refresh", small = true)
             }
         }
         item { SectionHeader("要走進哪裡") }

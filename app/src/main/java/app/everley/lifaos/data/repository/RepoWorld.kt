@@ -135,11 +135,13 @@ suspend fun LifaRepository.chatNpc(npcId: String): String = db.withTransaction {
 
 // ───────────────────────────── 肯定語 ─────────────────────────────
 
+/** 最近三天最後一次記的心情：1 鬱期、2 平穩、3 輕躁、4 高張力，0 是沒有記 */
+fun moodNow(): Int { val b = Brain.now.value; if (!b.on) return 0; return b.looks.filter { it.mood.isNotBlank() && it.day >= TimeUtil.today().minusDays(2) }.maxByOrNull { it.day }?.let { app.everley.lifaos.data.content.Fit.moodOf(it.mood) } ?: 0 }
 suspend fun LifaRepository.randomPushAffirmation(): AffirmationEntity? {
     val all = db.affirmationDao().getPushable()
     if (all.isEmpty()) return null
     // 收到次數越少越容易被抽到，讓每一句都有機會
-    return GameMath.weightedPick(all, random) { 1.0 / (1 + it.receivedCount) }
+    val mood = moodNow(); return GameMath.weightedPick(all, random) { app.everley.lifaos.data.content.Fit.affirm(it.text, mood) / (1 + it.receivedCount) }
 }
 
 /** 通知上的「已接收暗示」按鈕：打卡 + 20 鈴錢。 */

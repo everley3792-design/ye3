@@ -102,8 +102,9 @@ private fun draw(all: List<RecordEntity>, fridge: List<RecordEntity>, cost: Stri
     // 昨天和今天吃過的先不出現
     val recent = setOf(TimeUtil.todayKey(), TimeUtil.today().minusDays(1).toString())
     val pool = all.filter { ok(it) && it.id !in last && it.until.take(10) !in recent }.ifEmpty { all.filter { ok(it) } }.toMutableList()
+    val sky = app.everley.lifaos.net.SkyStore.now.value
     fun weight(d: RecordEntity): Double {
-        var w = if (d.fav) 2.4 else 1.0
+        var w = (if (d.fav) 2.4 else 1.0) * app.everley.lifaos.data.content.Fit.dish(d.title, sky?.feels?.toDouble(), sky?.kind in setOf(app.everley.lifaos.net.SkyKind.RAIN, app.everley.lifaos.net.SkyKind.POUR, app.everley.lifaos.net.SkyKind.STORM))
         if (d.tag == "home") {
             val n = needs(d)
             val have = n.count { x -> fridge.any { match(x, it) } }

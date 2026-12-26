@@ -387,6 +387,21 @@ private fun NovelTab(scope: AppScope, tabs: @Composable () -> Unit) {
 
 // ───────────────────────────── 一年回顧畫冊 ─────────────────────────────
 
+/** 畫冊的第二頁：讀完的書、跑過的團、和霖蘅一起做的事、學會的字、去過的地方 */
+@Composable
+private fun yearMore(vm: LifaViewModel, year: Int): List<Triple<String, String, List<String>>> {
+    val books = vm.rows("books") { it.bookDao().observeAll() }; val camps = vm.recs("trpg_log"); val dates = vm.recs(app.everley.lifaos.data.repository.HerRec.DATE); val said = vm.recs("tulpa_reply"); val words = vm.recs("word_day"); val trips = vm.recs("trip"); val spells = vm.recs("spelllog"); val sealed = app.everley.lifaos.ui.screens.safe.sealedNow(vm)
+    fun on(s: String) = TimeUtil.dateOf(s)?.year == year
+    return remember(books, camps, dates, said, words, trips, spells, year, sealed) { val o = ArrayList<Triple<String, String, List<String>>>()
+        books.filter { it.status == "done" && on(it.updatedAt) }.let { l -> if (l.isNotEmpty()) o += Triple("book", "讀完 ${l.size} 本書", l.take(6).map { "《${it.title}》" }) }
+        camps.filter { on(it.at) }.let { l -> if (l.isNotEmpty()) o += Triple("wheel", "跑了 ${l.size} 場團", l.takeLast(4).map { it.title }.filter { it.isNotBlank() }) }
+        if (!sealed) { dates.filter { it.state == "done" && on(it.at) }.let { l -> if (l.isNotEmpty()) o += Triple("companion", "和霖蘅赴約 ${l.size} 次", l.groupingBy { it.title }.eachCount().entries.sortedByDescending { it.value }.take(4).map { "${it.key} × ${it.value}" }) }; said.filter { it.tag == "clear" && on(it.at) }.let { l -> if (l.isNotEmpty()) o += Triple("heart", "聽得很清楚的幾次", l.takeLast(4).map { "「${it.body.take(28)}」" }) } }
+        words.filter { on(it.at) }.sumOf { it.num }.toInt().let { n -> if (n > 0) o += Triple("feather", "翻過 $n 張單字卡", emptyList()) }
+        trips.filter { on(it.at) }.let { l -> if (l.isNotEmpty()) o += Triple("train", "出門 ${l.size} 趟", l.groupingBy { it.title }.eachCount().entries.sortedByDescending { it.value }.take(4).map { it.key }) }
+        spells.filter { on(it.at) }.let { l -> if (l.isNotEmpty()) o += Triple("wand", "做過 ${l.size} 次小魔法", l.groupingBy { it.title }.eachCount().entries.sortedByDescending { it.value }.take(3).map { it.key }) }
+        o }
+}
+
 /** 十二個月各一張：先放加星的，沒有就放最新的；點一下換成那個月的下一張。沒有圖的月份叫休息。 */
 @Composable
 private fun AlbumTab(scope: AppScope, tabs: @Composable () -> Unit) {
@@ -403,7 +418,7 @@ private fun AlbumTab(scope: AppScope, tabs: @Composable () -> Unit) {
     val by = remember(works, year) { (1..12).map { m -> works.filter { w -> TimeUtil.dateOf(w.at)?.let { it.year == year && it.monthValue == m } == true }.sortedWith(compareByDescending<RecordEntity> { it.fav }.thenByDescending { it.at }) } }
     val filled = by.count { it.isNotEmpty() }
     val snapper = rememberSnapper()
-    val title = cover.ifBlank { "$year 我畫的" }
+    val title = cover.ifBlank { "$year 我畫的" }; val back = rememberSnapper(); val more = yearMore(vm, year)
     ScreenList {
         item { tabs() }
         if (years.size > 1) item { ChoiceChipRow(years.map { ChipOption("$it", "$it 年") }, "$year", { year = it.toInt(); turn = List(12) { 0 } }) }
@@ -428,10 +443,11 @@ private fun AlbumTab(scope: AppScope, tabs: @Composable () -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton("存成圖", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, title), "image/png", title) } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "send")
-                NookButton("存成 PDF", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, pdfOf(ctx, listOf(it), "$title.pdf"), "application/pdf", title) } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "scroll")
+                NookButton("存成 PDF", { co.launch { val l = listOfNotNull(snapper.bitmap(), if (more.isEmpty()) null else back.bitmap()); if (l.isNotEmpty()) ShareOut.send(ctx, pdfOf(ctx, l, "$title.pdf"), "application/pdf", title) } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "scroll")
                 NookButton("改名字", { name = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit")
             }
         }
+        if (more.isNotEmpty()) item(key = "more") { Column(Modifier.fillMaxWidth().snap(back).clip(RoundedCornerShape(30.dp)).background(Color(0xFFFFF9EA)).padding(20.dp)) { Text("這一年還有", style = MaterialTheme.typography.headlineSmall, color = Color(0xFF5B4636)); more.forEach { (ic, n, l) -> Row(Modifier.padding(top = 16.dp)) { LifaIcon(ic, null, size = 28.dp); Column(Modifier.padding(start = 12.dp).weight(1f)) { Text(n, style = MaterialTheme.typography.titleMedium, color = Color(0xFF5B4636)); l.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF8A715B), modifier = Modifier.padding(top = 3.dp)) } } } } } }
         item { Hint(if (works.isEmpty()) "圖放進「作品」之後，會自己排到對的月份。" else "點一格可以換成那個月的下一張；加星的會先放。") }
     }
     if (name) TextEditSheet("畫冊的名字", title, "收好", { name = false }, lines = 1) { cover = it.trim().take(18); name = false }

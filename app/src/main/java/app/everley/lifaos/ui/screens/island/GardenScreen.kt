@@ -158,6 +158,7 @@ fun GardenScreen(scope: AppScope) {
             if (h.first) TagChip("新收進圖鑑！", Modifier.padding(top = 6.dp), icon = "book", accent = p.star)
             Text(h.gain.lines().filter { !it.startsWith("賽季") }.joinToString("　"), style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             Text(h.seed.desc, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 300.dp).padding(top = 6.dp))
+            if (h.herbs > 0) Text("也放進巫術的素材櫃了", style = MaterialTheme.typography.titleMedium, color = Color(0xFFFFF6DC), modifier = Modifier.padding(top = 10.dp))
             NookButton("收下", { got = null }, Modifier.padding(top = 18.dp), kind = ButtonKind.STAR, icon = "check", big = true)
         }
     }

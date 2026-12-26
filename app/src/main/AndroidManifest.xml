@@ -242,6 +242,42 @@
         </receiver>
 
         <receiver
+            android:name=".widget.CardWidget"
+            android:exported="true"
+            android:label="@string/widget_card_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_card_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WordWidget"
+            android:exported="true"
+            android:label="@string/widget_word_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_word_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DueWidget"
+            android:exported="true"
+            android:label="@string/widget_due_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_due_info" />
+        </receiver>
+
+        <receiver
             android:name=".widget.PetsWidget"
             android:exported="true"
             android:label="@string/widget_pets_label">

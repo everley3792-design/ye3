@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
 
 /** 五種桌面小工具：快速鍵、霖蘅、今天、今天這一格、毛孩清單。資料一變，桌面上的也跟著變。 */
 object LifaWidgets {
-    val kinds: List<Class<out AppWidgetProvider>> = listOf(LifaQuickWidgetProvider::class.java, HerWidget::class.java, TodayWidget::class.java, OverrideWidget::class.java, PetsWidget::class.java)
+    val kinds: List<Class<out AppWidgetProvider>> = listOf(LifaQuickWidgetProvider::class.java, HerWidget::class.java, TodayWidget::class.java, OverrideWidget::class.java, PetsWidget::class.java, CardWidget::class.java, WordWidget::class.java, DueWidget::class.java)
 
     fun ids(c: Context, k: Class<out AppWidgetProvider>): IntArray = runCatching { AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, k)) }.getOrDefault(IntArray(0))
 
@@ -256,4 +256,54 @@ private fun list(c: Context, k: Class<*>, layout: Int, icon: String, title: Stri
             setOnClickPendingIntent(ROWS[i], if (r.done && k == TodayWidget::class.java) LifaWidgets.open(c, route, code) else tap)
         }
     }
+}
+
+/** 今日牌：今天抽到的那一張；還沒抽就請你抽。 */
+class CardWidget : LiveWidget() {
+    override suspend fun build(c: Context, repo: LifaRepository): RemoteViews {
+        val r = repo.database.recordDao().getKind("tarot_read").filter { it.tag == "one" && TimeUtil.dateOf(it.at) == TimeUtil.today() }.maxByOrNull { it.at }
+        val part = r?.d("cards").orEmpty().split(';').firstOrNull().orEmpty().split(':')
+        val card = part.firstOrNull()?.takeIf { it.isNotBlank() }?.let { id -> repo.database.tarotCardDao().getAll().firstOrNull { it.id == id } }; val rev = part.getOrNull(1) == "1"
+        return RemoteViews(c.packageName, R.layout.widget_override).apply {
+            LifaWidgets.icon(c, "cards", 78)?.let { setImageViewBitmap(R.id.ov_icon, it) }
+            setTextViewText(R.id.ov_name, if (card == null) "今日牌" else "今日牌・${card.name}" + if (rev) "（逆位）" else "")
+            setTextViewText(R.id.ov_line, if (card == null) "今天還沒抽牌。" else card.keywords.take(3).joinToString("、").ifBlank { (if (rev) card.reversed else card.upright).take(40) })
+            setTextViewText(R.id.ov_go, if (card == null) "去抽一張" else "看牌義"); setTextViewText(R.id.ov_next, "塔羅")
+            val go = LifaWidgets.open(c, if (r == null) "tarot" else "tarot/read/${r.id}", 81); setOnClickPendingIntent(R.id.ov_root, go); setOnClickPendingIntent(R.id.ov_go, go); setOnClickPendingIntent(R.id.ov_next, LifaWidgets.open(c, "tarot", 82))
+        }
+    }
+}
+
+/** 單字卡：先看英文，按一下看中文。不排程，只是路過看一眼。 */
+class WordWidget : LiveWidget() {
+    private fun box(c: Context) = c.getSharedPreferences("lifa_widget_word", Context.MODE_PRIVATE)
+    override suspend fun build(c: Context, repo: LifaRepository): RemoteViews {
+        val l = repo.database.vocabCardDao().getAll().filter { it.box < 5 }.sortedBy { it.id }; val i = box(c).getInt("i", 0); val w = if (l.isEmpty()) null else l[Math.floorMod(i * 7 + TimeUtil.today().toEpochDay().toInt(), l.size)]; val open = box(c).getBoolean("open", false)
+        return RemoteViews(c.packageName, R.layout.widget_override).apply {
+            LifaWidgets.icon(c, "feather", 78)?.let { setImageViewBitmap(R.id.ov_icon, it) }
+            setTextViewText(R.id.ov_name, if (w == null) "單字卡" else if (open) w.word else "這個字記得嗎")
+            setTextViewText(R.id.ov_line, if (w == null) "還沒有單字卡。讀書的時候長按一個字就有了。" else if (open) w.zh + (w.examples.firstOrNull()?.let { "\n$it" } ?: "") else w.word)
+            setTextViewText(R.id.ov_go, if (w == null) "去找幾個字" else if (open) "蓋起來" else "看中文")
+            setOnClickPendingIntent(R.id.ov_root, LifaWidgets.open(c, "vocab", 85))
+            setOnClickPendingIntent(R.id.ov_go, if (w == null) LifaWidgets.open(c, "vocab", 85) else LifaWidgets.send(c, WordWidget::class.java, PREFIX + "flip", "", 86)); setTextViewText(R.id.ov_next, "下一個"); setOnClickPendingIntent(R.id.ov_next, LifaWidgets.send(c, WordWidget::class.java, PREFIX + "next", "", 87))
+        }
+    }
+    override suspend fun onTap(c: Context, repo: LifaRepository, action: String, id: String) { val b = box(c); if (action == "next") b.edit().putInt("i", b.getInt("i", 0) + 1).putBoolean("open", false).apply() else b.edit().putBoolean("open", !b.getBoolean("open", false)).apply() }
+}
+
+/** 截稿和倒數：最近的一件還有幾天。 */
+class DueWidget : LiveWidget() {
+    private fun box(c: Context) = c.getSharedPreferences("lifa_widget_due", Context.MODE_PRIVATE)
+    override suspend fun build(c: Context, repo: LifaRepository): RemoteViews {
+        val today = TimeUtil.today(); val ev = repo.database.calendarEventDao().getAll().associateBy { it.id }
+        val l = (repo.database.bountyDao().getAll().filter { it.stage != app.everley.lifaos.data.local.entity.BountyStage.FINAL && it.sealedAt.isBlank() }.mapNotNull { b -> TimeUtil.dateOf(b.due)?.let { Triple(b.title, it, "bounty") } } +
+            repo.database.recordDao().getKind("countdown").mapNotNull { r -> (if (r.refId.isNotBlank()) ev[r.refId]?.let { app.everley.lifaos.data.repository.GameMath.nextOccurrence(it, today) } else TimeUtil.dateOf(r.until))?.let { Triple(r.title, it, "calendar") } }).filter { !it.second.isBefore(today) }.sortedBy { it.second }
+        val i = if (l.isEmpty()) 0 else Math.floorMod(box(c).getInt("i", 0), l.size); val x = l.getOrNull(i); val n = x?.let { TimeUtil.daysBetween(today, it.second) }
+        return RemoteViews(c.packageName, R.layout.widget_override).apply {
+            LifaWidgets.icon(c, "hourglass", 78)?.let { setImageViewBitmap(R.id.ov_icon, it) }
+            setTextViewText(R.id.ov_name, x?.first ?: "倒數"); setTextViewText(R.id.ov_line, if (x == null) "最近沒有要截止的事。" else if (n == 0L) "就是今天" else "還有 $n 天"); setTextViewText(R.id.ov_go, x?.second?.toString()?.replace("-", "/") ?: "新增一個倒數"); setTextViewText(R.id.ov_next, if (l.size > 1) "下一個" else "日曆")
+            val go = LifaWidgets.open(c, x?.third ?: "calendar", 91); setOnClickPendingIntent(R.id.ov_root, go); setOnClickPendingIntent(R.id.ov_go, go); setOnClickPendingIntent(R.id.ov_next, if (l.size > 1) LifaWidgets.send(c, DueWidget::class.java, PREFIX + "next", "", 92) else LifaWidgets.open(c, "calendar", 93))
+        }
+    }
+    override suspend fun onTap(c: Context, repo: LifaRepository, action: String, id: String) { box(c).edit().putInt("i", box(c).getInt("i", 0) + 1).apply() }
 }

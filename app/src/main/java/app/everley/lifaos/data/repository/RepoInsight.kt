@@ -133,6 +133,6 @@ suspend fun LifaRepository.bestQuest(skip: Set<String> = emptySet()): Pick1? {
         hour >= 21 -> "晚了，挑一件短的"
         else -> "大約 ${best.durationMin} 分鐘，剛好放得進現在"
     }
-    val small = best.subtasks.firstOrNull { !it.done }?.text ?: when { best.durationMin <= 3 -> ""; else -> "只做前 ${minOf(5, best.durationMin / 3).coerceAtLeast(2)} 分鐘也算" }
+    val step = best.subtasks.firstOrNull { !it.done }?.text; val small = if (b.load >= 2) app.everley.lifaos.data.content.Fit.big(best.title, best.durationMin) else app.everley.lifaos.data.content.Fit.small(best.title, best.durationMin, step)
     return Pick1(best, why, small)
 }

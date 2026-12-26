@@ -137,7 +137,11 @@ fun SkillsScreen(scope: AppScope) {
                                 }
                             }
                         }
-                        val log = logs.filter { it.skillId == s.id }.take(5)
+                        val all = logs.filter { it.skillId == s.id }
+                        app.everley.lifaos.data.content.Fit.next(s.id, TimeUtil.today().toEpochDay())?.let { (to, what) -> app.everley.lifaos.ui.components.ListRow(what, subtitle = "下一個小練習", icon = "compass", onClick = { scope.open(to) }, modifier = Modifier.padding(top = 6.dp)) }
+                        val from = remember(all) { all.take(120).groupBy { it.why.substringBefore('：').substringBefore(' ').ifBlank { "練習" } }.mapValues { (_, v) -> v.sumOf { it.exp } }.entries.sortedByDescending { it.value }.take(4) }
+                        if (from.size > 1) { val sum = from.sumOf { it.value }.coerceAtLeast(1); Text("經驗從哪裡來", style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)); from.forEach { (n, v) -> Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) { Text(n, style = MaterialTheme.typography.bodySmall, color = p.ink, maxLines = 1, modifier = Modifier.width(110.dp)); LifaProgressBar(v / sum.toFloat(), Modifier.weight(1f), color = c, height = 7.dp) } } }
+                        val log = all.take(5)
                         if (log.isNotEmpty()) {
                             Text("最近的練習", style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
                             log.forEach { l ->

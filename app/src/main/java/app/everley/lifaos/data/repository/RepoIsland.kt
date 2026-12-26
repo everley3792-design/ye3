@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/RepoIsland.kt
 package app.everley.lifaos.data.repository
 
+import app.everley.lifaos.data.local.entity.RecordEntity
 import androidx.room.withTransaction
 import app.everley.lifaos.data.content.GardenCatalog
 import app.everley.lifaos.data.content.IslandEvents
@@ -86,7 +87,7 @@ suspend fun LifaRepository.waterGarden(): Int = db.withTransaction {
     todo.size
 }
 
-data class Harvest(val seed: SeedDef, val shiny: Boolean, val first: Boolean, val gain: Gain)
+data class Harvest(val seed: SeedDef, val shiny: Boolean, val first: Boolean, val gain: Gain, /** 放進巫術素材櫃的有幾樣 */ val herbs: Int = 0)
 
 /** 收成。8% 會開出閃亮的那一朵，獎勵加倍，再多一枚星輝印章。 */
 suspend fun LifaRepository.harvest(plotId: String): Harvest? = db.withTransaction {
@@ -106,7 +107,14 @@ suspend fun LifaRepository.harvest(plotId: String): Harvest? = db.withTransactio
     if (first) p = p.bump("harvestKinds")
     storePlayer(p.bump("harvests").bump("harvest_${s.id}"))
     db.gardenPlotDao().upsert(plot.copy(seedId = "", growth = 0, plantedAt = "", wateredDay = "", harvests = plot.harvests + 1, updatedAt = TimeUtil.nowIso()))
-    Harvest(s, shiny, first, g)
+    // 香草和花瓣直接進素材櫃
+    val herb = app.everley.lifaos.data.content.Fit.HERB[s.id].orEmpty()
+    if (herb.isNotEmpty()) {
+        val r0 = db.recordDao().getById("witchhave") ?: RecordEntity("witchhave", "meta")
+        fun set(k: String): Set<String> = r0.d(k).split(',').filter { it.isNotBlank() }.toSet()
+        db.recordDao().upsert(r0.with("have" to (set("have") + herb).joinToString(","), "low" to (set("low") - herb.toSet()).joinToString(",")).copy(updatedAt = TimeUtil.nowIso()))
+    }
+    Harvest(s, shiny, first, g, herb.size)
 }
 
 /** 挖起來：種子錢原封不動退回。 */
