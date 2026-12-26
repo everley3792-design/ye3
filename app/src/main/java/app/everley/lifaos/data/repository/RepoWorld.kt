@@ -133,28 +133,6 @@ suspend fun LifaRepository.chatNpc(npcId: String): String = db.withTransaction {
     if (lines.isEmpty()) "${n.name}對你笑了笑。" else lines.random(random).text
 }
 
-// ───────────────────────────── 現實覆寫 ─────────────────────────────
-
-/** 「立即覆寫至現實」：目前值直接跳到 4D 目標，留下蓋章紀錄。 */
-suspend fun LifaRepository.overrideNow(id: String, note: String = ""): Gain = db.withTransaction {
-    val g = Gain()
-    val o = db.realityOverrideDao().getById(id) ?: return@withTransaction g
-    val now = TimeUtil.nowIso()
-    val (from, to) = if (o.mode == OverrideMode.CHOICE) o.choiceCurrent to o.choiceTarget else fmtNum(o.current) to fmtNum(o.target)
-    val updated = if (o.mode == OverrideMode.CHOICE) o.copy(choiceCurrent = o.choiceTarget, overriddenAt = now, showSide = "4D")
-    else o.copy(current = o.target, overriddenAt = now, showSide = "4D")
-    db.realityOverrideDao().upsert(updated.copy(updatedAt = now))
-    db.manifestLogDao().upsert(ManifestLogEntity(TimeUtil.newId("mlg"), o.id, o.label, from, to, note, now, now))
-    val r = loadRules()
-    var p = addPassExp(loadPlayer(), r, 8, g)
-    p = award(p, r, 30, 0, g)
-    storePlayer(p.bump("overrides"))
-    skillGain("sk_manifest", 15, "立即覆寫：${o.label}", g)
-    g
-}
-
-private fun fmtNum(v: Double): String = if (v % 1.0 == 0.0) v.toLong().toString() else "%.1f".format(v)
-
 // ───────────────────────────── 肯定語 ─────────────────────────────
 
 suspend fun LifaRepository.randomPushAffirmation(): AffirmationEntity? {
@@ -266,10 +244,6 @@ suspend fun LifaRepository.logTk(log: TkLogEntity): Gain = db.withTransaction {
 }
 
 suspend fun LifaRepository.logSats(minutes: Int): Gain = db.withTransaction {
-    val sats = db.realityOverrideDao().getById("ro_sats")
-    if (sats != null) {
-        db.realityOverrideDao().upsert(sats.copy(current = min(sats.max, sats.current + 1), updatedAt = TimeUtil.nowIso()))
-    }
     practiceReward("sk_manifest", minutes, "SATS $minutes 分鐘")
 }
 

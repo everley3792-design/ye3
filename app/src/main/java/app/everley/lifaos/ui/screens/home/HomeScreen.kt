@@ -100,8 +100,6 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val context = LocalContext.current
     val player by vm.player.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
-    val quests by vm.quests.collectAsStateWithLifecycle()
-    val locks by vm.locks.collectAsStateWithLifecycle()
     val title by vm.titleText.collectAsStateWithLifecycle()
     val fate by vm.activeFate.collectAsStateWithLifecycle()
     val bosses by vm.bosses.collectAsStateWithLifecycle()
@@ -111,9 +109,6 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val unread by vm.unreadMail.collectAsStateWithLifecycle()
     val badges by vm.badges.collectAsStateWithLifecycle()
     val face by vm.face.collectAsStateWithLifecycle()
-    val recommended = remember(quests, prefs.energy, locks) {
-        GameMath.recommended(quests.filter { it.id !in locks && !it.hidden }, prefs.energy, 3)
-    }
     val dt = rememberMinute()
     // 從通知或小工具跳去別頁再回來時，搜尋和整理的紙片不會又自己打開
     var search by remember { mutableStateOf(false) }
@@ -137,12 +132,13 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
         item { HeroScene(scope, dt, face.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
         if (!wide) item { ClockBox(dt) }
         item { AffCard(scope, face.appCall.ifBlank { face.nickname }, dt.hour) }
-        item(key = "tea") { TeaHomeCard(scope) }
         if (lamp.isNotEmpty()) item(key = "lamp") {
             app.everley.lifaos.ui.screens.care.LampCard(lamp, onLock = { lampSeen("lock"); vm.exec { vm.prefsStore.setCoolingLock(true) }; LifaMessenger.banner("冷靜鎖打開了，想買的先放三天", "冷靜箱", "lock") }, onNo = { lampSeen("no") })
         }
         if (quiet) {
             item(key = "one") { app.everley.lifaos.ui.screens.care.OneThingCard(scope) }
+            // 藥和毛孩還是要記得，其他的今天都不用看
+            item(key = "low_today") { app.everley.lifaos.ui.screens.today.TodayCard(scope, low = true) }
             item(key = "quiet_row") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("平安卡", { scope.open("safety") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "buoy")
@@ -158,6 +154,22 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             }
             return@ScreenList
         }
+        item(key = "today") { app.everley.lifaos.ui.screens.today.TodayCard(scope) }
+        item(key = "samples") { app.everley.lifaos.ui.screens.today.SampleCard(scope) }
+        // 8 個區域（網頁版 hub-grid）；長按可以直接跳進裡面的 App
+        if (!wide) item(key = "hubs") {
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                AppRegistry.availableHubs.chunked(4).forEach { row ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        row.forEachIndexed { i, h ->
+                            val badge = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
+                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 64.dp, description = "${h.name}：${h.desc}", phase = i, art = h.id, menu = app.everley.lifaos.ui.navigation.hubMenu(context, h.id, scope.open))
+                        }
+                    }
+                }
+            }
+        }
+        item(key = "tea") { TeaHomeCard(scope) }
         if (prefs.energy == EnergyMode.LOW) item(key = "fold") { NookButton("收回去，只看一件事", { whole = false }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "moon") }
         if ((player.stats["g_active"] ?: 0) == 1 && !player.guideDone) item(key = "guide") { GuideCard(scope, player.guideStep) }
         if ((player.stats["g_active"] ?: 0) != 1 || player.guideDone) item(key = "news") { NewsCard(scope) }
@@ -221,19 +233,6 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             }
         }
 
-        // 8 個區域（網頁版 hub-grid）；長按可以直接跳進裡面的 App
-        if (!wide) item(key = "hubs") {
-            Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                AppRegistry.availableHubs.chunked(4).forEach { row ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                        row.forEachIndexed { i, h ->
-                            val badge = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
-                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 64.dp, description = "${h.name}：${h.desc}", phase = i, art = h.id, menu = app.everley.lifaos.ui.navigation.hubMenu(context, h.id, scope.open))
-                        }
-                    }
-                }
-            }
-        }
         item(key = "folders") { FolderRow(scope) }
         item(key = "often") { OftenRow(scope, { search = true }, { arrange = true }) }
 
@@ -243,32 +242,6 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
         // 今日焦點
         item { SectionHeader("今日焦點") { Text("左右滑動", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
         item { FocusCards(scope) }
-
-        if (recommended.isNotEmpty()) {
-            item {
-                SectionHeader(when (prefs.energy) { EnergyMode.LOW -> "1～5 分鐘就好"; EnergyMode.SURGE -> "適合導流的創作任務"; else -> "推薦給現在的你" }) {
-                    NookButton("全部", { scope.open("guild") }, kind = ButtonKind.GHOST, icon = "chev", small = true)
-                }
-            }
-            recommended.forEach { q ->
-                item(key = "rec_" + q.id) {
-                    Row(
-                        Modifier.fillMaxWidth().defaultMinSize(minHeight = 58.dp).clip(RoundedCornerShape(29.dp)).background(p.surface).padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        QCheck(false) { vm.completeQuest(q.id) }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(q.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            Text(
-                                listOfNotNull(if (q.durationMin > 0) "${q.durationMin} 分鐘" else null, "+${q.rewardBells} ${Currency.bells}", if (q.rewardTickets > 0) "+${q.rewardTickets} 券" else null).joinToString("・"),
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2,
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -534,15 +507,20 @@ private fun AffCard(scope: AppScope, name: String, hour: Int) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val affs = vm.rows("affirmations") { it.affirmationDao().observeAll() }
-    var idx by rememberSaveable { mutableIntStateOf((System.currentTimeMillis() / 3_600_000L).toInt()) }
-    val text = if (affs.isEmpty()) "我已經被好好地接住了。" else affs[((idx % affs.size) + affs.size) % affs.size].text
+    // 第一句是今天的那一格（和現實覆寫、桌面小工具是同一句），點一下才換成肯定語
+    val cell = app.everley.lifaos.ui.screens.manifest.rememberTodayCell(vm)
+    var turn by rememberSaveable { mutableIntStateOf(0) }
+    val onCell = cell != null && turn == 0
+    val idx = (System.currentTimeMillis() / 3_600_000L).toInt() + turn
+    val text = if (onCell) app.everley.lifaos.data.repository.OverrideMath.headline(cell!!.first) else if (affs.isEmpty()) "我已經被好好地接住了。" else affs[((idx % affs.size) + affs.size) % affs.size].text
     val bob = app.everley.lifaos.ui.components.rememberLoop(0f, 1f, 500)
     Box(Modifier.fillMaxWidth().padding(top = 18.dp)) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 38.dp)).background(p.note)
                 .combinedClickable(
-                    onClick = { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.POP); idx++ },
+                    onClick = { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.POP); turn++ },
                     onLongClick = {
+                        if (onCell) { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.OPEN); scope.open("override"); return@combinedClickable }
                         val a = affs.getOrNull(((idx % affs.size.coerceAtLeast(1)) + affs.size) % affs.size.coerceAtLeast(1)) ?: return@combinedClickable
                         val id = a.id; vm.act("接收肯定語", "sparkle") { receiveAffirmation(id) }
                     },
@@ -554,7 +532,7 @@ private fun AffCard(scope: AppScope, name: String, hour: Int) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(text, style = MaterialTheme.typography.titleMedium.copy(lineHeight = 24.sp), color = p.ink)
-                Text("${when { hour < 5 -> "夜深了"; hour < 11 -> "早安"; hour < 18 -> "午安"; else -> "晚安" }}，$name。點一下換一句，長按接收", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
+                Text("${when { hour < 5 -> "夜深了"; hour < 11 -> "早安"; hour < 18 -> "午安"; else -> "晚安" }}，$name。" + (if (!onCell) "點一下換一句，長按接收" else if (cell!!.second) "今天寫進現實了" else "點一下換一句，長按去寫進現實"), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
             }
         }
         Text(

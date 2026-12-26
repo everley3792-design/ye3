@@ -152,31 +152,6 @@ fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: M
     }
 }
 
-/**
- * 全域快速輸入：「奶茶 65」直接記一筆、「完成 喝水」新增並完成一個微任務。
- * 實際解析由 data 層的 QuickInputParser 負責，這裡只收文字。
- */
-@Composable
-fun QuickInputBar(onSubmit: (String) -> Unit, modifier: Modifier = Modifier, placeholder: String = "試試：奶茶 65、完成 喝水、新增 洗一個杯子") {
-    val p = LifaTheme.colors
-    var text by remember { mutableStateOf("") }
-    val submit = { if (text.isNotBlank()) { onSubmit(text.trim()); text = "" } }
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
-            value = text, onValueChange = { text = it }, singleLine = true,
-            placeholder = { Text(placeholder, color = p.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            leadingIcon = { LifaIcon("search", null, size = 20.dp, tint = p.ink2) },
-            shape = RoundedCornerShape(50),
-            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = p.mint, unfocusedBorderColor = p.line, focusedContainerColor = p.surface, unfocusedContainerColor = p.surface, focusedTextColor = p.ink, unfocusedTextColor = p.ink, cursorColor = p.mint),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { submit() }),
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(8.dp))
-        IconCircleButton("send", "送出快速輸入", { submit() }, background = p.mint, tint = p.onMint, size = 52.dp)
-    }
-}
-
 /** 區域內的分頁列（例如「市集」裡的商城／扭蛋／冷靜箱／口袋／轉盤）。 */
 @Composable
 fun HubTabRow(tabs: List<TabItem>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier, menu: ((String) -> List<QuickItem>)? = null) {

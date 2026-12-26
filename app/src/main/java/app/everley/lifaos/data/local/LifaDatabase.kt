@@ -110,7 +110,7 @@ import kotlinx.coroutines.launch
         SocialCommentEntity::class,
         SocialMessageEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -209,6 +209,8 @@ abstract class LifaDatabase : RoomDatabase() {
             super.onCreate(db)
             seedScope.launch { EverleySeed.seedIfEmpty(get(appContext)) }
         }
+
+        override fun onOpen(db: SupportSQLiteDatabase) { super.onOpen(db); UndoLog.install(db) }
     }
 
     companion object {
@@ -221,7 +223,7 @@ abstract class LifaDatabase : RoomDatabase() {
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(context.applicationContext, LifaDatabase::class.java, DB_NAME)
                     .addCallback(SeedCallback(context.applicationContext))
-                    .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5)
+                    .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5, Migrations.MIGRATION_5_6)
                     .build()
                     .also { instance = it }
             }

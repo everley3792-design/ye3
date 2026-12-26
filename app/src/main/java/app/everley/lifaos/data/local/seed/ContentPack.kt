@@ -18,7 +18,7 @@ import kotlinx.serialization.json.jsonObject
  *  - 每個版本只套用一次；已經套過第 8 版的，第 9 版只補 [SINCE_9] 列的新內容，你刪掉的舊項目不會跑回來。
  */
 object ContentPack {
-    const val VERSION = 10
+    const val VERSION = 11
     private const val PREFS = "lifa_content"
     private const val KEY = "pack_version"
     private const val ASSET = "web_default.json"
@@ -31,7 +31,7 @@ object ContentPack {
 
     private fun norm(s: String): String = s.lowercase().filter { it.isLetterOrDigit() }
 
-    private fun load(context: Context): WebData {
+    internal fun load(context: Context): WebData {
         val text = context.assets.open(ASSET).use { it.readBytes().toString(Charsets.UTF_8) }
         val root: JsonObject = LifaJson.parseToJsonElement(text).jsonObject
         return WebStateConverter.convert(root)
@@ -48,7 +48,7 @@ object ContentPack {
         val from = applied(context)
         if (from >= VERSION) return 0
         val w = load(context)
-        // 第 10 版沒有新內容，只是要在改口之前多留一份快照
+        // 第 10、11 版沒有新內容，只是要在改口、整理重複之前多留一份快照
         val only: Set<String>? = if (from >= 9) emptySet() else if (from >= 8) SINCE_9 else null
         var added = 0
 

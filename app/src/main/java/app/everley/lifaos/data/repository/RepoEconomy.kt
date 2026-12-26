@@ -6,8 +6,6 @@ import androidx.room.withTransaction
 import app.everley.lifaos.data.local.entity.*
 import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.util.FoodFilter
-import app.everley.lifaos.util.QuickInputParser
-import app.everley.lifaos.util.QuickIntent
 import app.everley.lifaos.util.TimeUtil
 import kotlin.math.max
 
@@ -413,38 +411,7 @@ suspend fun LifaRepository.sealBounty(id: String): Gain = db.withTransaction {
     g
 }
 
-// ───────────────────────────── 全域快速輸入 ─────────────────────────────
-
-/** 「奶茶 65」「+1500 委託」「完成 喝水」「任務 洗臉」 */
-suspend fun LifaRepository.applyQuickInput(text: String): QuickOutcome {
-    return when (val intent = QuickInputParser.parse(text)) {
-        is QuickIntent.Expense -> {
-            addExpense(intent.amount, intent.note, intent.category, mood = intent.mood)
-            QuickOutcome.Logged("記好了：${intent.note} ${GameMath.formatNt(intent.amount)}（${intent.category}）")
-        }
-        is QuickIntent.Income -> {
-            addIncome(intent.amount, intent.note, "委託收入", intent.platform, split = true)
-            QuickOutcome.Logged("入帳：${intent.note} ${GameMath.formatNt(intent.amount)}，已依比例分到三個帳戶。")
-        }
-        is QuickIntent.CompleteQuest -> {
-            val kw = intent.keyword
-            val openQuests = db.questDao().getAll().filter { it.status == QuestStatus.OPEN }
-            val q = openQuests.firstOrNull { it.title.contains(kw) && (it.tier == QuestTier.LOW || it.tier == QuestTier.DAILY) }
-                ?: openQuests.firstOrNull { it.title.contains(kw) }
-                ?: createMicroQuest(kw)
-            when (val res = completeQuest(q.id)) {
-                is QuestOutcome.Completed -> QuickOutcome.QuestDone("完成「${q.title}」！", res.gain)
-                is QuestOutcome.Progressed -> QuickOutcome.QuestDone("「${q.title}」進度 ${res.quest.progress}/${res.quest.target}", res.gain)
-                else -> QuickOutcome.Logged("「${q.title}」已經完成了。")
-            }
-        }
-        is QuickIntent.NewMicroQuest -> {
-            val q = createMicroQuest(intent.title)
-            QuickOutcome.Logged("新增微任務：${q.title}")
-        }
-        is QuickIntent.Search -> QuickOutcome.Search(intent.text)
-    }
-}
+// ───────────────────────────── 微任務 ─────────────────────────────
 
 suspend fun LifaRepository.createMicroQuest(title: String): QuestEntity {
     val now = TimeUtil.nowIso()

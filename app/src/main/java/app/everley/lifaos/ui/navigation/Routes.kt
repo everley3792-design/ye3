@@ -55,7 +55,7 @@ object Routes {
     const val TEA = "tea?sub={sub}"
     fun tea(sub: String = ""): String = if (sub.isEmpty()) "tea" else "tea?sub=" + android.net.Uri.encode(sub)
     fun settings(sub: String = ""): String = if (sub.isEmpty()) "settings" else "settings?sub=$sub"
-    fun hub(hubId: String, tab: String = ""): String = if (tab.isEmpty()) "hub/$hubId" else "hub/$hubId?tab=$tab"
+    fun hub(hubId: String, tab: String = ""): String = if (tab.isEmpty()) "hub/$hubId" else "hub/$hubId?tab=" + android.net.Uri.encode(tab)
 
     /**
      * 通知與捷徑傳進來的路由是「App id」或「App id/子頁」（例如 timers、settings/backup）。
@@ -102,6 +102,10 @@ object NavMemory {
     }
     fun setOrder(c: Context, hubId: String, ids: List<String>) { prefs(c).edit().putString("order_$hubId", ids.joinToString(",")).apply(); layoutTick.intValue++ }
     fun resetLayout(c: Context) { val e = prefs(c).edit().remove("hidden"); Hubs.all.forEach { e.remove("order_${it.id}") }; e.apply(); layoutTick.intValue++ }
+
+    /** 工具輪的十格 */
+    fun ring(c: Context): List<String> { layoutTick.intValue; return prefs(c).getString("ring", "").orEmpty().split(',').filter { it.isNotBlank() }.ifEmpty { app.everley.lifaos.ui.navigation.RingBook.FIRST } }
+    fun setRing(c: Context, ids: List<String>) { prefs(c).edit().putString("ring", ids.joinToString(",")).apply(); layoutTick.intValue++ }
 
     /** 打開過幾次：首頁的「常用」照這個排。 */
     fun often(c: Context, n: Int): List<String> = AppRegistry.apps.map { it.id to prefs(c).getInt("n_${it.id}", 0) }.filter { it.second > 0 }.sortedByDescending { it.second }.take(n).map { it.first }

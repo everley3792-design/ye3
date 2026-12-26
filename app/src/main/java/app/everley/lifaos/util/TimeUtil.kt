@@ -61,7 +61,9 @@ object TimeUtil {
     /** 下一個早上十點，還有它該叫什麼。 */
     fun nextMorning(): Pair<String, LocalDateTime> = (if (nightDay() == today()) "明天早上" else "早上") to nightDay().plusDays(1).atTime(10, 0)
     fun dateOf(iso: String): LocalDate? = parse(iso)?.atZone(zone)?.toLocalDate()
-    fun startOfDayIso(d: LocalDate): String = isoAt(d.atStartOfDay(zone).toInstant())
+    /** 這個時間算哪一天：凌晨五點以前算前一天，和 [nightDay] 一致。 */
+    fun nightOf(iso: String): LocalDate? = parse(iso)?.atZone(zone)?.let { if (it.hour < 5) it.toLocalDate().minusDays(1) else it.toLocalDate() }
+    fun startOfDayIso(d: LocalDate, hour: Int = 0): String = isoAt(d.atTime(hour, 0).atZone(zone).toInstant())
 
     fun weekStart(d: LocalDate = today()): LocalDate = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     fun weekKey(d: LocalDate = today()): String = "W" + weekStart(d).toString()

@@ -57,6 +57,10 @@ object Rec {
     const val SOCIALCOST = "socialcost"
     const val OCEN = "ocen"             // OC 英文
     const val CAPTURE = "capture"       // 先丟進來
+    // 13.1 今天和現實覆寫
+    const val TODO = "todo"             // 今天要順手做的小事（data：day 哪一天、time 幾點）
+    const val COMBO = "combo"           // 覆寫的組合（data：ids）
+    const val PLAN = "plan"             // 前一晚先放好的三件（id 是 plan_日期，data：q 是任務 id）
 }
 
 /** 一筆通用紀錄。欄位盡量用得到就用，少見的欄位放在 data。 */

@@ -108,4 +108,12 @@ object Migrations {
             listOf("social_posts", "social_comments", "social_messages").forEach { db.execSQL("ALTER TABLE `$it` ADD COLUMN `asId` TEXT NOT NULL DEFAULT ''") }
         }
     }
+
+    /** 13.0（版本 5）→ 13.1（版本 6）：覆寫的每一格可以釘選、收起來、錄一句話、加自己的小事。 */
+    val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            listOf("`pinned` INTEGER NOT NULL DEFAULT 0", "`archived` INTEGER NOT NULL DEFAULT 0", "`voice` TEXT NOT NULL DEFAULT ''", "`acts` TEXT NOT NULL DEFAULT '[]'", "`link` TEXT NOT NULL DEFAULT ''", "`icon` TEXT NOT NULL DEFAULT ''")
+                .forEach { db.execSQL("ALTER TABLE `reality_overrides` ADD COLUMN $it") }
+        }
+    }
 }

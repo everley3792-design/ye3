@@ -5,6 +5,7 @@ import androidx.room.withTransaction
 import app.everley.lifaos.data.local.LifaDatabase
 import app.everley.lifaos.data.local.TableIo
 import app.everley.lifaos.data.local.TableRegistry
+import app.everley.lifaos.data.local.UndoLog
 import app.everley.lifaos.data.local.entity.*
 import app.everley.lifaos.data.local.seed.EverleySeed
 import app.everley.lifaos.data.preferences.EnergyMode
@@ -31,6 +32,12 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
     val tables: List<TableIo<*>> = TableRegistry.build(db)
     val database: LifaDatabase get() = db
     internal val random: Random = Random(System.nanoTime())
+
+    private val undoLog = UndoLog(db)
+    /** 做一件五秒內可以反悔的事：回傳結果和號碼，號碼給 [undo] 用（0 就是不能反悔）。 */
+    suspend fun <T> undoable(block: suspend LifaRepository.() -> T): Pair<T, Int> = undoLog.record { block() }
+    suspend fun undo(token: Int): Boolean = undoLog.revert(token)
+    fun nameOf(item: Any): String = tables.firstOrNull { it.accepts(item) }?.titleOf(item).orEmpty()
 
     // ───────────────────────────── 觀察 ─────────────────────────────
 

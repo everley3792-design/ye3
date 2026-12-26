@@ -15,4 +15,7 @@
     <color name="wg_on_star">#5A4300</color>
     <color name="wg_leaf">#5FB85A</color>
     <color name="wg_soft">#EFE7D2</color>
+    <color name="wg_dawn1">#DAD8FA</color>
+    <color name="wg_dawn2">#C9E9E6</color>
+    <color name="wg_indigo">#7F7CE6</color>
 </resources>

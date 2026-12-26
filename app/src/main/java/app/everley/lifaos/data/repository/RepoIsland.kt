@@ -21,17 +21,6 @@ suspend fun LifaRepository.practiceSkill(skillId: String, exp: Int): Gain = db.w
     g
 }
 
-/** 「立即顯化覆寫」表單：可以指定寫入的數值，不填就直接寫入目標值。 */
-suspend fun LifaRepository.overrideTo(id: String, value: Double?, note: String): Gain = db.withTransaction {
-    val g = overrideNow(id, note)
-    val o = db.realityOverrideDao().getById(id)
-    if (o != null && value != null && o.mode != app.everley.lifaos.data.local.entity.OverrideMode.CHOICE) {
-        val v = value.coerceIn(minOf(o.min, o.max), maxOf(o.min, o.max))
-        db.realityOverrideDao().upsert(o.copy(current = v, updatedAt = TimeUtil.nowIso()))
-    }
-    g
-}
-
 /** 圖鑑頁的收藏總覽：（名稱、已收集、總數）。 */
 suspend fun LifaRepository.collectionOverview(): List<Triple<String, Int, Int>> {
     val p = loadPlayer()

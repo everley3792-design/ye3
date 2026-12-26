@@ -58,11 +58,11 @@ import java.time.temporal.ChronoUnit
 
 /** 每個 App 共用的捲動容器：左右留白、底部讓出膠囊列與快捷鈕。 */
 @Composable
-fun ScreenList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+fun ScreenList(modifier: Modifier = Modifier, state: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(), content: LazyListScope.() -> Unit) {
     val born = remember { android.os.SystemClock.uptimeMillis() }
     val motion = LifaTheme.motion.enabled
     LazyColumn(
-        modifier.fillMaxSize(),
+        modifier.fillMaxSize(), state = state,
         contentPadding = PaddingValues(start = LifaTheme.sizes.gutter, end = LifaTheme.sizes.gutter, top = 6.dp, bottom = 48.dp),
         verticalArrangement = Arrangement.spacedBy(LifaTheme.sizes.gap),
         content = { app.everley.lifaos.ui.components.StaggerScope(this, born, motion).content() },

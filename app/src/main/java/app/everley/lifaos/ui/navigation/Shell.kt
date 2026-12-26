@@ -177,31 +177,31 @@ private fun SmallRound(icon: String, label: String, bg: Color, tint: Color, onLo
 
 /**
  * 底部按鍵指引（網頁版 .guide）：像掌機一樣的「B 返回／Y 工具輪／首頁」。
- * 在首頁時左邊是淡淡的「A 開啟」提示，右邊是「X 避難」。
+ * 在首頁時左邊是「＋ 記一下」，右邊是「X 避難」。按住 Y 不放，手指滑到工具輪的那一格放開就去了。
  */
 @Composable
-fun GuideBar(inApp: Boolean, onBack: () -> Unit, onRing: () -> Unit, onHome: () -> Unit, onEscape: () -> Unit, homeBadge: Int = 0, modifier: Modifier = Modifier) {
+fun GuideBar(inApp: Boolean, onBack: () -> Unit, onRing: () -> Unit, onHome: () -> Unit, onEscape: () -> Unit, onSay: () -> Unit, homeBadge: Int = 0, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK) else GuideKey("A", "開啟", null)
+        if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK) else GuideKey("", "記一下", onSay, icon = "plus", cue = Cue.PICK, dot = LifaTheme.colors.mint)
         Spacer(Modifier.weight(1f))
-        GuideKey("Y", "工具輪", onRing, cue = Cue.TURN)
+        GuideKey("Y", "工具輪", onRing, cue = Cue.TURN, modifier = Modifier.ringSlide(onRing))
         Spacer(Modifier.width(6.dp))
         if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", onEscape)
     }
 }
 
 @Composable
-private fun GuideKey(key: String, label: String, onClick: (() -> Unit)?, icon: String? = null, badge: Int = 0, cue: Cue = Cue.TAP) {
+private fun GuideKey(key: String, label: String, onClick: (() -> Unit)?, icon: String? = null, badge: Int = 0, cue: Cue = Cue.TAP, dot: Color = LifaTheme.colors.ink, modifier: Modifier = Modifier) {
     val p = LifaTheme.colors
     val hint = onClick == null
     Row(
-        Modifier.defaultMinSize(minHeight = 46.dp).clip(RoundedCornerShape(50)).background(if (hint) Color.Transparent else p.surface)
+        modifier.defaultMinSize(minHeight = 46.dp).clip(RoundedCornerShape(50)).background(if (hint) Color.Transparent else p.surface)
             .then(if (onClick != null) Modifier.pressable(onClick, cue) else Modifier)
             .padding(start = 6.dp, end = if (LocalWide.current) 9.dp else 14.dp)
             .graphicsLayer { alpha = if (hint) 0.85f else 1f },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(p.ink), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(30.dp).clip(CircleShape).background(dot), contentAlignment = Alignment.Center) {
             if (icon != null) LifaIcon(icon, null, size = 16.dp, tint = p.surface)
             else Text(key, color = p.surface, style = MaterialTheme.typography.labelLarge.copy(fontFamily = Fredoka, fontWeight = FontWeight.Bold))
         }
@@ -225,7 +225,7 @@ fun hubMenu(ctx: android.content.Context, hubId: String, open: (String) -> Unit)
 @Composable
 fun SideDock(
     vm: LifaViewModel, currentHub: String?, inApp: Boolean, homeBadge: Int, badges: Map<String, Int>,
-    onHub: (String) -> Unit, open: (String) -> Unit, onBack: () -> Unit, onRing: () -> Unit, onHome: () -> Unit,
+    onHub: (String) -> Unit, open: (String) -> Unit, onBack: () -> Unit, onRing: () -> Unit, onHome: () -> Unit, onSay: () -> Unit,
 ) {
     val p = LifaTheme.colors
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -264,66 +264,9 @@ fun SideDock(
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK)
-            GuideKey("Y", "工具", onRing, cue = Cue.TURN)
+            if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK) else GuideKey("", "記一下", onSay, icon = "plus", cue = Cue.PICK, dot = LifaTheme.colors.mint)
+            GuideKey("Y", "工具", onRing, cue = Cue.TURN, modifier = Modifier.ringSlide(onRing))
             if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", { open("escape") })
-        }
-    }
-}
-
-data class RingItem(val label: String, val icon: String, val bg: Color, val fg: Color, val action: () -> Unit)
-
-/**
- * 工具輪（網頁版 .tring）：八顆圓形捷徑圍成一圈，中間顯示目前選到的名字；點外面或中間關閉。
- */
-@Composable
-fun ToolRing(items: List<RingItem>, onClose: () -> Unit) {
-    val p = LifaTheme.colors
-    val motion = LifaTheme.motion
-    var sel by remember { mutableIntStateOf(0) }
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true; SoundFx.play(Cue.RING) }
-    androidx.activity.compose.BackHandler { onClose() }
-    val byPad = padMode()
-    PadGrip { m ->
-        when (m) {
-            PadMove.NEXT -> { sel = (sel + 1) % items.size.coerceAtLeast(1); SoundFx.play(Cue.TURN) }
-            PadMove.PREV -> { sel = (sel - 1 + items.size) % items.size.coerceAtLeast(1); SoundFx.play(Cue.TURN) }
-            PadMove.OK -> { onClose(); items.getOrNull(sel)?.action?.invoke() }
-            PadMove.BACK -> { SoundFx.play(Cue.BACK); onClose() }
-        }
-    }
-    val open by animateFloatAsState(if (shown || !motion.enabled) 1f else 0f, if (motion.enabled) spring(dampingRatio = 0.55f, stiffness = 380f) else tween(0), label = "ring")
-    Box(
-        Modifier.fillMaxSize().background(p.scrim.copy(alpha = 0.25f * open))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
-        contentAlignment = Alignment.Center,
-    ) {
-        val ring: Dp = 318.dp
-        Box(
-            Modifier.size(ring).graphicsLayer { scaleX = open; scaleY = open; alpha = open.coerceIn(0f, 1f) }.clip(CircleShape).background(p.surface.copy(alpha = 0.9f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            items.forEachIndexed { i, it ->
-                val a = -Math.PI / 2 + i * 2 * Math.PI / items.size
-                val on = i == sel
-                val sc by animateFloatAsState(if (on) 1.2f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "ri")
-                Box(
-                    Modifier.offset(x = (114 * cos(a)).dp, y = (114 * sin(a)).dp).size(58.dp).scale(sc)
-                        .then(if (on) Modifier.border(4.dp, p.sel, CircleShape) else Modifier)
-                        .clip(CircleShape).background(it.bg)
-                        .clickable { if (sel != i) { sel = i; SoundFx.play(Cue.TURN) } else { onClose(); it.action() } }
-                        .semantics { contentDescription = it.label },
-                    contentAlignment = Alignment.Center,
-                ) { LifaIcon(it.icon, null, size = 26.dp, tint = it.fg) }
-            }
-            Column(
-                Modifier.size(118.dp).clip(CircleShape).background(p.surface).clickable { onClose(); items.getOrNull(sel)?.action?.invoke() },
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-            ) {
-                Text(items.getOrNull(sel)?.label.orEmpty(), style = MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center)
-                Text(if (byPad) "按 A 打開" else "再點一次就打開", style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Medium), color = p.ink3, textAlign = TextAlign.Center)
-            }
         }
     }
 }

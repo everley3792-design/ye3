@@ -113,6 +113,12 @@ fun CalendarScreen(scope: AppScope) {
     var day by remember { mutableStateOf(TimeUtil.today()) }
     var editing by remember { mutableStateOf<CalendarEventEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
+    // 打一句就好；要寫詳細的再打開完整的表單，聽懂的部分先帶過去
+    var draft by remember { mutableStateOf<CalendarEventEntity?>(null) }
+    fun ask() = app.everley.lifaos.ui.screens.home.SayBox.open(app.everley.lifaos.ui.screens.home.SayAsk("event", day, onMore = { s ->
+        fun hm(t: java.time.LocalTime?) = t?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty()
+        draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = s.title, date = (s.date ?: day).toString(), time = hm(s.time), endTime = hm(s.end), repeatDays = s.repeat, kind = app.everley.lifaos.data.repository.saidEventKind(s.title), allDay = s.time == null)
+    }))
     val stickerByDay = stickers.associateBy { it.id }
     val dayEvents = events.filter { GameMath.isDueOn(it, day) }.sortedBy { it.time.ifBlank { "99" } }
     val isToday = day == TimeUtil.today()
@@ -129,7 +135,7 @@ fun CalendarScreen(scope: AppScope) {
     ScreenList {
         item { SegTabs(listOf(ChipOption("month", "月", "calendar"), ChipOption("week", "週", "list"), ChipOption("day", "日", "clock")), view, { view = it }) }
         if (view == "week") item { WeekBoard(day, events, stickerByDay.mapValues { it.value.sticker }, onShift = { day = day.plusWeeks(it); month = day.withDayOfMonth(1) }, onPick = { day = it; month = it.withDayOfMonth(1) }) { editing = it } }
-        if (view == "day") item { DayTimeline(day, dayEvents, pets.associate { it.id to it.name }, onShift = { day = day.plusDays(it); month = day.withDayOfMonth(1) }, onNew = { creating = true }) { editing = it } }
+        if (view == "day") item { DayTimeline(day, dayEvents, pets.associate { it.id to it.name }, onShift = { day = day.plusDays(it); month = day.withDayOfMonth(1) }, onNew = { ask() }) { editing = it } }
         if (view == "month") item {
             LifaCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -167,7 +173,7 @@ fun CalendarScreen(scope: AppScope) {
                 }
             }
         }
-        item { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { creating = true }) }
+        item { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { ask() }) }
         if (templates.isNotEmpty()) item {
             Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("快速範本", style = MaterialTheme.typography.labelMedium, color = p.ink3)
@@ -222,8 +228,8 @@ fun CalendarScreen(scope: AppScope) {
         )
     }
 
-    if (creating || editing != null) {
-        val base = editing ?: CalendarEventEntity(id = TimeUtil.newId("ev"), title = "", date = day.toString())
+    if (creating || editing != null || draft != null) {
+        val base = editing ?: draft ?: CalendarEventEntity(id = TimeUtil.newId("ev"), title = "", date = day.toString())
         CrudSheet(
             title = if (editing == null) "新增事件" else "編輯事件",
             fields = listOf(
@@ -234,7 +240,7 @@ fun CalendarScreen(scope: AppScope) {
                 FieldSpec.Toggle("remind", "通知提醒", "有寫時間的：毛孩和照顧自己準時叫，其他提早一小時"), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
             ),
             initial = mapOf("title" to base.title, "categoryId" to base.categoryId, "kind" to base.kind, "date" to base.date, "time" to base.time, "endTime" to base.endTime, "repeatMode" to when (base.repeatDays) { 0 -> "none"; 1 -> "daily"; 7 -> "weekly"; -1 -> "monthly"; else -> "n" }, "repeatDays" to base.repeatDays.coerceAtLeast(1), "repeatUntil" to base.repeatUntil, "petId" to base.petId, "remind" to base.remind, "colorHex" to base.colorHex, "note" to base.note),
-            onDismiss = { creating = false; editing = null }, icon = "calendar", isNew = editing == null,
+            onDismiss = { creating = false; editing = null; draft = null }, icon = "calendar", isNew = editing == null,
             onSave = { v ->
                 if (v.str("date").isBlank()) return@CrudSheet "選一個日期"
                 val cat = categories.firstOrNull { it.id == v.str("categoryId") }

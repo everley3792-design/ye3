@@ -2,7 +2,14 @@
 package app.everley.lifaos.ui.screens.quests
 
 import app.everley.lifaos.ui.components.TagChip
+import app.everley.lifaos.data.repository.DayMath
 import app.everley.lifaos.data.repository.GameMath
+import app.everley.lifaos.data.repository.planId
+import app.everley.lifaos.data.repository.planSkip
+import app.everley.lifaos.data.repository.saidQuest
+import app.everley.lifaos.ui.screens.daily.recs
+import app.everley.lifaos.ui.screens.home.SayAsk
+import app.everley.lifaos.ui.screens.home.SayBox
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -115,7 +122,11 @@ fun GuildScreen(scope: AppScope) {
     var newFate by remember { mutableStateOf(false) }
     val seasonId = remember { TimeUtil.seasonOf().id }
     var more by rememberSaveable(tab) { mutableStateOf(false) }
+    // 今天三件和首頁、桌面小工具是同一批：前一晚先放好的優先，換一批也一起換
+    val plan = vm.recs(app.everley.lifaos.data.local.entity.Rec.PLAN).firstOrNull { it.id == planId(TimeUtil.today()) }
     var swap by rememberSaveable(tab) { androidx.compose.runtime.mutableIntStateOf(0) }
+    var draft by remember { mutableStateOf<QuestEntity?>(null) }
+    fun ask() { val t = if (tab in QuestTier.pyramid && tab != QuestTier.FATE) tab else QuestTier.DAILY; SayBox.open(SayAsk("quest", tier = t, onMore = { s -> draft = saidQuest(s, t) })) }
 
     val tierOptions = QuestTier.pyramid.map { t ->
         ChipOption(t, QuestTier.label(t), TIER_ICON[t], count = if (t == QuestTier.FATE) fates.count { it.enabled } else quests.count { it.tier == t && it.status == QuestStatus.OPEN && it.id !in locks })
@@ -162,15 +173,16 @@ fun GuildScreen(scope: AppScope) {
                     val slots = if (!few) open.size else (3 - doneToday).coerceAtLeast(0)
                     item {
                         SectionHeader(if (few && tab == QuestTier.DAILY) "今天三件" else "${QuestTier.label(tab)}　${done.size}/${open.size + done.size}") {
-                            if (few && slots > 0) NookButton("換一批", { swap += slots }, kind = ButtonKind.GHOST, icon = "refresh", small = true)
+                            if (few && slots > 0) NookButton("換一批", { if (tab == QuestTier.DAILY) vm.exec { planSkip(slots) } else swap += slots }, kind = ButtonKind.GHOST, icon = "refresh", small = true)
                         }
                     }
                     if (open.isEmpty() && locked.isEmpty()) item { EmptyState(if (done.isEmpty()) "這一階還沒有任務，點「新增」放一個進來。" else "這一階都蓋好章了！", icon = "flag") }
                     val recIds = GameMath.recommended(open, prefs.energy, 3).map { it.id }.toSet()
                     val recLabel = when (prefs.energy) { app.everley.lifaos.data.preferences.EnergyMode.LOW -> "低門檻推薦"; app.everley.lifaos.data.preferences.EnergyMode.SURGE -> "導流推薦"; else -> "推薦" }
                     val ordered = open.sortedBy { if (it.id in recIds) 0 else 1 }
-                    val at = if (few && ordered.isNotEmpty()) swap % ordered.size else 0
-                    val spun = ordered.drop(at) + ordered.take(at)
+                    val first = if (few && tab == QuestTier.DAILY) DayMath.three(quests, locks.keys, prefs.energy, plan).filter { it.tier == tab } else emptyList()
+                    val at = if (few && tab != QuestTier.DAILY && ordered.isNotEmpty()) swap % ordered.size else 0
+                    val spun = first + (ordered.drop(at) + ordered.take(at)).filter { q -> first.none { it.id == q.id } }
                     val rest = if (few) spun.drop(slots) else emptyList()
                     if (few && slots == 0) item(key = "three_done") {
                         LifaCard(accent = p.leaf) {
@@ -192,7 +204,7 @@ fun GuildScreen(scope: AppScope) {
                     if (rest.isNotEmpty()) item(key = "more") {
                         app.everley.lifaos.ui.components.ListRow(if (more) "收回去，只看三件" else "還想看（${rest.size} 件）", subtitle = if (more) "" else "沒看也沒關係，它們不會過期", icon = "basket", onClick = { more = !more })
                     }
-                    item { app.everley.lifaos.ui.components.AddTile("新增${QuestTier.label(tab)}", { creating = true }) }
+                    item { app.everley.lifaos.ui.components.AddTile("新增${QuestTier.label(tab)}", { ask() }) }
                     if (done.isNotEmpty()) {
                         item { SectionHeader("已蓋章 ${done.size}") { Text("點圓圈可以取消", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
                         done.forEach { q -> item(key = q.id) { DoneQuestRow(q, onUndo = { vm.undoQuest(q.id) }, onEdit = { editing = q }) } }
@@ -218,6 +230,7 @@ fun GuildScreen(scope: AppScope) {
         }
     }
 
+    draft?.let { d -> QuestEditor(vm, d, d.tier, skills, fresh = true, onClose = { draft = null }) }
     if (creating || editing != null) {
         QuestEditor(vm, editing, if (tab == TAB_CHAINS || tab == TAB_LATER || tab == QuestTier.FATE) QuestTier.DAILY else tab, skills, onClose = { creating = false; editing = null })
     }
@@ -430,7 +443,7 @@ private fun ResonancePicker(vm: LifaViewModel) {
 
 /** 任務的新增／編輯表單。 */
 @Composable
-internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String, skills: List<LifeSkillEntity>, onClose: () -> Unit) {
+internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String, skills: List<LifeSkillEntity>, /** 從一句話帶過來、還沒存過的 */ fresh: Boolean = false, onClose: () -> Unit) {
     val fragments by vm.fragments.collectAsStateWithLifecycle()
     val overrides = vm.rows("overrides") { it.realityOverrideDao().observeAll() }
     val fields = listOf(
@@ -465,7 +478,7 @@ internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String
         "rolling" to base.rolling, "dropQty" to base.dropQty, "progress" to base.progress, "moon" to base.moon, "season" to base.season, "linkedOverrideId" to base.linkedOverrideId,
     )
     CrudSheet(
-        title = if (q == null) "新增任務" else "編輯任務",
+        title = if (q == null || fresh) "新增任務" else "編輯任務",
         fields = fields,
         initial = initial,
         onDismiss = onClose,
@@ -488,8 +501,8 @@ internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String
             null
         },
         icon = "flag",
-        isNew = q == null,
-        onDelete = q?.let { { vm.delete(it); onClose() } },
+        isNew = q == null || fresh,
+        onDelete = q?.takeIf { !fresh }?.let { { vm.delete(it); onClose() } },
         note = "任務沒有截止懲罰；不想做就放進「改天再試」。",
     )
 }

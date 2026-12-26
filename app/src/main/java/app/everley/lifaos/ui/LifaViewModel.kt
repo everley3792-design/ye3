@@ -23,6 +23,7 @@ import app.everley.lifaos.data.repository.guideSkip
 import app.everley.lifaos.data.repository.guideStart
 import app.everley.lifaos.data.repository.*
 import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.ui.components.Undo
 import app.everley.lifaos.widget.LifaWidgets
 import app.everley.lifaos.worker.TimerController
 import app.everley.lifaos.worker.TimerEvent
@@ -33,7 +34,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -99,6 +104,13 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     /** 每個 App 圖示上的小數字。 */
     val badges: StateFlow<Map<String, Int>> = badgeFlow(repo, container.prefs.prefs).state(emptyMap())
 
+    /** 「今天」那一條：相關的表動了、過了一分鐘、換了電量，就重新排一次。null 是還在讀。 */
+    val day: StateFlow<List<DayItem>?> = combine(
+        db.invalidationTracker.createFlow("calendar_events", "records", "quests", "bounties", "social_posts", "social_messages", "reality_overrides"),
+        kotlinx.coroutines.flow.flow { while (true) { emit(Unit); kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L + 30L) } },
+        container.prefs.prefs.map { it.energy }.distinctUntilChanged(),
+    ) { _, _, _ -> }.conflate().map<Unit, List<DayItem>?> { repo.dayItems() }.distinctUntilChanged().flowOn(kotlinx.coroutines.Dispatchers.Default).state(null)
+
     private val _popup = MutableSharedFlow<RewardPopup>(extraBufferCapacity = 8)
     val popups: SharedFlow<RewardPopup> = _popup.asSharedFlow()
 
@@ -120,6 +132,17 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             if (g != null) {
                 if (popup) _popup.tryEmit(RewardPopup(title.ifBlank { who }, "", icon, "#9DFFB0", g, who)) else gainBanner(g, who, icon)
             }
+            refreshAfterChange()
+        }
+    }
+
+    /** 寫進現實：章蓋在畫面上，獎勵寫在上面的紙條；回呼給的是「第幾天」。 */
+    fun writeDown(o: app.everley.lifaos.data.local.entity.RealityOverrideEntity, onDay: (Int) -> Unit = {}) {
+        SoundFx.play(Cue.WRITE_IN)
+        launch {
+            val (g, n) = repo.overrideWrite(o.id)
+            onDay(n)
+            gainBanner(g, if (n <= 1) "「${o.label}」寫進現實了" else "「${o.label}」寫進現實，第 $n 天", "stamp")
             refreshAfterChange()
         }
     }
@@ -352,8 +375,9 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     // ───────────────────────────── 任務 ─────────────────────────────
 
     fun completeQuest(id: String) = launch {
-        when (val o = repo.completeQuest(id)) {
-            is QuestOutcome.Completed -> { SoundFx.play(streak()); Haptics.stamp(ctx); gainBanner(o.gain, "蓋章成功：${o.quest.title}", "stamp") }
+        val (out, t) = repo.undoable { this.completeQuest(id) }
+        when (val o = out) {
+            is QuestOutcome.Completed -> { SoundFx.play(streak()); Haptics.stamp(ctx); gainBanner(o.gain, "蓋章成功：${o.quest.title}", "stamp"); offerUndo("蓋章了「${o.quest.title.take(14)}」", "stamp", t) }
             is QuestOutcome.Progressed -> { SoundFx.play(Cue.STEP); LifaMessenger.banner("${o.quest.progress}/${o.quest.target}，一步一步來", o.quest.title, "flag") }
             is QuestOutcome.Locked -> LifaMessenger.banner("這個任務還鎖著：${o.reason}", "任務公會", "lock")
             QuestOutcome.AlreadyDone, QuestOutcome.NotFound -> Unit
@@ -370,7 +394,25 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         return if (doneRow % 3 == 0) Cue.STREAK else Cue.STAMP
     }
     fun undoQuest(id: String) = launch { repo.undoQuest(id); SoundFx.play(Cue.UNDO) }
-    fun laterQuest(id: String) = launch { repo.setQuestStatus(id, QuestStatus.LATER); LifaMessenger.banner("放進「改天再試籃」了，想做再拿回來", "零懲罰", "leaf") }
+
+    /** 在「今天」打勾，再點一次是取消；五秒內可以復原。任務走原本的蓋章。 */
+    fun tickDay(i: DayItem) {
+        if (i.kind == DayKind.QUEST && !i.done) { completeQuest(i.ref); return }
+        SoundFx.play(when { i.done -> Cue.UNCHECK; i.kind == DayKind.CHORES -> Cue.KIBBLE; i.kind == DayKind.MED -> Cue.PILL; else -> Cue.CHECK })
+        if (!i.done) Haptics.stamp(ctx)
+        launch {
+            val (g, t) = repo.undoable { this.dayTick(i) }
+            if (g != null) gainBanner(g, i.title, "stamp")
+            if (!i.done) offerUndo("做好了「${i.title.take(14)}」", i.icon, t)
+            refreshAfterChange()
+        }
+    }
+    /** 改天：往左滑，或在選單裡點。 */
+    fun laterDay(i: DayItem) {
+        SoundFx.play(Cue.BASKET)
+        launch { val (_, t) = repo.undoable { this.dayLater(i) }; offerUndo(if (i.kind == DayKind.QUEST) "放進「改天再試」了" else "「${i.title.take(12)}」明天再說", "leaf", t); refreshAfterChange() }
+    }
+    fun laterQuest(id: String) = launch { val (_, t) = repo.undoable { setQuestStatus(id, QuestStatus.LATER) }; SoundFx.play(Cue.BASKET); offerUndo("放進「改天再試」了", "leaf", t) }
     fun reviveQuest(id: String) = launch { repo.setQuestStatus(id, QuestStatus.OPEN) }
     fun toggleSubtask(q: String, s: String) = launch {
         repo.toggleSubtask(q, s)
@@ -380,12 +422,35 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             LifaMessenger.ask("「${quest.title}」的小步驟都勾完了！要把整個任務蓋上完成章嗎？", listOf("蓋章！", "再等等"), who = "任務公會") { k -> if (k == 0) completeQuest(q) }
     }
     fun setEnergy(m: EnergyMode) = launch { repo.setEnergy(m); repo.logEnergy(m); SoundFx.play(Cue.BATTERY) }
-    fun quickInput(text: String) = launch {
-        when (val o = repo.applyQuickInput(text)) {
-            is QuickOutcome.Logged -> { SoundFx.play(Cue.RECEIPT); LifaMessenger.banner(o.message, "快速輸入", "wallet") }
-            is QuickOutcome.QuestDone -> { SoundFx.play(streak()); gainBanner(o.gain, o.message, "stamp") }
-            is QuickOutcome.Search -> LifaMessenger.banner("找不到可以直接處理的指令，試試「奶茶 65」或「完成 喝水」", "快速輸入", "search")
-        }
+    /** 一句話放好：有聲音、五秒內可以復原；有時間的順便把鬧鈴排好。 */
+    fun say(s: app.everley.lifaos.util.Said) = launch {
+        val (done, t) = repo.undoable { applySaid(s) }
+        SoundFx.play(when (s.kind) { app.everley.lifaos.util.SaidKind.SPEND, app.everley.lifaos.util.SaidKind.EARN -> Cue.RECEIPT; app.everley.lifaos.util.SaidKind.DONE -> streak(); else -> Cue.SAVE })
+        done.gain?.let { gainBanner(it, done.text, "stamp") }
+        offerUndo(done.text, done.icon, t)
+        runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
+        refreshAfterChange()
+    }
+
+    suspend fun samples(): Samples = repo.samples()
+    /** 範例問過了：不要的收走，五秒內可以拿回來。 */
+    fun samplesDone(drop: Set<String>, quiet: Boolean = false) = launch {
+        val (_, t) = repo.undoable { this.samplesDone(drop) }
+        if (!quiet && drop.isNotEmpty()) { SoundFx.play(Cue.BROOM); offerUndo("收走了 ${drop.size} 件範例", "basket", t) }
+        runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
+        refreshAfterChange()
+    }
+    fun firstFill(f: FirstFill) = launch {
+        val (_, t) = repo.undoable { this.firstFill(f) }
+        SoundFx.play(Cue.STAMP_BIG); offerUndo("填好了", "check", t)
+        runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }
+        refreshAfterChange()
+    }
+
+    /** 放進一筆新的東西，五秒內可以拿回來。 */
+    fun put(item: Any, text: String, icon: String = "check") = launch {
+        val (_, t) = repo.undoable { save(item) }
+        alarms(item); SoundFx.play(Cue.SAVE); offerUndo(text, icon, t)
         refreshAfterChange()
     }
 
@@ -521,7 +586,31 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     // ───────────────────────────── 萬用 CRUD ─────────────────────────────
 
     fun save(item: Any, label: String = "") { launch { repo.save(item); alarms(item); if (label.isNotEmpty()) LifaMessenger.banner("收好了：$label", "", "check"); refreshAfterChange() } }
-    fun delete(item: Any) { launch { repo.delete(item); alarms(item); SoundFx.play(Cue.DELETE) } }
+    fun delete(item: Any) {
+        launch {
+            val name = repo.nameOf(item)
+            val (_, t) = repo.undoable { delete(item) }
+            alarms(item); SoundFx.play(Cue.DELETE)
+            offerUndo(if (name.isBlank()) "丟掉了" else "丟掉了「${name.take(14)}」", "x", t)
+        }
+    }
+
+    /** 在下面停五秒「復原」。號碼是 0 就代表這次不能反悔，什麼都不顯示。 */
+    fun offerUndo(text: String, icon: String, token: Int) { if (token != 0) Undo.offer(text, icon) { undoNow(token) } }
+    private fun undoNow(token: Int) = launch {
+        if (repo.undo(token)) { SoundFx.play(Cue.UNDO); runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }; LifaWidgets.refreshAll(ctx) }
+        else LifaMessenger.banner("中間又做了別的事，這一件回不去了", "復原", "refresh")
+    }
+
+    /** 跑一個會給獎勵、而且五秒內可以反悔的動作。 */
+    fun actUndo(who: String, icon: String = "check", text: String = who, block: suspend LifaRepository.() -> Gain?) {
+        launch {
+            val (g, t) = repo.undoable { block() }
+            if (g != null) gainBanner(g, who, icon)
+            offerUndo(text, icon, t)
+            refreshAfterChange()
+        }
+    }
     /** 提醒改了就重新排下一次的鬧鈴，不管是從哪一頁改的。 */
     private suspend fun alarms(item: Any) {
         if (item is app.everley.lifaos.data.local.entity.CalendarEventEntity || item is app.everley.lifaos.data.local.entity.RecordEntity && item.kind == app.everley.lifaos.data.local.entity.Rec.REMIND) runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }

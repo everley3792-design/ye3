@@ -84,13 +84,14 @@ object VoiceNotes {
 
     fun cancel() { val f = out ?: held?.let { file(it.first) }; runCatching { rec?.stop() }; runCatching { rec?.release() }; rec = null; out = null; held = null; _recording.value = false; f?.delete() }
 
-    fun toggle(ref: String): Boolean {
+    /** volume：睡前那一段放小聲一點。 */
+    fun toggle(ref: String, volume: Float = 1f): Boolean {
         if (_playing.value == ref) { stopPlay(); return true }
         stopPlay()
         val f = file(ref)
         if (!f.exists()) return false
         return runCatching {
-            player = MediaPlayer().apply { setAudioAttributes(SoundFx.attrs(music = true)); setDataSource(f.path); setOnCompletionListener { stopPlay() }; prepare(); start() }
+            player = MediaPlayer().apply { setAudioAttributes(SoundFx.attrs(music = true)); setDataSource(f.path); setOnCompletionListener { stopPlay() }; prepare(); setVolume(volume, volume); start() }
             _playing.value = ref; true
         }.getOrElse { stopPlay(); false }
     }

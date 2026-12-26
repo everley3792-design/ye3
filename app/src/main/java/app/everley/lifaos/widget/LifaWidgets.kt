@@ -24,14 +24,15 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import app.everley.lifaos.LifaApp
 import app.everley.lifaos.R
-import app.everley.lifaos.data.local.entity.QuestStatus
-import app.everley.lifaos.data.local.entity.QuestTier
 import app.everley.lifaos.data.local.entity.Rec
-import app.everley.lifaos.data.repository.GameMath
+import app.everley.lifaos.data.repository.DayKind
 import app.everley.lifaos.data.repository.LifaRepository
-import app.everley.lifaos.data.repository.QuestOutcome
+import app.everley.lifaos.data.repository.dayItems
+import app.everley.lifaos.data.repository.dayTick
+import app.everley.lifaos.data.repository.overrideNext
+import app.everley.lifaos.data.repository.overrideToday
+import app.everley.lifaos.data.repository.overrideTracks
 import app.everley.lifaos.data.repository.petChore
-import app.everley.lifaos.data.repository.questLocks
 import app.everley.lifaos.data.repository.teaCompany
 import app.everley.lifaos.ui.art.IconArt
 import app.everley.lifaos.ui.components.PicStore
@@ -42,9 +43,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** 四種桌面小工具：快速鍵、霖蘅、今天三件、毛孩清單。資料一變，桌面上的也跟著變。 */
+/** 五種桌面小工具：快速鍵、霖蘅、今天、今天這一格、毛孩清單。資料一變，桌面上的也跟著變。 */
 object LifaWidgets {
-    val kinds: List<Class<out AppWidgetProvider>> = listOf(LifaQuickWidgetProvider::class.java, HerWidget::class.java, TodayWidget::class.java, PetsWidget::class.java)
+    val kinds: List<Class<out AppWidgetProvider>> = listOf(LifaQuickWidgetProvider::class.java, HerWidget::class.java, TodayWidget::class.java, OverrideWidget::class.java, PetsWidget::class.java)
 
     fun ids(c: Context, k: Class<out AppWidgetProvider>): IntArray = runCatching { AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, k)) }.getOrDefault(IntArray(0))
 
@@ -178,29 +179,44 @@ class HerWidget : LiveWidget() {
     }
 }
 
-/** 今天三件：不用打開 App，點圈圈就蓋章。清單和任務公會的「今天三件」一樣。 */
+/** 今天：和首頁那張卡同一份清單，點圈圈就打勾；要打開看的（交稿、霖蘅寫的）點了會到那一頁。 */
 class TodayWidget : LiveWidget() {
     override suspend fun build(c: Context, repo: LifaRepository): RemoteViews {
-        val db = repo.database
-        val all = db.questDao().getAll()
-        val locks = repo.questLocks()
-        val energy = LifaApp.container(c).prefs.current().energy
-        val daily = all.filter { it.tier == QuestTier.DAILY && !it.hidden }
-        val open = daily.filter { it.status == QuestStatus.OPEN }.filter { it.id !in locks }
-        val done = daily.filter { it.status == QuestStatus.DONE && it.doneAt.startsWith(TimeUtil.todayKey()) }
-        val rec = GameMath.recommended(open, energy, 3).map { it.id }
-        val next = (open.filter { it.id in rec } + open.filter { it.id !in rec }).take((3 - done.size).coerceAtLeast(0))
-        val rows = (next.map { Row(it.id, it.title, if (it.target > 1) "${it.progress}/${it.target}" else if (it.durationMin > 0) "${it.durationMin} 分" else "", false) } + done.take(3).map { Row(it.id, it.title, "", true) }).take(3)
-        return list(c, TodayWidget::class.java, R.layout.widget_list, "flag", "今天三件", "${done.size.coerceAtMost(3)}/3", rows, "guild", "今天都做完了。剩下的時間是你的。", 50)
+        val all = repo.dayItems().filter { it.kind != DayKind.HER }
+        val open = all.filter { !it.done }
+        val rows = (open.take(4) + listOfNotNull(all.lastOrNull { it.done })).take(4).map { i ->
+            Row(i.key, i.title, i.at?.let { "%02d:%02d".format(it.hour, it.minute) } ?: i.count, i.done, if (i.tick) "" else i.route)
+        }
+        return list(c, TodayWidget::class.java, R.layout.widget_list, "sun", "今天", when { all.isEmpty() -> ""; open.isEmpty() -> "都做完了"; else -> "還有 ${open.size} 件" }, rows, "today", "今天沒有排事情，是自由的一天。", 50)
     }
 
     override suspend fun onTap(c: Context, repo: LifaRepository, action: String, id: String) {
-        when (val r = repo.completeQuest(id)) {
-            is QuestOutcome.Completed -> toast(c, "蓋章！「${r.quest.title}」" + r.gain.lines().firstOrNull()?.let { "　$it" }.orEmpty())
-            is QuestOutcome.Progressed -> toast(c, "「${r.quest.title}」${r.quest.progress}/${r.quest.target}")
-            else -> Unit
+        val i = repo.dayItems().firstOrNull { it.key == id && !it.done && it.tick } ?: return
+        val g = repo.dayTick(i)
+        toast(c, "做好了「${i.title.take(16)}」" + g?.lines()?.firstOrNull()?.let { "　$it" }.orEmpty())
+    }
+}
+
+/** 今天這一格：和現實覆寫、首頁 Lifa 說的第一句是同一格。寫進現實要按住三秒，所以按鈕會帶你進去。 */
+class OverrideWidget : LiveWidget() {
+    override suspend fun build(c: Context, repo: LifaRepository): RemoteViews {
+        val o = repo.overrideToday()
+        val t = o?.let { repo.overrideTracks()[it.id] }
+        val done = t?.last == TimeUtil.nightDay()
+        val book = runCatching { app.everley.lifaos.data.content.OverrideBook.load(c) }.getOrNull()
+        val icon = o?.icon?.ifBlank { book?.cells?.firstOrNull { it.id == o.id || it.web == o.id }?.icon }?.ifBlank { null } ?: "wand"
+        return RemoteViews(c.packageName, R.layout.widget_override).apply {
+            LifaWidgets.icon(c, icon, 78)?.let { setImageViewBitmap(R.id.ov_icon, it) }
+            setTextViewText(R.id.ov_name, o?.label ?: "今天這一格")
+            setTextViewText(R.id.ov_line, o?.let { app.everley.lifaos.data.repository.OverrideMath.headline(it) } ?: "打開 App，寫下第一句「我已經……」。")
+            setTextViewText(R.id.ov_go, if (done) "寫進現實了，第 ${t?.days?.size ?: 1} 天" else "去寫進現實")
+            setOnClickPendingIntent(R.id.ov_root, LifaWidgets.open(c, "override", 71))
+            setOnClickPendingIntent(R.id.ov_go, LifaWidgets.open(c, "override", 71))
+            setOnClickPendingIntent(R.id.ov_next, LifaWidgets.send(c, OverrideWidget::class.java, PREFIX + "next", "", 72))
         }
     }
+
+    override suspend fun onTap(c: Context, repo: LifaRepository, action: String, id: String) { repo.overrideNext() }
 }
 
 /** 毛孩清單：水、飼料、貓砂，做了就勾；再按一次可以取消。 */
@@ -216,7 +232,8 @@ class PetsWidget : LiveWidget() {
     override suspend fun onTap(c: Context, repo: LifaRepository, action: String, id: String) { repo.petChore(id, "我") }
 }
 
-private class Row(val id: String, val title: String, val tag: String, val done: Boolean)
+/** go 有寫的那一列不能打勾，點了是打開那一頁。 */
+private class Row(val id: String, val title: String, val tag: String, val done: Boolean, val go: String = "")
 
 private val ROWS = intArrayOf(R.id.list_row1, R.id.list_row2, R.id.list_row3, R.id.list_row4)
 private val CHKS = intArrayOf(R.id.list_chk1, R.id.list_chk2, R.id.list_chk3, R.id.list_chk4)
@@ -232,10 +249,10 @@ private fun list(c: Context, k: Class<*>, layout: Int, icon: String, title: Stri
         val r = rows.getOrNull(i)
         setViewVisibility(ROWS[i], if (r != null) View.VISIBLE else View.GONE)
         if (r != null) {
-            setImageViewResource(CHKS[i], if (r.done) R.drawable.ic_widget_check else R.drawable.widget_chk_off)
+            setImageViewResource(CHKS[i], if (r.done) R.drawable.ic_widget_check else if (r.go.isNotBlank()) R.drawable.ic_widget_go else R.drawable.widget_chk_off)
             setTextViewText(TXTS[i], r.title); setTextViewText(TAGS[i], r.tag)
             // 圈圈是打勾，字是打開 App；同一種小工具的每一列要有不同的 request code，不然後面的會蓋掉前面的
-            val tap = LifaWidgets.send(c, k, LiveWidget.PREFIX + "row", r.id, code + 1 + i)
+            val tap = if (r.go.isNotBlank()) LifaWidgets.open(c, r.go, code + 1 + i) else LifaWidgets.send(c, k, LiveWidget.PREFIX + "row", r.id, code + 1 + i)
             setOnClickPendingIntent(CHKS[i], tap)
             setOnClickPendingIntent(ROWS[i], if (r.done && k == TodayWidget::class.java) LifaWidgets.open(c, route, code) else tap)
         }

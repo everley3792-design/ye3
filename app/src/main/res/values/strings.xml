@@ -24,8 +24,10 @@
     <string name="channel_backup_desc">每週一次提醒你匯出 JSON 備份</string>
     <string name="widget_her_label">霖蘅</string>
     <string name="widget_her_desc">她現在在做什麼，可以直接倒一杯茶</string>
-    <string name="widget_today_label">今天三件</string>
-    <string name="widget_today_desc">不用打開 App，點圈圈就蓋章</string>
+    <string name="widget_today_label">今天</string>
+    <string name="widget_today_desc">行程、藥、毛孩和任務，點圈圈就打勾</string>
+    <string name="widget_override_label">今天這一格</string>
+    <string name="widget_override_desc">現實覆寫的那句話，和 App 裡是同一格</string>
     <string name="widget_pets_label">毛孩清單</string>
     <string name="widget_pets_desc">水、飼料、貓砂，做了就勾</string>
     <string name="drop_label">Lifa OS 籃子</string>

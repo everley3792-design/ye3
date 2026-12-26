@@ -143,6 +143,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                 val who by vm.who.collectAsStateWithLifecycle()
                 ListRow(who.all.joinToString("、") { it.name }, subtitle = "名字、頭像、說話的聲音。每一個都是你", icon = "person", onClick = { open("passport") })
             }
+            item { ListRow("換成我的", subtitle = "吃藥時間、毛孩的下一次、固定支出、三個帳戶，五分鐘填好", icon = "edit", onClick = { app.everley.lifaos.ui.screens.today.FillBox.open.value = true }) }
 
             item { SectionHeader("外觀（全部免費）") }
             item {
@@ -183,7 +184,8 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                 LifaCard {
                     listOf(
                         Triple("霖蘅", "她現在在做什麼，可以直接倒一杯茶", "fan" to app.everley.lifaos.widget.HerWidget::class.java),
-                        Triple("今天三件", "不用打開 App，點圈圈就蓋章", "flag" to app.everley.lifaos.widget.TodayWidget::class.java),
+                        Triple("今天", "行程、藥、毛孩和任務，點圈圈就打勾", "sun" to app.everley.lifaos.widget.TodayWidget::class.java),
+                        Triple("今天這一格", "現實覆寫的那句話，和 App 裡是同一格", "wand" to app.everley.lifaos.widget.OverrideWidget::class.java),
                         Triple("毛孩清單", "水、飼料、貓砂，做了就勾", "paw" to app.everley.lifaos.widget.PetsWidget::class.java),
                         Triple("快速鍵", "肯定語、鈴錢、起步鐘、記一筆", "bolt" to app.everley.lifaos.widget.LifaQuickWidgetProvider::class.java),
                     ).forEach { (n, d, w) ->

@@ -55,6 +55,17 @@ data class RealityOverrideEntity(
     val updatedAt: String = "",
     /** v9：時間線錨點日期（選填） */
     val anchorDate: String = "",
+    /** v13.1：釘在最上面 */
+    val pinned: Boolean = false,
+    /** v13.1：收起來，不出現在清單和「今天這一格」 */
+    val archived: Boolean = false,
+    /** v13.1：自己錄的那句話（voice:檔名） */
+    val voice: String = "",
+    /** v13.1：自己加的小事，一筆是「圖示|文字」 */
+    val acts: List<String> = emptyList(),
+    /** v13.1：接哪裡的真資料：jar｜books｜orders｜sats，空白就是自己拉滑桿 */
+    val link: String = "",
+    val icon: String = "",
 )
 
 /** 每一次「立即覆寫至現實」的蓋章紀錄。 */

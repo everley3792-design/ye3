@@ -6,6 +6,9 @@ import app.everley.lifaos.data.local.entity.*
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlin.reflect.KClass
 
 /**
@@ -42,6 +45,12 @@ class TableIo<T : Any>(
     }
 
     suspend fun size(): Int = readAll().size
+
+    /** 這筆資料叫什麼（給「復原」那條小紙條用）。 */
+    fun titleOf(item: Any): String = runCatching {
+        val o = LifaJson.encodeToJsonElement(serializer, kClass.java.cast(item)!!).jsonObject
+        listOf("title", "name", "label", "subject", "text", "body", "word").firstNotNullOfOrNull { k -> (o[k] as? JsonPrimitive)?.contentOrNull?.lineSequence()?.firstOrNull()?.trim()?.ifBlank { null } }
+    }.getOrNull().orEmpty()
 }
 
 object TableRegistry {

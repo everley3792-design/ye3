@@ -123,12 +123,6 @@ sealed interface ExpeditionOutcome {
     data object NotFound : ExpeditionOutcome
 }
 
-sealed interface QuickOutcome {
-    data class Logged(val message: String) : QuickOutcome
-    data class QuestDone(val message: String, val gain: Gain) : QuickOutcome
-    data class Search(val text: String) : QuickOutcome
-}
-
 data class TarotDraw(val reading: TarotReadingEntity, val card: TarotCardEntity, val deck: TarotDeckEntity?)
 
 data class RolloverReport(
