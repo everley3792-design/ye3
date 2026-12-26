@@ -103,6 +103,10 @@ upgrade() {
     go passport 3; shot 00_before123_me; go oc 3; shot 00_before123_oc; db13 before
     adb shell am force-stop $PKG
   fi
+  if [ -f LifaOS-native-13.0.0.apk ]; then   # 資料庫版本 5
+    adb install -r LifaOS-native-13.0.0.apk; adb shell am start -n $PKG/.MainActivity; sleep 25; hush 14; shot 00_before130_home; go override 3; shot 00_before130_override; go home 2; [ "$MODE" = v131 ] && db131 before
+    adb shell am force-stop $PKG
+  fi
 }
 
 boot() {
@@ -112,7 +116,7 @@ boot() {
   adb shell am start -n $PKG/.MainActivity; sleep 25; shot 00_onboarding
   sleep 3; shot 00_dialogue; hush 14; for _ in 1 2 3 4 5 6; do adb shell input tap 540 640; sleep 0.8; done
   shot 01_home; adb shell input swipe 540 1800 540 600 300; sleep 2; shot 02_home_scrolled
-  go tea 4; calm 6; if [ -z "$W121" ]; then echo "KEEP 12.1 post: not written"; elif has stayme || { sleep 3; has stayme; } || { up 1700 1100; has stayme; }; then echo "KEEP 12.1 post: ok"; else echo "KEEP 12.1 post: LOST"; fi
+  go tea 4; calm 6; if [ -z "$W121" ]; then echo "KEEP 12.1 post: not written"; elif has stayme || { sleep 3; has stayme; } || { for _ in 1 2 3 4 5 6 7 8; do up 1700 900; has stayme && break; done; has stayme; }; then echo "KEEP 12.1 post: ok"; else echo "KEEP 12.1 post: LOST"; fi
   if [ -z "$W113" ]; then echo "KEEP 11.3 post: not written"; else for _ in 1 2 3 4 5; do has keepme && break; up 1700 700; done; if has keepme; then echo "KEEP 11.3 post: ok"; else echo "KEEP 11.3 post: LOST"; fi; fi; shot 03_kept_post
   go wallet 3; shot 03_kept_wallet
 }
