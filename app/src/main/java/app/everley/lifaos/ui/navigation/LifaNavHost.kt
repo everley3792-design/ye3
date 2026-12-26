@@ -111,7 +111,9 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
         val now = android.os.SystemClock.uptimeMillis()
         if (here == r && (r.startsWith("settings") || now - lastGo[0] < 700)) return
         lastGo[0] = now
-        nav.navigate(r) { if (r.startsWith("tea")) launchSingleTop = true }
+        // 走得太遠（十幾頁）就把前面的收掉，記得太多反而會讓系統存不下
+        @android.annotation.SuppressLint("RestrictedApi") val far = nav.currentBackStack.value.size > 14
+        nav.navigate(r) { if (far) popUpTo(Routes.HOME); if (r.startsWith("tea")) launchSingleTop = true }
     }
     val goHome: () -> Unit = { nav.popBackStack(Routes.HOME, inclusive = false) }
     val openApp: (String) -> Unit = { id ->
