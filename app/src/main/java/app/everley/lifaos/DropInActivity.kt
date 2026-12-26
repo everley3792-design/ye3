@@ -46,13 +46,11 @@ class DropInActivity : ComponentActivity() {
             // 圖片要在這個畫面關掉之前讀完，不然就沒有權限了
             val pics = withContext(Dispatchers.IO) { uris.mapNotNull { u -> runCatching { PicStore.load(applicationContext, u, PicStore.maxEdge)?.let { PicStore.saveBitmap(it) } }.getOrNull() } }
             val dao = c.database.recordDao()
-            // 分享來的是歌就進點唱機、是一個英文單字就進單字卡，其他的先放籃子
+            // 分享來的是一個英文單字就進單字卡，其他的先放籃子
             val word = text.trim().takeIf { pics.isEmpty() && Regex("[A-Za-z][A-Za-z' -]{1,30}").matches(it) && it.count { ch -> ch == ' ' } <= 2 }
-            val song = if (pics.isEmpty() && app.everley.lifaos.net.Songs.isSong(text)) app.everley.lifaos.net.Songs.lookup(text) else null
-            if (song != null || word != null) {
-                if (song != null) dao.upsert(RecordEntity(TimeUtil.newId("sg"), "song", song.title, song.artist, refId = song.yt, tag = song.link, at = TimeUtil.nowIso()))
-                else dao.upsert(RecordEntity(TimeUtil.newId("wd"), "wordin", word!!, at = TimeUtil.nowIso()))
-                withContext(Dispatchers.Main) { Toast.makeText(applicationContext, if (song != null) "收進點唱機了" else "放進單字卡了", Toast.LENGTH_SHORT).show(); finish() }
+            if (word != null) {
+                dao.upsert(RecordEntity(TimeUtil.newId("wd"), "wordin", word, at = TimeUtil.nowIso()))
+                withContext(Dispatchers.Main) { Toast.makeText(applicationContext, "放進單字卡了", Toast.LENGTH_SHORT).show(); finish() }
                 return@launch
             }
             if (pics.isEmpty() && text.isNotEmpty()) dao.upsert(RecordEntity(TimeUtil.newId("in"), KitRec.INBOX, body = text, at = TimeUtil.nowIso()))

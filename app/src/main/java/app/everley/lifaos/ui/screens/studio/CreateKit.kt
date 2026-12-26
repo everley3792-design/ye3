@@ -95,11 +95,11 @@ import kotlinx.coroutines.withContext
 /** 創作工具箱：配色抽籤（含從照片取色）、四格漫畫框、小說進度、一年回顧畫冊。 */
 @Composable
 fun KitScreen(scope: AppScope) {
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "color" }) }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "board" }) }
     val tabs: @Composable () -> Unit = {
-        ChoiceChipRow(listOf(ChipOption("color", "配色", "palette"), ChipOption("comic", "四格", "comic"), ChipOption("novel", "小說", "train"), ChipOption("album", "畫冊", "book")), tab, { tab = it })
+        ChoiceChipRow(listOf(ChipOption("board", "參考板", "pin"), ChipOption("check", "檢查", "eye"), ChipOption("color", "配色", "palette"), ChipOption("math", "換算", "calc"), ChipOption("comic", "四格", "comic"), ChipOption("novel", "小說", "train"), ChipOption("album", "畫冊", "book")), tab, { tab = it })
     }
-    when (tab) { "comic" -> ComicTab(scope, tabs); "novel" -> NovelTab(scope, tabs); "album" -> AlbumTab(scope, tabs); else -> ColorTab(scope, tabs) }
+    when (tab) { "board" -> RefBoards(scope, tabs); "check" -> CheckTab(tabs); "math" -> MathTab(scope.vm, tabs); "comic" -> ComicTab(scope, tabs); "novel" -> NovelTab(scope, tabs); "album" -> AlbumTab(scope, tabs); else -> ColorTab(scope, tabs) }
 }
 
 private fun inkOn(c: Color) = if (c.luminance() > 0.45f) Color(0xFF4A3A2C) else Color.White

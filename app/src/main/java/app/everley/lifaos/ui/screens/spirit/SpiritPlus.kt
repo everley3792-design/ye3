@@ -94,51 +94,6 @@ internal fun DeckNotes(vm: LifaViewModel, decks: List<TarotDeckEntity>) {
     }
 }
 
-// ───────────────────────────── 小魔法 ─────────────────────────────
-
-/** 小魔法配方：家裡有的東西就能做，火、鹽、精油和毛孩要分開。 */
-@Composable
-fun SpellTab(vm: LifaViewModel) {
-    val p = LifaTheme.colors
-    val mine = vm.recs("spell")
-    val done = vm.recs("spelllog")
-    var open by rememberSaveable { mutableStateOf("") }
-    var edit by remember { mutableStateOf<RecordEntity?>(null) }
-    val all = SpellBook.all + mine.map { SpellBook.Spell(it.id, it.title, "wand", it.d("need"), it.body.lines().filter { l -> l.isNotBlank() }, it.d("say"), it.d("warn")) }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        LeadCard("wand", "小魔法", "三分鐘以內，用家裡有的東西。做完就放下它。", p.sakura)
-        all.forEach { s ->
-            val on = open == s.id
-            val n = done.count { it.refId == s.id }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(p.sakura, 0.18f) else p.surface).clickable(role = Role.Button) { open = if (on) "" else s.id; SoundFx.play(if (on) Cue.FOLD_CLOSE else Cue.FOLD_OPEN) }.padding(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LifaIcon(s.icon, null, size = 32.dp); Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text(s.name, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("需要：${s.need}") }
-                    if (n > 0) TagChip("做過 $n 次")
-                }
-                if (on) {
-                    s.steps.forEachIndexed { i, x -> StepLine(i + 1, x) }
-                    if (s.say.isNotBlank()) Text("最後說：「${s.say}」", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 8.dp))
-                    if (s.warn.isNotBlank()) CareNote(s.warn)
-                    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton("做好了", { vm.save(RecordEntity(TimeUtil.newId("sl"), "spelllog", title = s.name, refId = s.id, at = TimeUtil.nowIso())); vm.act(s.name, "wand") { practiceSkill("sk_witch", 10) }; open = "" }, kind = ButtonKind.LEAF, icon = "check", small = true)
-                        mine.firstOrNull { it.id == s.id }?.let { r -> NookButton("編輯", { edit = r }, kind = ButtonKind.SOFT, icon = "edit", small = true) }
-                    }
-                }
-            }
-        }
-        AddTile("寫一個自己的配方", { edit = RecordEntity(TimeUtil.newId("sx"), "spell") })
-    }
-    edit?.let { r ->
-        val new = mine.none { it.id == r.id }
-        CrudSheet(
-            if (new) "自己的配方" else "編輯配方", listOf(FieldSpec.Text("title", "名字", required = true), FieldSpec.Text("need", "需要什麼"), FieldSpec.Lines("steps", "步驟", hint = "一行一步"), FieldSpec.Text("say", "最後說的話"), FieldSpec.Text("warn", "要小心的事", placeholder = "例如：火要熄掉、毛孩先出去")),
-            mapOf("title" to r.title, "need" to r.d("need"), "steps" to r.body.lines().filter { it.isNotBlank() }, "say" to r.d("say"), "warn" to r.d("warn")), onDismiss = { edit = null }, icon = "wand", isNew = new,
-            onSave = { v -> vm.save(r.with("need" to v.str("need"), "say" to v.str("say"), "warn" to v.str("warn")).copy(title = v.str("title").trim(), body = v.list("steps").joinToString("\n")), v.str("title").trim()); null }, onDelete = if (new) null else ({ vm.delete(r) }),
-        )
-    }
-}
-
 // ───────────────────────────── 節氣 ─────────────────────────────
 
 /** 今天的節氣，或下一個節氣還有幾天；配一顆水晶和一杯茶。 */

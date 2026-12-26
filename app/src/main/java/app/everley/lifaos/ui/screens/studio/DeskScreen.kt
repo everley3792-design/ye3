@@ -270,7 +270,7 @@ private fun FolioTool(scope: AppScope, favs: List<RecordEntity>) {
     var en by rememberSaveable { mutableStateOf(false) }
     var edit by remember { mutableStateOf(false) }
     val ink = Color(0xFF4A3A2C); val soft = Color(0xFF86725E)
-    val show = favs.sortedByDescending { it.at }.take(12)
+    val show = favs.sortedWith(compareBy<RecordEntity> { it.d("ford").toIntOrNull() ?: 999 }.thenByDescending { it.at }).take(12)
     val prices = cfg.d(if (en) "prices_en" else "prices").lines().filter { it.isNotBlank() }
     val terms = cfg.d(if (en) "terms_en" else "terms").lines().filter { it.isNotBlank() }.ifEmpty { if (en) ArtDesk.TERMS_EN else ArtDesk.TERMS_ZH }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -404,8 +404,7 @@ fun CommissionFlow(vm: LifaViewModel, b: BountyEntity, onClose: () -> Unit) {
                 }
                 SegTabs(listOf(ChipOption("zh", "中文訊息"), ChipOption("en", "English")), if (en) "en" else "zh", { en = it == "en"; vm.save(extra.with("lang" to it)) })
                 (if (en) s.en else s.zh).forEach { t -> val x = fill(t); LifaCard { Text(x, style = MaterialTheme.typography.bodyLarge, color = p.ink); NookButton("複製", { ShareOut.copy(ctx, x, "委託訊息") }, Modifier.padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "memo", small = true) } }
-                Stepper((extra.num * 2).toInt(), { v -> vm.save(extra.copy(num = v / 2.0)) }, Modifier.fillMaxWidth(), min = 0, max = 400, label = "已經畫了 %.1f 小時".format(extra.num))
-                if (extra.num > 0 && b.priceTwd > 0) Hint("目前換算每小時 ${GameMath.formatNt((b.priceTwd / extra.num).toLong())}")
+                JobTools(vm, b, extra)
                 Spacer(Modifier.height(8.dp))
             }
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

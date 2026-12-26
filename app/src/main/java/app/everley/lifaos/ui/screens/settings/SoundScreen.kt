@@ -120,6 +120,7 @@ fun SoundScreen(vm: LifaViewModel, open: (String) -> Unit, onBack: () -> Unit) {
                     Hint("五條都疊在手機的媒體音量上面；手機旁邊的音量鍵可以一次調全部。", Modifier.padding(top = 4.dp, start = 4.dp))
                 }
             }
+            item(key = "rain") { RainCard(vm) }
             item { SectionHeader("音色") }
             item(key = "tone") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -355,4 +356,21 @@ private fun outlet(am: AudioManager?): Pair<String, Boolean> {
     if (all.any { it.type in wire }) return "耳機" to false
     if (all.any { it.type == AudioDeviceInfo.TYPE_HDMI || it.type == AudioDeviceInfo.TYPE_DOCK }) return "外接的螢幕或底座" to true
     return "手機喇叭，不是藍牙耳機" to false
+}
+
+/** 雨聲三層分開調，邊調邊聽。 */
+@Composable
+private fun RainCard(vm: LifaViewModel) {
+    val p = LifaTheme.colors; val ctx = androidx.compose.ui.platform.LocalContext.current; val mix = app.everley.lifaos.audio.RainMix
+    val on by app.everley.lifaos.audio.NoisePlayer.playing.collectAsStateWithLifecycle(); val rain = on == app.everley.lifaos.data.preferences.NoiseKind.RAIN
+    var far by remember { mutableFloatStateOf(mix.far) }; var roof by remember { mutableFloatStateOf(mix.roof) }; var leaf by remember { mutableFloatStateOf(mix.leaf) }; var tone by remember { mutableFloatStateOf(mix.bright) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { mix.save(ctx) } }
+    LifaCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LifaIcon("rain", null, size = 30.dp); Column(Modifier.weight(1f).padding(start = 10.dp)) { Text("雨聲", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("避難小島、計時器和陪伴裡的雨都用這一份") }
+            app.everley.lifaos.ui.components.NookButton(if (rain) "停" else "聽聽看", { vm.setNoise(if (rain) app.everley.lifaos.data.preferences.NoiseKind.OFF else app.everley.lifaos.data.preferences.NoiseKind.RAIN) }, kind = app.everley.lifaos.ui.components.ButtonKind.SOFT, small = true)
+        }
+        @Composable fun row(n: String, v: Float, max: Float, set: (Float) -> Unit) = Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) { Text(n, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.width(76.dp)); LifaSlider(v / max, { set(it * max) }, p.ice, n, Modifier.weight(1f), onDone = { mix.save(ctx) }) }
+        row("遠遠的雨", far, 1.5f) { far = it; mix.far = it }; row("屋簷滴水", roof, 1.5f) { roof = it; mix.roof = it }; row("葉子上", leaf, 1.5f) { leaf = it; mix.leaf = it }; row("清脆一點", tone, 1f) { tone = it; mix.bright = it }
+    }
 }

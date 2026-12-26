@@ -4,6 +4,7 @@ package app.everley.lifaos
 import app.everley.lifaos.data.local.seed.ContentPack
 import android.app.Application
 import android.content.Context
+import app.everley.lifaos.data.repository.moveTo15
 import app.everley.lifaos.data.repository.oneSelf
 import app.everley.lifaos.data.repository.tidy
 import app.everley.lifaos.di.AppContainer
@@ -24,12 +25,13 @@ class LifaApp : Application() {
         app.everley.lifaos.util.CrashNote.install(this)
         app.everley.lifaos.ui.components.PicStore.init(this)
         app.everley.lifaos.audio.VoiceNotes.init(this)
-        app.everley.lifaos.audio.Soundscape.init(this)
+        app.everley.lifaos.audio.Soundscape.init(this); app.everley.lifaos.audio.RainMix.load(this)
         app.everley.lifaos.ui.components.Drafts.init(this)
         app.everley.lifaos.data.repository.TeaBook.init(this)
         app.everley.lifaos.data.content.LifeBook.init(this)
         app.everley.lifaos.ink.Docs.init(this)
-        runCatching { app.everley.lifaos.data.content.EnglishPack.init { assets.open("english.txt").bufferedReader().use { it.readText() } } }
+        app.everley.lifaos.data.content.WitchBook.source = { assets.open("witch.txt").bufferedReader().use { it.readText() } }
+        app.everley.lifaos.data.content.EnglishPack.source = { assets.open("english.txt").bufferedReader().use { it.readText() } }
         container = AppContainer(this)
         LifaNotifications.ensureChannels(this)
         container.appScope.launch {
@@ -40,6 +42,7 @@ class LifaApp : Application() {
             runCatching { app.everley.lifaos.data.local.seed.PackNext.apply(this@LifaApp, container.repository) }
             runCatching { oneSelf(this@LifaApp, container.repository) }
             runCatching { tidy(this@LifaApp, container.repository) }
+            runCatching { container.repository.moveTo15() }.onFailure { android.util.Log.w("Lifa", "moveTo15", it) }
             WorkScheduler.scheduleAll(this@LifaApp, container.prefs.current())
             runCatching { app.everley.lifaos.worker.Reminders.reschedule(this@LifaApp) }
         }

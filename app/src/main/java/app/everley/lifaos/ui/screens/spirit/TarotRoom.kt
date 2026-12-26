@@ -82,13 +82,13 @@ fun TarotScreen(scope: AppScope) {
     by[card]?.let { c -> CardPage(vm, c, deck?.id.orEmpty(), own[c.id].orEmpty(), readings) { card = "" }; return }
     fun start(s: TarotBook.Spread) { if (cards.size < s.spots.size + 1) LifaMessenger.banner("牌庫裡的牌不夠多", "塔羅", "cards") else { SoundFx.play(Cue.OPEN); spread = s } }
     ScreenList {
-        item(key = "seg") { ChoiceChipRow(listOf(ChipOption("daily", "每日", "cards"), ChipOption("spread", "牌陣", "grid"), ChipOption("log", "日記", "book", books.size), ChipOption("dex", "圖鑑", "sparkle"), ChipOption("spell", "小魔法", "wand")), seg, { seg = it }) }
+        item(key = "seg") { ChoiceChipRow(listOf(ChipOption("daily", "每日", "cards"), ChipOption("spread", "牌陣", "grid"), ChipOption("log", "日記", "book", books.size), ChipOption("dex", "圖鑑", "sparkle")), seg, { seg = it }) }
         val due = books.firstOrNull { it.until.isNotBlank() && it.until <= TimeUtil.today().toString() && it.d("after").isBlank() && it.tag != "one" }
         when (seg) {
             "spread" -> item(key = "spread") { SpreadPick(vm, q, { q = it }, side, { side = it }, with, { with = it }) { start(it) } }
             "log" -> logTab(books, by, own, due) { page = it }
             "dex" -> dexTab(vm, decks, cards, readings, own) { card = it }
-            "spell" -> item(key = "spell") { SpellTab(vm) }
+            "spell" -> item(key = "spell") { NookButton("小魔法搬到「巫術」了", { scope.open("witch/spells") }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "wand", big = true) }
             else -> {
                 item(key = "today") { val t = books.firstOrNull { it.tag == "one" && it.title == "今天的牌" && TimeUtil.dateOf(it.at) == TimeUtil.today() }; TodayCard(t, by, own, tint, { q = ""; start(TarotBook.spreads[0]) }) { page = it } }
                 if (due != null) item(key = "due") { DueCard(due) { page = due.id } }

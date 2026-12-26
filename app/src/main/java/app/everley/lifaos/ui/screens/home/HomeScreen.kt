@@ -187,6 +187,8 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             return@ScreenList
         }
         item(key = "today") { app.everley.lifaos.ui.screens.today.TodayCard(scope) }
+        item(key = "words") { SmartNotes(scope) }
+        item(key = "best") { BestPick(scope) }
         item(key = "samples") { app.everley.lifaos.ui.screens.today.SampleCard(scope) }
         // 8 個區域（網頁版 hub-grid）；長按可以直接跳進裡面的 App
         if (!wide) item(key = "hubs") {

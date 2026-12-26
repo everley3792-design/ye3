@@ -59,7 +59,6 @@ object News {
         New("leaf", "英文：B2 往 C1", "查字、聽寫、跟讀、一分鐘口說、寫作。幾天沒來也不會歸零。", "vocab"),
         New("bulb", "OC 有自己的頁面和世界觀", "造型、表情、經歷、每日訪問，還有會互相連結的百科。", "oc/world"),
         New("bubble", "肯定語會放給你聽", "霖蘅唸，或錄自己的聲音。睡前模式會慢慢暗下來。", "affirm"),
-        New("sparkle", "點唱機", "貼上 YouTube 連結就能在 App 裡放，也能丟到便利貼上給她聽。", "music"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

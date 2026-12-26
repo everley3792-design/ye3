@@ -111,15 +111,18 @@ fun ArtScreen(scope: AppScope) {
     var kind by rememberSaveable { mutableStateOf("all") }
     var open by rememberSaveable { mutableStateOf(scope.sub) }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { l ->
-        if (l.isNotEmpty()) co.launch { val got = withContext(Dispatchers.IO) { l.mapNotNull { PicStore.save(ctx, it, 2000) } }; if (got.isNotEmpty()) edit = RecordEntity(TimeUtil.newId("aw"), Rec.ARTWORK, images = got, tag = if (kind == "all" || kind == "fav") "完成" else kind, at = TimeUtil.nowIso()) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(30)) { l ->
+        if (l.size > 1) co.launch { val got = withContext(Dispatchers.IO) { l.mapNotNull { PicStore.save(ctx, it, 2000) } }; val at = TimeUtil.nowIso(); LifaMessenger.ask("這 ${got.size} 張是同一件作品，還是各自一件？", listOf("各自一件", "同一件的不同版本"), who = "作品") { i -> if (i == 0) { got.forEachIndexed { k, g -> vm.save(RecordEntity(TimeUtil.newId("aw") + k, Rec.ARTWORK, images = listOf(g), tag = "完成", at = at)) }; LifaMessenger.banner("放好 ${got.size} 件，名字和標籤可以慢慢補", "作品", "palette") } else edit = RecordEntity(TimeUtil.newId("aw"), Rec.ARTWORK, images = got, tag = "完成", at = at) } } else if (l.isNotEmpty()) co.launch { val got = withContext(Dispatchers.IO) { l.mapNotNull { PicStore.save(ctx, it, 2000) } }; if (got.isNotEmpty()) edit = RecordEntity(TimeUtil.newId("aw"), Rec.ARTWORK, images = got, tag = if (kind == "all" || kind == "fav") "完成" else kind, at = TimeUtil.nowIso()) }
     }
-    val shown = works.filter { kind == "all" || kind == "fav" && it.fav || it.tag == kind }
+    var q by rememberSaveable { mutableStateOf("") }; val ocn = vm.rows("ocs") { it.ocDao().observeAll() }.associate { it.id to it.name }
+    val shown = works.filter { (kind == "all" || kind == "fav" && it.fav || it.tag == kind) && (q.isBlank() || q.trim().lowercase() in (it.title + it.body + it.tag + it.d("labels") + ocn[it.d("oc")].orEmpty()).lowercase()) }.let { l -> if (kind == "fav") l.sortedWith(compareBy<RecordEntity> { it.d("ford").toIntOrNull() ?: 999 }.thenByDescending { it.at }) else l }
     ScreenList {
         item { NookButton("放一張作品進來", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "image", big = true) }
         item { ChoiceChipRow(listOf(ChipOption("all", "全部", count = works.size), ChipOption("fav", "作品集", "star", works.count { it.fav })) + ART_KINDS.map { k -> ChipOption(k, k, count = works.count { it.tag == k }) }, kind, { kind = it }) }
-        if (shown.isEmpty()) item { EmptyState(if (works.isEmpty()) "第一張不用是最好的那張。舊圖、草稿、三條線都可以。" else "這一類還沒有。", icon = "palette", action = { NookButton("去畫三條線", { scope.open("practice") }, kind = ButtonKind.SOFT, icon = "brush") }) }
-        shown.chunked(3).forEach { r ->
+        if (works.size > 6) item(key = "q") { app.everley.lifaos.ui.screens.tea.TeaField(q, { q = it }, "找名字、標籤、OC", Modifier.fillMaxWidth()) }
+        if (kind == "fav" && shown.size > 1 && q.isBlank()) { item(key = "folio") { app.everley.lifaos.ui.components.DragGrid(shown, { it.id }, { l -> vm.exec { l.forEachIndexed { i, w -> save(w.with("ford" to "$i")) } } }, columns = 3, gap = 8.dp) { w, _ -> Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).clickable { open = w.id }) { Pic(w.images.firstOrNull().orEmpty(), Modifier.fillMaxSize(), edge = 480, description = w.title) } } }; item(key = "foliohint") { Hint("按住拖著排，作品集頁會照這個順序。") } } else
+        if (shown.isEmpty()) item { EmptyState(if (works.isEmpty()) "第一張不用是最好的那張。舊圖、草稿都可以。" else "這一類還沒有。", icon = "palette") }
+        if (kind != "fav" || shown.size < 2 || q.isNotBlank()) shown.chunked(3).forEach { r ->
             item(key = "r_" + r.first().id) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     r.forEach { w ->
@@ -147,6 +150,8 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
     val ocs = vm.rows("ocs") { it.ocDao().observeAll() }
     val sps = vm.rows("species") { it.speciesDao().observeAll() }
     val bts = vm.rows("bounties") { it.bountyDao().observeAll() }
+    var export by remember { mutableStateOf("") }
+    if (export.isNotBlank()) ExportSheet(vm, export, w.title) { export = "" }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         app.everley.lifaos.ui.components.BarsTone(p.isDark)
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -175,6 +180,7 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
                     val x = SocialPostEntity(TimeUtil.newId("sp"), TeaWho.ME, text = w.body.ifBlank { w.title }, images = w.images, tags = listOf(w.tag), people = listOfNotNull(ocs.firstOrNull { it.id == w.d("oc") }?.name), card = "art|${w.title.ifBlank { "作品" }}|", state = TeaState.LIVE, at = TimeUtil.nowIso(), asId = vm.who.value.tea.id)
                     vm.exec { save(x); teaReact(x) }; onClose(); scope.open("tea")
                 }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "teacup")
+                NookButton("匯出（尺寸、浮水印）", { export = w.images.getOrElse(pager.currentPage) { "" } }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "send")
                 NookButton("幫這張寫貼文", { onClose(); scope.open("desk/post:${w.id}") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "feather")
             }
         }
@@ -192,85 +198,17 @@ private fun ArtEditor(vm: LifaViewModel, w: RecordEntity, isNew: Boolean, onClos
             FieldSpec.Text("title", "名字", placeholder = "沒有名字也可以"), FieldSpec.Pick("tag", "類型", ART_KINDS.map { Option(it, it) }),
             FieldSpec.Pick("oc", "畫的是哪個 OC", listOf(Option("", "不連")) + ocs.map { Option(it.id, it.name) }), FieldSpec.Pick("species", "物種", listOf(Option("", "不連")) + sps.map { Option(it.id, it.name) }),
             FieldSpec.Pick("bounty", "哪一張委託", listOf(Option("", "不連")) + bts.filter { it.kind == "commission" }.map { Option(it.id, it.title) }),
-            FieldSpec.Number("hours", "畫了幾小時", decimals = 1, max = 999.0), FieldSpec.Number("price", "賣了多少（沒賣就空著）", max = 1_000_000.0), FieldSpec.Text("body", "想記的話", multiline = true),
+            FieldSpec.Number("hours", "畫了幾小時", decimals = 1, max = 999.0), FieldSpec.Number("price", "賣了多少（沒賣就空著）", max = 1_000_000.0), FieldSpec.Text("labels", "標籤", placeholder = "用空格分開，例如：森林 狐狸 水彩"), FieldSpec.Text("body", "想記的話", multiline = true),
         ),
-        mapOf("title" to w.title, "tag" to w.tag, "oc" to w.d("oc"), "species" to w.d("species"), "bounty" to w.d("bounty"), "hours" to w.num, "price" to w.num2, "body" to w.body),
+        mapOf("title" to w.title, "tag" to w.tag, "oc" to w.d("oc"), "species" to w.d("species"), "bounty" to w.d("bounty"), "hours" to w.num, "price" to w.num2, "labels" to w.d("labels"), "body" to w.body),
         onDismiss = onClose, icon = "palette", isNew = isNew,
         onSave = { v ->
-            val x = w.copy(title = v.str("title").trim(), tag = v.str("tag").ifBlank { "完成" }, num = v.num("hours"), num2 = v.num("price"), body = v.str("body").trim()).with("oc" to v.str("oc"), "species" to v.str("species"), "bounty" to v.str("bounty"))
+            val x = w.copy(title = v.str("title").trim(), tag = v.str("tag").ifBlank { "完成" }, num = v.num("hours"), num2 = v.num("price"), body = v.str("body").trim()).with("labels" to v.str("labels"), "oc" to v.str("oc"), "species" to v.str("species"), "bounty" to v.str("bounty"))
             if (isNew) vm.act("作品收好了", "palette") { save(x); artPractice(12, "作品") } else vm.save(x)
             null
         },
         onDelete = if (isNew) null else ({ vm.delete(w) }),
     )
-}
-
-// ───────────────────────────── 三條線 ─────────────────────────────
-
-/** 三條線練習：每天一題，從三條線開始，畫完三條就算完成。 */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-fun PracticeScreen(scope: AppScope) {
-    val vm = scope.vm
-    val p = LifaTheme.colors
-    val co = rememberCoroutineScope()
-    val logs = vm.rows("rec_practice") { it.recordDao().observeKind(Rec.PRACTICE) }.sortedByDescending { it.at }
-    var skip by rememberSaveable { mutableIntStateOf(0) }
-    val q = remember(skip) { ArtDesk.prompt(TimeUtil.today().toEpochDay(), skip) }
-    val st = remember { SketchState() }
-    var busy by remember { mutableStateOf(false) }
-    var open by remember { mutableStateOf(false) }
-    val month = logs.filter { TimeUtil.dateOf(it.at)?.month == TimeUtil.today().month }
-    fun keep(asArt: Boolean) {
-        if (busy) return
-        if (st.count < 3) { LifaMessenger.banner("再 ${3 - st.count} 條就好", "三條線", "brush"); return }
-        busy = true
-        co.launch {
-            val ref = withContext(Dispatchers.IO) { PicStore.saveBitmap(st.render(1080, null, Color(0xFFFFFDF4))) }
-            val now = TimeUtil.nowIso()
-            val n = st.count
-            vm.act("今天的三條線", "brush") {
-                save(RecordEntity(TimeUtil.newId("pr"), Rec.PRACTICE, title = q.name, images = listOf(ref), num = n.toDouble(), at = now))
-                if (asArt) save(RecordEntity(TimeUtil.newId("aw"), Rec.ARTWORK, title = "練習：${q.name}", images = listOf(ref), tag = "練習", at = now))
-                artPractice(if (n > 12) 16 else 10, "三條線")
-            }
-            SoundFx.play(Cue.STAMP); st.clear(); skip++; busy = false
-        }
-    }
-    if (open) FullSketch(
-        st, q.name, q.lines.mapIndexed { i, l -> "${i + 1}. $l" }.joinToString("\n"), Color(0xFFFFFDF4), if (st.count < 3) "再 ${3 - st.count} 條" else "畫好了",
-        onOk = { if (st.count < 3) LifaMessenger.banner("再 ${3 - st.count} 條就好", "三條線", "brush") else open = false }, onClose = { open = false }, onStroke = { if (st.count <= 3) SoundFx.step(st.count) },
-    ) { Text(q.lines.getOrNull(st.count) ?: "還想畫的話：${q.more}", style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2) }
-    ScreenList(Modifier) {
-        item {
-            LifaCard(accent = p.orange) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LifaIcon(q.icon, null, size = 46.dp); Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text("今天畫「${q.name}」", style = MaterialTheme.typography.titleLarge, color = p.ink); Text("三條就算完成", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
-                    NookButton("換一題", { skip++; st.clear() }, kind = ButtonKind.GHOST, icon = "refresh", small = true)
-                }
-                FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    q.lines.forEachIndexed { i, l ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(24.dp).clip(CircleShape).background(if (st.count > i) p.leaf else p.surface2), contentAlignment = Alignment.Center) { if (st.count > i) LifaIcon("check", null, size = 15.dp, tint = Color.White) else Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = p.ink2) }
-                            Text(l, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(start = 7.dp))
-                        }
-                    }
-                }
-                NookButton(if (st.count == 0) "攤開紙來畫" else "接著畫（${st.count} 條）", { SoundFx.play(Cue.PAGE); open = true }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "brush", big = true)
-                if (st.count >= 3) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NookButton("畫好了", { keep(false) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "check")
-                    NookButton("也收進作品", { keep(true) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "palette")
-                }
-            }
-        }
-        item { Hint("還想畫的話：${q.more}") }
-        item { NookButton("我畫在別的地方，三條畫完了", { vm.act("今天的三條線", "brush") { save(RecordEntity(TimeUtil.newId("pr"), Rec.PRACTICE, title = q.name, num = 3.0, at = TimeUtil.nowIso())); artPractice(10, "三條線") }; skip++ }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST) }
-        if (logs.isNotEmpty()) {
-            item { SectionHeader("畫過 ${logs.size} 次・這個月 ${month.size} 次") }
-            item { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) { logs.filter { it.images.isNotEmpty() }.take(30).forEach { r -> Column(horizontalAlignment = Alignment.CenterHorizontally) { Pic(r.images.first(), Modifier.size(104.dp).clip(RoundedCornerShape(20.dp)).viewable(r.images, 0, r.title), edge = 220); Text(r.title, style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp)) } } } }
-        }
-    }
 }
 
 // ───────────────────────────── 設計批次 ─────────────────────────────
@@ -287,6 +225,8 @@ fun BatchScreen(scope: AppScope) {
     var newB by remember { mutableStateOf(false) }
     var editB by remember { mutableStateOf<RecordEntity?>(null) }
     var editD by remember { mutableStateOf<RecordEntity?>(null) }
+    var sheet by remember { mutableStateOf<RecordEntity?>(null) }
+    sheet?.let { b -> SaleSheet(vm, b, designs.filter { it.refId == b.id }.sortedBy { it.sortOrder }) { sheet = null } }
     val sold = designs.filter { it.state == "賣出" }
     ScreenList {
         item {
@@ -304,7 +244,7 @@ fun BatchScreen(scope: AppScope) {
                 LifaCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) { Text(b.title, style = MaterialTheme.typography.titleLarge, color = p.ink); Text("${mine.count { D_STATES.indexOf(it.state) >= 3 }} 隻上架・${mine.count { it.state == "賣出" }} 隻找到主人", style = MaterialTheme.typography.labelMedium, color = p.ink2) }
-                        IconCircleButton("edit", "編輯這一批", { editB = b }, size = 40.dp)
+                        IconCircleButton("image", "排成販售圖", { sheet = b }, size = 40.dp); Spacer(Modifier.width(6.dp)); IconCircleButton("edit", "編輯這一批", { editB = b }, size = 40.dp)
                     }
                     LifaProgressBar(mine.sumOf { D_STATES.indexOf(it.state).coerceAtLeast(0) } / (5f * mine.size.coerceAtLeast(1)), Modifier.padding(vertical = 10.dp), color = p.indigo)
                     Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -68,38 +68,6 @@ object ArtDesk {
     )
     val SAY_KINDS get() = SAYS.map { it.kind }.distinct()
 
-    // ───────────────────────────── 三條線練習 ─────────────────────────────
-
-    class Prompt(val name: String, val icon: String, val lines: List<String>, val more: String)
-
-    val PROMPTS = listOf(
-        Prompt("手", "person", listOf("一條，畫手掌的方塊", "一條，畫四根手指的弧", "一條，畫拇指"), "拿一個杯子的手"),
-        Prompt("表情", "smile", listOf("眉毛一條", "眼睛一條", "嘴巴一條"), "同一張臉，換三種嘴巴"),
-        Prompt("布料", "shirt", listOf("往下垂的一條", "被拉住的一條", "堆在下面的一條"), "袖口捲起來的樣子"),
-        Prompt("耳朵", "rabbit", listOf("外面的輪廓一條", "裡面的凹一條", "最蓬的那撮毛一條"), "垂下來和豎起來各一次"),
-        Prompt("尾巴", "cat", listOf("一條 S", "左邊補一條", "右邊補一條"), "開心的尾巴和生氣的尾巴"),
-        Prompt("鱗片", "gem", listOf("一條當邊緣", "一條斜的", "一條反方向的，圍出一片"), "一小塊鱗片加上反光"),
-        Prompt("配色", "palette", listOf("粗粗的一條，最大面積的顏色", "一條配角的顏色", "細細的一條，最亮的顏色"), "把三個顏色放進一件衣服"),
-        Prompt("頭髮", "wind", listOf("頭頂往外的一條", "最長的那束一條", "跑出來的那根一條"), "風從左邊吹過來"),
-        Prompt("眼睛", "eye", listOf("上眼皮一條", "下眼皮短短一條", "瞳孔一條"), "裡面加一個窗戶的反光"),
-        Prompt("翅膀", "feather", listOf("骨架一條", "最長的羽毛一條", "靠近身體的羽毛一條"), "收起來的翅膀"),
-        Prompt("水晶", "gem", listOf("最亮的面一條", "旁邊的稜線一條", "底下的影子一條"), "一整簇，三大兩小"),
-        Prompt("裙襬", "flower", listOf("腰一條", "最外面的弧一條", "一道褶子"), "轉圈的那一秒"),
-        Prompt("側臉", "person", listOf("額頭到鼻子一條", "嘴巴到下巴一條", "耳朵的位置一條"), "同一個人抬頭和低頭"),
-        Prompt("姿勢", "wand", listOf("脊椎一條", "肩膀一條", "骨盆一條"), "重心換到另一隻腳"),
-        Prompt("鞋子", "bag", listOf("鞋底一條", "腳背一條", "鞋口一條"), "髒掉的那種"),
-        Prompt("羽毛", "feather", listOf("中間的軸一條", "一邊的弧一條", "一道裂縫"), "三根放在一起"),
-        Prompt("葉子", "leaf", listOf("葉脈一條", "左邊一條", "右邊一條"), "被蟲咬過一口的葉子"),
-        Prompt("雲", "cloud", listOf("平平的底一條", "鼓起來的一條", "散掉的一條"), "雲後面有光"),
-        Prompt("茶杯", "teacup", listOf("杯口的橢圓一條", "杯身一條", "把手一條"), "加上熱氣和倒影"),
-        Prompt("貓的背影", "cat", listOf("頭到背一條", "屁股一條", "尾巴一條"), "加兩隻耳朵就好"),
-        Prompt("火", "flame", listOf("最外面的火舌一條", "裡面一條", "飛走的火星一條"), "只用三個顏色"),
-        Prompt("水", "drop", listOf("水面一條", "反光一條", "滴下來的一條"), "玻璃杯裡的水"),
-        Prompt("樹", "tree", listOf("樹幹一條", "樹冠一條", "一根往外長的枝條"), "窗外看得到的那棵"),
-        Prompt("飾品", "crown", listOf("鍊子一條", "墜子一條", "亮點一條"), "戴在 OC 身上"),
-    )
-    fun prompt(day: Long, skip: Int = 0): Prompt = PROMPTS[(((day * 7 + skip) % PROMPTS.size + PROMPTS.size) % PROMPTS.size).toInt()]
-
     // ───────────────────────────── 貼文小幫手 ─────────────────────────────
 
     class Caption(val kind: String, val title: String, val zh: String, val en: String)
@@ -111,12 +79,12 @@ object ArtDesk {
         Caption("OC", "一句設定", "關於 {名} 的一件小事：{字}", "One small fact about {名}: {字}"),
         Caption("完成", "畫完了", "畫完了！\n{字}\n這次最喜歡的地方是光。", "Finished!\n{字}\nMy favourite part is the light."),
         Caption("完成", "安靜版", "{名}\n{字}", "{名}\n{字}"),
-        Caption("完成", "過程", "從三條線開始，畫到這裡。\n{字}\n右滑看草稿。", "From three lines to this.\n{字}\nSwipe for the sketch."),
+        Caption("完成", "過程", "從草稿開始，畫到這裡。\n{字}\n右滑看草稿。", "From a rough sketch to this.\n{字}\nSwipe for the sketch."),
         Caption("委託", "開放委託", "委託開放中，這次開（數量）格。\n{字}\n價目和規則在個人頁，想問的都可以私訊，我會慢慢回。", "Commissions are open! (number) slots this time.\n{字}\nPrices and terms are on my page. Feel free to DM me, I'll reply as soon as I can."),
         Caption("委託", "委託成品", "替客人畫的 {名}，謝謝你讓我畫這麼可愛的孩子。\n{字}", "Commission of {名}. Thank you for letting me draw such a lovely character!\n{字}"),
         Caption("販售", "角色設計上架", "新的角色設計找主人。\n{字}\n每隻只有一份，先留言先保留，付款後給完整檔案。", "New character designs looking for a home!\n{字}\nOne of each. First to comment gets the hold, full files after payment."),
         Caption("販售", "最後幾隻", "還有幾隻在等主人。\n{字}\n想看細節圖可以跟我說。", "A few of them are still looking for a home.\n{字}\nLet me know if you'd like to see close-ups."),
-        Caption("練習", "今天的練習", "今天的練習：{名}。\n{字}\n三條線開始，畫到這裡就停。", "Today's practice: {名}.\n{字}\nStarted with three lines and stopped here."),
+        Caption("練習", "今天的練習", "今天的練習：{名}。\n{字}\n隨手開始，畫到這裡就停。", "Today's practice: {名}.\n{字}\nStarted loose and stopped here."),
         Caption("草稿", "草稿也想給你看", "還沒畫完，先給你們看草稿。\n{字}", "Not finished yet, but here's the sketch.\n{字}"),
     )
     val TAGS = mapOf(

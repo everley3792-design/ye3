@@ -16,7 +16,6 @@ import java.net.URL
 /** 每一種會連出去的功能，各有自己的開關。關掉就一個位元組都不會送出去。 */
 enum class Wire(val key: String, val label: String, val icon: String, val note: String, val sends: String) {
     WEATHER("weather", "即時天氣", "cloud", "Open-Meteo 的預報和空氣品質", "只送出一組大概的座標（取到小數第二位）"),
-    MUSIC("music", "放歌", "sparkle", "在 App 裡放 YouTube，或打開 Spotify", "只送出你點的那首歌"),
     DICT("dict", "字典", "abc", "查英文單字的解釋和發音，也能打開劍橋辭典", "只送出你查的那個字"),
     WEB("web", "上網找", "globe", "在 App 裡開 Google 搜尋", "只送出你打的關鍵字"),
 }

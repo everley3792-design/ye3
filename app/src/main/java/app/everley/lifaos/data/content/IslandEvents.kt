@@ -59,7 +59,7 @@ object IslandEvents {
     private val birdWeek = IslandEvent(
         "birdweek", "春天賞鳥週", "bird", "#7CC97E", "霖蘅",
         listOf("鳥來得比我早，我已經站了一會兒。", "看到一隻就好，聽到也算。不知道名字的，我們先叫牠「那位」。"),
-        listOf("聽見一種鳥叫，不用知道是誰", "在手札收進一種鳥，看影片認的也算", "畫一隻圓圓的鳥，三條線就好"), "ev_birdhouse", 300, 2, "4/10～4/24",
+        listOf("聽見一種鳥叫，不用知道是誰", "在手札收進一種鳥，看影片認的也算", "畫一隻圓圓的鳥，幾筆就好"), "ev_birdhouse", 300, 2, "4/10～4/24",
     )
     private val iceFest = IslandEvent(
         "icefest", "夏天冰品祭", "popsicle", "#66CFE0", "摩爾國王",

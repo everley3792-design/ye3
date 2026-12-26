@@ -36,8 +36,8 @@ object HerRec {
 data class HerMeta(val r: RecordEntity) {
     fun i(k: String, d: Int) = r.d(k).toIntOrNull() ?: d
     val last: String get() = r.d("last")
-    val note: String get() = r.d("note"); val song: String get() = r.d("song")
-    val myNote: String get() = r.d("myNote"); val mySong: String get() = r.d("mySong"); val myNoteAt: String get() = r.d("myNoteAt")
+    val note: String get() = r.d("note"); val sub: String get() = r.d("sub")
+    val myNote: String get() = r.d("myNote"); val mySub: String get() = r.d("mySub"); val myNoteAt: String get() = r.d("myNoteAt")
     val fans: Int get() = i("fans", 2314); val following: Int get() = i("following", 47)
     val myFans: Int get() = i("myFans", 1862); val myFollowing: Int get() = i("myFollowing", 63)
     val readAt: String get() = r.d("readAt")
@@ -117,12 +117,12 @@ suspend fun LifaRepository.herTick(): List<HerPing> {
                 if (t <= from || t > now) continue
                 val a = pack.byId[b.act] ?: continue; val at = iso(t)
                 when (b.kind) {
-                    "note" -> fresh(a.note, b.pick, emptySet(), m.never)?.let { set["note"] = it; val song = if (a.id in setOf("music", "walk", "nightread", "rainy") || b.pick % 5 == 0) pack.songs.at(b.pick) else null; set["song"] = song?.let { s -> "${s[0]}|${s[1]}" }.orEmpty(); set["noteAt"] = at }
+                    "note" -> fresh(a.note, b.pick, emptySet(), m.never)?.let { set["note"] = it; set["sub"] = pack.subs.at(b.pick).orEmpty().takeIf { b.pick % 2 == 0 }.orEmpty(); set["noteAt"] = at }
                     "story" -> if (ChronoUnit.HOURS.between(t, now) < 23) fresh(a.story, b.pick, said, m.never)?.let { s ->
                         said += s; val id = TimeUtil.newId("sp")
                         db.socialPostDao().upsert(SocialPostEntity(id, TeaWho.HER, "story", s, listOf("art:" + a.art), a.place, state = TeaState.LIVE, source = "life", lineId = "life:${a.id}", seen = false, at = at, expireAt = iso(t.plusHours(24)), updatedAt = at,
-                            // 有時候配一首歌、丟一個投票，偶爾只給摯友看
-                            card = if (b.pick % 6 == 1) pack.songs.at(b.pick)?.let { "song|${it[0]}|${it[1]}" }.orEmpty() else "", poll = if (b.pick % 9 == 4) TeaBook.pack.polls.at(b.pick).orEmpty() else emptyList(), tags = if (b.pick % 8 == 3) listOf(CLOSE) else emptyList()))
+                            // 有時候貼一張小卡、丟一個投票，偶爾只給摯友看
+                            card = if (b.pick % 6 == 1) pack.shares.at(b.pick)?.let { "say|${it[0]}|${it[1]}" }.orEmpty() else "", poll = if (b.pick % 9 == 4) TeaBook.pack.polls.at(b.pick).orEmpty() else emptyList(), tags = if (b.pick % 8 == 3) listOf(CLOSE) else emptyList()))
                     }
                     "post" -> fresh(a.post, b.pick, said, m.never)?.let { s ->
                         said += s
@@ -131,7 +131,10 @@ suspend fun LifaRepository.herTick(): List<HerPing> {
                     "dm", "hello", "chain" -> if (dm < m.pings && row < 2) {
                         val c = if (b.kind == "chain") pack.chains.at(b.pick) else null
                         val pool = when { c != null -> listOf(c.q); b.kind == "dm" -> a.ask; else -> festTalk(d).takeIf { b.slot == "morning" || b.slot == "noon" } ?: weatherTalk(b.slot, t) ?: (pack.talk[b.slot].orEmpty() + if (b.slot == "night" || b.slot == "morning") emptyList() else m.own) }
-                        fresh(pool, b.pick, said, m.never)?.let { s ->
+                        // 她也知道你這幾天過得怎麼樣；兩次裡大概有一次，會提起你做過的事
+                        val near = if (b.kind == "dm" && b.pick % 2 == 0 && ChronoUnit.HOURS.between(t, now) < 6) runCatching { herThought() }.getOrNull()?.takeIf { it.text !in m.never && it.text !in said } else null
+                        if (near != null) museSaid(near)
+                        (near?.text ?: fresh(pool, b.pick, said, m.never))?.let { s ->
                             said += s; dm++; row++
                             db.socialMessageDao().upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, s, source = if (c != null) "chain:${c.id}" else "life", seen = false, at = at, updatedAt = at))
                             if (soon(t)) pings += HerPing(s, "tea/chat")

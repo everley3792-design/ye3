@@ -50,29 +50,37 @@ object AppRegistry {
     val apps: List<AppDef> by lazy { coreApps() }
     private val byId by lazy { apps.associateBy { it.id } }
 
-    fun get(id: String): AppDef? = byId[id]
-    fun hubOf(appId: String): String? = byId[appId]?.hubId
+    /** 搬過家或拿掉的，舊的捷徑、通知、資料夾還是帶得到地方 */
+    val moved = mapOf("practice" to "art", "music" to "notes", "spell" to "witch")
+    fun get(id: String): AppDef? = byId[moved[id] ?: id]
+    fun hubOf(appId: String): String? = get(appId)?.hubId
+    /** 住在一起的 App：分頁列只出現一格，進去之後再切換 */
+    val suites: Map<String, Pair<String, String>> = mapOf("bounty" to ("接案" to "seal"), "tarot" to ("占卜" to "cards"), "witch" to ("巫術" to "wand"), "outing" to ("出門" to "train"), "calendar" to ("日曆" to "calendar"), "insight" to ("洞察" to "chart"))
+    fun lead(id: String): String = get(id)?.suite?.ifBlank { null } ?: id
+    fun mates(id: String): List<AppDef> = get(id)?.suite?.takeIf { it.isNotBlank() }?.let { k -> apps.filter { it.suite == k }.sortedBy { if (it.id == k) 0 else 1 } }.orEmpty()
     fun hubApps(hubId: String): List<AppDef> = apps.filter { it.hubId == hubId }
     val availableHubs: List<HubDef> get() = Hubs.all.filter { h -> apps.any { it.hubId == h.id } }
 
     private fun coreApps(): List<AppDef> = listOf(
         AppDef("guild", "任務公會", "flag", "#3CC7B5", "adventure", "任務公會") { GuildScreen(it) },
         AppDef("timers", "計時器", "timer", "#F5A44C", "adventure", "番茄與計時") { TimersScreen(it) },
-        AppDef("bounty", "公會木板", "pin", "#B9824A", "adventure", "公會木板") { BountyScreen(it) },
         AppDef("boss", "Boss 討伐", "sword", "#EF6F61", "adventure", "Boss 討伐") { BossScreen(it) },
         AppDef("shop", "現實商城", "bag", "#77C35B", "market", "現實商城") { ShopScreen(it) },
         AppDef("gacha", "扭蛋機", "gacha", "#F49AB5", "market", "扭蛋機") { GachaScreen(it) },
         AppDef("vault", "冷靜箱", "hourglass", "#66CFE0", "market", "冷靜願望箱") { VaultScreen(it) },
         AppDef("pockets", "口袋", "gift", "#D9A55A", "market", "口袋") { PocketsScreen(it) },
-        AppDef("fortune", "神社轉盤", "wheel", "#8E7BEF", "market", "神社轉盤") { FortuneScreen(it) },
-        AppDef("practice", "三條線", "brush", "#F5A44C", "workshop", "三條線練習") { app.everley.lifaos.ui.screens.studio.PracticeScreen(it) },
+        AppDef("fortune", "抽籤轉盤", "wheel", "#8E7BEF", "manifest", "抽籤與轉盤", suite = "tarot") { FortuneScreen(it) },
         AppDef("art", "作品", "palette", "#F08FA8", "workshop", "作品") { app.everley.lifaos.ui.screens.studio.ArtScreen(it) },
-        AppDef("batch", "設計批次", "grid", "#8B9DF2", "workshop", "設計批次") { app.everley.lifaos.ui.screens.studio.BatchScreen(it) },
-        AppDef("desk", "接案桌", "desk", "#C98F4E", "workshop", "接案桌") { app.everley.lifaos.ui.screens.studio.DeskScreen(it) },
-        AppDef("kit", "創作工具箱", "comic", "#F49AB5", "workshop", "創作工具箱") { app.everley.lifaos.ui.screens.studio.KitScreen(it) },
-        AppDef("craft", "鍊金工坊", "hammer", "#D98F3E", "workshop", "鍊金工坊") { CraftScreen(it) },
-        AppDef("bag", "道具袋", "gift", "#E0A048", "workshop", "道具袋") { BagScreen(it) },
-        AppDef("expedition", "心靈遠征", "compass", "#4FB6E8", "workshop", "心靈遠征") { ExpeditionScreen(it) },
+        AppDef("bounty", "接案", "pin", "#B9824A", "workshop", "接案", suite = "bounty") { BountyScreen(it) },
+        AppDef("batch", "設計", "grid", "#8B9DF2", "workshop", "設計") { app.everley.lifaos.ui.screens.studio.BatchScreen(it) },
+        AppDef("desk", "報價與貼文", "desk", "#C98F4E", "workshop", "報價與貼文", suite = "bounty") { app.everley.lifaos.ui.screens.studio.DeskScreen(it) },
+        AppDef("clients", "客戶", "person", "#B9824A", "workshop", "客戶", suite = "bounty") { app.everley.lifaos.ui.screens.studio.ClientsScreen(it) },
+        AppDef("income", "收入", "chart", "#77A35B", "workshop", "收入報表", suite = "bounty") { app.everley.lifaos.ui.screens.studio.IncomeScreen(it) },
+        AppDef("kit", "創作工具", "comic", "#F49AB5", "workshop", "創作工具") { app.everley.lifaos.ui.screens.studio.KitScreen(it) },
+        AppDef("oc", "OC", "bulb", "#F7A27C", "workshop", "OC 與世界觀") { OcScreen(it) },
+        AppDef("craft", "鍊金工坊", "hammer", "#D98F3E", "market", "鍊金工坊") { CraftScreen(it) },
+        AppDef("bag", "道具袋", "gift", "#E0A048", "market", "道具袋") { BagScreen(it) },
+        AppDef("expedition", "心靈遠征", "compass", "#4FB6E8", "adventure", "心靈遠征") { ExpeditionScreen(it) },
         AppDef("skills", "技能樹", "tree", "#5CC24E", "growth", "技能樹") { SkillsScreen(it) },
         AppDef("pass", "季節通行證", "crown", "#F2B23A", "growth", "季節通行證") { PassScreen(it) },
         AppDef("dex", "圖鑑", "book", "#17C3AD", "growth", "圖鑑") { DexScreen(it) },
@@ -87,16 +95,15 @@ object AppRegistry {
         AppDef("dreamhome", "夢想家", "hotel", "#F49AB5", "manifest", "夢想家設計簿") { app.everley.lifaos.ui.screens.manifest.DreamHomeScreen(it) },
         AppDef("shifting", "Shifting", "swirl", "#6FA3E8", "manifest", "Reality Shifting") { ShiftingScreen(it) },
         AppDef("telekinesis", "念力", "pinwheel", "#4FCBD0", "manifest", "念力訓練") { TelekinesisScreen(it) },
-        AppDef("tarot", "塔羅巫術", "cards", "#7F8CE0", "manifest", "塔羅與巫術工作台") { TarotScreen(it) },
+        AppDef("tarot", "塔羅", "cards", "#7F8CE0", "manifest", "塔羅", suite = "tarot") { TarotScreen(it) },
         AppDef("dice", "骰桌", "wheel", "#8C8AF0", "adventure", "骰桌") { app.everley.lifaos.ui.screens.dice.DiceScreen(it) },
         AppDef("tea", "茶話", "teacup", "#4FB3A5", "manifest", "茶話", full = true) { },
         AppDef("tulpa", "Tulpa", "companion", "#F2A3BE", "manifest", "Tulpamancy 空間") { TulpaScreen(it) },
-        AppDef("crystals", "水晶圖鑑", "gem", "#B39CE6", "manifest", "水晶收藏櫃") { CrystalsScreen(it) },
-        AppDef("oc", "OC", "bulb", "#F7A27C", "manifest", "OC 與世界觀") { OcScreen(it) },
+        AppDef("witch", "巫術", "wand", "#8E7BEF", "manifest", "巫術", suite = "witch") { app.everley.lifaos.ui.screens.spirit.WitchScreen(it) },
+        AppDef("crystals", "水晶", "gem", "#B39CE6", "manifest", "水晶收藏櫃", suite = "witch") { CrystalsScreen(it) },
         AppDef("today", "今天", "sun", "#F2B23A", "life", "今天") { app.everley.lifaos.ui.screens.today.TodayScreen(it) },
-        AppDef("calendar", "日曆", "calendar", "#5EB9E8", "life", "日曆與行程") { CalendarScreen(it) },
-        AppDef("weather", "天氣", "cloud", "#5CC6E4", "life", "天氣") { app.everley.lifaos.ui.screens.life.WeatherScreen(it) },
-        AppDef("music", "點唱機", "sparkle", "#F49AB5", "life", "點唱機") { app.everley.lifaos.ui.screens.life.MusicScreen(it) },
+        AppDef("calendar", "日曆", "calendar", "#5EB9E8", "life", "日曆與行程", suite = "calendar") { CalendarScreen(it) },
+        AppDef("weather", "天氣", "cloud", "#5CC6E4", "life", "天氣", suite = "calendar") { app.everley.lifaos.ui.screens.life.WeatherScreen(it) },
         AppDef("notes", "筆記本", "feather", "#6FC3C0", "life", "筆記本") { app.everley.lifaos.ui.screens.notes.NotesScreen(it) },
         AppDef("lists", "清單", "list", "#77C35B", "life", "清單與固定的事") { app.everley.lifaos.ui.screens.drawers.ListsScreen(it) },
         AppDef("goals", "大目標", "target", "#F5A44C", "manifest", "大目標") { app.everley.lifaos.ui.screens.drawers.GoalsScreen(it) },
@@ -107,8 +114,8 @@ object AppRegistry {
         AppDef("pets", "毛孩", "paw", "#77C35B", "life", "毛孩照護") { PetsScreen(it) },
         AppDef("house", "家", "home", "#C98F4E", "life", "住處與家") { app.everley.lifaos.ui.screens.daily.HouseScreen(it) },
         AppDef("people", "人際", "chat", "#F2A3BE", "life", "人際與界線") { app.everley.lifaos.ui.screens.daily.PeopleScreen(it) },
-        AppDef("closet", "衣櫃", "shirt", "#B39CE6", "life", "衣櫃與鏡子") { app.everley.lifaos.ui.screens.daily.ClosetScreen(it) },
-        AppDef("outing", "要出門", "train", "#6FA3E8", "life", "要出門") { app.everley.lifaos.ui.screens.daily.OutingScreen(it) },
+        AppDef("closet", "衣櫃", "shirt", "#B39CE6", "life", "衣櫃與鏡子", suite = "outing") { app.everley.lifaos.ui.screens.daily.ClosetScreen(it) },
+        AppDef("outing", "要出門", "train", "#6FA3E8", "life", "要出門", suite = "outing") { app.everley.lifaos.ui.screens.daily.OutingScreen(it) },
         AppDef("garden", "小花園", "flower", "#6CC97A", "life", "小花園") { GardenScreen(it) },
         AppDef("room", "我的小屋", "sofa", "#F2A3BE", "life", "我的小屋") { RoomScreen(it) },
         AppDef("school", "學堂", "school", "#6FAE9C", "life", "綠蔭禮儀學堂") { app.everley.lifaos.ui.screens.life.SchoolScreen(it) },
@@ -116,15 +123,16 @@ object AppRegistry {
         AppDef("mailbox", "神秘信箱", "mail", "#F28FB0", "letters", "神秘信箱") { MailboxScreen(it) },
         AppDef("chronicle", "吟遊詩人", "scroll", "#C9A24A", "letters", "吟遊詩人") { ChronicleScreen(it) },
         AppDef("passport", "護照", "passport", "#C98F4E", "letters", "我的護照") { PassportScreen(it) },
-        AppDef("slipList", "籤詩", "list", "#8E7BEF", "letters", "籤詩列表") { SlipListScreen(it) },
+        AppDef("slipList", "籤詩本", "list", "#8E7BEF", "manifest", "籤詩本", suite = "tarot") { SlipListScreen(it) },
         AppDef("sanctuary", "安全屋", "shield", "#5FBF8F", "haven", "身心安全屋") { SanctuaryScreen(it) },
         AppDef("body", "身體小站", "soap", "#4FCBD0", "haven", "身體小站") { app.everley.lifaos.ui.screens.daily.BodyScreen(it) },
         AppDef("safety", "平安卡", "buoy", "#6FBF8A", "haven", "我的平安卡") { app.everley.lifaos.ui.screens.care.SafetyScreen(it) },
-        AppDef("weekly", "週報", "chart", "#8B9DF2", "haven", "週報") { app.everley.lifaos.ui.screens.care.WeeklyScreen(it) },
-        AppDef("remind", "提醒", "bell", "#F2B23A", "haven", "回診與吃藥提醒") { app.everley.lifaos.ui.screens.care.RemindScreen(it) },
+        AppDef("insight", "洞察", "chart", "#8B9DF2", "haven", "洞察", suite = "insight") { app.everley.lifaos.ui.screens.care.InsightScreen(it) },
+        AppDef("weekly", "週報", "chart", "#8B9DF2", "haven", "週報", suite = "insight") { app.everley.lifaos.ui.screens.care.WeeklyScreen(it) },
+        AppDef("remind", "提醒", "bell", "#F2B23A", "life", "回診與吃藥提醒", suite = "calendar") { app.everley.lifaos.ui.screens.care.RemindScreen(it) },
         AppDef("boat", "小船", "boat", "#5EB9E8", "haven", "想喝一杯的時候") { app.everley.lifaos.ui.screens.care.BoatScreen(it) },
         AppDef("help", "資源", "phone", "#F28F7F", "haven", "真的能用的資源") { app.everley.lifaos.ui.screens.care.HelpScreen(it) },
-        AppDef("moodHistory", "心情紀錄", "heart", "#5FBF8F", "haven", "情緒紀錄") { MoodHistoryScreen(it) },
+        AppDef("moodHistory", "心情", "heart", "#5FBF8F", "haven", "情緒紀錄", suite = "insight") { MoodHistoryScreen(it) },
         AppDef("escape", "避難小島", "umbrella", "#4CC4C9", "haven", "避難小島") { EscapeScreen(it) },
     )
 }

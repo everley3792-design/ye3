@@ -46,36 +46,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import app.everley.lifaos.data.content.LifeBook
 import app.everley.lifaos.data.repository.*
-import app.everley.lifaos.net.Song
 import app.everley.lifaos.ui.screens.daily.recs
-import app.everley.lifaos.ui.screens.life.Disc
-import app.everley.lifaos.ui.screens.life.NowPlaying
-import app.everley.lifaos.ui.screens.life.PlayAsk
-import app.everley.lifaos.ui.screens.life.SONG
-import app.everley.lifaos.ui.screens.life.asSong
 
-/** 頭像上面那張小便利貼：一句話，有時候有一首歌。 */
+/** 頭像上面那張小便利貼：一句話，下面可以有一行小字（今天的茶、今天的牌……）。 */
 @Composable
-internal fun NoteBubble(text: String, song: String, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun NoteBubble(text: String, sub: String, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = LifaTheme.colors
-    if (text.isBlank() && song.isBlank()) return
+    if (text.isBlank() && sub.isBlank()) return
     val sway = rememberLoop(-1f, 1f, 2400)
     Column(modifier.graphicsLayer { rotationZ = sway.value * 1.2f; transformOrigin = TransformOrigin(0.5f, 1f) }.widthIn(max = 108.dp).clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 5.dp)).background(p.mix(color, 0.26f)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (text.isNotBlank()) Text(text, style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-        if (song.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) { Disc(14, song); Text(" " + song.substringBefore('|'), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** 看她的便利貼：歌可以直接放，也可以回她一句 */
+/** 看她的便利貼，也可以回她一句 */
 @Composable
 internal fun HerNoteSheet(d: TeaData, m: HerMeta, onClose: () -> Unit) {
     val p = LifaTheme.colors; val c = LocalContext.current; val her = LocalCast.current.her
     var t by remember { mutableStateOf("") }
     TeaSheet(onClose) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            NoteBubble(m.note, "", her.color) {}
+            NoteBubble(m.note, m.sub, her.color) {}
             Spacer(Modifier.height(6.dp)); FaceDot(her, 84.dp); Text(her.name, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 6.dp)); if (m.r.d("noteAt").isNotBlank()) Hint(teaAgo(m.r.d("noteAt")))
-            if (m.song.isNotBlank()) { val s = Song(m.song.substringBefore('|'), m.song.substringAfter('|', "")); Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { PlayAsk.now.value = s; onClose() }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Disc(48, s.title); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(s.title, style = MaterialTheme.typography.titleSmall, color = p.ink); Hint(s.artist) }; LifaIcon("play", null, size = 26.dp) } }
             TeaField(t, { t = it }, "回她的便利貼", Modifier.fillMaxWidth().padding(top = 12.dp), onSend = { if (t.isNotBlank()) { val msg = SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.ME, t.trim(), source = "note:${m.note}", at = TimeUtil.nowIso(), asId = d.who.tea.id); d.vm.exec { save(msg) }; HerTyping.answer(d.vm, d.scope, c, msg); onClose(); d.nav.go("chat") } })
         }
     }
@@ -85,26 +78,25 @@ internal fun HerNoteSheet(d: TeaData, m: HerMeta, onClose: () -> Unit) {
 @Composable
 internal fun MyNoteSheet(d: TeaData, m: HerMeta, onClose: () -> Unit) {
     val p = LifaTheme.colors; val c = LocalContext.current; val me = LocalCast.current.me
-    var t by remember { mutableStateOf(m.myNote) }; var song by remember { mutableStateOf(m.mySong) }
-    val songs = d.vm.recs(SONG)
+    var t by remember { mutableStateOf(m.myNote) }; var sub by remember { mutableStateOf(m.mySub) }
     TeaSheet(onClose) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            NoteBubble(t.ifBlank { "想說什麼" }, song, me.color) {}; Spacer(Modifier.height(6.dp)); FaceDot(me, 84.dp)
+            NoteBubble(t.ifBlank { "想說什麼" }, sub, me.color) {}; Spacer(Modifier.height(6.dp)); FaceDot(me, 84.dp)
             TeaField(t, { t = it.take(60) }, "一句話，留二十四小時", Modifier.fillMaxWidth().padding(top = 12.dp), lines = 2)
             Hint("${t.length}/60", Modifier.align(Alignment.End))
             Row(Modifier.fillMaxWidth().sideScroll().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip("不放歌", song.isBlank(), { song = "" }, icon = "mute")
-                (songs.map { it.asSong() } + LifeBook.pack.songs.take(12).map { Song(it[0], it.getOrElse(1) { "" }) }).distinctBy { it.title + it.artist }.take(24).forEach { s -> val k = "${s.title}|${s.artist}"; Chip(s.title, song == k, { song = k }, icon = "sparkle") }
+                Chip("只有這句", sub.isBlank(), { sub = "" })
+                (listOf("在畫畫", "在看書", "在休息", "慢慢回", "想聊天", "跟${LocalCast.current.her.name}在一起") + listOf(sub).filter { it.isNotBlank() }).distinct().forEach { s -> Chip(s, sub == s, { sub = s }) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (m.myNote.isNotBlank() || m.mySong.isNotBlank()) NookButton("撕掉", { d.vm.exec { herSet("myNote" to "", "mySong" to "") }; onClose() }, Modifier.weight(1f), kind = ButtonKind.GHOST)
+                if (m.myNote.isNotBlank() || m.mySub.isNotBlank()) NookButton("撕掉", { d.vm.exec { herSet("myNote" to "", "mySub" to "") }; onClose() }, Modifier.weight(1f), kind = ButtonKind.GHOST)
                 NookButton("貼上去", {
-                    val x = t.trim(); val s = song
-                    d.vm.exec { herSet("myNote" to x, "mySong" to s, "myNoteAt" to TimeUtil.nowIso()) }
+                    val x = t.trim(); val s = sub
+                    d.vm.exec { herSet("myNote" to x, "mySub" to s, "myNoteAt" to TimeUtil.nowIso()) }
                     // 她看到了：過一下回一句
-                    if (x.isNotBlank() || s.isNotBlank()) HerTyping.answer(d.vm, d.scope, c, SocialMessageEntity("note_${System.nanoTime()}", TeaWho.ME, x.ifBlank { "分享一首歌" }, at = TimeUtil.nowIso()))
+                    if (x.isNotBlank() || s.isNotBlank()) HerTyping.answer(d.vm, d.scope, c, SocialMessageEntity("note_${System.nanoTime()}", TeaWho.ME, x.ifBlank { s }, at = TimeUtil.nowIso()))
                     onClose()
-                }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "pin", enabled = t.isNotBlank() || song.isNotBlank())
+                }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "pin", enabled = t.isNotBlank() || sub.isNotBlank())
             }
         }
     }

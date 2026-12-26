@@ -105,6 +105,8 @@ import kotlinx.coroutines.withContext
 
 private val REACTIONS = listOf("leaf", "heart", "smile", "star", "drop", "mushroom")
 
+private val LINK = Regex("https://\\S+")
+
 /** 私訊：你說一句，她可能會說的三句放在下面給你挑；也可以直接換成她來寫。 */
 @Composable
 fun TeaChat(d: TeaData) {
@@ -319,7 +321,7 @@ private fun Bubble(m: SocialMessageEntity, d: TeaData, first: Boolean, onLong: (
         if (!mine) { if (first) FaceDot(f, 32.dp) else Spacer(Modifier.width(32.dp)); Spacer(Modifier.width(8.dp)) }
         Box {
             val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (mine) 22.dp else 6.dp, bottomEnd = if (mine) 6.dp else 22.dp)
-            val tap = Modifier.combinedClickable(onClick = { if (m.postId.isNotBlank() && !m.postId.contains(':')) d.nav.go("post/${m.postId}") else if (Regex("https?://").containsMatchIn(m.text) && app.everley.lifaos.net.Songs.isSong(m.text)) { d.scope.launch { app.everley.lifaos.net.Songs.lookup(m.text)?.let { app.everley.lifaos.ui.screens.life.NowPlaying.play(ctxB, it) } } } else if (m.image.isNotBlank()) Viewer.show(listOf(m.image), title = m.text) }, onLongClick = onLong)
+            val tap = Modifier.combinedClickable(onClick = { if (m.postId.isNotBlank() && !m.postId.contains(':')) d.nav.go("post/${m.postId}") else if (LINK.containsMatchIn(m.text)) app.everley.lifaos.net.Online.open(ctxB, LINK.find(m.text)!!.value) else if (m.image.isNotBlank()) Viewer.show(listOf(m.image), title = m.text) }, onLongClick = onLong)
             when {
                 m.sticker.isNotBlank() -> StickerArt(m.sticker, 118.dp, Modifier.clip(RoundedCornerShape(30.dp)).then(tap))
                 m.image.isNotBlank() -> Pic(m.image, Modifier.size(210.dp).clip(shape).then(tap), edge = 480)

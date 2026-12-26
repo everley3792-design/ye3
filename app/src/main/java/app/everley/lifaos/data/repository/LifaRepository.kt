@@ -255,12 +255,25 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
 
     private suspend fun deliverDailyLetters(today: String): Int {
         var n = 0
+        // 時間膠囊到了就送，不算在每天的份裡
+        db.recordDao().getKind("capsule").filter { it.state != "open" && it.until.take(10) <= today }.forEach { c ->
+            db.mailLetterDao().upsert(MailLetterEntity(TimeUtil.newId("ml"), "", "${c.at.take(10).replace('-', '/')} 的你", "self", c.title, c.body, TimeUtil.nowIso(), false, "", TimeUtil.nowIso()))
+            db.recordDao().upsert(c.copy(state = "open", updatedAt = TimeUtil.nowIso())); n++
+        }
         val letters = db.mailLetterDao().getAll()
         // 一天最多寄幾封（預設 3），居民輪流寫；信箱裡沒看的已經很多，就先不寄
         val cap = loadRules().mailPerDay.coerceIn(0, 20)
-        if (letters.count { !it.read } >= cap * 3) return 0
+        if (letters.count { !it.read } >= cap * 3) return n
         val turn = db.mailNpcDao().getAll().filter { x -> x.autoLetters && x.lastLetterDate != today && x.pool.isNotEmpty() && letters.count { it.npcId == x.id && !it.read } < 2 }.shuffled(random).sortedBy { it.lastLetterDate }.take(cap)
+        val away = letters.maxOfOrNull { it.at }?.let { TimeUtil.dateOf(it) }?.let { TimeUtil.daysBetween(it, TimeUtil.today()).toInt() } ?: 0
         for (npc in turn) {
+            // 先看最近發生了什麼；沒有合適的才用平常的話
+            val w = runCatching { museLetter(npc, away) }.getOrNull()
+            if (w != null) {
+                db.mailLetterDao().upsert(MailLetterEntity(TimeUtil.newId("ml"), npc.id, npc.name, "letter", "${npc.name} 的小紙條", w.text, TimeUtil.nowIso(), false, "", TimeUtil.nowIso()))
+                db.recordDao().upsert(RecordEntity("why_" + w.text.hashCode(), "why", body = w.why, tag = w.topic, at = TimeUtil.nowIso())); museSaid(w)
+                db.mailNpcDao().upsert(npc.copy(lastLetterDate = today, updatedAt = TimeUtil.nowIso())); n++; continue
+            }
             val said = letters.filter { it.npcId == npc.id }.takeLast(npc.pool.size / 2).map { it.body }.toSet()
             db.mailLetterDao().upsert(
                 MailLetterEntity(

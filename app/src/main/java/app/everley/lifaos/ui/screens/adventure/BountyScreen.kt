@@ -60,7 +60,21 @@ fun BountyScreen(scope: AppScope) {
     var flow by rememberSaveable { mutableStateOf(scope.sub) }
     val sealed = list.filter { it.sealedAt.isNotBlank() }.sortedByDescending { it.sealedAt }
 
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val pr = remember { ctx.getSharedPreferences("lifa_jobs", 0) }
+    var view by remember { mutableStateOf(pr.getString("view", "kanban") ?: "kanban") }
     ScreenList {
+        item(key = "view") { SegTabs(listOf(ChipOption("kanban", "看板", "grid"), ChipOption("wood", "木板", "pin"), ChipOption("due", "照截稿", "calendar")), view, { view = it; pr.edit().putString("view", it).apply() }) }
+        if (view != "wood") {
+            val live = list.filter { it.sealedAt.isBlank() }
+            item(key = "kb_new") { NookButton("新的案子", { creating = true }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "plus") }
+            if (live.isEmpty()) item(key = "kb_none") { EmptyState("手上沒有案子，可以休息，也可以去作品集整理一下。", icon = "seal") }
+            else if (view == "kanban") item(key = "kb") { app.everley.lifaos.ui.screens.studio.JobKanban(vm, list, { flow = it.id }, { editing = it }, { sealing = it }) }
+            else live.sortedBy { it.due.ifBlank { "9999" } }.forEach { b -> item(key = "du_" + b.id) { ListRow(b.title, subtitle = listOf(b.client, BountyStage.label(b.stage), if (b.due.isBlank()) "沒寫截稿" else b.due).filter { it.isNotBlank() }.joinToString("・"), icon = "seal", iconTint = p.wood, onClick = { flow = b.id }, trailing = { IconCircleButton("edit", "編輯", { editing = b }, size = 38.dp, background = p.surface2) }) } }
+            if (live.isNotEmpty() && view == "kanban") item(key = "kb_hint") { Hint("按住卡片，拖到下一欄。點一下看這個階段要做什麼、可以直接複製的訊息。") }
+            if (sealed.isNotEmpty()) { item(key = "kb_sealed") { SectionHeader("結案的 ${sealed.size}") { NookButton("看收入", { scope.open("income") }, kind = ButtonKind.GHOST, small = true) } }; sealed.take(8).forEach { b -> item(key = "sd_" + b.id) { ListRow(b.title, subtitle = listOf(b.client, TimeUtil.friendly(b.sealedAt)).filter { it.isNotBlank() }.joinToString("・"), icon = "check", iconTint = p.leaf, onClick = { editing = b }, trailing = { if (b.priceTwd > 0) Text(GameMath.formatNt(b.priceTwd), style = MaterialTheme.typography.titleSmall, color = p.inkOf(p.leaf)) }) } } }
+            return@ScreenList
+        }
         item {
             LifaCard(accent = p.wood) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

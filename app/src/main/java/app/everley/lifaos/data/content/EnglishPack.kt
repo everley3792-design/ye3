@@ -12,8 +12,9 @@ object EnglishPack {
     class Turn(val her: String, val picks: List<Say>)
     class Scene(val title: String, val about: String, val turns: List<Turn>)
     class Pack(val words: List<Word>, val reads: List<Read>, val hear: List<String>, val talk: List<String>, val write: List<Write>, val rules: List<Rule>, val scenes: List<Scene>)
-    @Volatile var pack = Pack(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList()); private set
-    fun init(open: () -> String) { if (pack.words.isEmpty()) pack = parse(open()) }
+    /** 用到的時候才讀，開 App 不用等它 */
+    @Volatile var source: (() -> String)? = null
+    val pack: Pack by lazy { runCatching { parse(source!!()) }.getOrDefault(Pack(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())) }
 
     fun parse(raw: String): Pack {
         val sec = HashMap<String, MutableList<String>>(); var cur = ""

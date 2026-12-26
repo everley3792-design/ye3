@@ -22,6 +22,8 @@ data class AppDef(
     val title: String = "",
     /** true：自己佔滿整個畫面（有自己的頂列與底列），不放在收納區的分頁裡 */
     val full: Boolean = false,
+    /** 和哪一個 App 住在一起（寫那個 App 的 id）；空白就是自己一格 */
+    val suite: String = "",
     val content: @Composable (AppScope) -> Unit,
 ) {
     val header: String get() = title.ifBlank { name }
@@ -29,14 +31,14 @@ data class AppDef(
 
 object Hubs {
     val all: List<HubDef> = listOf(
-        HubDef("adventure", "冒險", "flag", "#3CC7B5", "任務、計時、委託與 Boss"),
-        HubDef("market", "市集", "bag", "#77C35B", "商城、扭蛋、冷靜箱與口袋"),
-        HubDef("workshop", "工坊", "hammer", "#D98F3E", "畫畫、接案、合成與遠征"),
+        HubDef("adventure", "冒險", "flag", "#3CC7B5", "任務、計時、跑團與遠征"),
+        HubDef("market", "市集", "bag", "#77C35B", "商城、扭蛋、鍊金與口袋"),
+        HubDef("workshop", "工坊", "hammer", "#D98F3E", "作品、接案、設計與 OC"),
         HubDef("growth", "成長", "tree", "#5CC24E", "技能、通行證、圖鑑與稱號"),
-        HubDef("manifest", "顯化", "wand", "#A58BE8", "覆寫、穿梭、塔羅與夥伴"),
+        HubDef("manifest", "顯化", "wand", "#A58BE8", "覆寫、占卜、巫術與夥伴"),
         HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、記帳、花園與小屋"),
-        HubDef("letters", "信箱回憶", "mail", "#F28FB0", "信件、詩篇、護照與籤詩"),
-        HubDef("haven", "安心", "shield", "#5FBF8F", "安全屋、心情與避難小島"),
+        HubDef("letters", "信箱回憶", "mail", "#F28FB0", "信件、詩篇與護照"),
+        HubDef("haven", "安心", "shield", "#5FBF8F", "安全屋、洞察與避難小島"),
     )
     private val byId = all.associateBy { it.id }
     fun get(id: String): HubDef? = byId[id]
@@ -67,8 +69,8 @@ object Routes {
         if (app == "settings") return settings(route.substringAfter('/', ""))
         if (app == "tea") return tea(route.substringAfter('/', ""))
         if (Hubs.get(app) != null) return hub(app)
-        val hubId = AppRegistry.hubOf(app) ?: return HOME
-        return hub(hubId, route)
+        val a = AppRegistry.get(app) ?: return HOME
+        return hub(a.hubId, a.id + route.removePrefix(app))
     }
 }
 
@@ -93,7 +95,8 @@ object NavMemory {
         val all = AppRegistry.hubApps(hubId).withIndex().sortedBy { (i, a) -> order.indexOf(a.id).let { k -> if (k < 0) 100 + i else k } }.map { it.value }
         if (includeHidden) return all
         val hid = hiddenSet(c)
-        return all.filter { it.id !in hid }.ifEmpty { all.take(1) }
+        // 住在一起的只留帶頭的那一格
+        return all.filter { it.id !in hid && (it.suite.isBlank() || it.suite == it.id) }.ifEmpty { all.take(1) }
     }
     fun moveUp(c: Context, hubId: String, id: String) {
         val l = ordered(c, hubId, true).map { it.id }.toMutableList()

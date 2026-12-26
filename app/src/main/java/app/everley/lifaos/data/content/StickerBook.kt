@@ -12,7 +12,7 @@ object StickerBook {
     val sets: List<StickerSet> = listOf(
         StickerSet("base", "基本", "sticker", "#4FB3A5", "一開始就有"),
         StickerSet("bubble", "泡泡", "soap", "#4FCBD0", "洗臉、洗頭、換衣服之後"),
-        StickerSet("paint", "顏料", "palette", "#F7A27C", "畫三條線、畫完一張"),
+        StickerSet("paint", "顏料", "palette", "#F7A27C", "畫草稿、畫完一張"),
         StickerSet("gold", "金色", "bells", "#F2B23A", "交出一筆委託"),
         StickerSet("calm", "冷靜", "leaf", "#5FBF8F", "忍過一次想買的衝動"),
         StickerSet("paw", "毛孩", "paw", "#D9A55A", "幫毛孩換水、餵飯"),
@@ -36,7 +36,7 @@ object StickerBook {
 
     val extra: List<StickerDef> =
         s("bubble", "soap|香香的|#D6F1F4", "drop|擦過臉了|#CFE8F5", "shirt|換好衣服|#FFE3E0", "tooth|牙齒亮亮|#F4F9F9", "lotus|很清爽|#FBD3DE", "bubble|咕嚕咕嚕|#D9F0EE", "mirror|好看|#FFE9A8", "wind|吹乾了|#DCEBF5") +
-            s("paint", "palette|上色中|#FFE3A8", "brush|三條線|#FFD6B8", "image|畫完一張|#CFE8F5", "sparkle|有靈感|#FFF0B8", "edit|草稿也算|#F3E6CC", "folder|開工|#FFE0C2", "star|手感很好|#FBD3DE", "heart|喜歡這張|#FFE3E0") +
+            s("paint", "palette|上色中|#FFE3A8", "brush|隨手幾筆|#FFD6B8", "image|畫完一張|#CFE8F5", "sparkle|有靈感|#FFF0B8", "edit|草稿也算|#F3E6CC", "folder|開工|#FFE0C2", "star|手感很好|#FBD3DE", "heart|喜歡這張|#FFE3E0") +
             s("gold", "bells|入帳|#FFE9A8", "seal|蓋章|#FFD9D0", "scroll|成交|#F7E3B4", "portfolio|交件|#FFE3A8", "crown|繪師|#FFEDB0", "mail|謝謝惠顧|#FFF0D0", "wallet|有收到|#F6DDB4", "stamp|老主顧|#FFE0C2") +
             s("calm", "leaf|水面很靜|#D8EFC2", "hourglass|再等等|#E6E3F6", "shield|擋下來了|#CDEBE4", "jar|放進罐子|#D6F1F4", "lock|先鎖著|#E3DDEB", "cloud|飄走了|#E4EFF6", "eye|看看就好|#D9F0EE", "bag|已經有了|#E4F2D2") +
             s("paw", "paw|蹭蹭|#F3E0C6", "cat|喵|#E3DDEB", "rabbit|蹦蹦|#FFE3E0", "bowl|開飯啦|#FFE0C2", "drop|水滿了|#CFE8F5", "bed|一起睡|#D9D6FB", "heart|呼嚕呼嚕|#FBD3DE", "eye|盯——|#D8EFC2") +

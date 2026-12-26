@@ -141,6 +141,7 @@ fun MailboxScreen(scope: AppScope) {
                     NookButton("一鍵收好", { vm.exec { letters.filter { !it.read }.forEach { l -> readLetter(l.id) } } }, kind = ButtonKind.GHOST, small = true)
                 }
             }
+            item(key = "capsule") { CapsuleCard(vm) }
             item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption("letter", "信與明信片", "mail"), ChipOption("word", "單字卡", "book")), kind, { kind = it }) }
             val shown = letters.filter { kind == "all" || (it.kind == "word") == (kind == "word") }.sortedWith(compareBy<MailLetterEntity> { it.read }.thenByDescending { it.at })
             if (shown.isEmpty()) item { EmptyState("信箱空空的，信會慢慢飄來。", icon = "mail", action = { NookButton("寫給未來的自己", { writing = true }, icon = "feather") }) }
@@ -193,10 +194,11 @@ fun MailboxScreen(scope: AppScope) {
         }
     }
 
-    if (open.isNotBlank()) LetterReader(
+    val whys = vm.rows("rec_why") { it.recordDao().observeKind("why") }
+    if (open.isNotBlank()) androidx.compose.runtime.CompositionLocalProvider(LocalWhy provides whys.associateBy { it.id }) { LetterReader(
         queue.ifEmpty { listOf(open) }, open, letters, npcs, onSeen = { id -> if (letters.any { it.id == id && !it.read }) vm.exec { readLetter(id) } },
         onClose = { open = "" }, onEdit = { l -> open = ""; editLetter = l }, onDelete = { l -> vm.delete(l) },
-    ) { l, r -> vm.exec { replyLetter(l.id, r); LifaMessenger.banner("回信送出了", "神秘信箱", "send") } }
+    ) { l, r -> vm.exec { replyLetter(l.id, r); LifaMessenger.banner("回信送出了", "神秘信箱", "send") } } }
     if (writing || editLetter != null) {
         val e = editLetter
         CrudSheet(
@@ -285,6 +287,7 @@ private fun LetterPaper(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> U
                 modifier = Modifier.fillMaxWidth().drawBehind { val h = 32.sp.toPx(); var y = h; while (y <= size.height + 1f) { drawLine(rule, androidx.compose.ui.geometry.Offset(0f, y - 3.dp.toPx()), androidx.compose.ui.geometry.Offset(size.width, y - 3.dp.toPx()), 1.5.dp.toPx()); y += h } },
             )
             Text("— ${n?.name ?: l.fromName.ifBlank { "夥伴" }}", style = MaterialTheme.typography.labelLarge, color = p.inkOf(c), textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            LocalWhy.current["why_${l.body.hashCode()}"]?.let { w -> var show by remember(l.id) { mutableStateOf(false) }; Text(if (show) "因為${w.body}。" else "為什麼寄這封？", style = MaterialTheme.typography.labelMedium, color = p.ink3, modifier = Modifier.clickable { show = true }.padding(vertical = 6.dp)) }
             Spacer(Modifier.height(12.dp))
             if (l.reply.isNotBlank()) Text("你回了：${l.reply}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
             else if (l.kind != "word") {

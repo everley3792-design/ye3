@@ -15,7 +15,7 @@ import kotlin.random.Random
 @Serializable
 data class LifePack(
     val acts: List<HerAct> = emptyList(), val talk: Map<String, List<String>> = emptyMap(), val chains: List<HerChain> = emptyList(), val invites: List<HerInvite> = emptyList(), val calls: List<HerCall> = emptyList(),
-    val fans: List<Fan> = emptyList(), val folk: List<List<String>> = emptyList(), val comments: Map<String, List<String>> = emptyMap(), val her: List<String> = emptyList(), val songs: List<List<String>> = emptyList(),
+    val fans: List<Fan> = emptyList(), val folk: List<List<String>> = emptyList(), val comments: Map<String, List<String>> = emptyMap(), val her: List<String> = emptyList(), val subs: List<String> = emptyList(), val shares: List<List<String>> = emptyList(),
 ) { val byId: Map<String, HerAct> by lazy { acts.associateBy { it.id } } }
 
 /** 一段時間：從幾分到幾分，她在做什麼 */

@@ -211,7 +211,7 @@ fun TeaCompose(d: TeaData, arg: String) {
             val post = SocialPostEntity(
                 id = TimeUtil.newId("sp"), author = if (asHer) TeaWho.HER else TeaWho.ME, kind = kind, text = text.trim(), images = done, place = place, mood = mood,
                 tags = tags.split(' ', '　', ',', '，', '#').map { it.trim() }.filter { it.isNotBlank() }.distinct() + (if (close && kind == "story") listOf(app.everley.lifaos.data.repository.CLOSE) else emptyList()), people = people, bg = if (done.isEmpty()) bg else "",
-                card = when (extra) { "temp" -> "temp|今天的心情溫度|${temp.toInt()}"; "ask" -> "ask|${poll.firstOrNull().orEmpty().ifBlank { "想問什麼都可以" }}"; "song" -> "song|${poll.getOrElse(0) { "" }.replace("|", " ")}|${poll.getOrElse(1) { "" }.replace("|", " ")}|${poll.getOrElse(2) { "" }}"; "count" -> "count|${poll.getOrElse(0) { "倒數" }}|${poll.getOrElse(1) { "" }}"; else -> card },
+                card = when (extra) { "temp" -> "temp|今天的心情溫度|${temp.toInt()}"; "ask" -> "ask|${poll.firstOrNull().orEmpty().ifBlank { "想問什麼都可以" }}"; "say" -> "say|${poll.getOrElse(0) { "" }.replace("|", " ")}|${poll.getOrElse(1) { "" }.replace("|", " ")}"; "count" -> "count|${poll.getOrElse(0) { "倒數" }}|${poll.getOrElse(1) { "" }}"; else -> card },
                 poll = if (extra == "poll") poll.map { it.trim() }.filter { it.isNotBlank() }.takeIf { it.size >= 3 }.orEmpty() else emptyList(), stickers = stickers,
                 state = TeaState.LIVE, source = if (asHer) "proxy" else "me", seen = true, at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "", asId = if (asHer) "" else d.who.tea.id,
             )
@@ -280,7 +280,7 @@ fun TeaCompose(d: TeaData, arg: String) {
             if (kind == "story") {
                 app.everley.lifaos.ui.components.ToggleRow("只給摯友看", close, { close = it }, subtitle = "只有${cast.her.name}看得到，粉絲不會知道", icon = "star")
                 Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("" to "什麼都不加", "poll" to "投票", "ask" to "問答", "song" to "音樂", "count" to "倒數", "temp" to "心情溫度").forEach { (k, n) ->
+                    listOf("" to "什麼都不加", "poll" to "投票", "ask" to "問答", "say" to "一句話", "count" to "倒數", "temp" to "心情溫度").forEach { (k, n) ->
                         Chip(n, extra == k, { extra = k; poll = when (k) { "poll" -> TeaBook.pack.polls.randomOrNull().orEmpty(); "ask" -> listOf(TeaBook.pack.asks.randomOrNull().orEmpty()); "count" -> listOf("", TimeUtil.today().plusDays(7).toString()); else -> emptyList() } })
                     }
                 }
@@ -288,7 +288,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                     "poll" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { (0 until maxOf(3, poll.size)).forEach { i -> TeaField(poll.getOrElse(i) { "" }, { v -> poll = List(maxOf(3, poll.size)) { k -> if (k == i) v else poll.getOrElse(k) { "" } } }, if (i == 0) "問題" else "選項 $i", Modifier.fillMaxWidth()) } }
                     "ask" -> TeaField(poll.firstOrNull().orEmpty(), { poll = listOf(it) }, "想問什麼", Modifier.fillMaxWidth())
                     "count" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { TeaField(poll.getOrElse(0) { "" }, { poll = listOf(it, poll.getOrElse(1) { "" }) }, "在等什麼？", Modifier.fillMaxWidth()); TeaField(poll.getOrElse(1) { "" }, { poll = listOf(poll.getOrElse(0) { "" }, it) }, "日期，例如 2027-04-15", Modifier.fillMaxWidth()) }
-                    "song" -> { val own = d.vm.rows("rec_song") { it.recordDao().observeKind("song") }; Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { (own.map { listOf(it.title, it.body, it.refId) } + app.everley.lifaos.data.content.LifeBook.pack.songs.map { it.take(2) }).take(30).forEach { s -> Chip("${s[0]}・${s[1]}", poll.getOrNull(0) == s[0], { poll = s }) } }; TeaField(poll.getOrElse(0) { "" }, { poll = listOf(it, poll.getOrElse(1) { "" }) }, "歌名", Modifier.fillMaxWidth()); TeaField(poll.getOrElse(1) { "" }, { poll = listOf(poll.getOrElse(0) { "" }, it) }, "誰唱的", Modifier.fillMaxWidth()) } }
+                    "say" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("今天讀到的一句", "今天的茶", "今天的牌", "今天學的字").forEach { s -> Chip(s, poll.getOrNull(0) == s, { poll = listOf(s, poll.getOrElse(1) { "" }) }) } }; TeaField(poll.getOrElse(1) { "" }, { poll = listOf(poll.getOrElse(0) { "" }.ifBlank { "今天的一句" }, it) }, "寫在這裡", Modifier.fillMaxWidth(), lines = 2) }
                     "temp" -> app.everley.lifaos.ui.components.RoundSlider(temp, { temp = it }, 0f..100f, p.coral, "溫度")
                 }
             } else {

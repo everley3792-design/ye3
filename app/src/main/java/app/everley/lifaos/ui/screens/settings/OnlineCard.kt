@@ -56,16 +56,5 @@ fun OnlineCard(open: (String) -> Unit) {
     LifaCard {
         Hint("沒有網路的時候，Lifa 照樣能用。日記、對話、畫作、帳本，從來不會送出去。")
         Wire.entries.forEach { w -> ToggleRow(w.label, Online.on(c, w), { Online.set(c, w, it) }, subtitle = "${w.note}。${w.sends}", icon = w.icon) }
-        var key by remember { mutableStateOf(Online.text(c, "ytkey")) }
-        var show by rememberSaveable { mutableStateOf(false) }
-        NookButton(if (key.isBlank()) "在 App 裡搜尋 YouTube（選配）" else "YouTube 搜尋已經設定好", { show = !show }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "search", small = true)
-        AnimatedVisibility(show) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Hint("不設定也能放歌：在 YouTube 按「分享 → Lifa」，或把連結貼進來就好。\n想直接在 Lifa 裡搜尋，要一把免費的個人金鑰，每天可以搜 100 次：\n1. 用電腦打開 console.cloud.google.com，建立一個專案\n2. 到「API 和服務」啟用 YouTube Data API v3\n3. 到「憑證」建立 API 金鑰，貼在下面")
-                TeaField(key, { key = it.trim() }, "貼上金鑰", Modifier.fillMaxWidth(), background = p.surface2)
-                NookButton("存起來", { Online.put(c, "ytkey", key); show = false; LifaMessenger.banner(if (key.isBlank()) "金鑰拿掉了" else "好了，放歌的地方可以直接搜尋", "連網", "check") }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF)
-                Hint("金鑰只存在這支手機，備份檔裡不會有。")
-            }
-        }
     }
 }

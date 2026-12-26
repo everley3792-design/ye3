@@ -282,7 +282,6 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                 },
             )
             app.everley.lifaos.ui.components.ViewerHost()
-            app.everley.lifaos.ui.screens.life.PlayerHost()
             app.everley.lifaos.ui.screens.tea.HerHost(vm, openApp)
             app.everley.lifaos.ui.components.WrongHost()
             DialogueHost()
@@ -302,7 +301,7 @@ object MotionFlag { @Volatile var on: Boolean = true }
 private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp: (String) -> Unit, fold: FoldBars, onHome: () -> Unit, onBack: () -> Unit, onSeek: () -> Unit, onShown: (String) -> Unit) {
     val context = LocalContext.current
     val hub = Hubs.get(hubId)
-    val argId = tabArg.substringBefore('/')
+    val argId = AppRegistry.lead(tabArg.substringBefore('/'))
     // 收起來的 App 從搜尋打開時，還是照樣顯示
     val apps = NavMemory.ordered(context, hubId).let { l -> if (argId.isNotBlank() && l.none { it.id == argId }) l + listOfNotNull(AppRegistry.get(argId)?.takeIf { it.hubId == hubId }) else l }
     // 這一區只剩全螢幕的 App（或全收起來了）：直接打開它，沒有就回首頁
@@ -310,8 +309,9 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     if (hub == null || first == null) { LaunchedEffect(hubId) { onHome(); apps.firstOrNull()?.let { openApp(it.id) } }; return }
     val argApp = tabArg.substringBefore('/')
     val argSub = if (tabArg.contains('/')) tabArg.substringAfter('/') else ""
+    fun has(a: String) = AppRegistry.get(a)?.let { d -> !d.full && d.hubId == hubId && apps.any { it.id == AppRegistry.lead(a) } } == true
     var current by rememberSaveable(hubId, tabArg) {
-        mutableStateOf(argApp.takeIf { a -> apps.any { it.id == a && !it.full } } ?: NavMemory.hubLast(context, hubId).takeIf { a -> apps.any { it.id == a && !it.full } } ?: first.id)
+        mutableStateOf(argApp.takeIf { a -> has(a) } ?: NavMemory.hubLast(context, hubId).takeIf { a -> has(a) } ?: first.id)
     }
     LaunchedEffect(current) { NavMemory.noteOpen(context, current); onShown(current) }
     // 從這一區的某個 App 跳去同一區的另一個：返回先回到剛剛那個。自己按分頁切換的不算
@@ -323,14 +323,14 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var rang by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!rang) { rang = true; SoundFx.app(current) } }
-    val app = apps.firstOrNull { it.id == current } ?: first
+    val app = AppRegistry.get(current)?.takeIf { it.hubId == hubId } ?: first; val lead = AppRegistry.lead(current); val mates = remember(lead) { AppRegistry.mates(lead) }
     val badges by vm.badges.collectAsStateWithLifecycle()
     // 手把的 L／R：換到左右邊的分頁
     val tabs = apps.filter { !it.full }
     LaunchedEffect(tabs.size, hubId) {
         PadBus.keys.collect { k ->
             val d = if (LifaMessenger.talking.value) 0 else when (k) { PadKey.PREV -> -1; PadKey.NEXT -> 1; else -> 0 }
-            val i = tabs.indexOfFirst { it.id == current }
+            val i = tabs.indexOfFirst { it.id == AppRegistry.lead(current) }
             if (d != 0 && i >= 0) { val j = (i + d + tabs.size) % tabs.size; SoundFx.step(j); trail.clear(); current = tabs[j].id }
         }
     }
@@ -338,36 +338,40 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(app.header, app.icon, onBack = onBack, trailing = { IconCircleButton("search", "找東西", onSeek) })
         if (apps.size > 1) HubTabRow(
-            modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, selected = current, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
+            modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { a -> AppRegistry.suites[a.id]?.let { (n, ic) -> TabItem(a.id, n, ic, AppRegistry.mates(a.id).sumOf { badges[it.id] ?: 0 }) } ?: TabItem(a.id, a.name, a.icon, badges[a.id] ?: 0) }, selected = lead, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
             menu = { id ->
                 listOf(
                     QuickItem("放進首頁的資料夾", "folder", p.star) { FolderPick.app = id },
                     QuickItem("往前排一格", "list", p.leaf) { NavMemory.moveUp(context, hubId, id) },
                     QuickItem("收起來", "eye", p.ice) {
-                        if (tabs.size > 1) { NavMemory.setHidden(context, id, true); if (current == id) tabs.firstOrNull { it.id != id }?.let { current = it.id }; LifaMessenger.banner("收起來了，搜尋還是找得到。要放回來，到首頁的「整理 App」", AppRegistry.get(id)?.name.orEmpty(), "leaf") }
+                        if (tabs.size > 1) { NavMemory.setHidden(context, id, true); if (lead == id) tabs.firstOrNull { it.id != id }?.let { current = it.id }; LifaMessenger.banner("收起來了，搜尋還是找得到。要放回來，到首頁的「整理 App」", AppRegistry.get(id)?.name.orEmpty(), "leaf") }
                     },
                 )
             },
         )
+        if (mates.size > 1) androidx.compose.foundation.layout.Box(Modifier.foldUp(fold, "mates:$hubId").padding(horizontal = 14.dp, vertical = 2.dp)) {
+            app.everley.lifaos.ui.components.SegTabs(mates.map { app.everley.lifaos.ui.components.ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } })
+        }
         Box(Modifier.foldUp(fold, "intro:$hubId")) { AppIntroCard(current) }
         val motion = LifaTheme.motion
         androidx.compose.animation.AnimatedContent(
             targetState = current, modifier = Modifier.weight(1f), label = "app",
             transitionSpec = {
                 // 往右邊的分頁切，內容就從右邊推進來；往左則相反
-                val dir = if (apps.indexOfFirst { it.id == targetState } >= apps.indexOfFirst { it.id == initialState }) 1 else -1
+                fun spot(x: String) = apps.indexOfFirst { it.id == AppRegistry.lead(x) } * 10 + AppRegistry.mates(x).indexOfFirst { it.id == x }
+                val dir = if (spot(targetState) >= spot(initialState)) 1 else -1
                 val glide = androidx.compose.animation.core.spring(dampingRatio = 0.88f, stiffness = 480f, visibilityThreshold = androidx.compose.ui.unit.IntOffset(1, 1))
                 if (motion.enabled) (fadeIn(tween(140)) + androidx.compose.animation.slideInHorizontally(glide) { dir * it / 5 }).togetherWith(fadeOut(tween(80)) + androidx.compose.animation.slideOutHorizontally(glide) { -dir * it / 6 })
                 else EnterTransition.None.togetherWith(ExitTransition.None)
             },
         ) { cur ->
-            val a = apps.firstOrNull { it.id == cur } ?: app
+            val a = AppRegistry.get(cur) ?: app
             // 每個分頁各自記得打到一半的字和捲到哪裡
             keep.SaveableStateProvider(cur) {
                 val sub = remember { if (cur == argApp && fresh) argSub else "" }
                 LaunchedEffect(Unit) { if (cur == argApp) fresh = false }
                 Box(Modifier.fillMaxSize()) {
-                    a.content(AppScope(vm, open = { id -> if (apps.any { it.id == id && !it.full }) jump(id) else openApp(id) }, home = onHome, sub = sub))
+                    a.content(AppScope(vm, open = { id -> if (has(id)) jump(AppRegistry.get(id)!!.id) else openApp(id) }, home = onHome, sub = sub))
                 }
             }
         }

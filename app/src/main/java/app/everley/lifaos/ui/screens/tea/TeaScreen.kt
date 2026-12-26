@@ -372,7 +372,7 @@ private fun StoryRow(d: TeaData) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
         item {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            NoteBubble(if (myFresh) hm.myNote else "寫一句…", if (myFresh) hm.mySong else "", cast.me.color, Modifier.padding(bottom = 4.dp)) { noteOf = "me" }
+            NoteBubble(if (myFresh) hm.myNote else "寫一句…", if (myFresh) hm.mySub else "", cast.me.color, Modifier.padding(bottom = 4.dp)) { noteOf = "me" }
             StoryDot("你的動態", {
                 Box {
                     Wreath(76.dp, cast.me.color, mine.any { !it.seen }) { FaceDot(cast.me, 60.dp) }
@@ -380,7 +380,7 @@ private fun StoryRow(d: TeaData) {
                 }
             }) { d.nav.go(if (mine.isEmpty()) "compose/story" else "story/${TeaWho.ME}") } }
         }
-        item { Column(horizontalAlignment = Alignment.CenterHorizontally) { NoteBubble(hm.note, hm.song, cast.her.color, Modifier.padding(bottom = 4.dp)) { noteOf = "her" }; StoryDot(cast.her.name, { Wreath(76.dp, if (hers.any { !it.seen && app.everley.lifaos.data.repository.CLOSE in it.tags }) androidx.compose.ui.graphics.Color(0xFF5CB26A) else cast.her.color, hers.any { !it.seen }) { FaceDot(cast.her, 60.dp) } }) { if (hers.isNotEmpty()) d.nav.go("story/${TeaWho.HER}") else d.nav.go("her") } } }
+        item { Column(horizontalAlignment = Alignment.CenterHorizontally) { NoteBubble(hm.note, hm.sub, cast.her.color, Modifier.padding(bottom = 4.dp)) { noteOf = "her" }; StoryDot(cast.her.name, { Wreath(76.dp, if (hers.any { !it.seen && app.everley.lifaos.data.repository.CLOSE in it.tags }) androidx.compose.ui.graphics.Color(0xFF5CB26A) else cast.her.color, hers.any { !it.seen }) { FaceDot(cast.her, 60.dp) } }) { if (hers.isNotEmpty()) d.nav.go("story/${TeaWho.HER}") else d.nav.go("her") } } }
         item { StoryDot("一起待著", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.star, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon("two", null, size = 46.dp) } }) { d.nav.go("together") } }
         item { StoryDot("角落", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.leaf, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon("desk", null, size = 44.dp) } }) { d.nav.go("corner") } }
         item { StoryDot("形象卡", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.indigo, 0.24f)), contentAlignment = Alignment.Center) { LifaIcon("feather", null, size = 44.dp) } }) { d.nav.go("forms") } }
