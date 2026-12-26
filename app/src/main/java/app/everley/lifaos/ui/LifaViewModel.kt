@@ -12,6 +12,7 @@ import app.everley.lifaos.audio.Haptics
 import app.everley.lifaos.audio.NoisePlayer
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.audio.Soundscape
+import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.*
 import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.data.preferences.NoiseKind
@@ -99,7 +100,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     val budget: StateFlow<RewardBudget> = combine(repo.rules, db.transactionDao().observeAll()) { r, t -> MoneyMath.budget(r, t) }.state(RewardBudget())
 
     /** 這週還能花多少。 */
-    val safe: StateFlow<MoneyMath.Safe> = combine(repo.rules, db.accountDao().observeAll(), db.transactionDao().observeAll(), db.recordDao().observeKind(app.everley.lifaos.data.local.entity.Rec.BILL)) { r, a, t, b -> MoneyMath.safe(r, a, t, bills = b) }.state(MoneyMath.Safe(0, 0, 0, 0, 0))
+    val safe: StateFlow<MoneyMath.Safe> = combine(repo.rules, db.accountDao().observeAll(), db.transactionDao().observeAll(), db.recordDao().observeKind(Rec.BILL)) { r, a, t, b -> MoneyMath.safe(r, a, t, bills = b) }.state(MoneyMath.Safe(0, 0, 0, 0, 0))
 
     /** 每個 App 圖示上的小數字。 */
     val badges: StateFlow<Map<String, Int>> = badgeFlow(repo, container.prefs.prefs).state(emptyMap())

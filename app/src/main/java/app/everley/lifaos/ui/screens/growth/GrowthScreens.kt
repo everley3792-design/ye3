@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.everley.lifaos.data.local.entity.BookEntity
 import app.everley.lifaos.data.local.entity.RewardSpec
 import app.everley.lifaos.data.local.entity.TitlePartEntity
 import app.everley.lifaos.data.local.entity.VocabCardEntity
@@ -404,6 +403,7 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
     // 複習過的先來，新的排後面；一天最多五張，想多看才加
     val due = all.filter { deck.isBlank() || it.source == deck }.sortedWith(compareBy({ it.nextReview.isBlank() }, { it.nextReview }, { it.id })).take((SRS_MAX + extra - did).coerceAtLeast(0))
     var flipped by remember { mutableStateOf(false) }
+    var play by rememberSaveable { mutableStateOf("flip") }
     var editing by remember { mutableStateOf<VocabCardEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     val c = due.firstOrNull()
@@ -418,6 +418,12 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
                     Hint("一天最多 $SRS_MAX 張，其他的明天再來。")
                     if (all.isNotEmpty()) NookButton("今天想多看五張", { extra += 5 }, Modifier.padding(top = 8.dp), kind = ButtonKind.GHOST, small = true)
                 } else {
+                    SegTabs(listOf(ChipOption("flip", "翻面"), ChipOption("hear", "聽寫"), ChipOption("spell", "拼字")), play, { play = it; flipped = false }, Modifier.padding(vertical = 10.dp))
+                    if (play != "flip") {
+                        val id = c.id
+                        val done: (Boolean) -> Unit = { good -> vm.exec { reviewWord(id, good) } }
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(18.dp)) { androidx.compose.runtime.key(id, c.box, play) { if (play == "hear") DictateGame(c, done) else SpellGame(c, done) } }
+                    } else {
                     Spacer(Modifier.height(8.dp))
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Row(verticalAlignment = Alignment.CenterVertically) { Text(c.word, style = MaterialTheme.typography.headlineMedium, color = p.ink, modifier = Modifier.weight(1f, fill = false)); Spacer(Modifier.width(10.dp)); SayButton(c.word, 38.dp) }
@@ -435,6 +441,7 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
                     else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NookButton("記得", { val id = c.id; vm.exec { reviewWord(id, true) }; flipped = false }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
                         NookButton("再看一次", { val id = c.id; vm.exec { reviewWord(id, false) }; flipped = false }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
+                    }
                     }
                     Hint("第 ${c.box} 盒", Modifier.padding(top = 6.dp))
                 }
@@ -462,60 +469,3 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
     }
 }
 
-// ───────────────────────────── 書架 ─────────────────────────────
-
-private val BOOK_STATUS = listOf(Option("want", "想讀"), Option("reading", "在讀"), Option("done", "讀完"), Option("paused", "先放著"))
-
-@Composable
-fun BooksScreen(scope: AppScope) {
-    val vm = scope.vm
-    val p = LifaTheme.colors
-    val books = vm.rows("books") { it.bookDao().observeAll() }
-    var editing by remember { mutableStateOf<BookEntity?>(null) }
-    var creating by remember { mutableStateOf(false) }
-    var wordFor by remember { mutableStateOf<BookEntity?>(null) }
-    wordFor?.let { b ->
-        CrudSheet(
-            "《${b.title}》的生字", listOf(FieldSpec.Text("word", "英文", required = true), FieldSpec.Text("zh", "中文"), FieldSpec.Text("line", "書裡的那一句", multiline = true)), mapOf("word" to "", "zh" to "", "line" to ""), onDismiss = { wordFor = null }, icon = "feather", isNew = true,
-            onSave = { v -> vm.save(VocabCardEntity(id = TimeUtil.newId("vc"), word = v.str("word").trim(), zh = v.str("zh"), examples = listOf(v.str("line")).filter { it.isNotBlank() }, imagery = "《${b.title}》", source = "book", createdAt = TimeUtil.nowIso()), v.str("word").trim()); null },
-        )
-    }
-    ScreenList {
-        item { AddHeader("書架 ${books.size}", { creating = true }) }
-        if (books.isEmpty()) item { EmptyState("書架還空著。", icon = "book") }
-        BOOK_STATUS.forEach { st ->
-            val list = books.filter { it.status == st.value }
-            if (list.isNotEmpty()) {
-                item { SectionHeader("${st.label} ${list.size}") }
-                list.forEach { b ->
-                    item(key = b.id) {
-                        LifaCard(onClick = { editing = b }) {
-                            Text(b.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                            if (b.author.isNotBlank()) Hint(b.author)
-                            if (b.status == "reading") {
-                                Spacer(Modifier.height(6.dp)); LifaProgressBar(b.progress / 100f, height = 8.dp)
-                                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Hint("${b.progress}%", Modifier.weight(1f))
-                                    NookButton("+5%", { val n = (b.progress + 5).coerceAtMost(100); vm.save(b.copy(progress = n, status = if (n >= 100) "done" else b.status)) }, kind = ButtonKind.SOFT, small = true)
-                                    NookButton("記一個生字", { wordFor = b }, kind = ButtonKind.LEAF, icon = "feather", small = true)
-                                }
-                            }
-                            if (b.note.isNotBlank()) Text(b.note, style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (creating || editing != null) {
-        val base = editing ?: BookEntity(id = TimeUtil.newId("bk"), title = "")
-        CrudSheet(
-            title = if (editing == null) "放一本書上架" else "編輯書",
-            fields = listOf(FieldSpec.Text("title", "書名", required = true), FieldSpec.Text("author", "作者"), FieldSpec.Pick("status", "狀態", BOOK_STATUS), FieldSpec.Number("progress", "進度（%）", max = 100.0), FieldSpec.Text("note", "心得", multiline = true)),
-            initial = mapOf("title" to base.title, "author" to base.author, "status" to base.status, "progress" to base.progress, "note" to base.note),
-            onDismiss = { creating = false; editing = null }, icon = "book", isNew = editing == null,
-            onSave = { v -> vm.save(base.copy(title = v.str("title").trim(), author = v.str("author"), status = v.str("status").ifBlank { "want" }, progress = v.int("progress").coerceIn(0, 100), note = v.str("note")), v.str("title").trim()); null },
-            onDelete = editing?.let { e -> { vm.delete(e) } },
-        )
-    }
-}

@@ -1,0 +1,302 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/growth/BookShelf.kt
+package app.everley.lifaos.ui.screens.growth
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.NoiseKind
+import app.everley.lifaos.audio.NoisePlayer
+import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.data.local.entity.BookEntity
+import app.everley.lifaos.data.local.entity.Rec
+import app.everley.lifaos.data.local.entity.RecordEntity
+import app.everley.lifaos.data.local.entity.VocabCardEntity
+import app.everley.lifaos.data.repository.READ_NOW
+import app.everley.lifaos.data.repository.ShelfMath
+import app.everley.lifaos.data.repository.bookDone
+import app.everley.lifaos.data.repository.bookPage
+import app.everley.lifaos.data.repository.readStart
+import app.everley.lifaos.data.repository.readStop
+import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.art.SealArt
+import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.CrudSheet
+import app.everley.lifaos.ui.components.EmptyState
+import app.everley.lifaos.ui.components.FieldSpec
+import app.everley.lifaos.ui.components.IconCircleButton
+import app.everley.lifaos.ui.components.LifaCard
+import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.LifaProgressBar
+import app.everley.lifaos.ui.components.NookButton
+import app.everley.lifaos.ui.components.NumberPick
+import app.everley.lifaos.ui.components.Option
+import app.everley.lifaos.ui.components.PillToggle
+import app.everley.lifaos.ui.components.RoundSlider
+import app.everley.lifaos.ui.components.SectionHeader
+import app.everley.lifaos.ui.components.clickable
+import app.everley.lifaos.ui.components.int
+import app.everley.lifaos.ui.components.sideScroll
+import app.everley.lifaos.ui.components.str
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.screens.common.AddHeader
+import app.everley.lifaos.ui.screens.common.Hint
+import app.everley.lifaos.ui.screens.common.ScreenList
+import app.everley.lifaos.ui.screens.common.rememberNow
+import app.everley.lifaos.ui.screens.common.rows
+import app.everley.lifaos.ui.screens.daily.recs
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.util.TimeUtil
+
+private val BOOK_STATUS = listOf(Option("reading", "在讀"), Option("want", "想讀"), Option("paused", "先放著"), Option("done", "讀完"))
+private val COVERS = listOf(Color(0xFFE98F7E), Color(0xFF7FB79A), Color(0xFF8C9FE0), Color(0xFFE6B45C), Color(0xFF6FB7C4), Color(0xFFC492C9), Color(0xFFB98B62), Color(0xFFEFA0B6))
+private val INK = Color(0xFF4A3A2C)
+
+/** 沒有封面照片也看得出是哪一本：顏色照書名決定，讀完的蓋一個章。 */
+@Composable
+private fun Cover(b: BookEntity, modifier: Modifier = Modifier) {
+    val c = COVERS[Math.floorMod(b.title.hashCode(), COVERS.size)]
+    Box(modifier.aspectRatio(0.7f).shadow(5.dp, RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 16.dp, bottomEnd = 16.dp)).clip(RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 16.dp, bottomEnd = 16.dp)).background(c)) {
+        Box(Modifier.fillMaxHeight().width(9.dp).background(lerp(c, Color.Black, 0.16f)))
+        Column(Modifier.padding(start = 18.dp, end = 9.dp, top = 12.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xE6FFFBEC)).padding(9.dp)) {
+            Text(b.title, style = MaterialTheme.typography.titleSmall, color = INK, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            if (b.author.isNotBlank()) Text(b.author, style = MaterialTheme.typography.labelSmall, color = INK.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+        }
+        if (b.status == "done") SealArt(54.dp, Modifier.align(Alignment.BottomEnd).padding(6.dp).graphicsLayer { rotationZ = -12f })
+    }
+}
+
+/** 書架：封面排成一排一排。點一本進去，記讀到第幾頁、抄一句、邊讀邊計時，讀完蓋章。 */
+@Composable
+fun BooksScreen(scope: AppScope) {
+    val vm = scope.vm
+    val p = LifaTheme.colors
+    val books = vm.rows("books") { it.bookDao().observeAll() }
+    val xs = vm.recs(Rec.BOOKX).associateBy { it.refId }
+    val logs = vm.recs(Rec.READ)
+    val quotes = vm.recs(Rec.QUOTE).sortedByDescending { it.at }
+    val now = vm.recs("readnow").firstOrNull { it.id == READ_NOW }
+    var open by rememberSaveable { mutableStateOf(scope.sub) }
+    var creating by remember { mutableStateOf(false) }
+    val cur = books.firstOrNull { it.id == open }
+    if (creating) BookEditor(vm, null, null) { creating = false }
+    if (cur != null) {
+        BackHandler { SoundFx.play(Cue.BACK); open = "" }
+        BookPage(vm, cur, xs[cur.id], logs.filter { it.refId == cur.id }, quotes.filter { it.refId == cur.id }, now) { SoundFx.play(Cue.PAGE); open = "" }
+        return
+    }
+    ScreenList {
+        val month = logs.filter { it.at.startsWith(TimeUtil.todayKey().take(7)) }
+        if (month.isNotEmpty()) item(key = "month") {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                LifaIcon("book", null, size = 32.dp)
+                Text("這個月讀了 ${month.size} 次、${month.sumOf { it.num }.toInt()} 分鐘" + month.sumOf { it.num2 }.toInt().let { if (it > 0) "、$it 頁" else "" }, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(start = 12.dp))
+            }
+        }
+        // 正在讀的那本一直排第一，一點就回去
+        now?.let { n -> books.firstOrNull { it.id == n.refId } }?.let { b ->
+            item(key = "now") {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.mix(p.star, 0.4f)).clickable(role = Role.Button) { open = b.id }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LifaIcon("timer", null, size = 30.dp); Text("正在讀《${b.title}》", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f).padding(start = 10.dp)); LifaIcon("chev", null, size = 18.dp, tint = p.ink2)
+                }
+            }
+        }
+        item { AddHeader("書架 ${books.size}", { creating = true }) }
+        if (books.isEmpty()) item { EmptyState("書架還空著。最近想看的、床邊那本，都可以先放上來。", icon = "book", action = { NookButton("放一本", { creating = true }, icon = "plus") }) }
+        BOOK_STATUS.forEach { st ->
+            val list = books.filter { it.status == st.value }
+            if (list.isNotEmpty()) {
+                item(key = "h_${st.value}") { SectionHeader("${st.label} ${list.size}") }
+                list.chunked(3).forEachIndexed { r, row ->
+                    item(key = "r_${st.value}_$r") {
+                        Column {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Bottom) {
+                                row.forEach { b ->
+                                    Column(Modifier.weight(1f).clickable(role = Role.Button) { SoundFx.play(Cue.PAGE); open = b.id }.semantics { contentDescription = "《${b.title}》" }) {
+                                        Cover(b, Modifier.fillMaxWidth())
+                                        if (b.status == "reading") LifaProgressBar(ShelfMath.part(b, xs[b.id]), Modifier.padding(top = 7.dp), height = 7.dp)
+                                    }
+                                }
+                                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                            // 木頭層板
+                            Box(Modifier.fillMaxWidth().padding(top = 7.dp).height(12.dp).clip(RoundedCornerShape(6.dp)).background(p.mix(p.wood, 0.55f)))
+                        }
+                    }
+                }
+            }
+        }
+        if (quotes.isNotEmpty()) {
+            item { SectionHeader("抄下來的 ${quotes.size}") }
+            quotes.take(6).forEach { q -> item(key = q.id) { QuoteStrip(vm, q, books.firstOrNull { it.id == q.refId }?.title.orEmpty()) } }
+        }
+    }
+}
+
+@Composable
+private fun BookPage(vm: LifaViewModel, b: BookEntity, x: RecordEntity?, logs: List<RecordEntity>, quotes: List<RecordEntity>, now: RecordEntity?, onBack: () -> Unit) {
+    val p = LifaTheme.colors
+    var editing by remember { mutableStateOf(false) }
+    var ask by remember { mutableStateOf("") }
+    var copying by remember { mutableStateOf(false) }
+    var word by remember { mutableStateOf(false) }
+    val page = ShelfMath.page(x); val pages = ShelfMath.pages(x)
+    val mine = now?.refId == b.id
+    if (editing) BookEditor(vm, b, x) { editing = false }
+    if (copying) CrudSheet(
+        "抄一句", listOf(FieldSpec.Text("t", "哪一句", required = true, multiline = true), FieldSpec.Number("page", "第幾頁", max = 9999.0)), mapOf("t" to "", "page" to page), onDismiss = { copying = false }, icon = "quote", isNew = true,
+        onSave = { v -> SoundFx.play(Cue.PENCIL); vm.put(RecordEntity(TimeUtil.newId("qt"), Rec.QUOTE, title = v.str("t").trim(), refId = b.id, at = TimeUtil.nowIso(), data = mapOf("page" to v.int("page").toString())), "抄好了", "quote"); null },
+    )
+    if (word) CrudSheet(
+        "《${b.title}》的生字", listOf(FieldSpec.Text("word", "英文", required = true), FieldSpec.Text("zh", "中文"), FieldSpec.Text("line", "書裡的那一句", multiline = true)), mapOf("word" to "", "zh" to "", "line" to ""), onDismiss = { word = false }, icon = "feather", isNew = true,
+        onSave = { v -> vm.save(VocabCardEntity(id = TimeUtil.newId("vc"), word = v.str("word").trim(), zh = v.str("zh"), examples = listOf(v.str("line")).filter { it.isNotBlank() }, imagery = "《${b.title}》", source = "book", createdAt = TimeUtil.nowIso()), v.str("word").trim()); null },
+    )
+    // stop：讀到這裡，問一下第幾頁；page：只改頁數；pages：這本一共幾頁
+    if (ask.isNotEmpty()) NumberPick(
+        if (ask == "pages") "這本一共幾頁？" else "讀到第幾頁？", (if (ask == "pages") pages else page).toDouble(), 0, 0.0, if (ask == "pages" || pages == 0) 9999.0 else pages.toDouble(),
+        { if (ask == "stop") { val at = page; vm.act(b.title, "book") { readStop(at) } }; ask = "" },
+    ) { n ->
+        val v = n.toInt()
+        when (ask) { "stop" -> vm.act(b.title, "book") { readStop(v) }; "pages" -> vm.exec { bookPage(b.id, page, v) }; else -> vm.exec { bookPage(b.id, v) } }
+        ask = ""
+    }
+    ScreenList {
+        item(key = "top") {
+            Row(verticalAlignment = Alignment.Top) {
+                Cover(b, Modifier.width(128.dp))
+                Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Text(b.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.weight(1f))
+                        IconCircleButton("back", "回書架", onBack)
+                    }
+                    if (b.author.isNotBlank()) Text(b.author, style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+                    val total = logs.sumOf { it.num }.toInt()
+                    Hint(listOf(x?.d("done").orEmpty().let { if (it.isBlank()) "" else "$it 讀完" }, if (logs.isNotEmpty()) "讀了 ${logs.size} 次、$total 分鐘" else "", ShelfMath.left(x, logs)?.takeIf { b.status == "reading" }?.let { "照你的速度，大概再 ${if (it >= 60) "${it / 60} 小時 ${it % 60} 分" else "$it 分鐘"}" }.orEmpty()).filter { it.isNotBlank() }.joinToString("\n"), Modifier.padding(top = 6.dp))
+                    NookButton("編輯", { editing = true }, Modifier.padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "edit", small = true)
+                }
+            }
+        }
+        item(key = "read") {
+            if (mine) Reading(vm, now!!) { ask = "stop" }
+            else NookButton(if (b.status == "done") "再讀一次" else "開始讀", { vm.exec { readStart(b.id) } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true, cue = Cue.PAGE)
+        }
+        item(key = "page") {
+            LifaCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClickLabel = "改頁數") { ask = "page" }.padding(6.dp)) {
+                        Text("讀到", style = MaterialTheme.typography.labelMedium, color = p.ink2)
+                        Text(if (pages > 0 || page > 0) "第 $page 頁" else "${b.progress}%", style = MaterialTheme.typography.headlineMedium, color = p.ink)
+                    }
+                    NookButton(if (pages > 0) "共 $pages 頁" else "一共幾頁？", { ask = "pages" }, kind = ButtonKind.SOFT, small = true)
+                }
+                if (pages > 0) {
+                    var at by remember(page) { mutableStateOf(page.toFloat()) }
+                    RoundSlider(at, { at = it }, 0f..pages.toFloat(), p.leaf, "讀到第幾頁", Modifier.padding(top = 4.dp), step = 1f) { val v = at.toInt(); vm.exec { bookPage(b.id, v) } }
+                } else LifaProgressBar(b.progress / 100f, Modifier.padding(top = 10.dp), height = 10.dp)
+                if (b.status != "done") NookButton("讀完了，蓋章", { vm.act(b.title, "stamp", popup = true, title = "讀完一本了") { bookDone(b.id) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (pages > 0 && page >= pages) ButtonKind.STAR else ButtonKind.GHOST, icon = "stamp", cue = Cue.STAMP_BIG)
+            }
+        }
+        item(key = "acts") {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NookButton("抄一句", { copying = true }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "quote")
+                NookButton("記一個生字", { word = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather")
+            }
+        }
+        if (b.note.isNotBlank()) item(key = "note") { LifaCard { Text("心得", style = MaterialTheme.typography.labelLarge, color = p.ink2); Text(b.note, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 4.dp)) } }
+        if (quotes.isNotEmpty()) item { SectionHeader("抄下來的 ${quotes.size}") }
+        quotes.forEach { q -> item(key = q.id) { QuoteStrip(vm, q, "") } }
+        if (logs.isNotEmpty()) {
+            item { SectionHeader("讀過的時候") }
+            item(key = "logs") { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { logs.sortedByDescending { it.at }.take(20).forEach { l -> Column(Modifier.clip(RoundedCornerShape(22.dp)).background(p.surface).padding(horizontal = 14.dp, vertical = 10.dp)) { Hint(TimeUtil.friendly(l.at)); Text("${l.num.toInt()} 分鐘" + if (l.num2 > 0) "・${l.num2.toInt()} 頁" else "", style = MaterialTheme.typography.titleSmall, color = p.ink) } } } }
+        }
+    }
+}
+
+/** 正在讀：只有過了多久、要不要一點聲音，和一顆「讀到這裡」。 */
+@Composable
+private fun Reading(vm: LifaViewModel, n: RecordEntity, onStop: () -> Unit) {
+    val p = LifaTheme.colors
+    val t = rememberNow(true, 1000)
+    val sec = ((t - (n.d("t0").toLongOrNull() ?: t)) / 1000).coerceAtLeast(0)
+    val noise by NoisePlayer.playing.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.mix(p.star, 0.3f)).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%02d:%02d".format(sec / 60, sec % 60), style = MaterialTheme.typography.displayLarge, color = p.ink)
+        Text("慢慢讀，離開這一頁也會繼續算", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(NoiseKind.OFF to "安靜", NoiseKind.RAIN to "雨聲", NoiseKind.FIRE to "爐火", NoiseKind.FOREST to "森林").forEach { (k, w) -> PillToggle(w, noise == k, { vm.setNoise(k) }) }
+        }
+        NookButton("讀到這裡", onStop, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "check", big = true)
+    }
+}
+
+/** 抄下來的一句：像夾在書裡的紙條。點一下可以改、可以丟掉；旁邊那顆是複製。 */
+@Composable
+private fun QuoteStrip(vm: LifaViewModel, q: RecordEntity, book: String) {
+    val p = LifaTheme.colors
+    val ctx = LocalContext.current
+    var edit by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 26.dp, bottomEnd = 26.dp)).background(p.surface).clickable(role = Role.Button) { edit = true }, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.padding(vertical = 12.dp).width(6.dp).height(46.dp).clip(RoundedCornerShape(3.dp)).background(p.star))
+        Column(Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp)) {
+            Text(q.title, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+            Hint(listOf(if (book.isBlank()) "" else "《$book》", q.d("page").takeIf { it.isNotBlank() && it != "0" }?.let { "第 $it 頁" }.orEmpty()).filter { it.isNotBlank() }.joinToString("　"))
+        }
+        IconCircleButton("copy", "複製這一句", { app.everley.lifaos.ui.components.ShareOut.copy(ctx, q.title, "抄下來的") }, Modifier.padding(end = 8.dp), background = Color.Transparent, tint = p.ink3)
+    }
+    if (edit) CrudSheet(
+        "這一句", listOf(FieldSpec.Text("t", "哪一句", required = true, multiline = true), FieldSpec.Number("page", "第幾頁", max = 9999.0)), mapOf("t" to q.title, "page" to (q.d("page").toIntOrNull() ?: 0)), onDismiss = { edit = false }, icon = "quote", isNew = false,
+        onSave = { v -> vm.save(q.with("page" to v.int("page").toString()).copy(title = v.str("t").trim())); null }, onDelete = { vm.delete(q) },
+    )
+}
+
+@Composable
+private fun BookEditor(vm: LifaViewModel, b: BookEntity?, x: RecordEntity?, onClose: () -> Unit) {
+    val base = b ?: BookEntity(id = TimeUtil.newId("bk"), title = "")
+    CrudSheet(
+        title = if (b == null) "放一本書上架" else "編輯書",
+        fields = listOf(FieldSpec.Text("title", "書名", required = true), FieldSpec.Text("author", "作者"), FieldSpec.Pick("status", "狀態", BOOK_STATUS), FieldSpec.Number("pages", "一共幾頁（不知道就 0）", max = 9999.0), FieldSpec.Text("note", "心得", multiline = true)),
+        initial = mapOf("title" to base.title, "author" to base.author, "status" to base.status, "pages" to ShelfMath.pages(x), "note" to base.note),
+        onDismiss = onClose, icon = "book", isNew = b == null,
+        onSave = { v ->
+            val n = base.copy(title = v.str("title").trim(), author = v.str("author").trim(), status = v.str("status").ifBlank { "want" }, note = v.str("note"), updatedAt = TimeUtil.nowIso())
+            val pages = v.int("pages")
+            vm.exec { save(n); if (pages != ShelfMath.pages(x)) { bookPage(n.id, ShelfMath.page(x), pages); save(database.bookDao().getById(n.id)!!.copy(status = n.status)) } }; null
+        },
+        onDelete = b?.let { e -> { vm.delete(e) } },
+    )
+}
