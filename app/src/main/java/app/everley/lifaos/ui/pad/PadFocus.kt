@@ -143,6 +143,8 @@ class PadFocus(private val act: ComponentActivity) {
 
     private fun locate(root: View): Boolean {
         val f = root.findFocus() ?: return false
+        // 正在打字：輸入框自己有框線和游標，選取框疊上去會蓋到第一個字
+        if (f.onCheckIsTextEditor()) return false
         rect.set(0, 0, 0, 0)
         f.getFocusedRect(rect)
         if (rect.left == Int.MIN_VALUE || rect.isEmpty) return false

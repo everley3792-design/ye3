@@ -47,14 +47,14 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 130
+    const val EDITION = 131
     private val list = listOf(
-        New("sound", "聽得到了", "點下去都有聲音，每個人說話的聲音也不一樣。音量和音色在這裡調，聽不到會幫你找原因。", "settings/sound"),
-        New("person", "你的每一個名字", "平常一個名字，在茶話裡你是艾洛。都是同一個你，護照裡隨時能換、能再加。", "passport"),
-        New("teacup", "你可以回的話", "霖蘅的貼文下面放了三句，點一下就是你回的。想自己打也行。", "tea"),
-        New("feather", "寫到一半也不怕", "表單、日記、留言滑掉了也會留著，下次打開接著寫。", ""),
-        New("compass", "返回真的是返回", "從哪一頁跳過來，按返回就回到哪一頁，停在剛剛看的地方。", ""),
-        New("wrench", "哪裡怪怪的", "長按任何一頁最上面的標題，就能把那一頁的狀況傳出去。", "settings"),
+        New("wand", "現實覆寫重做了", "一天看一格就好：唸那句話、按住三秒、帶一件小事走。數字和舊故事都收進裡面。", "override"),
+        New("sun", "今天，一條線", "行程、藥、毛孩、三件任務排在一起，首頁就能打勾。往右滑是做好了，往左滑是改天。", "today"),
+        New("edit", "打一句就好", "「奶茶 65」「明天下午三點交稿」「晚上十點提醒我吃藥」，聽得懂就幫你放好。首頁左下角。", ""),
+        New("undo", "按錯了沒關係", "刪掉、打勾、改天，五秒內都能按復原。", ""),
+        New("moon", "晚上收尾", "看一眼今天做了什麼，先挑明天的三件，然後關燈。", "today/close"),
+        New("gamepad", "工具輪換成你的", "點一下就開；按住 Y 滑過去放手也行。中間那顆可以換十格。", ""),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

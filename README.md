@@ -18,6 +18,17 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 13.1：今天一格、今天一條線、打一句就好
+
+- **現實覆寫**（`ui/screens/manifest/Override*.kt`、`data/repository/RepoOverride.kt`、`assets/override.json`）：打開是今天這一格，按住三秒寫進現實，再挑一件小事放進「今天」。42 格各有六件小事和一段場景，原稿在 `tools/content/override.py`。可以接真的數字（帳戶、讀完的書、委託、睡前次數），可以錄自己的聲音，睡前流程會用同一格。
+- **證據簿**（`ProofBook.kt`）：證據、寫進現實的每一天、做完的小事放在同一本。
+- **今天**（`RepoToday.kt`、`ui/screens/today/`）：行程、藥、毛孩、三件任務、交稿、霖蘅的草稿排成一條；首頁、整頁和桌面小工具用同一份 `dayItems()`。心情、電量、睡眠一次問一件。
+- **一句話**（`util/SayIt.kt`、`RepoSay.kt`、`ui/screens/home/SaySheet.kt`）：聽得懂日期、時間、重複、金額、提醒。改規則之後跑 `tools/test/kt.sh` 和 `tools/test/SayTest.kt`。
+- **復原**（`data/local/UndoLog.kt`）：用 SQLite 的 TEMP trigger 記反向 SQL，包在 `repo.undoable { }` 裡的動作五秒內都能復原。
+- **收合的頂欄**（`ui/components/FoldBars.kt`）、**工具輪**（`ui/navigation/ToolRing.kt`）。
+- **整理重複**（`RepoTidy.kt`）：兩份內建內容裡同一件事合成一件，更新前會先存快照；一開始放的範例只問一次。
+- 資料庫升到 6。
+
 ## 13.0：聲音、身份、草稿
 
 - **聲音全部接在媒體音量**（`USAGE_GAME`）：手機開靜音或震動時，照媒體音量出聲，跟遊戲一樣；要跟著安靜可以在「設定 → 聲音」打開。
