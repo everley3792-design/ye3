@@ -162,6 +162,7 @@ internal fun PcPage(scope: AppScope, r: RecordEntity, onBack: () -> Unit) {
                 if (r.extras().isNotEmpty()) FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { r.extras().forEach { (k, v) -> TagChip("$k ${v.ifBlank { "—" }}") } }
             }
         }
+        item(key = "grow") { GrowCard(vm, r) }
         if (r.stats().isNotEmpty()) item(key = "stats") {
             LifaCard {
                 Row(verticalAlignment = Alignment.CenterVertically) { Text("屬性", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f)); NookButton("改數字", { nums = true }, kind = ButtonKind.GHOST, icon = "sliders", small = true) }

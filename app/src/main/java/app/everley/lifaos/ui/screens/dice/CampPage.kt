@@ -90,7 +90,7 @@ internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>,
     val vm = scope.vm; val p = LifaTheme.colors
     BackHandler { onBack() }
     val bits = vm.recs(DiceRec.BIT).filter { it.refId == c.id }
-    var tab by rememberSaveable { mutableStateOf("scene") }; var edit by remember { mutableStateOf(false) }; var bit by remember { mutableStateOf<RecordEntity?>(null) }; var plan by remember { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf("gm") }; var edit by remember { mutableStateOf(false) }; var bit by remember { mutableStateOf<RecordEntity?>(null) }; var plan by remember { mutableStateOf(false) }
     val party = c.d("party").split(",").filter { it.isNotBlank() }
     ScreenList {
         item(key = "head") {
@@ -110,7 +110,7 @@ internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>,
                 }
             }
         }
-        item(key = "tabs") { ChoiceChipRow(BITS.map { k -> ChipOption(k.id, k.name, k.icon, bits.count { it.tag == k.id }) } + listOf(ChipOption("turn", "先攻", "sword"), ChipOption("map", "地圖", "grid"), ChipOption("sound", "音效", "sound")), tab, { tab = it }) }
+        item(key = "tabs") { ChoiceChipRow(listOf(ChipOption("gm", "主持人", "crown")) + BITS.map { k -> ChipOption(k.id, k.name, k.icon, bits.count { it.tag == k.id }) } + listOf(ChipOption("turn", "先攻", "sword"), ChipOption("map", "地圖", "grid"), ChipOption("log", "日誌", "book"), ChipOption("sound", "音效", "sound")), tab, { tab = it }) }
         val k = BITS.firstOrNull { it.id == tab }
         if (k != null) {
             item(key = "add_${k.id}") { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -120,7 +120,9 @@ internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>,
             val l = bits.filter { it.tag == k.id }.sortedBy { it.sortOrder }
             if (l.isEmpty()) item(key = "none_${k.id}") { EmptyState(k.empty, icon = k.icon) }
             l.forEachIndexed { i, b -> item(key = b.id) { BitCard(vm, k, b, i + 1) { bit = b } } }
-        } else if (tab == "turn") item(key = "turn") { TurnBoard(vm, c, pcs.filter { it.id in party }) }
+        } else if (tab == "gm") item(key = "gm") { GmBoard(vm, c, bits, pcs.filter { it.id in party }) { tab = "turn" } }
+        else if (tab == "log") item(key = "log") { LogBoard(vm, c, pcs.filter { it.id in party }) }
+        else if (tab == "turn") item(key = "turn") { TurnBoard(vm, c, pcs.filter { it.id in party }) }
         else if (tab == "map") item(key = "map") { MapBoard(vm, c, pcs.filter { it.id in party }) }
         else item(key = "sound") { SoundBoard() }
     }
@@ -141,7 +143,7 @@ private fun BitCard(vm: LifaViewModel, k: BitKind, b: RecordEntity, n: Int, onCl
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (b.images.isNotEmpty()) Pic(b.images.first(), Modifier.padding(end = 12.dp).size(58.dp).clip(if (k.id == "npc") CircleShape else RoundedCornerShape(16.dp)), edge = 200, description = b.title)
             Text(if (k.id == "scene") "$n　${b.title}" else b.title, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
-            Chip(k.states[st].second, st > 0, { SoundFx.play(Cue.TURN); vm.save(b.copy(state = k.states[(st + 1) % k.states.size].first)) })
+            Chip(k.states[st].second, st > 0, { SoundFx.play(Cue.TURN); val to = k.states[(st + 1) % k.states.size].first; vm.save(b.copy(state = to)); if (to == "done") vm.campLog(b.refId, "玩完了「${b.title}」", "check") else if (to == "found") vm.campLog(b.refId, "找到線索：${b.title}", "search") })
         }
         if (b.body.isNotBlank()) Text(b.body, style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
     }
@@ -153,7 +155,9 @@ private fun TurnBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEnti
     val p = LifaTheme.colors; val ctx = LocalContext.current
     val l = vm.recs(DiceRec.TURN).filter { it.refId == c.id }.sortedWith(compareByDescending<RecordEntity> { it.num }.thenBy { it.id })
     val now = c.d("turn"); val round = c.d("round").toIntOrNull() ?: 1
-    var foe by remember { mutableStateOf(false) }
+    var foe by remember { mutableStateOf(false) }; var act by remember { mutableStateOf<RecordEntity?>(null) }; var hurt by remember { mutableStateOf<RecordEntity?>(null) }
+    act?.let { x -> RollStage(vm, "1d20+${x.d("atk")}", "${x.title}攻擊", x.title, { act = null }) { o -> LifaMessenger.ask("${x.title}擲出 ${o.total}。中了嗎？", listOf("中了，擲 ${x.d("dmg")}", "沒中"), who = "先攻") { i -> act = null; if (i == 0) hurt = x } } }
+    if (act == null) hurt?.let { x -> RollStage(vm, x.d("dmg").ifBlank { "1d6" }, "${x.title}的傷害", x.title, { hurt = null }) }
     fun seat(name: String, ini: Int, hp: Int, max: Int, color: String, ref: String = "") = RecordEntity(TimeUtil.newId("tn"), DiceRec.TURN, name, refId = c.id, num = ini.toDouble(), num2 = hp.toDouble(), data = mapOf("max" to "$max", "color" to color, "pc" to ref))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,12 +180,14 @@ private fun TurnBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEnti
                 val on = x.id == now; val max = x.d("max").toIntOrNull() ?: 1; val k by animateFloatAsState(if (on) 1.03f else 1f, spring(0.5f, 500f), label = "turn")
                 Row(Modifier.fillMaxWidth().scale(k).clip(RoundedCornerShape(24.dp)).background(if (on) p.sel else p.surface).padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(42.dp).clip(CircleShape).background(p.mix(hexColor(x.d("color").ifBlank { "#8B9DF2" }), 0.5f)), contentAlignment = Alignment.Center) { Text("${x.num.toInt()}", fontFamily = Fredoka, style = MaterialTheme.typography.titleMedium, color = p.ink) }
-                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text(x.title + if (x.num2 <= 0) "（倒下了）" else "", style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1); LifaProgressBar((x.num2 / max).toFloat(), Modifier.padding(top = 4.dp), color = if (x.num2 * 3 < max) p.coral else p.leaf, height = 9.dp); Text("${x.num2.toInt()} / $max", style = MaterialTheme.typography.labelSmall, color = p.ink2) }
-                    fun hit(n: Int) { val v = (x.num2 + n).coerceIn(0.0, max.toDouble()); SoundFx.play(if (n < 0) Cue.HIT else Cue.GLOW); vm.exec { save(x.copy(num2 = v)); if (x.d("pc").isNotBlank()) database.recordDao().getById(x.d("pc"))?.let { save(it.copy(num = v)) } } }
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text(x.title + if (x.num2 <= 0) "（倒下了）" else "", style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1); LifaProgressBar((x.num2 / max).toFloat(), Modifier.padding(top = 4.dp), color = if (x.num2 * 3 < max) p.coral else p.leaf, height = 9.dp); Text("${x.num2.toInt()} / $max" + (x.d("ac").takeIf { it.isNotBlank() }?.let { "・護甲 $it" } ?: ""), style = MaterialTheme.typography.labelSmall, color = p.ink2) }
+                    if (x.d("atk").isNotBlank()) { IconCircleButton("sword", "${x.title}攻擊", { act = x }, size = 40.dp, background = p.surface2); Spacer(Modifier.width(4.dp)) }
+                    fun hit(n: Int) { val v = (x.num2 + n).coerceIn(0.0, max.toDouble()); SoundFx.play(if (n < 0) Cue.HIT else Cue.GLOW); if (v <= 0 && x.num2 > 0) { SoundFx.play(Cue.BOSS_DOWN, gain = 0.6f); vm.campLog(c.id, if (x.d("pc").isBlank()) "打倒了${x.title}" else "${x.title}倒下了", "sword") }; vm.exec { save(x.copy(num2 = v)); if (x.d("pc").isNotBlank()) database.recordDao().getById(x.d("pc"))?.let { save(it.copy(num = v)) } } }
                     IconCircleButton("minus", "${x.title}扣一點", { hit(-1) }, size = 40.dp, background = p.surface2); Spacer(Modifier.width(4.dp)); IconCircleButton("plus", "${x.title}加一點", { hit(1) }, size = 40.dp, background = p.surface2); Spacer(Modifier.width(4.dp)); IconCircleButton("x", "請${x.title}離開", { vm.delete(x) }, size = 40.dp, background = p.surface2)
                 }
             } }
-            NookButton("戰鬥結束，收起來", { vm.undoable("收好了，大家辛苦了", "sword") { l.forEach { delete(it) }; save(c.with("turn" to "", "round" to "1")) } }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "check")
+            l.firstOrNull { it.id == now }?.let { n -> app.everley.lifaos.data.content.TrpgMore.foe(n.title)?.let { FoeRow(it, 1) } }
+            NookButton("戰鬥結束，收起來", { val xp = l.filter { it.d("pc").isBlank() }.sumOf { (it.d("lv").toIntOrNull() ?: 1) * 25 } / party.size.coerceAtLeast(1); if (l.any { it.d("pc").isBlank() }) vm.campLog(c.id, "戰鬥結束，每個人得到 $xp 點經驗", "crown"); vm.undoable("收好了，大家辛苦了" + if (xp > 0) "，每人 $xp 點經驗" else "", "sword") { l.forEach { delete(it) }; party.forEach { x -> database.recordDao().getById(x.id)?.let { save(it.with("xp" to "${(it.d("xp").toIntOrNull() ?: 0) + xp}")) } }; save(c.with("turn" to "", "round" to "1")) } }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "check")
         }
     }
     if (foe) CrudSheet("加一個對手", listOf(FieldSpec.Text("t", "名字", required = true, placeholder = "例如：很有禮貌的怪物"), FieldSpec.Number("n", "幾隻", min = 1.0, max = 12.0), FieldSpec.Number("hp", "血量", min = 1.0, max = 9999.0), FieldSpec.Number("m", "先攻修正", min = -10.0, max = 30.0)), mapOf("t" to "", "n" to 1.0, "hp" to 8.0, "m" to 1.0), { foe = false }, { v -> val r = Random(System.nanoTime()); vm.exec { repeat(v.int("n")) { i -> save(seat(v.str("t").trim() + if (v.int("n") > 1) " ${i + 1}" else "", r.nextInt(20) + 1 + v.int("m"), v.int("hp"), v.int("hp"), "#EF6F61")) } }; null }, icon = "sword")
@@ -201,10 +207,11 @@ private fun MapBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEntit
     val cols = 10; val rows = 13
     val m = vm.recs(DiceRec.MAP).firstOrNull { it.refId == c.id } ?: remember(c.id) { RecordEntity("map_${c.id}", DiceRec.MAP, refId = c.id) }
     var cells by remember(m.id, m.d("cells")) { mutableStateOf(m.d("cells").padEnd(cols * rows, 'g').take(cols * rows)) }
+    var fog by remember(m.id, m.d("fog")) { mutableStateOf(m.d("fog").padEnd(cols * rows, '0').take(cols * rows)) }; var peek by rememberSaveable { mutableStateOf(true) }
     val tk = tokens(m)
     var brush by remember { mutableStateOf("") }; var add by remember { mutableStateOf(false) }; var sel by remember { mutableStateOf("") }
     val pick = rememberPhotoPick { vm.save(m.copy(images = listOf(it))) }
-    fun keep() = vm.save(m.with("cells" to cells))
+    fun keep() = vm.save(m.with("cells" to cells, "fog" to fog))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface2)) {
             val cell = maxWidth / cols; val cpx = with(LocalDensity.current) { cell.toPx() }
@@ -213,7 +220,7 @@ private fun MapBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEntit
                 m.images.firstOrNull()?.let { Pic(it, Modifier.fillMaxSize(), edge = 1200, description = "地圖底圖") }
                 Canvas(Modifier.fillMaxSize().pointerInput(brush.isNotEmpty()) {
                     if (cur.isEmpty()) return@pointerInput
-                    fun paint(o: Offset) { val i = (o.y / cpx).toInt().coerceIn(0, rows - 1) * cols + (o.x / cpx).toInt().coerceIn(0, cols - 1); if (cells[i] != cur[0]) { cells = cells.replaceRange(i, i + 1, cur); Haptics.tick(ctx) } }
+                    fun paint(o: Offset) { val i = (o.y / cpx).toInt().coerceIn(0, rows - 1) * cols + (o.x / cpx).toInt().coerceIn(0, cols - 1); if (cur == "+" || cur == "-") { val x = i % cols; val y = i / cols; val b = StringBuilder(fog); for (dy in -1..1) for (dx in -1..1) if (x + dx in 0 until cols && y + dy in 0 until rows && (dx == 0 || dy == 0)) b[(y + dy) * cols + x + dx] = if (cur == "+") '1' else '0'; if (b.toString() != fog) { fog = b.toString(); Haptics.tick(ctx) } } else if (cells[i] != cur[0]) { cells = cells.replaceRange(i, i + 1, cur); Haptics.tick(ctx) } }
                     awaitEachGesture { val d = awaitFirstDown(); paint(d.position); d.consume(); do { val e = awaitPointerEvent(); e.changes.forEach { if (it.pressed) paint(it.position); it.consume() } } while (e.changes.any { it.pressed }); keep() }
                 }) {
                     val pic = m.images.isNotEmpty()
@@ -228,6 +235,8 @@ private fun MapBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEntit
                     }
                     for (x in 1 until cols) drawLine(Color(0x22000000), Offset(x * cpx, 0f), Offset(x * cpx, size.height)); for (y in 1 until rows) drawLine(Color(0x22000000), Offset(0f, y * cpx), Offset(size.width, y * cpx))
                 }
+                // 霧：玩家還沒看到的地方。主持人看得到一點點，玩家的畫面完全蓋住
+                if ('1' in fog) Canvas(Modifier.fillMaxSize().zIndex(4f)) { for (y in 0 until rows) for (x in 0 until cols) if (fog[y * cols + x] == '1') { val a = if (peek) 0.45f else 1f; val o = Offset(x * cpx, y * cpx); drawRect(Color(0xFFDAD5E4), o, Size(cpx + 1, cpx + 1), alpha = a); if ((x * 7 + y * 3) % 3 == 0) drawCircle(Color.White, cpx * 0.42f, o + Offset(cpx * 0.5f, cpx * 0.5f), alpha = a * 0.6f) } }
                 // 棋子：拿起來會浮起來，放下會吸到格子裡，走過幾格也會說
                 if (brush.isEmpty()) tk.forEach { t -> key(t.id) {
                     val ax = remember { Animatable(t.x * cpx) }; val ay = remember { Animatable(t.y * cpx) }; var up by remember { mutableStateOf(false) }
@@ -246,7 +255,7 @@ private fun MapBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEntit
         }
         tk.firstOrNull { it.id == sel }?.let { t -> Row(verticalAlignment = Alignment.CenterVertically) { Text(t.name, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f)); NookButton("拿下地圖", { vm.save(m.with("tokens" to pack(tk.filter { it.id != t.id }))); sel = "" }, kind = ButtonKind.GHOST, icon = "x", small = true) } }
         Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip("走棋", brush.isEmpty(), { brush = "" }, icon = "person")
+            Chip("走棋", brush.isEmpty(), { brush = "" }, icon = "person"); Chip("蓋上霧", brush == "+", { brush = "+" }, icon = "cloud"); Chip("撥開霧", brush == "-", { brush = "-" }, icon = "wind"); Chip(if (peek) "主持人看的" else "給玩家看的", !peek, { peek = !peek; SoundFx.play(Cue.FLIP) }, icon = "eye"); Chip("整張蓋住", false, { fog = "1".repeat(cols * rows); keep() }); if ('1' in fog) Chip("全部打開", false, { fog = "0".repeat(cols * rows); keep() })
             TILES.forEach { (k, h) -> Row(Modifier.clip(RoundedCornerShape(50)).background(if (brush == k) p.sel else p.surface).clickable { SoundFx.play(Cue.PICK); brush = k }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)).background(hexColor(h))); Text(" ${TILE_NAME[k]}", style = MaterialTheme.typography.labelLarge, color = p.ink) } }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

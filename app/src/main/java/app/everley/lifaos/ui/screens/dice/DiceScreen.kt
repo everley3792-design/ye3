@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/dice/DiceScreen.kt
 package app.everley.lifaos.ui.screens.dice
 
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

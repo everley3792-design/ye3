@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/dice/SoloTab.kt
 package app.everley.lifaos.ui.screens.dice
 
+import app.everley.lifaos.data.content.TrpgMore
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -92,7 +93,7 @@ internal fun SoloTab(scope: AppScope) {
     edit?.let { t -> CrudSheet("自己的隨機表", listOf(FieldSpec.Text("title", "叫什麼", required = true), FieldSpec.Lines("l", "裡面有什麼")), mapOf("title" to t.title, "l" to t.body.split("\n").filter { it.isNotBlank() }), { edit = null }, { v -> vm.save(t.copy(title = v.str("title").trim(), body = v.list("l").joinToString("\n"))); null }, icon = "list", isNew = mine.none { it.id == t.id }, onDelete = if (mine.any { it.id == t.id }) ({ vm.delete(t) }) else null) }
 }
 
-/** 霖蘅當主持人：四個小故事，每一關自己選怎麼做，骰子決定結果。 */
+/** 霖蘅當主持人：十二個小故事，每一關自己選怎麼做，骰子決定結果。 */
 @Composable
 internal fun TaleTab(scope: AppScope) {
     val vm = scope.vm; val p = LifaTheme.colors
@@ -101,11 +102,11 @@ internal fun TaleTab(scope: AppScope) {
     var roll by remember { mutableStateOf(false) }; var hold by remember { mutableStateOf("") }
     val pc = pcs.firstOrNull { it.id == who } ?: pcs.firstOrNull()
     fun her(t: String) { story += (if (story.isBlank()) "" else "\n\n") + t }
-    val tale = TrpgBook.tales.getOrNull(id)
+    val tale = TrpgMore.tales.getOrNull(id)
     if (tale == null) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadCard("teacup", "今天換我說故事", "一個故事大概十分鐘。你選怎麼做，骰子決定會怎麼樣。沒有輸，只有不一樣的結尾。", p.sakura)
         if (pcs.size > 1) Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pcs.forEach { x -> Chip(x.title, pc?.id == x.id, { who = x.id }) } } else if (pcs.isEmpty()) Hint("有「d20 冒險」的角色卡，就會用那張卡的屬性來擲；沒有也可以直接玩。")
-        TrpgBook.tales.forEachIndexed { i, t -> LifaCard(onClick = { SoundFx.play(Cue.PAGE); id = i; at = 0; good = 0; picked = -1; after = ""; story = t.open }) { Text(t.title, style = MaterialTheme.typography.titleLarge, color = p.ink); Text(t.open, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis) } }
+        TrpgMore.tales.forEachIndexed { i, t -> LifaCard(onClick = { SoundFx.play(Cue.PAGE); id = i; at = 0; good = 0; picked = -1; after = ""; story = t.open }) { Text(t.title, style = MaterialTheme.typography.titleLarge, color = p.ink); Text(t.open, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis) } }
     } else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "先停在這裡", { id = -1 }, size = 46.dp); Text(tale.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(start = 12.dp)) }
         LifaCard(accent = p.sakura) { story.split("\n\n").forEach { Text(it, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(vertical = 6.dp)) } }
