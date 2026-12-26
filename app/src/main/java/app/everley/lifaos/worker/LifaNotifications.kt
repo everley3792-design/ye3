@@ -140,12 +140,13 @@ object LifaNotifications {
      * 發通知。App 開在前面的時候由 App 自己響（跟著「提醒」那條音量），通知就不重複叫；
      * App 靜音或媒體音量是零，就還是交給手機的鈴聲，提醒不會漏掉。
      */
-    internal fun notify(context: Context, id: Int, builder: NotificationCompat.Builder, ring: Cue? = null, say: Pair<String, String>? = null) {
+    internal fun notify(context: Context, id: Int, builder: NotificationCompat.Builder, ring: Cue? = null, say: Pair<String, String>? = null, urgent: Boolean = ring == Cue.R_PILL || ring == Cue.R_TIMER || id == ID_TIMER) {
         val here = ring != null && Soundscape.inFront
         val mine = here && SoundFx.canRing()
         if (mine) SoundFx.play(ring!!)
         if (here && say != null) LifaMessenger.banner(say.second, say.first, "bell")
         if (!canPost(context)) return
+        if (!urgent) { val e = builder.build().extras; if (NightBox.hold(context, e.getCharSequence("android.title")?.toString().orEmpty(), e.getCharSequence("android.text")?.toString().orEmpty())) return }
         quiet(context, builder)
         if (ring != null) {
             if (mine) builder.setSilent(true)
@@ -204,7 +205,7 @@ object LifaNotifications {
             .addAction(0, "做完了", done)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-        notify(context, id, b, Cue.R_EVENT, (if (ev.kind == "pet") "毛孩照護提醒" else "今天的行程") to text)
+        notify(context, id, b, Cue.R_EVENT, (if (ev.kind == "pet") "毛孩照護提醒" else "今天的行程") to text, urgent = ev.time.isNotBlank())
     }
 
     // ───────────────────────────── 遠征歸來 ─────────────────────────────

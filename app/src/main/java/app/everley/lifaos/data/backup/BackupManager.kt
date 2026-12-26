@@ -98,6 +98,9 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
     private val picDir get() = java.io.File(context.filesDir, "pics").apply { mkdirs() }
     private val voiceDir get() = java.io.File(context.filesDir, "voice").apply { mkdirs() }
 
+    /** 電子書很大，設定裡打開才一起帶 */
+    private fun bookFiles(text: String): List<Pair<String, java.io.File>> = if (!context.getSharedPreferences("lifa_nav", Context.MODE_PRIVATE).getBoolean("zipbooks", false)) emptyList() else app.everley.lifaos.ink.Docs.dir.listFiles().orEmpty().filter { it.name in text }.map { "docs/" + it.name to it }
+
     /** 完整備份：一個 zip，裡面是 data.json 加上照片與錄音。 @return 匯出的資料表數 */
     suspend fun exportTo(uri: Uri): Int {
         val text = exportJson()
@@ -106,7 +109,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
             java.util.zip.ZipOutputStream(out.buffered()).use { z ->
                 z.putNextEntry(java.util.zip.ZipEntry("data.json")); z.write(text.toByteArray(Charsets.UTF_8)); z.closeEntry()
                 // 照片與錄音本來就壓縮過，直接放進去；只帶資料裡還用得到的
-                (picDir.listFiles().orEmpty().filter { it.name in text }.map { "pics/" + it.name to it } + voiceDir.listFiles().orEmpty().filter { it.name in text }.map { "voice/" + it.name to it }).forEach { (n, f) ->
+                (picDir.listFiles().orEmpty().filter { it.name in text }.map { "pics/" + it.name to it } + voiceDir.listFiles().orEmpty().filter { it.name in text }.map { "voice/" + it.name to it } + bookFiles(text)).forEach { (n, f) ->
                     z.putNextEntry(java.util.zip.ZipEntry(n)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
                 }
             }
@@ -227,6 +230,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
                     e.name == "data.json" -> json = z.readBytes().toString(Charsets.UTF_8)
                     e.name.startsWith("pics/") && name.isNotBlank() -> java.io.File(picDir, name).outputStream().use { z.copyTo(it) }
                     e.name.startsWith("voice/") && name.isNotBlank() -> java.io.File(voiceDir, name).outputStream().use { z.copyTo(it) }
+                    e.name.startsWith("docs/") && name.isNotBlank() -> java.io.File(app.everley.lifaos.ink.Docs.dir, name).outputStream().use { z.copyTo(it) }
                 }
             }
         }

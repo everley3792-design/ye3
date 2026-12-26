@@ -123,9 +123,9 @@ object Reminders {
 
     /** 響鈴：把剛到時間、還沒記的發出去。同一個時間只響一次。 */
     suspend fun fire(c: Context) {
-        channels(c)
+        channels(c); runCatching { NightBox.open(c) }
         val old = LocalDate.now().minusDays(1).toString()
-        memo(c).all.keys.filter { it.substringBeforeLast('_').substringAfterLast('_') < old }.takeIf { it.isNotEmpty() }?.let { gone -> memo(c).edit().apply { gone.forEach { remove(it) } }.apply() }
+        memo(c).all.keys.filter { it != "night" && it.substringBeforeLast('_').substringAfterLast('_') < old }.takeIf { it.isNotEmpty() }?.let { gone -> memo(c).edit().apply { gone.forEach { remove(it) } }.apply() }
         val k = LifaApp.container(c)
         val now = LocalDateTime.now()
         val hide = k.prefs.current().privateNotify

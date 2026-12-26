@@ -70,6 +70,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBack: () -> Unit) {
     if (sub == "sound") { SoundScreen(vm, open, onBack); return }
+    if (sub == "storage") { StorageScreen(vm, onBack); return }
+    var locks by remember { mutableStateOf(false) }; if (locks) app.everley.lifaos.ui.navigation.LockSheet(vm) { locks = false }
+    var night by remember { mutableStateOf(false) }
     val p = LifaTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -204,6 +207,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                         "肯定語推播", subtitle = if (prefs.affEnabled) "每 ${prefs.affIntervalMin} 分鐘・清醒 ${minToHm(prefs.wakeStartMin)}–${minToHm(prefs.wakeEndMin)}" + if (prefs.dndStartMin != prefs.dndEndMin) "・勿擾 ${minToHm(prefs.dndStartMin)}–${minToHm(prefs.dndEndMin)}" else "" else "關閉中",
                         icon = "bubble", onClick = { affSheet = true },
                     )
+                    ListRow("安靜時段", subtitle = if (prefs.dndStartMin == prefs.dndEndMin) "沒有設。設了之後，不急的先收著，時間到再合成一則" else "${minToHm(prefs.dndStartMin)}–${minToHm(prefs.dndEndMin)}・藥、回診和有時間的行程照常響", icon = "moon", onClick = { night = true })
                     ToggleRow("毛孩和日曆的提醒", prefs.petReminders, { v -> vm.exec { store.setPetReminders(v); app.everley.lifaos.worker.Reminders.reschedule(context) } }, subtitle = "有寫時間的：毛孩和照顧自己準時叫，其他行程提早一小時", icon = "paw")
                     ToggleRow("備份提醒", prefs.backupReminder, { v -> vm.exec { store.setBackupReminder(v) }; vm.reschedule() }, icon = "download")
                 }
@@ -223,6 +227,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
             item {
                 LifaCard {
                     ListRow(if (prefs.hasPin) "已設定 PIN" else "還沒設定 PIN", subtitle = "安全屋、日記、茶話會先問 PIN；其他地方不用", icon = "lock", onClick = { pinSheet = true })
+                    ListRow("單獨上鎖的地方", subtitle = "接案收入、筆記、Tulpa……想鎖哪個就鎖哪個", icon = "shield", onClick = { locks = true })
                     if (prefs.hasPin) {
                         ToggleRow("也可以用手機的解鎖方式", prefs.biometricEnabled, { v -> vm.exec { store.setBiometric(v) } }, subtitle = "指紋、臉，或手機的圖形鎖", icon = "eye")
                         ToggleRow("整個 App 都上鎖", prefs.lockAll, { v -> vm.exec { store.setLockAll(v) } }, subtitle = "關著的時候，只鎖茶話、日記和安全屋", icon = "shield")
@@ -257,6 +262,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
             }
 
             item { SectionHeader("備份") }
+            item(key = "storage") { ListRow("儲存空間", subtitle = "什麼佔了多少、清掉用不到的、備份要不要連書一起", icon = "folder", onClick = { open("settings/storage") }) }
             item {
                 LifaCard(accent = if (sub == "backup") p.star else null) {
                     Text(if (prefs.lastBackupAt.isBlank()) "還沒備份過" else "上次備份：${TimeUtil.friendly(prefs.lastBackupAt)}", style = MaterialTheme.typography.bodyMedium, color = p.ink)
@@ -352,6 +358,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
         }
     }
 
+    if (night) CrudSheet("安靜時段", listOf(FieldSpec.Time("a", "從"), FieldSpec.Time("b", "到")), mapOf("a" to minToHm(if (prefs.dndStartMin == prefs.dndEndMin) 23 * 60 else prefs.dndStartMin), "b" to minToHm(if (prefs.dndStartMin == prefs.dndEndMin) 8 * 60 else prefs.dndEndMin)), { night = false }, { v -> vm.exec { store.setAffirmationSchedule(prefs.affEnabled, prefs.affIntervalMin, prefs.wakeStartMin, prefs.wakeEndMin, hmToMin(v.str("a"), 0), hmToMin(v.str("b"), 0)) }; vm.reschedule(); LifaMessenger.banner("這段時間會很安靜", "設定", "moon"); null }, icon = "moon", isNew = false, note = "兩個設成一樣就是不用。吃藥、回診、計時器和有寫時間的行程不會被擋。")
     if (affSheet) {
         CrudSheet(
             title = "肯定語推播",

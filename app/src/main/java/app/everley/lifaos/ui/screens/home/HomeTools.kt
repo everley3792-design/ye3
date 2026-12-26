@@ -112,7 +112,8 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
     val quests by vm.quests.collectAsStateWithLifecycle()
     val posts = vm.rows("tea_posts") { it.socialPostDao().observeAll() }
     val recs = vm.rows("records_all") { it.recordDao().observeAll() }
-    val sealed = sealedNow(vm)
+    val sealed = sealedNow(vm); val cards = vm.rows("vocab") { it.vocabCardDao().observeAll() }; val books = vm.rows("books") { it.bookDao().observeAll() }; val ocs = vm.rows("ocs") { it.ocDao().observeAll() }; val events = vm.rows("events_all") { it.calendarEventDao().observeAll() }
+    val locked = app.everley.lifaos.ui.navigation.LockBook.all(ctx); var kind by rememberSaveable { mutableStateOf("") }
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(220); runCatching { fr.requestFocus() } }
     val k = q.trim().lowercase()
@@ -130,9 +131,21 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
                 val ps = posts.filter { !sealed && it.state == TeaState.LIVE && k in it.text.lowercase() }.take(5)
                 if (ps.isNotEmpty()) item { Text("茶話", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
                 items(ps, key = { "p_" + it.id }) { x -> ListRow(x.text, icon = "teacup", onClick = { go("tea/post/${x.id}") }) }
-                val rs = recs.filter { it.kind in ROUTE_OF && !(sealed && behindDoor(it.kind)) && (k in it.title.lowercase() || k in it.body.lowercase()) }.take(6)
-                if (rs.isNotEmpty()) item { Text("紀錄", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
-                items(rs, key = { "r_" + it.id }) { x -> ListRow(x.title.ifBlank { x.body }, icon = "memo", onClick = { go(when (x.kind) { "nb_book" -> "notes/b/${x.id}"; "oc_wiki" -> "oc/w/${x.id}"; "trpg_pc" -> "dice/pc/${x.id}"; "trpg_camp" -> "dice/camp/${x.id}"; "tarot_read" -> "tarot/read/${x.id}"; else -> ROUTE_OF.getValue(x.kind) }) }) }
+                // 依類型分開：單字、書、角色、行程、筆記、巫術、紀錄……
+                fun shut(app: String) = sealed && app in locked
+                class Hit(val id: String, val title: String, val sub: String, val icon: String, val go: String)
+                val groups = LinkedHashMap<String, List<Hit>>()
+                if (!shut("notes")) groups["筆記"] = recs.filter { it.kind in setOf("nb_book", "nb_page", "bk_mark") && (k in it.title.lowercase() || k in it.body.lowercase() || k in it.tag.lowercase() || it.data.values.any { v -> v.length < 400 && k in v.lowercase() }) }.map { Hit(it.id, it.title.ifBlank { it.body }.ifBlank { "沒有名字的一頁" }, when (it.kind) { "nb_book" -> "筆記本"; "nb_page" -> "筆記頁"; else -> "書裡畫的線" }, if (it.kind == "bk_mark") "pencil" else "feather", when (it.kind) { "nb_book" -> "notes/b/${it.id}"; "nb_page" -> "notes/b/${it.refId}"; else -> "books" }) }
+                groups["單字"] = cards.filter { it.word.lowercase().startsWith(k) || k in it.zh }.map { Hit(it.id, it.word, it.zh, "cards", "vocab/cards") }
+                groups["書"] = books.filter { k in it.title.lowercase() || k in it.author.lowercase() }.map { Hit(it.id, it.title, it.author, "book", "books") }
+                if (!shut("oc")) groups["角色"] = ocs.filter { k in it.name.lowercase() }.map { Hit(it.id, it.name, "OC", "bulb", "oc") }
+                groups["行程"] = events.filter { k in it.title.lowercase() || k in it.note.lowercase() }.sortedByDescending { it.date }.map { Hit(it.id, it.title, it.date.replace("-", "/"), "calendar", "calendar") }
+                if (!sealed) groups["霖蘅"] = recs.filter { it.kind == "tulpa_reply" && k in it.body.lowercase() }.map { Hit(it.id, it.body, TimeUtil.friendly(it.at), "companion", "tulpa/past") }
+                groups["紀錄"] = recs.filter { it.kind in ROUTE_OF && it.kind !in setOf("nb_book", "bk_mark") && !(sealed && behindDoor(it.kind)) && !shut(ROUTE_OF.getValue(it.kind).substringBefore('/')) && (k in it.title.lowercase() || k in it.body.lowercase()) }.map { x -> Hit(x.id, x.title.ifBlank { x.body }, AppRegistry.get(ROUTE_OF.getValue(x.kind).substringBefore('/'))?.name.orEmpty(), "memo", when (x.kind) { "oc_wiki" -> "oc/w/${x.id}"; "trpg_pc" -> "dice/pc/${x.id}"; "trpg_camp" -> "dice/camp/${x.id}"; "tarot_read" -> "tarot/read/${x.id}"; else -> ROUTE_OF.getValue(x.kind) }) }
+                val some = groups.filterValues { it.isNotEmpty() }
+                if (some.size > 1) item(key = "kinds") { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip("全部", kind.isBlank(), { kind = "" }); some.forEach { (n, l) -> Chip(n, kind == n, { kind = if (kind == n) "" else n }, count = l.size) } } }
+                some.filter { kind.isBlank() || kind !in some || it.key == kind }.forEach { (n, l) -> item(key = "h_$n") { Text(n, style = MaterialTheme.typography.labelLarge, color = p.ink2) }; items(l.take(if (kind == n) 60 else 4), key = { "${n}_${it.id}" }) { x -> ListRow(x.title, subtitle = x.sub, icon = x.icon, onClick = { go(x.go) }) } }
+                val rs = some.values.flatten()
                 if (sealed) item { SealedNote(vm, "茶話和安全屋還鎖著，裡面的字沒有列出來") }
                 if (app.everley.lifaos.net.Online.on(ctx, app.everley.lifaos.net.Wire.WEB)) item(key = "web") { ListRow("上網找「${q.trim()}」", subtitle = "Google", icon = "globe", onClick = { app.everley.lifaos.net.Online.open(ctx, "https://www.google.com/search?q=" + android.net.Uri.encode(q.trim())) }) }
                 if (apps.isEmpty() && qs.isEmpty() && ps.isEmpty() && rs.isEmpty()) item { Text("沒找到「$q」。換一個字試試？", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(14.dp)) }

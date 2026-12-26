@@ -338,7 +338,8 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     }
     val p = LifaTheme.colors
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(app.header, app.icon, onBack = onBack, trailing = { IconCircleButton("search", "找東西", onSeek) })
+        var help by remember { mutableStateOf(false) }; if (help) HelpSheet(app) { help = false }
+        ScreenHeader(app.header, app.icon, onBack = onBack, trailing = { IconCircleButton("bulb", "這一頁能做什麼", { help = true }); IconCircleButton("search", "找東西", onSeek) })
         if (apps.size > 1) HubTabRow(
             modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { a -> AppRegistry.suites[a.id]?.let { (n, ic) -> TabItem(a.id, n, ic, AppRegistry.mates(a.id).sumOf { badges[it.id] ?: 0 }) } ?: TabItem(a.id, a.name, a.icon, badges[a.id] ?: 0) }, selected = lead, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
             menu = { id ->
@@ -373,7 +374,7 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
                 val sub = remember { if (cur == argApp && fresh) argSub else "" }
                 LaunchedEffect(Unit) { if (cur == argApp) fresh = false }
                 Box(Modifier.fillMaxSize()) {
-                    a.content(AppScope(vm, open = { id -> if (has(id)) jump(AppRegistry.get(id)!!.id) else openApp(id) }, home = onHome, sub = sub))
+                    Locked(vm, a.id) { a.content(AppScope(vm, open = { id -> if (has(id)) jump(AppRegistry.get(id)!!.id) else openApp(id) }, home = onHome, sub = sub)) }
                 }
             }
         }
