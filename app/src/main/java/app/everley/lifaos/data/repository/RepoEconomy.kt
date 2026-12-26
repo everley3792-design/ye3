@@ -367,6 +367,9 @@ suspend fun LifaRepository.acceptBounty(id: String) {
     db.bountyDao().upsert(b.copy(stage = BountyStage.ACCEPTED, acceptedAt = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()))
 }
 
+/** 委託的入帳帳戶寫這個，就照比例分進三個罐子 */
+const val SPLIT_JARS = "split"
+
 /** 收到定金：一鍵入帳到委託指定的帳戶。 */
 suspend fun LifaRepository.receiveDeposit(id: String): Long = db.withTransaction {
     val b = db.bountyDao().getById(id) ?: return@withTransaction 0L
@@ -374,7 +377,7 @@ suspend fun LifaRepository.receiveDeposit(id: String): Long = db.withTransaction
         db.bountyDao().upsert(b.copy(stage = BountyStage.DEPOSIT, updatedAt = TimeUtil.nowIso()))
         return@withTransaction 0L
     }
-    addIncome(b.depositTwd, "定金：${b.title}", "委託定金", b.platform, split = false, accountId = b.accountId)
+    addIncome(b.depositTwd, "定金：${b.title}", "委託定金", b.platform, split = b.accountId == SPLIT_JARS, accountId = if (b.accountId == SPLIT_JARS) "" else b.accountId)
     db.bountyDao().upsert(b.copy(depositPaid = true, stage = BountyStage.DEPOSIT, updatedAt = TimeUtil.nowIso()))
     b.depositTwd
 }
@@ -392,7 +395,7 @@ suspend fun LifaRepository.sealBounty(id: String): Gain = db.withTransaction {
     if (b.stage == BountyStage.DELIVERED) return@withTransaction g
     val income = if (b.kind == "commission") max(0L, b.priceTwd - if (b.depositPaid) b.depositTwd else 0L) else b.priceTwd
     if (income > 0) {
-        addIncome(income, "蠟印交件：${b.title}", "委託收入", b.platform, split = false, accountId = b.accountId)
+        addIncome(income, "蠟印交件：${b.title}", "委託收入", b.platform, split = b.accountId == SPLIT_JARS, accountId = if (b.accountId == SPLIT_JARS) "" else b.accountId)
         g.notes += "已入帳 ${GameMath.formatNt(income)}"
     }
     val now = TimeUtil.nowIso()

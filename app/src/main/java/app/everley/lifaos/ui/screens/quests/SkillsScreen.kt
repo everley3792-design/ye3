@@ -71,6 +71,7 @@ fun SkillsScreen(scope: AppScope) {
     var editing by remember { mutableStateOf<LifeSkillEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf("") }
+    var picked by rememberSaveable { mutableStateOf("") }
 
     ScreenList {
         if (skills.size >= 3) item {
@@ -79,17 +80,16 @@ fun SkillsScreen(scope: AppScope) {
                     Text("${skills.size} 大生活技能", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                     app.everley.lifaos.ui.components.TagChip("總等級 ${skills.sumOf { it.level }}", accent = p.star)
                 }
-                app.everley.lifaos.ui.components.RadarChart(
-                    skills.map { it.level.toFloat() }, skills.map { app.everley.lifaos.ui.theme.hexColor(it.colorHex).calmer() },
-                    Modifier.fillMaxWidth().padding(vertical = 6.dp), maxValue = maxOf(10f, skills.maxOf { it.level }.toFloat()), labels = skills.map { "${it.level}" },
-                )
-                Text("任務會依標籤同時餵好幾項技能；Lv.3、5、8、10 會解鎖真的有效果的被動。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                val now = TimeUtil.todayKey()
+                SkillTree(skills, { GameMath.skillNeed(it.level, rules) }, remember(logs, now) { logs.filter { it.at.startsWith(now) }.map { it.skillId }.toSet() }, Modifier.padding(top = 4.dp)) { s -> app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.FOLD_OPEN); picked = s.id; expanded = s.id }
+                Text("做什麼事就長哪一根枝。升級會多長葉子，3、5、8、10 級各開一朵花，花開了就有一個新的被動。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
         item { SectionHeader("生活技能 ${skills.size}") { Text("點開看被動、記練習", style = MaterialTheme.typography.labelSmall, color = p.ink3) } }
         item { Text("蓋章時依任務標籤分經驗：主技能全額，相關技能也會分到一點。點卡片看被動。", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
         if (skills.isEmpty()) item { EmptyState("還沒有技能，新增一個你想慢慢養大的能力。", icon = "tree") }
-        skills.forEach { s ->
+        // 在樹上點了哪一根枝，那張卡就排到最上面
+        skills.sortedBy { if (it.id == picked) 0 else 1 }.forEach { s ->
             item(key = s.id) {
                 val c = hexColor(s.colorHex).calmer()
                 val need = GameMath.skillNeed(s.level, rules)

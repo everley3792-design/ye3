@@ -91,6 +91,7 @@ private fun choreCue(t: String) = when {
 @Composable
 fun SharedChores(vm: LifaViewModel, list: List<RecordEntity>) {
     val p = LifaTheme.colors
+    val ctx = LocalContext.current
     var who by rememberSaveable { mutableStateOf("我") }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     val today = TimeUtil.nightDay().toString()
@@ -111,6 +112,11 @@ fun SharedChores(vm: LifaViewModel, list: List<RecordEntity>) {
                 Box(Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) { edit = c }.padding(6.dp)) { LifaIcon("dots", "編輯 ${c.title}", size = 18.dp, tint = p.ink3) }
             }
         }
+        val left = list.count { it.d("day") != today }
+        if (left > 0) NookButton("今天都做了", {
+            SoundFx.play(Cue.KIBBLE); app.everley.lifaos.audio.Haptics.stamp(ctx)
+            vm.undoable("毛孩的 $left 件都做好了", "paw") { list.filter { it.d("day") != today }.forEach { petChore(it.id, who) } }
+        }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "check", big = true)
         NookButton("加一件", { edit = RecordEntity(TimeUtil.newId("ch"), Rec.PETREC, tag = "chore", sortOrder = list.size + 1) }, Modifier.padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "plus", small = true)
     }
     edit?.let { c ->
@@ -211,14 +217,22 @@ fun PetCardEditor(vm: LifaViewModel, c: RecordEntity, isNew: Boolean, onClose: (
     CrudSheet(
         if (isNew) "新的一隻" else "編輯 ${c.title}", listOf(
             FieldSpec.Picture("pic", "照片"), FieldSpec.Text("title", "名字", required = true), FieldSpec.Pick("species", "種類", SPECIES.map { Option(it, it) }), FieldSpec.Text("sex", "性別"), FieldSpec.Text("born", "生日或大概幾歲"),
-            FieldSpec.Text("neuter", "結紮", placeholder = "例如：已結紮、還沒"), FieldSpec.Text("vaccine", "疫苗", placeholder = "例如：2026/3 三合一"), FieldSpec.Text("diet", "吃什麼", multiline = true), FieldSpec.Text("body", "個性", multiline = true),
+            FieldSpec.Text("neuter", "結紮", placeholder = "例如：已結紮、還沒"), FieldSpec.Text("vaccine", "疫苗", placeholder = "例如：2026/3 三合一"), FieldSpec.Date("vnext", "下次打疫苗", hint = "選好會放進日曆，到了會出現在「今天」"), FieldSpec.Text("diet", "吃什麼", multiline = true), FieldSpec.Text("body", "個性", multiline = true),
             FieldSpec.Text("care", "要注意的事", multiline = true), FieldSpec.Text("her", "霖蘅的觀察", multiline = true, placeholder = "例如：牠每天下午三點巡視一次窗台。"),
         ),
-        mapOf("pic" to c.images.firstOrNull().orEmpty(), "title" to c.title, "species" to c.d("species").ifBlank { "貓" }, "sex" to c.d("sex"), "born" to c.d("born"), "neuter" to c.d("neuter"), "vaccine" to c.d("vaccine"), "diet" to c.d("diet"), "body" to c.body, "care" to c.d("care"), "her" to c.d("her")),
+        mapOf("pic" to c.images.firstOrNull().orEmpty(), "title" to c.title, "species" to c.d("species").ifBlank { "貓" }, "sex" to c.d("sex"), "born" to c.d("born"), "neuter" to c.d("neuter"), "vaccine" to c.d("vaccine"), "vnext" to c.d("vnext"), "diet" to c.d("diet"), "body" to c.body, "care" to c.d("care"), "her" to c.d("her")),
         onDismiss = onClose, icon = "paw", isNew = isNew,
         onSave = { v ->
             val pic = v.str("pic")
-            vm.save(c.with(*listOf("species", "sex", "born", "neuter", "vaccine", "diet", "care", "her").map { it to v.str(it) }.toTypedArray()).copy(title = v.str("title").trim(), body = v.str("body"), images = if (pic.isBlank()) c.images.drop(1) else (listOf(pic) + c.images).distinct(), at = c.at.ifBlank { TimeUtil.nowIso() }), v.str("title").trim()); null
+            vm.save(c.with(*listOf("species", "sex", "born", "neuter", "vaccine", "vnext", "diet", "care", "her").map { it to v.str(it) }.toTypedArray()).copy(title = v.str("title").trim(), body = v.str("body"), images = if (pic.isBlank()) c.images.drop(1) else (listOf(pic) + c.images).distinct(), at = c.at.ifBlank { TimeUtil.nowIso() }), v.str("title").trim())
+            // 下次打疫苗的日子跟日曆是同一件
+            if (v.str("vnext") != c.d("vnext")) vm.exec {
+                val id = "ev_vax_${c.id}"
+                val old = database.calendarEventDao().getById(id)
+                if (v.str("vnext").isBlank()) old?.let { delete(it) }
+                else save((old ?: app.everley.lifaos.data.local.entity.CalendarEventEntity(id, "", "pet", v.str("vnext"), allDay = true, colorHex = "#F7B267")).copy(title = "${v.str("title").trim()}打疫苗", date = v.str("vnext"), lastDoneDate = "", updatedAt = TimeUtil.nowIso()))
+            }
+            null
         },
         onDelete = if (isNew) null else ({ vm.delete(c) }),
     )

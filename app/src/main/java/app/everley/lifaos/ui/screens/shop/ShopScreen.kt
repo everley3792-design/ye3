@@ -10,6 +10,9 @@ import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import app.everley.lifaos.ui.components.sideScroll
+import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -85,6 +88,50 @@ fun MarketHeader(vm: LifaViewModel) {
     }
 }
 
+private const val PINS = "#pin"
+
+/** 一條就看完：有多少鈴錢、這週獎勵還能花多少、冷靜鎖開著沒。點一下才展開細節。 */
+@Composable
+private fun ShopBar(vm: LifaViewModel) {
+    val p = LifaTheme.colors
+    val used by vm.rewardWeek.collectAsStateWithLifecycle()
+    val budget by vm.budget.collectAsStateWithLifecycle()
+    val player by vm.player.collectAsStateWithLifecycle()
+    val prefs by vm.prefs.collectAsStateWithLifecycle()
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(6.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button) { app.everley.lifaos.audio.SoundFx.play(if (open) app.everley.lifaos.audio.Cue.FOLD_CLOSE else app.everley.lifaos.audio.Cue.FOLD_OPEN); open = !open }.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            LifaIcon("bells", null, size = 26.dp)
+            Text("%,d".format(player.bells), style = MaterialTheme.typography.titleLarge, color = p.ink)
+            LifaIcon("ticket", null, Modifier.padding(start = 6.dp), size = 22.dp)
+            Text("${player.tickets}", style = MaterialTheme.typography.titleMedium, color = p.ink)
+            Text(if (budget.limit < 0) "" else "這週還有 ${GameMath.formatNt((budget.limit - used).coerceAtLeast(0).toLong())}", style = MaterialTheme.typography.labelLarge, color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1, modifier = Modifier.weight(1f))
+            if (prefs.coolingLock) LifaIcon("lock", "冷靜鎖開著", size = 22.dp)
+            LifaIcon("chev", if (open) "收起來" else "看細節", Modifier.graphicsLayer { rotationZ = if (open) -90f else 90f }, size = 18.dp, tint = p.ink3)
+        }
+        if (open) Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { MarketHeader(vm); CoolingLockCard(vm); BudgetCard(vm) }
+    }
+}
+
+/** 買得起的一樣：圖、名字、價錢，按「兌換」才會買。 */
+@Composable
+private fun CanTile(x: ShopItemEntity, pinned: Boolean, cool: Boolean, onEdit: () -> Unit, onBuy: () -> Unit) {
+    val p = LifaTheme.colors
+    val (icon, c) = shopIcon(x, p)
+    Column(Modifier.width(150.dp).clip(RoundedCornerShape(30.dp)).background(p.surface).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "看這一樣", onClick = onEdit).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(64.dp).clip(CircleShape).background(p.mix(c, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 36.dp, tint = p.inkOf(c)) }
+        Text(x.title, style = MaterialTheme.typography.titleSmall, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center, minLines = 2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+        Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (pinned) LifaIcon("pin", "釘選的", size = 16.dp)
+            LifaIcon("bells", null, size = 18.dp); Text("%,d".format(x.costBells), style = MaterialTheme.typography.labelLarge, color = p.ink)
+        }
+        NookButton(if (cool) "先冷靜" else "兌換", onBuy, Modifier.fillMaxWidth(), icon = if (cool) "hourglass" else "gift", small = true)
+    }
+}
+
 /**
  * 商城：鈴錢與印章換真實獎勵。花台幣的品項一律核對帳本可用餘額與每週額度；
  * 需要冷靜的先放進冷靜箱。主題永遠免費，不在這裡賣。
@@ -108,13 +155,25 @@ fun ShopScreen(scope: AppScope) {
     var creating by remember { mutableStateOf(false) }
     val visible = items.filter { it.enabled || showHidden }
     val cats = visible.map { it.category }.filter { it.isNotBlank() }.distinct()
-    val shown = visible.filter { cat.isEmpty() || it.category == cat }.sortedWith(compareBy({ it.sortOrder }, { it.costBells }))
+    var find by rememberSaveable { mutableStateOf("") }
+    val pinRows = vm.recs(app.everley.lifaos.data.local.entity.Rec.PIN)
+    val pins = pinRows.map { it.refId }.toSet()
+    fun pin(x: ShopItemEntity) { val r = pinRows.firstOrNull { it.refId == x.id }; app.everley.lifaos.audio.SoundFx.play(if (r == null) app.everley.lifaos.audio.Cue.STEP else app.everley.lifaos.audio.Cue.UNCHECK); if (r != null) vm.exec { delete(r) } else vm.exec { save(app.everley.lifaos.data.local.entity.RecordEntity("pin_${x.id}", app.everley.lifaos.data.local.entity.Rec.PIN, title = x.title, refId = x.id, at = TimeUtil.nowIso())) } }
+    fun willCool(x: ShopItemEntity) = x.realMoneyTwd > 0 && (x.needsCooling || coolAll)
+    val kw = find.trim()
+    val shown = visible.filter { (cat.isEmpty() || cat == PINS && it.id in pins || it.category == cat) && (kw.isEmpty() || it.title.contains(kw, true) || it.description.contains(kw, true) || it.category.contains(kw, true)) }.sortedWith(compareBy({ if (it.id in pins) 0 else 1 }, { it.sortOrder }, { it.costBells }))
+    val room = if (budget.limit < 0) Int.MAX_VALUE else (budget.limit - rewardUsed).coerceAtLeast(0)
+    val can = items.filter { x -> x.enabled && player.bells >= x.costBells && player.starSeals >= x.costSeals && (x.requiresDepositTwd <= 0 || ledger.total >= x.requiresDepositTwd) && x.realMoneyTwd <= room && vault.none { v -> v.itemId == x.id && v.status == VaultStatus.COOLING } }
+        .sortedWith(compareBy({ if (it.id in pins) 0 else 1 }, { -it.costBells }))
 
     ScreenList {
-        item { MarketHeader(vm) }
-        item { CoolingLockCard(vm) }
-        item { BudgetCard(vm) }
-        item { ChoiceChipRow(listOf(ChipOption("", "全部")) + cats.map { ChipOption(it, it) }, cat, { cat = it }) }
+        item(key = "bar") { ShopBar(vm) }
+        item(key = "find") { app.everley.lifaos.ui.screens.tea.TeaField(find, { find = it }, "找商品", Modifier.fillMaxWidth()) }
+        if (find.isBlank() && cat.isEmpty() && can.isNotEmpty()) item(key = "can") {
+            SectionHeader("現在就買得起") { app.everley.lifaos.ui.screens.common.Hint("${can.size} 樣") }
+            Row(Modifier.sideScroll().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { can.take(10).forEach { x -> CanTile(x, x.id in pins, willCool(x), { editing = x }) { vm.buy(x) } } }
+        }
+        item { ChoiceChipRow(listOf(ChipOption("", "全部"), ChipOption(PINS, "釘選的", "pin", pins.size)) + cats.map { ChipOption(it, it) }, cat, { cat = it }) }
         item {
             SectionHeader("商品 ${shown.size}") {
                 Row {
@@ -123,14 +182,14 @@ fun ShopScreen(scope: AppScope) {
                 }
             }
         }
-        if (shown.isEmpty()) item { EmptyState("這一類還沒有商品。", icon = "bag") }
-        val groups = if (cat.isEmpty()) cats.map { c -> c to shown.filter { it.category == c } } + listOf("未分類" to shown.filter { it.category.isBlank() }) else listOf("" to shown)
+        if (shown.isEmpty()) item { EmptyState(if (cat == PINS) "還沒有釘選的。商品右上角的圖釘點一下，就會排在最前面。" else if (kw.isNotEmpty()) "找不到「$kw」。" else "這一類還沒有商品。", icon = "bag") }
+        val groups = if (cat.isEmpty() && kw.isEmpty()) cats.map { c -> c to shown.filter { it.category == c } } + listOf("未分類" to shown.filter { it.category.isBlank() }) else listOf("" to shown)
         groups.filter { it.second.isNotEmpty() }.forEach { (name, list) ->
             if (name.isNotEmpty()) item(key = "cat_$name") { SectionHeader(name) { app.everley.lifaos.ui.screens.common.Hint("${list.size} 項") } }
             list.forEach { it ->
                 item(key = it.id) {
                     val cooling = vault.any { v -> v.itemId == it.id && v.status == VaultStatus.COOLING }
-                    ShopItemCard(it, cooling, player.bells, ledger.total, willCool = it.realMoneyTwd > 0 && (it.needsCooling || coolAll), onEdit = { editing = it }, onVault = { scope.open("vault") }, onBuy = { vm.buy(it) })
+                    ShopItemCard(it, cooling, player.bells, ledger.total, willCool = willCool(it), pinned = it.id in pins, onPin = { pin(it) }, onEdit = { editing = it }, onVault = { scope.open("vault") }, onBuy = { vm.buy(it) })
                 }
             }
         }
@@ -430,7 +489,7 @@ private fun shopIcon(it: ShopItemEntity, p: app.everley.lifaos.ui.theme.LifaPale
 /** 商品卡（網頁版 .shop-item）：58dp 圓形圖示、價格膠囊、預算／免花錢／冷靜標籤、整條兌換鈕。 */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun ShopItemCard(it: ShopItemEntity, cooling: Boolean, bells: Int, assets: Long, willCool: Boolean = it.needsCooling, onEdit: () -> Unit, onVault: () -> Unit, onBuy: () -> Unit) {
+private fun ShopItemCard(it: ShopItemEntity, cooling: Boolean, bells: Int, assets: Long, willCool: Boolean = it.needsCooling, pinned: Boolean = false, onPin: () -> Unit = {}, onEdit: () -> Unit, onVault: () -> Unit, onBuy: () -> Unit) {
     val p = LifaTheme.colors
     val (icon, c) = shopIcon(it, p)
     val bellOk = bells >= it.costBells
@@ -445,6 +504,7 @@ private fun ShopItemCard(it: ShopItemEntity, cooling: Boolean, bells: Int, asset
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Top) {
                 Text(it.title + if (!it.enabled) "（下架中）" else "", style = MaterialTheme.typography.titleMedium, color = if (it.enabled) p.ink else p.ink3, modifier = Modifier.weight(1f))
+                IconCircleButton("pin", if (pinned) "不釘了" else "釘選 ${it.title}", onPin, size = 36.dp, background = if (pinned) p.mix(p.star, 0.5f) else androidx.compose.ui.graphics.Color.Transparent, tint = if (pinned) p.ink else p.ink3)
                 IconCircleButton("edit", "編輯 ${it.title}", onEdit, size = 36.dp, background = androidx.compose.ui.graphics.Color.Transparent, tint = p.ink2)
             }
             if (it.description.isNotBlank()) Text(it.description, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2)

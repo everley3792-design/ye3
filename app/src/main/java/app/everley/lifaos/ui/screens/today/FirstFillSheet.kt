@@ -1,7 +1,6 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/today/FirstFillSheet.kt
 package app.everley.lifaos.ui.screens.today
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -120,7 +119,6 @@ fun FillHost(vm: LifaViewModel) {
     val on by FillBox.open.collectAsStateWithLifecycle()
     if (!on) return
     val p = LifaTheme.colors
-    val ctx = LocalContext.current
     var at by remember { mutableIntStateOf(0) }
     val had = vm.recs(Rec.REMIND).filter { it.tag == "med" && it.state != "off" }.flatMap { it.d("times").split(',', '\n') }.map { it.trim() }.toSet()
     var packs by remember { mutableStateOf(setOf<String>()) }
@@ -156,13 +154,14 @@ fun FillHost(vm: LifaViewModel) {
                 1 -> CARE_KINDS.forEach { k ->
                     val d = care[k.id]
                     val today = TimeUtil.today()
+                    var asking by remember { mutableStateOf(false) }
+                    if (asking) app.everley.lifaos.ui.components.DatePick(d ?: today, { asking = false }, k.title) { care[k.id] = it }
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.surface).padding(14.dp)) {
                         Text(k.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
                         FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             listOf("今天" to today, "明天" to today.plusDays(1), "下週" to today.plusDays(7)).forEach { (n, x) -> PillToggle(n, d == x, { if (d == x) care.remove(k.id) else care[k.id] = x }) }
                             PillToggle(if (d != null && d != today && d != today.plusDays(1) && d != today.plusDays(7)) "${d.monthValue}/${d.dayOfMonth}" else "選日期", d != null && d != today && d != today.plusDays(1) && d != today.plusDays(7), {
-                                val x = d ?: today
-                                DatePickerDialog(ctx, { _, y, m, day -> care[k.id] = LocalDate.of(y, m + 1, day) }, x.year, x.monthValue - 1, x.dayOfMonth).show()
+                                asking = true
                             }, icon = "calendar")
                         }
                     }

@@ -40,8 +40,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -288,7 +286,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                     "poll" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { (0 until maxOf(3, poll.size)).forEach { i -> TeaField(poll.getOrElse(i) { "" }, { v -> poll = List(maxOf(3, poll.size)) { k -> if (k == i) v else poll.getOrElse(k) { "" } } }, if (i == 0) "問題" else "選項 $i", Modifier.fillMaxWidth()) } }
                     "ask" -> TeaField(poll.firstOrNull().orEmpty(), { poll = listOf(it) }, "想問什麼", Modifier.fillMaxWidth())
                     "count" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { TeaField(poll.getOrElse(0) { "" }, { poll = listOf(it, poll.getOrElse(1) { "" }) }, "在等什麼？", Modifier.fillMaxWidth()); TeaField(poll.getOrElse(1) { "" }, { poll = listOf(poll.getOrElse(0) { "" }, it) }, "日期，例如 2027-04-15", Modifier.fillMaxWidth()) }
-                    "temp" -> Slider(temp, { temp = it; app.everley.lifaos.audio.SoundFx.slide(it / 100f) }, valueRange = 0f..100f, colors = SliderDefaults.colors(thumbColor = p.coral, activeTrackColor = p.coral, inactiveTrackColor = p.surface2))
+                    "temp" -> app.everley.lifaos.ui.components.RoundSlider(temp, { temp = it }, 0f..100f, p.coral, "溫度")
                 }
             } else {
                 Label("在哪裡")

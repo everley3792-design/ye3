@@ -26,8 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -85,6 +83,7 @@ import app.everley.lifaos.ui.components.ToggleRow
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.rememberSnapper
 import app.everley.lifaos.ui.components.snap
+import app.everley.lifaos.ui.components.num
 import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.components.sideScroll
 import app.everley.lifaos.ui.navigation.AppScope
@@ -135,16 +134,32 @@ private fun PriceTool(scope: AppScope, works: List<RecordEntity>) {
     var rush by rememberSaveable { mutableStateOf(false) }
     val q = ArtDesk.quote(hours.toDouble(), level, use, rate, extra, bg, rush)
     val real = works.filter { it.num > 0 && it.num2 > 0 }
+    var deal by remember { mutableStateOf(false) }
+    if (deal) CrudSheet(
+        "變成委託", listOf(
+            FieldSpec.Text("title", "畫什麼", required = true, placeholder = "例如：狐耳旅人全身"), FieldSpec.Text("client", "誰的"), FieldSpec.Number("price", "講好的價錢", max = 9_999_999.0),
+            FieldSpec.Number("dep", "訂金", max = 9_999_999.0, hint = "收到的時候在木板上按一下，錢會自己進罐子"), FieldSpec.Date("due", "什麼時候交"),
+            FieldSpec.Pick("to", "錢進哪裡", listOf(app.everley.lifaos.ui.components.Option(app.everley.lifaos.data.repository.SPLIT_JARS, "照比例分進三個罐子"), app.everley.lifaos.ui.components.Option("", "平常那一罐"))),
+        ),
+        mapOf("title" to "", "client" to "", "price" to q.high, "dep" to (q.high / 2 / 50 * 50), "due" to TimeUtil.today().plusDays(14).toString(), "to" to app.everley.lifaos.data.repository.SPLIT_JARS),
+        onDismiss = { deal = false }, icon = "pin", isNew = true,
+        onSave = { v ->
+            val now = TimeUtil.nowIso()
+            val b = BountyEntity(TimeUtil.newId("bt"), v.str("title").trim(), v.str("client").trim(), priceTwd = v.num("price").toLong(), depositTwd = v.num("dep").toLong(), stage = BountyStage.ACCEPTED, due = v.str("due"), accountId = v.str("to"), acceptedAt = now, updatedAt = now, note = "預計 ${"%.1f".format(hours)} 小時")
+            vm.put(b, "「${b.title}」釘在木板上了", "pin"); scope.open("bounty"); null
+        },
+    )
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LifaCard(accent = p.star) {
             Text("建議報價", style = MaterialTheme.typography.labelLarge, color = p.ink2)
             Text("${GameMath.formatNt(q.low.toLong())} ～ ${GameMath.formatNt(q.high.toLong())}", style = MaterialTheme.typography.headlineMedium, color = p.ink)
             q.steps.forEach { Text("・$it", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 3.dp)) }
             Text("低的那個是底價，再低就等於送畫。", style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.padding(top = 8.dp))
+            NookButton("對方答應了，變成委託", { deal = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "pin", big = true)
         }
         LifaCard {
             Text("大概畫 ${"%.1f".format(hours)} 小時", style = MaterialTheme.typography.titleSmall, color = p.ink)
-            Slider(hours, { hours = (it * 2).toInt() / 2f; app.everley.lifaos.audio.SoundFx.slide(it / 40f) }, valueRange = 0.5f..40f, colors = SliderDefaults.colors(thumbColor = p.sakura, activeTrackColor = p.sakura))
+            app.everley.lifaos.ui.components.RoundSlider(hours, { hours = it }, 0.5f..40f, p.sakura, "預計幾小時", step = 0.5f)
             Text("複雜度", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
             Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("很簡單", "普通", "有細節", "很多細節", "爆炸多").forEachIndexed { i, n -> Chip(n, level == i + 1, { level = i + 1 }) } }
             Text("用途", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))

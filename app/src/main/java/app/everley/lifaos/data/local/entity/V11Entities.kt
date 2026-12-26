@@ -60,6 +60,7 @@ object Rec {
     // 13.1 今天和現實覆寫
     const val TODO = "todo"             // 今天要順手做的小事（data：day 哪一天、time 幾點）
     const val COMBO = "combo"           // 覆寫的組合（data：ids）
+    const val PIN = "pin"               // 釘選（refId 是商品 id）
     const val BILL = "bill"             // 固定支出，一筆一筆
     const val PLAN = "plan"             // 前一晚先放好的三件（id 是 plan_日期，data：q 是任務 id）
 }

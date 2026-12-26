@@ -22,8 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -127,7 +125,7 @@ private fun WeeklyBody(scope: AppScope) {
                     Text("昨晚睡了 %.1f 小時".format(sleep), style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f))
                     if (today.sleep != null) Text("記好了", style = MaterialTheme.typography.labelSmall, color = p.inkOf(p.leaf))
                 }
-                Slider(sleep, { sleep = (it * 2).toInt() / 2f; app.everley.lifaos.audio.SoundFx.slide(it / 14f) }, valueRange = 0f..14f, colors = SliderDefaults.colors(thumbColor = p.indigo, activeTrackColor = p.indigo), onValueChangeFinished = { vm.exec { logSleep(TimeUtil.today(), sleep.toDouble(), q) } })
+                app.everley.lifaos.ui.components.RoundSlider(sleep, { sleep = it }, 0f..14f, p.indigo, "睡了幾小時", step = 0.5f) { vm.exec { logSleep(TimeUtil.today(), sleep.toDouble(), q) } }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(1 to "很難睡", 2 to "普通", 3 to "睡得好").forEach { (k, n) -> Chip(n, q == k, { q = k; vm.exec { logSleep(TimeUtil.today(), sleep.toDouble(), k) } }) } }
                 Text("心情", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                 MOOD_PICK.chunked(2).forEach { pair -> Row(Modifier.padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pair.forEach { m -> PillToggle(m[0], today.moodName == m[0], { vm.save(JournalEntity(id = TimeUtil.newId("jn"), at = TimeUtil.nowIso(), mood = m[0], moodLevel = m[3].toInt(), genderFlow = vm.player.value.genderImageId, updatedAt = TimeUtil.nowIso())) }, Modifier.weight(1f), icon = m[1], accent = hexColor(m[2])) } } }

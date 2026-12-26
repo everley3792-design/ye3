@@ -80,7 +80,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** 低電量的日子首頁只留這幾種。 */
-private val MUST = setOf(DayKind.MED, DayKind.VISIT, DayKind.CHORES)
+private val MUST = setOf(DayKind.MED, DayKind.STOCK, DayKind.VISIT, DayKind.CHORES)
 
 /** 目前畫面上的那一份：打了勾的先留在原地亮一下，再排到上面去。 */
 class DayList(val rows: List<DayItem>, val ready: Boolean, val isDone: (DayItem) -> Boolean, val tick: (DayItem) -> Unit)
@@ -162,7 +162,7 @@ fun DayRow(i: DayItem, done: Boolean, now: Boolean, onTick: () -> Unit, onLater:
 
 /** 左右滑：過了那條線手會震一下，放開才算數；沒過就自己彈回來。 */
 @Composable
-private fun SwipeRow(onRight: (() -> Unit)?, onLeft: (() -> Unit)?, content: @Composable () -> Unit) {
+internal fun SwipeRow(onRight: (() -> Unit)?, onLeft: (() -> Unit)?, round: androidx.compose.ui.unit.Dp = 30.dp, content: @Composable () -> Unit) {
     if (onRight == null && onLeft == null) { content(); return }
     val p = LifaTheme.colors
     val ctx = LocalContext.current
@@ -174,7 +174,7 @@ private fun SwipeRow(onRight: (() -> Unit)?, onLeft: (() -> Unit)?, content: @Co
     LaunchedEffect(past) { if (past) { Haptics.stamp(ctx); SoundFx.play(Cue.STEP, gain = 0.6f) } }
     val right by rememberUpdatedState(onRight)
     val left by rememberUpdatedState(onLeft)
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(round))) {
         if (side != 0) {
             val c = if (side > 0) p.leaf else p.ice
             Row(Modifier.matchParentSize().background(p.mix(c, if (past) 0.62f else 0.28f)).padding(horizontal = 20.dp), horizontalArrangement = if (side > 0) Arrangement.Start else Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
@@ -183,7 +183,7 @@ private fun SwipeRow(onRight: (() -> Unit)?, onLeft: (() -> Unit)?, content: @Co
             }
         }
         Box(
-            Modifier.graphicsLayer { translationX = x.value }.clip(RoundedCornerShape(30.dp)).background(if (side != 0) p.surface else Color.Transparent).draggable(
+            Modifier.graphicsLayer { translationX = x.value }.clip(RoundedCornerShape(round)).background(if (side != 0) p.surface else Color.Transparent).draggable(
                 rememberDraggableState { dx -> co.launch { val to = x.value + dx; x.snapTo(if (to > 0 && right == null || to < 0 && left == null) 0f else to) } }, Orientation.Horizontal,
                 onDragStopped = { v ->
                     val go = if (x.value > far || x.value > far * 0.4f && v > 1800f) right else if (x.value < -far || x.value < -far * 0.4f && v < -1800f) left else null

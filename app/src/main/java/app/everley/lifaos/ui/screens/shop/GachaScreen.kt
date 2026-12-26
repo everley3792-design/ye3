@@ -93,7 +93,9 @@ fun GachaScreen(scope: AppScope) {
     var editMachine by remember { mutableStateOf<GachaMachineEntity?>(null) }
     var newMachine by remember { mutableStateOf(false) }
     var showPool by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) { vm.pullResults.collect { result = it } }
+    val quick = !LifaTheme.motion.enabled
+    // 先看它轉完那一圈，蛋才掉下來
+    LaunchedEffect(quick) { vm.pullResults.collect { if (!quick) kotlinx.coroutines.delay(640); result = it } }
 
     val m = machines.firstOrNull { it.id == sel } ?: machines.firstOrNull()
     val pool = prizes.filter { it.machineId == m?.id }
@@ -144,8 +146,8 @@ fun GachaScreen(scope: AppScope) {
                     Text("第 $pityEvery 次之前一定會遇到 ${mc.pityRarity} 以上，次數會留著，不用急・每抽 $costText" + (if (freeTotal > 0) "・今日免費剩 $freeLeft 次" else ""), style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton(if (freeLeft > 0) "免費抽 1 次" else "抽 1 次", { turns++; vm.pull(mc.id, 1) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "gacha", big = true, cue = app.everley.lifaos.audio.Cue.TAP)
-                        if (mc.costType != "free") NookButton("抽 10 次", { turns += 3; vm.pull(mc.id, 10) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "sparkle", big = true, cue = app.everley.lifaos.audio.Cue.TAP)
+                        NookButton(if (freeLeft > 0) "免費抽 1 次" else "抽 1 次", { turns++; vm.pull(mc.id, 1) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "gacha", big = true, cue = if (freeLeft > 0) app.everley.lifaos.audio.Cue.TAP else if (mc.costType == "bells") app.everley.lifaos.audio.Cue.COIN_OUT else app.everley.lifaos.audio.Cue.TICKET)
+                        if (mc.costType != "free") NookButton("抽 10 次", { turns += 3; vm.pull(mc.id, 10) }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "sparkle", big = true, cue = if (mc.costType == "bells") app.everley.lifaos.audio.Cue.COIN_OUT else app.everley.lifaos.audio.Cue.TICKET)
                     }
                 }
             }
@@ -235,7 +237,7 @@ private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
     
     var opened by remember { mutableStateOf(!motion.enabled) }
     if (!opened) {
-        CapsuleStage(hexColor(rarityColorHex(listOf("N", "R", "SR", "SSR")[best])), best) { opened = true }
+        CapsuleStage(best) { opened = true }
         return
     }
     LaunchedEffect(Unit) { pop.animateTo(1f, tween(motion.ms(320))) }
@@ -279,32 +281,49 @@ private fun PullResultDialog(r: PullOutcome.Pulled, onDismiss: () -> Unit) {
     }
 }
 
-/** 膠囊落下、晃三下、打開。點一下可以直接跳過。 */
+/**
+ * 膠囊落下、搖幾下、打開。
+ * 每搖一下就往上亮一級顏色；越稀有搖得越多下，最好的那種會先安靜一下才打開。點一下直接打開。
+ */
 @Composable
-private fun CapsuleStage(color: androidx.compose.ui.graphics.Color, best: Int, onOpen: () -> Unit) {
+private fun CapsuleStage(best: Int, onOpen: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val drop = remember { Animatable(0f) }
+    val tilt = remember { Animatable(0f) }
     val open = remember { Animatable(0f) }
+    var level by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val shell by androidx.compose.animation.animateColorAsState(if (level == 0) androidx.compose.ui.graphics.Color(0xFFFFF3D2) else hexColor(rarityColorHex(listOf("N", "R", "SR", "SSR")[level - 1])), tween(260), label = "shell")
+    val calm = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.35f, stiffness = 900f)
     LaunchedEffect(Unit) {
-        drop.animateTo(1f, tween(520, easing = androidx.compose.animation.core.FastOutLinearInEasing))
-        app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.DROP)
-        drop.animateTo(2f, tween(if (best >= 2) 900 else 560, easing = androidx.compose.animation.core.LinearEasing))
-        open.animateTo(1f, tween(300))
+        drop.animateTo(1f, tween(460, easing = androidx.compose.animation.core.FastOutLinearInEasing))
+        app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.DROP); app.everley.lifaos.audio.Haptics.stamp(ctx)
+        kotlinx.coroutines.delay(380)
+        for (i in 0..best) {
+            level = i + 1
+            app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.STEP, rate = 1f + i * 0.13f); app.everley.lifaos.audio.Haptics.tick(ctx)
+            tilt.animateTo(if (i % 2 == 0) 15f else -15f, tween(110)); tilt.animateTo(0f, calm)
+            kotlinx.coroutines.delay(140L + 70L * i)
+        }
+        // 最稀有的：整個安靜下來，再打開
+        if (best == 3) kotlinx.coroutines.delay(900) else if (best == 2) kotlinx.coroutines.delay(420)
+        open.animateTo(1f, tween(260))
         onOpen()
     }
     app.everley.lifaos.ui.components.StageOverlay(onOpen) {
-        Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
-            if (best >= 2) Sparkles(Modifier.size(220.dp), color = color)
+        Box(Modifier.size(260.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(230.dp).graphicsLayer { val k = 0.7f + level * 0.1f + open.value * 0.5f; scaleX = k; scaleY = k; alpha = if (level == 0) 0f else (1f - open.value) }.clip(CircleShape).background(shell.copy(alpha = 0.24f)))
+            if (level >= 3) Sparkles(Modifier.size(250.dp), color = shell)
             Column(Modifier.graphicsLayer {
-                val d = drop.value
-                translationY = if (d < 1f) -(1f - d) * 420.dp.toPx() else 0f
-                rotationZ = if (d in 1f..1.99f) kotlin.math.sin((d - 1f) * 19f) * 16f else 0f
+                translationY = -(1f - drop.value) * 460.dp.toPx()
+                rotationZ = tilt.value
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                 scaleX = 1f + open.value * 0.25f; scaleY = scaleX; alpha = 1f - open.value * 0.7f
             }) {
-                Box(Modifier.size(130.dp, 65.dp).graphicsLayer { translationY = -open.value * 60.dp.toPx() }.clip(RoundedCornerShape(topStart = 65.dp, topEnd = 65.dp)).background(color))
+                Box(Modifier.size(130.dp, 65.dp).graphicsLayer { translationY = -open.value * 60.dp.toPx() }.clip(RoundedCornerShape(topStart = 65.dp, topEnd = 65.dp)).background(shell))
                 Box(Modifier.size(130.dp, 65.dp).graphicsLayer { translationY = open.value * 60.dp.toPx() }.clip(RoundedCornerShape(bottomStart = 65.dp, bottomEnd = 65.dp)).background(androidx.compose.ui.graphics.Color.White))
             }
         }
-        Text("叩咚！", style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White)
+        Text(if (level == 0) "叩咚！" else "…", style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White)
     }
 }
 

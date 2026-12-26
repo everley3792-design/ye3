@@ -135,9 +135,7 @@ fun GuildScreen(scope: AppScope) {
 
     Column {
         ScreenList {
-            item { EnergyCard(vm, prefs.energy) }
             item { ChoiceChipRow(tierOptions, tab, { tab = it }) }
-            if (player.resonanceToday() == null && tab != TAB_LATER && tab != QuestTier.FATE) item { ResonancePicker(vm) }
             when (tab) {
                 TAB_CHAINS -> chainSection(quests, chains, locks, vm) { editing = it }
                 QuestTier.FATE -> fateSection(vm, fates, activeFate, player.fateNextAt, player.stats["fatesDone"] ?: 0, { newFate = true }) { editFate = it }
@@ -166,7 +164,6 @@ fun GuildScreen(scope: AppScope) {
                     val open = inTier.filter { it.status == QuestStatus.OPEN && it.id !in locks }
                     val locked = inTier.filter { it.status == QuestStatus.OPEN && it.id in locks }
                     val done = inTier.filter { it.status == QuestStatus.DONE }
-                    item { TierHeader(tab, scope) }
                     // 一次只放三件在眼前，其他的收在「還想看」裡
                     val few = open.size > 4
                     val doneToday = if (tab == QuestTier.DAILY) done.count { it.doneAt.startsWith(TimeUtil.todayKey()) } else 0
@@ -194,17 +191,22 @@ fun GuildScreen(scope: AppScope) {
                     }
                     (if (more) spun else spun.take(slots)).forEach { q ->
                         item(key = q.id) {
-                            QuestCard(
+                            // 往右滑是蓋章，往左滑是改天，五秒內可以復原
+                            app.everley.lifaos.ui.screens.today.SwipeRow({ vm.completeQuest(q.id) }, { vm.laterQuest(q.id) }, 26.dp) { QuestCard(
                                 q, skills, player, null, onStamp = { vm.completeQuest(q.id) }, onLater = { vm.laterQuest(q.id) }, onToggleSub = { vm.toggleSubtask(q.id, it) }, onEdit = { editing = q },
                                 chainName = chains.firstOrNull { it.id == q.chainId }?.name, recommended = if (q.id in recIds) recLabel else null,
                                 onStarter = { vm.startStarter(q.id); scope.open("timers") }, dropName = fragments.firstOrNull { it.id == q.dropFragmentId }?.name,
-                            )
+                            ) }
                         }
                     }
                     if (rest.isNotEmpty()) item(key = "more") {
                         app.everley.lifaos.ui.components.ListRow(if (more) "收回去，只看三件" else "還想看（${rest.size} 件）", subtitle = if (more) "" else "沒看也沒關係，它們不會過期", icon = "basket", onClick = { more = !more })
                     }
                     item { app.everley.lifaos.ui.components.AddTile("新增${QuestTier.label(tab)}", { ask() }) }
+                    // 電量、共鳴、寶箱排在今天要做的下面
+                    item(key = "energy") { EnergyCard(vm, prefs.energy) }
+                    if (player.resonanceToday() == null) item(key = "resonance") { ResonancePicker(vm) }
+                    item(key = "tier_head") { TierHeader(tab, scope) }
                     if (done.isNotEmpty()) {
                         item { SectionHeader("已蓋章 ${done.size}") { Text("點圓圈可以取消", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink3) } }
                         done.forEach { q -> item(key = q.id) { DoneQuestRow(q, onUndo = { vm.undoQuest(q.id) }, onEdit = { editing = q }) } }

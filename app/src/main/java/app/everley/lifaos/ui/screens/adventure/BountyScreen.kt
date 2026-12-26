@@ -196,7 +196,7 @@ private fun BountyEditor(vm: LifaViewModel, b: BountyEntity?, onClose: () -> Uni
             FieldSpec.Text("platform", "平台", placeholder = "賣貨便、duidui……"),
             FieldSpec.Number("priceTwd", "總價（台幣）", max = 1_000_000.0), FieldSpec.Number("depositTwd", "定金（台幣）", max = 1_000_000.0),
             FieldSpec.Toggle("depositPaid", "定金已收"), FieldSpec.Date("due", "希望交件日"),
-            FieldSpec.Pick("accountId", "入帳帳戶", listOf(Option("", "預設帳戶")) + accounts.map { Option(it.id, it.name) }),
+            FieldSpec.Pick("accountId", "入帳帳戶", listOf(Option("", "預設帳戶"), Option(app.everley.lifaos.data.repository.SPLIT_JARS, "照比例分進三個罐子")) + accounts.map { Option(it.id, it.name) }),
             FieldSpec.Number("rewardBells", "獎勵鈴錢", max = 99_999.0), FieldSpec.Number("rewardTickets", "獎勵扭蛋券", max = 99.0), FieldSpec.Number("rewardSeals", "獎勵星輝印章", max = 99.0),
             FieldSpec.Text("note", "備註", multiline = true),
         ),

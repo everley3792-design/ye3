@@ -52,6 +52,8 @@ import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.ChipOption
 import app.everley.lifaos.ui.components.ChoiceChipRow
 import app.everley.lifaos.ui.components.CrudSheet
+import app.everley.lifaos.ui.components.DatePick
+import app.everley.lifaos.ui.components.RoundKey
 import app.everley.lifaos.ui.components.FieldSpec
 import app.everley.lifaos.ui.components.LifaIcon
 import app.everley.lifaos.ui.components.LifaMessenger
@@ -96,6 +98,7 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
     var note by rememberSaveable { mutableStateOf("") }
     var ago by rememberSaveable { mutableStateOf(0L) }
     var picked by rememberSaveable { mutableStateOf("") }
+    var picking by remember { mutableStateOf(false) }
     var more by rememberSaveable { mutableStateOf(false) }
     var home by rememberSaveable { mutableStateOf(false) }
     var acc by rememberSaveable { mutableStateOf("") }
@@ -123,6 +126,7 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
         clear()
     }
 
+    if (picking) DatePick(day, { picking = false }, "哪一天的？", max = today) { picked = if (it == today) "" else it.toString() }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(12.dp)) {
         SegTabs(listOf(ChipOption(TxType.EXPENSE, "花掉"), ChipOption(TxType.INCOME, "收到"), ChipOption(TxType.TRANSFER, "搬罐子")), type, { type = it })
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).defaultMinSize(minHeight = 74.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -139,15 +143,15 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf(listOf("1", "2", "3", "⌫"), listOf("4", "5", "6", "+"), listOf("7", "8", "9", "00")).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { k -> PadKey(k, Modifier.weight(1f)) { key(k) } } } }
+            listOf(listOf("1", "2", "3", "⌫"), listOf("4", "5", "6", "+"), listOf("7", "8", "9", "00")).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { k -> RoundKey(k, Modifier.weight(1f), bg = p.cream2) { key(k) } } } }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                PadKey("0", Modifier.weight(1f)) { key("0") }
-                PadKey(when { picked.isNotBlank() -> "${day.monthValue}/${day.dayOfMonth}"; ago == 1L -> "昨天"; else -> "今天" }, Modifier.weight(1.5f), small = true, on = day != today) {
+                RoundKey("0", Modifier.weight(1f), bg = p.cream2) { key("0") }
+                RoundKey(when { picked.isNotBlank() -> "${day.monthValue}/${day.dayOfMonth}"; ago == 1L -> "昨天"; else -> "今天" }, Modifier.weight(1.5f), small = true, on = day != today) {
                     // 今天 → 昨天 → 選一天 → 今天
                     SoundFx.play(Cue.TURN)
-                    if (picked.isNotBlank()) { picked = ""; ago = 0 } else if (ago == 0L) ago = 1 else { ago = 0; android.app.DatePickerDialog(ctx, { _, y, m, d -> picked = LocalDate.of(y, m + 1, d).toString() }, day.year, day.monthValue - 1, day.dayOfMonth).apply { datePicker.maxDate = System.currentTimeMillis() }.show() }
+                    if (picked.isNotBlank()) { picked = ""; ago = 0 } else if (ago == 0L) ago = 1 else { ago = 0; picking = true }
                 }
-                PadKey(if (more) "收起來" else "備註…", Modifier.weight(1.5f), small = true, on = more) { SoundFx.play(Cue.TURN); more = !more }
+                RoundKey(if (more) "收起來" else "備註…", Modifier.weight(1.5f), small = true, on = more) { SoundFx.play(Cue.TURN); more = !more }
             }
         }
         if (more) Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -193,15 +197,6 @@ private fun MoveRow(vm: LifaViewModel, accounts: List<AccountEntity>, n: Long, o
             from = ""; to = ""; onDone()
         }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.LEAF, icon = "check", enabled = n > 0 && from.isNotBlank() && to.isNotBlank() && from != to)
     }
-}
-
-@Composable
-private fun PadKey(k: String, modifier: Modifier, small: Boolean = false, on: Boolean = false, onClick: () -> Unit) {
-    val p = LifaTheme.colors
-    Box(
-        modifier.height(56.dp).clip(RoundedCornerShape(22.dp)).background(if (on) p.mix(p.star, 0.4f) else if (k == "⌫" || k == "+") p.mix(p.wood, 0.2f) else p.cream2).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = when (k) { "⌫" -> "刪一格"; "+" -> "加"; else -> k } },
-        contentAlignment = Alignment.Center,
-    ) { Text(k, style = if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall, color = p.ink) }
 }
 
 // ───────────────────────────── 固定支出 ─────────────────────────────

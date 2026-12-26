@@ -80,9 +80,8 @@ import app.everley.lifaos.ui.components.Option
 import app.everley.lifaos.ui.components.Pic
 import app.everley.lifaos.ui.components.PicStore
 import app.everley.lifaos.ui.components.SectionHeader
-import app.everley.lifaos.ui.components.SketchCanvas
 import app.everley.lifaos.ui.components.SketchState
-import app.everley.lifaos.ui.components.SketchTools
+import app.everley.lifaos.ui.components.FullSketch
 import app.everley.lifaos.ui.components.TagChip
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.num
@@ -220,6 +219,7 @@ fun PracticeScreen(scope: AppScope) {
     val q = remember(skip) { ArtDesk.prompt(TimeUtil.today().toEpochDay(), skip) }
     val st = remember { SketchState() }
     var busy by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf(false) }
     val month = logs.filter { TimeUtil.dateOf(it.at)?.month == TimeUtil.today().month }
     fun keep(asArt: Boolean) {
         if (busy) return
@@ -237,6 +237,10 @@ fun PracticeScreen(scope: AppScope) {
             SoundFx.play(Cue.STAMP); st.clear(); skip++; busy = false
         }
     }
+    if (open) FullSketch(
+        st, q.name, q.lines.mapIndexed { i, l -> "${i + 1}. $l" }.joinToString("\n"), Color(0xFFFFFDF4), if (st.count < 3) "再 ${3 - st.count} 條" else "畫好了",
+        onOk = { if (st.count < 3) LifaMessenger.banner("再 ${3 - st.count} 條就好", "三條線", "brush") else open = false }, onClose = { open = false }, onStroke = { if (st.count <= 3) SoundFx.step(st.count) },
+    ) { Text(q.lines.getOrNull(st.count) ?: "還想畫的話：${q.more}", style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2) }
     ScreenList(Modifier) {
         item {
             LifaCard(accent = p.orange) {
@@ -253,21 +257,13 @@ fun PracticeScreen(scope: AppScope) {
                         }
                     }
                 }
-                // 按鈕放在畫布上面：畫完不用往下滑，也不會為了找按鈕多畫一條
-                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val left = 3 - st.count
-                    NookButton(if (left > 0) "再 $left 條就好" else "畫好了", { keep(false) }, Modifier.weight(1f), kind = if (left > 0) ButtonKind.SOFT else ButtonKind.LEAF, icon = if (left > 0) "brush" else "check")
-                    if (left <= 0) NookButton("也收進作品", { keep(true) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "palette")
+                NookButton(if (st.count == 0) "攤開紙來畫" else "接著畫（${st.count} 條）", { SoundFx.play(Cue.PAGE); open = true }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "brush", big = true)
+                if (st.count >= 3) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NookButton("畫好了", { keep(false) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "check")
+                    NookButton("也收進作品", { keep(true) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "palette")
                 }
             }
         }
-        item(key = "pad") {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(30.dp)).background(Color(0xFFFFFDF4)).border(3.dp, p.line2, RoundedCornerShape(30.dp))) {
-                if (st.count == 0) Text("直接在這裡畫", style = MaterialTheme.typography.titleMedium, color = Color(0x665B4636), modifier = Modifier.align(Alignment.Center))
-                SketchCanvas(st, Modifier.fillMaxSize()) { if (st.count <= 3) SoundFx.step(st.count) }
-            }
-        }
-        item { SketchTools(st) }
         item { Hint("還想畫的話：${q.more}") }
         item { NookButton("我畫在別的地方，三條畫完了", { vm.act("今天的三條線", "brush") { save(RecordEntity(TimeUtil.newId("pr"), Rec.PRACTICE, title = q.name, num = 3.0, at = TimeUtil.nowIso())); artPractice(10, "三條線") }; skip++ }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST) }
         if (logs.isNotEmpty()) {

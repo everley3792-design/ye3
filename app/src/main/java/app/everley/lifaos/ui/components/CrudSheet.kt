@@ -1,8 +1,6 @@
 // File: app/src/main/java/app/everley/lifaos/ui/components/CrudSheet.kt
 package app.everley.lifaos.ui.components
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -43,12 +40,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.SoundFx
@@ -211,7 +206,6 @@ private fun draftKey(title: String, fields: List<FieldSpec>, initial: FormValues
 @Composable
 private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
     val p = LifaTheme.colors
-    val ctx = LocalContext.current
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = p.sel2, unfocusedBorderColor = p.line2, focusedContainerColor = p.paper, unfocusedContainerColor = p.paper,
         focusedTextColor = p.ink, unfocusedTextColor = p.ink, cursorColor = p.ink, focusedLabelColor = p.ink2, unfocusedLabelColor = p.ink2,
@@ -229,19 +223,19 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
             is FieldSpec.Number -> {
-                var text by remember { mutableStateOf(formatNumber(value, f.decimals)) }
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { t ->
-                        SoundFx.type()
-                        text = t.filter { it.isDigit() || it == '.' || it == '-' }
-                        // 清空就是歸零，不會偷偷留著舊的數字
-                        (text.toDoubleOrNull() ?: if (text.isBlank()) 0.0 else null)?.let { onChange(it.coerceIn(f.min, f.max)) }
-                    },
-                    label = { Text(f.label) }, singleLine = true, shape = RoundedCornerShape(20.dp), colors = fieldColors,
-                    keyboardOptions = KeyboardOptions(keyboardType = if (f.decimals > 0) KeyboardType.Decimal else KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                val n = (value as? Number)?.toDouble() ?: 0.0
+                var open by remember { mutableStateOf(false) }
+                val step = if (f.decimals > 0) 0.5 else 1.0
+                Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 60.dp).clip(RoundedCornerShape(24.dp)).background(p.surface).clickable(role = Role.Button, onClickLabel = "打數字") { open = true }.padding(start = 18.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(f.label, style = MaterialTheme.typography.bodyLarge, color = p.ink2, modifier = Modifier.weight(1f))
+                    // 小數字用加減就好，大的數字才開數字盤
+                    val small = f.max <= 1000
+                    if (small) IconCircleButton("minus", "${f.label}少一點", { if (n > f.min) { SoundFx.play(Cue.TURN); onChange((n - step).coerceAtLeast(f.min)) } }, background = p.cream2)
+                    Text(formatNumber(n, f.decimals).ifBlank { "0" }, style = MaterialTheme.typography.headlineSmall, color = p.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(horizontal = 10.dp).defaultMinSize(minWidth = 44.dp))
+                    if (small) IconCircleButton("plus", "${f.label}多一點", { if (n < f.max) { SoundFx.play(Cue.TURN); onChange((n + step).coerceAtMost(f.max)) } }, background = p.cream2)
+                    else LifaIcon("edit", null, Modifier.padding(end = 10.dp), size = 18.dp, tint = p.ink3)
+                }
+                if (open) NumberPick(f.label, n, f.decimals, f.min, f.max, { open = false }) { onChange(it) }
             }
             is FieldSpec.Toggle -> ToggleRow(f.label, value as? Boolean ?: false, { onChange(it) }, subtitle = f.hint)
             is FieldSpec.Pick -> {
@@ -300,16 +294,16 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
             is FieldSpec.Date -> {
                 val cur = value as? String ?: ""
                 val d = runCatching { LocalDate.parse(cur) }.getOrNull() ?: LocalDate.now()
-                PickerRow(if (cur.isEmpty()) "選一天" else cur, "calendar") {
-                    DatePickerDialog(ctx, { _, y, m, day -> onChange(LocalDate.of(y, m + 1, day).toString()) }, d.year, d.monthValue - 1, d.dayOfMonth).show()
-                }
+                var open by remember { mutableStateOf(false) }
+                PickerRow(if (cur.isEmpty()) "選一天" else "${d.year} 年 ${d.monthValue} 月 ${d.dayOfMonth} 日・週${"一二三四五六日"[d.dayOfWeek.value - 1]}", "calendar", if (cur.isEmpty()) null else ({ onChange("") })) { open = true }
+                if (open) DatePick(d, { open = false }, f.label) { onChange(it.toString()) }
             }
             is FieldSpec.Time -> {
                 val cur = value as? String ?: ""
                 val t = runCatching { LocalTime.parse(cur) }.getOrNull() ?: LocalTime.of(9, 0)
-                PickerRow(if (cur.isEmpty()) "選時間" else cur, "clock") {
-                    TimePickerDialog(ctx, { _, h, m -> onChange("%02d:%02d".format(h, m)) }, t.hour, t.minute, true).show()
-                }
+                var open by remember { mutableStateOf(false) }
+                PickerRow(if (cur.isEmpty()) "選時間" else cur, "clock", if (cur.isEmpty()) null else ({ onChange("") })) { open = true }
+                if (open) TimePick(t, { open = false }, f.label) { onChange("%02d:%02d".format(it.hour, it.minute)) }
             }
         }
         if (f.hint.isNotEmpty() && f !is FieldSpec.Toggle) Text(f.hint, style = MaterialTheme.typography.bodySmall, color = p.ink3, modifier = Modifier.padding(top = 4.dp, start = 4.dp))
@@ -317,16 +311,17 @@ private fun FieldEditor(f: FieldSpec, value: Any?, onChange: (Any?) -> Unit) {
 }
 
 @Composable
-private fun PickerRow(text: String, icon: String, onClick: () -> Unit) {
+private fun PickerRow(text: String, icon: String, onClear: (() -> Unit)? = null, onClick: () -> Unit) {
     val p = LifaTheme.colors
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clip(RoundedCornerShape(18.dp)).background(p.surface).border(1.dp, p.line, RoundedCornerShape(18.dp))
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clip(RoundedCornerShape(24.dp)).background(p.surface)
+            .clickable(role = Role.Button, onClick = onClick).padding(start = 18.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LifaIcon(icon, null, size = 20.dp, tint = p.ink2)
         Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = p.ink)
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f))
+        if (onClear != null) LifaIcon("x", "不選了", Modifier.clip(CircleShape).clickable { SoundFx.play(Cue.UNCHECK); onClear() }.padding(12.dp), size = 14.dp, tint = p.ink3)
     }
 }
 

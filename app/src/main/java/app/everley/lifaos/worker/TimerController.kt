@@ -125,8 +125,15 @@ object TimerController {
     fun startPomodoro(context: Context, workMin: Int, breakMin: Int, rounds: Int, questId: String = "", label: String = "") {
         val now = System.currentTimeMillis()
         val w = workMin.coerceIn(1, 240)
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("last", listOf(w, breakMin.coerceIn(0, 120), rounds.coerceIn(1, 12), questId, label.replace("|", " ")).joinToString("|")).apply()
         begin(context, TimerSnapshot(kind = TimerSnapshot.KIND_POMODORO, label = label, totalMs = w * 60_000L, endAtMs = now + w * 60_000L, startedAtMs = now,
             questId = questId, workMin = w, breakMin = breakMin.coerceIn(0, 120), rounds = rounds.coerceIn(1, 12)))
+    }
+
+    /** 上一次專注用的那一組。 */
+    class Last(val work: Int, val rest: Int, val rounds: Int, val quest: String, val label: String)
+    fun last(context: Context): Last? = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("last", null)?.split("|", limit = 5)?.let { l ->
+        if (l.size < 5) null else Last(l[0].toIntOrNull() ?: return null, l[1].toIntOrNull() ?: 5, l[2].toIntOrNull() ?: 1, l[3], l[4])
     }
 
     fun startLife(context: Context, label: String, minutes: Int) {

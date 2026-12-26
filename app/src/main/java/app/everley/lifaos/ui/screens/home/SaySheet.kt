@@ -66,7 +66,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /** 從哪裡打開「記一下」：首頁什麼都收；日曆只放那一天的行程；任務公會放進那一階。 */
-class SayAsk(val mode: String = "any", val day: LocalDate? = null, val tier: String = QuestTier.DAILY, /** 完整的表單（把聽懂的帶過去） */ val onMore: ((Said) -> Unit)? = null)
+class SayAsk(val mode: String = "any", val day: LocalDate? = null, /** 按住哪個時間叫出來的 */ val time: java.time.LocalTime? = null, val tier: String = QuestTier.DAILY, /** 完整的表單（把聽懂的帶過去） */ val onMore: ((Said) -> Unit)? = null)
 
 object SayBox {
     val now = MutableStateFlow<SayAsk?>(null)
@@ -86,7 +86,7 @@ private fun shape(h: Said, raw: String, ask: SayAsk, forced: SaidKind?): Said {
     var s = h
     val kind = forced ?: if (ask.mode == "event" && h.kind in setOf(SaidKind.TODO, SaidKind.SPEND, SaidKind.EARN, SaidKind.DONE)) SaidKind.EVENT else h.kind
     if (kind != h.kind) s = s.copy(kind = kind, title = if (h.amount > 0 && kind != SaidKind.SPEND && kind != SaidKind.EARN) raw.trim() else h.title)
-    if (kind == SaidKind.EVENT || kind == SaidKind.VISIT) s = s.copy(date = s.date ?: ask.day ?: today)
+    if (kind == SaidKind.EVENT || kind == SaidKind.VISIT) s = s.copy(date = s.date ?: ask.day ?: today, time = s.time ?: ask.time)
     if (kind == SaidKind.REMIND || kind == SaidKind.MED) {
         val t = s.time ?: LocalTime.now().plusHours(1).withSecond(0).withNano(0)
         s = s.copy(time = t, date = s.date ?: if (s.repeat != 0) null else if (t.isAfter(LocalTime.now())) today else today.plusDays(1))
@@ -133,7 +133,7 @@ fun SayHost(vm: LifaViewModel, open: (String) -> Unit) {
 
     TeaSheet({ SayBox.close() }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(when (ask.mode) { "event" -> "放進 ${(ask.day ?: TimeUtil.today()).let { "${it.monthValue}/${it.dayOfMonth}" }}"; "quest" -> "放進任務公會"; else -> "記一下" }, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.weight(1f))
+            Text(when (ask.mode) { "event" -> "放進 ${(ask.day ?: TimeUtil.today()).let { "${it.monthValue}/${it.dayOfMonth}" }}${ask.time?.let { " $it" }.orEmpty()}"; "quest" -> "放進任務公會"; else -> "記一下" }, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.weight(1f))
             ask.onMore?.let { more -> NookButton("寫詳細一點", { val s = said ?: Said("", if (ask.mode == "event") SaidKind.EVENT else SaidKind.TODO, ask.day); text = ""; SayBox.close(); more(s) }, kind = ButtonKind.GHOST, icon = "edit", small = true) }
         }
         TeaField(text, { text = it; forced = null }, if (ask.mode == "quest") "想做什麼，打一句就好" else "打一句就好，日期、時間、錢都聽得懂", Modifier.fillMaxWidth().padding(top = 12.dp).focusRequester(focus), onSend = { send() })

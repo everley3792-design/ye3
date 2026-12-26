@@ -78,9 +78,10 @@ fun TimersScreen(scope: AppScope) {
     val presets by vm.presets.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val noise by NoisePlayer.playing.collectAsStateWithLifecycle()
-    var work by rememberSaveable { mutableIntStateOf(25) }
-    var rest by rememberSaveable { mutableIntStateOf(5) }
-    var rounds by rememberSaveable { mutableIntStateOf(2) }
+    val last = remember(snap.active) { app.everley.lifaos.worker.TimerController.last(vm.getApplication()) }
+    var work by rememberSaveable { mutableIntStateOf(last?.work ?: 25) }
+    var rest by rememberSaveable { mutableIntStateOf(last?.rest ?: 5) }
+    var rounds by rememberSaveable { mutableIntStateOf(last?.rounds ?: 2) }
     var bind by rememberSaveable { mutableStateOf("") }
     val quests by vm.quests.collectAsStateWithLifecycle()
     val locks by vm.locks.collectAsStateWithLifecycle()
@@ -89,7 +90,20 @@ fun TimersScreen(scope: AppScope) {
 
     ScreenList {
         if (snap.active) item { ActiveTimerCard(vm, snap) }
-        else item { StarterCard { vm.startStarter() } }
+        else {
+            last?.let { l ->
+                item(key = "again") {
+                    // 上次那一組排第一顆；綁過的任務還沒做完的話一起接回去
+                    val q = quests.firstOrNull { it.id == l.quest && it.status == app.everley.lifaos.data.local.entity.QuestStatus.OPEN }
+                    LifaCard(accent = p.mint) {
+                        Text(l.label.ifBlank { q?.title ?: "和上次一樣" }, style = MaterialTheme.typography.titleLarge, color = p.ink)
+                        Text("專注 ${l.work} 分" + (if (l.rest > 0) "，休息 ${l.rest} 分" else "") + if (l.rounds > 1) "，${l.rounds} 輪" else "", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+                        NookButton("開始", { vm.startPomodoro(l.work, l.rest, l.rounds, q?.id.orEmpty(), l.label) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "play", big = true)
+                    }
+                }
+            }
+            item { StarterCard { vm.startStarter() } }
+        }
 
         if (!snap.active) {
             item { SectionHeader("番茄鐘") }

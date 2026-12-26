@@ -35,6 +35,7 @@ import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.Option
 import app.everley.lifaos.ui.components.bool
 import app.everley.lifaos.ui.components.list
+import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.AddHeader
@@ -57,6 +58,12 @@ fun RemindScreen(scope: AppScope) {
     val list = vm.rows("rec_remind") { it.recordDao().observeKind(Rec.REMIND) }
     val logs = vm.rows("rec_care") { it.recordDao().observeKind(Rec.CARE) }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
+    var count by remember { mutableStateOf<RecordEntity?>(null) }
+    count?.let { r ->
+        app.everley.lifaos.ui.components.NumberPick("「${r.title}」現在一共有幾顆？", (app.everley.lifaos.data.repository.MedMath.left(r, logs) ?: 0).toDouble(), 0, 0.0, 2000.0, { count = null }) { n ->
+            vm.undoable("${r.title}有 ${n.toInt()} 顆", "pill") { save(r.with("stock" to n.toInt().toString(), "stockAt" to TimeUtil.nowIso()).copy(updatedAt = TimeUtil.nowIso())) }
+        }
+    }
     LaunchedEffect(list) { Reminders.reschedule(ctx) }
     val mute = rememberNotifyOff()
     val today = TimeUtil.today()
@@ -89,6 +96,11 @@ fun RemindScreen(scope: AppScope) {
             }
         }
         val rest = list.filter { it.tag != "visit" && it.tag != "once" }
+        val meds = rest.filter { it.tag == "med" && it.state != "off" }
+        if (meds.isNotEmpty()) {
+            item(key = "stock_h") { AddHeader("藥還剩多少", null) }
+            meds.forEach { r -> item(key = "stock_" + r.id) { StockRow(r, app.everley.lifaos.data.repository.MedMath.left(r, logs), app.everley.lifaos.data.repository.MedMath.days(r, logs, night)) { count = r } } }
+        }
         if (rest.isNotEmpty()) item { AddHeader("所有提醒", null) }
         rest.forEach { r -> item(key = "all_" + r.id) { ListRow(r.title, subtitle = r.d("times").split(',', '\n').filter { it.isNotBlank() }.joinToString("、") + if (r.state == "off") "・先停著" else "", icon = if (r.tag == "med") "pill" else "bell", onClick = { edit = r }) } }
         item { NookButton("排成一頁給醫師", { scope.open("weekly") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "scroll") }
@@ -103,18 +115,34 @@ fun RemindScreen(scope: AppScope) {
             else listOf(
                 FieldSpec.Text("title", "名字", required = true, hint = "寫「晚上那包」這種只有自己懂的也可以"), FieldSpec.Pick("tag", "類型", listOf(Option("med", "吃藥"), Option("other", "其他"))),
                 FieldSpec.Lines("times", "幾點提醒", hint = "一行一個，例如 22:30"), FieldSpec.Chips("days", "哪幾天（不選就是每天）", listOf("一", "二", "三", "四", "五", "六", "日").mapIndexed { i, s -> Option("${i + 1}", s) }),
-                FieldSpec.Text("body", "備註"), FieldSpec.Toggle("off", "先停著"),
+                FieldSpec.Number("per", "一次幾顆（包）", min = 1.0, max = 30.0, hint = "只用來算還剩幾天"), FieldSpec.Text("body", "備註"), FieldSpec.Toggle("off", "先停著"),
             ),
-            mapOf("title" to r.title, "tag" to r.tag, "date" to r.d("date"), "time" to r.d("times").ifBlank { "10:00" }, "times" to r.d("times").split(',', '\n').filter { it.isNotBlank() }.ifEmpty { listOf("22:00") }, "days" to r.d("days").split(',').filter { it.isNotBlank() }, "body" to r.body, "off" to (r.state == "off")),
+            mapOf("title" to r.title, "tag" to r.tag, "date" to r.d("date"), "time" to r.d("times").ifBlank { "10:00" }, "times" to r.d("times").split(',', '\n').filter { it.isNotBlank() }.ifEmpty { listOf("22:00") }, "per" to app.everley.lifaos.data.repository.MedMath.per(r), "days" to r.d("days").split(',').filter { it.isNotBlank() }, "body" to r.body, "off" to (r.state == "off")),
             onDismiss = { edit = null }, icon = if (visit) "calendar" else "pill", isNew = isNew,
             onSave = { v ->
                 val times = if (visit) listOf(v.str("time")) else v.list("times").map { it.trim().replace('：', ':') }
                 if (times.any { t -> runCatching { java.time.LocalTime.parse(t.padStart(5, '0')) }.isFailure }) "時間寫成 22:30 這樣就可以" else {
-                    vm.save(r.copy(title = v.str("title").trim(), tag = if (visit) "visit" else v.str("tag").ifBlank { "med" }, body = v.str("body").trim(), state = if (v.bool("off")) "off" else "").with("times" to times.joinToString(",") { it.padStart(5, '0') }, "days" to if (visit) "" else v.list("days").joinToString(","), "date" to v.str("date")), v.str("title").trim()); null
+                    vm.save(r.copy(title = v.str("title").trim(), tag = if (visit) "visit" else v.str("tag").ifBlank { "med" }, body = v.str("body").trim(), state = if (v.bool("off")) "off" else "").with("per" to if (visit) "" else v.int("per").coerceAtLeast(1).toString()).with("times" to times.joinToString(",") { it.padStart(5, '0') }, "days" to if (visit) "" else v.list("days").joinToString(","), "date" to v.str("date")), v.str("title").trim()); null
                 }
             },
             onDelete = if (isNew) null else ({ vm.delete(r) }),
         )
+    }
+}
+
+/** 一種藥還剩多少：吃一次扣一次。點一下重新數。 */
+@Composable
+private fun StockRow(r: RecordEntity, left: Int?, days: Long?, onClick: () -> Unit) {
+    val p = LifaTheme.colors
+    val low = days != null && days <= app.everley.lifaos.data.repository.MedMath.LOW
+    Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).clip(RoundedCornerShape(30.dp)).background(if (low) p.mix(p.star, 0.3f) else p.surface).padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        LifaIcon("pill", null, size = 30.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink)
+            Text(when { left == null -> "數一次，之後吃一次扣一次"; days == null -> "還有 $left 顆"; days <= 0 -> "剩 $left 顆，今天就不夠了"; else -> "還有 $left 顆，夠 $days 天" }, style = MaterialTheme.typography.bodySmall, color = p.ink2)
+        }
+        NookButton(if (left == null) "數一次" else if (low) "拿到新的了" else "重新數", onClick, kind = if (low) ButtonKind.LEAF else ButtonKind.SOFT, small = true)
     }
 }
 

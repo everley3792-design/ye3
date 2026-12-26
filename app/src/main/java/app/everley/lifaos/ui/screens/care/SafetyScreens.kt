@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -236,7 +234,7 @@ fun BoatScreen(scope: AppScope) {
             item {
                 LifaCard {
                     Text("現在有多想喝？", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                    Slider(level, { level = it; app.everley.lifaos.audio.SoundFx.slide(it / 10f) }, valueRange = 0f..10f, steps = 9, colors = SliderDefaults.colors(thumbColor = p.ice, activeTrackColor = p.ice))
+                    app.everley.lifaos.ui.components.RoundSlider(level, { level = it }, 0f..10f, p.ice, "現在幾分", step = 1f)
                     Row { Text("一點點", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f)); Text("${level.toInt()}", style = MaterialTheme.typography.titleMedium, color = p.ink); Text("很想很想", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End) }
                     Text("剛剛發生了什麼？（可以不選）", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { listOf("無聊", "難過", "焦慮", "生氣", "睡不著", "身邊有酒", "想慶祝", "說不上來").forEach { x -> Chip(x, trigger == x, { trigger = if (trigger == x) "" else x }) } }
@@ -260,7 +258,7 @@ fun BoatScreen(scope: AppScope) {
         } else item {
             LifaCard(accent = p.leaf) {
                 Text("靠岸了。浪現在多高？", style = MaterialTheme.typography.titleLarge, color = p.ink)
-                Slider(end, { end = it; app.everley.lifaos.audio.SoundFx.slide(it / 10f) }, valueRange = 0f..10f, steps = 9, colors = SliderDefaults.colors(thumbColor = p.leaf, activeTrackColor = p.leaf))
+                app.everley.lifaos.ui.components.RoundSlider(end, { end = it }, 0f..10f, p.leaf, "現在幾分", step = 1f)
                 Text("上船時 ${b?.num?.toInt() ?: 0}，現在 ${end.toInt()}", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
                 NookButton("退了，下船", { land("passed") }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "check")
                 NookButton("還在，再坐一趟", { land("still") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "boat")

@@ -21,7 +21,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /** 「今天」裡的一件事是從哪裡來的。 */
-enum class DayKind { EVENT, MED, VISIT, CHORES, QUEST, TODO, DUE, FEED, HER }
+enum class DayKind { EVENT, MED, VISIT, CHORES, QUEST, TODO, DUE, BILL, STOCK, FEED, HER }
 
 data class DayItem(
     val key: String, val kind: DayKind, val ref: String, val icon: String, val title: String, val sub: String = "",
@@ -67,11 +67,18 @@ object DayMath {
     fun build(
         now: LocalDateTime, events: List<CalendarEventEntity>, reminds: List<RecordEntity>, cares: Set<String>, chores: List<RecordEntity>, quests: List<QuestEntity>, locks: Set<String>, energy: EnergyMode,
         plan: RecordEntity?, todos: List<RecordEntity>, bounties: List<BountyEntity>, feeds: List<RecordEntity>, waiting: Int, cells: Map<String, String> = emptyMap(),
+        bills: List<RecordEntity> = emptyList(), logs: List<RecordEntity> = emptyList(),
     ): List<DayItem> {
         val night = if (now.hour < 5) now.toLocalDate().minusDays(1) else now.toLocalDate()
         val out = ArrayList<DayItem>()
         events.filter { GameMath.isDueOn(it, now.toLocalDate()) }.forEach { e ->
             out += DayItem("ev:${e.id}", DayKind.EVENT, e.id, eventIcon(e), e.title, listOf(if (e.endTime.isNotBlank()) "到 ${e.endTime}" else "", e.note).filter { it.isNotBlank() }.joinToString("・"), if (e.allDay) null else time(e.time), e.lastDoneDate == now.toLocalDate().toString(), route = "calendar")
+        }
+        // 毛孩的驅蟲、打針過了幾天還沒做：一直留在這裡，不會因為過了那天就不見
+        events.filter { it.kind == "pet" && (it.repeatDays == 0 || it.repeatDays < 0 || it.repeatDays >= 7) && !GameMath.isDueOn(it, now.toLocalDate()) }.forEach { e ->
+            val back = (1L..21L).firstOrNull { GameMath.isDueOn(e, now.toLocalDate().minusDays(it)) } ?: return@forEach
+            if (e.lastDoneDate == now.toLocalDate().toString()) out += DayItem("ev:${e.id}", DayKind.EVENT, e.id, "paw", e.title, done = true, route = "calendar")
+            else if (e.lastDoneDate < now.toLocalDate().minusDays(back).toString()) out += DayItem("ev:${e.id}", DayKind.EVENT, e.id, "paw", e.title, "$back 天前到的，這幾天找時間", route = "calendar")
         }
         reminds.filter { it.tag != "visit" }.forEach { r ->
             Reminders.awake(r, night).forEach { at -> val k = Reminders.logId(r, at); out += DayItem("md:$k", DayKind.MED, k, if (r.tag == "med") "pill" else "bell", r.title, r.body, at.toLocalTime(), k in cares, route = "remind") }
@@ -100,12 +107,22 @@ object DayMath {
             val n = runCatching { TimeUtil.daysBetween(now.toLocalDate(), LocalDate.parse(b.due.take(10))) }.getOrNull() ?: return@forEach
             if (n in -3..3) out += DayItem("bd:${b.id}", DayKind.DUE, b.id, "brush", "交稿：${b.title}", when { n > 1 -> "還有 $n 天"; n == 1L -> "明天"; n == 0L -> "就是今天"; else -> "晚了一點也沒關係，先說一聲就好" }, act = "看看", route = "bounty")
         }
+        val date = now.toLocalDate()
+        bills.forEach { b ->
+            val n = BillMath.days(b, date)
+            if (BillMath.justPaid(b, date)) out += DayItem("bl:${b.id}", DayKind.BILL, b.id, b.tag.ifBlank { "mail" }, "繳${b.title}", done = true, route = "wallet")
+            else if (BillMath.soon(b, date)) out += DayItem("bl:${b.id}", DayKind.BILL, b.id, b.tag.ifBlank { "mail" }, "繳${b.title}", listOf(if (b.num > 0) GameMath.formatNt(b.num.toLong()) else "", when { n > 1 -> "還有 $n 天"; n == 1L -> "明天"; n == 0L -> "今天"; else -> "過了 ${-n} 天，有空再繳" }).filter { it.isNotBlank() }.joinToString("・"), route = "wallet")
+        }
+        reminds.forEach { r ->
+            val n = MedMath.days(r, logs, night) ?: return@forEach
+            if (n <= MedMath.LOW) out += DayItem("st:${r.id}", DayKind.STOCK, r.id, "pill", if (n <= 0) "${r.title}今天就沒了" else "${r.title}還有 $n 天份", "記得去拿新的", act = "拿到了", route = "remind")
+        }
         feeds.mapNotNull { f -> feedDays(f, now.toLocalDate())?.let { f to it } }.filter { it.second <= 3 }.forEach { (f, n) -> out += DayItem("fd:${f.id}", DayKind.FEED, f.id, "bag", "${f.title}快沒了", if (n <= 0) "今天要補" else "還能吃 $n 天", act = "看看", route = "pets/feed") }
         if (waiting > 0) out += DayItem("her", DayKind.HER, "", "fan", if (waiting == 1) "霖蘅寫了一則給你" else "霖蘅寫了 $waiting 則給你", act = "看看", route = "tea/feed+drafts")
         return sort(out, now.toLocalTime())
     }
 
-    private val ORDER = listOf(DayKind.MED, DayKind.VISIT, DayKind.EVENT, DayKind.CHORES, DayKind.TODO, DayKind.QUEST, DayKind.DUE, DayKind.FEED, DayKind.HER)
+    private val ORDER = listOf(DayKind.MED, DayKind.VISIT, DayKind.EVENT, DayKind.CHORES, DayKind.TODO, DayKind.QUEST, DayKind.STOCK, DayKind.BILL, DayKind.DUE, DayKind.FEED, DayKind.HER)
 
     /** 半夜還沒睡：早上那些不要又排到「晚一點」 */
     private fun place(t: LocalTime, now: LocalTime) = if (now.hour < 5 && t.hour >= 5) t.toSecondOfDay() - 86_400 else if (now.hour >= 5 && t.hour < 5) t.toSecondOfDay() + 86_400 else t.toSecondOfDay()
@@ -128,10 +145,12 @@ object DayMath {
 suspend fun LifaRepository.dayItems(now: LocalDateTime = LocalDateTime.now()): List<DayItem> {
     val rec = db.recordDao()
     val pets = rec.getKind(Rec.PETREC)
+    val cares = rec.getKind(Rec.CARE)
     val tea = db.socialPostDao().getAll().count { it.state == TeaState.DRAFT } + db.socialMessageDao().getAll().count { it.author == TeaWho.HER && !it.seen }
     return DayMath.build(
-        now, db.calendarEventDao().getAll(), rec.getKind(Rec.REMIND), rec.getKind(Rec.CARE).map { it.id }.toSet(), pets.filter { it.tag == "chore" }.sortedBy { it.sortOrder }, db.questDao().getAll(), questLocks().keys, prefs.current().energy,
+        now, db.calendarEventDao().getAll(), rec.getKind(Rec.REMIND), cares.map { it.id }.toSet(), pets.filter { it.tag == "chore" }.sortedBy { it.sortOrder }, db.questDao().getAll(), questLocks().keys, prefs.current().energy,
         rec.getById(planId(now.toLocalDate())), rec.getKind(Rec.TODO), db.bountyDao().getAll(), rec.getKind(Rec.FEED), tea, db.realityOverrideDao().getAll().associate { it.id to it.label },
+        rec.getKind(Rec.BILL), cares,
     )
 }
 
@@ -149,6 +168,7 @@ suspend fun LifaRepository.dayTick(item: DayItem): Gain? = when (item.kind) {
     }
     DayKind.QUEST -> if (item.done) { undoQuest(item.ref); null } else when (val o = completeQuest(item.ref)) { is QuestOutcome.Completed -> o.gain; is QuestOutcome.Progressed -> o.gain; else -> null }
     DayKind.TODO -> todoDone(item.ref)
+    DayKind.BILL -> { billPay(item.ref); null }
     else -> null
 }
 

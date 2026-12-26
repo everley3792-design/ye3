@@ -98,14 +98,6 @@ fun LedgerScreen(scope: AppScope) {
     val ledger by vm.ledger.collectAsStateWithLifecycle()
     val accounts = vm.rows("accounts") { it.accountDao().observeAll() }
     val txs = vm.rows("transactions") { it.transactionDao().observeAll() }
-    var type by rememberSaveable { mutableStateOf(TxType.EXPENSE) }
-    var amount by rememberSaveable { mutableStateOf("") }
-    var note by rememberSaveable { mutableStateOf("") }
-    var cat by rememberSaveable { mutableStateOf(EXPENSE_CATS.first()) }
-    var acc by rememberSaveable { mutableStateOf("") }
-    var toAcc by rememberSaveable { mutableStateOf("") }
-    var mood by rememberSaveable { mutableStateOf(MOODS.first()) }
-    var split by rememberSaveable { mutableStateOf(true) }
     var editTx by remember { mutableStateOf<TransactionEntity?>(null) }
     var editAcc by remember { mutableStateOf<AccountEntity?>(null) }
     var newAcc by remember { mutableStateOf(false) }
@@ -118,20 +110,24 @@ fun LedgerScreen(scope: AppScope) {
     var editLimit by remember { mutableStateOf(false) }
     val bounties = vm.rows("bounties") { it.bountyDao().observeAll() }
     var editCat by remember { mutableStateOf<LedgerCategoryEntity?>(null) }
-    LaunchedEffect(expenseCats, incomeCats, type) { if (type != TxType.TRANSFER && cat !in (if (type == TxType.INCOME) incomeCats else expenseCats)) cat = (if (type == TxType.INCOME) incomeCats else expenseCats).first() }
 
     var q by rememberSaveable { mutableStateOf("") }
     var fType by rememberSaveable { mutableStateOf("all") }
     var fMood by rememberSaveable { mutableStateOf("all") }
-    var logging by rememberSaveable { mutableStateOf(false) }
     val rules by vm.rules.collectAsStateWithLifecycle()
     val pct = accounts.sumOf { it.ratio }
     val budgetNow by vm.budget.collectAsStateWithLifecycle()
-    var home by rememberSaveable { mutableStateOf(false) }
     var fScope by rememberSaveable { mutableStateOf("all") }
     val spentBy = remember(txs) { txs.filter { it.scope != "home" && it.type == TxType.EXPENSE && (TimeUtil.dateOf(it.at) ?: monthStart.minusDays(1)) >= monthStart }.groupBy { it.accountId }.mapValues { e -> e.value.sumOf { it.amount } } }
 
     ScreenList {
+        item(key = "seg") { SegTabs(listOf(ChipOption("log", "記帳"), ChipOption("detail", "圖表"), ChipOption("comm", "接案"), ChipOption("cats", "分類")), seg, { seg = it }) }
+        if (seg == "log") {
+            item(key = "pad") { MoneyPad(vm, accounts, expenseCats, incomeCats) }
+            item(key = "receipt") { ReceiptCard(vm, expenseCats) }
+            item(key = "safe") { SafeSpendCard(vm) }
+            item(key = "bills") { BillsCard(vm, accounts, expenseCats) }
+        }
         item {
             LifaCard(accent = p.star) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,8 +138,7 @@ fun LedgerScreen(scope: AppScope) {
                 Text("不含底線帳戶 ${GameMath.formatNt(ledger.available)}　本月收入 ${GameMath.formatNt(ledger.monthIncome)}・支出 ${GameMath.formatNt(ledger.monthExpense)}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
             }
         }
-        item(key = "safe") { SafeSpendCard(vm) }
-        item(key = "home_money") { HomeMoneyCard(ledger.homeExpense) { seg = "log"; fScope = "home" } }
+        if (seg == "log") item(key = "home_money") { HomeMoneyCard(ledger.homeExpense) { seg = "log"; fScope = "home" } }
         item { SectionHeader("我的小罐子") { Text("分配 $pct%", style = MaterialTheme.typography.labelMedium, color = if (pct == 100) p.ink3 else p.coral) } }
         item {
             Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -151,61 +146,8 @@ fun LedgerScreen(scope: AppScope) {
                 Box(Modifier.size(84.dp, 168.dp).dashedBorder(p.line2, 26.dp).clip(RoundedCornerShape(26.dp)).clickable { newAcc = true }, contentAlignment = Alignment.Center) { LifaIcon("plus", "新增帳戶", size = 26.dp, tint = p.ink3) }
             }
         }
-        item(key = "jars_hint") { JarsHint(vm, accounts) }
-        item { app.everley.lifaos.ui.screens.shop.BudgetCard(vm) }
-        item { SegTabs(listOf(ChipOption("log", "收支"), ChipOption("detail", "圖表"), ChipOption("comm", "接案"), ChipOption("cats", "分類")), seg, { seg = it }, Modifier.padding(top = 4.dp)) }
-        if (seg == "log") item { NookButton(if (logging) "收起記帳卡" else "記一筆", { logging = !logging }, Modifier.fillMaxWidth(), kind = if (logging) ButtonKind.GHOST else ButtonKind.PRIMARY, icon = if (logging) "x" else "plus", big = !logging) }
-        if (seg == "log" && !logging) item(key = "receipt") { ReceiptCard(vm, expenseCats) }
-        if (seg == "log" && logging) item {
-            LifaCard {
-                ChoiceChipRow(listOf(ChipOption(TxType.EXPENSE, "支出", "wallet"), ChipOption(TxType.INCOME, "收入", "bells"), ChipOption(TxType.TRANSFER, "轉帳", "refresh")), type, {
-                    type = it; cat = if (it == TxType.INCOME) incomeCats.first() else expenseCats.first()
-                })
-                OutlinedTextField(amount, { amount = it.filter { c -> c.isDigit() }.take(9) }, Modifier.fillMaxWidth(), label = { Text("金額（台幣）") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("備註") }, singleLine = true)
-                if (type != TxType.TRANSFER) SegTabs(listOf(ChipOption("me", "我的"), ChipOption("home", "家裡的")), if (home) "home" else "me", { home = it == "home" }, Modifier.padding(vertical = 8.dp))
-                if (home && type != TxType.TRANSFER) Hint("只記下來，不會動到你的罐子，也不算進這週花的。")
-                when (type) {
-                    TxType.TRANSFER -> {
-                        Hint("從", Modifier.padding(top = 6.dp))
-                        ChoiceChipRow(accounts.map { ChipOption(it.id, it.name) }, acc, { acc = it })
-                        Hint("到")
-                        ChoiceChipRow(accounts.map { ChipOption(it.id, it.name) }, toAcc, { toAcc = it })
-                    }
-                    TxType.INCOME -> {
-                        ChoiceChipRow(incomeCats.map { ChipOption(it, it) }, cat, { cat = it })
-                        ToggleRow("依比例分到三個帳戶", split, { split = it }, subtitle = accounts.joinToString("・") { "${it.name} ${it.ratio}%" })
-                        if (!split) ChoiceChipRow(accounts.map { ChipOption(it.id, it.name) }, acc, { acc = it })
-                    }
-                    else -> {
-                        ChoiceChipRow(expenseCats.map { ChipOption(it, it) }, cat, { cat = it })
-                        ChoiceChipRow(listOf(ChipOption("", "預設帳戶")) + accounts.map { ChipOption(it.id, it.name) }, acc, { acc = it })
-                        ChoiceChipRow(MOODS.map { ChipOption(it, it) }, mood, { mood = it })
-                        Hint("情緒標籤只是幫你看見模式，沒有對錯。")
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                NookButton("記下來", {
-                    val n = amount.toLongOrNull() ?: 0L
-                    if (n <= 0) { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.NOPE); LifaMessenger.banner("先填金額", "記帳本", "wallet"); return@NookButton }
-                    app.everley.lifaos.audio.SoundFx.play(when (type) { TxType.TRANSFER -> app.everley.lifaos.audio.Cue.JAR; TxType.INCOME -> app.everley.lifaos.audio.Cue.COIN_IN; else -> app.everley.lifaos.audio.Cue.RECEIPT })
-                    val t = type; val c = cat; val a = acc; val to = toAcc; val md = mood; val sp = split; val nt = note.trim()
-                    if (home && t != TxType.TRANSFER) {
-                        vm.exec { save(TransactionEntity(TimeUtil.newId("tx"), t, n, c, note = nt, at = TimeUtil.nowIso(), scope = "home")); LifaMessenger.banner("家裡的 ${GameMath.formatNt(n)}・$c", "記帳本", "home") }
-                    } else when (t) {
-                        TxType.TRANSFER -> if (a.isBlank() || to.isBlank() || a == to) { LifaMessenger.banner("選好「從」和「到」兩個不同的帳戶", "記帳本", "wallet"); return@NookButton }
-                            else vm.exec { transfer(a, to, n, nt.ifBlank { "轉帳" }); LifaMessenger.banner("轉帳 ${GameMath.formatNt(n)}", "記帳本", "refresh") }
-                        TxType.INCOME -> vm.exec { addIncome(n, nt.ifBlank { c }, c, split = sp, accountId = if (sp) "" else a); LifaMessenger.banner("收入 ${GameMath.formatNt(n)} 入帳", "記帳本", "bells") }
-                        else -> vm.exec { addExpense(n, nt, c, a, md); LifaMessenger.banner("記下 ${GameMath.formatNt(n)}・$c", "記帳本", "wallet") }.also {
-                            val from = accounts.firstOrNull { x -> x.id == a }
-                            if (from?.protectedFloor == true) LifaMessenger.say("這筆從「${from.name}」支出。這個帳戶是毛孩和生活的底線，確定是必要的就好，不用自責。", who = "安全底線")
-                            else if (md == "躁期衝動") LifaMessenger.ask("看到你標記了躁期衝動。沒關係，誠實記下來就很棒。要不要把接下來的獎勵先放進冷靜箱？", listOf("開啟冷靜鎖", "先不用"), who = "Lifa") { k -> if (k == 0) vm.exec { vm.prefsStore.setCoolingLock(true); LifaMessenger.banner("冷靜鎖開啟了，它會陪你守住想要的未來", "冷靜箱", "lock") } }
-                        }
-                    }
-                    amount = ""; note = ""; logging = false
-                }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check")
-            }
-        }
+        if (seg == "log") item(key = "jars_hint") { JarsHint(vm, accounts) }
+        if (seg == "log") item { app.everley.lifaos.ui.screens.shop.BudgetCard(vm) }
         if (seg == "cats") {
             item { AddHeader("支出分類 ${expenseCats.size}", { editCat = LedgerCategoryEntity(id = TimeUtil.newId("lc"), kind = "expense", name = "", sortOrder = cats.size) }) }
             item { CatChips(cats.filter { it.kind == "expense" }) { editCat = it } }

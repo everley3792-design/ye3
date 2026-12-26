@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -74,8 +73,11 @@ class SketchState {
     internal val tick = mutableIntStateOf(0)
     internal var box = IntSize.Zero
     val count: Int get() = done.size
-    fun undo() { if (done.isNotEmpty()) done.removeAt(done.lastIndex) }
-    fun clear() { done.clear() }
+    /** 復原掉的，可以再畫回來；畫了新的一筆就算了 */
+    val gone = mutableStateListOf<Ink>()
+    fun undo() { if (done.isNotEmpty()) gone += done.removeAt(done.lastIndex) }
+    fun redo() { if (gone.isNotEmpty()) done += gone.removeAt(gone.lastIndex) }
+    fun clear() { gone.clear(); for (i in done.lastIndex downTo 0) gone += done[i]; done.clear() }
 
     /** 照目前的畫布比例輸出，寬 [w] 像素。 */
     fun render(w: Int, bg: Bitmap?, paper: Color): Bitmap {
@@ -117,7 +119,7 @@ fun SketchCanvas(st: SketchState, modifier: Modifier = Modifier, onStroke: () ->
                     c.consume()
                 }
                 path.lineTo(last.x, last.y)
-                st.done += Ink(path, st.color, st.width); st.live = null; st.tick.intValue++
+                st.done += Ink(path, st.color, st.width); st.gone.clear(); st.live = null; st.tick.intValue++
                 onStroke()
             }
         },
@@ -129,20 +131,44 @@ fun SketchCanvas(st: SketchState, modifier: Modifier = Modifier, onStroke: () ->
     }
 }
 
-val INKS = listOf("#5B4636", "#FFFDF4", "#F08FA8", "#F2A65A", "#FFD65E", "#7CC98A", "#5CC0B4", "#6FA3E8", "#8B7FE0", "#2B2640")
+val INKS = listOf("#5B4636", "#FFFDF4", "#F08FA8", "#F2A65A", "#FFD65E", "#7CC98A", "#5CC0B4", "#6FA3E8", "#8B7FE0", "#2B2640", "#C98A5B", "#F6C9A8", "#A9DDF0", "#E2574C")
 
+/** 顏色、粗細、復原排成兩排，都在大拇指搆得到的地方。 */
 @Composable
 fun SketchTools(st: SketchState, modifier: Modifier = Modifier) {
     val p = LifaTheme.colors
-    Column(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            INKS.forEach { h -> val c = hexColor(h); Box(Modifier.size(32.dp).clip(CircleShape).background(c).border(if (st.color == c) 4.dp else 1.dp, if (st.color == c) p.sel2 else p.line2, CircleShape).clickable { SoundFx.play(Cue.TAP); st.color = c }) }
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(34.dp)).background(p.surface).padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.sideScroll().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            INKS.forEach { h ->
+                val c = hexColor(h); val on = st.color == c
+                Box(Modifier.size(42.dp).clip(CircleShape).background(if (on) p.sel2 else p.line2).clickable(onClickLabel = "換這個顏色") { SoundFx.play(Cue.TAP); st.color = c }.padding(if (on) 5.dp else 2.dp).clip(CircleShape).background(c))
+            }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { Box(Modifier.size((6 + st.width * 420).dp.coerceAtMost(32.dp)).clip(CircleShape).background(st.color)) }
-            Slider(st.width, { st.width = it }, Modifier.weight(1f), valueRange = 0.004f..0.06f, colors = SliderDefaults.colors(thumbColor = p.star, activeTrackColor = p.star, inactiveTrackColor = p.line2))
-            IconCircleButton("back", "復原一筆", { st.undo() }, size = 42.dp)
-            IconCircleButton("x", "全部擦掉", { st.clear() }, Modifier.padding(start = 6.dp), size = 42.dp)
+        Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) { Box(Modifier.size((6 + st.width * 480).dp.coerceAtMost(36.dp)).clip(CircleShape).background(st.color).border(1.dp, p.line2, CircleShape)) }
+            RoundSlider(st.width, { st.width = it }, 0.004f..0.06f, p.star, "筆的粗細", Modifier.weight(1f), sound = false)
+            IconCircleButton("undo", "復原一筆", { if (st.count > 0) SoundFx.play(Cue.UNDO); st.undo() }, size = 46.dp, background = p.cream2, tint = if (st.count > 0) p.ink else p.ink3)
+            IconCircleButton("undo", "再畫回來", { st.redo() }, Modifier.graphicsLayer { scaleX = -1f }, size = 46.dp, background = p.cream2, tint = if (st.gone.isNotEmpty()) p.ink else p.ink3)
+            IconCircleButton("broom", "全部擦掉", { if (st.count > 0) SoundFx.play(Cue.BROOM); st.clear() }, size = 46.dp, background = p.cream2)
+        }
+    }
+}
+
+/** 整個螢幕都是紙。上面只有收起來和畫好了，工具在最下面；收起來再打開，剛剛畫的還在。 */
+@Composable
+fun FullSketch(st: SketchState, title: String, note: String, paper: Color, ok: String, onOk: () -> Unit, onClose: () -> Unit, onStroke: () -> Unit = {}, extra: @Composable () -> Unit = {}) {
+    val p = LifaTheme.colors
+    Dialog({ SoundFx.play(Cue.SHEET_DOWN); onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        BarsTone(false)
+        Box(Modifier.fillMaxSize().background(paper)) {
+            SketchCanvas(st, Modifier.fillMaxSize(), onStroke)
+            if (st.count == 0) Text(note, style = MaterialTheme.typography.titleMedium, color = Color(0x665B4636), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(40.dp))
+            Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                IconCircleButton("x", "先收起來", { SoundFx.play(Cue.SHEET_DOWN); onClose() }, size = 48.dp)
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(p.surface.copy(alpha = 0.92f)).padding(horizontal = 16.dp, vertical = 9.dp)) { Text(title, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1); extra() }
+                NookButton(ok, onOk, kind = ButtonKind.LEAF, icon = "check")
+            }
+            SketchTools(st, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp))
         }
     }
 }

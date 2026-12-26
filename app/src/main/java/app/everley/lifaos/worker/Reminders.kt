@@ -12,7 +12,9 @@ import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.data.local.entity.CalendarEventEntity
 import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.RecordEntity
+import app.everley.lifaos.data.repository.BillMath
 import app.everley.lifaos.data.repository.LifaRepository
+import app.everley.lifaos.data.repository.MedMath
 import app.everley.lifaos.data.repository.dueEvents
 import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.launch
@@ -41,10 +43,22 @@ object Reminders {
             return when (d) { day.minusDays(1) -> listOf(d.atTime(20, 0)); day -> listOf(d.atTime((times(r).firstOrNull() ?: LocalTime.of(11, 0)).minusHours(2).let { if (it.hour < 7) LocalTime.of(7, 0) else it })); else -> emptyList() }
         }
         // 「等一下提醒我」：只響一次
-        if (r.tag == "once") return if (r.d("date") == d.toString()) times(r).map { d.atTime(it) } else emptyList()
+        if (r.tag == "once" || r.tag == "bill" || r.tag == "stock") return if (r.d("date") == d.toString()) times(r).map { d.atTime(it) } else emptyList()
         val days = r.d("days").split(',').filter { it.isNotBlank() }
         if (days.isNotEmpty() && d.dayOfWeek.value.toString() !in days) return emptyList()
         return times(r).map { d.atTime(it) }
+    }
+
+    /** 要響的全部：自己設的提醒，加上固定支出前三天、藥剩七天各一次（早上十點）。 */
+    private suspend fun all(c: Context): List<RecordEntity> {
+        val dao = LifaApp.container(c).database.recordDao()
+        val mine = dao.getKind(Rec.REMIND)
+        val today = LocalDate.now()
+        val cares = dao.getKind(Rec.CARE)
+        fun ping(id: String, tag: String, title: String, body: String, d: LocalDate) = RecordEntity(id, Rec.REMIND, title = title, body = body, tag = tag, at = "").with("date" to d.toString(), "times" to "10:00")
+        val bills = dao.getKind(Rec.BILL).filter { it.state != "off" }.map { b -> val d = BillMath.next(b, today); ping("bill-${b.id}", "bill", "${b.title}要繳了", "${d.monthValue} 月 ${d.dayOfMonth} 日之前" + if (b.num > 0) "，${app.everley.lifaos.data.repository.GameMath.formatNt(b.num.toLong())}" else "", d.minusDays(BillMath.AHEAD)) }
+        val low = mine.mapNotNull { r -> if (r.tag != "med" || r.state == "off") null else MedMath.until(r, cares, today)?.let { ping("stock-${r.id}", "stock", "${r.title}剩 ${MedMath.LOW} 天份", "這幾天去拿新的", it.minusDays(MedMath.LOW)) } }
+        return mine + bills + low
     }
 
     fun next(list: List<RecordEntity>, from: LocalDateTime): Due? = (0L..60L).firstNotNullOfOrNull { i -> val d = from.toLocalDate().plusDays(i); list.flatMap { r -> on(r, d).filter { it.isAfter(from) }.map { Due(r, it) } }.minByOrNull { it.at } }
@@ -83,7 +97,7 @@ object Reminders {
     suspend fun reschedule(c: Context) {
         val now = LocalDateTime.now()
         fun ms(t: LocalDateTime) = t.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val due = next(LifaApp.container(c).database.recordDao().getKind(Rec.REMIND), now)?.let { ms(it.at) }
+        val due = next(all(c), now)?.let { ms(it.at) }
         val cal = bells(c).filter { it.at.isAfter(now) }.minOfOrNull { ms(it.at) }
         val back = memo(c).all.values.filterIsInstance<Long>().filter { it > System.currentTimeMillis() && it != Long.MAX_VALUE }.minOrNull()
         val at = listOfNotNull(due, cal, back).minOrNull()
@@ -112,7 +126,7 @@ object Reminders {
         val dao = k.database.recordDao()
         val box = memo(c)
         val ms = System.currentTimeMillis()
-        dao.getKind(Rec.REMIND).forEach { r ->
+        all(c).forEach { r ->
             // 昨天深夜說了「晚點再說」的，過了十二點也要記得
             (on(r, now.toLocalDate().minusDays(1)) + on(r, now.toLocalDate())).filter { !it.isAfter(now) && it.isAfter(now.minusHours(6)) }.forEach { at ->
                 val id = logId(r, at)
@@ -136,13 +150,14 @@ object Reminders {
     private fun post(c: Context, r: RecordEntity, at: LocalDateTime, hide: Boolean) {
         val id = ID_BASE + (r.id.hashCode() and 0x1FF)
         val visit = r.tag == "visit"
+        val quiet = visit || r.tag == "bill" || r.tag == "stock"
         val key = logId(r, at)
         val b = NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setOnlyAlertOnce(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentTitle(if (hide) "Lifa" else if (visit) "回診提醒" else r.title)
             .setContentText(if (hide) "有一件小事要記得" else if (visit) "${if (r.d("date") == at.toLocalDate().toString()) "今天" else "明天"} ${r.d("times")}　${r.title}" else r.body.ifBlank { "時間到了" })
             .setVisibility(if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
-            .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = "remind", requestCode = id))
-        if (!visit) {
+            .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = if (r.tag == "bill") "wallet" else "remind", requestCode = id))
+        if (!quiet) {
             b.addAction(0, "記好了", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_DONE, id, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))
             b.addAction(0, "晚點再說", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_LATER, id + 1000, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))
         }
