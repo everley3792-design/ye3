@@ -109,19 +109,24 @@ suspend fun LifaRepository.reviewWord(id: String, remembered: Boolean) = db.with
 
 // ───────────────────────────── 塔羅牌陣 ─────────────────────────────
 
-/** 照牌陣的位置抽牌，每一張都存進抽牌紀錄。 */
-suspend fun LifaRepository.drawSpread(name: String, spots: List<String>, question: String): List<TarotDraw> = db.withTransaction {
+
+/**
+ * 把牌桌上抽到的牌收進日記：每張牌記一筆（圖鑑和「遇過幾次」要用），整桌再記一筆。
+ * 只抽一張、沒有寫問題的就是今天的牌，會換掉今天的共鳴。
+ */
+suspend fun LifaRepository.keepReading(spread: app.everley.lifaos.data.content.TarotBook.Spread, question: String, side: String, cards: List<Pair<TarotCardEntity, Boolean>>, her: Pair<TarotCardEntity, Boolean>?): String = db.withTransaction {
     val deck = db.tarotDeckDao().getAll().let { l -> l.firstOrNull { it.selected } ?: l.firstOrNull() }
-    val cards = db.tarotCardDao().getAll().shuffled(random).take(spots.size)
-    val now = TimeUtil.nowIso()
-    val out = cards.mapIndexed { i, c ->
-        val r = TarotReadingEntity(TimeUtil.newId("tr") + i, deck?.id.orEmpty(), c.id, random.nextInt(100) < 35, "牌陣・$name・${spots[i]}" + if (question.isNotBlank()) "：$question" else "", "", now, now)
-        db.tarotReadingDao().upsert(r)
-        TarotDraw(r, c, deck)
-    }
-    skillGain("sk_witch", 10, "牌陣：$name", null)
-    storePlayer(loadPlayer().bump("spreads"))
-    out
+    val now = TimeUtil.nowIso(); val one = spread.id == "one"; val q = question.trim()
+    cards.forEachIndexed { i, (c, rev) -> db.tarotReadingDao().upsert(TarotReadingEntity(TimeUtil.newId("tr") + i, deck?.id.orEmpty(), c.id, rev, if (one) q else "牌陣・${spread.name}・${spread.spots[i].name}" + if (q.isNotBlank()) "：$q" else "", "", now, now)) }
+    val rec = RecordEntity(TimeUtil.newId("tq"), "tarot_read", q.ifBlank { if (one) "今天的牌" else spread.name }, refId = deck?.id.orEmpty(), tag = spread.id, num = cards.size.toDouble(), at = now, until = TimeUtil.today().plusDays(21).toString(),
+        data = mapOf("spread" to spread.name, "side" to side, "cards" to cards.mapIndexed { i, (c, r) -> "${c.id}:${if (r) 1 else 0}:${spread.spots[i].name.replace(":", "：").replace(";", "；")}:${spread.spots[i].x}:${spread.spots[i].y}:${if (spread.spots[i].turn) 1 else 0}" }.joinToString(";")) + (if (her != null) mapOf("her" to "${her.first.id}:${if (her.second) 1 else 0}") else emptyMap()))
+    save(rec)
+    val g = Gain()
+    storePlayer(addPassExp(loadPlayer(), loadRules(), if (one) 4 else 8, g).let { p -> if (one) p.bump("tarotDraws") else p.bump("tarotDraws", cards.size).bump("spreads") })
+    skillGain("sk_witch", if (one) 12 else 20, if (one) "塔羅：${cards.first().first.name}" else "牌陣：${spread.name}", null)
+    val lead = cards.getOrNull(if (spread.id == "time") 1 else 0)?.first
+    if (lead != null) setResonance(lead.tag.ifBlank { tarotResonance(lead.number, lead.nameEn) }, "塔羅：${lead.name}")
+    rec.id
 }
 
 /** 問錢、健康、法律、搬家這類的事，牌只負責陪你想。 */

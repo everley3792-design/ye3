@@ -41,7 +41,6 @@ import app.everley.lifaos.data.local.entity.ShiftScriptEntity
 import app.everley.lifaos.data.local.entity.TarotDeckEntity
 import app.everley.lifaos.data.local.entity.TkLogEntity
 import app.everley.lifaos.data.repository.TarotDraw
-import app.everley.lifaos.data.repository.drawSpread
 import app.everley.lifaos.data.repository.practiceSkill
 import app.everley.lifaos.data.repository.tarotSerious
 import app.everley.lifaos.data.repository.tkConditions
@@ -73,57 +72,14 @@ import app.everley.lifaos.util.TimeUtil
 
 // ───────────────────────────── 牌陣與牌組筆記 ─────────────────────────────
 
-private val SPREADS = listOf(
+internal val SPREADS = listOf(
     "今天的三層" to listOf("身體想說", "心想說", "先做的一件小事"), "選擇題" to listOf("現在的位置", "選 A 會遇到", "選 B 會遇到", "還沒看到的"), "一段關係" to listOf("我帶來的", "對方帶來的", "中間那條線", "可以退到哪裡"),
     "作品卡住了" to listOf("它想長成什麼", "卡在哪裡", "可以拿掉的", "下一筆"), "和霖蘅的一天" to listOf("她先注意到的", "我們一起做的", "睡前的一句話"), "新月種子" to listOf("要放下的", "要種下的", "需要的陽光", "發芽的樣子", "提醒"),
 )
 
-/** 自訂牌陣：選一個、寫想問的，每個位置一張牌。 */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun SpreadTab(vm: LifaViewModel, decks: List<TarotDeckEntity>) {
-    val p = LifaTheme.colors
-    val mine = vm.recs(Rec.SPREAD)
-    val all = SPREADS + mine.map { it.title to it.body.lines().filter { l -> l.isNotBlank() } }
-    var name by rememberSaveable { mutableStateOf(SPREADS.first().first) }
-    var q by rememberSaveable { mutableStateOf("") }
-    var out by remember { mutableStateOf<List<TarotDraw>>(emptyList()) }
-    var edit by remember { mutableStateOf<RecordEntity?>(null) }
-    val spots = (all.firstOrNull { it.first == name } ?: all.first()).second
-    val readings = vm.rows("tarotReadings") { it.tarotReadingDao().observeAll() }
-    var on by remember { mutableStateOf(false) }
-    if (on) TarotStage(vm, spots, out, readings, onDraw = { val n = name; val sp = spots; val qq = q.trim(); vm.exec { out = drawSpread(n, sp, qq) } }) { on = false }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LeadCard("cards", "牌陣", "位置可以自己寫。牌只是陪你想，決定還是你的。", p.indigo) {
-            FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { all.forEach { (n, l) -> Chip("$n・${l.size}", n == name, { name = n; out = emptyList() }) } }
-            TeaField(q, { q = it }, "想問什麼？（可以不寫）", Modifier.fillMaxWidth().padding(top = 12.dp))
-            FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { spots.forEachIndexed { i, s -> TagChip("${i + 1} $s") } }
-            NookButton("洗牌，翻開 ${spots.size} 張", { out = emptyList(); on = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "cards", big = true)
-        }
-        out.forEachIndexed { i, d ->
-            LifaCard(accent = if (d.reading.reversed) null else p.star) {
-                Text(spots.getOrElse(i) { "" }, style = MaterialTheme.typography.labelMedium, color = p.ink2)
-                Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(d.card.art.ifBlank { "cards" }, null, size = 26.dp); Spacer(Modifier.width(8.dp)); Text(d.card.name + if (d.reading.reversed) "（逆位）" else "", style = MaterialTheme.typography.titleLarge, color = p.ink) }
-                Text(if (d.reading.reversed) d.card.reversed else d.card.upright, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 4.dp))
-            }
-        }
-        if (out.isNotEmpty() && tarotSerious(out.first().reading.question)) CareNote("這是重要的決定，再多問一個人：家人、醫師，或懂這件事的人。", "chat")
-        mine.forEach { s -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.surface).clickable(role = Role.Button) { edit = s }.padding(12.dp)) { Text(s.title, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f)); Hint("${s.body.lines().count { it.isNotBlank() }} 張・編輯") } }
-        AddTile("自己設計一個牌陣", { edit = RecordEntity(TimeUtil.newId("sp"), Rec.SPREAD) })
-        DeckNotes(vm, decks)
-    }
-    edit?.let { s ->
-        val new = mine.none { it.id == s.id }
-        CrudSheet(
-            if (new) "新的牌陣" else "編輯牌陣", listOf(FieldSpec.Text("title", "名字", required = true), FieldSpec.Lines("spots", "每個位置問什麼", hint = "一行一個，一行就是一張牌")), mapOf("title" to s.title, "spots" to s.body.lines().filter { it.isNotBlank() }), onDismiss = { edit = null }, icon = "cards", isNew = new,
-            onSave = { v -> val l = v.list("spots").filter { it.isNotBlank() }.take(12); if (l.isEmpty()) "至少寫一個位置" else { vm.save(s.copy(title = v.str("title").trim(), body = l.joinToString("\n")), v.str("title").trim()); name = v.str("title").trim(); null } }, onDelete = if (new) null else ({ vm.delete(s) }),
-        )
-    }
-}
-
 /** 每一副牌各自的筆記：畫面給你的感覺、常常出現的牌、這副牌的個性。 */
 @Composable
-private fun DeckNotes(vm: LifaViewModel, decks: List<TarotDeckEntity>) {
+internal fun DeckNotes(vm: LifaViewModel, decks: List<TarotDeckEntity>) {
     val p = LifaTheme.colors
     val notes = vm.recs("decknote")
     var id by rememberSaveable { mutableStateOf("") }
