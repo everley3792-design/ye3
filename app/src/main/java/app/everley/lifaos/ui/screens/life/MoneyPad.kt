@@ -242,7 +242,9 @@ fun BillsCard(vm: LifaViewModel, accounts: List<AccountEntity>, cats: List<Strin
             mapOf("title" to b.title, "num" to b.num, "day" to BillMath.dayOf(b), "cat" to b.d("cat"), "acc" to b.refId, "off" to (b.state == "off")), onDismiss = { edit = null }, icon = "mail", isNew = new,
             onSave = { v ->
                 val t = v.str("title").trim()
-                vm.save(b.with("day" to v.int("day").coerceIn(1, 31).toString(), "cat" to v.str("cat")).copy(title = t, num = v.int("num").toDouble(), refId = v.str("acc"), tag = catIcon(t).takeIf { it != "wallet" } ?: catIcon(v.str("cat")), state = if (v["off"] == true) "off" else "", updatedAt = TimeUtil.nowIso()), t); null
+                // 新加的、這個月的日子已經過了，就從下個月開始算
+                val from = if (new && v.int("day") < today.dayOfMonth) BillMath.ym(today) else b.d("last")
+                vm.save(b.with("day" to v.int("day").coerceIn(1, 31).toString(), "cat" to v.str("cat"), "last" to from).copy(title = t, num = v.int("num").toDouble(), refId = v.str("acc"), tag = catIcon(t).takeIf { it != "wallet" } ?: catIcon(v.str("cat")), state = if (v["off"] == true) "off" else "", updatedAt = TimeUtil.nowIso()), t); null
             },
             onDelete = if (new) null else ({ vm.delete(b) }),
         )
