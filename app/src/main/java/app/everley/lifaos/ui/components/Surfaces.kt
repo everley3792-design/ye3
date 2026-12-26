@@ -391,6 +391,14 @@ fun ListRow(
     menu: List<QuickItem> = emptyList(),
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    // 選單裡有「刪」的往左滑就是刪，有「完成」的往右滑就是完成；都能復原
+    val del = menu.firstOrNull { it.icon == "trash" }; val ok = menu.firstOrNull { it.icon == "check" }
+    if (del == null && ok == null) ListRowBody(title, modifier, subtitle, icon, iconTint, onClick, menu, trailing)
+    else SlideRow(ok?.action, del?.action, modifier, rightText = ok?.label ?: "完成", leftText = del?.label ?: "拿掉") { ListRowBody(title, Modifier, subtitle, icon, iconTint, onClick, menu, trailing) }
+}
+
+@Composable
+private fun ListRowBody(title: String, modifier: Modifier, subtitle: String, icon: String?, iconTint: Color, onClick: (() -> Unit)?, menu: List<QuickItem>, trailing: (@Composable () -> Unit)?) {
     val p = LifaTheme.colors
     val quick = rememberQuick(title, menu)
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }

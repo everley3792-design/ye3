@@ -116,7 +116,7 @@ fun ListsScreen(scope: AppScope) {
                 val hit = kept.filter { find.isBlank() || find.trim() in it.title || find.trim() in it.body }.sortedBy { it.title }
                 if (kept.isEmpty()) item { EmptyState("備用鑰匙、說明書、冬天的被子。放好的那一刻記一下，下次就不用翻全家。", icon = "box", action = { NookButton("記一樣", { stash = RecordEntity(TimeUtil.newId("sh"), Rec.STASH, at = TimeUtil.nowIso()) }, icon = "plus") }) }
                 else if (hit.isEmpty()) item { Hint("沒有找到「${find.trim()}」。", Modifier.padding(horizontal = 8.dp)) }
-                hit.forEach { s -> item(key = s.id) { StashRow(s) { stash = s } } }
+                hit.forEach { s -> item(key = s.id) { app.everley.lifaos.ui.components.SlideRow(null, { vm.delete(s) }) { StashRow(s) { stash = s } } } }
                 if (kept.isNotEmpty()) item { AddTile("記一樣東西收在哪裡", { stash = RecordEntity(TimeUtil.newId("sh"), Rec.STASH, title = find.trim(), at = TimeUtil.nowIso()) }) }
             }
             else -> {
@@ -226,9 +226,9 @@ private fun LazyListScope.fixed(vm: LifaViewModel, l: List<RecordEntity>, onEdit
     val later = (l - due.toSet()).sortedBy { it.d("next") }
     if (l.isEmpty()) item { EmptyState("換床單、洗牙、對發票。到了才出現在「今天」，沒做就一直是同一件，不會越積越多。", icon = "refresh") }
     if (due.isNotEmpty()) item(key = "f_due") { SectionHeader("到了") }
-    due.forEach { r -> item(key = r.id) { FixRow(vm, r, today) { onEdit(r) } } }
+    due.forEach { r -> item(key = r.id) { app.everley.lifaos.ui.components.SlideRow(null, { vm.delete(r) }) { FixRow(vm, r, today) { onEdit(r) } } } }
     if (later.isNotEmpty()) item(key = "f_later") { SectionHeader("還沒到") }
-    later.forEach { r -> item(key = r.id) { FixRow(vm, r, today) { onEdit(r) } } }
+    later.forEach { r -> item(key = r.id) { app.everley.lifaos.ui.components.SlideRow(null, { vm.delete(r) }) { FixRow(vm, r, today) { onEdit(r) } } } }
     val rest = FIXES.filter { f -> l.none { it.title == f.name } }
     if (rest.isNotEmpty()) item(key = "f_tpl") {
         Column {

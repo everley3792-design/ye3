@@ -107,7 +107,7 @@ jobs:
           # 保留幾個舊版給模擬器測升級路徑：7.0.0（資料庫 1）、10.0.0（內容包 8）、10.1.0（資料庫 3）、11.3.0（資料庫 4）、12.1.0（內容包 3）、12.3.0（還有另一個艾洛）、13.0.0（資料庫 5）
           # 目前 Release 上的 LifaOS-native.apk 就是「上一版」，清單裡第一個還沒存過的版本就用它
           HAVE=$(gh release view native-latest --json assets -q '.assets[].name' 2>/dev/null || true)
-          for v in 7.0.0 10.0.0 10.1.0 11.3.0 12.1.0 12.3.0 13.0.0 13.1.0 13.2.0 13.3.0; do
+          for v in 7.0.0 10.0.0 10.1.0 11.3.0 12.1.0 12.3.0 13.0.0 13.1.0 13.2.0 13.3.0 14.4.3; do
             if ! echo "$HAVE" | grep -qx "LifaOS-native-$v.apk"; then
               if gh release download native-latest -p LifaOS-native.apk -O "LifaOS-native-$v.apk" 2>/dev/null; then gh release upload native-latest "LifaOS-native-$v.apk"; fi
               break
