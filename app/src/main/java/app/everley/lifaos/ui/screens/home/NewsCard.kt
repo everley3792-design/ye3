@@ -47,18 +47,16 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 132
+    const val EDITION = 133
     private val list = listOf(
-        New("wallet", "數字盤記帳", "打開就是數字盤：打 65，點「飲食」，好了。昨天的也能補，固定支出一筆一筆列。", "wallet"),
-        New("pill", "藥還剩幾天", "數一次就好，之後吃一次扣一次。剩七天會提醒你去拿。", "remind"),
-        New("door", "要出門", "去哪裡、穿什麼、包包帶什麼、電量夠不夠，一頁看完就能走。", "outing"),
-        New("home", "夢想家可以自由拼貼", "照片、貼紙、一句話，用手指搬、放大、轉。拼好可以走進去。", "dreamhome"),
-        New("book", "書架會記得", "讀到第幾頁、抄一句、邊讀邊計時。讀完蓋一個章在封面上。", "books"),
-        New("cards", "塔羅先洗牌", "抹一抹、切一疊、自己從扇形裡挑。每張牌都記得上次你寫了什麼。", "tarot"),
-        New("tree", "技能長成一棵樹", "做什麼事，就長哪一根枝。解鎖一個被動，枝上開一朵花。", "skills"),
-        New("calendar", "日曆拖得動", "在「日」裡按住一件事往下拖就改時間；在月曆上長按哪天就加在哪天。", "calendar"),
-        New("mail", "信連著讀", "往上滑就是下一封。", "mailbox"),
-        New("sound", "一天八段音樂", "從天快亮到月亮掛好，每段一首。下雨、計時、霖蘅的角落也有自己的。", "settings/sound"),
+        New("list", "清單和固定的事", "買菜、打包，勾完一鍵清空。換床單、洗牙到了才出現在「今天」，不會越積越多。", "lists"),
+        New("target", "大目標", "最多三個：一年後的樣子、哪一罐在存、現在的一小步。那一步會自己排進「今天」。", "goals"),
+        New("folder", "重要的東西", "護照、租約、保固拍一張，放在鎖後面。到期前三十天先說一聲。", "papers"),
+        New("heart", "不舒服，點兩下就記好", "哪裡、多明顯。看診的時候會排進給醫師的那一頁。", "body/ache"),
+        New("memo", "醫師說了什麼", "走出診間寫一句，下次想問的會自己排好。", "remind"),
+        New("cake", "生日不會忘", "朋友小卡上的生日會出現在「今天」，也記得送過什麼。", "people/friends"),
+        New("chart", "這一年靠畫畫賺了多少", "記帳本的「接案」，一個月一根。", "wallet"),
+        New("box", "東西收在哪裡", "備用鑰匙、說明書、冬天的被子。放好的時候記一下。", "lists/stash"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

@@ -214,6 +214,15 @@ private fun FriendCard(vm: LifaViewModel, f: RecordEntity, onEdit: () -> Unit) {
             if (f.fav) TagChip("可以找", icon = "heart", accent = p.sakura)
         }
         if (f.body.isNotBlank()) Text(f.body, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
+        val gifts = vm.recs(Rec.GIFT).filter { it.refId == f.id }.sortedByDescending { it.at }
+        var gift by remember { mutableStateOf<RecordEntity?>(null) }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            LifaIcon("gift", null, size = 24.dp)
+            Text(if (gifts.isEmpty()) "還沒記過送什麼" else "送過 " + gifts.take(3).joinToString("、") { it.title }, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+            NookButton("記一樣", { gift = RecordEntity(TimeUtil.newId("gf"), Rec.GIFT, refId = f.id, at = TimeUtil.nowIso()) }, kind = ButtonKind.SOFT, small = true)
+        }
+        if (gifts.size > 3) Hint(gifts.drop(3).take(6).joinToString("　") { it.title })
+        gift?.let { g -> CrudSheet("送給${f.title}", listOf(FieldSpec.Text("t", "送了什麼", required = true), FieldSpec.Text("b", "他們的反應"), FieldSpec.Number("n", "多少錢", max = 999_999.0)), mapOf("t" to "", "b" to "", "n" to 0), onDismiss = { gift = null }, icon = "gift", isNew = true, onSave = { v -> vm.save(g.copy(title = v.str("t").trim(), body = v.str("b").trim(), num = (v["n"] as? Number)?.toDouble() ?: 0.0), v.str("t").trim()); null }) }
         if (f.d("last").isNotBlank()) Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(p.surface2).padding(12.dp)) { Text("上次聊到　${f.d("last")}", style = MaterialTheme.typography.bodyMedium, color = p.ink) }
     }
 }

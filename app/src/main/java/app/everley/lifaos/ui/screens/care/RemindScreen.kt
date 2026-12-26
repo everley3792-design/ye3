@@ -59,6 +59,19 @@ fun RemindScreen(scope: AppScope) {
     val logs = vm.rows("rec_care") { it.recordDao().observeKind(Rec.CARE) }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     var count by remember { mutableStateOf<RecordEntity?>(null) }
+    val words = vm.rows("rec_docsaid") { it.recordDao().observeKind(Rec.DOCSAID) }
+    var said by remember { mutableStateOf<RecordEntity?>(null) }
+    said?.let { w ->
+        CrudSheet(
+            "醫師說了什麼", listOf(FieldSpec.Text("t", "看哪一科"), FieldSpec.Text("b", "說了什麼", required = true, multiline = true, placeholder = "例如：晚上那顆減半，兩週後再看"), FieldSpec.Text("q", "下次想問的", multiline = true)),
+            mapOf("t" to w.title, "b" to w.body, "q" to w.d("ask")), onDismiss = { said = null }, icon = "memo", isNew = words.none { it.id == w.id },
+            onSave = { v ->
+                vm.save(w.with("ask" to v.str("q").trim()).copy(title = v.str("t").trim(), body = v.str("b").trim(), updatedAt = TimeUtil.nowIso()))
+                // 下次想問的，直接排進「看診時想說的」
+                if (v.str("q").isNotBlank() && v.str("q").trim() != w.d("ask")) vm.save(RecordEntity("ask_${w.id}", Rec.CAPTURE, body = v.str("q").trim(), tag = "doctor", at = TimeUtil.nowIso())); null
+            }, onDelete = if (words.none { it.id == w.id }) null else ({ vm.delete(w) }),
+        )
+    }
     count?.let { r ->
         app.everley.lifaos.ui.components.NumberPick("「${r.title}」現在一共有幾顆？", (app.everley.lifaos.data.repository.MedMath.left(r, logs) ?: 0).toDouble(), 0, 0.0, 2000.0, { count = null }) { n ->
             vm.undoable("${r.title}有 ${n.toInt()} 顆", "pill") { save(r.with("stock" to n.toInt().toString(), "stockAt" to TimeUtil.nowIso()).copy(updatedAt = TimeUtil.nowIso())) }
@@ -95,6 +108,9 @@ fun RemindScreen(scope: AppScope) {
                 ListRow(r.title, subtitle = "${d.monthValue} 月 ${d.dayOfMonth} 日 ${r.d("times")}" + if (n > 0) "・還有 $n 天" else if (n == 0L) "・今天" else "・看完了", icon = "calendar", onClick = { edit = r })
             }
         }
+        item(key = "said_h") { AddHeader("醫師說了什麼", { said = RecordEntity(TimeUtil.newId("ds"), Rec.DOCSAID, title = visits.lastOrNull { (_, d) -> !d.isAfter(today) }?.first?.title.orEmpty(), at = TimeUtil.nowIso()) }, "記一次") }
+        if (words.isEmpty()) item { Hint("走出診間的那一刻最記得。換了什麼藥、要注意什麼、下次想問的，寫一兩句就好。") }
+        words.sortedByDescending { it.at }.take(12).forEach { w -> item(key = w.id) { ListRow(w.body.lineSequence().firstOrNull().orEmpty().ifBlank { "一次看診" }, subtitle = listOf(w.title, TimeUtil.dateOf(w.at)?.let { "${it.monthValue}/${it.dayOfMonth}" }.orEmpty()).filter { it.isNotBlank() }.joinToString("・"), icon = "memo", onClick = { said = w }) } }
         val rest = list.filter { it.tag != "visit" && it.tag != "once" }
         val meds = rest.filter { it.tag == "med" && it.state != "off" }
         if (meds.isNotEmpty()) {

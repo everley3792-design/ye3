@@ -199,6 +199,8 @@ private fun DoctorPage(vm: LifaViewModel, f: List<DayFacts>, notes: List<RecordE
     var spend by rememberSaveable { mutableStateOf(true) }
     var boat by rememberSaveable { mutableStateOf(true) }
     var mine by rememberSaveable { mutableStateOf(true) }
+    var body by rememberSaveable { mutableStateOf(true) }
+    val aches = vm.rows("rec_ache") { it.recordDao().observeKind(Rec.ACHE) }.filter { a -> TimeUtil.dateOf(a.at)?.isBefore(f.first().day) == false }.sortedBy { it.at }
     val reminds = vm.rows("rec_remind") { it.recordDao().observeKind(Rec.REMIND) }.filter { it.tag == "med" }
     val ink = Color(0xFF4A3A2C); val soft = Color(0xFF86725E)
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -207,7 +209,7 @@ private fun DoctorPage(vm: LifaViewModel, f: List<DayFacts>, notes: List<RecordE
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("back", "返回", onClose); Text("給醫師的一頁", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f).padding(start = 10.dp))
             }
-            Row(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip("花費", spend, { spend = !spend }); Chip("喝酒的衝動", boat, { boat = !boat }); Chip("我想說的", mine, { mine = !mine }) }
+            Row(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip("花費", spend, { spend = !spend }); Chip("喝酒的衝動", boat, { boat = !boat }); Chip("不舒服", body, { body = !body }); Chip("我想說的", mine, { mine = !mine }) }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp)) {
                 Column(Modifier.snap(snapper).fillMaxWidth().background(Color.White).padding(22.dp)) {
                     Text("自我紀錄", style = MaterialTheme.typography.headlineSmall, color = ink)
@@ -219,6 +221,7 @@ private fun DoctorPage(vm: LifaViewModel, f: List<DayFacts>, notes: List<RecordE
                     if (reminds.isNotEmpty()) { Text("目前設定的用藥提醒", style = MaterialTheme.typography.titleSmall, color = ink, modifier = Modifier.padding(top = 14.dp)); reminds.forEach { Text("・${it.title}　${it.d("times").replace('\n', '、').replace(",", "、")}${if (it.body.isNotBlank()) "　${it.body}" else ""}", style = MaterialTheme.typography.bodySmall, color = ink, modifier = Modifier.padding(top = 4.dp)) } }
                     val sleepNotes = f.flatMap { d -> d.notes.map { "${d.day.monthValue}/${d.day.dayOfMonth} $it" } }
                     if (sleepNotes.isNotEmpty()) { Text("睡眠備註", style = MaterialTheme.typography.titleSmall, color = ink, modifier = Modifier.padding(top = 14.dp)); sleepNotes.forEach { Text("・$it", style = MaterialTheme.typography.bodySmall, color = ink, modifier = Modifier.padding(top = 4.dp)) } }
+                    if (body && aches.isNotEmpty()) { Text("不舒服的紀錄", style = MaterialTheme.typography.titleSmall, color = ink, modifier = Modifier.padding(top = 14.dp)); aches.forEach { a -> Text("・${TimeUtil.dateOf(a.at)?.let { "${it.monthValue}/${it.dayOfMonth}" }} ${app.everley.lifaos.ui.screens.daily.acheLine(a)}" + if (a.body.isNotBlank()) "：${a.body}" else "", style = MaterialTheme.typography.bodySmall, color = ink, modifier = Modifier.padding(top = 3.dp)) } }
                     if (mine && notes.isNotEmpty()) { Text("這次想說的", style = MaterialTheme.typography.titleSmall, color = ink, modifier = Modifier.padding(top = 14.dp)); notes.forEach { Text("・${it.body}", style = MaterialTheme.typography.bodyMedium, color = ink, modifier = Modifier.padding(top = 4.dp)) } }
                     Text("本人自行記錄，空白代表當天沒有記。心情 1 到 4 分別是鬱期、平穩、輕躁、高張力。", style = MaterialTheme.typography.labelSmall, color = soft, modifier = Modifier.padding(top = 16.dp))
                 }

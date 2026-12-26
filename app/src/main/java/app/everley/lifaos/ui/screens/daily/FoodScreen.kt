@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/daily/FoodScreen.kt
 package app.everley.lifaos.ui.screens.daily
 
+import app.everley.lifaos.data.repository.LIST_FOOD
+import app.everley.lifaos.data.repository.listAdd
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -290,7 +292,7 @@ private fun FridgeTab(scope: AppScope, tabs: @Composable () -> Unit, onDraw: () 
                         Text(f.tag + if ((d ?: 0) < 0) "・看一看、聞一聞，不確定就丟掉" else "", style = MaterialTheme.typography.labelSmall, color = p.ink2)
                     }
                     TagChip(leftText(d), accent = c)
-                    NookButton("用完", { SoundFx.play(Cue.BASKET); vm.delete(f) }, Modifier.padding(start = 8.dp), kind = ButtonKind.SOFT, small = true)
+                    NookButton("用完", { SoundFx.play(Cue.BASKET); vm.undoable("${f.title}用完了，放進買菜清單", "basket") { delete(f); listAdd(LIST_FOOD, f.title, "fridge") } }, Modifier.padding(start = 8.dp), kind = ButtonKind.SOFT, small = true)
                 }
             }
         }

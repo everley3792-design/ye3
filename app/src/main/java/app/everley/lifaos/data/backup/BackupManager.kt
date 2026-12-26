@@ -173,6 +173,12 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
             repo.tables.filter { it.name in LOG_TABLES }.forEach { it.importJson(empty, replace = true) }
             val p = db.playerStateDao().getPlayer()
             db.playerStateDao().upsert(app.everley.lifaos.data.local.entity.PlayerStateEntity(nickname = p?.nickname ?: "Everley", signature = p?.signature ?: "", avatar = p?.avatar ?: "", genderImageId = p?.genderImageId ?: "", savingsGoalTwd = p?.savingsGoalTwd ?: 5000, cover = p?.cover ?: "", bio = p?.bio ?: "", herCall = p?.herCall ?: "Everley", appCall = p?.appCall ?: "", avatarFrame = p?.avatarFrame ?: "", pronoun = p?.pronoun ?: "", lookId = p?.lookId ?: "", updatedAt = now))
+            // 藥還剩幾顆先算好再清打卡；固定支出和固定的事從頭開始
+            val cares = db.recordDao().getKind("care")
+            db.recordDao().getKind("remind").forEach { r -> app.everley.lifaos.data.repository.MedMath.left(r, cares)?.let { n -> db.recordDao().upsert(r.with("stock" to "$n", "stockAt" to now)) } }
+            db.recordDao().getKind("bill").forEach { db.recordDao().upsert(it.copy(data = it.data - setOf("last", "on", "tx"))) }
+            db.recordDao().getKind("routine").forEach { db.recordDao().upsert(it.copy(data = it.data - setOf("last", "was", "times"))) }
+            db.recordDao().getKind("listitem").filter { it.state == "on" }.forEach { db.recordDao().upsert(it.copy(state = "")) }
             db.recordDao().getAll().filter { it.kind in RESET_KINDS || it.id in setOf(app.everley.lifaos.data.repository.SCHOOL_BAG, app.everley.lifaos.data.repository.LAMP_NOW, app.everley.lifaos.data.repository.FOOD_NOW) }.forEach { db.recordDao().delete(it) }
             // 手札和學堂的內容留著，只把「看見了」「修好了」收回去
             db.recordDao().getAll().filter { it.kind == "dex" || it.kind == "school" }.forEach { db.recordDao().upsert(it.copy(state = "", num = 0.0, at = "", until = "", images = emptyList(), data = it.data - setOf("note", "how", "put"))) }
@@ -324,7 +330,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
             "pet_care_logs", "garden_plots", "room_items", "oc_ideas", "social_posts", "social_comments", "social_messages",
         )
         /** 通用紀錄裡屬於「紀錄」的種類；平安卡、衣櫃、形象卡、作品這些留著 */
-        private val RESET_KINDS = setOf("sleep", "crave", "daydone", "practice", "care", "sticker", "ally", "socialcost", "spelllog", "sats", "tkx", "tealine", "socialpost", "evidence", "capture", "kitday", "nightlamp", "receipt", "inbox", "fridge", "stay", "lesson", "todo", "plan")
+        private val RESET_KINDS = setOf("sleep", "crave", "daydone", "practice", "care", "sticker", "ally", "socialcost", "spelllog", "sats", "tkx", "tealine", "socialpost", "evidence", "capture", "kitday", "nightlamp", "receipt", "inbox", "fridge", "stay", "lesson", "todo", "plan", "read", "readnow", "shiftnow", "ache", "goalstep")
         /** 分享時要拿掉的私人內容：紀錄＋角色、毛孩、帳戶、行程、劇本 */
         private val PRIVATE_TABLES = LOG_TABLES + setOf("player_state", "calendar_events", "tulpas", "ocs", "species", "wonderland_cards", "shift_scripts", "pets", "accounts", "bounties", "crystals", "books", "vocab_cards", "reality_overrides", "mail_npcs", "theater_lines", "affirmations", "affirmation_folders", "records")
         const val APP_TAG = "lifaos"

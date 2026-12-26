@@ -162,6 +162,7 @@ fun LedgerScreen(scope: AppScope) {
                 }
             }
         }
+        if (seg == "comm") item(key = "year") { YearIncome(txs) }
         if (seg == "comm") commissionSection(vm, bounties, onNew = { scope.open("bounty") })
         if (seg == "detail") {
             item { DailyChart(txs.filter { it.scope != "home" }, rules.weeklySpendLimitTwd / 7.0) }
@@ -354,4 +355,24 @@ private fun androidx.compose.foundation.lazy.LazyListScope.commissionSection(vm:
         }
     }
     item(key = "comm_add") { AddTile("到公會木板新增委託", onNew) }
+}
+
+/** 這一年接案賺了多少：一個月一根，下面是最好的月份。 */
+@Composable
+private fun YearIncome(txs: List<TransactionEntity>) {
+    val p = LifaTheme.colors
+    val today = TimeUtil.today()
+    val mine = remember(txs) { txs.filter { it.type == TxType.INCOME && it.scope != "home" && it.category in setOf("委託收入", "委託定金", "賣貨便", "duidui") } }
+    val months = (11 downTo 0).map { today.withDayOfMonth(1).minusMonths(it.toLong()) }
+    val sum = months.map { m -> mine.filter { TimeUtil.dateOf(it.at)?.withDayOfMonth(1) == m }.sumOf { it.amount } }
+    val year = mine.filter { TimeUtil.dateOf(it.at)?.year == today.year }.sumOf { it.amount }
+    LifaCard(accent = p.star) {
+        Text("${today.year} 年靠畫畫賺了", style = MaterialTheme.typography.labelLarge, color = p.ink2)
+        BigNumber(GameMath.formatNt(year))
+        if (sum.any { it > 0 }) {
+            app.everley.lifaos.ui.components.BarChart(months.mapIndexed { i, m -> app.everley.lifaos.ui.components.BarDatum("${m.monthValue}", sum[i].toDouble()) }, Modifier.padding(top = 8.dp), height = 110.dp, color = p.star)
+            val b = sum.indices.maxBy { sum[it] }
+            Hint("最好的是 ${months[b].monthValue} 月，${GameMath.formatNt(sum[b])}。平均一個月 ${GameMath.formatNt(sum.sum() / sum.count { it > 0 }.coerceAtLeast(1))}（只算有收入的月份）。", Modifier.padding(top = 8.dp))
+        } else Hint("委託的訂金、尾款、賣貨便和 duidui 的收入都會算進來。")
+    }
 }

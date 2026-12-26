@@ -18,6 +18,12 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 13.3：人生管理的抽屜
+
+- **清單、固定的事、收在哪裡**（`ui/screens/drawers/ListsScreen.kt`）、**大目標**（`GoalsScreen.kt`）、**重要的東西**（`PapersScreen.kt`，和安全屋同一把鎖）。資料都在 `Rec.LIST`～`Rec.GOALSTEP`，排進「今天」的規則在 `RepoDrawers.kt`。
+- **不舒服的紀錄**（`AcheTab.kt`）和**醫師說了什麼**（`Rec.DOCSAID`）會進「給醫師的一頁」。
+- 朋友的生日進「今天」、送過什麼；接案一年賺了多少。
+
 ## 13.2：八個區逐一打磨
 
 - **記帳數字盤**（`ui/screens/life/MoneyPad.kt`、`RepoBills.kt`）：打數字、點一類就記好；固定支出一筆一筆列（`Rec.BILL`），三天內要繳的進「今天」。
@@ -99,7 +105,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24（versionName 13.2.0，資料庫版本 6） |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 13.3.0，資料庫版本 6） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |

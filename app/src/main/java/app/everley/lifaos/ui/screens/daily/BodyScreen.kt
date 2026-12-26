@@ -69,11 +69,12 @@ fun BodyScreen(scope: AppScope) {
     val metas = vm.recs("meta")
     val heatOn = metas.firstOrNull { it.id == "heat" }?.d("day") == TimeUtil.nightDay().toString()
     ScreenList {
-        item { ChoiceChipRow(listOf(ChipOption("clean", "不用浴室", "soap"), ChipOption("water", "溫水", "drop"), ChipOption("route", "三條路線", "tooth"), ChipOption("move", "動一動", "wind"), ChipOption("heat", "熱天", "sun")), tab, { tab = it }) }
+        item { ChoiceChipRow(listOf(ChipOption("clean", "不用浴室", "soap"), ChipOption("water", "溫水", "drop"), ChipOption("route", "三條路線", "tooth"), ChipOption("move", "動一動", "wind"), ChipOption("heat", "熱天", "sun"), ChipOption("ache", "不舒服", "heart")), tab, { tab = it }) }
         when (tab) {
             "water" -> item(key = "water") { WaterStation(vm) }
             "route" -> routes(vm, logs, metas)
             "move" -> item(key = "move") { MoveTab(vm, logs) }
+            "ache" -> item(key = "ache") { AcheTab(scope) }
             "heat" -> item(key = "heat") { HeatTab(scope, vm, heatOn) }
             else -> cleans(vm, logs)
         }

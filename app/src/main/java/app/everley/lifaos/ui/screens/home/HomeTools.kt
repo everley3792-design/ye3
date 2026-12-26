@@ -76,6 +76,7 @@ import app.everley.lifaos.util.TimeUtil
 
 /** 打得出來的別名：想到哪個詞都找得到。 */
 private val ALIAS = mapOf(
+    "lists" to "買菜 採買 打包 搬家 清單 例行 固定 家事 倒垃圾 收在哪裡 東西放哪", "goals" to "目標 願望 夢想 計畫 一年後", "papers" to "證件 護照 身分證 合約 租約 保固 收據 到期",
     "guild" to "任務 待辦 今天 清單 todo", "timers" to "番茄鐘 起步 專注 計時 timer", "bounty" to "委託 接案 commission 稿子 客人", "boss" to "怪物 討伐 共鬥", "shop" to "商店 獎勵 兌換 買",
     "gacha" to "抽獎 轉蛋", "vault" to "冷靜 想買 購物 慢慢買", "pockets" to "兌換券 口袋", "fortune" to "抽籤 占卜 御神籤 轉盤", "inbox" to "收件匣 語音 錄音 截圖 靈感 雜事 分類 記一下", "food" to "吃什麼 午餐 晚餐 宵夜 冰箱 過期 食物 菜單", "outing" to "出門 圖書館 冷氣 美術館 飯店 旅行 散步 台中", "kit" to "配色 顏色 色票 漫畫 四格 小說 進度 年度 畫冊 工具", "craft" to "合成 碎片", "bag" to "道具 增益", "expedition" to "遠征 睡覺",
     "practice" to "畫畫 練習 速寫", "art" to "畫 圖 作品 上傳 插畫", "batch" to "角色設計 販售 adopt duidui 賣貨便", "desk" to "報價 定價 催款 貼文 作品集 英文 海外 句子", "skills" to "等級 經驗 exp", "pass" to "賽季 通行證 獎勵", "dex" to "收藏 圖鑑 手札 鳥 羽毛 葉子 茶 天氣 貼紙 紀念屋 節日 活動", "school" to "學堂 霖蘅 重建 材料 木料", "body" to "洗澡 洗頭 擦澡 刷牙 洗牙 溫水 熱天 運動 伸展", "closet" to "衣服 穿搭 鏡子 造型", "house" to "整理 打掃 修繕 漏水 房東 搬家 押金 媽媽 阿姨 弟弟", "people" to "朋友 回訊息 社交 拒絕 界線", "evidence" to "證據 成真 顯化", "sats" to "睡覺 睡前 冥想 呼吸 sats 蘑菇 小燈 失眠", "dreamhome" to "夢想家 房間 理想 家", "stamps" to "簽到 登入", "titles" to "稱號", "genesis" to "數值 調整 倍率", "vocab" to "英文 單字 english 學習", "books" to "閱讀 看書 小說",
@@ -86,6 +87,7 @@ private val ALIAS = mapOf(
 
 /** 打英文也找得到。 */
 private val ALIAS_EN = mapOf(
+    "lists" to "list grocery shopping packing chore routine where", "goals" to "goal dream plan", "papers" to "passport contract warranty document",
     "guild" to "quest task", "timers" to "timer pomodoro focus", "bounty" to "commission order", "shop" to "store reward", "vault" to "wish cooldown", "pockets" to "coupon ticket", "fortune" to "wheel omikuji lucky",
     "inbox" to "capture note voice memo screenshot", "food" to "eat meal lunch dinner fridge recipe", "outing" to "place travel library hotel staycation", "practice" to "draw sketch line", "art" to "artwork gallery", "batch" to "adoptable design",
     "desk" to "price quote portfolio caption template", "kit" to "palette color colour comic novel writing album yearbook", "craft" to "recipe alchemy", "bag" to "item", "expedition" to "trip adventure", "skills" to "skill tree level", "pass" to "season battle pass",
@@ -138,7 +140,7 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
 }
 
 /** 搜尋到一筆紀錄時，要打開哪個畫面。 */
-internal val ROUTE_OF = mapOf("form" to "tea/forms", "look" to "passport", "remind" to "remind", "capture" to "weekly", "voice" to "tea/voices", "artwork" to "art", "batch" to "batch", "design" to "batch", "phrase" to "desk/say", "dex" to "dex", "wish" to "room", "school" to "school", "evidence" to "evidence", "dreamhome" to "dreamhome", "outfit" to "closet", "mirror" to "closet/mirror", "repair" to "house/repair", "mombox" to "house/box", "duotask" to "house/duo", "friend" to "people/friends", "replylater" to "people/later", "petrec" to "pets/cards", "spell" to "tarot/spell", "spread" to "tarot/spread", "inbox" to "inbox", "fridge" to "food/fridge", "dish" to "food/menu", "place" to "outing", "stay" to "outing/stay", "comic" to "kit/comic", "novel" to "kit/novel", "palette" to "kit/color", "oclink" to "oc/map", "conote" to "tea/corner/notes", "herwear" to "tea/corner/closet", "receipt" to "wallet")
+internal val ROUTE_OF = mapOf("listitem" to "lists", "routine" to "lists/fixed", "stash" to "lists/stash", "goal" to "goals", "quote" to "books", "bill" to "wallet", "form" to "tea/forms", "look" to "passport", "remind" to "remind", "capture" to "weekly", "voice" to "tea/voices", "artwork" to "art", "batch" to "batch", "design" to "batch", "phrase" to "desk/say", "dex" to "dex", "wish" to "room", "school" to "school", "evidence" to "evidence", "dreamhome" to "dreamhome", "outfit" to "closet", "mirror" to "closet/mirror", "repair" to "house/repair", "mombox" to "house/box", "duotask" to "house/duo", "friend" to "people/friends", "replylater" to "people/later", "petrec" to "pets/cards", "spell" to "tarot/spell", "spread" to "tarot/spread", "inbox" to "inbox", "fridge" to "food/fridge", "dish" to "food/menu", "place" to "outing", "stay" to "outing/stay", "comic" to "kit/comic", "novel" to "kit/novel", "palette" to "kit/color", "oclink" to "oc/map", "conote" to "tea/corner/notes", "herwear" to "tea/corner/closet", "receipt" to "wallet")
 
 /** 整理首頁：每一區的 App 可以往前移、收起來。收起來只是不顯示，資料都在，搜尋也找得到。 */
 @Composable

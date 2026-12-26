@@ -21,7 +21,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /** 「今天」裡的一件事是從哪裡來的。 */
-enum class DayKind { EVENT, MED, VISIT, CHORES, QUEST, TODO, DUE, BILL, STOCK, FEED, HER }
+enum class DayKind { EVENT, MED, VISIT, CHORES, QUEST, TODO, DUE, BILL, STOCK, FEED, HER, ROUTINE, GOAL, PAPER, BDAY }
 
 data class DayItem(
     val key: String, val kind: DayKind, val ref: String, val icon: String, val title: String, val sub: String = "",
@@ -33,7 +33,7 @@ data class DayItem(
     /** 可以直接在這裡打勾的 */
     val tick: Boolean get() = act.isBlank() || kind == DayKind.CHORES
     /** 可以說「改天」的 */
-    val movable: Boolean get() = !done && (kind == DayKind.QUEST || kind == DayKind.TODO || kind == DayKind.EVENT)
+    val movable: Boolean get() = !done && (kind == DayKind.QUEST || kind == DayKind.TODO || kind == DayKind.EVENT || kind == DayKind.ROUTINE)
 }
 
 /** 把一天排成一條：做好的在上面，現在可以做的在中間，晚一點的在下面。純計算。 */
@@ -67,7 +67,7 @@ object DayMath {
     fun build(
         now: LocalDateTime, events: List<CalendarEventEntity>, reminds: List<RecordEntity>, cares: Set<String>, chores: List<RecordEntity>, quests: List<QuestEntity>, locks: Set<String>, energy: EnergyMode,
         plan: RecordEntity?, todos: List<RecordEntity>, bounties: List<BountyEntity>, feeds: List<RecordEntity>, waiting: Int, cells: Map<String, String> = emptyMap(),
-        bills: List<RecordEntity> = emptyList(), logs: List<RecordEntity> = emptyList(),
+        bills: List<RecordEntity> = emptyList(), logs: List<RecordEntity> = emptyList(), drawers: List<RecordEntity> = emptyList(),
     ): List<DayItem> {
         val night = if (now.hour < 5) now.toLocalDate().minusDays(1) else now.toLocalDate()
         val out = ArrayList<DayItem>()
@@ -107,6 +107,7 @@ object DayMath {
             val n = runCatching { TimeUtil.daysBetween(now.toLocalDate(), LocalDate.parse(b.due.take(10))) }.getOrNull() ?: return@forEach
             if (n in -3..3) out += DayItem("bd:${b.id}", DayKind.DUE, b.id, "brush", "交稿：${b.title}", when { n > 1 -> "還有 $n 天"; n == 1L -> "明天"; n == 0L -> "就是今天"; else -> "晚了一點也沒關係，先說一聲就好" }, act = "看看", route = "bounty")
         }
+        out += Drawers.today(drawers, now.toLocalDate(), night)
         val date = now.toLocalDate()
         bills.forEach { b ->
             val n = BillMath.days(b, date)
@@ -122,7 +123,7 @@ object DayMath {
         return sort(out, now.toLocalTime())
     }
 
-    private val ORDER = listOf(DayKind.MED, DayKind.VISIT, DayKind.EVENT, DayKind.CHORES, DayKind.TODO, DayKind.QUEST, DayKind.STOCK, DayKind.BILL, DayKind.DUE, DayKind.FEED, DayKind.HER)
+    private val ORDER = listOf(DayKind.MED, DayKind.VISIT, DayKind.EVENT, DayKind.CHORES, DayKind.BDAY, DayKind.TODO, DayKind.GOAL, DayKind.QUEST, DayKind.ROUTINE, DayKind.STOCK, DayKind.BILL, DayKind.PAPER, DayKind.DUE, DayKind.FEED, DayKind.HER)
 
     /** 半夜還沒睡：早上那些不要又排到「晚一點」 */
     private fun place(t: LocalTime, now: LocalTime) = if (now.hour < 5 && t.hour >= 5) t.toSecondOfDay() - 86_400 else if (now.hour >= 5 && t.hour < 5) t.toSecondOfDay() + 86_400 else t.toSecondOfDay()
@@ -150,7 +151,7 @@ suspend fun LifaRepository.dayItems(now: LocalDateTime = LocalDateTime.now()): L
     return DayMath.build(
         now, db.calendarEventDao().getAll(), rec.getKind(Rec.REMIND), cares.map { it.id }.toSet(), pets.filter { it.tag == "chore" }.sortedBy { it.sortOrder }, db.questDao().getAll(), questLocks().keys, prefs.current().energy,
         rec.getById(planId(now.toLocalDate())), rec.getKind(Rec.TODO), db.bountyDao().getAll(), rec.getKind(Rec.FEED), tea, db.realityOverrideDao().getAll().associate { it.id to it.label },
-        rec.getKind(Rec.BILL), cares,
+        rec.getKind(Rec.BILL), cares, listOf(Rec.ROUTINE, Rec.GOAL, Rec.PAPER, Rec.FRIEND).flatMap { rec.getKind(it) },
     )
 }
 
@@ -169,6 +170,8 @@ suspend fun LifaRepository.dayTick(item: DayItem): Gain? = when (item.kind) {
     DayKind.QUEST -> if (item.done) { undoQuest(item.ref); null } else when (val o = completeQuest(item.ref)) { is QuestOutcome.Completed -> o.gain; is QuestOutcome.Progressed -> o.gain; else -> null }
     DayKind.TODO -> todoDone(item.ref)
     DayKind.BILL -> { billPay(item.ref); null }
+    DayKind.ROUTINE -> routineDone(item.ref)
+    DayKind.GOAL -> goalStep(item.ref)
     else -> null
 }
 
@@ -177,6 +180,7 @@ suspend fun LifaRepository.dayLater(item: DayItem) = db.withTransaction {
     val now = TimeUtil.nowIso()
     when (item.kind) {
         DayKind.QUEST -> setQuestStatus(item.ref, QuestStatus.LATER)
+        DayKind.ROUTINE -> db.recordDao().getById(item.ref)?.let { db.recordDao().upsert(it.with("next" to TimeUtil.nightDay().plusDays(1).toString()).copy(updatedAt = now)) }
         DayKind.TODO -> db.recordDao().getById(item.ref)?.let { db.recordDao().upsert(it.with("day" to TimeUtil.nightDay().plusDays(1).toString()).copy(updatedAt = now)) }
         // 會重複的行程只跳過這一次；單次的挪到明天
         DayKind.EVENT -> db.calendarEventDao().getById(item.ref)?.let { e ->

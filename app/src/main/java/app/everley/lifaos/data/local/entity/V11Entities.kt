@@ -60,6 +60,17 @@ object Rec {
     // 13.1 今天和現實覆寫
     const val TODO = "todo"             // 今天要順手做的小事（data：day 哪一天、time 幾點）
     const val COMBO = "combo"           // 覆寫的組合（data：ids）
+    // 13.3 人生管理的抽屜
+    const val LIST = "list"             // 一份清單
+    const val LISTITEM = "listitem"     // 清單裡的一樣（refId 是清單，state on 是勾了）
+    const val ROUTINE = "routine"       // 固定的事（data：every 或 mday、next、last、times）
+    const val PAPER = "paper"           // 證件、合約、保固、收據（data：until 到期日、where 放哪裡）
+    const val STASH = "stash"           // 東西收在哪裡（body 是哪裡）
+    const val GOAL = "goal"             // 大目標（body 一年後的樣子、refId 哪個罐子，data：step 現在的一小步、queue 之後的）
+    const val GOALSTEP = "goalstep"     // 走過的一小步
+    const val ACHE = "ache"             // 不舒服的紀錄（data：where、how、since）
+    const val DOCSAID = "docsaid"       // 醫師說了什麼
+    const val GIFT = "gift"             // 送過什麼（refId 是朋友）
     // 13.2 書架
     const val BOOKX = "bookx"           // 一本書讀到第幾頁（id 是 bx_書，data：page、pages、start、done）
     const val READ = "read"             // 讀了一次（refId 書，num 分鐘，num2 頁數）
