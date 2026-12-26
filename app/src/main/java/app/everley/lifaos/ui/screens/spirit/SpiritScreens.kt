@@ -539,7 +539,7 @@ fun CrystalsScreen(scope: AppScope) {
             }
         }
         item { AddHeader("水晶 ${crystals.size}", { creating = true }) }
-        if (crystals.isEmpty()) item { EmptyState("還沒有水晶。", icon = "gem") }
+        if (crystals.isEmpty()) item { EmptyState("還沒有水晶。", icon = "gem", action = { NookButton("放一顆進來", { creating = true }, icon = "plus") }) }
         crystals.forEach { c ->
             item(key = c.id) {
                 val last = runCatching { java.time.LocalDate.parse(c.lastCleansedAt) }.getOrNull()

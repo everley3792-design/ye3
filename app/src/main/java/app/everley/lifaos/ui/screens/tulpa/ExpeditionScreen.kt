@@ -4,6 +4,7 @@ package app.everley.lifaos.ui.screens.tulpa
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -84,7 +85,7 @@ fun ExpeditionScreen(scope: AppScope) {
                 }
             }
         }
-        if (locations.isEmpty()) item { EmptyState("還沒有遠征地點。", icon = "compass") }
+        if (locations.isEmpty()) item { EmptyState("還沒有遠征地點。", icon = "compass", action = { NookButton("畫一個地點", { creating = true }, icon = "plus") }) }
         // 回來了的排最前面，再來是旅行中的
         locations.sortedBy { l -> active.firstOrNull { it.locationId == l.id }?.let { if (now >= endMs(it)) 0 else 1 } ?: 2 }.forEach { loc ->
             item(key = loc.id) {

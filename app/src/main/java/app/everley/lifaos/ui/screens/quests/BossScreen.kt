@@ -161,7 +161,7 @@ fun BossScreen(scope: AppScope) {
         }
         item { SectionHeader("討伐名單") { NookButton("召喚新 Boss", { creating = true }, kind = ButtonKind.SOFT, icon = "plus", small = true) } }
         val active = bosses.filter { it.status == "active" }
-        if (active.isEmpty()) item { EmptyState("目前沒有討伐中的 Boss。把一件拖很久的大事變成 Boss，用專注慢慢磨牠。", icon = "sword") }
+        if (active.isEmpty()) item { EmptyState("目前沒有討伐中的 Boss。把一件拖很久的大事變成 Boss，用專注慢慢磨牠。", icon = "sword", action = { NookButton("變一隻出來", { creating = true }, icon = "sword") }) }
         active.forEach { b ->
             item(key = b.id) {
                 val on = b.id == target?.id

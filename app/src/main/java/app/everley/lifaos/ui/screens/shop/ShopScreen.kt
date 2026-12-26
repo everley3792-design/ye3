@@ -430,7 +430,7 @@ fun PocketsScreen(scope: AppScope) {
             }
         }
         item { SectionHeader("口袋清單 ${unused.size}") }
-        if (unused.isEmpty()) item { EmptyState("口袋空空的。去商城、扭蛋或 Boss 戰拿一張吧。", icon = "ticket") }
+        if (unused.isEmpty()) item { EmptyState("口袋空空的。去商城、扭蛋或 Boss 戰拿一張吧。", icon = "ticket", action = { NookButton("去商城", { scope.open("shop") }, icon = "bag") }) }
         unused.forEach { r -> item(key = r.id) { PocketCard(r, used = false) { askUse(vm, r) } } }
         if (used.isNotEmpty()) {
             item { SectionHeader("使用紀錄") }

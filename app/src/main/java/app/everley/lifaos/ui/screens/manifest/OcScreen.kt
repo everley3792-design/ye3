@@ -101,7 +101,7 @@ fun OcScreen(scope: AppScope) {
         when (tab) {
             "oc" -> {
                 item { AddHeader("角色", { newOc = true }) }
-                if (ocs.isEmpty()) item { EmptyState("還沒有角色。", icon = "brush") }
+                if (ocs.isEmpty()) item { EmptyState("還沒有角色。", icon = "brush", action = { NookButton("想一個角色", { newOc = true }, icon = "plus") }) }
                 ocs.sortedWith(compareBy({ it.id !in self }, { !it.fav })).forEach { o ->
                     item(key = o.id) {
                         LifaCard(onClick = { editOc = o }) {
@@ -125,7 +125,7 @@ fun OcScreen(scope: AppScope) {
             "map" -> item(key = "map") { OcBoard(vm, ocs, self) { newOc = true } }
             "species" -> {
                 item { AddHeader("物種", { newSp = true }) }
-                if (species.isEmpty()) item { EmptyState("還沒有物種。", icon = "leaf") }
+                if (species.isEmpty()) item { EmptyState("還沒有物種。", icon = "leaf", action = { NookButton("想一個物種", { newSp = true }, icon = "plus") }) }
                 species.forEach { s ->
                     item(key = s.id) {
                         LifaCard(accent = hexColor(s.colorHex), onClick = { editSp = s }) {

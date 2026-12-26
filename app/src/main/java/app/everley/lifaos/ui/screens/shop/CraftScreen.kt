@@ -304,7 +304,7 @@ fun BagScreen(scope: AppScope) {
     ScreenList {
         item { SectionHeader("身上的道具 ${owned.sumOf { counts[it.id] ?: 0 }}") { NookButton(if (showAll) "只看擁有的" else "道具圖鑑", { showAll = !showAll }, kind = ButtonKind.GHOST, icon = "book") } }
         val list = if (showAll) defs else owned
-        if (list.isEmpty()) item { EmptyState("道具袋是空的。去工坊合成，或在扭蛋、遠征裡碰碰運氣。", icon = "gift") }
+        if (list.isEmpty()) item { EmptyState("道具袋是空的。去工坊合成，或在扭蛋、遠征裡碰碰運氣。", icon = "gift", action = { NookButton("去工坊", { scope.open("craft") }, icon = "hammer") }) }
         list.forEach { d ->
             item(key = d.id) {
                 val n = counts[d.id] ?: 0

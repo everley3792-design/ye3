@@ -399,7 +399,7 @@ fun MoodHistoryScreen(scope: AppScope) {
                 }
             }
             item { AddHeader("紀錄 ${journals.size}", { creating = true }, "補一筆") }
-            if (journals.isEmpty()) item { EmptyState("還沒有紀錄。", icon = "heart") }
+            if (journals.isEmpty()) item { EmptyState("還沒有紀錄。", icon = "heart", action = { NookButton("寫一篇", { creating = true }, icon = "feather") }) }
             journals.sortedByDescending { it.at }.take(80).forEach { j ->
                 item(key = j.id) {
                     val m = MOOD_STATES.firstOrNull { it[0] == j.mood }

@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import app.everley.lifaos.data.preferences.NoiseKind
 import app.everley.lifaos.data.preferences.UserPrefs
+import app.everley.lifaos.worker.TimerController
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -156,7 +157,7 @@ object Soundscape {
             !prefs.sndMusicOn || prefs.sndMusic < 0.02f || prefs.lowStim -> null
             quietPlace -> null
             page == "boss" -> place("slime")
-            app?.let { app.everley.lifaos.worker.TimerController.load(it).running } == true -> place("paper")
+            app?.let { TimerController.load(it).running } == true -> place("paper")
             page == "tea" || hub == "tea" -> place("teahouse")
             rain -> place("eaves")
             else -> tuneAt(h)

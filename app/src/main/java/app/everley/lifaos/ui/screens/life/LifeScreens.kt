@@ -192,7 +192,7 @@ fun CalendarScreen(scope: AppScope) {
                 }
             }
         }
-        if (dayEvents.isEmpty()) item { EmptyState("這天沒有安排，是自由的一天。", icon = "sun") }
+        if (dayEvents.isEmpty()) item { EmptyState("這天沒有安排，是自由的一天。", icon = "sun", action = { NookButton("放一件", { ask() }, kind = ButtonKind.SOFT, icon = "plus") }) }
         dayEvents.forEach { e ->
             item(key = "ev_" + e.id) {
                 val done = e.lastDoneDate == day.toString()
@@ -335,7 +335,7 @@ fun PetsScreen(scope: AppScope) {
         if (tab != "today") return@ScreenList
         item { AddHeader("一群一群照顧 ${pets.sumOf { if (it.isGroup) it.count else 1 }}", { creating = true }) }
         item { Hint("每做一件照護 +15 鈴錢，也會讓「馴獸」技能成長。全部做完那隻會得到一個小愛心。") }
-        if (pets.isEmpty()) item { EmptyState("還沒有毛孩資料。", icon = "paw") }
+        if (pets.isEmpty()) item { EmptyState("還沒有毛孩資料。", icon = "paw", action = { NookButton("加一隻", { creating = true }, icon = "plus") }) }
         pets.forEach { pet ->
             item(key = pet.id) {
                 val done = logs.filter { it.petId == pet.id }.map { it.act }.toSet()
@@ -435,7 +435,7 @@ fun AffirmScreen(scope: AppScope) {
             }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "bell")
         }
         item { AddHeader("肯定語 ${shown.size}", { creating = true }) }
-        if (shown.isEmpty()) item { EmptyState("這裡還沒有句子。", icon = "bubble") }
+        if (shown.isEmpty()) item { EmptyState("這裡還沒有句子。", icon = "bubble", action = { NookButton("寫一句", { creating = true }, icon = "plus") }) }
         shown.sortedWith(compareByDescending<AffirmationEntity> { it.fav }.thenBy { it.receivedCount }).forEach { a ->
             item(key = a.id) {
                 val f = folders.firstOrNull { it.id == a.folderId }

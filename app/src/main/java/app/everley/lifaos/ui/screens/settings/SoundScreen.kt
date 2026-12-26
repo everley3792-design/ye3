@@ -204,7 +204,7 @@ private fun ToneArt(id: String) {
     }
 }
 
-/** 現在播的那一段；三段都可以先聽。 */
+/** 現在播的那一段；一天八段，加上下雨、茶話、計時器、Boss 各一段，都可以先聽。 */
 @Composable
 private fun TuneCard(prefs: UserPrefs, onSwitch: (Boolean) -> Unit) {
     val p = LifaTheme.colors
@@ -230,15 +230,15 @@ private fun TuneCard(prefs: UserPrefs, onSwitch: (Boolean) -> Unit) {
                 colors = SwitchDefaults.colors(checkedTrackColor = p.mint, checkedThumbColor = p.surface, uncheckedTrackColor = p.surface2, uncheckedThumbColor = p.ink3, uncheckedBorderColor = p.line),
             )
         }
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Soundscape.tunes.forEach { x ->
+        (Soundscape.tunes + Soundscape.places).chunked(4).forEach { row -> Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { x ->
                 val on = now?.id == x.id
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if (on) p.sel else p.surface).clickable(role = Role.Button) { Soundscape.trial(x.id) }.padding(vertical = 9.dp, horizontal = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     LifaIcon(if (trial == x.id) "stop" else x.icon, null, size = 24.dp)
-                    Text(x.name, style = MaterialTheme.typography.labelLarge, color = if (on) p.onStar else p.ink, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
+                    Text(x.name, style = MaterialTheme.typography.labelMedium, color = if (on) p.onStar else p.ink, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
                     Canvas(Modifier.padding(top = 5.dp).fillMaxWidth(0.72f).height(5.dp)) {
                         val r = CornerRadius(size.height / 2)
                         drawRoundRect(p.ink.copy(alpha = 0.14f), cornerRadius = r)
@@ -246,12 +246,12 @@ private fun TuneCard(prefs: UserPrefs, onSwitch: (Boolean) -> Unit) {
                     }
                 }
             }
-        }
+        } }
         Hint("聽歌、錄音、開白噪音的時候會自己讓開。安全屋和睡前也不放。", Modifier.padding(top = 10.dp))
     }
 }
 
-private fun nextTune(id: String): String = when (id) { "morning" -> "上午十一點換下一首"; "afternoon" -> "晚上六點換下一首"; else -> "早上五點換下一首" }
+private fun nextTune(id: String): String { val l = Soundscape.tunes; val i = l.indexOfFirst { it.id == id }; return if (i < 0) "離開這裡就換回來" else l[(i + 1) % l.size].let { "${it.from} 點換「${it.name}」" } }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

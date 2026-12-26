@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/home/HomeScreen.kt
 package app.everley.lifaos.ui.screens.home
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import app.everley.lifaos.util.TimeUtil
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -86,6 +87,9 @@ import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.hexColor
 import java.time.LocalDateTime
 
+/** 首頁的風景最多往下拉開多少 */
+private val PULL_MAX = 200.dp
+
 /**
  * 島嶼首頁（與網頁版相同的排版）：
  * 時間風景橫幅 → 大時鐘 → Lifa 的肯定語泡泡 → 島嶼導覽 → 印章／寶箱／通行證／星輝印章 → 奇遇與 Boss →
@@ -128,8 +132,36 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     }
     fun lampSeen(state: String) = vm.exec { val d = TimeUtil.todayKey(); save(app.everley.lifaos.data.local.entity.RecordEntity("lamp_$d", app.everley.lifaos.data.local.entity.Rec.LAMP, tag = d, state = state, at = TimeUtil.nowIso())) }
 
-    ScreenList {
-        item { HeroScene(scope, dt, face.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind) }
+    // 在最上面再往下拉，風景會打開；放手彈回去
+    val pull = remember { androidx.compose.animation.core.Animatable(0f) }
+    val co = androidx.compose.runtime.rememberCoroutineScope()
+    val limit = with(androidx.compose.ui.platform.LocalDensity.current) { PULL_MAX.toPx() }
+    val opened = remember(limit) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            var rang = false
+            override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                if (pull.value <= 0f || available.y >= 0f) return Offset.Zero
+                val to = (pull.value + available.y).coerceAtLeast(0f); val used = to - pull.value
+                co.launch { pull.snapTo(to) }
+                return Offset(0f, used)
+            }
+            override fun onPostScroll(consumed: Offset, available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                if (available.y <= 0f || source != androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput) return Offset.Zero
+                val to = (pull.value + available.y * 0.62f * (1f - pull.value / limit * 0.7f)).coerceIn(0f, limit)
+                if (!rang && to > limit * 0.35f) { rang = true; app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.PULL) }
+                co.launch { pull.snapTo(to) }
+                return Offset(0f, available.y)
+            }
+            override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                rang = false
+                if (pull.value <= 0f) return androidx.compose.ui.unit.Velocity.Zero
+                co.launch { pull.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 220f)) }
+                return available
+            }
+        }
+    }
+    ScreenList(Modifier.nestedScroll(opened)) {
+        item { HeroScene(scope, dt, face.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind, pull) }
         if (!wide) item { ClockBox(dt) }
         item { AffCard(scope, face.appCall.ifBlank { face.nickname }, dt.hour) }
         if (lamp.isNotEmpty()) item(key = "lamp") {
@@ -283,7 +315,7 @@ fun QCheck(done: Boolean, count: String = "", onClick: () -> Unit) {
 
 /** 時間風景（網頁版 heroScene）：依現在的時段換天色、太陽／月亮的位置，雲與鳥慢慢飛過。 */
 @Composable
-private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: String, energy: EnergyMode, unread: Int, social: Int, comeback: Int, fateKind: String?) {
+private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: String, energy: EnergyMode, unread: Int, social: Int, comeback: Int, fateKind: String?, pull: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>) {
     val p = LifaTheme.colors
     // 光、天空和雲都照時間慢慢變，日出日落跟著台灣的季節走
     val hr = HeroArt.sceneHour(dt)
@@ -301,9 +333,12 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
     val delays = mapOf("cl1" to -8f, "cl2" to -30f, "bd1" to -4f, "bd2" to -9f)
     var pick by remember { mutableStateOf(false) }
     if (pick) EnergyPick(energy, { scope.vm.setEnergy(it); pick = false }, { pick = false })
-    Box(Modifier.fillMaxWidth().height(134.dp).clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 34.dp)).background(p.surface).padding(4.dp).clip(RoundedCornerShape(topStart = 36.dp, topEnd = 32.dp, bottomEnd = 38.dp, bottomStart = 30.dp))) {
+    // 往下拉多少：天空往上長，房子和樹跟著慢慢靠近一點
+    val more = with(androidx.compose.ui.platform.LocalDensity.current) { pull.value.toDp() }
+    val f = (more / PULL_MAX).coerceIn(0f, 1f)
+    Box(Modifier.fillMaxWidth().height(134.dp + more).clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 34.dp)).background(p.surface).padding(4.dp).clip(RoundedCornerShape(topStart = 36.dp, topEnd = 32.dp, bottomEnd = 38.dp, bottomStart = 30.dp)).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(light.top, light.bottom)))) {
         SvgArt(
-            sky, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(light.top, light.bottom))), periodMs = 13_000, fill = true,
+            sky, Modifier.fillMaxWidth().height(126.dp * (1f + 0.5f * f)).align(Alignment.TopCenter), periodMs = 13_000, fill = true,
             anim = { cls, t ->
                 when (cls) {
                     "sunb" -> { val k = 1f + 0.10f * (kotlin.math.sin(t / 6.5f * Math.PI * 2).toFloat() * 0.5f + 0.5f); SvgAnim(scaleX = k, scaleY = k) }
@@ -313,7 +348,7 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
             },
         )
         SvgArt(
-            move, Modifier.fillMaxSize(), periodMs = 1_218_000, fill = true,
+            move, Modifier.fillMaxWidth().height(126.dp * (1f + 0.5f * f)).align(Alignment.TopCenter), periodMs = 1_218_000, fill = true,
             anim = { cls, t ->
                 when (cls) {
                     "cl1", "cl2" -> { val per = periods.getValue(cls); val f = (((t - delays.getValue(cls)) % per) + per) % per / per; SvgAnim(dx = -90f + f * 540f) }
@@ -323,7 +358,7 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
                 }
             },
         )
-        land?.let { SvgArt(it, Modifier.fillMaxSize().graphicsLayer {}, animated = false, fill = true) }
+        land?.let { SvgArt(it, Modifier.fillMaxWidth().height(126.dp * (1f + 0.42f * f)).align(Alignment.BottomCenter).graphicsLayer {}, animated = false, fill = true) }
         if (LifaTheme.motion.enabled) { if (energy == EnergyMode.LOW) RainFx(Modifier.fillMaxSize()) else SeasonFx(TimeUtil.seasonOf().id, ph == "night", Modifier.fillMaxSize()) }
         val chipBg = p.surface.copy(alpha = 0.88f)
         // 天氣（點了選今天的電量）

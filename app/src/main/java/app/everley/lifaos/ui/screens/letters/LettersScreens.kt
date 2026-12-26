@@ -143,7 +143,7 @@ fun MailboxScreen(scope: AppScope) {
             }
             item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption("letter", "信與明信片", "mail"), ChipOption("word", "單字卡", "book")), kind, { kind = it }) }
             val shown = letters.filter { kind == "all" || (it.kind == "word") == (kind == "word") }.sortedWith(compareBy<MailLetterEntity> { it.read }.thenByDescending { it.at })
-            if (shown.isEmpty()) item { EmptyState("信箱空空的，信會慢慢飄來。", icon = "mail") }
+            if (shown.isEmpty()) item { EmptyState("信箱空空的，信會慢慢飄來。", icon = "mail", action = { NookButton("寫給未來的自己", { writing = true }, icon = "feather") }) }
             shown.forEach { l ->
                 item(key = l.id) {
                     val n = npcs.firstOrNull { it.id == l.npcId }
@@ -155,7 +155,7 @@ fun MailboxScreen(scope: AppScope) {
                 }
             }
             item { AddTile("寫一張明信片（給自己或夥伴）", { writing = true }) }
-        } else if (npc == null) item { EmptyState("還沒有居民。", icon = "heart") }
+        } else if (npc == null) item { EmptyState("還沒有居民。", icon = "heart", action = { NookButton("請一位來住", { newNpc = true }, icon = "plus") }) }
         else {
             val c = hexColor(npc.colorHex).calmer()
             val canChat = npc.lastChatDate != TimeUtil.todayKey()
@@ -180,7 +180,7 @@ fun MailboxScreen(scope: AppScope) {
             }
             item { SectionHeader("小劇場語錄") { NookButton("新增", { newLineFor = npc.id }, kind = ButtonKind.SOFT, icon = "plus", small = true) } }
             val mine = lines.filter { it.npcId == npc.id }.sortedBy { it.need }
-            if (mine.isEmpty()) item { EmptyState("還沒有小劇場語錄。", icon = "chat") }
+            if (mine.isEmpty()) item { EmptyState("還沒有小劇場語錄。", icon = "chat", action = { NookButton("寫一句", { newLineFor = npc.id }, icon = "plus") }) }
             mine.forEach { ln ->
                 item(key = ln.id) {
                     val ok = npc.affinity >= ln.need

@@ -101,7 +101,7 @@ object AppRegistry {
         AppDef("house", "家", "home", "#C98F4E", "life", "住處與家") { app.everley.lifaos.ui.screens.daily.HouseScreen(it) },
         AppDef("people", "人際", "chat", "#F2A3BE", "life", "人際與界線") { app.everley.lifaos.ui.screens.daily.PeopleScreen(it) },
         AppDef("closet", "衣櫃", "shirt", "#B39CE6", "life", "衣櫃與鏡子") { app.everley.lifaos.ui.screens.daily.ClosetScreen(it) },
-        AppDef("outing", "去哪裡", "train", "#6FA3E8", "life", "去哪裡") { app.everley.lifaos.ui.screens.daily.OutingScreen(it) },
+        AppDef("outing", "要出門", "train", "#6FA3E8", "life", "要出門") { app.everley.lifaos.ui.screens.daily.OutingScreen(it) },
         AppDef("garden", "小花園", "flower", "#6CC97A", "life", "小花園") { GardenScreen(it) },
         AppDef("room", "我的小屋", "sofa", "#F2A3BE", "life", "我的小屋") { RoomScreen(it) },
         AppDef("school", "學堂", "school", "#6FAE9C", "life", "綠蔭禮儀學堂") { app.everley.lifaos.ui.screens.life.SchoolScreen(it) },

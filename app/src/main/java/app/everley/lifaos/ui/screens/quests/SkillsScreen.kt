@@ -87,7 +87,7 @@ fun SkillsScreen(scope: AppScope) {
         }
         item { SectionHeader("生活技能 ${skills.size}") { Text("點開看被動、記練習", style = MaterialTheme.typography.labelSmall, color = p.ink3) } }
         item { Text("蓋章時依任務標籤分經驗：主技能全額，相關技能也會分到一點。點卡片看被動。", style = MaterialTheme.typography.bodySmall, color = p.ink2) }
-        if (skills.isEmpty()) item { EmptyState("還沒有技能，新增一個你想慢慢養大的能力。", icon = "tree") }
+        if (skills.isEmpty()) item { EmptyState("還沒有技能，新增一個你想慢慢養大的能力。", icon = "tree", action = { NookButton("種第一根枝", { creating = true }, icon = "plus") }) }
         // 在樹上點了哪一根枝，那張卡就排到最上面
         skills.sortedBy { if (it.id == picked) 0 else 1 }.forEach { s ->
             item(key = s.id) {

@@ -75,7 +75,7 @@ fun RemindScreen(scope: AppScope) {
     ScreenList {
         if (mute) item(key = "gate") { NotifyOffCard() }
         item { AddHeader(if (night == today) "今天" else "昨晚到現在", { edit = RecordEntity(TimeUtil.newId("rm"), Rec.REMIND, tag = "med", at = TimeUtil.nowIso()) }) }
-        if (due.isEmpty()) item { EmptyState("今天沒有要記的。", icon = "bell") }
+        if (due.isEmpty()) item { EmptyState("今天沒有要記的。", icon = "bell", action = { NookButton("加一個提醒", { edit = RecordEntity(TimeUtil.newId("rm"), Rec.REMIND, tag = "med", at = TimeUtil.nowIso()) }, icon = "plus") }) }
         due.forEach { (r, at) ->
             val key = Reminders.logId(r, at)
             item(key = key) {

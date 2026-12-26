@@ -87,12 +87,12 @@ fun ClosetScreen(scope: AppScope) {
             "clothes" -> {
                 item { ChoiceChipRow(listOf(ChipOption("", "全部 ${clothes.size}")) + ClosetBook.types.map { t -> ChipOption(t, "$t ${clothes.count { it.d("type") == t }}") }, type, { type = it }) }
                 val list = clothes.filter { type.isBlank() || it.d("type") == type }
-                if (list.isEmpty()) item { EmptyState("拍一件最常穿的放進來就好，不用整個衣櫃。", icon = "shirt") }
+                if (list.isEmpty()) item { EmptyState("拍一件最常穿的放進來就好，不用整個衣櫃。", icon = "shirt", action = { NookButton("放一件", { edit = RecordEntity(TimeUtil.newId("cl"), Rec.OUTFIT, tag = "item", data = mapOf("type" to type.ifBlank { "上衣" })) }, icon = "camera") }) }
                 list.chunked(3).forEach { row -> item(key = row.first().id) { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { c -> ClothTile(c, Modifier.weight(1f)) { edit = c } }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } } }
                 item { AddTile("放一件衣服進來", { edit = RecordEntity(TimeUtil.newId("cl"), Rec.OUTFIT, tag = "item", data = mapOf("type" to type.ifBlank { "上衣" })) }) }
             }
             "sets" -> {
-                if (sets.isEmpty()) item { EmptyState("穿起來開心的那套，拍一張或勾幾件衣服，下次不用想。", icon = "heart") }
+                if (sets.isEmpty()) item { EmptyState("穿起來開心的那套，拍一張或勾幾件衣服，下次不用想。", icon = "heart", action = { NookButton("記一套", { editSet = RecordEntity(TimeUtil.newId("st"), Rec.OUTFIT, tag = "set") }, icon = "plus") }) }
                 sets.forEach { s -> item(key = s.id) { SetCard(vm, s, clothes) { editSet = s } } }
                 item { AddTile("記一套穿起來開心的", { editSet = RecordEntity(TimeUtil.newId("st"), Rec.OUTFIT, tag = "set") }) }
             }
@@ -117,7 +117,7 @@ private fun ClothTile(c: RecordEntity, modifier: Modifier, onClick: () -> Unit) 
 }
 
 @Composable
-private fun SetCard(vm: LifaViewModel, s: RecordEntity, clothes: List<RecordEntity>, onEdit: () -> Unit) {
+internal fun SetCard(vm: LifaViewModel, s: RecordEntity, clothes: List<RecordEntity>, onEdit: () -> Unit) {
     val p = LifaTheme.colors
     val parts = s.d("items").split(',').mapNotNull { id -> clothes.firstOrNull { it.id == id } }
     LifaCard(onClick = onEdit) {

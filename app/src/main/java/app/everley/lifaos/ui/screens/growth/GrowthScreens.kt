@@ -449,7 +449,7 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
             }
         }
         item { AddHeader("全部單字 ${cards.size}", { creating = true }) }
-        if (cards.isEmpty()) item { EmptyState("還沒有單字卡。遠征和扭蛋也會帶回來。", icon = "book") }
+        if (cards.isEmpty()) item { EmptyState("還沒有單字卡。遠征和扭蛋也會帶回來。", icon = "book", action = { NookButton("寫第一張", { creating = true }, icon = "plus") }) }
         cards.sortedByDescending { it.createdAt }.forEach { v -> item(key = v.id) { ListRow(v.word, subtitle = "${v.zh}・第 ${v.box} 盒", icon = "feather", iconTint = p.ice, onClick = { editing = v }) } }
     }
 

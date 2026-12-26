@@ -59,6 +59,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -332,12 +333,37 @@ fun EmptyState(text: String, modifier: Modifier = Modifier, icon: String = "leaf
             .padding(horizontal = 16.dp, vertical = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        LifaIcon(icon, null, size = 40.dp, tint = p.ink3)
-        Spacer(Modifier.height(8.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium), color = p.ink2, textAlign = TextAlign.Center)
+        EmptyScene(icon)
+        Spacer(Modifier.height(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = p.ink2, textAlign = TextAlign.Center)
         if (action != null) { Spacer(Modifier.height(12.dp)); action() }
     }
 }
+
+/** 空頁面的小圖：那一頁的東西坐在一塊小草地上，後面有雲，旁邊長兩片葉子。每一頁的顏色跟著那一區。 */
+@Composable
+private fun EmptyScene(icon: String) {
+    val p = LifaTheme.colors
+    val c = LifaTheme.app
+    val bob = rememberLoop(0f, 1f, 2600)
+    Box(Modifier.size(196.dp, 124.dp), contentAlignment = Alignment.BottomCenter) {
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            val w = size.width; val h = size.height
+            fun o(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(w * x, h * y)
+            drawCircle(p.mix(p.star, 0.42f).copy(alpha = 0.7f), h * 0.17f, o(0.80f, 0.26f + 0.02f * bob.value))
+            val cloud = p.surface.copy(alpha = if (p.isDark) 0.16f else 0.95f)
+            val dx = 0.02f * bob.value
+            listOf(Triple(0.18f, 0.34f, 0.10f), Triple(0.26f, 0.29f, 0.13f), Triple(0.35f, 0.35f, 0.09f)).forEach { (x, y, r) -> drawCircle(cloud, h * r, o(x + dx, y)) }
+            drawRoundRect(cloud, o(0.13f + dx, 0.34f), androidx.compose.ui.geometry.Size(w * 0.27f, h * 0.11f), androidx.compose.ui.geometry.CornerRadius(h * 0.06f))
+            drawOval(p.mix(c, 0.34f), o(0.10f, 0.76f), androidx.compose.ui.geometry.Size(w * 0.80f, h * 0.22f))
+            drawOval(p.mix(p.leaf, 0.5f), o(0.13f, 0.74f), androidx.compose.ui.geometry.Size(w * 0.74f, h * 0.18f))
+            listOf(0.24f to -24f, 0.75f to 22f).forEach { (x, r) -> val at = o(x, 0.80f); rotateBy(r + 4f * bob.value, at) { drawOval(p.mix(p.leaf, 0.85f), androidx.compose.ui.geometry.Offset(at.x - h * 0.045f, at.y - h * 0.24f), androidx.compose.ui.geometry.Size(h * 0.09f, h * 0.24f)) } }
+        }
+        LifaIcon(icon, null, Modifier.padding(bottom = 20.dp).graphicsLayer { translationY = -bob.value * 3.dp.toPx() }, size = 66.dp)
+    }
+}
+
+private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.rotateBy(deg: Float, at: androidx.compose.ui.geometry.Offset, draw: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) = withTransform({ rotate(deg, at) }, draw)
 
 /** 紅點徽章（未讀、可領取）。顏色是溫和的珊瑚色，不是警告紅。 */
 @Composable

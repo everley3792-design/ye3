@@ -141,7 +141,7 @@ fun GuildScreen(scope: AppScope) {
                 QuestTier.FATE -> fateSection(vm, fates, activeFate, player.fateNextAt, player.stats["fatesDone"] ?: 0, { newFate = true }) { editFate = it }
                 TAB_LATER -> {
                     val later = quests.filter { it.status == QuestStatus.LATER }
-                    if (later.isEmpty()) item { EmptyState("改天再試籃是空的。放進來的任務不會過期，也不會扣任何東西。", icon = "leaf") }
+                    if (later.isEmpty()) item { EmptyState("改天再試籃是空的。放進來的任務不會過期，也不會扣任何東西。", icon = "leaf", action = { NookButton("看今天的", { tab = QuestTier.DAILY }, icon = "flag") }) }
                     later.forEach { q ->
                         item(key = q.id) {
                             LifaCard {

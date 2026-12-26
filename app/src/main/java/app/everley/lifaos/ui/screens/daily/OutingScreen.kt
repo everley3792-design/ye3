@@ -79,9 +79,9 @@ import kotlinx.coroutines.launch
 /** 去哪裡：不花錢、有冷氣、可以坐著的地方；不想出門就在自己家住一晚飯店。 */
 @Composable
 fun OutingScreen(scope: AppScope) {
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "out" }) }
-    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("out", "去坐一下", "pin"), ChipOption("stay", "在家住飯店", "hotel")), tab, { tab = it }) }
-    if (tab == "stay") StayTab(scope, tabs) else PlaceTab(scope, tabs)
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "go" }) }
+    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("go", "要出門", "door"), ChipOption("out", "去哪裡", "pin"), ChipOption("stay", "在家住飯店", "hotel")), tab, { tab = it }) }
+    when (tab) { "stay" -> StayTab(scope, tabs); "out" -> PlaceTab(scope, tabs); else -> GoOutTab(scope, tabs) }
 }
 
 private fun tagsOf(r: RecordEntity) = r.d("tags").split('、', ',', '，').map { it.trim() }.filter { it.isNotEmpty() }
