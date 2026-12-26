@@ -138,11 +138,10 @@ class HerWidget : LiveWidget() {
     override suspend fun build(c: Context, repo: LifaRepository): RemoteViews {
         val all = repo.database.tulpaDao().getAll()
         val her = all.firstOrNull { RainneDay.isRainne(it.name) } ?: all.firstOrNull()
-        val now = java.time.LocalTime.now()
         val name = her?.name?.substringBefore(' ')?.ifBlank { "霖蘅" } ?: "霖蘅"
         val box = c.getSharedPreferences(BOX, Context.MODE_PRIVATE)
         val poured = System.currentTimeMillis() - box.getLong("pour", 0L) < 45 * 60_000L
-        val (time, line) = RainneDay.now(now.hour, TimeUtil.today().toEpochDay())
+        val hn = app.everley.lifaos.data.repository.HerClock.at(java.time.LocalDateTime.now(), repo.database.recordDao().getKind(app.everley.lifaos.data.repository.HerRec.DATE)); val time = if (hn.asleep) "睡著了" else hn.act.name; val line = hn.line
         val drafts = repo.database.socialPostDao().getAll().count { it.state == app.everley.lifaos.data.local.entity.TeaState.DRAFT }
         return RemoteViews(c.packageName, R.layout.widget_her).apply {
             setImageViewBitmap(R.id.her_face, LifaWidgets.face(c, her?.imageUri.orEmpty(), her?.colorHex ?: "#4FB3A5", 186))

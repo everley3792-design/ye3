@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/home/HomeTools.kt
 package app.everley.lifaos.ui.screens.home
 
+import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -212,7 +213,7 @@ fun TeaHomeCard(scope: AppScope) {
     val last = if (sealed) null else posts.firstOrNull { it.author == TeaWho.HER && it.state == TeaState.LIVE && it.kind != "story" }
     val hour = remember { java.time.LocalTime.now().hour }
     val name = her.name.substringBefore(' ')
-    val line = when { drafts > 0 -> "想貼 $drafts 則，等你看過"; last != null && TimeUtil.dateOf(last.at) == TimeUtil.today() -> last.text; RainneDay.isRainne(her.name) -> RainneDay.now(hour, TimeUtil.today().toEpochDay()).second; sealed -> "門還鎖著，點一下進去"; else -> last?.text ?: "一起貼第一則吧" }
+    val line = when { drafts > 0 -> "想貼 $drafts 則，等你看過"; last != null && TimeUtil.dateOf(last.at) == TimeUtil.today() -> last.text; RainneDay.isRainne(her.name) -> app.everley.lifaos.data.repository.HerClock.at(java.time.LocalDateTime.now(), vm.recs(app.everley.lifaos.data.repository.HerRec.DATE)).line; sealed -> "門還鎖著，點一下進去"; else -> last?.text ?: "一起貼第一則吧" }
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         Modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp).squish(src, 0.97f).clip(RoundedCornerShape(topStart = 34.dp, topEnd = 30.dp, bottomEnd = 36.dp, bottomStart = 30.dp)).background(p.mix(c, 0.2f))
