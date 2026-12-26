@@ -15,7 +15,7 @@ import kotlin.random.Random
 @Serializable
 data class LifePack(
     val acts: List<HerAct> = emptyList(), val talk: Map<String, List<String>> = emptyMap(), val chains: List<HerChain> = emptyList(), val invites: List<HerInvite> = emptyList(), val calls: List<HerCall> = emptyList(),
-    val fans: List<Fan> = emptyList(), val folk: List<List<String>> = emptyList(), val comments: Map<String, List<String>> = emptyMap(), val her: List<String> = emptyList(), val subs: List<String> = emptyList(), val shares: List<List<String>> = emptyList(),
+    val fans: List<Fan> = emptyList(), val folk: List<List<String>> = emptyList(), val comments: Map<String, List<String>> = emptyMap(), val her: List<String> = emptyList(), val subs: List<String> = emptyList(), val shares: List<List<String>> = emptyList(), val duet: List<List<String>> = emptyList(),
 ) { val byId: Map<String, HerAct> by lazy { acts.associateBy { it.id } } }
 
 /** 一段時間：從幾分到幾分，她在做什麼 */
@@ -94,7 +94,7 @@ object LifePlan {
         if (wet && p(0.8)) out += Beat(near(660, 90), "hello", "rainy", r.nextInt(1000), "rain")
         else when (r.nextInt(4)) { 0 -> out += Beat(near(745, 20), "hello", "cook", r.nextInt(1000), "noon"); 1 -> out += Beat(near(930, 40), "hello", "brew", r.nextInt(1000), "afternoon"); 2 -> out += Beat(near(1130, 30), "hello", "cook", r.nextInt(1000), "evening"); else -> Unit }
         if (p(0.5)) out += Beat(near(1345, 30), "hello", "nightread", r.nextInt(1000), "night")
-        if (p(0.4)) out += Beat(near(1185, 45), "chain", "brew", r.nextInt(1000))
+        if (p(0.6)) out += Beat(near(1185, 45), "chain", "brew", r.nextInt(1000))
         val e = d.toEpochDay()
         if (e % 2 == 0L && p(0.65)) out += Beat(if (d.dayOfWeek.value >= 6) near(620, 40) else near(1020, 50), "invite", "brew", r.nextInt(1000))
         if (e % 3 == 1L && p(0.7)) out += Beat(near(1215, 40), "call", "music", r.nextInt(1000))
@@ -104,7 +104,7 @@ object LifePlan {
 
 /** 追蹤的人：全部是算出來的。只看貼文，不看你有沒有上線，所以永遠不會因為休息而變少。 */
 object FanSim {
-    data class Said(val fan: Fan, val text: String, val min: Int, val reply: String = "")
+    data class Said(val fan: Fan, val text: String, val min: Int, val reply: String = "", /** 另一個人接的話 */ val by: Fan? = null, val byText: String = "")
     private fun seed(id: String) = Random(id.hashCode().toLong() * 31 + 7)
 
     /** 一則貼文現在有幾片葉子：一開始衝得快，之後慢慢平 */
@@ -128,10 +128,15 @@ object FanSim {
         repeat(n * 3) { if (lines.size < n) { val k = r.nextInt(10); val src = if (k < 5 && own.isNotEmpty()) own else if (k < 8 && love.isNotEmpty()) love else any.ifEmpty { own }; if (src.isNotEmpty()) lines += src[r.nextInt(src.size)] } }
         val who = (pack.fans.shuffled(r).take(5) + pack.folk.shuffled(r).map { Fan(it[0], it[1], COLORS[Math.floorMod(it[0].hashCode(), COLORS.size)], "") }).toMutableList()
         var t = 1
-        return lines.mapIndexedNotNull { i, s ->
+        // 每個人有自己的口氣：愛開玩笑的、安靜的、會畫畫的、養貓的
+        val tone = lines.mapIndexed { i, s -> val o = who.getOrNull(i)?.tone.orEmpty().let { pack.comments["t:$it"] }.orEmpty(); if (!soft && o.isNotEmpty() && r.nextInt(5) < 2) o[r.nextInt(o.size)] else s }.toMutableList()
+        // 三則裡大概有一則，會有兩個人聊起來
+        val talk = if (soft || pack.duet.isEmpty() || r.nextInt(3) != 0 || tone.size < 4) null else (1 + r.nextInt(tone.size - 2)) to pack.duet[r.nextInt(pack.duet.size)]
+        talk?.let { tone[it.first] = it.second[0] }
+        return tone.mapIndexedNotNull { i, s ->
             t += 1 + r.nextInt(3 + i * 14)
             val rep = if (!mine && r.nextInt(5) == 0 && pack.her.isNotEmpty()) pack.her[r.nextInt(pack.her.size)] else ""
-            if (t > minutes || i >= who.size) null else Said(who[i], s, t, if (t + 9 < minutes) rep else "")
+            if (t > minutes || i >= who.size) null else if (talk != null && talk.first == i && t + 6 < minutes) Said(who[i], s, t, by = who.getOrNull(lines.size + 1) ?: who[0], byText = talk.second.getOrElse(1) { "" }) else Said(who[i], s, t, if (t + 9 < minutes) rep else "")
         }
     }
     /** 限時動態有多少人看過：前三個小時最多，滿一天就停 */
@@ -161,7 +166,7 @@ object FanSim {
 
 /** 你說了什麼 → 她怎麼回。全部照規則挑，不連網。 */
 object HerMind {
-    class Answer(val lines: List<String>, val react: String = "", val invite: HerInvite? = null, val kind: String = "")
+    class Answer(val lines: List<String>, val react: String = "", val invite: HerInvite? = null, val kind: String = "", /** 回完之後接著問的下一題 */ val next: HerChain? = null)
     private val WHAT = Regex("在(幹嘛|幹麻|做什麼|做啥|哪|忙什麼|忙嗎)|(幹嘛|做什麼)呢|妳在哪|你在哪|有空嗎|今天做了什麼")
     private val WANT = Regex("一起|要不要|想不想|陪我|來嗎|去嗎|好不好|出去|約")
     private val KEYS = mapOf("lake" to "湖|看鳥|賞鳥", "tea" to "喝茶|下午茶|泡茶", "draw" to "畫畫|畫圖", "walk" to "散步|走走|出門", "movie" to "電影|追劇|看劇", "library" to "圖書館", "cook" to "煮飯|煮|晚餐|吃飯", "stars" to "星星|星空|看夜景", "night" to "睡前|陪睡|睡不著", "bake" to "烤|蛋糕", "photo" to "拍照", "market" to "市場|買菜", "rain" to "聽雨", "trpg" to "跑團|開團|骰", "tarot" to "塔羅|抽牌|占卜", "study" to "念書|讀書|唸書|背單字|英文").mapValues { Regex(it.value) }
@@ -170,11 +175,11 @@ object HerMind {
     fun asksNow(t: String): Boolean = WHAT.containsMatchIn(t)
 
     /** 上一句是她問的二選一（或三選一）：看你打的字比較像哪一個 */
-    fun chain(id: String, t: String, pack: LifePack): String? {
+    fun chain(id: String, t: String, pack: LifePack): List<String>? {
         val c = pack.chains.firstOrNull { it.id == id } ?: return null
         val s = t.trim()
-        c.a.firstOrNull { it[0] == s }?.let { return it[1] }
-        return c.a.firstOrNull { a -> val k = a[0]; k in s || s.length >= 2 && s in k || k.windowed(2).count { it in s } >= maxOf(1, k.length / 3) }?.get(1)
+        c.a.firstOrNull { it[0] == s }?.let { return it }
+        return c.a.firstOrNull { a -> val k = a[0]; k in s || s.length >= 2 && s in k || k.windowed(2).count { it in s } >= maxOf(1, k.length / 3) }
     }
 
     /** 一長句拆成兩段傳，比較像真的在打字 */

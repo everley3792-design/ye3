@@ -171,6 +171,7 @@ fun TeaCompose(d: TeaData, arg: String) {
     var card by rememberSaveable { mutableStateOf("") }
     var artOpen by remember { mutableStateOf(false) }
     var stickerOpen by remember { mutableStateOf(false) }
+    var both by rememberSaveable { mutableStateOf(false) }
     var close by rememberSaveable { mutableStateOf(false) }
     var crop by remember { mutableStateOf<Int?>(null) }
     var draw by remember { mutableStateOf<Int?>(null) }
@@ -213,7 +214,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 tags = tags.split(' ', '　', ',', '，', '#').map { it.trim() }.filter { it.isNotBlank() }.distinct() + (if (close && kind == "story") listOf(app.everley.lifaos.data.repository.CLOSE) else emptyList()), people = people, bg = if (done.isEmpty()) bg else "",
                 card = when (extra) { "temp" -> "temp|今天的心情溫度|${temp.toInt()}"; "ask" -> "ask|${poll.firstOrNull().orEmpty().ifBlank { "想問什麼都可以" }}"; "say" -> "say|${poll.getOrElse(0) { "" }.replace("|", " ")}|${poll.getOrElse(1) { "" }.replace("|", " ")}"; "count" -> "count|${poll.getOrElse(0) { "倒數" }}|${poll.getOrElse(1) { "" }}"; else -> card },
                 poll = if (extra == "poll") poll.map { it.trim() }.filter { it.isNotBlank() }.takeIf { it.size >= 3 }.orEmpty() else emptyList(), stickers = stickers,
-                state = TeaState.LIVE, source = if (asHer) "proxy" else "me", seen = true, at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "", asId = if (asHer) "" else d.who.tea.id,
+                state = TeaState.LIVE, source = if (asHer) "proxy" else if (both && kind == "post") "both" else "me", seen = true, at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "", asId = if (asHer) "" else d.who.tea.id,
             )
             Drafts.clear(draft)
             d.vm.exec { save(post); if (asHer) teaCompany(2) else if (kind == "post") teaReact(post) }
@@ -292,6 +293,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                     "temp" -> app.everley.lifaos.ui.components.RoundSlider(temp, { temp = it }, 0f..100f, p.coral, "溫度")
                 }
             } else {
+                if (!asHer) app.everley.lifaos.ui.components.ToggleRow("和${cast.her.name}一起發", both, { both = it }, subtitle = "兩個人的名字都在上面，也會出現在她的頁面", icon = "companion")
                 Label("在哪裡")
                 Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { places.forEach { c -> Chip(c.title, place == c.title, { place = if (place == c.title) "" else c.title }) }; listOf("家裡", "外面").forEach { c -> Chip(c, place == c, { place = if (place == c) "" else c }) } }
                 Label("心情")

@@ -68,7 +68,7 @@ import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.util.TimeUtil
 
 /** 一起做的事：圖、場景、她在旁邊會說的話、連動的技能。 */
-class TeaDo(val id: String, val name: String, val art: String, val noise: NoiseKind, val skill: String, val lines: List<String>)
+class TeaDo(val id: String, val name: String, val art: String, val noise: NoiseKind, val skill: String, private val base: List<String>) { val lines: List<String> get() = base + app.everley.lifaos.data.content.TeaMore.more.sit[id].orEmpty() }
 
 val TEA_DOS = listOf(
     TeaDo("tea", "喝茶", "tea_two", NoiseKind.FIRE, "sk_heal", listOf("水剛好。第一泡我先倒掉了，這一杯是你的。", "杯子轉過來的這一面比較不燙。", "第二泡開始有桂花的味道了。", "你可以不用說話，茶也不會問。", "葉子沉下去三片，還有一片在考慮。", "涼了我再添。")),
@@ -142,6 +142,7 @@ private fun Sitting(d: TeaData, act: TeaDo, start: Long, minutes: Int) {
     androidx.compose.runtime.LaunchedEffect(done, early) { if (done || early) app.everley.lifaos.worker.PingReceiver.cancel(ctx, "together") }
     DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
     if (done || early) { Finish(d, act, if (done) minutes else (gone / 60_000L).toInt().coerceAtLeast(1)); return }
+    val talk = remember(start) { act.lines.shuffled(kotlin.random.Random(start)) }
     val zoom = rememberLoop(1f, 1.07f, 26_000)
     val bob = rememberLoop(0f, -1f, 2600)
     val bob2 = rememberLoop(0f, -1f, 2600, delayMs = 900)
@@ -155,10 +156,10 @@ private fun Sitting(d: TeaData, act: TeaDo, start: Long, minutes: Int) {
             TeaIcon("rain", "背景的聲音", dim = playing == NoiseKind.OFF) { NoisePlayer.toggle(act.noise) }
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            val i = ((gone / (if (minutes <= 5) 40_000L else 120_000L)) % act.lines.size).toInt()
+            val i = ((gone / (if (minutes <= 5) 40_000L else 120_000L)) % talk.size).toInt()
             androidx.compose.animation.Crossfade(i, label = "line") { k ->
                 Row(Modifier.padding(horizontal = 26.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xF2FFFDF4)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FaceDot(cast.her, 30.dp); Spacer(Modifier.width(12.dp)); Text(act.lines[k], style = MaterialTheme.typography.bodyLarge, color = Color(0xFF5B4636), modifier = Modifier.weight(1f, fill = false))
+                    FaceDot(cast.her, 30.dp); Spacer(Modifier.width(12.dp)); Text(talk[k.coerceIn(0, talk.lastIndex)], style = MaterialTheme.typography.bodyLarge, color = Color(0xFF5B4636), modifier = Modifier.weight(1f, fill = false))
                 }
             }
             Box(Modifier.padding(top = 18.dp).size(196.dp), contentAlignment = Alignment.Center) {

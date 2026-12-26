@@ -206,11 +206,12 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
     Box(modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(bottom = 14.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                FaceDot(f, 42.dp, Modifier.clip(CircleShape).clickable(role = Role.Button) { act.profile(whose) })
+                val both = post.source == "both"
+                Box { FaceDot(f, 42.dp, Modifier.clip(CircleShape).clickable(role = Role.Button) { act.profile(whose) }); if (both) FaceDot(cast.her, 26.dp, Modifier.align(Alignment.BottomEnd).padding(0.dp).graphicsLayer { translationX = 7.dp.toPx(); translationY = 5.dp.toPx() }.clip(CircleShape).background(p.surface).padding(2.dp).clickable { act.profile(TeaWho.HER) }) }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(f.name, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { act.profile(whose) })
+                        Text(if (both) "${f.name} 和 ${cast.her.name}" else f.name, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.clickable(remember { MutableInteractionSource() }, null) { act.profile(whose) })
                         if (post.mood.isNotBlank()) Text("　${post.mood}", style = MaterialTheme.typography.labelSmall, color = p.inkOf(f.color))
                         if (post.pinned) LifaIcon("pin", "置頂", Modifier.padding(start = 6.dp), size = 14.dp)
                     }

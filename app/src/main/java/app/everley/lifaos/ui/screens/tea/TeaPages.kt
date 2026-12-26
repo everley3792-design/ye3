@@ -103,6 +103,7 @@ fun TeaExplore(d: TeaData) {
         TeaField(q, { q = it }, "找一句話、一個地方、一個名字", Modifier.fillMaxWidth().padding(horizontal = 14.dp))
         PostGrid(hit, d, Modifier.padding(top = 10.dp), header = {
             if (q.isBlank()) Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("地圖", { d.nav.go("map") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "compass"); NookButton("相簿", { d.nav.go("album") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image") }
                 if (places.isNotEmpty()) Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     places.forEach { c ->
                         val n = feed.count { it.place == c.title }
@@ -140,7 +141,7 @@ fun TeaProfile(d: TeaData, who: String, asId: String = "") {
     var bio by remember { mutableStateOf(false) }
     var herEdit by remember { mutableStateOf(false) }
     if (herEdit) HerEditSheet(d) { herEdit = false }
-    fun mine(x: SocialPostEntity) = x.author == who && (who != TeaWho.ME || d.who.of(x.asId).id == ident.id)
+    fun mine(x: SocialPostEntity) = x.source == "both" && (who == TeaWho.HER || d.who.of(x.asId).id == ident.id) || x.author == who && (who != TeaWho.ME || d.who.of(x.asId).id == ident.id)
     val posts = d.feed.filter { mine(it) }.sortedWith(compareByDescending<SocialPostEntity> { it.pinned }.thenByDescending { it.at })
     val cover = if (mine) player.cover else d.meta.r.d("herCover")
     val bioText = if (mine) player.bio else d.meta.r.d("herBio").ifBlank { "本體是白鷺。一把青竹折扇，一封用苔蘚寫的信。" }

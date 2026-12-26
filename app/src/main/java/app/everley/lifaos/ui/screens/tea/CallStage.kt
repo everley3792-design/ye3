@@ -144,6 +144,7 @@ fun CallPick(d: TeaData) {
     Column(Modifier.fillMaxSize()) {
         TeaTop("打給${her.name}", d, icon = "phone") { TeaIcon("mic", "她的聲音") { d.nav.go("pack") } }
         androidx.compose.foundation.lazy.LazyColumn(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item { CallNotes(d) }
             items(CALLS.size) { i ->
                 val x = CALLS[i]; val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                 Row(Modifier.fillMaxWidth().squish(src, 0.97f).clip(RoundedCornerShape(30.dp)).background(p.surface).clickable(src, null, role = Role.Button) { SoundFx.play(Cue.OPEN); dial(x) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -184,12 +185,13 @@ fun TalkStage(d: TeaData, id: String) {
     val ear by Ear.level.collectAsStateWithLifecycle()
     var listening by remember { mutableStateOf(false) }
     var said by remember { mutableStateOf<String?>(null) }
+    val mine = remember { ArrayList<String>() }
     val clock = rememberNow(up, 1000)
     val micAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> mute = !ok; if (!ok) LifaMessenger.banner("沒關係，用點的也可以跟她說話", "通話", "mic") }
     DisposableEffect(Unit) { view.keepScreenOn = true; MusicBox.stop(); onDispose { view.keepScreenOn = false; HerVoice.stop() } }
     val left = rememberUpdatedState(Triple(up, over, from))
     DisposableEffect(Unit) { onDispose { val (u, o, t) = left.value; if (o.isEmpty()) d.vm.exec { if (u) endCall(id, ((System.currentTimeMillis() - t) / 1000).toInt()) else callNote(id, "cancel", 0) } } }
-    fun hang(why: String) { if (over.isNotEmpty()) return; over = why; HerVoice.stop(); SoundFx.play(Cue.BACK); Haptics.tap(c); val s = if (from > 0) ((System.currentTimeMillis() - from) / 1000).toInt() else 0; d.vm.exec { if (up) { endCall(id, s); if (s >= 60) kitDone("call", 40, "sk_social", 6, "light", "霖蘅來電") } else callNote(id, "cancel", 0) } }
+    fun hang(why: String) { if (over.isNotEmpty()) return; over = why; HerVoice.stop(); SoundFx.play(Cue.BACK); Haptics.tap(c); val s = if (from > 0) ((System.currentTimeMillis() - from) / 1000).toInt() else 0; d.vm.exec { if (up) { endCall(id, s); val told = mine.filter { it.length > 1 }.distinct().takeLast(6); if (told.isNotEmpty()) database.recordDao().getById(id)?.let { save(it.copy(body = "你說：" + told.joinToString("、"))) }; if (s >= 60) kitDone("call", 40, "sk_social", 6, "light", "霖蘅來電") } else callNote(id, "cancel", 0) } }
     LaunchedEffect(over) { if (over.isNotEmpty()) { delay(1500); if (!d.nav.back()) d.exit() } }
     BackHandler { hang("通話結束") }
 
@@ -225,7 +227,7 @@ fun TalkStage(d: TeaData, id: String) {
                 val heard = coroutineRace(co, { if (mute) null else Ear.listen(c, 11_000) }, { said }, { skip })
                 listening = false; ask = null
                 val t = heard.orEmpty()
-                if (t.isNotBlank()) sub = Sub(t, true)
+                if (t.isNotBlank()) { sub = Sub(t, true); mine += t }
                 val r = l.r.firstOrNull { a -> a[0].split(',').any { it in t } }?.get(1) ?: if (t.isNotBlank() || heard == "") l.r.randomOrNull()?.takeIf { l.r.size == 1 }?.get(1) ?: listOf("嗯，我聽到了。", "這樣啊。", "嗯嗯。").random().takeIf { l.r.isNotEmpty() } else null
                 delay(420)
                 if (r != null) speak(r)

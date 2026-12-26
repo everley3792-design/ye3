@@ -1,6 +1,9 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/HerLife.kt
 package app.everley.lifaos.data.repository
 
+import app.everley.lifaos.data.content.HerChain
+import app.everley.lifaos.data.content.LifePack
+import app.everley.lifaos.data.content.TeaMore
 import androidx.room.withTransaction
 import app.everley.lifaos.data.content.*
 import app.everley.lifaos.data.local.seed.RainneSetup
@@ -28,6 +31,7 @@ const val CLOSE = "摯友"
 
 object HerRec {
     const val DATE = "herdate"   // 約好的事（refId 邀約 id，state asked/later/yes/going/done，num 分鐘）
+    const val PICK = "herpick"   // 你在對話裡選過的（refId 題目、body 選項、title 幾天後她會再提起的一句、data.end 故事結局）
     const val CALL = "hercall"   // 一通電話（refId 通話 id，state ring/talk/miss/done，tag in/out，num 秒數）
     const val FANS = "herfans"   // 每天的粉絲數（id 是日期，num 她、num2 我）
 }
@@ -62,7 +66,7 @@ object HerClock {
         return s.days.firstOrNull { it.date == d }?.let { it.rain >= 75 } ?: false
     }
     fun spans(d: LocalDate): List<Span> = LifePlan.day(d, wet(d), d.dayOfWeek.value < 6 && Holidays.isOff(d))
-    fun beats(d: LocalDate): List<Beat> = LifePlan.beats(d, spans(d), LifeBook.pack, wet(d))
+    fun beats(d: LocalDate): List<Beat> = (LifePlan.beats(d, spans(d), LifeBook.pack, wet(d)) + TeaMore.arcBeats(d, TeaMore.arc)).sortedBy { it.min }
     /** 現在（或某一刻）她在做什麼；和你約好的事優先 */
     fun at(t: LocalDateTime, dates: List<RecordEntity> = emptyList()): HerNow {
         val pack = LifeBook.pack
@@ -129,15 +133,31 @@ suspend fun LifaRepository.herTick(): List<HerPing> {
                         db.socialPostDao().upsert(SocialPostEntity(TimeUtil.newId("sp"), TeaWho.HER, "post", s, listOf("art:" + a.art), a.place, tags = listOf(a.name), state = TeaState.LIVE, source = "life", lineId = "life:${a.id}", seen = false, at = at, updatedAt = at, people = if ("你" in s) listOf(who().tea.name) else emptyList()))
                     }
                     "dm", "hello", "chain" -> if (dm < m.pings && row < 2) {
-                        val c = if (b.kind == "chain") pack.chains.at(b.pick) else null
-                        val pool = when { c != null -> listOf(c.q); b.kind == "dm" -> a.ask; else -> festTalk(d).takeIf { b.slot == "morning" || b.slot == "noon" } ?: weatherTalk(b.slot, t) ?: (pack.talk[b.slot].orEmpty() + if (b.slot == "night" || b.slot == "morning") emptyList() else m.own) }
+                        val c = if (b.kind == "chain") nextTalk(pack, b.pick, t, said) else null
+                        val pool = when { c != null -> listOf(TeaMore.cond(c.q).second); b.kind == "dm" -> a.ask; else -> festTalk(d).takeIf { b.slot == "morning" || b.slot == "noon" } ?: weatherTalk(b.slot, t) ?: (pack.talk[b.slot].orEmpty() + if (b.slot == "night" || b.slot == "morning") emptyList() else m.own) }
                         // 她也知道你這幾天過得怎麼樣；兩次裡大概有一次，會提起你做過的事
                         val near = if (b.kind == "dm" && b.pick % 2 == 0 && ChronoUnit.HOURS.between(t, now) < 6) runCatching { herThought() }.getOrNull()?.takeIf { it.text !in m.never && it.text !in said } else null
                         if (near != null) museSaid(near)
-                        (near?.text ?: fresh(pool, b.pick, said, m.never))?.let { s ->
+                        // 幾天前你選過的答案，她記得
+                        val old = if (near == null && b.kind == "dm" && b.pick % 3 == 0) db.recordDao().getKind(HerRec.PICK).firstOrNull { it.title.isNotBlank() && it.state.isBlank() && it.title !in m.never && (local(it.at)?.let { x -> ChronoUnit.HOURS.between(x, t) in 40..500 } ?: false) } else null
+                        old?.let { db.recordDao().upsert(it.copy(state = "told", updatedAt = at)) }
+                        (near?.text ?: old?.title ?: fresh(pool, b.pick, said, m.never))?.let { s ->
                             said += s; dm++; row++
                             db.socialMessageDao().upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, s, source = if (c != null) "chain:${c.id}" else "life", seen = false, at = at, updatedAt = at))
                             if (soon(t)) pings += HerPing(s, "tea/chat")
+                        }
+                    }
+                    "arc" -> {
+                        val arc = TeaMore.arc.firstOrNull { it.id == b.slot.substringBefore(':') }; val i = b.slot.substringAfter(':').toIntOrNull() ?: 0; val x = arc?.beats?.getOrNull(i)
+                        if (arc != null && x != null) {
+                            // 這一輪的故事裡，你選了哪一個
+                            val pick = db.recordDao().getById("hp_arc:${arc.id}")?.takeIf { r -> TimeUtil.dateOf(r.at)?.let { it >= d.minusDays(arc.days.toLong()) } ?: false }?.data?.get("end").orEmpty()
+                            val s = TeaMore.ending(x.t, pick)
+                            if (s !in m.never) when (x.kind) {
+                                "note" -> { set["note"] = s; set["sub"] = ""; set["noteAt"] = at }
+                                "dm" -> if (row < 2) { row++; said += s; db.socialMessageDao().upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, s, source = if (x.a.isEmpty()) "life" else "chain:arc:${arc.id}", seen = false, at = at, updatedAt = at)); if (soon(t)) pings += HerPing(s, "tea/chat") }
+                                else -> if (x.kind == "post" || ChronoUnit.HOURS.between(t, now) < 23) { said += s; db.socialPostDao().upsert(SocialPostEntity(TimeUtil.newId("sp"), TeaWho.HER, x.kind, s, listOf("art:${x.art}"), tags = if (x.kind == "post") listOf(arc.name) else emptyList(), state = TeaState.LIVE, source = "life", lineId = "arc:${arc.id}", seen = false, at = at, expireAt = if (x.kind == "story") iso(t.plusHours(24)) else "", updatedAt = at)) }
+                            }
                         }
                     }
                     "invite" -> if (row < 2 && dm < m.pings && db.recordDao().getKind(HerRec.DATE).none { it.state in setOf("asked", "yes", "going") }) {
@@ -184,6 +204,13 @@ suspend fun LifaRepository.herTick(): List<HerPing> {
         db.socialMessageDao().getAll().filter { it.author == TeaWho.HER && !it.seen && it.source == "late" }.forEach { x -> local(x.at)?.let { t -> if (t <= now && t > from) pings += HerPing(x.text.ifBlank { "傳了一則訊息" }, "tea/chat") } }
     }
     return pings
+}
+
+/** 晚上要問的那一題：看季節、下雨、週末、夜深，最近問過的先跳過 */
+private fun nextTalk(pack: LifePack, n: Int, t: LocalDateTime, said: Set<String>): HerChain? {
+    val rain = SkyStore.now.value?.kind in setOf(SkyKind.RAIN, SkyKind.POUR, SkyKind.STORM); val ok = pack.chains.filter { !it.id.startsWith("arc:") && TeaMore.fits(it, TimeUtil.seasonOf(t.toLocalDate()).id, rain, t.dayOfWeek.value >= 6, t.hour >= 21) }
+    val l = ok.filter { TeaMore.cond(it.q).second !in said }.ifEmpty { ok }; val near = l.filter { it.q.startsWith("[") }
+    return (if (near.isNotEmpty() && n % 3 == 0) near else l).at(n)
 }
 
 private suspend fun LifaRepository.herName(): String = db.tulpaDao().getAll().firstOrNull { RainneSetup.isRainne(it.name) }?.name?.substringBefore(' ')?.ifBlank { null } ?: "霖蘅"
@@ -296,7 +323,10 @@ suspend fun LifaRepository.herAnswer(msg: SocialMessageEntity): HerMind.Answer {
     val kind = when { msg.sticker.isNotBlank() -> "sticker"; msg.audio.isNotBlank() -> "voice"; msg.image.isNotBlank() -> "photo"; msg.postId.isNotBlank() -> "photo"; else -> "" }
     if (kind.isNotBlank()) return HerMind.Answer(listOfNotNull(one(TeaBook.replies(kind))), HerMind.react("喜歡", rnd))
     // 她剛剛問你的那一題
-    all.lastOrNull { it.author == TeaWho.HER && it.at < msg.at }?.source?.takeIf { it.startsWith("chain:") }?.let { s -> HerMind.chain(s.removePrefix("chain:"), text, pack)?.let { return HerMind.Answer(HerMind.split(it, rnd), HerMind.react(text, rnd)) } }
+    all.lastOrNull { it.author == TeaWho.HER && it.at < msg.at }?.source?.takeIf { it.startsWith("chain:") }?.let { s -> val id = s.removePrefix("chain:"); HerMind.chain(id, text, pack)?.let { o ->
+        val c = pack.chains.first { it.id == id }; val k = c.a.indexOf(o); val now = TimeUtil.nowIso(); val end = TeaMore.arc.firstOrNull { "arc:${it.id}" == id }?.ask?.a?.getOrNull(k)?.getOrNull(2).orEmpty()
+        db.recordDao().upsert(RecordEntity("hp_$id", HerRec.PICK, o.getOrElse(2) { "" }, o[0], refId = id, at = now, updatedAt = now, data = if (end.isBlank()) emptyMap() else mapOf("end" to end)))
+        return HerMind.Answer(HerMind.split(o[1], rnd), HerMind.react(text, rnd), next = pack.chains.firstOrNull { it.id == "$id.$k" && it.q !in m.never }) } }
     val dates = db.recordDao().getKind(HerRec.DATE)
     HerMind.wantsInvite(text, pack)?.let { i -> if (dates.none { it.state == "going" }) return HerMind.Answer(HerMind.split(i.yes, rnd), "heart", invite = i) }
     if (HerMind.asksNow(text)) { val n = HerClock.at(LocalDateTime.now(), dates); val line = if (n.date != null) "跟你在一起啊。" else "我${n.line}。"; return HerMind.Answer(listOfNotNull(line, one(listOf("你呢？", "那你呢，在做什麼？", "差不多快好了。怎麼了？", "你要一起嗎？")))) }

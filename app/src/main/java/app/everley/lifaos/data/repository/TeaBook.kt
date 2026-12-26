@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/TeaBook.kt
 package app.everley.lifaos.data.repository
 
+import app.everley.lifaos.data.content.More1
+import app.everley.lifaos.data.content.TeaMore
 import android.content.Context
 import app.everley.lifaos.data.local.LifaJson
 import app.everley.lifaos.util.TimeUtil
@@ -40,7 +42,10 @@ data class TeaPack(
 object TeaBook {
     private lateinit var app: Context
     fun init(context: Context) { app = context.applicationContext }
-    val pack: TeaPack by lazy { runCatching { LifaJson.decodeFromString(TeaPack.serializer(), app.assets.open("tea.json").use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrDefault(TeaPack()) }
+    val pack: TeaPack by lazy { runCatching { LifaJson.decodeFromString(TeaPack.serializer(), app.assets.open("tea.json").use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrDefault(TeaPack()).let { p ->
+        fun of(l: List<More1>, k: String) = l.mapIndexed { i, x -> TeaLine("$k$i", x.art, x.t, listOf(x.tag).filter { it.isNotBlank() }, x.h, x.s) }
+        val m = TeaMore.more; p.copy(posts = p.posts + of(m.posts, "mp"), stories = p.stories + of(m.stories, "ms"))
+    } }
 
     /** 現在這個時間，這一則適不適合出現。 */
     fun fits(l: TeaLine, now: LocalDateTime = LocalDateTime.now()): Boolean {

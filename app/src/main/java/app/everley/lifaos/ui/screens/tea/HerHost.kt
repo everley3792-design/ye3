@@ -107,6 +107,7 @@ object HerTyping {
                     _typing.value = false
                     say(vm, t, if (a.kind == "crisis") "care" else "life")
                 }
+                a.next?.let { n -> val q = app.everley.lifaos.data.content.TeaMore.cond(n.q).second; delay(700L + rnd.nextInt(900)); _typing.value = true; delay(HerMind.typing(q, rnd)); _typing.value = false; say(vm, q, "chain:${n.id}") }
                 a.invite?.let { i -> val r = repo.askHer(i, null); repo.db.socialMessageDao().upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, "", postId = "date:${r.id}", source = "life", at = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso())); HerAlarm.schedule(c) }
                 repo.teaCompany(1)
             }
@@ -128,5 +129,6 @@ object HerTyping {
         dao.getAll().filter { it.source == "late" && (TimeUtil.parse(it.at)?.toEpochMilli() ?: 0L) > System.currentTimeMillis() }.forEach { dao.delete(it) }
         val head = if (now.asleep) "早。我睡著了，剛剛才看到。" else LifeBook.pack.talk["sorry_late"].orEmpty().random(rnd)
         (listOf(head) + a.lines).forEachIndexed { i, t -> dao.upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, t, source = "late", seen = false, at = iso(base.plusSeconds(i * 6L)), updatedAt = TimeUtil.nowIso())) }
+        a.next?.let { n -> dao.upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, app.everley.lifaos.data.content.TeaMore.cond(n.q).second, source = "chain:${n.id}", seen = false, at = iso(base.plusSeconds(a.lines.size * 6L + 14)), updatedAt = TimeUtil.nowIso())) }
     }
 }

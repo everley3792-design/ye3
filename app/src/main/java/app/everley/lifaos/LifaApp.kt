@@ -28,6 +28,7 @@ class LifaApp : Application() {
         app.everley.lifaos.audio.Soundscape.init(this); app.everley.lifaos.audio.RainMix.load(this)
         app.everley.lifaos.ui.components.Drafts.init(this)
         app.everley.lifaos.data.repository.TeaBook.init(this)
+        app.everley.lifaos.data.content.TeaMore.init { n -> assets.open(n).use { it.readBytes().toString(Charsets.UTF_8) } }
         app.everley.lifaos.data.content.LifeBook.init(this)
         app.everley.lifaos.ink.Docs.init(this)
         app.everley.lifaos.data.content.TrpgMore.foeSrc = { assets.open("foes.txt").bufferedReader().use { it.readText() } }; app.everley.lifaos.data.content.TrpgMore.taleSrc = { assets.open("tales.txt").bufferedReader().use { it.readText() } }

@@ -8,5 +8,5 @@ import app.everley.lifaos.data.local.LifaJson
 object LifeBook {
     private lateinit var app: Context
     fun init(c: Context) { app = c.applicationContext }
-    val pack: LifePack by lazy { runCatching { LifaJson.decodeFromString(LifePack.serializer(), app.assets.open("life.json").use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrDefault(LifePack()) }
+    val pack: LifePack by lazy { runCatching { LifaJson.decodeFromString(LifePack.serializer(), app.assets.open("life.json").use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrDefault(LifePack()).let { p -> val m = TeaMore.more; p.copy(chains = p.chains + TeaMore.talk + TeaMore.arcTalk, calls = p.calls + m.calls, comments = p.comments + m.tone.mapKeys { "t:${it.key}" }, duet = m.duet) } }
 }

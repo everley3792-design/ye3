@@ -36,7 +36,7 @@ object HerAlarm {
         if (tea.mode == "self" || m.pings == 0 && !m.calls) { Sharp.cancel(c, intent(c)); return }
         val now = LocalDateTime.now()
         fun ms(t: LocalDateTime) = t.atZone(TimeUtil.zone).toInstant().toEpochMilli()
-        val beats = (0L..1L).flatMap { i -> val d = now.toLocalDate().plusDays(i); HerClock.beats(d).filter { it.kind in setOf("dm", "hello", "chain", "invite") || it.kind == "call" && m.calls }.map { d.atStartOfDay().plusMinutes(it.min.toLong()) } }.filter { it > now }.minOrNull()?.let { ms(it) + 2000 }
+        val beats = (0L..1L).flatMap { i -> val d = now.toLocalDate().plusDays(i); HerClock.beats(d).filter { it.kind in setOf("dm", "hello", "chain", "invite", "arc") || it.kind == "call" && m.calls }.map { d.atStartOfDay().plusMinutes(it.min.toLong()) } }.filter { it > now }.minOrNull()?.let { ms(it) + 2000 }
         val late = LifaApp.container(c).database.socialMessageDao().getAll().filter { it.source == "late" }.mapNotNull { TimeUtil.parse(it.at)?.toEpochMilli() }.filter { it > System.currentTimeMillis() }.minOrNull()?.plus(1500)
         val dates = LifaApp.container(c).database.recordDao().getKind(HerRec.DATE).mapNotNull { r -> val t = TimeUtil.parse(r.at)?.toEpochMilli() ?: return@mapNotNull null; when (r.state) { "yes" -> t + 1500; "going" -> t + (r.num * 60_000).toLong() + 1500; else -> null } }.filter { it > System.currentTimeMillis() }.minOrNull()
         val at = listOfNotNull(beats, late, dates).minOrNull()

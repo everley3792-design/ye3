@@ -236,6 +236,8 @@ private fun TeaRoute(r: String, d: TeaData) {
         "call", "ring" -> CallPick(d)
         "talk" -> TalkStage(d, arg)
         "pack" -> VoicePackPage(d)
+        "album" -> TeaAlbum(d)
+        "map" -> TeaMap(d)
         "date" -> DatePage(d, arg)
         "day" -> HerDayPage(d)
         "fans" -> FansPage(d, arg.ifBlank { TeaWho.HER })
