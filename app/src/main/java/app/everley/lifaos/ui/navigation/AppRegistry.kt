@@ -88,7 +88,7 @@ object AppRegistry {
         AppDef("shifting", "Shifting", "swirl", "#6FA3E8", "manifest", "Reality Shifting") { ShiftingScreen(it) },
         AppDef("telekinesis", "念力", "pinwheel", "#4FCBD0", "manifest", "念力訓練") { TelekinesisScreen(it) },
         AppDef("tarot", "塔羅巫術", "cards", "#7F8CE0", "manifest", "塔羅與巫術工作台") { TarotScreen(it) },
-        AppDef("dice", "骰桌", "wheel", "#8C8AF0", "manifest", "骰桌") { app.everley.lifaos.ui.screens.dice.DiceScreen(it) },
+        AppDef("dice", "骰桌", "wheel", "#8C8AF0", "adventure", "骰桌") { app.everley.lifaos.ui.screens.dice.DiceScreen(it) },
         AppDef("tea", "茶話", "teacup", "#4FB3A5", "manifest", "茶話", full = true) { },
         AppDef("tulpa", "Tulpa", "companion", "#F2A3BE", "manifest", "Tulpamancy 空間") { TulpaScreen(it) },
         AppDef("crystals", "水晶圖鑑", "gem", "#B39CE6", "manifest", "水晶收藏櫃") { CrystalsScreen(it) },

@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.ui.zIndex
 import app.everley.lifaos.data.content.TrpgBook
 import app.everley.lifaos.ui.screens.daily.recs
 import app.everley.lifaos.ui.screens.tea.TeaField
@@ -129,7 +130,9 @@ internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>,
         vm.save(CalendarEventEntity(TimeUtil.newId("ev"), "跑團：${c.title}", date = v.str("date"), time = v.str("time"), colorHex = c.d("color").ifBlank { "#8B9DF2" }, note = "骰桌", updatedAt = TimeUtil.nowIso()), "放進日曆了"); vm.save(c.with("next" to "${v.str("date").takeLast(5).replace("-", "/")} ${v.str("time")}")); null }, icon = "calendar")
 }
 
-private fun randomBit(k: String): Pair<String, String> { val t = TrpgBook.tables; fun g(n: String) = TrpgBook.pick(t.getValue(n)); return when (k) { "npc" -> g("人物名字") to "怪癖：${g("人物怪癖")}\n想要：${g("人物想要")}"; "clue" -> g("酒館傳聞").take(14) + "……" to "${g("酒館傳聞")}。\n轉折：${g("麻煩")}"; else -> g("地城房間").substringBefore("，") to "${g("地城房間")}。\n天氣：${g("天氣")}\n麻煩：${g("麻煩")}" } }
+private fun randomBit(k: String): Pair<String, String> {
+    fun g(n: String) = TrpgBook.pick(TrpgBook.tables.getValue(n))
+    return when (k) { "npc" -> g("人物名字") to "怪癖：${g("人物怪癖")}\n想要：${g("人物想要")}"; "clue" -> g("酒館傳聞").take(14) + "……" to "${g("酒館傳聞")}。\n轉折：${g("麻煩")}"; else -> g("地城房間").substringBefore("，") to "${g("地城房間")}。\n天氣：${g("天氣")}\n麻煩：${g("麻煩")}" } }
 
 @Composable
 private fun BitCard(vm: LifaViewModel, k: BitKind, b: RecordEntity, n: Int, onClick: () -> Unit) {
@@ -236,7 +239,7 @@ private fun MapBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEntit
                             val same = latest.x == nx && latest.y == ny; vm.save(m.with("tokens" to pack(list.map { if (it.id == latest.id) Token(it.id, it.name, it.color, it.image, nx, ny) else it }), "cells" to cells)); if (same) co.launch { ax.animateTo(nx * cpx); ay.animateTo(ny * cpx) }
                         }, onDragCancel = { up = false }) { ch, d -> ch.consume(); co.launch { ax.snapTo(ax.value + d.x); ay.snapTo(ay.value + d.y) } }
                     }.clickable(onClickLabel = t.name) { sel = if (sel == t.id) "" else t.id }.graphicsLayer { scaleX = 1f + lift * 0.28f; scaleY = scaleX; translationY = -lift * cpx * 0.3f; shadowElevation = lift * 22f; shape = CircleShape; clip = false }, contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(cell * 0.86f).clip(CircleShape).background(hexColor(t.color)).border(if (sel == t.id) 3.dp else 2.dp, if (sel == t.id) p.star else Color.White, CircleShape), contentAlignment = Alignment.Center) { if (t.image.isNotBlank()) Portrait(t.image, Modifier, size = cell * 0.86f) { Text(t.name.take(1), color = Color.White) } else Text(t.name.take(1), style = MaterialTheme.typography.titleSmall, color = Color.White) }
+                        Box(Modifier.size(cell * 0.86f).clip(CircleShape).background(hexColor(t.color)).border(if (sel == t.id) 3.dp else 2.dp, if (sel == t.id) p.star else Color.White, CircleShape), contentAlignment = Alignment.Center) { if (t.image.isNotBlank()) Portrait(t.image, Modifier, size = cell * 0.86f, background = hexColor(t.color)) { Text(t.name.take(1), color = Color.White) } else Text(t.name.take(1), style = MaterialTheme.typography.titleSmall, color = Color.White) }
                     }
                 } }
             }
