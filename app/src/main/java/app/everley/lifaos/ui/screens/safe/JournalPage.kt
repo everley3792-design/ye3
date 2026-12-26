@@ -111,6 +111,7 @@ fun JournalPage(vm: LifaViewModel, j: JournalEntity?, gender: String, open: (Str
 
     Dialog({ leave() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BarsTone(p.isDark)
+        app.everley.lifaos.ui.components.HoldPopups()
         val mic = rememberMic()
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {

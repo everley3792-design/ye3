@@ -165,6 +165,7 @@ fun BoardEditor(vm: LifaViewModel, r0: RecordEntity, saved: Boolean, onClose: ()
     val shoot = rememberPhotoShot { add("pic", it) }
     Dialog({ SoundFx.play(Cue.DOOR); onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BarsTone(p.isDark)
+        app.everley.lifaos.ui.components.HoldPopups()
         Column(Modifier.fillMaxSize().background(p.paper).statusBarsPadding().navigationBarsPadding().padding(horizontal = 14.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 IconCircleButton("back", "收好", { SoundFx.play(Cue.DOOR); onClose() }, size = 48.dp)
@@ -236,6 +237,7 @@ fun WalkIn(r: RecordEntity, onClose: () -> Unit) {
     var at by remember { mutableIntStateOf(0) }
     Dialog({ SoundFx.play(Cue.DOOR); onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BarsTone(true)
+        app.everley.lifaos.ui.components.HoldPopups()
         val view = LocalView.current
         DisposableEffect(Unit) { SoundFx.play(Cue.DOOR); view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
         LaunchedEffect(Unit) { if (moving) near.animateTo(1f, tween(48_000, easing = LinearEasing)) }

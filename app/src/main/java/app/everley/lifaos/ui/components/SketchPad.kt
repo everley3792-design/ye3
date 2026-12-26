@@ -160,6 +160,7 @@ fun FullSketch(st: SketchState, title: String, note: String, paper: Color, ok: S
     val p = LifaTheme.colors
     Dialog({ SoundFx.play(Cue.SHEET_DOWN); onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BarsTone(false)
+        app.everley.lifaos.ui.components.HoldPopups()
         Box(Modifier.fillMaxSize().background(paper)) {
             SketchCanvas(st, Modifier.fillMaxSize(), onStroke)
             if (st.count == 0) Text(note, style = MaterialTheme.typography.titleMedium, color = Color(0x665B4636), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(40.dp))
