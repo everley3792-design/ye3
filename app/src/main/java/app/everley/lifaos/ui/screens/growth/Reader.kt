@@ -1,0 +1,210 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/growth/Reader.kt
+package app.everley.lifaos.ui.screens.growth
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.input.pointer.*
+import androidx.compose.ui.layout.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.audio.Cue
+import app.everley.lifaos.audio.Haptics
+import app.everley.lifaos.audio.SoundFx
+import app.everley.lifaos.data.local.entity.*
+import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.components.*
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.screens.common.*
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.Fredoka
+import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import android.graphics.Typeface
+import android.text.Layout
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.style.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import app.everley.lifaos.audio.Speak
+import app.everley.lifaos.data.repository.bookPage
+import app.everley.lifaos.ink.Docs
+import app.everley.lifaos.net.Online
+import app.everley.lifaos.reader.*
+import app.everley.lifaos.ui.screens.daily.recs
+import app.everley.lifaos.ui.screens.tea.TeaField
+import app.everley.lifaos.ui.screens.tea.TeaSheet
+import app.everley.lifaos.ui.screens.tea.TextEditSheet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+class Skin(val id: String, val name: String, val bg: Long, val ink: Long, val dark: Boolean = false)
+private val SKINS = listOf(Skin("paper", "米紙", 0xFFFBF3DF, 0xFF43382C), Skin("white", "白紙", 0xFFFFFFFF, 0xFF2B2B2B), Skin("green", "淺綠", 0xFFE3EFDC, 0xFF33402F), Skin("dusk", "黃昏", 0xFF4A4358, 0xFFE9DFCB, true), Skin("night", "深夜", 0xFF17161C, 0xFFB9B2A6, true))
+private val HLS = listOf("#FFE27A", "#FFB9C9", "#A9E3B4", "#A9D6F5")
+internal const val MARK = "bk_mark"
+
+/** 字要怎麼排：大小、行距、邊界、字體、翻頁或捲動 */
+private class Look(val r: RecordEntity) { val size = r.d("size").toFloatOrNull() ?: 19f; val gap = r.d("gap").toFloatOrNull() ?: 1.7f; val side = r.d("side").toFloatOrNull() ?: 24f; val serif = r.d("serif") == "1"; val scroll = r.d("scroll") == "1"; val skin = SKINS.firstOrNull { it.id == r.d("skin") } ?: SKINS[0]; val key get() = "$size/$gap/$side/$serif/${skin.id}" }
+
+/** 排好的一章：整段文字、每一頁從第幾行到第幾行 */
+private class Set1(val lay: StaticLayout, val pages: List<IntRange>, val anchors: Map<String, Int>) { fun start(p: Int) = lay.getLineStart(pages[p].first); fun end(p: Int) = lay.getLineEnd(pages[p].last); fun page(off: Int): Int = pages.indexOfLast { lay.getLineStart(it.first) <= off }.coerceAtLeast(0); fun top(p: Int) = lay.getLineTop(pages[p].first); val text: String get() = lay.text.toString() }
+
+private fun setup(ctx: android.content.Context, b: BookText, ch: Int, k: Look, w: Int, h: Int, den: Float): Set1 {
+    val sb = SpannableStringBuilder(); val ids = HashMap<String, Int>(); val zh = b.chapter(ch).take(30).joinToString("") { it.text }.let { t -> t.count { it in '\u4e00'..'\u9fff' } * 3 > t.length }; val em = k.size * den
+    b.chapter(ch).forEach { x -> val a = sb.length; x.ids.forEach { ids[it] = a }
+        fun span(o: Any) = sb.setSpan(o, a, sb.length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
+        when (x.kind) {
+            Block.Kind.IMG -> { val by = b.bytes(x.img); val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }; if (by != null) { android.graphics.BitmapFactory.decodeByteArray(by, 0, by.size, o); if (o.outWidth > 0) { var s = 1; while (o.outWidth / s > w * 2) s *= 2; android.graphics.BitmapFactory.decodeByteArray(by, 0, by.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = s })?.let { bm -> val r = minOf(w.toFloat() / bm.width, h * 0.92f / bm.height, if (o.outWidth < w / 3) 1.6f else 9f); sb.append("\uFFFC"); span(ImageSpan(android.graphics.drawable.BitmapDrawable(ctx.resources, bm).apply { setBounds(0, 0, (bm.width * r).toInt(), (bm.height * r).toInt()) })); span(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER)) } } } }
+            Block.Kind.RULE -> { sb.append("＊　＊　＊"); span(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER)) }
+            else -> { sb.append(x.text); x.marks.forEach { m -> if (m.bold || m.italic) sb.setSpan(StyleSpan(if (m.bold && m.italic) Typeface.BOLD_ITALIC else if (m.bold) Typeface.BOLD else Typeface.ITALIC), a + m.a, a + m.b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); if (m.sup) { sb.setSpan(SuperscriptSpan(), a + m.a, a + m.b, 0); sb.setSpan(RelativeSizeSpan(0.7f), a + m.a, a + m.b, 0) } }
+                when (x.kind) { Block.Kind.H1 -> { span(RelativeSizeSpan(1.5f)); span(StyleSpan(Typeface.BOLD)) }; Block.Kind.H2 -> { span(RelativeSizeSpan(1.3f)); span(StyleSpan(Typeface.BOLD)) }; Block.Kind.H3 -> { span(RelativeSizeSpan(1.12f)); span(StyleSpan(Typeface.BOLD)) }; Block.Kind.QUOTE -> span(LeadingMarginSpan.Standard((em * 1.4f).toInt())); Block.Kind.LI -> { sb.insert(a, "・"); span(LeadingMarginSpan.Standard((em * 0.4f).toInt(), (em * 1.3f).toInt())) }; Block.Kind.PRE -> span(TypefaceSpan("monospace")); else -> if (zh) span(LeadingMarginSpan.Standard((em * 2).toInt(), 0)) } }
+        }
+        if (sb.length > a) { val e = sb.length; sb.append("\n"); val g = sb.length; sb.append("\n"); sb.setSpan(AbsoluteSizeSpan((em * (if (x.kind.name.startsWith("H")) 0.6f else 0.34f)).toInt()), g, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); e }
+    }
+    if (sb.isEmpty()) sb.append(" ")
+    val tp = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = em; color = k.skin.ink.toInt(); typeface = if (k.serif) Typeface.SERIF else Typeface.create("sans-serif", Typeface.NORMAL) }
+    val lay = StaticLayout.Builder.obtain(sb, 0, sb.length, tp, w).setLineSpacing(0f, k.gap / 1.17f).setIncludePad(false).apply { if (android.os.Build.VERSION.SDK_INT >= 26 && !zh) setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD); setBreakStrategy(if (zh) Layout.BREAK_STRATEGY_SIMPLE else Layout.BREAK_STRATEGY_HIGH_QUALITY); if (!zh) setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL) }.build()
+    val pages = ArrayList<IntRange>(); var a = 0; while (a < lay.lineCount) { val top = lay.getLineTop(a); var e = a; while (e + 1 < lay.lineCount && lay.getLineBottom(e + 1) - top <= h) e++; pages += a..e; a = e + 1; while (a < lay.lineCount && lay.text.subSequence(lay.getLineStart(a), lay.getLineEnd(a)).isBlank()) a++ }
+    return Set1(lay, pages, ids)
+}
+
+/** 閱讀器：EPUB 和純文字。左右翻頁或往下捲，長按可以查字、畫線、抄一句、記筆記。 */
+@Composable
+fun ReaderScreen(vm: LifaViewModel, b: BookEntity, x: RecordEntity, onClose: () -> Unit) {
+    val ctx = LocalContext.current; val co = rememberCoroutineScope(); val p = LifaTheme.colors; val den = LocalDensity.current.density
+    var book by remember { mutableStateOf<BookText?>(null) }; var err by remember { mutableStateOf("") }
+    LaunchedEffect(x.d("file")) { withContext(Dispatchers.IO) { try { val f = Docs.file(x.d("file")); book = if (x.d("fmt") == "epub") EpubBook(f, b.title) else TxtBook(f, b.title) } catch (_: LockedBook) { err = "這本書有版權保護（DRM），只能在買的那個 App 裡讀。" } catch (e: Exception) { err = if (!Docs.file(x.d("file")).exists()) "檔案不在這支手機上了，換手機的話要重新匯入。" else "這個檔案打不開，可能沒有下載完整。" } } }
+    DisposableEffect(Unit) { val v = (ctx as? android.app.Activity); v?.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); onDispose { v?.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); Speak.stop(); book?.close() } }
+    val prefs = vm.recs("meta").firstOrNull { it.id == "reader" } ?: remember { RecordEntity("reader", "meta") }; val k = remember(prefs) { Look(prefs) }; val marks = vm.recs(MARK).filter { it.refId == b.id }
+    val bg = Color(k.skin.bg); val ink = Color(k.skin.ink)
+    var ch by rememberSaveable { mutableIntStateOf(x.d("pos").substringBefore(":").toIntOrNull() ?: 0) }; var off by rememberSaveable { mutableIntStateOf(x.d("pos").substringAfter(":", "0").toIntOrNull() ?: 0) }
+    var bar by remember { mutableStateOf(false) }; var sheet by remember { mutableStateOf("") }; var sel by remember { mutableStateOf<IntRange?>(null) }; var word by remember { mutableStateOf<Pair<String, String>?>(null) }; var note by remember { mutableStateOf<RecordEntity?>(null) }; val at by Speak.at.collectAsStateWithLifecycle(); var lines by remember { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
+    val latest by rememberUpdatedState(x)
+    var len by remember { mutableIntStateOf(1) }
+    /** 記住讀到哪裡。電子書沒有固定頁數，用字數估一個差不多的頁碼 */
+    fun keep(o: Int) {
+        off = o; val bk = book ?: return; val per = if (x.d("fmt") == "epub") 1800f else 520f
+        val part = bk.sizes.take(ch).sum() + bk.sizes.getOrElse(ch) { 1L } * (o / len.toFloat()).coerceIn(0f, 1f); val all = bk.sizes.sum().coerceAtLeast(1); val total = (all / per).roundToInt().coerceAtLeast(1); val pg = (part / per).roundToInt().coerceIn(1, total); val pc = (part * 100 / all).roundToInt().coerceIn(0, 100)
+        vm.exec { val r = database.recordDao().getById(latest.id) ?: latest; database.recordDao().upsert(r.with("pos" to "$ch:$o", "page" to "$pg", "pages" to "$total").copy(updatedAt = TimeUtil.nowIso())); database.bookDao().getById(b.id)?.let { n -> if (n.progress != pc) database.bookDao().upsert(n.copy(progress = pc, status = if (n.status == "want" || n.status == "paused") "reading" else n.status, updatedAt = TimeUtil.nowIso())) } }
+    }
+    Dialog({ if (sel != null) sel = null else if (bar) bar = false else onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        BarsTone(k.skin.dark); HoldPopups()
+        BoxWithConstraints(Modifier.fillMaxSize().background(bg)) {
+            val bk = book; val w = (constraints.maxWidth - 2 * k.side * den).toInt(); val topPad = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this) } + 34 * den; val h = (constraints.maxHeight - topPad - 62 * den).toInt()
+            var set by remember { mutableStateOf<Set1?>(null) }; var back by remember { mutableStateOf(false) }
+            LaunchedEffect(bk, ch, k.key, w, h) { if (bk != null) { val s = withContext(Dispatchers.Default) { runCatching { setup(ctx, bk, ch.coerceIn(0, bk.chapters - 1), k, w, h, den) }.getOrNull() }; if (back && s != null) { off = s.start(s.pages.size - 1); back = false }; len = s?.text?.length?.coerceAtLeast(1) ?: 1; set = s } }
+            val s = set
+            if (err.isNotBlank()) Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(err, style = MaterialTheme.typography.titleMedium, color = ink, textAlign = TextAlign.Center); NookButton("回到書架", onClose, Modifier.padding(top = 16.dp)) }
+            else if (bk == null || s == null) Text("翻開中……", color = ink, modifier = Modifier.align(Alignment.Center))
+            else {
+                fun next(d: Int) { sel = null; if (ch + d in 0 until bk.chapters) { back = d < 0; if (d > 0) off = 0; ch += d; set = null; keep(off) } else if (d > 0) LifaMessenger.banner("這是最後一頁了。讀完的話，回書架蓋個章吧", b.title, "book") }
+                val here = marks.filter { it.d("ch") == "$ch" }; val say = lines.getOrNull(at)
+                fun hold(o: Int) { val t = s.text; if (o !in t.indices) return; Haptics.stamp(ctx); val c = t[o]; sel = if (c.isLetter() && c.code < 0x250) { var a = o; var e = o; while (a > 0 && (t[a - 1].isLetter() || t[a - 1] in "'’-")) a--; while (e < t.length - 1 && (t[e + 1].isLetter() || t[e + 1] in "'’-")) e++; a..e } else sentence(t, o) }
+                val page: @Composable (Int, Modifier) -> Unit = { i, m -> PageText(s, i, m, here, sel, say?.let { it.first until it.first + it.second.length }, k.skin.dark, { hold(it) }, { sel = sel?.let { r -> minOf(r.first, it)..maxOf(r.last, it) } }) }
+                if (k.scroll) {
+                    val ls = rememberLazyListState(s.page(off)); LaunchedEffect(s) { ls.scrollToItem(s.page(off)) }; LaunchedEffect(ls.firstVisibleItemIndex, s) { delay(500); keep(s.start(ls.firstVisibleItemIndex.coerceIn(0, s.pages.size - 1))) }
+                    LazyColumn(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { if (sel != null) sel = null else bar = !bar } }, state = ls, contentPadding = PaddingValues(start = k.side.dp, end = k.side.dp, top = 74.dp, bottom = 40.dp)) { items(s.pages.size) { i -> val hh = (s.lay.getLineBottom(s.pages[i].last) - s.top(i)); page(i, Modifier.fillMaxWidth().height((hh / den).dp)) }; item { Row(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { if (ch > 0) NookButton("上一章", { next(-1) }, Modifier.weight(1f), kind = ButtonKind.SOFT); if (ch < bk.chapters - 1) NookButton("下一章", { off = 0; next(1) }, Modifier.weight(1f), kind = ButtonKind.SOFT) } } }
+                } else key(s) {
+                    // 前後各多一頁，翻過去就是上一章、下一章
+                    val pre = if (ch > 0) 1 else 0; val ps = rememberPagerState(s.page(off) + pre) { s.pages.size + pre + 1 }
+                    LaunchedEffect(ps.settledPage) { val i = ps.settledPage - pre; if (i < 0) next(-1) else if (i >= s.pages.size) { if (ch < bk.chapters - 1) next(1) else { next(1); ps.animateScrollToPage(s.pages.size - 1 + pre) } } else keep(s.start(i)) }
+                    LaunchedEffect(at) { say?.let { val t = s.page(it.first) + pre; if (t != ps.currentPage) ps.animateScrollToPage(t) } }
+                    HorizontalPager(ps, Modifier.fillMaxSize().pointerInput(s) { detectTapGestures { o -> if (sel != null) { sel = null; return@detectTapGestures }; val z = o.x / size.width; if (z < 0.26f) co.launch { SoundFx.play(Cue.PAGE, 1.05f, 0.5f); ps.animateScrollToPage((ps.currentPage - 1).coerceAtLeast(0), animationSpec = tween(330, easing = FastOutSlowInEasing)) } else if (z > 0.74f) co.launch { SoundFx.play(Cue.PAGE, 1f, 0.5f); ps.animateScrollToPage((ps.currentPage + 1).coerceAtMost(ps.pageCount - 1), animationSpec = tween(330, easing = FastOutSlowInEasing)) } else bar = !bar } }, userScrollEnabled = sel == null, beyondViewportPageCount = 1) { n ->
+                        val i = n - pre; val f = (ps.currentPage - n) + ps.currentPageOffsetFraction
+                        // 紙疊著紙：翻走的那一頁在上面，底下那頁不動，邊緣有影子
+                        Box(Modifier.fillMaxSize().zIndex(-n.toFloat()).graphicsLayer { if (f < 0f) { translationX = f * size.width * 0.985f + size.width * 0.0f; } }.drawWithContent { drawContent(); if (f in -1f..0f && f != 0f) drawRect(Color.Black, alpha = (-f * 0.16f).coerceIn(0f, 0.16f)); if (f > 0f) { val g = 22.dp.toPx(); drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.18f)), size.width - g, size.width), Offset(size.width - g, 0f), Size(g, size.height)) } }.background(bg)) {
+                            if (i in s.pages.indices) { page(i, Modifier.padding(start = k.side.dp, end = k.side.dp).offset(y = (topPad / den).dp).fillMaxWidth().height((h / den).dp)); Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = k.side.dp, vertical = 8.dp)) { Text(bk.name(ch), style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)); Text("${i + 1} / ${s.pages.size}", style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = 0.5f)) } } else Text(if (i < 0) "上一章" else if (ch < bk.chapters - 1) "下一章" else "", color = ink.copy(alpha = 0.4f), modifier = Modifier.align(Alignment.Center))
+                        }
+                    }
+                }
+                fun speak() { val o = off; val t = s.text; val l = ArrayList<Pair<Int, String>>(); Regex("[^。！？!?\\n.…]+[。！？!?.…]*[」』”’)]*").findAll(t).forEach { m -> val v = m.value.trim(); if (v.length > 1 && v != "\uFFFC") l += (m.range.first + (m.value.length - m.value.trimStart().length)) to v }; lines = l; val from = l.indexOfFirst { it.first + it.second.length > o }.coerceAtLeast(0); Speak.read(ctx, l.map { it.second }, 0.95f, from, { LifaMessenger.banner("手機裡沒有這個語言的語音，到系統設定搜尋「文字轉語音」", b.title, "sound") }) { if (ch < bk.chapters - 1) next(1) } }
+                // 上下的工具列
+                androidx.compose.animation.AnimatedVisibility(bar, Modifier.align(Alignment.TopCenter), enter = slideInVertically { -it }, exit = slideOutVertically { -it }) { Row(Modifier.fillMaxWidth().background(p.surface).statusBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { IconCircleButton("back", "回到書架", onClose, size = 44.dp); Column(Modifier.weight(1f)) { Text(b.title, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(bk.name(ch), style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1) }; val bm = marks.firstOrNull { it.tag == "bm" && it.d("ch") == "$ch" && (it.d("a").toIntOrNull() ?: -1) in s.start(s.page(off))..s.end(s.page(off)) }; IconCircleButton("pin", if (bm == null) "夾書籤" else "拿掉書籤", { if (bm != null) vm.delete(bm) else vm.save(RecordEntity(TimeUtil.newId("bm"), MARK, s.text.substring(off.coerceIn(0, s.text.length), (off + 40).coerceAtMost(s.text.length)).replace("\n", " "), refId = b.id, tag = "bm", at = TimeUtil.nowIso(), data = mapOf("ch" to "$ch", "a" to "$off", "b" to "$off"))); SoundFx.play(Cue.STAMP) }, size = 44.dp, background = if (bm != null) p.star else p.surface2); IconCircleButton(if (at >= 0) "stop" else "sound", "唸給我聽", { if (at >= 0) Speak.stop() else speak() }, size = 44.dp, background = p.surface2) } }
+                androidx.compose.animation.AnimatedVisibility(bar, Modifier.align(Alignment.BottomCenter), enter = slideInVertically { it }, exit = slideOutVertically { it }) { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(p.surface).navigationBarsPadding().padding(16.dp)) { var c by remember(ch) { mutableFloatStateOf(ch.toFloat()) }; if (bk.chapters > 1) RoundSlider(c, { c = it }, 0f..(bk.chapters - 1).toFloat(), p.star, "第幾章", step = 1f) { if (c.roundToInt() != ch) { ch = c.roundToInt(); off = 0; set = null } }; Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(Triple("toc", "目錄", "list"), Triple("find", "搜尋", "search"), Triple("marks", "畫線 ${marks.size}", "quote"), Triple("look", "字和紙", "sliders")).forEach { (a, n, ic) -> Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable { SoundFx.play(Cue.OPEN); sheet = a }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { LifaIcon(ic, null, size = 26.dp); Text(n, style = MaterialTheme.typography.labelMedium, color = p.ink) } } } } }
+                // 選起來的字
+                sel?.let { r -> val t = s.text.substring(r.first.coerceIn(0, s.text.length), (r.last + 1).coerceIn(0, s.text.length)).trim(); val one = t.isNotEmpty() && t.none { it == ' ' } && t[0].code < 0x250
+                    fun mk(c: String, nt: String = "") = RecordEntity(TimeUtil.newId("bm"), MARK, t, nt, refId = b.id, tag = "hl", at = TimeUtil.nowIso(), data = mapOf("ch" to "$ch", "a" to "${r.first}", "b" to "${r.last}", "color" to c))
+                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp).navigationBarsPadding().clip(RoundedCornerShape(28.dp)).background(p.surface).padding(14.dp)) {
+                        Text(t.replace("\uFFFC", ""), style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 2, overflow = TextOverflow.Ellipsis); val old = here.firstOrNull { it.tag == "hl" && (it.d("a").toInt() <= r.last && it.d("b").toInt() >= r.first) }
+                        Row(Modifier.padding(top = 10.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (one) Chip("查字", true, { word = t to s.text.substring(sentence(s.text, r.first)).trim(); sel = null }, icon = "abc".let { "search" }) else Chip("整句", false, { sel = sentence(s.text, r.first) })
+                            if (one) Chip("整句", false, { sel = sentence(s.text, r.first) })
+                            HLS.forEach { c -> Box(Modifier.size(34.dp).clip(CircleShape).background(hexColor(c)).clickable(onClickLabel = "畫線") { vm.save(mk(c)); SoundFx.play(Cue.PENCIL); sel = null }) }
+                            Chip("寫筆記", false, { note = mk(HLS[0]) }, icon = "edit"); Chip("抄下來", false, { vm.save(RecordEntity(TimeUtil.newId("qt"), Rec.QUOTE, t, refId = b.id, at = TimeUtil.nowIso(), data = mapOf("page" to "")), "抄好了"); sel = null }, icon = "quote"); Chip("複製", false, { ShareOut.copy(ctx, t); sel = null }); if (old != null) Chip("擦掉畫線", false, { vm.delete(old); sel = null }, icon = "broom"); Chip("從這裡唸", false, { off = r.first; speak(); sel = null }, icon = "sound")
+                        }
+                        Hint("手指按著往旁邊拖，可以多選一點。", Modifier.padding(top = 6.dp))
+                    } }
+                if (sheet == "toc") TeaSheet({ sheet = "" }) { Text("目錄", style = MaterialTheme.typography.titleLarge, color = p.ink); LazyColumn(Modifier.fillMaxWidth().height(460.dp).padding(top = 10.dp)) { itemsIndexed(bk.toc.ifEmpty { List(bk.chapters) { TocItem("第 ${it + 1} 節", it, "", 0) } }) { _, t -> val on = t.chapter == ch; Text(t.title, style = MaterialTheme.typography.bodyLarge, color = p.ink, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (on) p.sel else Color.Transparent).clickable { sheet = ""; bar = false; co.launch { off = 0; if (t.chapter != ch) { ch = t.chapter; set = null } else set = null; val z = withContext(Dispatchers.Default) { runCatching { setup(ctx, bk, t.chapter, k, w, h, den) }.getOrNull() }; off = z?.anchors?.get(t.anchor) ?: 0; set = z } }.padding(start = (12 + t.depth * 16).dp, top = 12.dp, bottom = 12.dp, end = 12.dp)) } } }
+                if (sheet == "marks") TeaSheet({ sheet = "" }) { Text("畫線、筆記和書籤", style = MaterialTheme.typography.titleLarge, color = p.ink); if (marks.isEmpty()) Hint("長按一句話就能畫線。", Modifier.padding(vertical = 20.dp)) else { LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { itemsIndexed(marks.sortedWith(compareBy({ it.d("ch").toIntOrNull() ?: 0 }, { it.d("a").toIntOrNull() ?: 0 }))) { _, m -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface2).clickable { sheet = ""; bar = false; off = m.d("a").toIntOrNull() ?: 0; ch = m.d("ch").toIntOrNull() ?: 0; set = null; co.launch { set = withContext(Dispatchers.Default) { runCatching { setup(ctx, bk, ch, k, w, h, den) }.getOrNull() } } }.padding(12.dp)) { Box(Modifier.width(6.dp).height(38.dp).clip(RoundedCornerShape(3.dp)).background(if (m.tag == "bm") p.star else hexColor(m.d("color").ifBlank { HLS[0] }))); Column(Modifier.weight(1f).padding(start = 10.dp)) { Text((if (m.tag == "bm") "書籤：" else "") + m.title, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 3, overflow = TextOverflow.Ellipsis); if (m.body.isNotBlank()) Text(m.body, style = MaterialTheme.typography.bodySmall, color = p.ink2) } } } }; NookButton("全部複製出來", { ShareOut.text(ctx, "《${b.title}》\n\n" + marks.filter { it.tag == "hl" }.joinToString("\n\n") { "「${it.title}」" + if (it.body.isNotBlank()) "\n→ ${it.body}" else "" }, b.title) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "copy") } }
+                if (sheet == "find") FindSheet(bk, { sheet = "" }) { c, a -> sheet = ""; bar = false; off = a; ch = c; set = null; co.launch { set = withContext(Dispatchers.Default) { runCatching { setup(ctx, bk, c, k, w, h, den) }.getOrNull() } } }
+                if (sheet == "look") TeaSheet({ sheet = "" }) { fun put(a: String, v: String) { vm.save(prefs.with(a to v)) }
+                    Text("字和紙", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { SKINS.forEach { z -> Column(Modifier.weight(1f).clickable { put("skin", z.id); SoundFx.play(Cue.PICK) }, horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(48.dp).clip(CircleShape).background(Color(z.bg)).border(if (k.skin.id == z.id) 4.dp else 1.dp, if (k.skin.id == z.id) p.star else p.line, CircleShape), contentAlignment = Alignment.Center) { Text("字", color = Color(z.ink)) }; Text(z.name, style = MaterialTheme.typography.labelSmall, color = p.ink) } } }
+                    var a by remember { mutableFloatStateOf(k.size) }; var g by remember { mutableFloatStateOf(k.gap) }; var d by remember { mutableFloatStateOf(k.side) }
+                    Text("字的大小", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp)); RoundSlider(a, { a = it }, 13f..34f, p.star, "字的大小", step = 1f) { put("size", "$a") }; Text("行距", style = MaterialTheme.typography.labelLarge, color = p.ink2); RoundSlider(g, { g = it }, 1.2f..2.4f, p.leaf, "行距", step = 0.1f) { put("gap", "$g") }; Text("左右留白", style = MaterialTheme.typography.labelLarge, color = p.ink2); RoundSlider(d, { d = it }, 12f..48f, p.ice, "左右留白", step = 4f) { put("side", "$d") }
+                    ToggleRow("明體（襯線字）", k.serif, { put("serif", if (it) "1" else "") }); ToggleRow("往下捲，不翻頁", k.scroll, { put("scroll", if (it) "1" else "") }) }
+            }
+        }
+        word?.let { (a, l) -> WordSheet(vm, a, l, "《${b.title}》") { word = null } }
+        note?.let { n -> TextEditSheet("想到什麼？", "", "寫好了", { note = null }, 3) { vm.save(n.copy(body = it.trim())); note = null; sel = null; SoundFx.play(Cue.PENCIL) } }
+    }
+}
+private fun sentence(t: String, o: Int): IntRange { val e = "。！？!?…\n"; var a = o.coerceIn(0, (t.length - 1).coerceAtLeast(0)); while (a > 0 && t[a - 1] !in e && !(t[a - 1] == ' ' && a > 1 && t[a - 2] == '.')) a--; var b = o.coerceIn(0, (t.length - 1).coerceAtLeast(0)); while (b < t.length - 1 && t[b] !in e && !(t[b] == '.' && t[b + 1] == ' ')) b++; while (b < t.length - 1 && t[b + 1] in "」』”’）") b++; if (b > a && t[b] == '\n') b--; return a..b }
+
+/** 一頁的文字，加上畫線和選取的顏色 */
+@Composable
+private fun PageText(s: Set1, i: Int, modifier: Modifier, marks: List<RecordEntity>, sel: IntRange?, say: IntRange?, dark: Boolean, onHold: (Int) -> Unit, onDrag: (Int) -> Unit) {
+    val hold by rememberUpdatedState(onHold); val drag by rememberUpdatedState(onDrag); val p = LifaTheme.colors
+    fun at(o: Offset): Int { val y = (o.y + s.top(i)).toInt(); return s.lay.getOffsetForHorizontal(s.lay.getLineForVertical(y).coerceIn(s.pages[i]), o.x) }
+    Canvas(modifier.pointerInput(s, i) { detectDragGesturesAfterLongPress(onDragStart = { hold(at(it)) }) { c, _ -> c.consume(); drag(at(c.position)) } }.semantics { contentDescription = s.text.substring(s.start(i), s.end(i)) }) {
+        val top = s.top(i).toFloat(); val bot = s.lay.getLineBottom(s.pages[i].last).toFloat(); val n = s.lay.text.length
+        clipRect(-20f, 0f, size.width + 20f, bot - top) { translate(0f, -top) {
+            fun glow(a: Int, b: Int, c: Color) { val x = a.coerceIn(0, n); val y = (b + 1).coerceIn(0, n); if (y <= x || y < s.start(i) || x > s.end(i)) return; val pa = android.graphics.Path(); s.lay.getSelectionPath(x, y, pa); drawPath(pa.asComposePath(), c) }
+            marks.forEach { m -> if (m.tag == "hl") glow(m.d("a").toIntOrNull() ?: 0, m.d("b").toIntOrNull() ?: 0, hexColor(m.d("color").ifBlank { HLS[0] }).copy(alpha = if (dark) 0.32f else 0.6f)) }
+            say?.let { glow(it.first, it.last, p.leaf.copy(alpha = 0.32f)) }; sel?.let { glow(it.first, it.last, p.indigo.copy(alpha = 0.32f)) }
+            drawIntoCanvas { s.lay.draw(it.nativeCanvas) }
+        } }
+    }
+}
+
+@Composable
+private fun FindSheet(b: BookText, onClose: () -> Unit, go: (Int, Int) -> Unit) {
+    val p = LifaTheme.colors; var q by remember { mutableStateOf("") }; var hits by remember { mutableStateOf<List<Triple<Int, Int, String>>>(emptyList()) }; var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(q) { hits = emptyList(); if (q.trim().length < 1) return@LaunchedEffect; delay(400); busy = true; hits = withContext(Dispatchers.Default) { val o = ArrayList<Triple<Int, Int, String>>(); for (c in 0 until b.chapters) { val bl = runCatching { b.chapter(c) }.getOrDefault(emptyList()); var at = 0; for (x in bl) { val len = if (x.kind == Block.Kind.IMG) 1 else if (x.kind == Block.Kind.RULE) 5 else x.text.length + (if (x.kind == Block.Kind.LI) 1 else 0); if (x.kind != Block.Kind.IMG) { var i = x.text.indexOf(q.trim(), ignoreCase = true); while (i >= 0 && o.size < 100) { o += Triple(c, at + i, "…" + x.text.substring((i - 12).coerceAtLeast(0), (i + q.length + 26).coerceAtMost(x.text.length)) + "…"); i = x.text.indexOf(q.trim(), i + 1, ignoreCase = true) } }; at += len + 2 }; if (o.size >= 100) break }; o }; busy = false }
+    TeaSheet(onClose) { Text("在書裡找", style = MaterialTheme.typography.titleLarge, color = p.ink); TeaField(q, { q = it }, "一個字或一句話", Modifier.fillMaxWidth().padding(vertical = 10.dp)); if (busy) Hint("翻書中……") else if (q.isNotBlank()) Hint("找到 ${hits.size}${if (hits.size >= 100) "＋" else ""} 個地方"); LazyColumn(Modifier.fillMaxWidth().height(380.dp)) { itemsIndexed(hits) { _, (c, a, t) -> Column(Modifier.fillMaxWidth().clickable { go(c, a) }.padding(vertical = 10.dp)) { Text(b.name(c), style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(t, style = MaterialTheme.typography.bodyMedium, color = p.ink) } } } }
+}

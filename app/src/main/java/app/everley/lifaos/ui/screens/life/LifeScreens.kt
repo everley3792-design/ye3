@@ -407,7 +407,7 @@ private fun speciesLabel(s: String) = when (s) { "cat" -> "貓"; "dog" -> "狗";
 
 /** 肯定語：資料夾、收藏、接收打卡；可以選一句放在桌面小工具。推播時段在設定裡調。 */
 @Composable
-fun AffirmScreen(scope: AppScope) {
+internal fun AffirmList(scope: AppScope, tabs: @Composable () -> Unit) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -422,6 +422,7 @@ fun AffirmScreen(scope: AppScope) {
     val shown = affs.filter { folder.isEmpty() || (folder == "fav" && it.fav) || it.folderId == folder }
 
     ScreenList {
+        item(key = "tabs") { tabs() }
         item {
             val left = remember(prefs) { "每 ${if (prefs.affIntervalMin >= 60 && prefs.affIntervalMin % 60 == 0) "${prefs.affIntervalMin / 60} 小時" else "${prefs.affIntervalMin} 分鐘"}一則・清醒時段 ${minToHm(prefs.wakeStartMin)}–${minToHm(prefs.wakeEndMin)}" }
             LifaCard(accent = p.sakura) {
@@ -461,6 +462,7 @@ fun AffirmScreen(scope: AppScope) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         NookButton("接收", { val id = a.id; vm.act("接收肯定語", "sparkle") { receiveAffirmation(id) } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "sparkle")
                         IconCircleButton(if (a.fav) "heart" else "star", if (a.fav) "取消收藏" else "收藏", { vm.save(a.copy(fav = !a.fav)) }, size = 44.dp, background = p.surface)
+                        RecordLine(vm, a)
                         IconCircleButton("pin", "放到桌面小工具", {
                             vm.exec { vm.prefsStore.setWidgetAffirmation(a.id); LifaWidgets.refreshAll(context); LifaMessenger.banner("桌面小工具換成這句了", "肯定語", "pin") }
                         }, size = 44.dp, background = p.surface)

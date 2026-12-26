@@ -89,11 +89,12 @@ private val INK = Color(0xFF4A3A2C)
 
 /** 沒有封面照片也看得出是哪一本：顏色照書名決定，讀完的蓋一個章。 */
 @Composable
-private fun Cover(b: BookEntity, modifier: Modifier = Modifier) {
+private fun Cover(b: BookEntity, modifier: Modifier = Modifier, x: RecordEntity? = null) {
     val c = COVERS[Math.floorMod(b.title.hashCode(), COVERS.size)]
     Box(modifier.aspectRatio(0.7f).shadow(5.dp, RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 16.dp, bottomEnd = 16.dp)).clip(RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 16.dp, bottomEnd = 16.dp)).background(c)) {
         Box(Modifier.fillMaxHeight().width(9.dp).background(lerp(c, Color.Black, 0.16f)))
-        Column(Modifier.padding(start = 18.dp, end = 9.dp, top = 12.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xE6FFFBEC)).padding(9.dp)) {
+        x?.images?.firstOrNull()?.let { app.everley.lifaos.ui.components.Pic(it, Modifier.fillMaxSize(), edge = 480, description = b.title) }
+        if (x?.images.isNullOrEmpty()) Column(Modifier.padding(start = 18.dp, end = 9.dp, top = 12.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xE6FFFBEC)).padding(9.dp)) {
             Text(b.title, style = MaterialTheme.typography.titleSmall, color = INK, maxLines = 4, overflow = TextOverflow.Ellipsis)
             if (b.author.isNotBlank()) Text(b.author, style = MaterialTheme.typography.labelSmall, color = INK.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         }
@@ -115,9 +116,10 @@ fun BooksScreen(scope: AppScope) {
     var creating by remember { mutableStateOf(false) }
     val cur = books.firstOrNull { it.id == open }
     if (creating) BookEditor(vm, null, null) { creating = false }
+    val take = rememberImport(vm) { open = it }
     if (cur != null) {
         BackHandler { SoundFx.play(Cue.BACK); open = "" }
-        BookPage(vm, cur, xs[cur.id], logs.filter { it.refId == cur.id }, quotes.filter { it.refId == cur.id }, now) { SoundFx.play(Cue.PAGE); open = "" }
+        BookPage(scope, vm, cur, xs[cur.id], logs.filter { it.refId == cur.id }, quotes.filter { it.refId == cur.id }, now) { SoundFx.play(Cue.PAGE); open = "" }
         return
     }
     ScreenList {
@@ -136,7 +138,8 @@ fun BooksScreen(scope: AppScope) {
                 }
             }
         }
-        item { AddHeader("書架 ${books.size}", { creating = true }) }
+        item(key = "take") { NookButton("匯入電子書（EPUB、PDF、TXT）", { take() }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "download", big = true) }
+        item { AddHeader("書架 ${books.size}", { creating = true }, "放紙本書") }
         if (books.isEmpty()) item { EmptyState("書架還空著。最近想看的、床邊那本，都可以先放上來。", icon = "book", action = { NookButton("放一本", { creating = true }, icon = "plus") }) }
         BOOK_STATUS.forEach { st ->
             val list = books.filter { it.status == st.value }
@@ -148,7 +151,7 @@ fun BooksScreen(scope: AppScope) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Bottom) {
                                 row.forEach { b ->
                                     Column(Modifier.weight(1f).clickable(role = Role.Button) { SoundFx.play(Cue.PAGE); open = b.id }.semantics { contentDescription = "《${b.title}》" }) {
-                                        Cover(b, Modifier.fillMaxWidth())
+                                        Cover(b, Modifier.fillMaxWidth(), xs[b.id])
                                         if (b.status == "reading") LifaProgressBar(ShelfMath.part(b, xs[b.id]), Modifier.padding(top = 7.dp), height = 7.dp)
                                     }
                                 }
@@ -169,7 +172,7 @@ fun BooksScreen(scope: AppScope) {
 }
 
 @Composable
-private fun BookPage(vm: LifaViewModel, b: BookEntity, x: RecordEntity?, logs: List<RecordEntity>, quotes: List<RecordEntity>, now: RecordEntity?, onBack: () -> Unit) {
+private fun BookPage(scope: AppScope, vm: LifaViewModel, b: BookEntity, x: RecordEntity?, logs: List<RecordEntity>, quotes: List<RecordEntity>, now: RecordEntity?, onBack: () -> Unit) {
     val p = LifaTheme.colors
     var editing by remember { mutableStateOf(false) }
     var ask by remember { mutableStateOf("") }
@@ -177,6 +180,9 @@ private fun BookPage(vm: LifaViewModel, b: BookEntity, x: RecordEntity?, logs: L
     var word by remember { mutableStateOf(false) }
     val page = ShelfMath.page(x); val pages = ShelfMath.pages(x)
     val mine = now?.refId == b.id
+    var reading by rememberSaveable(b.id) { mutableStateOf(false) }
+    // 合上電子書就等於「讀到這裡」：時間和進度自己記好
+    if (reading && x != null) { val shut = { reading = false; val at = ShelfMath.page(x); vm.act(b.title, "book") { readStop(at) } }; if (x.d("fmt") == "pdf") PdfScreen(scope, b, x) { shut() } else ReaderScreen(vm, b, x) { shut() } }
     if (editing) BookEditor(vm, b, x) { editing = false }
     if (copying) CrudSheet(
         "抄一句", listOf(FieldSpec.Text("t", "哪一句", required = true, multiline = true), FieldSpec.Number("page", "第幾頁", max = 9999.0)), mapOf("t" to "", "page" to page), onDismiss = { copying = false }, icon = "quote", isNew = true,
@@ -198,7 +204,7 @@ private fun BookPage(vm: LifaViewModel, b: BookEntity, x: RecordEntity?, logs: L
     ScreenList {
         item(key = "top") {
             Row(verticalAlignment = Alignment.Top) {
-                Cover(b, Modifier.width(128.dp))
+                Cover(b, Modifier.width(128.dp), x)
                 Column(Modifier.weight(1f).padding(start = 16.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Text(b.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.weight(1f))
@@ -211,6 +217,8 @@ private fun BookPage(vm: LifaViewModel, b: BookEntity, x: RecordEntity?, logs: L
                 }
             }
         }
+        val file = x?.d("file").orEmpty()
+        if (file.isNotBlank()) item(key = "ebook") { NookButton(if (x!!.d("pos").isBlank()) "翻開來讀" else "接著讀", { SoundFx.play(Cue.PAGE); if (now?.refId != b.id) vm.exec { readStart(b.id) }; reading = true }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "book", big = true) }
         item(key = "read") {
             if (mine) Reading(vm, now!!) { ask = "stop" }
             else NookButton(if (b.status == "done") "再讀一次" else "開始讀", { vm.exec { readStart(b.id) } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true, cue = Cue.PAGE)
