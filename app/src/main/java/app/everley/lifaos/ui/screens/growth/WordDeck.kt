@@ -74,6 +74,7 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
     val pick = remember(pool, t, extra, newMax, revMax) { Drill.next(pool, t, today, System.currentTimeMillis() / 1000, newMax, revMax, extra) }
     // 後面露出來的那幾張
     val after = remember(pick, pool, t) { val c = pick.card; if (c == null) emptyList() else { val l = ArrayList<CardNow>(); var x = Drill.done(t, c, false, 0); repeat(3) { Drill.next(pool.filter { p1 -> p1.slot != c.slot && l.none { it.slot == p1.slot } }, x, today, 0, newMax, revMax, extra).card?.let { n -> l += n; x = Drill.done(x, n, false, 0) } }; l } }
+    val srcs = vm.recs("wordsrc").associateBy { it.refId }
     // 分享進來的單字
     val drop = vm.recs("wordin"); LaunchedEffect(drop.firstOrNull()?.id) { drop.firstOrNull()?.let { look = it.title; vm.exec { delete(it) } } }
     fun grade(c: CardNow, g: Fsrs.Grade) { if (busy) return; busy = true; vm.exec { gradeSlot(c.slot, c.fresh, g, ways)?.let { back += it; if (back.size > 20) back.removeAt(0); said = it.said }; busy = false } }
@@ -97,7 +98,7 @@ fun VocabCards(scope: AppScope, tabs: @Composable () -> Unit) {
                 when (play) {
                     "hear", "spell" -> LifaCard { key(k, play) { val done: (Boolean) -> Unit = { ok -> grade(now, if (ok) Fsrs.Grade.GOOD else Fsrs.Grade.AGAIN) }; if (play == "hear") DictateGame(c, done) else SpellGame(c, done) } }
                     "cloze" -> key(k) { Cloze(c) { grade(now, it) } }
-                    else -> CardStack(now, c, k, after.mapNotNull { x -> by[x.slot.id]?.let { x to it } }, cards, mem[wayId(c.id, now.slot.way)], quick, { grade(now, it) }) { look = it }
+                    else -> CardStack(now, c, k, after.mapNotNull { x -> by[x.slot.id]?.let { x to it } }, cards, mem[wayId(c.id, now.slot.way)], quick, srcs[c.id]?.let { r -> { val a = r.d("src").split(":"); vm.exec { database.recordDao().getById("bx_${a[0]}")?.let { x -> save(x.with("pos" to "${a.getOrElse(1) { "0" }}:${a.getOrElse(2) { "0" }}")) } }; scope.open("books/${a[0]}") } }, { grade(now, it) }) { look = it }
                 }
             }
         }
@@ -135,7 +136,7 @@ private fun PackCard(vm: LifaViewModel, cards: List<VocabCardEntity>) {
 
 /** 一疊卡：抓著甩、點一下翻面。沒翻面就甩，會先翻給你看答案，再甩一次才算數。 */
 @Composable
-private fun CardStack(now: CardNow, c: VocabCardEntity, id: String, rest: List<Pair<CardNow, VocabCardEntity>>, all: List<VocabCardEntity>, rec: RecordEntity?, quick: Boolean, onGrade: (Fsrs.Grade) -> Unit, onLook: (String) -> Unit) {
+private fun CardStack(now: CardNow, c: VocabCardEntity, id: String, rest: List<Pair<CardNow, VocabCardEntity>>, all: List<VocabCardEntity>, rec: RecordEntity?, quick: Boolean, onBook: (() -> Unit)?, onGrade: (Fsrs.Grade) -> Unit, onLook: (String) -> Unit) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val co = rememberCoroutineScope(); val live = LifaTheme.motion.enabled; val tilt = rememberTilt(); val way = now.slot.way; val shell = RoundedCornerShape(34.dp)
     key(id) {
         val o = remember { Animatable(Offset.Zero, Offset.VectorConverter) }; val flip = remember { Animatable(0f) }; var grab by remember { mutableFloatStateOf(0f) }; var gone by remember { mutableStateOf(false) }; var tick by remember { mutableIntStateOf(0) }; var seen by remember { mutableStateOf(false) }; var layer by remember { mutableIntStateOf(0) }; var guess by remember { mutableStateOf<Fsrs.Grade?>(null) }
@@ -168,7 +169,7 @@ private fun CardStack(now: CardNow, c: VocabCardEntity, id: String, rest: List<P
                         if (way != Way.READ) Text(c.word, style = MaterialTheme.typography.headlineMedium, color = p.ink, textAlign = TextAlign.Center); Text(c.zh, style = if (way == Way.READ) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center); if (c.imagery.isNotBlank()) Text(c.imagery, style = MaterialTheme.typography.labelLarge, color = p.inkOf(p.indigo), textAlign = TextAlign.Center)
                         val lay = listOfNotNull(c.examples.firstOrNull()?.let { "例句" to it }, c.enDef.takeIf { it.isNotBlank() }?.let { "說明與搭配" to it }, c.synonyms.takeIf { it.isNotEmpty() }?.let { "同一家的字" to it.take(5).joinToString("、") }, twin.takeIf { it.isNotEmpty() }?.let { l -> "容易搞混" to l.joinToString("\n") { "${it.word}　${it.zh}" } })
                         if (lay.isNotEmpty()) { val (n, tx) = lay[layer % lay.size]; Text(n, style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 12.dp)); Text(tx, style = MaterialTheme.typography.bodyLarge, color = p.ink, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis) }
-                        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (lay.size > 1) NookButton("${lay[(layer + 1) % lay.size].first} ▸", { layer++; SoundFx.play(Cue.PAGE) }, kind = ButtonKind.SOFT, small = true); NookButton("看字典", { onLook(c.word) }, kind = ButtonKind.GHOST, small = true) }
+                        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (lay.size > 1) NookButton("${lay[(layer + 1) % lay.size].first} ▸", { layer++; SoundFx.play(Cue.PAGE) }, kind = ButtonKind.SOFT, small = true); NookButton("看字典", { onLook(c.word) }, kind = ButtonKind.GHOST, small = true); if (onBook != null) NookButton("回書裡", onBook, kind = ButtonKind.GHOST, small = true, icon = "book") }
                     }
                 }
                 dir?.let { (t, col, al) -> Text(t, style = MaterialTheme.typography.titleLarge, color = Color.White, modifier = Modifier.align(al).graphicsLayer { rotationY = if (back) 180f else 0f; alpha = k; scaleX = 0.8f + k * 0.2f; scaleY = scaleX }.padding(18.dp).clip(RoundedCornerShape(50)).background(col).padding(horizontal = 18.dp, vertical = 7.dp)) }

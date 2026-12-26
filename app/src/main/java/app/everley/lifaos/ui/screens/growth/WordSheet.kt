@@ -53,7 +53,7 @@ import app.everley.lifaos.ui.screens.tea.TeaSheet
 /** 點一個字就會打開的小字典：發音、中文、英文解釋、例句，一鍵變成卡片，也可以去劍橋看完整的。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WordSheet(vm: LifaViewModel, word: String, line: String = "", from: String = "", onClose: () -> Unit) {
+fun WordSheet(vm: LifaViewModel, word: String, line: String = "", from: String = "", /** 書:章:位置，之後可以跳回去 */ src: String = "", onClose: () -> Unit) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val co = rememberCoroutineScope()
     var w by remember(word) { mutableStateOf(word.trim().trim('.', ',', '"', '“', '”', '!', '?', ';', ':', '(', ')')) }; var i by remember { mutableStateOf<WordInfo?>(null) }; var busy by remember { mutableStateOf(true) }
     val cards = vm.rows("vocab") { it.vocabCardDao().observeAll() }; val have = cards.any { it.word.equals(i?.word ?: w, true) }; val own = EnglishPack.pack.words.firstOrNull { it.word == (i?.word ?: w).lowercase() }
@@ -77,7 +77,8 @@ fun WordSheet(vm: LifaViewModel, word: String, line: String = "", from: String =
         Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NookButton(if (have) "已經有這張卡了" else "變成單字卡", {
                 val n = TimeUtil.nowIso(); val z = x
-                vm.save(VocabCardEntity(TimeUtil.newId("vc"), z?.word ?: w, z?.senses?.firstOrNull()?.pos ?: own?.pos.orEmpty(), z?.zh ?: own?.zh.orEmpty(), z?.senses?.firstOrNull()?.def.orEmpty(), z?.syn.orEmpty().take(5), z?.ant.orEmpty().take(4), listOf(line, z?.senses?.firstOrNull { it.ex.isNotBlank() }?.ex ?: own?.line.orEmpty()).filter { it.isNotBlank() }, from, source = if (from.isBlank()) "manual" else "book", createdAt = n, updatedAt = n), z?.word ?: w); SoundFx.play(Cue.STAMP)
+                val id = TimeUtil.newId("vc"); if (src.isNotBlank()) vm.exec { save(RecordEntity("ws_$id", "wordsrc", from, line, refId = id, at = n, data = mapOf("src" to src))) }
+                vm.save(VocabCardEntity(id, z?.word ?: w, z?.senses?.firstOrNull()?.pos ?: own?.pos.orEmpty(), z?.zh ?: own?.zh.orEmpty(), z?.senses?.firstOrNull()?.def.orEmpty(), z?.syn.orEmpty().take(5), z?.ant.orEmpty().take(4), listOf(line, z?.senses?.firstOrNull { it.ex.isNotBlank() }?.ex ?: own?.line.orEmpty()).filter { it.isNotBlank() }, from, source = if (from.isBlank()) "manual" else "book", createdAt = n, updatedAt = n), z?.word ?: w); SoundFx.play(Cue.STAMP)
             }, Modifier.weight(1.3f), kind = ButtonKind.LEAF, icon = "feather", enabled = !have)
             NookButton("劍橋", { Online.open(ctx, Dict.cambridge(x?.word ?: w)) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "globe")
         }
