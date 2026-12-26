@@ -28,6 +28,7 @@ class LifaApp : Application() {
         app.everley.lifaos.ui.components.Drafts.init(this)
         app.everley.lifaos.data.repository.TeaBook.init(this)
         app.everley.lifaos.data.content.LifeBook.init(this)
+        app.everley.lifaos.ink.Docs.init(this)
         container = AppContainer(this)
         LifaNotifications.ensureChannels(this)
         container.appScope.launch {
