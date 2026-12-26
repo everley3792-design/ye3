@@ -18,9 +18,23 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 13.0：聲音、身份、草稿
+
+- **聲音全部接在媒體音量**（`USAGE_GAME`）：手機開靜音或震動時，照媒體音量出聲，跟遊戲一樣；要跟著安靜可以在「設定 → 聲音」打開。
+  - `audio/SoundFx.kt`：一百多種點按、做完、遊戲、提醒的聲音，全部走同一個 SoundPool（最多同時 12 聲）。清單在 `audio/Cue.kt`，聲音檔在 `assets/snd`，是 `tools/sound/` 自己算出來的（三種音色：木琴、玻璃、毛氈）。
+  - `audio/Voices.kt`：Lifa、霖蘅、摩爾國王、信箱居民各有自己的說話聲；自己的聲音六選一，每個身份分開選。
+  - `audio/LoopMixer.kt`＋`Soundscape.kt`：早上、午後、晚上三段音樂和雨聲、鳥鳴、蟲鳴混在同一條輸出，用淡入淡出換；聽歌、錄音、通話、白噪音、安全屋、睡前會自己讓開。
+  - 「設定 → 聲音」（`SoundScreen.kt`）：五條音量、音色、試聽，和一顆「聽不到？」，一項一項檢查卡在哪裡、能修的直接修。
+  - 提醒的聲音改用 `res/raw` 的檔案，通知頻道換成新的代號；舊頻道刪掉前會把你關掉或調小的設定帶過去。
+  - 看現在放了什麼：`adb shell setprop log.tag.LifaSnd DEBUG`，再 `adb logcat -s LifaSnd`。
+- **身份**（`data/repository/RepoMe.kt`、`tea/TeaMe.kt`）：Everley 是主要的那一個，艾洛是其中一個身份，不是另一個人。App 預設叫 Everley，茶話預設用艾洛，都可以換、可以再加。貼文、留言、私訊用 `asId` 記是哪一個身份說的（資料庫版本 5）。
+  - `LifaApp.oneSelf()` 會先留一份備份，再把舊版「另一個艾洛」自動留的言和信收掉，把 38 句舊句子換成對你說的說法（對照表在 `assets/oneself.json`）；匯入舊備份之後也會跑一次。
+- **返回、分頁、草稿**（`LifaNavHost.kt`、`ui/components/Drafts.kt`）：返回回到上一個看的地方；換分頁記得捲到哪；打到一半的字滑掉、被系統收走都還在，只放在手機裡，不進備份檔。
+- **哪裡怪怪的**（`ui/components/Wrong.kt`）：長按任何一頁的標題，附上頁名、版本和可以塗掉的截圖再分享。App 突然關掉時會留一張紙條（`util/CrashNote.kt`），下次打開問要不要傳出去；不會自己送出。
+
 ## 11.0–12.3：茶話、照顧、接案、雪夜茶會、點子庫
 
-- **茶話**（`ui/screens/tea/`）：只有 Everley 和霖蘅兩個帳號的社群。貼文、限時、私訊、聲音筆記、一起待著、形象卡、回憶月冊。她的話只有兩種來源：代寫（proxy）與草稿（先看過才貼）。內容在 `assets/tea.json`，原稿是 `tools/content/tea_*.txt`，改完跑 `python3 tools/content/build_tea.py`。
+- **茶話**（`ui/screens/tea/`）：只有你（用任何一個身份）和霖蘅的社群。貼文、限時、私訊、聲音筆記、一起待著、形象卡、回憶月冊。她的話只有兩種來源：代寫（proxy）與草稿（先看過才貼）。內容在 `assets/tea.json`，原稿是 `tools/content/tea_*.txt`，改完跑 `python3 tools/content/build_tea.py`。
 - **霖蘅的角落**（`HerCorner.kt`）：書桌、泡茶、共筆手札、衣櫃、課本、睡前一頁、八音盒（`audio/MusicBox.kt`，五首自製小曲）、來電。
 - **帶舊貼文進來**（`TeaImport.kt`、`data/content/TeaIntake.kt`）：貼上的文字，或 OCircle 等社群匯出的 .json／.txt／.zip。只認「有內文，而且有日期或作者」的東西，作者可以挑，匯入的能一次拿掉。
 - **上鎖時不外露**（`sealedNow`／`SealedNote`）：茶話、日記、安全屋鎖著的時候，首頁、搜尋和 Tulpa 頁都不顯示裡面的字。
@@ -39,7 +53,7 @@
 - 新的圖示：填色版寫在 `tools/art/iconsN.py`，跑完再跑 `tools/art/sheet.py`；線條版的路徑加進 `LifaIcons.kt`，每一段都要用大寫 `M` 開頭。
 - 更新介紹：改 `ui/screens/home/NewsCard.kt` 的清單，並把 `EDITION` 加一。
 
-**測試**：提交訊息寫 `[smoke]` 會在模擬器從 7.0.0 一路升級到新版、打開每個 App 截圖並檢查當機與沒有回應；`[smoke:new]` 只測最近幾版的新東西；`[smoke:all]` 開三台模擬器同時跑（舊頁面、新東西、Android 9 的舊手機）。開發分支的提交訊息寫 `[lint]` 會查舊手機相容和權限。腳本是 `tools/smoke.sh`。
+**測試**：提交訊息寫 `[smoke]` 會在模擬器從 7.0.0 一路升級到新版、打開每個 App 截圖並檢查當機與沒有回應；`[smoke:new]` 只測最近幾版的新東西；`[smoke:all]` 開三台模擬器同時跑（舊頁面、新東西、Android 9 的舊手機）；`[smoke:last]` 只從上一版升級、測最近這一版。開發分支的提交訊息寫 `[lint]` 會查舊手機相容和權限。腳本是 `tools/smoke.sh`。
 
 ## 10.0：新風格與手感（版面、功能不變）
 - 配色換成奶油紙＋木頭棕，中文字體 jf open 粉圓 2.1（OFL），81 個原創填色圖示（`assets/icons.json`，產生器在 `tools/art/`）。
@@ -63,7 +77,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24（versionName 12.3.0，資料庫版本 4） |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 13.0.0，資料庫版本 5） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |

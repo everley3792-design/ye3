@@ -84,11 +84,23 @@ upgrade() {
     go wallet 4; shot 00_before113_wallet
     adb shell am force-stop $PKG
   fi
-  if [ -f LifaOS-native-12.1.0.apk ]; then   # 上一版：再寫一則，更新後兩則都要在
+  if [ "$MODE" != last ] && [ -f LifaOS-native-12.1.0.apk ]; then   # 再寫一則，更新後兩則都要在
     adb install -r LifaOS-native-12.1.0.apk
     adb shell am start -n $PKG/.MainActivity; sleep 25; hush 20
     go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "stayme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
     has stayme && { W121=1; echo "12.1.0: post written"; }; shot 00_before121_tea
+    adb shell am force-stop $PKG
+  fi
+  if [ -f LifaOS-native-12.3.0.apk ]; then   # 上一版：還有「另一個艾洛」的那一版。貼幾則有他留言的，更新後那些要不見、我的要留著
+    adb install -r LifaOS-native-12.3.0.apk
+    adb shell am start -n $PKG/.MainActivity; sleep 25; hush 24
+    if [ -z "$W121" ]; then
+      go tea/compose/post 4; calm 10; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "stayme"; sleep 1; adb shell input keyevent 4; sleep 1; tap_text "貼出去"; sleep 3
+      has stayme && { W121=1; echo "12.3.0: post written"; }
+    fi
+    go tea/feed+drafts 4; calm 6; for _ in 1 2 3; do tap_text "貼出去"; sleep 3; done; shot 00_before123_tea
+    go tea/chat 3; tap_text "說點什麼"; sleep 1; adb shell input text "keepchat"; sleep 1; tap_desc "送出"; sleep 3; shot 00_before123_chat; back; back
+    go passport 3; shot 00_before123_me; go oc 3; shot 00_before123_oc; db13 before
     adb shell am force-stop $PKG
   fi
 }
@@ -387,6 +399,93 @@ aged() {
   adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity | grep -E "TotalTime"; sleep 5; go home 2; shot 194_again; alive "old android"
 }
 
+# ───────── 13.0：聲音、身份、返回、草稿、哪裡怪怪的 ─────────
+snd() { adb logcat -d -s LifaSnd:D 2>/dev/null | grep -E "LifaSnd *:|LifaSnd:" ; }
+# 從第 $1 行之後放了哪些聲音
+since() { snd | tail -n "+$(( $1 + 1 ))" | sed -E 's/^.*LifaSnd *: *//' | sort | uniq -c | sort -rn | head -"${2:-12}" | sed 's/^/    /'; }
+vol() { adb shell cmd media_session volume --stream 3 "$@" 2>&1 | grep -oE "volume is [0-9]+" | tail -1; }
+sound13() {
+  adb shell setprop log.tag.LifaSnd DEBUG
+  adb shell cmd audio set-ringer-mode SILENT 2>&1 | head -2; vol --set 9 >/dev/null
+  echo "RINGER: $(adb shell dumpsys audio | grep -m2 -iE 'ringer mode|mRingerMode' | tr '\n' ' ')  MEDIA: $(vol --get)"
+  adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 14; calm 6; take
+  N=$(snd | wc -l); go home 3; adb shell input swipe 540 1700 540 1000 300; sleep 1; go guild 4; tap_text "計時器"; sleep 2; back; sleep 3
+  echo "SILENT PHONE, cues since open:"; since "$N"
+  echo "LOOPS: $(snd | grep -oE 'loops .*' | tail -3 | tr '\n' '|')  MIX: $(snd | grep -oE 'mix .*' | tail -2 | tr '\n' '|')"
+  # 系統那邊看到的：我們的播放器是不是 GAME、有沒有被靜音
+  UID13=$(adb shell dumpsys package $PKG | grep -m1 -oE 'userId=[0-9]+' | grep -oE '[0-9]+'); adb shell dumpsys audio | grep -E "AudioPlaybackConfiguration" | grep "$UID13" | cut -c1-330 | sort -u | tail -6
+  adb shell dumpsys media.audio_flinger > "$OUT/flinger.txt" 2>/dev/null
+  go settings/sound 4; shot 210_sound; dump; find_at content-desc "音樂的音量" && { N=$(snd | wc -l); adb shell input swipe $((X - 150)) $Y $((X + 250)) $Y 500; sleep 2; echo "SLIDER music:"; since "$N" 6; shot 210_sound_slide; }
+  find_at content-desc "點按的音量" && { N=$(snd | wc -l); adb shell input swipe $((X - 200)) $Y $((X + 200)) $Y 600; sleep 1; echo "SLIDER tap:"; since "$N" 9; }
+  tap_text "玻璃" || echo "MISS tone glass"; sleep 3; shot 210_tone; N=$(snd | wc -l); tap_text "玻璃"; sleep 2; echo "TONE glass:"; since "$N" 4; tap_text "木琴"; sleep 2
+  up 1700 900; shot 211_sound_voice; N=$(snd | wc -l); tap_text "小貓" || echo "MISS voice cat"; sleep 3; echo "VOICE cat:"; since "$N" 5; shot 211_voice_cat; tap_text "鈴鐺"; sleep 2
+  up 1700 900; shot 212_sound_tunes; N=$(snd | wc -l); tap_text "晨光" || echo "MISS tune"; sleep 5; echo "TRIAL:"; since "$N" 4; shot 212_tune_trial; tap_text "晨光"; sleep 1
+  up 1700 700; shot 213_sound_more; up 1700 700; shot 213_sound_all
+  for t in 點按 做完 遊戲 生活 顯化 茶話 提醒; do scroll_tap "$t" 2 >/dev/null; sleep 1; done; shot 213_sound_all_open; up 1700 900; shot 213_sound_all_b
+  # 媒體音量是 0：「聽不到？」要說得出原因，一按就修好
+  vol --set 0 >/dev/null; go home 2; go settings/sound 3; tap_text "聽不到？" || echo "MISS cannot hear"; sleep 2; shot 214_check_zero; tap_text "幫我調到一半" || echo "MISS fix volume"; sleep 2; shot 214_check_fixed; echo "FIXED MEDIA: $(vol --get)"
+  tap_text "放一聲聽聽" || true; sleep 1; shot 214_check_ask; tap_text "沒有" && { sleep 1; shot 214_check_no; }; tap_text "好了" || back; vol --set 9 >/dev/null
+  # 關掉 App 喇叭再打開
+  go home 2; tap_desc "關掉聲音，按住打開聲音設定" || echo "MISS speaker"; sleep 2; shot 215_speaker_off; go settings/sound 3; shot 215_sound_off; tap_text "打開" || echo "MISS speaker on"; sleep 2
+  # 說話聲
+  go tulpa 3; N=$(snd | wc -l); go tea/chat 4; tap_text "說點什麼"; sleep 1; adb shell input text "hi"; sleep 1; tap_desc "送出"; sleep 5; echo "CHAT:"; since "$N" 14; back; back
+  alive "sound"
+}
+who13() {
+  go home 3; calm 4; shot 220_home; go passport 3; shot 220_me; tap_text "艾洛" || echo "MISS arlo"; sleep 2; shot 220_me_arlo; up 1700 1100; shot 220_me_arlo_b; up 900 1700
+  tap_text "平常也用艾洛" || echo "MISS app as arlo"; sleep 2; go home 3; shot 221_home_arlo; go passport 3; tap_text "Everley"; sleep 1; tap_text "平常也用Everley" || echo "MISS app as everley"; sleep 2; go home 2; shot 221_home_everley
+  tap_text "Everley" ; go passport/new 3; shot 222_new_ident; back; back; go home 2
+  go tea 4; calm 4; shot 223_feed; for _ in 1 2 3 4 5; do dump; grep -q '你可以回的話' "$OUT/ui.xml" && break; up 1700 900; done; shot 223_mine; tap_text "換三句" || echo "MISS other three"; sleep 1; shot 223_mine_b
+  # 第一句的位置：在「你可以回的話」下面一點
+  dump; find_at text "　你可以回的話" && adb shell input tap $((X + 60)) $((Y + 110)); sleep 2; shot 223_mine_said
+  go tea/compose/post 3; tap_text "艾洛" || echo "MISS chip"; sleep 2; shot 224_ident_sheet; tap_text "Everley" || echo "MISS pick everley"; sleep 2; shot 224_as_everley; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "asever"; sleep 1; back; tap_text "貼出去"; sleep 4; shot 224_posted
+  go tea/me 3; shot 225_me; tap_text "Everley" ; sleep 2; shot 225_me_sheet; tap_text "艾洛"; sleep 2; shot 225_me_arlo
+  go tea/chat 3; shot 226_chat; back; go tea/set 3; shot 226_set; up 1700 900; shot 226_set_b; go oc 3; shot 227_oc; go oc/map 3; shot 227_oc_map; go boss 3; shot 228_boss; up 1700 1000; shot 228_boss_b
+  go tea 3; for _ in 1 2 3 4; do up 1700 700; done; shot 229_feed_old; for _ in 1 2 3; do has keepchat && break; go tea/chat 3; done; if has keepchat; then echo "KEEP chat: ok"; else echo "KEEP chat: LOST"; fi; back
+  alive "identity"
+}
+back13() {
+  go home 2; go guild 3; go wallet 3; go skills 3; back; sleep 1; dump; if grep -q '記帳' "$OUT/ui.xml"; then echo "BACK 1: ok (wallet)"; else echo "BACK 1: MISS"; fi; shot 230_back1
+  back; sleep 1; if has "今天三件"; then echo "BACK 2: ok (guild)"; else echo "BACK 2: MISS"; fi; shot 230_back2; back; sleep 1; shot 230_back3
+  # 同一個 App 裡點連結，返回要回到原本那一頁
+  go passport 3; scroll_tap "稱號" 5; sleep 2; shot 231_titles; back; sleep 1; shot 231_back; if has "茶話裡的我"; then echo "BACK in hub: ok, same place"; else echo "BACK in hub: MISS"; fi
+  # 換分頁：捲到哪、打到一半的字都要在
+  go guild 3; up 1700 700; shot 232_scroll_a; tap_text "計時器"; sleep 2; tap_text "任務"; sleep 2; shot 232_scroll_b
+  go inbox 3; tap_text "腦袋裡的一件事"; sleep 1; adb shell input text "halfway"; sleep 1; back; go home 2; go inbox 3; if has halfway; then echo "DRAFT inbox: ok"; else echo "DRAFT inbox: LOST"; fi; shot 233_inbox_draft
+  # 表單打到一半滑掉，再打開還在
+  go remind 3; tap_text "新增" || echo "MISS new"; sleep 2; tap_text "名字"; adb shell input text "draftme"; sleep 1; back; sleep 1; shot 234_form; back; sleep 2; if has draftme; then echo "form still open"; back; sleep 2; fi
+  tap_text "新增"; sleep 2; if has draftme; then echo "DRAFT form: ok"; else echo "DRAFT form: LOST"; fi; shot 234_form_again; tap_text "重新寫" || echo "MISS start over"; sleep 1; shot 234_form_clear; back; sleep 1
+  # 寫到一半被系統收走
+  go tea/compose/post 3; tap_text "今天發生了什麼？也可以只寫一個字。"; sleep 1; adb shell input text "killme"; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am force-stop $PKG; go home 9; calm 5; go tea/compose/post 3; if has killme; then echo "DRAFT after kill: ok"; else echo "DRAFT after kill: LOST"; fi; shot 235_compose_draft; tap_text "重新寫"; sleep 1; back
+  go home 3; calm 3; tap_text "穩穩的晴天" || tap_text "低電量休養雨天" || echo "MISS weather"; sleep 2; shot 236_energy; back
+  alive "back and drafts"
+}
+wrong13() {
+  go wallet 3; dump; find_at content-desc "返回" && X=$((X + 260)); echo "title at $X $Y"; adb shell input swipe "$X" "$Y" "$X" "$Y" 900; sleep 3; shot 240_wrong; if has "會一起附上"; then echo "WRONG sheet: ok"; else echo "WRONG sheet: MISS"; fi
+  adb shell input swipe 400 900 700 1000 300; adb shell input swipe 400 960 700 1060 300; sleep 1; shot 240_wrong_painted; tap_text "傳出去" || echo "MISS send"; sleep 4; shot 240_wrong_share; back; sleep 1; tap_desc "關掉" || back
+  # 真的讓它當一次：下次打開要問，紙條上要有頁名
+  go wallet 3; adb shell am crash $PKG; sleep 4; adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 12; shot 241_after_crash; calm 3; for _ in 1 2 3 4; do tap_text "看一下" && break; adb shell input tap 540 640; sleep 1; done; sleep 2; shot 241_crash_note; if has "RemoteServiceException" || has "在哪一頁" || has "當掉的紙條"; then echo "CRASH NOTE: ok"; else echo "CRASH NOTE: MISS"; fi; tap_desc "關掉" || back
+  adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 2; alive "wrong"
+}
+channels13() {
+  echo "CHANNELS:"; adb shell dumpsys notification --noredact | grep -oE "NotificationChannel\{mId='lifa[^']*'.{0,40}mImportance=[0-9].{0,60}|NotificationChannel\{mId='lifa.*mSound=[^,]*" | sed -E "s/(mId='[^']*').*mImportance=([0-9]).*/\1 importance \2/; s/(mId='[^']*').*(mSound=[^,]*)/\1 \2/" | sort -u | head -40
+}
+# 直接看手機裡的資料：另一個艾洛收乾淨了沒、身份有沒有種好、更新前的備份在不在
+db13() {
+  adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+  # 看複本，不直接打開 App 的檔案（免得留下 root 的暫存檔，App 反而打不開）
+  adb shell "rm -rf /data/local/tmp/q; mkdir -p /data/local/tmp/q; cp /data/data/$PKG/databases/lifaos.db* /data/local/tmp/q/"
+  local d=/data/local/tmp/q/lifaos.db
+  q() { adb shell "sqlite3 $d \"$1\"" 2>&1 | tr '\n' ' '; }
+  echo "DB $1: version $(q 'pragma user_version')"
+  for t in mail_npcs:id mail_rules:npcId theater_lines:npcId mail_letters:npcId social_comments:author; do echo "  ${t%%:*} still by the other one: $(q "select count(*) from ${t%%:*} where ${t##*:}='np_arlo'")"; done
+  echo "  identities: $(q "select id, title, data from records where kind='ident'")"
+  echo "  now: $(q "select data from records where id='who_now'")"
+  echo "  posts $(q 'select count(*) from social_posts'), comments $(q 'select count(*) from social_comments'), messages $(q 'select count(*) from social_messages'), quests $(q 'select count(*) from quests'), txs $(q 'select count(*) from transactions')"
+  adb shell "ls -la /data/data/$PKG/files/*/snap-* /data/data/$PKG/files/snap-* 2>/dev/null" | awk '{print "  snapshot:", $5, $NF}'
+}
+part13() { db13 after; sound13; who13; back13; wrong13; channels13; }
+
 olds() { apps 10 $PAGES; part9; part11; }
 news() { part12; part122; part123; widgets; intake; bigtext; small; rang; night; }
 
@@ -436,12 +535,14 @@ case "$MODE" in
   new)  upgrade; boot; news; wrap; fresh;;
   aged) aged;;
   # 上一輪沒過的、還有這次改到的，快速再看一遍
-  last) upgrade; boot; hold; touchups; late;;
+  last) upgrade; boot; part13; hold; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;
 esac
 
 adb logcat -d > "$OUT/logcat.txt"
+# 自己故意弄當的那一次（am crash）不算
 grep -n "FATAL EXCEPTION" -A40 "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+grep -q "CrashedByAdbException" "$OUT/crashes.txt" && echo "(one of these crashes is our own test)"
 # 沒有回應（ANR）和當機一樣嚴重，一起算
 grep -nE "ANR in (Window|app\.everley)" "$OUT/logcat.txt" | grep "$PKG" | cut -c1-260 >> "$OUT/crashes.txt" || true
 grep -nE "Choreographer: Skipped|Davey!|Displayed $PKG" "$OUT/logcat.txt" | cut -c1-170 > "$OUT/jank.txt" || true

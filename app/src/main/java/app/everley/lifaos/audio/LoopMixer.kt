@@ -60,6 +60,7 @@ object LoopMixer {
     fun set(names: Set<String>) {
         if (names == want) return
         want = names
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "loops ${names.joinToString("+").ifBlank { "none" }}")
         synchronized(lock) { lanes.forEach { it.goal = if (it.name in names) 1f else 0f } }
         val have = synchronized(lock) { lanes.map { it.name }.toSet() }
         (names - have).forEach { n ->
@@ -84,6 +85,9 @@ object LoopMixer {
         val mix = FloatArray(CHUNK * 2)
         val out = ShortArray(CHUNK * 2)
         var gm = 0f; var ga = 0f
+        // 測試時每兩秒報一次最大聲是多少，看得出是真的有聲音，不是空轉
+        val chat = Log.isLoggable(TAG, Log.DEBUG)
+        var peak = 0; var turns = 0
         try {
             track.play()
             while (true) {
@@ -112,6 +116,7 @@ object LoopMixer {
                     if (l.music) { gm = v; if (l.goal > 0f) progress = l.pos / len.toFloat() } else ga = v
                 }
                 for (i in mix.indices) { val s = mix[i] / 32768f; out[i] = ((if (s > 0.7f || s < -0.7f) tanh(s) else s) * 32767f).toInt().toShort() }
+                if (chat) { out.forEach { s -> if (s > peak) peak = s.toInt() else if (-s > peak) peak = -s }; if (++turns >= 62) { Log.d(TAG, "mix ${list.joinToString("+") { it.name }} peak $peak"); peak = 0; turns = 0 } }
                 if (track.write(out, 0, out.size) < 0) { synchronized(lock) { thread = null; lanes.clear() }; want = emptySet(); break }
             }
         } finally {
