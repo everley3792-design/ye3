@@ -631,6 +631,26 @@ part132b() {
   go sanctuary 3; for _ in 1 2 3 4; do tap_text "寫一篇" && break; up 1700 900; done; sleep 2; shot 447_journal; adb shell input tap 540 1000; adb shell input text "hello%stoday"; sleep 2; shot 447_typed; back; sleep 1; back; sleep 2; go sanctuary 3; for _ in 1 2 3; do has "hello" && break; up 1700 900; done; shot 447_kept; for _ in 1 2; do up 1700 700; done; shot 447_care; alive "13.2b"
 }
 
+# 13.3 補測：會不會吃字，還有新的五個地方真的存得進去
+typed() { sleep "${2:-5}"; dump; echo "TYPED $1: $(grep -o 'text="[^"]*" resource-id="[^"]*" class="android.widget.EditText"' "$OUT/ui.xml" | sed 's/ resource-id.*//' | tr '\n' ' ')"; }
+save() { back; sleep 1; for _ in 1 2 3 4 5; do tap_text "收好" && { sleep 3; return 0; }; up 1500 900; done; echo "MISS save $1"; back; back; return 1; }
+part133b() {
+  # 對照：系統自己的輸入框，用同一種方法打字
+  adb shell am start -a android.intent.action.INSERT -t vnd.android.cursor.dir/contact >/dev/null; sleep 8; dump; find_at text "First name" && adb shell input tap $X $Y; sleep 4; adb shell input text "hello%stoday"; typed "control"; shot 520_control; adb shell am force-stop com.google.android.contacts; adb shell am force-stop com.android.contacts
+  go home 5; calm 3; take; go sanctuary 4; for _ in 1 2 3 4; do tap_text "寫一篇" && break; up 1700 900; done; sleep 2; adb shell input tap 540 1000; sleep 4; adb shell input text "hello%stoday"; typed "journal"; adb shell input text "%sand"; sleep 3; adb shell input text "%smore"; typed "journal slow"; shot 521_journal; back; sleep 1; back; sleep 2
+  # 大目標：寫一個、做完一步、下一步自己補上
+  go goals 4; tap_text "寫一個" || echo "MISS goal"; sleep 2; tap_text "叫什麼"; sleep 3; adb shell input text "bighome"; typed "goal name"; back; sleep 1; seek "現在能做的一小步"; tap_text "現在能做的一小步"; sleep 3; adb shell input text "measure"; typed "goal step"; back; sleep 1; seek "再來的幾步"; tap_text "再來的幾步"; sleep 3; adb shell input text "paint"; typed "goal next"; save goal; shot 522_goal; go today 4; shot 522_goal_today; go goals 3; tap_text "做完了" || echo "MISS step done"; sleep 2; shot 522_goal_step; sleep 5; take
+  # 重要的東西
+  go papers 3; tap_text "放第一份" || echo "MISS paper"; sleep 2; tap_text "這是什麼" || { seek "這是什麼" && tap_text "這是什麼"; }; sleep 2; adb shell input text "passport"; back; sleep 1; shot 523_paper_form; seek "正本放在哪裡"; tap_text "正本放在哪裡"; sleep 2; adb shell input text "drawer"; save paper; shot 523_paper; tap_text "passport" || echo "MISS open paper"; sleep 2; shot 523_paper_open; back
+  # 收在哪裡
+  go lists/stash 3; tap_text "記一樣" || echo "MISS stash"; sleep 2; tap_text "什麼東西"; sleep 2; adb shell input text "sparekey"; back; sleep 1; tap_text "收在哪裡" ; sleep 2; adb shell input text "shoebox"; typed "stash" 2; save stash; tap_text "找什麼？例如「備用鑰匙」"; sleep 1; adb shell input text "spare"; sleep 2; back; shot 524_stash
+  # 清單：打勾、清空、一次加好幾樣
+  go lists 3; tap_text "買菜" || echo "MISS list"; sleep 3; shot 525_list; tap_text "加一樣，用頓號可以一次加好幾樣"; sleep 2; adb shell input text "apple,pear"; sleep 1; back; tap_desc "加進去" || tap_desc "加" || adb shell input tap 990 990; sleep 2; shot 525_added; has "apple" && tap_text "apple"; sleep 2; seek "清空勾勾"; tap_text "清空勾勾，下次再用" || echo "MISS reset"; sleep 2; shot 525_reset; sleep 5
+  # 醫師說了什麼、朋友的生日
+  go remind 3; seek "醫師說了什麼"; tap_text "記一次" || echo "MISS said"; sleep 2; tap_text "說了什麼"; sleep 2; adb shell input text "restmore"; save said; shot 526_said
+  go people/friends 3; tap_text "寫一個人" || echo "MISS friend"; sleep 2; tap_text "怎麼叫他們" || { seek "怎麼叫他們" && tap_text "怎麼叫他們"; }; sleep 2; adb shell input text "Mina"; back; sleep 1; seek "生日"; shot 527_friend_form; dump; find_at text "生日[^\"]*" && adb shell input tap $X $Y; sleep 2; adb shell input text "12/27"; save friend; shot 527_friend; go today 4; up 1700 900; shot 528_today; up 1700 900; shot 528_today_b; go body/ache 3; tap_text "肚子"; tap_text "有一點"; tap_text "記下來"; sleep 7; up 1700 700; shot 529_ache; alive "13.3b"
+}
+
 case "$MODE" in
   old)  upgrade; boot; olds; wrap;;
   new)  upgrade; boot; news; wrap; fresh;;
@@ -640,6 +660,7 @@ case "$MODE" in
   v131) upgrade; boot; part131; hold; wrap; fresh;;
   v132b) adb install -r LifaOS-native.apk; boot; part132b;;
   v132) upgrade; boot; part132; hold; wrap; fresh;;
+  v133b) adb install -r LifaOS-native.apk; boot; part133b;;
   v133) upgrade; boot; part133; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;
 esac

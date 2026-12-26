@@ -132,7 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || contains(github.event.head_commit.message, '[smoke:last]') && '["last"]' || contains(github.event.head_commit.message, '[smoke:v131]') && '["v131"]' || contains(github.event.head_commit.message, '[smoke:v133]') && '["v133"]' || contains(github.event.head_commit.message, '[smoke:v132b]') && '["v132b"]' || contains(github.event.head_commit.message, '[smoke:v132]') && '["v132"]' || contains(github.event.head_commit.message, '[smoke:ship]') && '["v131","aged"]' || '["full"]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[smoke:all]') && '["old","new","aged"]' || contains(github.event.head_commit.message, '[smoke:new]') && '["new"]' || contains(github.event.head_commit.message, '[smoke:last]') && '["last"]' || contains(github.event.head_commit.message, '[smoke:v131]') && '["v131"]' || contains(github.event.head_commit.message, '[smoke:v133b]') && '["v133b"]' || contains(github.event.head_commit.message, '[smoke:v133]') && '["v133"]' || contains(github.event.head_commit.message, '[smoke:v132b]') && '["v132b"]' || contains(github.event.head_commit.message, '[smoke:v132]') && '["v132"]' || contains(github.event.head_commit.message, '[smoke:ship]') && '["v131","aged"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@v7
 
