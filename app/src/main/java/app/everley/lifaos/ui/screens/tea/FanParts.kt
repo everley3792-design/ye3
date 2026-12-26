@@ -52,7 +52,7 @@ import kotlin.math.max
 /** 茶話外面的人：粉絲數、葉子、留言。關掉「有人在看」就全部收起來，只剩你們兩個。 */
 val LocalFans = compositionLocalOf<HerMeta?> { null }
 
-private fun minutesSince(iso: String): Long = TimeUtil.parse(iso)?.let { (System.currentTimeMillis() - it.toEpochMilli()) / 60_000 } ?: 0L
+internal fun minutesSince(iso: String): Long = TimeUtil.parse(iso)?.let { (System.currentTimeMillis() - it.toEpochMilli()) / 60_000 } ?: 0L
 internal fun fanKind(x: SocialPostEntity): String {
     if (x.lineId.startsWith("life:")) LifeBook.pack.byId[x.lineId.removePrefix("life:")]?.let { return it.kind }
     return when (teaKind(x)) { "low" -> "low"; "art", "oc", "commission", "look" -> "art"; "food" -> "food"; "pet" -> "bird"; "scenery" -> "walk"; "study" -> "study"; "magic" -> "magic"; "game" -> "game"; "clean" -> "clean"; "write" -> "letter"; "live" -> "cp"; else -> "any" }
@@ -62,7 +62,7 @@ internal fun rememberFanLikes(x: SocialPostEntity): Int { val m = LocalFans.curr
 @Composable
 internal fun rememberFanSaid(x: SocialPostEntity): List<FanSim.Said> { val m = LocalFans.current; val t = rememberMinute(); return remember(x.id, m?.crowd, t) { if (m == null || !m.crowd) emptyList() else FanSim.comments(x.id, fanKind(x), minutesSince(x.at), LifeBook.pack, x.author == TeaWho.ME, x.people.isNotEmpty() || "你" in x.text || x.kind == "live") } }
 
-private fun fanFace(f: Fan) = Face("fan:${f.id}", f.id, "", hexColor(f.color), f.icon, if (f.icon.isBlank()) f.name.take(1) else "", f.name)
+internal fun fanFace(f: Fan) = Face("fan:${f.id}", f.id, "", hexColor(f.color), f.icon, if (f.icon.isBlank()) f.name.take(1) else "", f.name)
 
 /** 幾片葉子 */
 @Composable

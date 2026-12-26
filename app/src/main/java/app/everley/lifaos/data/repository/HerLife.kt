@@ -13,6 +13,9 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import kotlin.random.Random
 
+/** 只給摯友看的限時動態 */
+const val CLOSE = "摯友"
+
 object HerRec {
     const val DATE = "herdate"   // 約好的事（refId 邀約 id，state asked/later/yes/going/done，num 分鐘）
     const val CALL = "hercall"   // 一通電話（refId 通話 id，state ring/talk/miss/done，tag in/out，num 秒數）
@@ -107,7 +110,9 @@ suspend fun LifaRepository.herTick(): List<HerPing> {
                     "note" -> fresh(a.note, b.pick, emptySet(), m.never)?.let { set["note"] = it; val song = if (a.id in setOf("music", "walk", "nightread", "rainy") || b.pick % 5 == 0) pack.songs.at(b.pick) else null; set["song"] = song?.let { s -> "${s[0]}|${s[1]}" }.orEmpty(); set["noteAt"] = at }
                     "story" -> if (ChronoUnit.HOURS.between(t, now) < 23) fresh(a.story, b.pick, said, m.never)?.let { s ->
                         said += s; val id = TimeUtil.newId("sp")
-                        db.socialPostDao().upsert(SocialPostEntity(id, TeaWho.HER, "story", s, listOf("art:" + a.art), a.place, state = TeaState.LIVE, source = "life", lineId = "life:${a.id}", seen = false, at = at, expireAt = iso(t.plusHours(24)), updatedAt = at))
+                        db.socialPostDao().upsert(SocialPostEntity(id, TeaWho.HER, "story", s, listOf("art:" + a.art), a.place, state = TeaState.LIVE, source = "life", lineId = "life:${a.id}", seen = false, at = at, expireAt = iso(t.plusHours(24)), updatedAt = at,
+                            // 有時候配一首歌、丟一個投票，偶爾只給摯友看
+                            card = if (b.pick % 6 == 1) pack.songs.at(b.pick)?.let { "song|${it[0]}|${it[1]}" }.orEmpty() else "", poll = if (b.pick % 9 == 4) TeaBook.pack.polls.at(b.pick).orEmpty() else emptyList(), tags = if (b.pick % 8 == 3) listOf(CLOSE) else emptyList()))
                     }
                     "post" -> fresh(a.post, b.pick, said, m.never)?.let { s ->
                         said += s

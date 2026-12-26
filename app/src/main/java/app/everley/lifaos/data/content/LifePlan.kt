@@ -134,6 +134,15 @@ object FanSim {
             if (t > minutes || i >= who.size) null else Said(who[i], s, t, if (t + 9 < minutes) rep else "")
         }
     }
+    /** 限時動態有多少人看過：前三個小時最多，滿一天就停 */
+    fun views(id: String, followers: Int, minutes: Long, close: Boolean): Int { if (minutes <= 0) return 0; if (close) return 1; val r = seed("v$id"); return (followers * (0.2 + r.nextDouble() * 0.16) * (1 - exp(-minutes.coerceAtMost(1440) / 210.0))).toInt() }
+    /** 看過的人（列得出名字的），和有沒有按葉子 */
+    fun viewers(id: String, minutes: Long, pack: LifePack): List<Pair<Fan, Boolean>> { val r = seed("w$id"); val all = pack.fans.shuffled(r).map { it to (r.nextInt(3) > 0) } + pack.folk.shuffled(r).map { Fan(it[0], it[1], COLORS[Math.floorMod(it[0].hashCode(), COLORS.size)], "") to (r.nextInt(4) == 0) }; return all.take((minutes / 3).toInt().coerceIn(0, all.size)) }
+    /** 投票：看過的人裡大概四成會投，回傳每個選項的百分比 */
+    fun votes(id: String, options: Int): List<Int> { val r = seed("p$id"); val w = List(options.coerceAtLeast(1)) { 1.0 + r.nextDouble() * 3 }; val o = w.map { (it * 100 / w.sum()).toInt() }.toMutableList(); o[0] += 100 - o.sum(); return o }
+    private val ASKS = listOf("你最近在畫什麼？", "你們是怎麼認識的？", "今天吃了什麼？", "可以看桌面嗎！", "最喜歡的季節是？", "你的筆刷是哪一支？", "你們誰比較會賴床？", "推薦一首歌", "有沒有一直沒畫完的圖？", "你的角色有新故事嗎？", "累的時候會做什麼？", "可以教我怎麼配色嗎？", "最近一次大笑是為什麼？", "下雨天適合做什麼？", "你最喜歡霖蘅的哪一點？", "養貓還是養狗？", "想去哪裡旅行？", "睡前會聊什麼？")
+    /** 問答貼紙：粉絲慢慢丟進來的問題 */
+    fun asks(id: String, minutes: Long, pack: LifePack): List<Pair<Fan, String>> { val r = seed("q$id"); val who = pack.fans.shuffled(r) + pack.folk.shuffled(r).map { Fan(it[0], it[1], COLORS[Math.floorMod(it[0].hashCode(), COLORS.size)], "") }; return ASKS.shuffled(r).take(7).mapIndexedNotNull { i, q -> if (minutes < 4 + i * i * 9 || i >= who.size) null else who[i] to q } }
     private val COLORS = listOf("#F9A7BC", "#8FD8E8", "#8FD19E", "#CFC1F7", "#FFD77F", "#F7A48B", "#A9DCEB")
 
     /** 過了一天，多了或少了幾個人。大多是多，偶爾有人整理名單，少幾個。 */
