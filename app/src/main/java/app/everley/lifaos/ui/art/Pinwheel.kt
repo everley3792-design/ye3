@@ -25,15 +25,14 @@ import app.everley.lifaos.ui.theme.LifaTheme
 fun Pinwheel(spinning: Boolean, clockwise: Boolean = true, modifier: Modifier = Modifier, size: Dp = 140.dp) {
     val p = LifaTheme.colors
     val motion = LifaTheme.motion
-    val t = rememberInfiniteTransition(label = "pinwheel")
-    val angle by t.animateFloat(0f, 360f, infiniteRepeatable(tween(6000, easing = LinearEasing), RepeatMode.Restart), label = "spin")
+    val spin = app.everley.lifaos.ui.components.rememberLoop(0f, 360f, 6000, reverse = false, linear = true, enabled = spinning)
     val blades = listOf(p.sakura, p.mint, p.star, p.ice)
     Canvas(modifier.size(size)) {
         val c = Offset(this.size.width / 2f, this.size.height * 0.42f)
         val r = this.size.minDimension * 0.36f
         // 棒子
         drawLine(p.ink3, c, Offset(c.x, this.size.height * 0.98f), strokeWidth = r * 0.08f)
-        val rot = if (spinning && motion.enabled) (if (clockwise) angle else -angle) else 0f
+        val rot = if (spinning && motion.enabled) (if (clockwise) spin.value else -spin.value) else 0f
         rotate(rot, c) {
             blades.forEachIndexed { i, col ->
                 rotate(i * 90f, c) {

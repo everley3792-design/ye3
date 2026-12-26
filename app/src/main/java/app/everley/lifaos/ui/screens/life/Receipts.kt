@@ -119,7 +119,7 @@ private fun FillReceipt(vm: LifaViewModel, r: RecordEntity, cats: List<String>, 
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Pic(r.images.firstOrNull().orEmpty(), Modifier.fillMaxWidth().heightIn(max = 340.dp).aspectRatio(1f).clip(RoundedCornerShape(26.dp)).viewable(r.images), edge = 1200, contentScale = ContentScale.Fit)
             OutlinedTextField(amount, { v -> amount = v.filter { it.isDigit() }.take(8) }, Modifier.fillMaxWidth().padding(top = 10.dp), label = { Text("金額（台幣）") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            OutlinedTextField(note, { note = it.take(40) }, Modifier.fillMaxWidth(), label = { Text("買了什麼（可以不寫）") }, singleLine = true)
+            OutlinedTextField(note, { app.everley.lifaos.audio.SoundFx.type(); note = it.take(40) }, Modifier.fillMaxWidth(), label = { Text("買了什麼（可以不寫）") }, singleLine = true)
             FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { cats.forEach { c -> Chip(c, c == cat, { cat = c }) } }
             NookButton("記進帳本", {
                 val n = amount.toLongOrNull() ?: 0L

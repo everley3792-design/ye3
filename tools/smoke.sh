@@ -651,6 +651,17 @@ part133b() {
   go people/friends 3; tap_text "寫一個人" || echo "MISS friend"; sleep 2; tap_text "怎麼叫他們" || { seek "怎麼叫他們" && tap_text "怎麼叫他們"; }; sleep 2; adb shell input text "Mina"; back; sleep 1; seek "生日"; shot 527_friend_form; dump; find_at text "生日[^\"]*" && adb shell input tap $X $Y; sleep 2; adb shell input text "12/27"; save friend; shot 527_friend; go today 4; up 1700 900; shot 528_today; up 1700 900; shot 528_today_b; go body/ache 3; tap_text "肚子"; tap_text "有一點"; tap_text "記下來"; sleep 7; up 1700 700; shot 529_ache; alive "13.3b"
 }
 
+# 打字會不會少字：日記、表單、茶話，各打一次；順便數輸入法等不到回應幾次
+part133c() {
+  go home 5; calm 3; take; adb logcat -c
+  go sanctuary 4; for _ in 1 2 3 4; do tap_text "寫一篇" && break; up 1700 900; done; sleep 2; adb shell input tap 540 1000; sleep 4; adb shell input text "hello%stoday"; typed "journal"; adb shell input text "%sand%smore%swords"; typed "journal 2"; shot 530_journal; back; sleep 1; back; sleep 2
+  go goals 4; tap_text "寫一個" || echo "MISS goal"; sleep 2; tap_text "叫什麼"; sleep 3; adb shell input text "bighome"; typed "goal name"; back; sleep 1; seek "現在能做的一小步"; tap_text "現在能做的一小步"; sleep 3; adb shell input text "measure"; typed "goal step"; save goal; shot 530_goal
+  go lists/stash 3; tap_text "記一樣" || echo "MISS stash"; sleep 3; tap_text "什麼東西"; sleep 3; adb shell input text "sparekey"; typed "stash 1"; back; sleep 1; dump; Y0=$(grep -o 'text="收在哪裡"[^>]*bounds="[^"]*"' "$OUT/ui.xml" | tail -1 | grep -o '[0-9]*' | tail -4 | tr '\n' ' '); set -- $Y0; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 3; adb shell input text "shoebox"; typed "stash 2"; save stash; shot 530_stash_saved; tap_text "找什麼？例如「備用鑰匙」"; sleep 2; adb shell input text "spare"; typed "find"; back; shot 530_stash
+  go papers 3; tap_text "放第一份" || echo "MISS paper"; sleep 2; tap_text "這是什麼"; sleep 3; adb shell input text "passport"; typed "paper"; save paper; tap_text "passport" || echo "MISS open paper"; sleep 2; shot 530_paper; back
+  go lists 3; tap_text "買菜"; sleep 3; tap_text "加一樣，用頓號可以一次加好幾樣"; sleep 2; adb shell input text "apple,pear"; sleep 1; back; tap_desc "加進去"; sleep 2; tap_text "apple"; sleep 2; shot 531_ticked; tap_text "清空勾勾，下次再用" || echo "MISS reset"; sleep 2; shot 531_reset; sleep 6
+  adb logcat -d > "$OUT/typing.txt"; echo "IME timeouts: $(grep -c "Failed to get the input connection" "$OUT/typing.txt")、slow frames: $(grep -c "Davey" "$OUT/typing.txt")"; alive "13.3c"
+}
+
 case "$MODE" in
   old)  upgrade; boot; olds; wrap;;
   new)  upgrade; boot; news; wrap; fresh;;
@@ -660,6 +671,7 @@ case "$MODE" in
   v131) upgrade; boot; part131; hold; wrap; fresh;;
   v132b) adb install -r LifaOS-native.apk; boot; part132b;;
   v132) upgrade; boot; part132; hold; wrap; fresh;;
+  v133c) adb install -r LifaOS-native.apk; boot; part133c;;
   v133b) adb install -r LifaOS-native.apk; boot; part133b;;
   v133) upgrade; boot; part133; wrap; fresh;;
   *)    upgrade; boot; olds; news; wrap; fresh;;

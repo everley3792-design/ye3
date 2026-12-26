@@ -184,7 +184,7 @@ fun LedgerScreen(scope: AppScope) {
         if (seg == "log") {
             val kw = q.trim()
             val list = txs.filter { t -> (fScope == "all" || t.scope == fScope) && (fType == "all" || t.type == fType) && (fMood == "all" || t.mood == fMood) && (kw.isEmpty() || t.note.contains(kw, true) || t.category.contains(kw, true) || t.tags.any { it.contains(kw, true) }) }.sortedByDescending { it.at }.take(200)
-            item { OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text("搜尋備註、分類、標籤…") }, singleLine = true, shape = RoundedCornerShape(28.dp), leadingIcon = { LifaIcon("search", null, size = 20.dp, tint = p.ink3) }) }
+            item { OutlinedTextField(q, { app.everley.lifaos.audio.SoundFx.type(); q = it }, Modifier.fillMaxWidth(), placeholder = { Text("搜尋備註、分類、標籤…") }, singleLine = true, shape = RoundedCornerShape(28.dp), leadingIcon = { LifaIcon("search", null, size = 20.dp, tint = p.ink3) }) }
             item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption(TxType.EXPENSE, "支出"), ChipOption(TxType.INCOME, "收入"), ChipOption(TxType.TRANSFER, "轉帳")), fType, { fType = it }) }
             item { ChoiceChipRow(listOf(ChipOption("all", "我的和家裡的"), ChipOption("me", "我的"), ChipOption("home", "家裡的", "home")), fScope, { fScope = it }) }
             item { ChoiceChipRow(listOf(ChipOption("all", "所有情緒")) + MOODS.map { ChipOption(it, it) }, fMood, { fMood = it }) }

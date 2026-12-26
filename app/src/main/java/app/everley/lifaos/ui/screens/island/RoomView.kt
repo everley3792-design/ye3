@@ -72,8 +72,9 @@ fun WindowScene(weather: String, season: String, modifier: Modifier = Modifier) 
     val now = remember { LocalTime.now() }
     val hr = now.hour + now.minute / 60f
     val anim = LifaTheme.motion.enabled
+    val clock = app.everley.lifaos.ui.components.idleTime()
     Canvas(modifier) {
-        val t = if (anim) (Idle.ms.longValue % 3_600_000L) / 1000f else 0f
+        val t = if (anim) (clock.longValue % 3_600_000L) / 1000f else 0f
         view(weather, season, hr, t)
     }
 }

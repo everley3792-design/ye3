@@ -167,7 +167,7 @@ fun OcScreen(scope: AppScope) {
                 }
                 item {
                     LifaCard {
-                        OutlinedTextField(idea, { idea = it }, Modifier.fillMaxWidth(), label = { Text("突然想到的點子") })
+                        OutlinedTextField(idea, { app.everley.lifaos.audio.SoundFx.type(); idea = it }, Modifier.fillMaxWidth(), label = { Text("突然想到的點子") })
                         Spacer(Modifier.height(8.dp))
                         NookButton("收進靈感匣", {
                             if (idea.isNotBlank()) { val now = TimeUtil.nowIso(); vm.save(OcIdeaEntity(id = TimeUtil.newId("oi"), title = idea.trim(), source = "manual", at = now, updatedAt = now)); idea = "" }

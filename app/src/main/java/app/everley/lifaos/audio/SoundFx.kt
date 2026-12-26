@@ -238,6 +238,7 @@ object SoundFx {
     private var typedAt = 0L
     /** 打字：一下一聲，打得很快也不會糊成一片。 */
     fun type() {
+        app.everley.lifaos.ui.components.Idle.typing()
         val now = SystemClock.uptimeMillis()
         if (now - typedAt < 42) return
         typedAt = now
