@@ -9,6 +9,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import app.everley.lifaos.data.local.LifaJson
+import app.everley.lifaos.ui.components.Idle
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.concurrent.Executors
@@ -238,7 +239,7 @@ object SoundFx {
     private var typedAt = 0L
     /** 打字：一下一聲，打得很快也不會糊成一片。 */
     fun type() {
-        app.everley.lifaos.ui.components.Idle.typing()
+        Idle.typing()
         val now = SystemClock.uptimeMillis()
         if (now - typedAt < 42) return
         typedAt = now
