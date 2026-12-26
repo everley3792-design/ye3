@@ -26,10 +26,21 @@ data class IslandTune(val id: String, val name: String, val note: String, val ic
  */
 object Soundscape {
     val tunes = listOf(
-        IslandTune("morning", "晨光", "早上五點到十一點", "sun", 5),
-        IslandTune("afternoon", "午後的窗邊", "十一點到下午六點", "window", 11),
-        IslandTune("night", "夜裡的小屋", "晚上六點到早上五點", "lamp", 18),
+        IslandTune("dawn", "天快亮了", "凌晨四點到七點", "cloud", 4),
+        IslandTune("morning", "晨光", "早上七點到十點", "sun", 7),
+        IslandTune("late", "曬被子", "十點到下午一點", "bed", 10),
+        IslandTune("afternoon", "午後的窗邊", "一點到四點", "window", 13),
+        IslandTune("road", "回家的路", "四點到六點", "leaf", 16),
+        IslandTune("supper", "晚飯香", "六點到八點", "bowl", 18),
+        IslandTune("night", "夜裡的小屋", "八點到十一點", "lamp", 20),
+        IslandTune("moon", "月亮掛好了", "十一點到凌晨四點", "moon", 23),
     )
+    /** 有些時候和地方有自己的一首 */
+    val places = listOf(
+        IslandTune("eaves", "屋簷下", "下雨的時候", "rain", -1), IslandTune("teahouse", "角落的茶", "茶話和霖蘅的角落", "teacup", -1),
+        IslandTune("paper", "一張紙", "計時器在跑的時候", "timer", -1), IslandTune("slime", "史萊姆來了", "Boss 討伐", "sword", -1),
+    )
+    private fun place(id: String) = places.first { it.id == id }
     fun tuneAt(hour: Int): IslandTune = tunes.lastOrNull { hour >= it.from } ?: tunes.last()
 
     private val main = Handler(Looper.getMainLooper())
@@ -125,7 +136,7 @@ object Soundscape {
         SoundFx.calm = if (quietPlace) 0.6f else 1f
         SoundFx.hush = VoiceNotes.recording.value
         if (Build.VERSION.SDK_INT < 26 && !LoopMixer.alive) others = runCatching { am?.isMusicActive == true }.getOrDefault(false)
-        val try1 = tunes.firstOrNull { it.id == _trial.value }
+        val try1 = (tunes + places).firstOrNull { it.id == _trial.value }
         val stop = when {
             !front -> "沒有打開 App"
             !prefs.sound -> "App 的喇叭關著"
@@ -144,14 +155,23 @@ object Soundscape {
             peekTune -> tuneAt(h)
             !prefs.sndMusicOn || prefs.sndMusic < 0.02f || prefs.lowStim -> null
             quietPlace -> null
+            page == "boss" -> place("slime")
+            app?.let { app.everley.lifaos.worker.TimerController.load(it).running } == true -> place("paper")
+            page == "tea" || hub == "tea" -> place("teahouse")
+            rain -> place("eaves")
             else -> tuneAt(h)
         }
         _why.value = stop.ifEmpty { if (tune != null) "" else if (!prefs.sndMusicOn || prefs.sndMusic < 0.02f) "音樂關著" else if (prefs.lowStim) "低刺激模式不放音樂" else "這裡只留最輕的聲音" }
         val amb = if (peekAmb && stop.isEmpty()) (if (rain || h !in 5..9) "rain" else "birds") else if (stop.isNotEmpty() || prefs.sndAmb < 0.02f || prefs.lowStim) null else when {
             rain && prefs.rainSound -> "rain"
+            // 每一區的空氣不一樣
+            quietPlace -> "haven"
+            hub == "market" -> "market"
+            hub == "workshop" -> "studio"
             h in 5..9 -> "birds"
             // 蟲鳴只在暖的月份
             h in 18..23 && t.monthValue in 4..11 -> "crickets"
+            h in 18..23 -> "wind"
             else -> null
         }
         _now.value = tune

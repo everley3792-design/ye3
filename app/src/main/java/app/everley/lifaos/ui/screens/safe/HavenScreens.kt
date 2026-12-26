@@ -353,7 +353,7 @@ private fun SanctuaryContent(scope: AppScope) {
             onDelete = editItem?.let { e -> { vm.delete(e) } },
         )
     }
-    if (newJournal || editJournal != null) JournalEditor(vm, editJournal, player.genderImageId, scope.open) { newJournal = false; editJournal = null }
+    if (newJournal || editJournal != null) JournalPage(vm, editJournal, player.genderImageId, scope.open) { newJournal = false; editJournal = null }
     if (editImages) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { editImages = false }) {
             Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().clip(app.everley.lifaos.ui.theme.LifaShape.card).background(p.paper).padding(16.dp)) {
@@ -375,29 +375,6 @@ private fun SanctuaryContent(scope: AppScope) {
             onDelete = if (g.name.isBlank()) null else ({ vm.delete(g) }),
         )
     }
-}
-
-@Composable
-private fun JournalEditor(vm: LifaViewModel, j: JournalEntity?, gender: String, open: (String) -> Unit, onClose: () -> Unit) {
-    val ctx = LocalContext.current
-    val base = j ?: JournalEntity(id = TimeUtil.newId("jn"), at = TimeUtil.nowIso(), genderFlow = gender)
-    CrudSheet(
-        title = if (j == null) "寫一篇" else "日記",
-        fields = listOf(
-            FieldSpec.Text("text", "想寫什麼都可以", multiline = true),
-            FieldSpec.Pick("mood", "當時的情緒", MOOD_STATES.map { Option(it[0], it[0]) }),
-            FieldSpec.Text("bodyKindness", "今天對身體溫柔的一件事"),
-        ),
-        initial = mapOf("text" to base.text, "mood" to base.mood, "bodyKindness" to base.bodyKindness),
-        onDismiss = onClose, icon = "book", isNew = j == null,
-        onSave = { v ->
-            val mood = v.str("mood").ifBlank { "平穩" }
-            vm.save(base.copy(text = v.str("text"), mood = mood, moodLevel = MOOD_STATES.firstOrNull { it[0] == mood }?.get(3)?.toInt() ?: 2, bodyKindness = v.str("bodyKindness")))
-            if (app.everley.lifaos.data.repository.TeaBook.needsCare(v.str("text"))) app.everley.lifaos.ui.screens.tea.careAsk(ctx, open)
-            null
-        },
-        onDelete = j?.let { e -> { vm.delete(e) } },
-    )
 }
 
 // ───────────────────────────── 心情紀錄 ─────────────────────────────
@@ -430,7 +407,7 @@ fun MoodHistoryScreen(scope: AppScope) {
                 }
             }
         }
-        if (creating || editing != null) JournalEditor(vm, editing, player.genderImageId, scope.open) { creating = false; editing = null }
+        if (creating || editing != null) JournalPage(vm, editing, player.genderImageId, scope.open) { creating = false; editing = null }
     }
 }
 

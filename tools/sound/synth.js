@@ -300,6 +300,25 @@ const PIECES = {
   night: { name: '夜裡的小屋', bpm: 62, beats: 4, bars: ['Am9', 'Fmaj9', 'Cmaj9', 'Gadd', 'Am9', 'Fmaj9', 'Dm7', 'Gadd'], comp: [[1, 0.42], [2, 0.36], [3, 0.30]], bassAt: [[0, 0, 2.6]], shaker: 0, swing: 0, pad: 0.045, roll: true, echo: 0.75, bass: 0.20,
     tune: [[0, 76, 0.7], [1.5, 79, 0.6], [2, 83, 0.7], [4, 81, 0.7], [6, 79, 0.55], [7, 76, 0.55], [8, 79, 0.7], [9.5, 76, 0.55], [10, 74, 0.65], [12, 74, 0.6], [14, 71, 0.55], [15, 74, 0.5], [16, 76, 0.7], [17.5, 83, 0.6], [18, 84, 0.7], [20, 81, 0.65], [21, 79, 0.55], [22, 76, 0.6], [24, 77, 0.65], [25.5, 76, 0.5], [26, 74, 0.6], [28, 71, 0.6], [30, 74, 0.5]] },
 };
+// 其餘的用簡譜寫：一格是半拍，- 是延長，0 是休息，' 高八度，, 低八度。k 是「1」的音高
+function jp(s, k) {
+  const D = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 }, out = []; let t = 0, bar = 0;
+  for (const b of s.split('|')) { const c = b.trim().match(/[0-7][',]*|-/g) || []; c.forEach((x, i) => { if (/[1-7]/.test(x[0])) out.push([t + i / 2, k + D[x[0]] + 12 * ((x.match(/'/g) || []).length - (x.match(/,/g) || []).length), i % 8 === 0 ? 0.92 : i % 4 === 0 ? 0.8 : 0.68]); }); t += c.length / 2; bar++; }
+  return out;
+}
+const W = (name, bpm, beats, bars, k, tune, o) => ({ name, bpm, beats, bars: bars.split(' '), comp: [[1, 0.44], [2, 0.38], [3, 0.32]].slice(0, beats - 1), bassAt: [[0, 0, beats * 0.6]], shaker: 0, swing: 0, echo: 0, bass: 0.24, tune: jp(tune, k), ...o });
+const SLOW = { roll: true, pad: 0.045, slow: true, echo: 0.75, bass: 0.2 };
+Object.assign(PIECES, {
+  dawn: W('天快亮了', 64, 4, 'Cmaj9 Am9 Fmaj9 Gadd Cmaj9 Em7 Dm7 Gsus', 72, '3---5---|6---5-3-|1\'---6---|5-------|3---5---|7---5-3-|4---3-2-|2---5,---', { ...SLOW, bass: 0.18 }),
+  late: W('曬被子', 108, 4, 'Fmaj7 Dm7 Gm7 C7 Fmaj7 Dm7 Bbmaj7 Csus Bbmaj7 FoverA Gm7 C7 Bbmaj7 Am7 Gm7 C7', 77, '5-3-5-6-|5-3-1---|2-4-6-5-|4-2-----|5-3-5-6-|1\'-6-5---|6-5-3-2-|1-2-5---|6---1\'-6-|5-3-1-3-|4-6-1\'-6-|5---7,-2-|6---1\'-6-|5-3-6-5-|4-2-1-2-|5,---7,-2-', { comp: [[0.5, 0.48], [1.5, 0.42], [2.5, 0.48], [3.5, 0.36]], bassAt: [[0, 0, 1.3], [2, 7, 1.1]], shaker: 0.028, swing: 0.11, bass: 0.29 }),
+  road: W('回家的路', 88, 4, 'C6 Em7 Fmaj7 G7 C6 Am7 Dm7 Gsus Fmaj7 Em7 Am7 Dm7 Fmaj7 Gsus C6 C6', 72, '3-5-1\'---|7-5-3---|6-5-6-3-|2---5,---|3-5-1\'-2\'-|1\'-6-5---|4-3-2-1-|2-------|6---1\'-6-|5---7-5-|3-5-6---|4-3-2---|6-1\'-6-5-|4-2-5---|3-2-1---|0-------', { comp: [[1, 0.46], [2.5, 0.38], [3, 0.3]], bassAt: [[0, 0, 1.5], [2, 7, 1.3]], swing: 0.06, echo: 0.75, bass: 0.27 }),
+  supper: W('晚飯香', 96, 3, 'Fmaj7 Am7 Bbmaj7 FoverA Gm7 C7 Fmaj7 Csus Bbmaj7 FoverA Gm7 Am7 Bbmaj7 C7 F6 F6', 77, '3---5-|7---5-|6---5-|5---3-|2-4-6-|5---2-|3-----|5-----|6---1\'-|5---3-|4-2-4-|3---5-|6-5-3-|2---7,-|1-----|0-----', { comp: [[1, 0.48], [2, 0.4]], bassAt: [[0, 0, 1.6]], bass: 0.27 }),
+  moon: W('月亮掛好了', 54, 4, 'Am9 Fmaj9 Cmaj9 Em7 Dm7 Am7 Fmaj9 Gadd', 72, '6,---3---|1---5---|3-----2-|7,-------|4---3-2-|1---6,---|1---3---|2-------', { ...SLOW, bass: 0.17, echo: 1 }),
+  eaves: W('屋簷下', 76, 4, 'Am7 Dm7 Gsus Cmaj7 Fmaj7 Dm7 Em7 Am7', 72, '6-3-6-3-|5-4-2---|1\'-5-4-2-|3-------|6-1\'-6-3-|3-4-2---|7-5-3-2-|1---6,---', { echo: 0.75, bass: 0.22, comp: [[1, 0.4], [2, 0.34], [3.5, 0.3]] }),
+  teahouse: W('角落的茶', 70, 4, 'C6 Am7 Dm7 Gadd Fmaj9 Am9 Dm7 C6', 72, '5-6-1\'---|2\'-1\'-6---|5-3-2-3-|5-------|6-1\'-2\'-1\'-|6-5-3---|2-3-5-2-|1-------', { ...SLOW, pad: 0.03, echo: 1 }),
+  paper: W('一張紙', 72, 4, 'Fmaj9 Cmaj9 Dm7 Am7 Fmaj9 Cmaj9 Gadd Gadd', 72, '5-------|0---3---|0-------|2---1---|5-------|0---3---|2-------|0-------', { ...SLOW, lead: 0.7, echo: 1.5, bass: 0.16 }),
+  slime: W('史萊姆來了', 126, 4, 'Am7 Dm7 Em7 Am7 Fmaj7 G7 Em7 Am7 Am7 Dm7 Em7 Am7 Fmaj7 G7 Em7 Am7', 72, '6,-6,6,0-1-|2-0-4-3-|2-0-7,-0-|6,-1-3-0-|6-0-6-5-|4-0-2-0-|3-5-7-5-|6---0---|1\'-6-1\'-6-|4-0-6-4-|3-0-5-3-|1-3-6-0-|1\'-0-6-3-|2-4-5-7-|5-3-2-7,-|6,---0---', { comp: [[0.5, 0.5], [1.5, 0.5], [2.5, 0.5], [3.5, 0.5]], bassAt: [[0, 0, 0.7], [1, 7, 0.6], [2, 0, 0.7], [3, 7, 0.6]], shaker: 0.04, swing: 0.05, bass: 0.32 }),
+});
 function piece(name, tone = 'wood') {
   const p = PIECES[name], spb = 60 / p.bpm, N = S(p.bars.length * p.beats * spb), L = new Float32Array(N), R = new Float32Array(N), sw = b => { const f = b % 1; return (b + (Math.abs(f - 0.5) < 0.01 ? p.swing : 0)) * spb; };
   const put = (b, t, g, pan) => { let k = S(t) % N; const gl = g * Math.cos((pan + 1) * Math.PI / 4) * 1.2, gr = g * Math.sin((pan + 1) * Math.PI / 4) * 1.2; for (let i = 0; i < b.length; i++) { L[k] += b[i] * gl; R[k] += b[i] * gr; if (++k >= N) k = 0; } };
@@ -311,9 +330,9 @@ function piece(name, tone = 'wood') {
     if (p.pad) up.forEach((m, k) => { const d = p.beats * spb * 1.25, x = buf(d); glide(x, 0, hz(m), hz(m), d, p.pad, { att: d * 0.35, rel: d * 0.5, h2: 0.1 }); glide(x, 0, hz(m) * 1.004, hz(m) * 1.004, d, p.pad * 0.7, { att: d * 0.35, rel: d * 0.5 }); put(x, b0 * spb, 1, k % 2 ? 0.4 : -0.4); });
     if (p.shaker) for (let e = 0; e < p.beats * 2; e++) { const x = buf(0.07); hiss(x, 0, e % 2 ? 0.035 : 0.055, 5200, 4300, e % 4 === 2 ? 1 : 0.55, { q: 0.9, att: 0.006, rel: 0.03, seed: 200 + e }); put(x, sw(b0 + e / 2) + 0.004, p.shaker, 0.35); }
   });
-  const lead = tone === 'wood' ? 0.40 : tone === 'glass' ? 0.36 : 0.46;
-  p.tune.forEach(([b, m, v]) => { const x = note(tone, m, 1, name === 'night' ? 1.5 : 1.1), t = sw(b) + hum() + 0.008; put(x, t, lead * v, 0.12); if (p.echo) { put(x, t + p.echo * spb, lead * v * 0.20, -0.45); put(x, t + p.echo * 2 * spb, lead * v * 0.08, 0.5); } });
-  room(L, R, name === 'night' ? 0.42 : 0.26, name === 'night' ? 1.9 : 1.2, 0.42, true);
+  const lead = (tone === 'wood' ? 0.40 : tone === 'glass' ? 0.36 : 0.46) * (p.lead || 1);
+  p.tune.forEach(([b, m, v]) => { const x = note(tone, m, 1, p.slow || name === 'night' ? 1.5 : 1.1), t = sw(b) + hum() + 0.008; put(x, t, lead * v, 0.12); if (p.echo) { put(x, t + p.echo * spb, lead * v * 0.20, -0.45); put(x, t + p.echo * 2 * spb, lead * v * 0.08, 0.5); } });
+  const far = p.slow || name === 'night'; room(L, R, far ? 0.42 : 0.26, far ? 1.9 : 1.2, 0.42, true);
   const n = normLoop(L, R, 0.080); return { ...n, name: p.name };
 }
 function normLoop(L, R, target) { const mono = new Float32Array(L.length); let pk = 0; for (let i = 0; i < L.length; i++) { mono[i] = (L[i] + R[i]) / 2; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); } const g = Math.min(target / loud(mono), 0.7 / pk); for (let i = 0; i < L.length; i++) { L[i] *= g; R[i] *= g; } return { l: L, r: R }; }
@@ -324,6 +343,16 @@ const AMB = {
   birds(len = 16) { return loopable(len, (L, R) => { const Q = rng(400); for (const [t0, f, pan, n, k] of [[0.8, 3300, 0.6, 3, 0], [3.4, 2700, -0.5, 5, 1], [6.1, 3600, 0.2, 2, 0], [8.0, 2850, -0.7, 4, 2], [10.9, 3250, 0.5, 3, 0], [13.2, 2600, -0.2, 6, 1]]) for (let i = 0; i < n; i++) { const m = buf(0.2), d = [0.10, 0.055, 0.14][k], u = f * (1 + (Q() - 0.5) * 0.1); glide(m, 0, u * [0.86, 1.12, 0.94][k], u * [1.14, 0.88, 1.03][k], d, 0.4, { att: d * 0.3, rel: d * 0.5, vib: k === 2 ? 0.05 : 0, vf: 28 }); const a = t0 + i * [0.19, 0.095, 0.24][k]; add(L, m, a, 0.7 - pan * 0.5); add(R, m, a, 0.7 + pan * 0.5); } for (const [ch, s] of [[L, 1], [R, 2]]) hiss(ch, 0, len + 1, 620, 620, 0.045, { q: 0.5, att: 0.01, rel: 0.01, seed: 410 + s }); }, 0.042, 0.3); },
   crickets(len = 12) { return loopable(len, (L, R) => { const Q = rng(500); for (const [f, pan, per, off, g] of [[4150, -0.6, 1.02, 0.1, 0.30], [3720, 0.55, 1.34, 0.5, 0.24], [4480, 0.1, 1.71, 0.9, 0.14]]) for (let t = off; t < len; t += per * (0.94 + Q() * 0.12)) for (let i = 0; i < 4; i++) { const m = buf(0.04); glide(m, 0, f, f * 0.985, 0.03, g, { att: 0.009, rel: 0.014 }); add(L, m, t + i * 0.052, 0.7 - pan * 0.5); add(R, m, t + i * 0.052, 0.7 + pan * 0.5); } for (const [ch, s] of [[L, 1], [R, 2]]) hiss(ch, 0, len + 1, 380, 380, 0.06, { q: 0.5, att: 0.01, rel: 0.01, seed: 510 + s }); }, 0.034, 0.22); },
 };
+Object.assign(AMB, {
+  // 市集：很遠的風鈴和一點點人走過的空氣
+  market(len = 16) { return loopable(len, (L, R) => { const Q = rng(700), P = [79, 81, 84, 86, 88, 91]; for (let t = 0.6; t < len; t += 1.1 + Q() * 1.9) { const m = buf(1.6), f = hz(P[Math.floor(Q() * P.length)]), pan = Q() * 1.6 - 0.8; ring(m, 0, f, 0.20, 1.1, 0.002); ring(m, 0, f * 2.76, 0.07, 0.5, 0.002); add(L, m, t, 0.7 - pan * 0.5); add(R, m, t, 0.7 + pan * 0.5); } for (const [ch, s] of [[L, 1], [R, 2]]) hiss(ch, 0, len + 1, 480, 480, 0.09, { q: 0.4, att: 0.01, rel: 0.01, seed: 710 + s }); }, 0.028, 0.4); },
+  // 工坊：鉛筆沙沙、偶爾放下一塊木頭
+  studio(len = 15) { return loopable(len, (L, R) => { const Q = rng(720); for (let t = 0.5; t < len - 0.8; t += 1.6 + Q() * 1.5) { const n = 2 + Math.floor(Q() * 4), pan = Q() * 0.8 - 0.4; for (let i = 0; i < n; i++) { const m = buf(0.16); hiss(m, 0, 0.10 + Q() * 0.04, 3300, 2500 + Q() * 900, 0.32, { q: 1.1, att: 0.03, rel: 0.05, seed: 730 + i }); add(L, m, t + i * 0.15, 0.7 - pan * 0.5); add(R, m, t + i * 0.15, 0.7 + pan * 0.5); } } for (const t of [4.2, 11.7]) { const m = buf(0.3); ring(m, 0, 262, 0.30, 0.09, 0.002); ring(m, 0, 640, 0.12, 0.05, 0.002); add(L, m, t, 0.4); add(R, m, t, 0.7); } for (const [ch, s] of [[L, 1], [R, 2]]) hiss(ch, 0, len + 1, 300, 300, 0.05, { q: 0.5, att: 0.01, rel: 0.01, seed: 740 + s }); }, 0.026, 0.12); },
+  // 安全屋：像很慢的呼吸，一進一出
+  haven(len = 16) { return loopable(len, (L, R) => { for (const [ch, s] of [[L, 1], [R, 2]]) for (let t = 0; t < len + 1; t += 8) { hiss(ch, t, 4.4, 300, 520, 0.16, { q: 0.5, att: 1.9, rel: 2.2, seed: 750 + s }); hiss(ch, t + 3.9, 4.3, 520, 260, 0.13, { q: 0.5, att: 1.4, rel: 2.6, seed: 760 + s }); } }, 0.022, 0.2); },
+  // 冬天的晚上：窗外的風
+  wind(len = 18) { return loopable(len, (L, R) => { const Q = rng(770); for (const [ch, s] of [[L, 1], [R, 2]]) { hiss(ch, 0, len + 1, 260, 260, 0.10, { q: 0.5, att: 0.01, rel: 0.01, seed: 780 + s }); for (let t = 0.4 * s; t < len - 3; t += 3.4 + Q() * 1.8) hiss(ch, t, 3.2, 420 + Q() * 160, 560 + Q() * 260, 0.13, { q: 2.2, att: 1.2, rel: 1.6, seed: 790 + Math.floor(t) }); } }, 0.022, 0.25); },
+});
 function loopable(len, draw, target, wet = 0) { // 尾巴疊回開頭，繞圈聽不出接縫
   const X = 1, L = buf(len + X), R = buf(len + X); draw(L, R); const n = S(len), x = S(X), l = new Float32Array(n), r = new Float32Array(n);
   for (let i = 0; i < n; i++) { if (i < x) { const k = i / x, a = Math.sin(k * Math.PI / 2), b = Math.cos(k * Math.PI / 2); l[i] = L[i] * a + L[n + i] * b; r[i] = R[i] * a + R[n + i] * b; } else { l[i] = L[i]; r[i] = R[i]; } }

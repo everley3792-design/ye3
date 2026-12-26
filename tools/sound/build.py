@@ -11,7 +11,7 @@ def ogg(src, dst, q): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, 
 node('cues', 48000); node('voices', 48000); node('loops', 32000)
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT); os.makedirs(RAW, exist_ok=True)
 jobs = []
-for what, q in (('cues', 3), ('voices', 3), ('loops', 2)):
+for what, q in (('cues', 3), ('voices', 3), ('loops', 0)):
     for f in sorted(os.listdir(os.path.join(tmp, what))):
         if f.endswith('.wav'): jobs.append((os.path.join(tmp, what, f), os.path.join(OUT, f[:-4] + '.ogg'), q))
 # 通知鈴聲：固定用木琴那一套，放在 res/raw 才能給通知頻道用
