@@ -68,13 +68,14 @@ import app.everley.lifaos.util.TimeUtil
 @Composable
 fun PeopleScreen(scope: AppScope) {
     val vm = scope.vm
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "battery" }) }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(if (scope.sub.startsWith("f/")) "friends" else scope.sub.ifBlank { "friends" }) }
     val costs = vm.recs(Rec.SOCIALCOST)
     val later = vm.recs(Rec.REPLYLATER)
     val friends = vm.recs(Rec.FRIEND)
     var friend by remember { mutableStateOf<RecordEntity?>(null) }
     var reply by remember { mutableStateOf<RecordEntity?>(null) }
-    ScreenList {
+    var one by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringAfter("f/", "")) }
+    friends.firstOrNull { it.id == one }?.let { f -> FriendPage(scope, f, later.filter { it.refId == f.id || it.title == f.title }, { friend = f }, { reply = it }) { one = "" } } ?: ScreenList {
         item { SegTabs(listOf(ChipOption("battery", "電量", "battery"), ChipOption("later", "慢慢回", "mail"), ChipOption("away", "退一步", "shield"), ChipOption("friends", "朋友", "heart")), tab, { tab = it }) }
         when (tab) {
             "later" -> {
@@ -90,7 +91,8 @@ fun PeopleScreen(scope: AppScope) {
             "friends" -> {
                 item(key = "flead") { LeadCard("heart", "朋友小卡", "他們喜歡什麼、上次聊到哪裡。下次開口就不用從頭想。", LifaTheme.colors.sakura) }
                 if (friends.isEmpty()) item { EmptyState("先寫一個最近有聊天的人。", icon = "heart", action = { NookButton("寫一個人", { friend = RecordEntity(TimeUtil.newId("fd"), Rec.FRIEND) }, icon = "plus") }) }
-                friends.sortedByDescending { it.fav }.forEach { f -> item(key = f.id) { FriendCard(vm, f) { friend = f } } }
+                val meets = vm.recs("meet").groupBy { it.refId }
+                friends.sortedWith(compareByDescending<RecordEntity> { it.fav }.thenBy { it.title }).forEach { f -> item(key = f.id) { FriendRow(f, meets[f.id].orEmpty()) { SoundFx.play(Cue.PAGE); one = f.id } } }
                 item { AddTile("加一張朋友小卡", { friend = RecordEntity(TimeUtil.newId("fd"), Rec.FRIEND) }) }
             }
             else -> battery(vm, costs)
@@ -99,9 +101,9 @@ fun PeopleScreen(scope: AppScope) {
     friend?.let { f ->
         val new = friends.none { it.id == f.id }
         CrudSheet(
-            if (new) "朋友小卡" else "編輯", listOf(FieldSpec.Picture("pic", "照片或圖"), FieldSpec.Text("title", "怎麼叫他們", required = true), FieldSpec.Text("body", "喜歡什麼、不喜歡什麼", multiline = true), FieldSpec.Text("last", "上次聊到哪裡", multiline = true), FieldSpec.Text("how", "怎麼聯絡比較好", placeholder = "例如：打字就好，不要打電話"), FieldSpec.Text("bday", "生日", placeholder = "例如：3/14"), FieldSpec.Toggle("fav", "難過的時候可以找")),
-            mapOf("pic" to f.images.firstOrNull().orEmpty(), "title" to f.title, "body" to f.body, "last" to f.d("last"), "how" to f.d("how"), "bday" to f.d("bday"), "fav" to f.fav), onDismiss = { friend = null }, icon = "heart", isNew = new,
-            onSave = { v -> vm.save(f.with("last" to v.str("last"), "how" to v.str("how"), "bday" to v.str("bday")).copy(title = v.str("title").trim(), body = v.str("body"), images = listOf(v.str("pic")).filter { it.isNotBlank() }, fav = v["fav"] == true, at = TimeUtil.nowIso()), v.str("title").trim()); null },
+            if (new) "朋友小卡" else "編輯", listOf(FieldSpec.Picture("pic", "照片或圖"), FieldSpec.Text("title", "怎麼叫他們", required = true), FieldSpec.Text("body", "喜歡什麼、不喜歡什麼", multiline = true), FieldSpec.Text("last", "上次聊到哪裡", multiline = true), FieldSpec.Text("ask", "下次想問的", multiline = true), FieldSpec.Text("line", "我的界線", multiline = true, placeholder = "例如：不談工作、最多兩小時"), FieldSpec.Text("how", "怎麼聯絡比較好", placeholder = "例如：打字就好，不要打電話"), FieldSpec.Text("bday", "生日", placeholder = "例如：3/14"), FieldSpec.Toggle("fav", "難過的時候可以找")),
+            mapOf("pic" to f.images.firstOrNull().orEmpty(), "title" to f.title, "body" to f.body, "last" to f.d("last"), "ask" to f.d("ask"), "line" to f.d("line"), "how" to f.d("how"), "bday" to f.d("bday"), "fav" to f.fav), onDismiss = { friend = null }, icon = "heart", isNew = new,
+            onSave = { v -> vm.save(f.with("last" to v.str("last"), "ask" to v.str("ask"), "line" to v.str("line"), "how" to v.str("how"), "bday" to v.str("bday")).copy(title = v.str("title").trim(), body = v.str("body"), images = listOf(v.str("pic")).filter { it.isNotBlank() }, fav = v["fav"] == true, at = TimeUtil.nowIso()), v.str("title").trim()); null },
             onDelete = if (new) null else ({ vm.delete(f) }),
         )
     }
@@ -118,7 +120,7 @@ fun PeopleScreen(scope: AppScope) {
 
 /** 一排小電池，點第幾格就是幾格。 */
 @Composable
-private fun Cells(n: Int, onPick: ((Int) -> Unit)? = null) {
+internal fun Cells(n: Int, onPick: ((Int) -> Unit)? = null) {
     val p = LifaTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         (1..5).forEach { i -> Box(Modifier.size(34.dp, 26.dp).clip(RoundedCornerShape(9.dp)).background(if (i <= n) p.mix(p.leaf, 0.75f) else p.surface2).then(if (onPick != null) Modifier.clickable(role = Role.Button) { SoundFx.play(Cue.PICK); onPick(i) } else Modifier)) }
@@ -197,32 +199,5 @@ private fun LazyListScope.away() {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun FriendCard(vm: LifaViewModel, f: RecordEntity, onEdit: () -> Unit) {
-    val p = LifaTheme.colors
-    LifaCard(onClick = onEdit, accent = if (f.fav) p.sakura else null) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Portrait(f.images.firstOrNull().orEmpty(), size = 58.dp, background = p.surface2) { Text(f.title.take(1), style = MaterialTheme.typography.titleLarge, color = p.ink) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(f.title, style = MaterialTheme.typography.titleLarge, color = p.ink)
-                Hint(listOf(f.d("bday").takeIf { it.isNotBlank() }?.let { "生日 $it" }, f.d("how").takeIf { it.isNotBlank() }).filterNotNull().joinToString("・").ifBlank { "點一下補上" })
-            }
-            if (f.fav) TagChip("可以找", icon = "heart", accent = p.sakura)
-        }
-        if (f.body.isNotBlank()) Text(f.body, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
-        val gifts = vm.recs(Rec.GIFT).filter { it.refId == f.id }.sortedByDescending { it.at }
-        var gift by remember { mutableStateOf<RecordEntity?>(null) }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            LifaIcon("gift", null, size = 24.dp)
-            Text(if (gifts.isEmpty()) "還沒記過送什麼" else "送過 " + gifts.take(3).joinToString("、") { it.title }, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-            NookButton("記一樣", { gift = RecordEntity(TimeUtil.newId("gf"), Rec.GIFT, refId = f.id, at = TimeUtil.nowIso()) }, kind = ButtonKind.SOFT, small = true)
-        }
-        if (gifts.size > 3) Hint(gifts.drop(3).take(6).joinToString("　") { it.title })
-        gift?.let { g -> CrudSheet("送給${f.title}", listOf(FieldSpec.Text("t", "送了什麼", required = true), FieldSpec.Text("b", "他們的反應"), FieldSpec.Number("n", "多少錢", max = 999_999.0)), mapOf("t" to "", "b" to "", "n" to 0), onDismiss = { gift = null }, icon = "gift", isNew = true, onSave = { v -> vm.save(g.copy(title = v.str("t").trim(), body = v.str("b").trim(), num = (v["n"] as? Number)?.toDouble() ?: 0.0), v.str("t").trim()); null }) }
-        if (f.d("last").isNotBlank()) Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(p.surface2).padding(12.dp)) { Text("上次聊到　${f.d("last")}", style = MaterialTheme.typography.bodyMedium, color = p.ink) }
     }
 }

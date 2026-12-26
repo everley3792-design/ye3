@@ -53,6 +53,14 @@ class DropInActivity : ComponentActivity() {
                 withContext(Dispatchers.Main) { Toast.makeText(applicationContext, "放進單字卡了", Toast.LENGTH_SHORT).show(); finish() }
                 return@launch
             }
+            // 從聊天 App 分享過來的一段話，多半是想晚點回的訊息：直接放到「慢慢回」
+            val chat = referrer?.host.orEmpty().let { h -> when { "line" in h && "naver" in h -> "LINE"; "instagram" in h -> "Instagram"; "messenger" in h || "orca" in h -> "Messenger"; "discord" in h -> "Discord"; else -> "" } }
+            if (chat.isNotBlank() && pics.isEmpty() && text.isNotEmpty() && !text.trim().startsWith("http")) {
+                val who = dao.getKind(app.everley.lifaos.data.local.entity.Rec.FRIEND).firstOrNull { it.title.length > 1 && it.title in text }
+                dao.upsert(RecordEntity(TimeUtil.newId("rl"), app.everley.lifaos.data.local.entity.Rec.REPLYLATER, who?.title ?: "$chat 上的", app.everley.lifaos.data.content.PeopleBook.openers.random(), refId = who?.id.orEmpty(), at = TimeUtil.nowIso(), data = mapOf("what" to text.take(800))))
+                withContext(Dispatchers.Main) { Toast.makeText(applicationContext, "放到「慢慢回」了，不急", Toast.LENGTH_SHORT).show(); finish() }
+                return@launch
+            }
             if (pics.isEmpty() && text.isNotEmpty()) dao.upsert(RecordEntity(TimeUtil.newId("in"), KitRec.INBOX, body = text, at = TimeUtil.nowIso()))
             pics.forEachIndexed { i, ref -> dao.upsert(RecordEntity(TimeUtil.newId("in") + i, KitRec.INBOX, body = if (i == 0) text else "", images = listOf(ref), at = TimeUtil.nowIso())) }
             val got = maxOf(pics.size, if (text.isNotEmpty()) 1 else 0)
