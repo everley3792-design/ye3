@@ -47,7 +47,7 @@ import kotlinx.coroutines.delay
 import app.everley.lifaos.LifaApp
 import app.everley.lifaos.data.content.LifeBook
 import app.everley.lifaos.data.repository.HerRec
-import app.everley.lifaos.data.repository.HerMind
+import app.everley.lifaos.data.content.HerMind
 import app.everley.lifaos.data.repository.*
 import app.everley.lifaos.ui.screens.daily.recs
 import app.everley.lifaos.worker.HerAlarm

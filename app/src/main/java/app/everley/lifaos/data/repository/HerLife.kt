@@ -3,6 +3,7 @@ package app.everley.lifaos.data.repository
 
 import androidx.room.withTransaction
 import app.everley.lifaos.data.content.*
+import app.everley.lifaos.data.local.seed.RainneSetup
 import app.everley.lifaos.data.local.entity.*
 import app.everley.lifaos.net.SkyKind
 import app.everley.lifaos.net.SkyStore
