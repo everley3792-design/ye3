@@ -48,11 +48,11 @@ private fun nt(v: Double): String = "NT$" + "%,d".format(Math.round(v))
 /** 工作室：今天、發售、試算、數據、檢討。 */
 @Composable
 fun AtelierScreen(scope: AppScope) {
-    val first = scope.sub.substringBefore(":"); val old = mapOf("calc" to ("shop" to "calc"), "review" to ("shop" to "review"), "post" to ("plan" to "post"))
+    val first = scope.sub.substringBefore(":"); val old = mapOf("calc" to ("shop" to "calc"), "review" to ("shop" to "review"), "post" to ("plan" to "post"), "reply" to ("plan" to "reply"))
     var tab by rememberSaveable(scope.sub) { mutableStateOf(old[first]?.first ?: first.takeIf { it in setOf("case", "sell", "launch", "shop", "plan") } ?: "day") }; var seg by rememberSaveable(scope.sub, tab) { mutableStateOf(old[first]?.takeIf { it.first == tab }?.second ?: "") }
     val row: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("day", "今天", "sun"), ChipOption("case", "案件", "pin"), ChipOption("sell", "售設", "seal"), ChipOption("launch", "發售", "flag"), ChipOption("shop", "經營", "chart"), ChipOption("plan", "貼文", "feather")), tab, { tab = it }) }
-    val tabs: @Composable () -> Unit = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { row(); when (tab) { "shop" -> SegTabs(listOf(ChipOption("", "這個月"), ChipOption("calc", "試算"), ChipOption("review", "檢討")), seg, { seg = it }); "plan" -> SegTabs(listOf(ChipOption("", "行事曆"), ChipOption("post", "數據")), seg, { seg = it }) } } }
-    when (tab) { "case" -> CaseTab(scope, tabs); "sell" -> SellTab(scope, tabs); "launch" -> LaunchTab(scope, tabs); "shop" -> when (seg) { "calc" -> CalcTab(scope.vm, tabs); "review" -> ReviewTab(scope.vm, tabs, scope.sub.endsWith(":m")); else -> ShopTab(scope, tabs) }; "plan" -> if (seg == "post") PostTab(scope.vm, tabs) else PlanTab(scope, tabs); else -> DayTab(scope, tabs) }
+    val tabs: @Composable () -> Unit = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { row(); when (tab) { "shop" -> SegTabs(listOf(ChipOption("", "這個月"), ChipOption("calc", "試算"), ChipOption("review", "檢討")), seg, { seg = it }); "plan" -> SegTabs(listOf(ChipOption("", "行事曆"), ChipOption("post", "數據"), ChipOption("reply", "待回")), seg, { seg = it }) } } }
+    when (tab) { "case" -> CaseTab(scope, tabs); "sell" -> SellTab(scope, tabs); "launch" -> LaunchTab(scope, tabs); "shop" -> when (seg) { "calc" -> CalcTab(scope.vm, tabs); "review" -> ReviewTab(scope.vm, tabs, scope.sub.endsWith(":m")); else -> ShopTab(scope, tabs) }; "plan" -> if (seg == "reply") ReplyTab(scope, tabs) else if (seg == "post") PostTab(scope.vm, { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { tabs(); SocialTop(scope) } }) else PlanTab(scope, tabs); else -> DayTab(scope, tabs) }
 }
 
 @Composable
@@ -152,9 +152,7 @@ private fun PostTab(vm: LifaViewModel, tabs: @Composable () -> Unit) {
     app.everley.lifaos.ui.components.Thumb("記貼文") { edit = RecordEntity(TimeUtil.newId("sp"), St.POST, tag = "Threads", at = TimeUtil.nowIso()) }
     ScreenList {
         item(key = "tabs") { tabs() }
-        if (l.size >= 3) { item(key = "a") { LifaCard { Text("每則貼文平均帶來幾個詢問", style = MaterialTheme.typography.titleMedium, color = p.ink); BarChart(l.groupBy { it.tag }.map { (k, v) -> BarDatum(k, v.map { it.num2 }.average()) }.sortedByDescending { it.value }.take(6), height = 120.dp, color = p.orange, modifier = Modifier.padding(top = 10.dp)) } }
-            item(key = "b") { LifaCard { Text("哪一種貼文觸及最高", style = MaterialTheme.typography.titleMedium, color = p.ink); val k = l.groupBy { it.d("kind") }.filter { it.key.isNotBlank() }.map { (k, v) -> BarDatum(k, v.map { it.num }.average()) }.sortedByDescending { it.value }; BarChart(k, height = 120.dp, color = p.ice, modifier = Modifier.padding(top = 10.dp)); k.firstOrNull()?.takeIf { l.size >= 8 }?.let { Text("「${it.label}」目前看得最多，下週可以多排一則。", style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp)) } } } }
-        else item(key = "no") { EmptyState("記滿三則就會開始比較。發完一兩天後再填，數字比較準。", icon = "chart") }
+        if (l.size < 3) item(key = "no") { EmptyState("記滿三則就會開始比較。發完一兩天後再填，數字比較準。", icon = "chart") }
         l.take(40).forEach { x -> item(key = x.id) { ListRow(x.title.ifBlank { x.d("kind") }, subtitle = "${x.tag}・${TimeUtil.friendly(x.at)}・觸及 ${x.num.toInt()}・詢問 ${x.num2.toInt()}", icon = "feather", onClick = { edit = x }) } }
     }
     edit?.let { x -> CrudSheet("貼文數據", listOf(FieldSpec.Text("title", "哪一則", placeholder = "一句話，自己認得就好"), FieldSpec.Pick("tag", "平台", PLACES.map { Option(it, it) }), FieldSpec.Pick("kind", "種類", KINDS.map { Option(it, it) }), FieldSpec.Number("reach", "觸及"), FieldSpec.Number("likes", "按讚"), FieldSpec.Number("asks", "帶來幾個詢問")), mapOf("title" to x.title, "tag" to x.tag, "kind" to x.d("kind").ifBlank { "成品" }, "reach" to x.num, "likes" to (x.d("likes").toDoubleOrNull() ?: 0.0), "asks" to x.num2), onDismiss = { edit = null }, icon = "chart", isNew = x.data.isEmpty(),

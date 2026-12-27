@@ -176,6 +176,8 @@ fun TeaCompose(d: TeaData, arg: String) {
     var crop by remember { mutableStateOf<Int?>(null) }
     var draw by remember { mutableStateOf<Int?>(null) }
     var bring by remember { mutableStateOf(false) }
+    var collage by remember { mutableStateOf(false) }
+    var whenAt by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var shot by rememberSaveable { mutableStateOf<Uri?>(null) }
 
@@ -214,10 +216,10 @@ fun TeaCompose(d: TeaData, arg: String) {
                 tags = tags.split(' ', '　', ',', '，', '#').map { it.trim() }.filter { it.isNotBlank() }.distinct() + (if (close && kind == "story") listOf(app.everley.lifaos.data.repository.CLOSE) else emptyList()), people = people, bg = if (done.isEmpty()) bg else "",
                 card = when (extra) { "temp" -> "temp|今天的心情溫度|${temp.toInt()}"; "ask" -> "ask|${poll.firstOrNull().orEmpty().ifBlank { "想問什麼都可以" }}"; "say" -> "say|${poll.getOrElse(0) { "" }.replace("|", " ")}|${poll.getOrElse(1) { "" }.replace("|", " ")}"; "count" -> "count|${poll.getOrElse(0) { "倒數" }}|${poll.getOrElse(1) { "" }}"; else -> card },
                 poll = if (extra == "poll") poll.map { it.trim() }.filter { it.isNotBlank() }.takeIf { it.size >= 3 }.orEmpty() else emptyList(), stickers = stickers,
-                state = TeaState.LIVE, source = if (asHer) "proxy" else if (both && kind == "post") "both" else "me", seen = true, at = now, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "", asId = if (asHer) "" else d.who.tea.id,
+                state = if (whenAt.isBlank()) TeaState.LIVE else app.everley.lifaos.data.repository.TEA_LATER, source = if (asHer) "proxy" else if (both && kind == "post") "both" else "me", seen = true, at = whenAt.ifBlank { now }, expireAt = if (kind == "story") TimeUtil.isoPlusHours(24) else "", asId = if (asHer) "" else d.who.tea.id,
             )
             Drafts.clear(draft)
-            d.vm.exec { save(post); if (asHer) teaCompany(2) else if (kind == "post") teaReact(post) }
+            d.vm.exec { save(post); if (whenAt.isNotBlank()) LifaMessenger.banner("排好了，${TimeUtil.friendly(whenAt)}會自己貼出去", d.meta.name, "clock") else if (asHer) teaCompany(2) else if (kind == "post") teaReact(post) }
             SoundFx.play(Cue.POST)
             if (!asHer && TeaBook.needsCare(post.text)) careAsk(ctx, d.openApp)
             d.nav.tab("feed")
@@ -225,7 +227,7 @@ fun TeaCompose(d: TeaData, arg: String) {
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        TeaTop(if (kind == "story") "限時動態" else "新貼文", d) { NookButton(if (busy) "等一下" else "貼出去", { publish() }, kind = ButtonKind.LEAF, icon = "check") }
+        TeaTop(if (kind == "story") "限時動態" else "新貼文", d) { NookButton(if (busy) "等一下" else if (whenAt.isNotBlank()) "排好" else "貼出去", { publish() }, kind = ButtonKind.LEAF, icon = "check") }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SpeakerSwitch(asHer, { asHer = it }, size = 46.dp)
@@ -235,7 +237,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 }
             }
             if (again) DraftNote("重新寫") { fill(emptyMap()); Drafts.clear(draft); again = false }
-            SegTabs(listOf(ChipOption("post", "貼文"), ChipOption("story", "限時動態")), kind, { kind = it; if (it == "story") pics = pics.take(1) })
+            SegTabs(listOf(ChipOption("post", "貼文"), ChipOption("story", "限時動態")), kind, { kind = it; if (it == "story") { pics = pics.take(1); whenAt = "" } })
 
             // 預覽
             Box(Modifier.fillMaxWidth(if (kind == "story") 0.72f else 1f).align(Alignment.CenterHorizontally)) {
@@ -262,6 +264,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 NookButton("插畫", { artOpen = true }, kind = ButtonKind.SOFT, icon = "palette", small = true)
                 NookButton("貼圖", { stickerOpen = !stickerOpen }, kind = ButtonKind.SOFT, icon = "sticker", small = true)
                 NookButton("手寫", { draw = -1 }, kind = ButtonKind.SOFT, icon = "feather", small = true)
+                if (pics.count { it.startsWith("pic:") } >= 2) NookButton("拼成一張", { collage = true }, kind = ButtonKind.STAR, icon = "grid", small = true)
                 if (!asHer) NookButton("從生活裡拿", { bring = true }, kind = ButtonKind.SOFT, icon = "basket", small = true)
             }
             if (stickerOpen) StickerTray(d) { s -> stickers = (stickers + s).distinct().takeLast(3); stickerOpen = false }
@@ -301,6 +304,10 @@ fun TeaCompose(d: TeaData, arg: String) {
                 Label("標記")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { (listOf(cast.her.name, "摩爾國王") + ocs.map { it.name } + pets.filter { !it.isGroup }.map { it.name }).distinct().take(24).forEach { n -> Chip(n, n in people, { people = if (n in people) people - n else people + n }) } }
                 TeaField(tags, { tags = it }, "標籤，用空白分開", Modifier.fillMaxWidth())
+                if (!asHer) { Label("什麼時候貼")
+                    val t = java.time.LocalDateTime.now(); val slots = listOfNotNull(if (t.hour < 20) "今晚九點" to t.toLocalDate().atTime(21, 0) else null, "明天中午" to t.toLocalDate().plusDays(1).atTime(12, 30), "明天晚上" to t.toLocalDate().plusDays(1).atTime(21, 0), "週六下午" to t.toLocalDate().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.SATURDAY)).atTime(15, 30)); fun iso(x: java.time.LocalDateTime): String { return x.atZone(TimeUtil.zone).toOffsetDateTime().toString() }
+                    Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip("現在", whenAt.isBlank(), { whenAt = "" }); slots.forEach { (n, x) -> Chip(n, whenAt == iso(x), { whenAt = iso(x) }) } }
+                    val wait = d.posts.filter { it.state == app.everley.lifaos.data.repository.TEA_LATER }.sortedBy { it.at }; if (wait.isNotEmpty()) { Label("排好的 ${wait.size} 則"); wait.forEach { w -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface2).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text("${TimeUtil.friendly(w.at)}　${w.text.ifBlank { "圖片" }.take(16)}", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f)); NookButton("不貼了", { d.vm.exec { database.socialPostDao().delete(w) } }, kind = ButtonKind.GHOST, small = true) } } } }
             }
             Spacer(Modifier.height(10.dp))
         }
@@ -308,6 +315,7 @@ fun TeaCompose(d: TeaData, arg: String) {
     crop?.let { i -> pics.getOrNull(i)?.let { ref -> CropDialog(Uri.fromFile(PicStore.file(ref)), if (kind == "story") 0.62f else 1f, false, { r -> pics = pics.toMutableList().also { it[i] = r }; crop = null }, { crop = null }) } }
     draw?.let { i -> DoodleDialog(pics.getOrNull(i).orEmpty(), { r -> pics = if (i >= 0 && i < pics.size) pics.toMutableList().also { it[i] = r } else if (kind == "story") listOf(r) else (pics + r).take(10); draw = null }, { draw = null }, if (kind == "story") 0.62f else 1f) }
     if (bring) BringSheet(d, { bring = false }) { b -> if (b.pic.isNotBlank()) pics = if (kind == "story") listOf(b.pic) else (pics + b.pic + b.more).take(10); if (text.isBlank()) text = b.text; card = b.card; if (b.who.isNotBlank()) people = (people + b.who).distinct(); bring = false }
+    if (collage) CollageSheet(pics, { collage = false }) { r -> pics = listOf(r) + pics.filterNot { it.startsWith("pic:") }; collage = false }
     if (artOpen) TeaSheet({ artOpen = false }) {
         Text("內建插畫", style = MaterialTheme.typography.titleLarge, color = p.ink)
         LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxWidth().height(460.dp).padding(top = 10.dp), contentPadding = PaddingValues(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

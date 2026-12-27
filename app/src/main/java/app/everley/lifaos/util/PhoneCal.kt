@@ -74,4 +74,21 @@ object PhoneCal {
         else { val a = day.atTime(t).atZone(z); i.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, a.toInstant().toEpochMilli()).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, (if (u != null && u > t) day.atTime(u).atZone(z) else a.plusHours(1)).toInstant().toEpochMilli()) }
         runCatching { c.startActivity(i) }
     }
+
+    // ───────── 日曆橋：把勾選的行程寫進你選的那一本（通常是 Google 日曆裡新開的「Lifa」） ─────────
+    class Item(val key: String, val title: String, val from: java.time.LocalDateTime, val to: java.time.LocalDateTime)
+    private const val MARK = "lifa-os:"
+    fun canWrite(c: Context): Boolean = allowed(c) && ContextCompat.checkSelfPermission(c, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED
+    fun bridge(c: Context): Long = Online.text(c, "calbridge").toLongOrNull() ?: 0L
+    fun setBridge(c: Context, id: Long) { Online.put(c, "calbridge", if (id == 0L) "" else "$id"); tick.intValue++ }
+    suspend fun writable(c: Context): List<PhoneCalendar> = withContext(Dispatchers.IO) { if (!allowed(c)) emptyList() else runCatching { c.contentResolver.query(CalendarContract.Calendars.CONTENT_URI, arrayOf("_id", "calendar_displayName", "account_name", "calendar_color"), "calendar_access_level>=500", null, null)?.use { q -> buildList { while (q.moveToNext()) add(PhoneCalendar(q.getLong(0), q.getString(1).orEmpty(), q.getString(2).orEmpty(), hex(q.getInt(3)))) } } }.getOrNull().orEmpty() }
+    /** 只動自己放進去的（說明裡有記號的那幾筆），別的行程一筆都不碰。@return 放了幾筆，-1 是不能寫 */
+    suspend fun push(c: Context, items: List<Item>): Int = withContext(Dispatchers.IO) {
+        val cal = bridge(c); if (cal == 0L || !canWrite(c)) return@withContext -1; val cr = c.contentResolver; val z = TimeUtil.zone; val now = TimeUtil.today().atStartOfDay(z).toInstant().toEpochMilli()
+        runCatching {
+            val old = HashMap<String, Pair<Long, String>>(); cr.query(CalendarContract.Events.CONTENT_URI, arrayOf("_id", "description", "title", "dtstart", "dtend"), "calendar_id=? AND deleted=0 AND dtstart>=? AND description LIKE ?", arrayOf("$cal", "$now", "$MARK%"), null)?.use { q -> while (q.moveToNext()) old[q.getString(1).lineSequence().first().removePrefix(MARK)] = q.getLong(0) to "${q.getString(2)}|${q.getLong(3)}|${q.getLong(4)}" }
+            items.forEach { x -> val a = x.from.atZone(z).toInstant().toEpochMilli(); val b = x.to.atZone(z).toInstant().toEpochMilli(); val o = old.remove(x.key); if (o?.second != "${x.title}|$a|$b") { val v = android.content.ContentValues().apply { put("title", x.title); put("dtstart", a); put("dtend", b); put("eventTimezone", z.id); put("description", "$MARK${x.key}\n由 Lifa OS 放進來，改了會在下次同步時換回來。") }; if (o == null) cr.insert(CalendarContract.Events.CONTENT_URI, v.apply { put("calendar_id", cal) }) else cr.update(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, o.first), v, null, null) } }
+            old.values.forEach { cr.delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, it.first), null, null) }; items.size
+        }.getOrDefault(-1)
+    }
 }

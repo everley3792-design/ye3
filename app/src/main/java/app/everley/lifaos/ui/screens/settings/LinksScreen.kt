@@ -57,6 +57,12 @@ internal fun LinksScreen(vm: LifaViewModel, open: (String) -> Unit) {
         Wire.entries.forEach { w -> item(key = w.key) { val on = Online.on(ctx, w); val last = Online.last(ctx, w); LifaCard { ToggleRow(w.label, on, { Online.set(ctx, w, it) }, subtitle = w.sends, icon = w.icon); Status(if (!on) null else if (last == null) null else last.second, if (!on) "關著，一個字都不會送出去" else if (last == null) "還沒用過" else if (last.second) "通的・上次 ${TimeUtil.friendly(last.first)}" else "上次連不上・${TimeUtil.friendly(last.first)}") } } }
         item(key = "gem") { app.everley.lifaos.ui.screens.care.GemCard(vm) }
         if (!key) item(key = "key") { NookButton("去放 Gemini 金鑰", { open("academy") }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "school") }
+        item(key = "mh") { SectionHeader("社群") }
+        Meta.Place.entries.forEach { w -> item(key = "m_${w.key}") { MetaCard(vm, w) } }
+        item(key = "fb") { Hint("Facebook 的個人動態不開放連接，發文走「分享出去」。", Modifier.padding(horizontal = 8.dp)) }
+        item(key = "ah") { SectionHeader("交給助理") }
+        item(key = "pack") { HandoffCard(vm) }
+        item(key = "bridge") { BridgeCard(vm) }
         item(key = "ph") { SectionHeader("手機") }
         phone.forEach { x -> item(key = x.name) { LifaCard { Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(x.icon, null, size = 30.dp); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(x.name, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(x.note) }; x.go?.let { NookButton(x.act, it, kind = ButtonKind.GHOST, small = true) } }; Status(x.ok, x.state) } } }
         item(key = "end") { Hint("金鑰和權杖用手機的保險箱加密，不會進備份檔，所以換手機要重新貼一次。", Modifier.padding(horizontal = 8.dp)) }

@@ -25,6 +25,8 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <!-- 只有打開「手機的日曆」才會問；只讀 -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- 只寫進你選的那一本日曆，而且只改自己放進去的那幾筆 -->
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
     <!-- 英文朗讀用手機內建的語音引擎 -->
     <queries>

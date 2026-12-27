@@ -21,6 +21,7 @@ enum class Wire(val key: String, val label: String, val icon: String, val note: 
     WEB("web", "上網找", "globe", "在 App 裡開 Google 搜尋", "只送出你打的關鍵字"),
     LIBRARY("library", "圖書館與 Podcast", "book", "下載公版書、課本和節目", "只連到你按的那個網站"),
     PROF("prof", "AI 教授", "school", "用你自己的 Gemini 金鑰批改作業", "只送出你按「交給教授」的那一篇或那段錄音"),
+    SOCIAL("social", "Threads 與 Instagram", "chat", "用你自己的權杖發文字、抓自己貼文的數字和留言", "只送出你按「直接發」和「回覆」的那段文字"),
 }
 
 object Online {

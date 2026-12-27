@@ -86,7 +86,10 @@ private suspend fun LifaRepository.npcComments(postId: String, lines: List<List<
 }
 
 /** 打開 App 或有新動靜時呼叫：收起過期的限時動態、看看今天要不要擬新的草稿。 */
-suspend fun LifaRepository.teaTick() = db.withTransaction {
+/** 排好時間、還沒貼的 */
+const val TEA_LATER = "later"
+suspend fun LifaRepository.teaTick() { val due = db.socialPostDao().getAll().filter { it.state == TEA_LATER && TimeUtil.isPast(it.at) }; due.forEach { p -> val x = p.copy(state = TeaState.LIVE); db.socialPostDao().upsert(x); if (x.author == TeaWho.ME && x.kind == "post") teaReact(x) }; teaTick0() }
+private suspend fun LifaRepository.teaTick0() = db.withTransaction {
     val m = teaMeta()
     val today = TimeUtil.todayKey()
     val posts = db.socialPostDao().getAll()
