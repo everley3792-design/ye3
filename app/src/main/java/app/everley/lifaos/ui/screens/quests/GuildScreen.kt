@@ -96,6 +96,7 @@ private val TIER_ICON = mapOf(
     QuestTier.SEASONAL to "leaf", QuestTier.YEARLY to "crown", QuestTier.MAIN to "flag", QuestTier.LOW to "bed",
 )
 private const val TAB_CHAINS = "chains"
+private const val TAB_THIRTY = "thirty"
 private const val TAB_LATER = "later"
 
 /**
@@ -112,7 +113,7 @@ fun GuildScreen(scope: AppScope) {
     val locks by vm.locks.collectAsStateWithLifecycle()
     val player by vm.player.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(QuestTier.DAILY) }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(if (scope.sub == "main30") TAB_THIRTY else QuestTier.DAILY) }
     var editing by remember { mutableStateOf<QuestEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     val fates = vm.rows("fates") { it.fateDao().observeAll() }
@@ -130,7 +131,7 @@ fun GuildScreen(scope: AppScope) {
 
     val tierOptions = QuestTier.pyramid.map { t ->
         ChipOption(t, QuestTier.label(t), TIER_ICON[t])
-    } + ChipOption(TAB_CHAINS, "主線鏈", "flag") +
+    } + ChipOption(TAB_THIRTY, "三十天", "seal") + ChipOption(TAB_CHAINS, "主線鏈", "flag") +
         ChipOption(TAB_LATER, "改天再試", "leaf", quests.count { it.status == QuestStatus.LATER })
 
     app.everley.lifaos.ui.components.Thumb("新任務") { creating = true }
@@ -138,6 +139,7 @@ fun GuildScreen(scope: AppScope) {
         ScreenList {
             item { ChoiceChipRow(tierOptions, tab, { tab = it }) }
             when (tab) {
+                TAB_THIRTY -> item(key = "m30") { ThirtyBoard(scope) }
                 TAB_CHAINS -> chainSection(quests, chains, locks, vm) { editing = it }
                 QuestTier.FATE -> fateSection(vm, fates, activeFate, player.fateNextAt, player.stats["fatesDone"] ?: 0, { newFate = true }) { editFate = it }
                 TAB_LATER -> {

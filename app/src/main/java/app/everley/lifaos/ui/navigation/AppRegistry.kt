@@ -90,6 +90,7 @@ object AppRegistry {
         AppDef("atelier", "工作室", "desk", "#D98F3E", "workshop", "工作室") { app.everley.lifaos.ui.screens.studio.AtelierScreen(it) },
         AppDef("art", "作品", "palette", "#F08FA8", "workshop", "作品") { app.everley.lifaos.ui.screens.studio.ArtScreen(it) },
         AppDef("batch", "設計", "grid", "#8B9DF2", "workshop", "設計") { app.everley.lifaos.ui.screens.studio.BatchScreen(it) },
+        AppDef("museum", "物種博物館", "seal", "#8B9DF2", "workshop", "物種博物館") { app.everley.lifaos.ui.screens.studio.MuseumScreen(it) },
         AppDef("bounty", "接案", "pin", "#B9824A", "workshop", "接案", suite = "bounty") { BountyScreen(it) },
         AppDef("desk", "報價", "desk", "#C98F4E", "workshop", "報價與貼文", suite = "bounty") { app.everley.lifaos.ui.screens.studio.DeskScreen(it) },
         AppDef("clients", "客戶", "person", "#B9824A", "workshop", "客戶", suite = "bounty") { app.everley.lifaos.ui.screens.studio.ClientsScreen(it) },

@@ -72,6 +72,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBack: () -> Unit) {
     if (sub == "sound") { SoundScreen(vm, open, onBack); return }
     if (sub == "storage") { StorageScreen(vm, onBack); return }
+    if (sub == "links") { Column(Modifier.fillMaxSize()) { ScreenHeader("連接中心", "globe", onBack = onBack); LinksScreen(vm, open) }; return }
     var locks by remember { mutableStateOf(false) }; if (locks) app.everley.lifaos.ui.navigation.LockSheet(vm) { locks = false }
     var joins by remember { mutableStateOf(false) }; if (joins) JoinSheet { joins = false }
     var night by remember { mutableStateOf(false) }
@@ -220,6 +221,8 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                     )
                     ListRow("安靜時段", subtitle = if (prefs.dndStartMin == prefs.dndEndMin) "沒有設。設了之後，不急的先收著，時間到再合成一則" else "${minToHm(prefs.dndStartMin)}–${minToHm(prefs.dndEndMin)}・藥、回診和有時間的行程照常響", icon = "moon", onClick = { night = true })
                     ToggleRow("毛孩和日曆的提醒", prefs.petReminders, { v -> vm.exec { store.setPetReminders(v); app.everley.lifaos.worker.Reminders.reschedule(context) } }, subtitle = "有寫時間的：毛孩和照顧自己準時叫，其他行程提早一小時", icon = "paw")
+                    val jt = app.everley.lifaos.data.repository.Joins.tick.intValue
+                    listOf(Triple("digest_am", "早上合成一則", "十點一次說完：今天幾件、要繳的、快到期的"), Triple("digest_pm", "晚上合成一則", "放學後說明天第一件是什麼")).forEach { (k, n, s) -> ToggleRow(n, jt >= 0 && app.everley.lifaos.data.repository.Joins.on(k), { v -> app.everley.lifaos.data.repository.Joins.set(k, v); vm.exec { app.everley.lifaos.worker.Reminders.reschedule(context) } }, subtitle = s, icon = if (k == "digest_am") "sun" else "moon") }
                     ToggleRow("備份提醒", prefs.backupReminder, { v -> vm.exec { store.setBackupReminder(v) }; vm.reschedule() }, icon = "download")
                 }
             }
@@ -262,6 +265,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
             }
 
             item(key = "online_h") { SectionHeader("連網") }
+            item(key = "links") { ListRow("連接中心", subtitle = "每一條線通不通、上次什麼時候、一鍵斷開", icon = "globe", onClick = { open("settings/links") }) }
             item(key = "online") { OnlineCard(open) }
             item(key = "calset") { ListRow("日曆上的節日和手機日曆", subtitle = "農曆、連假、國際日、Google 日曆", icon = "calendar", onClick = { open("calendar") }) }
 

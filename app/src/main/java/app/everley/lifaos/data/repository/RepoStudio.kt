@@ -75,7 +75,7 @@ suspend fun LifaRepository.studioToday(d: LocalDate): List<DayItem> {
         val a = St.iso(l.at) ?: return@forEach; val b = St.iso(l.until) ?: return@forEach
         St.steps(a, b).forEachIndexed { i, s -> if (s.at.toLocalDate() == d) out += DayItem("sl:${l.id}:$i", DayKind.STUDIO, "${l.id}#$i", s.icon, "${s.zh}：${l.title}", at = s.at.toLocalTime(), done = l.d("s$i") == "1", act = if (l.d("s$i") == "1") "" else "看看", route = "atelier/launch") }
     }
-    out += sellToday(dao.getKind(Rec.DESIGN), d)
+    out += sellToday(dao.getKind(Rec.DESIGN), d); out += workToday(d)
     return out
 }
 

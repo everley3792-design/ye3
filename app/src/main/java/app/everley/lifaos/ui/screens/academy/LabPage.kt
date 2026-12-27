@@ -99,13 +99,13 @@ internal fun OfficePage(vm: LifaViewModel, onBack: () -> Unit) {
         item(key = "h") { BackHead(cz("教授辦公室", "Professors' office"), onBack) }
         item(key = "key") {
             LifaCard(accent = if (saved) p.leaf else p.star) {
-                if (saved) Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("key", null, size = 28.dp); Column(Modifier.weight(1f).padding(start = 10.dp)) { Text(cz("金鑰放好了", "Key saved"), style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("只放在這支手機，不進備份") }; NookButton("拿掉", { Professor.setKey(c, ""); key = ""; saved = false }, kind = ButtonKind.GHOST, small = true) }
+                if (saved) Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("key", null, size = 28.dp); Column(Modifier.weight(1f).padding(start = 10.dp)) { Text(cz("金鑰放好了", "Key saved"), style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("加密放在這支手機，不進備份") }; NookButton("拿掉", { Professor.setKey(c, ""); key = ""; saved = false }, kind = ButtonKind.GHOST, small = true) }
                 else {
                     Text(cz("請 AI 教授來上班", "Invite the AI professors"), style = MaterialTheme.typography.titleLarge, color = p.ink)
                     listOf("打開 Google AI Studio，用你的 Google 帳號登入", "按 Create API key，複製那一串", "貼在下面。免費方案每天有次數上限，用完隔天重算").forEachIndexed { i, s -> app.everley.lifaos.ui.screens.daily.StepLine(i + 1, s) }
                     Text("免費方案送出的作業，Google 可以拿去改進產品，也可能有人工審閱。所以不要寫真實姓名、地址、健康或日記內容。需年滿 18 歲。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(vertical = 8.dp))
                     NookButton("打開 AI Studio", { Online.open(c, Professor.WHERE) }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "globe")
-                    TeaField(key, { key = it.trim() }, "貼上金鑰", Modifier.fillMaxWidth().padding(top = 8.dp), background = LifaTheme.colors.surface2); NookButton("放好", { Professor.setKey(c, key); saved = key.isNotBlank(); SoundFx.play(Cue.KEY) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "key", enabled = key.length > 20)
+                    TeaField(key, { key = it.trim() }, "貼上金鑰", Modifier.fillMaxWidth().padding(top = 8.dp), background = LifaTheme.colors.surface2); NookButton("放好", { saved = Professor.setKey(c, key) && key.isNotBlank(); if (saved) SoundFx.play(Cue.KEY) else app.everley.lifaos.ui.components.LifaMessenger.banner("手機的保險箱現在不能用，重開機再試", "金鑰", "lock") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "key", enabled = key.length > 20)
                     Hint("不想申請也沒關係：每份作業都能先給離線教授看，或複製題目去問你常用的 AI。", Modifier.padding(top = 8.dp))
                 }
             }

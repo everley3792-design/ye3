@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import androidx.compose.runtime.mutableIntStateOf
 import app.everley.lifaos.BuildConfig
+import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -32,13 +33,21 @@ object Online {
     fun text(c: Context, k: String, d: String = ""): String { tick.intValue; return p(c).getString("t_$k", d) ?: d }
     fun put(c: Context, k: String, v: String) { p(c).edit().putString("t_$k", v).apply(); tick.intValue++ }
 
+    /** 每條線上次通了沒：時間、有沒有成功 */
+    @Volatile private var app: Context? = null
+    fun init(c: Context) { app = c.applicationContext }
+    fun mark(w: Wire, ok: Boolean) { val c = app ?: return; p(c).edit().putString("l_${w.key}", "${if (ok) 1 else 0}|${TimeUtil.nowIso()}").apply() }
+    fun last(c: Context, w: Wire): Pair<String, Boolean>? = p(c).getString("l_${w.key}", null)?.split('|')?.let { it[1] to (it[0] == "1") }
+    private fun wire(url: String): Wire? = when { "open-meteo" in url -> Wire.WEATHER; "dictionaryapi" in url || "wiktionary" in url -> Wire.DICT; "generativelanguage" in url -> Wire.PROF; else -> Wire.LIBRARY }
+
     fun connected(c: Context): Boolean = runCatching {
         val m = c.getSystemService(ConnectivityManager::class.java)
         m.getNetworkCapabilities(m.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }.getOrDefault(false)
 
     /** 只用 https，八秒沒回就算了；失敗回 null，畫面自己決定要怎麼說。 */
-    suspend fun get(url: String, max: Int = 2_000_000): String? = withContext(Dispatchers.IO) {
+    suspend fun get(url: String, max: Int = 2_000_000): String? = pull(url, max).also { s -> wire(url)?.let { mark(it, s != null) } }
+    private suspend fun pull(url: String, max: Int): String? = withContext(Dispatchers.IO) {
         if (!url.startsWith("https://")) return@withContext null
         var c: HttpURLConnection? = null
         try {
