@@ -18,6 +18,11 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 18.5：查字和日曆
+- 按住一個英文字，意思直接出現；手指晃一下也不會選到一大段。書、課文、小文章都用同一個手勢。
+- 日曆打開就是今天：左邊是作息，右邊是行程。待辦、貼文、結標、決算日都在裡面，待辦和貼文可以直接拖。
+- 點空白就能加一件；週表看得到上班、吃飯、兔子和上課。
+
 ## 18.4：茶話、分析、工作、學院、小屋、連接
 私訊看得懂前後文，有記憶本；洞察可以打字問，會跟平常的你比、會猜明天的電量；委託和售設排在同一條線，有經營數字、內容行事曆、三十天主線；一節課五步，1,087 題題庫、錯題本、課綱、成績單 PDF；魔女小屋的盧恩、茶葉、占星骰都有物理效果；Threads／Instagram 用自己的權杖連，交接包和日曆橋給外面的助理用。
 
@@ -115,7 +120,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24（versionName 18.4.0，資料庫版本 7） |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 18.5.0，資料庫版本 7） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |
