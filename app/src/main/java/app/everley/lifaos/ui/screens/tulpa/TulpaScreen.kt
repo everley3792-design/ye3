@@ -47,7 +47,7 @@ import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
-import app.everley.lifaos.audio.NoiseKind
+import app.everley.lifaos.data.preferences.NoiseKind
 import app.everley.lifaos.data.content.Bond
 import app.everley.lifaos.data.content.BondBook
 import app.everley.lifaos.data.repository.Brain

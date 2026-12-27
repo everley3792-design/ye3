@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import app.everley.lifaos.audio.NoiseKind
+import app.everley.lifaos.data.preferences.NoiseKind
 import app.everley.lifaos.audio.NoisePlayer
 import app.everley.lifaos.data.content.Bond
 import app.everley.lifaos.data.content.BondBook

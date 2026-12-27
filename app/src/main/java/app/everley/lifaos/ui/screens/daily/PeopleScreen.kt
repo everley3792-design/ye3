@@ -69,6 +69,7 @@ import app.everley.lifaos.util.TimeUtil
 fun PeopleScreen(scope: AppScope) {
     val vm = scope.vm
     var tab by rememberSaveable(scope.sub) { mutableStateOf(if (scope.sub.startsWith("f/")) "friends" else scope.sub.ifBlank { "friends" }) }
+    val meets = vm.recs("meet").groupBy { it.refId }
     val costs = vm.recs(Rec.SOCIALCOST)
     val later = vm.recs(Rec.REPLYLATER)
     val friends = vm.recs(Rec.FRIEND)
@@ -91,7 +92,6 @@ fun PeopleScreen(scope: AppScope) {
             "friends" -> {
                 item(key = "flead") { LeadCard("heart", "朋友小卡", "他們喜歡什麼、上次聊到哪裡。下次開口就不用從頭想。", LifaTheme.colors.sakura) }
                 if (friends.isEmpty()) item { EmptyState("先寫一個最近有聊天的人。", icon = "heart", action = { NookButton("寫一個人", { friend = RecordEntity(TimeUtil.newId("fd"), Rec.FRIEND) }, icon = "plus") }) }
-                val meets = vm.recs("meet").groupBy { it.refId }
                 friends.sortedWith(compareByDescending<RecordEntity> { it.fav }.thenBy { it.title }).forEach { f -> item(key = f.id) { FriendRow(f, meets[f.id].orEmpty()) { SoundFx.play(Cue.PAGE); one = f.id } } }
                 item { AddTile("加一張朋友小卡", { friend = RecordEntity(TimeUtil.newId("fd"), Rec.FRIEND) }) }
             }
