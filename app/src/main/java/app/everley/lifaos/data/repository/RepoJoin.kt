@@ -18,6 +18,7 @@ object Joins {
         Join("camp_oc", "跑團結團，寫進角色的經歷", "骰桌 → OC", "scroll"),
         Join("class_today", "學院的課排進「今天」", "學院 → 今天", "school"),
         Join("studio_today", "發售的每一步排進「今天」", "工作室 → 今天", "flag"),
+        Join("sale_light", "開標和結標那天，晚課自動減成兩節", "工作室 → 學院", "flag"),
         Join("class_words", "上完一課，關鍵詞自動變成單字卡", "學院 → 單字卡", "abc"),
         Join("album_art", "作品收進回憶相簿", "作品 → 回憶相簿", "palette"),
         Join("album_date", "約會收進回憶相簿", "茶話 → 回憶相簿", "heart"),

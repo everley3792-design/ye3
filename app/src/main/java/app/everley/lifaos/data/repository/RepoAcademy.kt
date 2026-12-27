@@ -65,8 +65,11 @@ suspend fun LifaRepository.attend(ref: String): Gain? {
 /** 那一天的課表，換過的課也算。[all] 四節都看，不管現在一天上幾節 */
 suspend fun LifaRepository.campusPeriods(d: LocalDate, all: Boolean = false): List<Period> {
     val dao = db.recordDao(); val me = dao.getById(Ac.ME) ?: return emptyList(); val swap = Ac.swap(listOfNotNull(dao.getById("acx_$d")), d)
-    return if (!Ac.joined(me)) emptyList() else Campus.day(d, if (all) Campus.MAX else Ac.load(me), swap)
+    return if (!Ac.joined(me)) emptyList() else Campus.day(d, if (all) Campus.MAX else if (saleWeek(d)) minOf(2, Ac.load(me)) else Ac.load(me), swap)
 }
+
+/** 開標或結標的那一天，課最多兩節，空出來的當商業實習 */
+private suspend fun LifaRepository.saleWeek(d: LocalDate): Boolean = Joins.on("sale_light") && db.recordDao().getKind(St.LAUNCH).any { l -> l.state != "over" && listOf(l.at, l.until).any { St.iso(it)?.toLocalDate() == d } }
 
 /** 換課：這一節改上別的；空白就是換回原本的 */
 suspend fun LifaRepository.classSwap(d: LocalDate, slot: Int, to: String) {
