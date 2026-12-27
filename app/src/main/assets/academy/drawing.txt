@@ -1,0 +1,115 @@
+#drawing|繪畫基礎|Studio Art|brush|#F08FA8|art|從線和觀察開始。手機、紙、鉛筆都可以，每課有一個今天就能做的練習。|Start with line and looking. Phone, paper or pencil; each lesson ends with something to do today.
+##看與線|Looking and line
+=先學看：輪廓、負空間、比例|Learn to see first|apples
+畫不像，多半是手畫了「腦中的符號」，不是眼睛看到的東西。三個把眼睛叫醒的方法：盯著物體慢慢畫輪廓、不看紙；畫物體「旁邊的空白」；拿筆當尺，比較「這一段是那一段的幾倍」。
+看塞尚的蘋果：桌子兩邊其實沒對齊，但重量感是對的。正確不是唯一目標，但你要知道自己哪裡偏了。
+e:Draw what you see, not the symbol in your head. Check the empty shapes around the object.
+*負空間|negative space
+*比例|proportion
+!盲輪廓：畫自己的手 3 分鐘，眼睛不看畫面。再畫一次，只畫手指之間的空隙。
+?負空間是？|物體周圍的空白形狀|畫壞的地方|陰影|0|空白也有形狀，比較不會被符號騙。
+?量比例時，最好？|拿同一段當單位去比|憑感覺|先畫細節|0|先比後畫。
+=線條控制與線的個性|Controlling line|wave
+手機畫圖的抖，常是因為只動手指。放大畫布、動手腕，一筆畫完，畫錯復原再來，不要慢慢描。
+線有粗細、快慢、輕重：外輪廓和影子側粗一點，受光面細甚至斷開。北齋的浪，每一道爪子都是有方向的線。
+e:Draw a line in one move. Heavier on the shadow side, lighter or broken in the light.
+*線條粗細變化|line weight
+*重疊|overlap
+!直線、弧線、S 線各 20 條，兩點之間一筆到。再用三種粗細畫同一片葉子。
+?線的粗細變化主要可以表現？|光、重量和前後|顏色|作者名字|0|line weight。
+?線一直抖，先試？|動手腕、一筆畫完|放慢描|加粗筆刷蓋掉|0|速度會讓線變順。
+=形狀與手勢速寫|Shape and gesture|degas
+先抓動作，再抓形狀，最後才是細節。30 秒速寫只畫一條「動態線」：從頭頂穿過脊椎到重心腳。
+複雜的東西都拆成圓、方、三角。圓的感覺友善、方的穩、三角尖銳——角色設計會再用到。
+e:Find the line of action first, then big shapes, then detail.
+*動態線|line of action
+*速寫|gesture drawing
+!拿毛孩當模特兒：30 秒 × 10 張，牠動了就畫下一張。
+?30 秒速寫最重要的是？|整體動作|眼睛的細節|上色|0|先有生命再有零件。
+?哪個形狀最容易讓人覺得危險？|三角形|圓形|正方形|0|尖角有方向性。
+##立體|Form
+=立方、圓柱、圓球|Boxes, cylinders, spheres
+所有東西都能用幾何體搭起來：頭是球加楔形，手臂是圓柱，手掌是薄盒子。畫圓柱先畫中軸線和兩個橢圓，離眼睛越遠的橢圓越圓。
+畫穿過去的線（好像物體是透明的），才知道另一面在哪裡。
+e:Build with boxes, cylinders and spheres. Draw through the form as if it were glass.
+*中軸線|axis
+*橢圓|ellipse
+!把一個馬克杯拆成圓柱和圓環，從三個角度各畫一次。
+?圓柱離視平線越遠，橢圓看起來？|越圓|越扁|不變|0|站在上面看杯口就是圓的。
+?「畫穿過去」的意思是？|連看不見的那面也畫|用力畫|畫破紙|0|結構才會對。
+=透視|Perspective|paris
+視平線就是你眼睛的高度。一點透視：正面對著你，深度線匯到一點。兩點：轉一個角，左右各一點。三點：再加上往上或往下。
+卡耶博特的《巴黎街道；雨天》把消失點放得很遠，人從近到遠快速變小，空間就出來了。人站在同一塊平地、身高一樣時，視平線會切過每個人身上同樣的位置。
+e:The horizon is your eye level. On flat ground, it cuts every standing figure at the same height.
+*視平線|horizon line
+*消失點|vanishing point
+!畫一條走廊、一個書桌角落；再在照片上找出視平線。
+?站著看，遠方和你一樣高的人，頭會在？|視平線附近|比視平線低很多|畫面最上面|0|同樣身高，眼睛等高。
+?兩點透視適合畫？|轉一個角度的房子|正對的走廊|仰望高樓|0|高樓仰望要第三點。
+=明暗五調與光源|Light and shadow|rembrandt
+一顆球上有：亮面、中間調、明暗交界線、反光、投影。反光永遠比亮面暗。投影離物體越近越深、邊越硬。
+先決定光從哪裡來，再把畫面簡化成兩個明度：亮和暗。林布蘭讓大部分留在暗處，眼睛自然只看臉。
+e:Decide where the light is, then group everything into light and dark. Reflected light is never brighter than the light side.
+*明暗交界線|core shadow
+*投影|cast shadow
+!檯燈照一顆蛋，只用三個灰階畫。
+?反光應該？|比亮面暗|和亮面一樣亮|是最亮的|0|不然會像塑膠。
+?畫面很亂時先檢查？|明度分組|筆刷種類|簽名位置|0|瞇眼看就知道。
+##顏色與結構|Colour and structure
+=色彩：色相、明度、彩度|Hue, value, chroma|vangogh
+顏色有三個旋鈕：色相（什麼顏色）、明度（多亮）、彩度（多鮮）。畫面讀不讀得懂，八成靠明度。
+常用配色：同色系、鄰近色、互補色（用 7：2：1，互補色只當小小的重點）。冷暖是比較出來的：旁邊更冷，它就變暖。
+梵谷的自畫像把互補色的短筆觸放在一起，遠看會震動。
+e:Colour has three dials. Value does most of the work; use the opposite colour as a small accent.
+*明度|value
+*彩度|chroma / saturation
+!拿你最近一張圖轉成灰階，看角色和背景還分不分得開。
+?畫面變灰階後糊成一片，要調？|明度|色相|簽名|0|明度對比不夠。
+?互補色比較好的用法？|一大一小|一半一半|都不用|0|比例差會有重點。
+=人體比例與結構|Figure and anatomy basics|adam
+成人站著大約 7 到 7.5 個頭高；Q 版 2 到 3 頭身，頭大、四肢短、特徵往下集中。胸廓像蛋，骨盆像盒子，兩個常常往相反方向傾斜（對立式平衡）。
+關節是轉軸：肩膀動，鎖骨也動。先畫火柴人和兩個大塊，再包肌肉。
+e:An adult is about seven and a half heads tall; a chibi is two or three. Ribcage and pelvis tilt against each other.
+*頭身|head count
+*對立式平衡|contrapposto
+!同一個姿勢畫兩次：一次 7 頭身、一次 2.5 頭身。
+?對立式平衡是指？|肩膀和骨盆往相反方向斜|左右對稱|雙腳併攏|0|重心在一隻腳上。
+?Q 版臉的五官通常？|位置偏低、距離近|在正中間|很高|0|像小孩的比例。
+=動物構造與原創物種|Animal structure
+四足動物和人是同一套骨架：狗的「膝蓋往後彎」其實是腳跟，牠用腳趾走路。貓狗是趾行、馬是蹄行、熊和人是蹠行。
+設計新物種時，先選一個真實的骨架，再改一個地方，並說出理由：耳朵大是為了散熱？尾巴粗是為了平衡？改一個有理由的地方，比加十個裝飾更像真的。
+e:A dog walks on its toes; what looks like a backward knee is its heel. Change one thing, and give a reason.
+*趾行|digitigrade
+*剪影|silhouette
+!挑兩隻毛孩，畫出肩、肘、腕和髖、膝、踝六個點，再連起來。
+?狗後腿看起來往後彎的關節是？|腳跟（踝）|膝蓋|髖|0|真正的膝蓋靠近肚子。
+?讓物種可信的做法？|每個特徵都有生活上的理由|越多角越好|顏色越多越好|0|形狀跟著生活走。
+##成畫|Making pictures
+=構圖與視覺引導|Composition|jatte
+先畫三張拇指大的草圖，只有黑、灰、白三塊。主角放在三分線交點附近，讓對比最強、細節最多的地方就是要看的地方。
+視線靠線、眼神、方向帶路；畫面四角不要有太搶眼的東西，不然眼睛會溜出去。
+e:Thumbnail in three values. Put the strongest contrast where you want the eye to go.
+*視覺焦點|focal point
+*拇指草圖|thumbnail
+!為同一個場景畫 6 張拇指草圖，選一張，寫出為什麼。
+?焦點通常要有？|最強的對比|最多的字|最大的面積|0|眼睛先看對比。
+?拇指草圖的好處？|便宜地試很多種|可以直接賣|省顏料|0|錯了只花 30 秒。
+=材質與上色流程|Texture and rendering
+材質看三件事：高光多銳利、邊緣多軟、表面紋路。金屬高光又小又亮、反映環境；布料高光很弱、有皺摺；毛是一束一束，不是一根一根。
+手機上色流程：底色 → 陰影（色彩增值圖層）→ 反光 → 亮面 → 重點細節 → 統一色調。每一步都瞇眼看一次。
+e:Texture lives in the highlight and the edge. Fur is clumps, not single hairs.
+*高光|specular highlight
+*色彩增值|multiply layer
+!畫三顆球：金屬、布、毛。
+?毛的畫法比較好的是？|先畫一束一束的大方向|每一根都畫|只用一個顏色|0|大塊先對。
+?金屬感主要來自？|銳利的高光和強對比|柔和漸層|顆粒|0|反映周圍。
+=完成一張與自我檢查|Finishing and self-critique
+檢查順序：水平翻轉看歪沒歪 → 灰階看明度 → 縮小看剪影 → 主題一句話說得出來嗎。
+給自己的評語要有動詞：「把背景壓暗」而不是「背景醜」。每張只選一件下次要練的事。
+完成不等於完美：訂一個停止條件，例如「四項檢查都過」或「再畫一個番茄鐘」。
+e:Flip it, grey it, shrink it, then say the idea in one line. Critique with a verb.
+*完稿|final piece
+*評析|critique
+!拿一張舊圖，照四步檢查，只改一件事。
+?哪一句是有用的評語？|把手往左移一點，手腕太長|這張好醜|感覺怪怪的|0|知道下一步做什麼。
+?縮到指甲大小是為了看？|剪影和焦點|細節|檔案大小|0|遠看也認得出來。

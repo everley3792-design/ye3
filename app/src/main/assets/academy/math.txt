@@ -1,0 +1,217 @@
+#math|數學|Mathematics|calc|#5EB9E8|ged|從國中的正負數開始，一路補到高一必修和高二數 B。每一課都是看例題、跟著做、自己做。|From negative numbers to Year 11 Math B. Watch one, follow one, do one.
+##國中地基|Foundations
+=正負數與四則運算|Integers and the order of operations
+負數就是「往反方向走」。加一個負數等於往回走，減一個負數等於把往回走取消掉，所以變成往前：5 −（−3）＝ 5 ＋ 3 ＝ 8。
+乘除看負號有幾個：偶數個是正，奇數個是負。（−2）×（−3）＝ 6，（−2）×3 ＝ −6。
+運算順序：括號 → 次方 → 乘除 → 加減。同一級從左做到右。注意 −3² 是先平方再加負號，等於 −9；（−3）² 才是 9。
+例題：12 − 3 ×（4 − 6）＝ 12 − 3 ×（−2）＝ 12 ＋ 6 ＝ 18。
+e:Negative numbers point the other way. Two negatives multiplied make a positive. Order: brackets, powers, multiply and divide, add and subtract.
+*負數|negative number
+*絕對值|absolute value
+!把今天的收入寫成正數、支出寫成負數，加起來看看是多少。
+?7 − (−5) × 2 = ?|17|24|−3|0|先乘：(−5)×2＝−10，再 7−(−10)＝17。
+?−4² 等於多少？|−16|16|−8|0|次方只管到 4，負號最後才加。
+=分數、小數與百分比|Fractions, decimals and percentages
+分數加減要先把分母變一樣（通分）；乘法直接上乘上、下乘下；除法是「乘以倒數」。
+例題：2/3 ＋ 1/4 ＝ 8/12 ＋ 3/12 ＝ 11/12。例題：3/4 ÷ 2/5 ＝ 3/4 × 5/2 ＝ 15/8。
+百分比就是分母是 100 的分數。打八折是乘 0.8；漲 5% 是乘 1.05；先漲 10% 再打九折是 ×1.1×0.9 ＝ 0.99，比原來少 1%。
+e:Same denominator to add; multiply by the reciprocal to divide. A 5% rise means multiply by 1.05.
+*通分|common denominator
+*倒數|reciprocal
+!一張 NT$1,200 的設計，平台抽 5%，自己算實收。（1,200 × 0.95 ＝ 1,140）
+?5/6 − 1/4 = ?|7/12|4/2|1/2|0|通分成 10/12 − 3/12。
+?原價 800 先漲 20% 再打八折，是多少？|768|800|640|0|800×1.2×0.8＝768。
+=比、比例與速率|Ratio, proportion and rate
+比 a：b 就是 a÷b。比例式 a：b ＝ c：d，兩邊交叉相乘會相等：a×d ＝ b×c。
+例題：3 小時畫 2 張，照這速度 10 張要幾小時？ 3：2 ＝ x：10 → 2x ＝ 30 → x ＝ 15。
+速率＝距離÷時間；單價、時薪也是同一種東西：「每一份有多少」。
+e:Cross-multiply to solve a proportion. Speed, unit price and hourly wage are all rates.
+*比例|proportion
+*速率|rate
+!用昨天花的時間和收入，算一次自己的時薪。
+?4：6 = x：15，x = ?|10|13|9|0|6x＝60。
+?一件作品賣 900 元、畫了 3 小時，時薪是？|300 元|270 元|2,700 元|0|900÷3＝300。
+=指數律與科學記號|Exponents and scientific notation
+同底數相乘，指數相加：2³×2⁴ ＝ 2⁷。相除，指數相減。次方再次方，指數相乘。
+a⁰ ＝ 1（a 不是 0），a⁻² ＝ 1/a²。
+科學記號把很大或很小的數寫成 a×10ⁿ，其中 1 ≤ a ＜ 10：0.00042 ＝ 4.2×10⁻⁴。
+e:Multiply: add the exponents. Divide: subtract. Anything (not zero) to the power 0 is 1.
+*指數|exponent
+*底數|base
+!找一個很大的數字（例如地球到月球 384,400 公里），寫成科學記號。（3.844×10⁵）
+?3² × 3⁻⁵ = ?|1/27|27|1/9|0|指數 2＋(−5)＝−3，3⁻³＝1/27。
+?52,000 的科學記號是？|5.2×10⁴|52×10³|5.2×10³|0|前面的數要在 1 到 10 之間。
+##代數|Algebra
+=一元一次方程式|Linear equations
+等號像天平：兩邊做一樣的事，還是平的。目標是把 x 單獨留在一邊。
+例題：3x − 7 ＝ 11 → 兩邊加 7：3x ＝ 18 → 兩邊除以 3：x ＝ 6。做完代回去檢查：3×6−7＝11，對。
+應用題三步：先寫「設 x 為……」，把句子翻成式子，解完回頭看答案合不合理。
+e:Treat the equals sign as a balance. Do the same thing to both sides until x is alone, then check.
+*方程式|equation
+*移項|move a term
+!題目：每件淨賺 450 元，這個月想賺 9,000，要賣幾件？自己列式。（450x＝9000，x＝20）
+?5x + 3 = 28，x = ?|5|6.2|25|0|5x＝25。
+?2(x − 4) = 10，x = ?|9|7|3|0|x−4＝5。
+=二元一次聯立方程式|Simultaneous equations
+兩個未知數要有兩條式子。代入法：把一條改寫成 y＝…，放進另一條。加減法：讓某個未知數的係數一樣，兩式相減就消掉。
+例題：x ＋ y ＝ 10，2x ＋ y ＝ 14。下面減上面：x ＝ 4，所以 y ＝ 6。
+畫成圖就是兩條直線的交點；平行就無解，重疊就有無限多組解。
+e:Two unknowns need two equations. Substitute or eliminate. On a graph, the answer is where the lines meet.
+*代入消去法|substitution
+*加減消去法|elimination
+!頭像一張 300、半身一張 700，賣了 8 張共 3,600。各幾張？（頭像 5、半身 3）
+?x + y = 7，x − y = 3，x = ?|5|4|2|0|兩式相加 2x＝10。
+?兩條直線平行時，聯立方程式的解有幾組？|0 組|1 組|無限多組|0|不會相交，就沒有共同的點。
+=因式分解與一元二次方程式|Factoring and quadratics
+把 x² ＋ 5x ＋ 6 拆成 (x＋2)(x＋3)：找兩個數，乘起來是 6、加起來是 5。
+例題：x² − x − 12 ＝ 0 → (x−4)(x＋3)＝0 → x ＝ 4 或 −3。因為兩個東西相乘是 0，至少一個是 0。
+拆不開就用公式：x ＝ [−b ± √(b²−4ac)] ÷ 2a。b²−4ac 叫判別式：大於 0 有兩個實數解、等於 0 有一個、小於 0 沒有實數解。
+e:Find two numbers that multiply to c and add to b. If you can't, use the quadratic formula.
+*因式分解|factoring
+*判別式|discriminant
+!把 x² ＋ 7x ＋ 10 拆開，再乘回去確認。（(x＋2)(x＋5)）
+?x² − 9 = 0 的解？|±3|3|9|0|平方差 (x−3)(x+3)。
+?x² + 2x + 5 = 0 有幾個實數解？|0 個|1 個|2 個|0|判別式 4−20＜0。
+=直角三角形與畢氏定理|Right triangles and Pythagoras
+直角三角形兩股的平方和等於斜邊平方：a² ＋ b² ＝ c²。常見整數組：3-4-5、5-12-13、8-15-17。
+特殊角：30-60-90 三邊比 1：√3：2；45-45-90 是 1：1：√2。
+座標上兩點距離就是畢氏定理：√[(x₂−x₁)² ＋ (y₂−y₁)²]。
+e:In a right triangle, a² + b² = c². The distance formula is the same idea on a grid.
+*斜邊|hypotenuse
+*畢氏定理|Pythagorean theorem
+!量一下手機螢幕的長和寬，算對角線幾公分。
+?兩股是 6 和 8，斜邊是？|10|14|100|0|36＋64＝100，開根號。
+?(1, 2) 到 (4, 6) 的距離？|5|7|25|0|3、4、5。
+##高一必修|Year 10 core
+=數線、絕對值與不等式|Number line, absolute value, inequalities
+|x − a| 是 x 和 a 的距離。|x − 3| ≤ 2 就是「離 3 不超過 2」：1 ≤ x ≤ 5。|x − 3| ＞ 2 則是 x ＜ 1 或 x ＞ 5。
+不等式兩邊乘或除以負數，方向要轉：−2x ＜ 6 → x ＞ −3。
+算幾不等式：a、b ≥ 0 時，(a＋b)/2 ≥ √ab，相等時 a ＝ b。拿來求最大最小很好用。
+e:|x − a| is a distance. Flip the sign when you multiply or divide an inequality by a negative number.
+*不等式|inequality
+*算幾不等式|AM–GM inequality
+!用一句話說「離家 5 公里以內」的絕對值寫法。
+?∣x + 1∣ ≤ 4 的範圍？|−5 ≤ x ≤ 3|−3 ≤ x ≤ 5|x ≤ 3|0|離 −1 不超過 4。
+?周長 20 的長方形，面積最大是？|25|20|100|0|長寬都是 5。
+=直線與圓|Lines and circles
+斜率 m ＝ (y₂−y₁)/(x₂−x₁)。點斜式：y − y₁ ＝ m(x − x₁)。平行的線斜率相同；垂直的線斜率相乘是 −1。
+圓的標準式：(x−h)² ＋ (y−k)² ＝ r²，圓心 (h, k)、半徑 r。
+點 (x₀, y₀) 到直線 ax＋by＋c＝0 的距離：|ax₀＋by₀＋c| ÷ √(a²＋b²)。比半徑小就相交，相等就相切。
+e:Slope is rise over run. Perpendicular slopes multiply to −1. Compare the distance to the radius to see if a line touches a circle.
+*斜率|slope
+*相切|tangent
+!找一個樓梯，量高和深，算它的斜率。
+?過 (0, 1)、(2, 5) 的直線斜率？|2|1/2|4|0|(5−1)/(2−0)。
+?x² + y² = 25 的半徑？|5|25|12.5|0|r²＝25。
+=多項式與二次函數|Polynomials and quadratic functions
+y ＝ a(x−h)² ＋ k 的頂點是 (h, k)。a ＞ 0 開口向上、有最小值；a ＜ 0 開口向下、有最大值。
+配方例題：y ＝ x² − 6x ＋ 11 ＝ (x−3)² ＋ 2，頂點 (3, 2)，最小值 2。
+餘式定理：f(x) 除以 (x − a) 的餘式就是 f(a)。餘式是 0，(x − a) 就是因式。
+e:Complete the square to find the vertex. The remainder when dividing by (x − a) is f(a).
+*頂點|vertex
+*餘式定理|remainder theorem
+!定價 x 元會賣出 (100 − x) 件，收入 x(100 − x) 最大時 x 是多少？（50）
+?y = −(x − 1)² + 4 的最大值？|4|1|−4|0|開口向下，頂點 (1,4)。
+?f(x) = x² + 2x − 3 除以 (x − 2) 的餘式？|5|−3|0|0|f(2)＝4＋4−3。
+=指數與對數|Exponentials and logarithms
+對數是在問「幾次方」：2³ ＝ 8，所以 log₂8 ＝ 3。log 沒寫底數就是 10。
+log(ab) ＝ log a ＋ log b；log(a/b) ＝ log a − log b；log aⁿ ＝ n log a。
+指數成長：每次乘一樣的倍數，例如複利 A ＝ P(1＋r)ⁿ。存 10,000、年利率 2%，10 年後約 10000×1.02¹⁰ ≈ 12,190。
+e:A logarithm asks: what power? Compound growth multiplies by the same factor every time.
+*對數|logarithm
+*複利|compound interest
+!算算看每月存 3,000，一年是多少本金。（36,000）
+?log 1000 = ?|3|100|1/3|0|10³＝1000。
+?log 2 ≈ 0.3010，log 20 ≈ ?|1.3010|6.02|0.6020|0|log(2×10)＝0.3010＋1。
+=數列與級數|Sequences and series
+等差數列每次加一樣的數 d：aₙ ＝ a₁ ＋ (n−1)d，總和 ＝ n(a₁＋aₙ)/2。
+等比數列每次乘一樣的數 r：aₙ ＝ a₁rⁿ⁻¹，總和 ＝ a₁(rⁿ − 1)/(r − 1)，r ≠ 1。
+例題：1 ＋ 2 ＋ … ＋ 100 ＝ 100×101/2 ＝ 5050。
+e:Arithmetic sequences add a fixed number; geometric sequences multiply by one.
+*等差數列|arithmetic sequence
+*等比數列|geometric sequence
+!第一天練 5 分鐘，每天多 1 分鐘，第 10 天練幾分鐘？總共幾分鐘？（14、95）
+?等差數列 3, 7, 11… 的第 10 項？|39|43|40|0|3＋9×4。
+?2 + 4 + 8 + 16 + 32 = ?|62|64|60|0|2(2⁵−1)/(2−1)。
+=排列、組合與機率|Counting and probability
+順序有差用排列：P(n, k) ＝ n!/(n−k)!。順序沒差用組合：C(n, k) ＝ n!/[k!(n−k)!]。
+機率 ＝ 想要的情況數 ÷ 全部情況數（每種情況要一樣容易發生）。
+「至少一個」常用反面算：擲兩顆骰子至少一個 6 的機率 ＝ 1 − (5/6)² ＝ 11/36。
+期望值 ＝ 每個結果 × 它的機率，全部加起來。
+e:Order matters: permutation. Order doesn't: combination. For "at least one", subtract the opposite from 1.
+*排列|permutation
+*組合|combination
+*期望值|expected value
+!用扭蛋機的機率算：SSR 2%，抽 10 次至少中一次的機率？（1−0.98¹⁰ ≈ 18.3%）
+?5 個人選 2 個當值日生，有幾種選法？|10|20|25|0|順序沒差，C(5,2)。
+?擲一顆公正骰子的期望值？|3.5|3|6|0|(1+…+6)/6。
+=數據分析|Data analysis
+平均數怕極端值；中位數是排好後正中間那個，不怕。標準差越大，資料越分散。
+標準化 z ＝（數值 − 平均）÷ 標準差，可以比較不同科目。
+相關係數 r 在 −1 到 1 之間：越接近 ±1，越像一條直線。但是「相關」不代表「因果」。
+e:The median ignores extreme values. Correlation is not causation.
+*中位數|median
+*標準差|standard deviation
+*相關係數|correlation coefficient
+!把最近 7 天的睡眠時數寫下來，找中位數。
+?2, 3, 3, 5, 27 哪一個比較能代表大家？|中位數 3|平均數 8|最大值 27|0|27 把平均拉高了。
+?相關係數 −0.9 代表？|一個變大、另一個多半變小|沒有關係|一定是因果|0|負號是方向，0.9 是很強。
+=三角比|Trigonometric ratios
+直角三角形裡：sin ＝ 對邊/斜邊，cos ＝ 鄰邊/斜邊，tan ＝ 對邊/鄰邊。sin²θ ＋ cos²θ ＝ 1。
+sin30°＝1/2、sin45°＝√2/2、sin60°＝√3/2；cos 反過來。
+任意三角形：正弦定理 a/sinA ＝ b/sinB ＝ c/sinC；餘弦定理 c² ＝ a² ＋ b² − 2ab cosC。面積 ＝ ½ab sinC。
+e:Sine is opposite over hypotenuse. The cosine rule is Pythagoras with a correction for the angle.
+*正弦|sine
+*餘弦定理|law of cosines
+!站在離樹 10 公尺處，仰角 45°，樹（從眼睛高度起）大約多高？（10 公尺）
+?兩邊 5 和 8，夾角 60°，第三邊？|7|√89|13|0|25＋64−40＝49。
+?tan 45° = ?|1|0|√3|0|對邊和鄰邊一樣長。
+##高二數 B|Year 11 Math B
+=正弦函數與週期|Sine waves and periods
+y ＝ A sin(Bx ＋ C) ＋ D：A 是振幅，週期是 2π ÷ |B|，D 是上下平移。弧度：180° ＝ π。
+潮汐、聲音、白天長度都像正弦波。
+e:Amplitude is the height of the wave; the period is how long one cycle takes.
+*弧度|radian
+*週期|period
+!把這個月的心情或能量畫成一條線，看看像不像波。
+?y = 3 sin(2x) 的週期？|π|2π|3|0|2π÷2。
+?90° 是幾弧度？|π/2|π|2π|0|180°＝π。
+=平面向量|Vectors in the plane
+向量有大小和方向。(a, b) 的長度是 √(a²＋b²)。相加就是接著走。
+內積 u·v ＝ u₁v₁ ＋ u₂v₂ ＝ |u||v|cosθ。內積是 0 就是垂直。
+e:A vector has a size and a direction. If the dot product is zero, they are perpendicular.
+*向量|vector
+*內積|dot product
+!在紙上用箭頭畫「往東 3 步、再往北 4 步」，量直線距離。
+?(1, 2)·(3, −1) = ?|1|5|−1|0|3−2。
+?與 (2, 3) 垂直的是？|(3, −2)|(2, −3)|(−2, −3)|0|2×3＋3×(−2)＝0。
+=空間概念、透視與球面|Space, perspective and the sphere
+空間中兩直線可能相交、平行，或「歪斜」（不平行也不相交）。空間座標多一個 z，距離多加一項 (z₂−z₁)²。
+數 B 特別談透視：一點、兩點、三點透視的消失點，就是平行線在畫面上看起來的交會處——畫畫也用這個。
+球面上經線是半圓，緯線是圓；兩點最短的路是大圓的弧。
+e:Skew lines are neither parallel nor meeting. Vanishing points are where parallel lines seem to meet.
+*歪斜線|skew lines
+*消失點|vanishing point
+!找一條走廊或街道拍照，在照片上把線延長，找出消失點。
+?一點透視裡，正對你的走廊有幾個消失點？|1|2|0|0|往遠處的線都匯到同一點。
+?地球上兩點最短路徑走的是？|大圓的弧|緯線|直線穿過地面|0|所以飛美國會繞北邊。
+=矩陣|Matrices
+矩陣是一格一格的數字表。乘法：左邊的列乘右邊的行，再加起來；所以左邊的行數要等於右邊的列數。
+例題：[1 2; 3 4] 乘 [5; 6] ＝ [17; 39]。
+矩陣乘法一般不能交換順序。轉移矩陣可以算「這個月用 A、下個月換 B」的長期比例。
+e:Multiply rows by columns. Order matters: AB is usually not BA.
+*矩陣|matrix
+*轉移矩陣|transition matrix
+!用 2×2 的表記下兩個平台、兩種商品各賣幾件。
+?2×3 矩陣乘 3×4 矩陣，結果是？|2×4|3×3|不能乘|0|中間的 3 對上就消掉。
+?[2 0; 0 2] 乘 [3; 5] = ?|[6; 10]|[5; 7]|[3; 5]|0|每一個都放大兩倍。
+=條件機率與貝氏定理|Conditional probability and Bayes
+P(A|B)＝「已經知道 B 發生了，A 的機率」＝ P(A且B) ÷ P(B)。
+例題：某病盛行率 1%，檢查對病人 90% 陽性、對健康的人 5% 陽性。陽性的人真的有病的機率 ＝ 0.009 ÷ (0.009 ＋ 0.0495) ≈ 15.4%。比直覺低很多，因為健康的人多太多了。
+獨立事件：P(A且B) ＝ P(A)×P(B)。
+e:Given B happened, how likely is A? Rare conditions give many false positives.
+*條件機率|conditional probability
+*獨立事件|independent events
+!用 1,000 個人畫方格，把上面的例題重算一次。
+?丟兩次公正硬幣都是正面的機率？|1/4|1/2|1/3|0|互相獨立，1/2×1/2。
+?P(A且B)=0.12，P(B)=0.4，P(A∣B)=?|0.3|0.048|0.52|0|0.12÷0.4。

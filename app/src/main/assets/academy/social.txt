@@ -1,0 +1,106 @@
+#social|社會|Social Studies|compass|#F2A07E|ged|歷史、地理、公民。先抓「誰、在哪裡、為了什麼」，年代自己會排好隊。|History, geography and civics. Who, where, and what they wanted; the dates fall into line.
+##歷史|History
+=台灣史（一）原住民到清領|Taiwan 1: Indigenous peoples to the Qing
+台灣的原住民族屬南島語族，早在漢人移入前就有多個族群和部落。17 世紀荷蘭人（1624 起在南部）、西班牙人（1626–1642 在北部）來做貿易；1662 年鄭成功趕走荷蘭人；1683 年清朝打敗鄭氏，1684 年設府。
+清代前期渡海限制多，移民社會常有械鬥；開港（1860 年代）後茶、糖、樟腦外銷，經濟重心北移。1885 年建省，劉銘傳推動建設。
+e:Indigenous Austronesian peoples were here first; then came the Dutch, the Spanish, the Zheng rulers and the Qing.
+*南島語族|Austronesian peoples
+*開港|opening of the ports
+!找一個台中的舊地名，查它的意思。
+?荷蘭人主要統治台灣的哪裡？|南部|北部|東部|0|以大員（今台南）為中心。
+?清末台灣三大外銷品是？|茶、糖、樟腦|米、鹽、魚|咖啡、茶、煤|0|開港之後。
+=台灣史（二）日治到今天|Taiwan 2: Japanese rule to today
+1895 年《馬關條約》後台灣由日本統治。前期武力鎮壓與基礎調查，後來推同化、1937 年起皇民化。1921 年台灣文化協會成立，推動議會設置請願。
+1945 年戰後由國民政府接收，1947 年二二八事件，1949 年起戒嚴到 1987 年解除。1996 年第一次總統直選。
+e:Japanese rule from 1895 to 1945; martial law from 1949 to 1987; the first direct presidential election in 1996.
+*皇民化|Japanization
+*戒嚴|martial law
+!問家裡的長輩：解嚴那幾年，你在做什麼？
+?台灣解除戒嚴是哪一年？|1987|1949|1996|0|戒嚴長達 38 年。
+?1921 年推動啟蒙運動的團體？|台灣文化協會|國民黨|農會|0|蔣渭水等人參與。
+=東亞與中國史的主線|Main lines of East Asia
+看四個主題比背朝代有用：一，國家怎麼選人（世襲 → 察舉 → 科舉）；二，土地和稅；三，人往哪裡搬（永嘉、安史、靖康三次大南遷）；四，和鄰居的關係（朝貢、絲路、海上貿易）。
+近代：1840 年鴉片戰爭後開港，自強運動學器物，維新學制度，1911 年辛亥革命推翻帝制。日本 1868 年明治維新，走得比較快。
+e:Follow four threads: choosing officials, land and tax, migration, and neighbours.
+*科舉|civil service examination
+*明治維新|Meiji Restoration
+!畫一條時間線，只放五件事。
+?科舉制度主要改變了？|選官方式從看出身到考試|稅收方式|曆法|0|給平民一條路。
+?明治維新開始於？|1868|1840|1911|0|日本快速近代化。
+=世界史（一）古代到大航海|World 1: antiquity to the Age of Sail
+兩河流域有楔形文字和法典，埃及有尼羅河和來世觀。希臘城邦有民主的雛形，羅馬留下法律和道路。中世紀歐洲以教會和封建為骨架，伊斯蘭世界保存並發展了數學、醫學。
+14 世紀起義大利文藝復興重新看重人；1517 年馬丁路德開啟宗教改革；15、16 世紀大航海把世界連起來，也帶來殖民、疾病與奴隸貿易。
+e:Renaissance, Reformation and ocean voyages remade Europe, and changed everyone else's lives too, often violently.
+*文藝復興|Renaissance
+*宗教改革|Reformation
+!把「文藝復興」和你藝術史課的一張畫放在一起。
+?1517 年發生的是？|宗教改革開始|法國大革命|工業革命|0|馬丁路德的九十五條論綱。
+?羅馬留給後世影響最大的制度？|法律|種姓制度|科舉|0|很多國家的民法源頭。
+=世界史（二）革命到冷戰|World 2: revolutions to the Cold War
+啟蒙思想講理性和權利 → 1776 年美國獨立宣言、1789 年法國大革命。18 世紀後期英國工業革命：蒸汽、工廠、都市化。19 世紀民族主義與帝國主義。
+一次大戰 1914–1918，經濟大恐慌 1929，二次大戰 1939–1945，聯合國成立。之後美蘇冷戰，1989 年柏林圍牆倒、1991 年蘇聯解體。
+e:Ideas led to revolutions, steam led to factories, nationalism led to wars, and two blocs froze the world until 1991.
+*啟蒙運動|Enlightenment
+*冷戰|Cold War
+!選一個年代，想像你那時候在做什麼工作。
+?工業革命先從哪個國家開始？|英國|法國|美國|0|煤、資本、市場都有。
+?蘇聯解體是哪一年？|1991|1989|1945|0|冷戰結束。
+##地理|Geography
+=地圖、座標與地形|Maps, coordinates and landforms
+緯度量南北、經度量東西。比例尺 1：25,000 表示圖上 1 公分是實際 250 公尺。等高線越密，坡越陡；往高處凹的是谷，往低處凸的是稜。
+經度每差 15° 時差 1 小時。台灣是 UTC+8；英國冬天 UTC+0，紐約冬天 UTC−5。
+e:Close contour lines mean a steep slope. Every 15 degrees of longitude is one hour.
+*等高線|contour line
+*比例尺|scale
+!台灣晚上九點，倫敦和紐約（冬令）各是幾點？（下午一點、早上八點）
+?1：50,000 的地圖上 4 公分是？|2 公里|200 公尺|20 公里|0|4×500 公尺。
+?等高線很密的地方？|很陡|很平|是湖|0|短距離爬很多高度。
+=氣候、水與農業|Climate, water and farming
+氣候看緯度、海陸、地形、洋流。台灣冬天東北季風讓北部、東北部多雨，中南部乾；夏天西南氣流、午後雷雨和颱風。
+乾燥區靠灌溉，熱帶雨林雨水把養分洗走，土壤反而不肥。人口、水源、交通決定聚落長在哪裡。
+e:Latitude, distance from the sea, mountains and currents make climate. Rainforest soil is surprisingly poor.
+*季風|monsoon
+*洋流|ocean current
+!看天氣頁：今天的風從哪裡吹來？
+?冬天台灣哪裡比較常下雨？|東北部|台中|高雄|0|迎著東北季風。
+?熱帶雨林的土壤為什麼不肥？|大雨把養分沖走|太冷|沒有植物|0|養分都在植物身上。
+=都市、產業與全球化|Cities, industry and globalization
+產業分工：第一級取材、第二級製造、第三級服務。工業區位看原料、市場、勞工、運費和政策。
+全球化讓設計、零件、組裝在不同國家；好處是便宜、機會多，壞處是工廠外移、貧富差距、碳排。
+少子化、高齡化改變學校、住宅和勞力。
+e:Design here, parts there, assembly elsewhere. Globalization brings cheap goods and unequal gains.
+*產業外移|offshoring
+*高齡化|ageing population
+!查一件衣服的標籤，它在哪裡做的？你的客戶又在哪裡？
+?接案畫圖屬於哪一級產業？|第三級|第一級|第二級|0|服務業。
+?工廠搬到工資低的國家叫？|產業外移|都市更新|逆都市化|0|全球分工的一種。
+##公民|Civics
+=政府、憲法與權利|Government, constitution and rights
+憲法最高，法律不能牴觸憲法，命令不能牴觸法律。台灣中央是五院：行政、立法、司法、考試、監察；總統由人民直選。
+基本權利可以限制，但要用法律、有正當目的、而且不能過度（比例原則）。
+e:The constitution comes first. Rights can be limited only by law, for a good reason, and no more than needed.
+*比例原則|principle of proportionality
+*權力分立|separation of powers
+!找一則和權利有關的新聞，寫下「誰的什麼權利」。
+?位階最高的是？|憲法|法律|命令|0|違憲就無效。
+?制定法律的是？|立法院|行政院|司法院|0|行政院負責執行。
+=生活中的法律|Law in daily life
+民法管人和人：契約、損害賠償、繼承。刑法管犯罪和刑罰，講罪刑法定。行政法管人民和政府。
+契約只要雙方意思一致就成立，不一定要寫下來——但寫下來才好證明。所以接案一定留文字紀錄。
+著作權在完成那一刻自動產生，不用登記；賣原圖不等於賣著作權。
+e:A contract needs agreement, not paper, but paper proves it. Copyright starts the moment you make the work.
+*契約|contract
+*著作權|copyright
+!翻一則和客戶的對話：價格、期限、用途都有寫下來嗎？
+?著作權什麼時候產生？|作品完成時|登記後|公開發表後|0|自動保護。
+?口頭答應的委託？|契約可能成立，但難證明|一定無效|只能找警察|0|留下文字最好。
+=市場與社會|Markets and society
+價格由供給和需求決定。公共財（路燈）不排他、不耗盡，市場不愛做，由政府提供。外部成本（污染）要讓製造的人付。
+社會化讓我們學會規則；多元文化不是「容忍」，是承認每一種生活方式都有位置。性別平等：法律與制度要讓不同性別的人都能安全地活。
+媒體識讀：看來源、日期、證據、誰得利。
+e:Prices balance supply and demand. For any news: who says so, when, with what proof, and who gains?
+*公共財|public good
+*媒體識讀|media literacy
+!拿一則轉傳訊息，查一次原始來源。
+?路燈屬於？|公共財|私有財|奢侈品|0|不能只照一個人。
+?看到驚人的消息，第一步？|查來源和日期|先轉傳|看留言|0|舊聞常常被當新聞。

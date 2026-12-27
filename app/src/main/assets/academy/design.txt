@@ -1,0 +1,79 @@
+#design|設計|Design Studio|grid|#8B9DF2|art|把圖變成別人看得懂、想要、買得下手的東西。題目都用你自己的角色和物種。|Turn drawings into something people understand and want. Your own characters are the coursework.
+##基礎|Fundamentals
+=設計四原則|Contrast, repetition, alignment, proximity
+對比：要不一樣就明顯不一樣。重複：同樣的顏色、圓角、字級一直出現，就有一致性。對齊：每樣東西都和別的東西有一條看不見的線。親密：有關係的靠近，沒關係的分開。
+拿到一張亂的圖，先移動、再刪除，最後才加東西。
+e:Contrast, repetition, alignment, proximity. Move first, remove second, add last.
+*對齊|alignment
+*留白|white space
+!把上一張販售圖截圖，畫出對齊線，看看有幾條。
+?價格離商品很遠會怎樣？|看不出是誰的價格|更有質感|沒差|0|違反親密原則。
+?改善雜亂版面先做？|移動與刪減|加邊框|加貼紙|0|先少再多。
+=字體與層級|Type and hierarchy
+一張圖最多兩種字體。層級靠大小、粗細、顏色拉開：標題至少是內文的 1.6 倍。手機上內文不要小於畫面寬度的 3%。
+中文行距約字級的 1.6 到 1.8 倍；不要把字壓在花花的圖上，要就加一塊底。
+字體有授權：商用前看清楚，開放字型（OFL）最安心。
+e:Two typefaces at most. Make the title clearly bigger. Check the font licence before you sell.
+*層級|hierarchy
+*行距|leading
+!把販售圖縮到 3 公分寬，還看得到價格嗎？
+?三個層級都差不多大時？|不知道先看哪裡|更平衡|更專業|0|沒有層級。
+?「個人使用免費」的字型用在販售圖？|要先買商用授權|可以|標作者就可以|0|販售是商業用途。
+=配色與品牌色|Colour for a brand|lilies
+先選一個主色、一個中性底色、一個重點色。重點色只給「要點、要看」的東西。
+文字和底色的對比要夠：淺色字放在淺色底，太陽下就看不見了。
+從一張喜歡的畫吸 5 個顏色，就是一組現成的配色。
+e:One main, one neutral, one accent. Save the accent for what you want people to press.
+*重點色|accent colour
+*對比度|contrast ratio
+!從莫內的睡蓮吸 5 個顏色，配一張頭貼背景。
+?重點色應該？|用得少、放在關鍵處|鋪滿背景|每個字都用|0|稀少才會醒目。
+?淺黃字放白底的問題是？|對比不夠|太貴|不流行|0|看不清楚。
+##角色與物種|Characters and species
+=剪影、形狀、辨識度|Silhouette and shape language
+把角色塗黑，還認得出來就成功一半。主要形狀佔 70%，次要 25%，小重點 5%。
+形狀說性格：圓＝親切、方＝可靠、尖＝危險或敏捷。一個角色選一種主形狀，再放一點相反的製造意外。
+e:Fill it black. If you still know who it is, the design works. Big, medium, small shapes.
+*剪影|silhouette
+*形狀語言|shape language
+!限制三種形狀設計一個角色，塗黑傳給朋友猜職業。
+?剪影測試是在看？|不靠細節認不認得出來|上色好不好|線順不順|0|遠看的第一印象。
+?可靠的守衛適合的主形狀？|方形|細長三角|水滴|0|穩重。
+=主題、減法與變體|Theme, subtraction, variation
+一個角色一句話：「在圖書館打瞌睡的燈籠魚」。每個元素都要回答這句話，答不出來就刪。
+同一個物種做變體：先列出「一定要有」的三個核心特徵，其他都能變——毛色、耳形、配件、性格。這樣一批看起來才是一家人。
+e:One sentence per character. Keep three core traits fixed and vary everything else.
+*核心特徵|core traits
+*變體|variant
+!替你的物種寫三個核心特徵，再畫三隻不同個性的。
+?元素太多時怎麼選？|留下能回答主題的|留最貴的|留最花時間的|0|主題是篩子。
+?一批設計像一家人是因為？|核心特徵固定|顏色都一樣|都很可愛|0|固定的少，變的才明顯。
+=從自然找靈感|Finding ideas in nature
+拿一樣自然物，問它三件事：它的形狀怎麼長的、怎麼活的、摸起來怎樣。香菇的傘褶可以變裙擺，苔蘚的分層可以變披肩。
+不要直接貼上去：轉換成衣服的結構、毛的走向或動作習慣，才會有自己的味道。參考別人的設計只學方法，不搬圖。
+e:Ask how it grows, how it lives, how it feels. Translate, don't paste.
+*轉化|translation of an idea
+*參考|reference
+!出門撿或拍一樣東西，把它變成一件配件，寫出你轉換了什麼。
+?比較成熟的做法？|把葉脈變成披風的骨架|在頭上放一片葉子|照抄別人的葉子角色|0|轉成結構。
+?參考資料應該？|記下來源，學方法|直接描圖|不要告訴別人|0|誠實也保護自己。
+##作品變商品|From art to product
+=設定圖、三視圖、販售圖|Reference sheets and sales images
+設定圖給買家照著畫：正面、背面、必要時側面，色票標色碼，寫清楚「耳朵內側粉色」「尾巴比身體長」。三視圖的高度要用橫線對齊。
+販售圖給人決定買不買：大圖清楚、編號、價格或起標、加價單位、結標時間、使用範圍、浮水印。
+e:A reference sheet lets others draw it right. A sales image lets them decide fast.
+*設定圖|reference sheet
+*三視圖|turnaround
+!檢查一張販售圖：編號、價格、時間、範圍四樣都有嗎？
+?三視圖最重要的是？|各部位高度對齊|背景漂亮|姿勢帥|0|用橫線檢查。
+?哪一樣不該漏掉？|使用範圍|今天的心情|畫了幾天|0|避免之後爭議。
+=作品集與個人品牌|Portfolio and identity
+作品集放你「還想再接」的那種，不是全部。10 到 15 張，最強的放第一張和最後一張。
+個人品牌＝別人怎麼形容你。選三個形容詞，拿來檢查頭貼、簡介、貼文語氣有沒有說同一件事。
+英文自介三句就好：做什麼、什麼風格、怎麼聯絡。
+e:Show what you want more of. Pick three words and make everything agree with them.
+*作品集|portfolio
+*個人品牌|personal brand
+!寫三個形容詞，再改一句社群簡介。
+?作品集應該優先放？|想再接到的類型|所有練習|最早的作品|0|會吸引一樣的案子。
+?第一張放？|最強的一張|最新的一張|隨便|0|很多人只看第一張。

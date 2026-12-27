@@ -1,0 +1,88 @@
+#business|經濟與商業|Economics & Business|chart|#77A35B|biz|用賣角色設計這件事，看懂市場怎麼運作。|Understand markets through the thing you already sell.
+##經濟學|Economics
+=機會成本與取捨|Opportunity cost
+做一件事的真正成本，是你放棄的那個最好選擇。接一件 900 元、花 6 小時的案子，如果同樣時間能畫一張賣 1,800 的設計，它的機會成本就是 1,800。
+沉沒成本是已經花掉、拿不回來的：畫了一半發現方向錯了，問「接下來怎麼做最好」，不要問「已經花這麼久了怎麼辦」。
+e:The real cost is the best thing you gave up. Ignore sunk costs; ask what's best from here.
+*機會成本|opportunity cost
+*沉沒成本|sunk cost
+!想一件你因為「都做這麼久了」而沒放下的事。
+?沉沒成本應該？|不影響接下來的決定|一定要撈回來|加倍投入|0|已經過去了。
+?休息的機會成本？|有，但休息也產生價值|沒有意義|無限大|0|身體也是資產。
+=供給與需求|Supply and demand
+價格上漲，想買的人變少、想賣的人變多；兩條線的交點是均衡。同一批出太多張，等於自己把供給往右推，價格就會掉。
+需求移動的原因：流行、節日、收入、替代品。萬聖節前黑貓好賣，不是因為你畫得比較好，是需求往右移。
+e:Release too many at once and you push down your own price. Holidays shift demand.
+*均衡價格|equilibrium price
+*替代品|substitute
+!看日曆：下個月有什麼節日會讓某種角色更好賣？
+?一次放 20 張同類型設計，單價通常會？|下降|上升|不變|0|供給增加。
+?手搖飲漲價，咖啡賣更多，因為兩者是？|替代品|互補品|沒關係|0|可以互換。
+=彈性與定價|Elasticity
+漲價 10%、賣量只少 5%，叫缺乏彈性，漲價反而賺更多。越獨特、越少替代的東西，彈性越小——這就是風格值錢的原因。
+競標是讓買家自己說出願付價格；固定價適合價值清楚、想快速賣掉的。兩種混用最能摸清客群。
+e:Unique things can cost more and still sell. Auctions reveal what people will pay; fixed prices move faster.
+*需求彈性|price elasticity of demand
+*願付價格|willingness to pay
+!同一種作品，一件競標、一件固定價，比較結果。
+?哪種商品彈性最小？|獨一無二的角色設計|白開水品牌|路邊同款吊飾|0|沒有替代。
+?漲價後總收入增加，表示需求？|缺乏彈性|很有彈性|消失了|0|量減得比價漲得少。
+=市場結構與賽局|Market types and games
+完全競爭：大家賣一樣的，只能比價。獨占性競爭：東西類似但各有特色——插畫市場就是這種，靠差異化。
+賽局：你降價，別人也降，最後大家都更累（囚犯困境）。比較好的策略是讓別人很難拿你來比價：獨家物種、故事、穩定的服務。
+e:Illustration is monopolistic competition: compete on being different, not on being cheaper.
+*差異化|differentiation
+*囚犯困境|prisoner's dilemma
+!寫三個別人很難照抄你的地方。
+?插畫市場最接近？|獨占性競爭|完全競爭|獨占|0|類似但各有特色。
+?全部人一起削價的結果？|大家都更差|第一個贏到最後|客人變多一倍|0|囚犯困境。
+=總體經濟怎麼影響你|The big picture
+GDP 是一國一段時間生產的東西總值；通膨看物價；央行升息，借錢變貴、花錢變慢，娛樂消費先縮。
+匯率：1 美元從 31 變 33 台幣，收美元的你同樣 60 美元多了 120 台幣；但買國外軟體變貴。
+新聞出來先問：這會改變我的客人的錢包，還是我的成本？
+e:When rates rise, people cut fun first. A weaker Taiwan dollar helps you if you're paid in US dollars.
+*國內生產毛額|GDP
+*匯率|exchange rate
+!查今天美元兌台幣，算 60 美元的案子值多少。
+?台幣貶值時，收美元的創作者？|換回更多台幣|換回更少|沒差|0|同樣美元，多一點台幣。
+?升息通常會讓消費？|變慢|變快|不變|0|借錢和分期變貴。
+##商業|Business
+=誰是你的客人|Who is it for
+不要說「喜歡獸設的人」，說出一個人：「二十幾歲、有自己的角色、怕被嫌煩所以常只按讚」。知道他怕什麼，你的說明就知道怎麼寫。
+價值主張一句話：我幫＿＿，用＿＿，得到＿＿。例：我幫害羞的 OC 創作者，用溫和的流程，拿到一張可以給別人照著畫的設定圖。
+e:Describe one real person. I help ___ do ___ by ___.
+*目標客群|target audience
+*價值主張|value proposition
+!寫你的價值主張，貼在接案頁最上面。
+?哪一個客群描述最有用？|有角色但不敢開口問價的人|所有人|18 到 65 歲|0|知道他卡在哪。
+?價值主張要說的是？|對方得到什麼|你多努力|你的學歷|0|站在買的人那邊。
+=產品組合與價格階梯|Offers and a price ladder
+三層：入門（Q 版或小卡）讓人第一次買；主力（全身角色）賺大部分的錢；高階（設定圖、物種）給熟客。
+加購比降價好：多一套服裝、多一個表情，工時少、價值高。
+不要同時開五種服務：每多一種，就多一份說明、一套流程、一種出錯方式。
+e:Small, main and premium. Offer add-ons instead of discounts. Fewer services, done well.
+*價格錨定|price anchoring
+*加購|add-on
+!畫出你的三層階梯，各寫一個價格。
+?比起打折，更建議？|加購小東西|送原檔|延長工時|0|不傷定價。
+?高階方案的另一個好處？|讓主力方案看起來合理|一定賣光|不用做|0|錨定效果。
+=行銷與社群|Marketing without noise
+漏斗：看見 → 有興趣 → 相信 → 買 → 回來。貼文先決定是給哪一層的：剪影遊戲給「看見」，製作過程給「相信」，規則和價格給「買」。
+一次只測一樣：同一張圖，換發文時間；下次同時間，換開頭第一句。看詢問數，不只看讚。
+留住一位舊客人，比找一位新的便宜很多：交件後一週問一聲、給預告名單。
+e:Every post serves one step: seen, curious, trusting, buying, returning. Test one thing at a time.
+*行銷漏斗|marketing funnel
+*轉換率|conversion rate
+!看最近三則貼文，標出各是給漏斗哪一層。
+?讚很多但沒人詢問，問題多半在？|沒有清楚的下一步|畫不好|追蹤太少|0|告訴人家怎麼買。
+?測試時一次改幾樣？|1 樣|3 樣|全部|0|才知道是誰的功勞。
+=契約、授權與溝通|Contracts and boundaries
+開工前用文字確認六件事：內容、用途、價格、期限、修改次數、退款。對方回「好」並付款，就有紀錄了。
+授權分開看：誰、用在哪、多久、能不能改、能不能轉給別人。「買斷」一定要寫清楚是不是包含著作財產權。
+難開口的話先寫成範本：加價、拒絕、催款、延期。壓力大時複製貼上就好。
+e:Agree in writing on six things before you start. Templates speak for you when you can't.
+*授權|licence
+*著作財產權|economic rights
+!把六件事做成一則可以直接貼的訊息。
+?客人說「幫我多改幾次就好」？|引用說好的次數，另外報價|免費改到滿意|不理他|0|規則保護兩邊。
+?賣出角色設計後，著作權？|沒寫轉讓就還在作者|自動給買家|消失|0|要有文字。

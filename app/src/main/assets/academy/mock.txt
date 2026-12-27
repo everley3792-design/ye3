@@ -1,0 +1,138 @@
+#toefl1|TOEFL practice A|toefl
+@read|20
+words|Fungi are not {plants}, although people often place them {beside} vegetables in a shop. They cannot make their own {food} from sunlight. Instead, they {release} chemicals that break down dead {material} and then absorb the {nutrients}. In a forest, this work is {essential}, because without fungi the fallen {leaves} would simply pile up.
+daily|NOTICE. The art building will close at 6 p.m. from Monday, 11 January, while the heating system is replaced. Students who need studio space in the evening may book a room in the library's lower level. Bring your own paper; wet paint is not allowed there. Normal hours return on 25 January.
+?Why is the building closing early?|The heating is being replaced|The library needs space|There is an exam|0|第一句就說了。
+?What can students NOT do in the library?|Paint with wet paint|Use paper|Book a room|0|wet paint is not allowed。
+passage|The colour blue|For most of human history, blue was rare. Few plants or animals produce a true blue pigment; the wings of many butterflies look blue only because their tiny structures scatter light. Ancient Egyptians solved the problem by heating sand, copper and lime to make what is often called the first synthetic pigment. European painters of the Middle Ages relied on ultramarine, ground from a stone mined in what is now Afghanistan. It was so expensive that contracts sometimes stated exactly how much of it an artist had to use, and it was usually saved for the robes of the Virgin Mary. The situation changed in the early eighteenth century, when a Berlin colour maker produced Prussian blue, apparently by accident. It was cheap, strong and stable. Within a century it had reached Japan, where print designers used it for deep skies and seas. A colour once reserved for the sacred had become a colour for everyone.
+?What is the main idea?|Blue moved from rare and sacred to widely available|Butterflies make the best pigment|Egyptian painting was superior|0|從稀有到人人可用。
+?Why do some butterfly wings look blue?|Their structure scatters light|They eat blue plants|They contain copper|0|結構色。
+?The word "stable" is closest to…|unlikely to change|heavy|expensive|0|不容易變色。
+?What can be inferred about contracts for paintings?|Buyers worried that artists might use less ultramarine|Artists hated blue|Blue was illegal|0|所以要寫明用量。
+?Prussian blue was discovered…|apparently by accident|in Japan|by monks|0|by accident。
+@hear|15
+resp|Did you manage to finish the reading for tomorrow?|Most of it. I still have the last chapter.|Yes, it's on the second floor.|Tomorrow is Friday.|0|回答完成多少。
+resp|Would you mind if I opened the window?|Not at all, go ahead.|It was closed yesterday.|Yes, I like windows.|0|Not at all＝不介意。
+resp|I thought the exhibition was free.|It is, but only on Wednesdays.|She painted it herself.|I'll take two, please.|0|補充條件。
+conv|Woman: Hi, I'd like to change my workshop. I signed up for ceramics, but it clashes with my job.%Man: Let me see. Ceramics on Tuesday afternoon. We do have printmaking on Friday mornings.%Woman: Friday mornings would work. Do I need to buy materials?%Man: Just an apron. Everything else is included, but you'll have to pay a ten-dollar transfer fee.%Woman: That's fine. Can I pay it at the first class?%Man: I'm afraid it has to be today, or we can't hold the place.
+?Why does the woman want to change?|The time conflicts with her work|She dislikes ceramics|It is too expensive|0|clashes with my job。
+?What must she do today?|Pay the transfer fee|Buy an apron|Meet the teacher|0|今天要付才能保留。
+talk|Today I want to look at why some memories feel so strong. When something emotional happens, a small part of the brain called the amygdala tells the hippocampus to pay attention. So the event is stored in more detail. That sounds like a good thing, and often it is. But here's the surprise. Vivid memories are not always accurate ones. In several studies, people described exactly where they were when they heard shocking news, and a few years later, many of the details had changed, although their confidence had not. So confidence and accuracy are two separate things. For writers, artists, or indeed witnesses in court, that is worth remembering.
+?What is the talk mainly about?|Why strong memories may still be wrong|How to study faster|The history of courts|0|生動不等於正確。
+?What did the studies show?|Details changed but confidence stayed high|People forgot everything|Confidence fell quickly|0|although their confidence had not。
+@write|20
+build|I was wondering whether the library would be open on Sunday.
+build|The sketch that she finished last night is still wet.
+build|Not only did he forget the date, but he also lost the ticket.
+email|You are taking a printmaking class. You were ill last week and missed the lesson on etching.|Explain why you missed the class;Ask what you should prepare;Suggest a time to see the teacher
+disc|Professor Lin: Many schools now let students use digital tools for every art project. Should beginners be required to learn traditional materials first?|Mark: I think so. Paint and paper force you to slow down and plan.|Dana: I disagree. Most jobs are digital, so beginners should start there.
+@speak|10
+repeat|The studio opens at nine.
+repeat|Please leave your bags by the door.
+repeat|The blue paint is on the second shelf.
+repeat|You can borrow brushes, but not the large ones.
+repeat|If the printer stops, press the green button twice.
+repeat|Students who arrive late should wait until the break.
+repeat|The exhibition has been moved to the hall because of the rain.
+inter|Tell me about a place where you like to draw or read. What is it like?
+inter|How has the way you learn new things changed over the last few years?
+inter|Some people say artists should share their work for free online. What do you think, and why?
+inter|If your city gave you money for one creative project, what would you make and who would it help?
+
+#toefl2|TOEFL practice B|toefl
+@read|20
+words|A city at night is rarely {silent}. Trains, fans and distant {traffic} create a low background hum that most residents {ignore}. Birds, however, do not. In several cities, songbirds have {begun} to sing at a higher {pitch}, so that their calls are not {hidden} by engines. Some now sing {before} dawn, when the streets are {quieter}.
+daily|From: Harbour Books. Hi! The novel you ordered has arrived. We'll keep it behind the counter for seven days. If you can't come in, reply to this message and we'll post it to you for NT$80. We're closed on Tuesdays.
+?What should a customer do to have the book posted?|Reply to the message|Visit on Tuesday|Pay at the counter|0|reply to this message。
+?How long will the book be kept?|One week|Eighty days|Until Tuesday|0|seven days。
+passage|The cost of free samples|Giving something away can be surprisingly profitable. In one well-known type of experiment, shoppers who accept a small free sample are more likely to buy the product, even when they do not particularly enjoy it. Psychologists explain this with the idea of reciprocity: people feel uncomfortable receiving without giving something back. The effect is strongest when the gift is unexpected and personal. A handwritten note, for example, can work better than a larger but obviously commercial discount. There are limits. If customers suspect that kindness is only a technique, the feeling reverses, and they may avoid the seller altogether. Reciprocity, in other words, depends on trust. For a small business, the practical lesson is not to give away more, but to give more thoughtfully.
+?What is reciprocity in this passage?|The wish to give something back|A type of discount|A shop design|0|禮尚往來。
+?When does the effect reverse?|When kindness looks like a trick|When the gift is personal|When the sample is small|0|懷疑動機。
+?The author would most likely suggest…|a short personal thank-you note|a 50% discount for everyone|no gifts at all|0|用心比大方重要。
+?"altogether" is closest to…|completely|together|suddenly|0|完全。
+@hear|15
+resp|How did your presentation go?|Better than I expected, actually.|It goes to the station.|At ten thirty.|0|表現如何。
+resp|You couldn't lend me a pen, could you?|Sure, here you are.|I couldn't sleep.|It's a nice pen case.|0|請求。
+resp|Hasn't the rain stopped yet?|Not yet, but it's getting lighter.|I'll stop there.|Yes, on the train.|0|雨變小。
+conv|Man: Professor, I'm struggling with my essay topic. I chose women painters of the nineteenth century, but there's too much.%Woman: That's a good problem to have. Could you choose one restriction they faced, and follow it?%Man: Like not being allowed in life-drawing classes?%Woman: Exactly. Then look at how it changed what they painted.%Man: So I'd focus on interiors and family scenes.%Woman: Yes, and use two artists, not ten. Send me one paragraph by Thursday.
+?What is the student's problem?|His topic is too broad|He has no sources|He dislikes painting|0|there's too much。
+?What does the professor suggest?|Follow one restriction with two artists|Choose ten artists|Change to the twentieth century|0|縮小範圍。
+talk|Let's talk about price anchors. Suppose a café sells a small coffee for sixty and a large one for ninety. Sales are balanced. Then the owner adds an extra-large at one hundred and fifty. Hardly anyone buys it, yet the large suddenly becomes the favourite. Why? Because we don't judge prices on their own; we compare. The expensive option acts as an anchor and makes the middle one look sensible. Designers and artists can use this honestly by offering a premium version that some people truly want. The important word is honestly. If the premium option exists only to confuse, customers eventually notice.
+?What is an anchor in this talk?|A price that changes how others look|A heavy cup|A type of coffee|0|參考點。
+?What does the speaker warn against?|Options that exist only to confuse|Selling coffee|Low prices|0|不誠實。
+@write|20
+build|Had I known about the concert, I would have booked a ticket.
+build|What surprised me most was how quiet the museum felt.
+build|She has been working on the same painting since October.
+email|You bought a second-hand drawing tablet online. It arrived, but the pen is missing.|Describe the problem;Say what you would like the seller to do;Ask when you can expect a reply
+disc|Professor Okoye: Some universities are replacing final exams with projects. Is this a better way to measure learning?|Priya: Yes. Projects show what students can really do.|Tom: I'm not sure. Exams are fairer because everyone gets the same questions.
+@speak|10
+repeat|Class starts in five minutes.
+repeat|The map is on the back of the ticket.
+repeat|Turn left after the old post office.
+repeat|We need two more chairs for the guests.
+repeat|The guide will meet you beside the fountain.
+repeat|If you feel tired, there is a quiet room upstairs.
+repeat|Anyone who wants a certificate should sign the list before leaving.
+inter|What do you usually do in the hour before you go to sleep?
+inter|Describe a time you changed your mind about something.
+inter|Do you think people should turn a hobby into a job? Why or why not?
+inter|How might schools help students who learn better on their own?
+
+#ielts1|IELTS practice A|ielts
+@read|20
+passage|Night markets|A. Night markets are often described as ancient traditions, yet the form that visitors photograph today is relatively recent. In Taiwan, many grew around temples, where evening festivals drew crowds, and expanded rapidly from the 1950s as people moved to cities for factory work. Long shifts left little time to cook, and cheap, quick food met a clear need.%B. Their economics are unusual. A stall needs little money to open, so it has long been a way into business for people without savings or qualifications. The same low barrier, however, means fierce competition: a successful snack may be copied by a dozen neighbours within a month.%C. Planners once saw the markets as untidy obstacles to traffic. Since the 1980s, attitudes have shifted, and several cities now promote them as attractions. This has brought better lighting and rubbish collection, but also higher rents. Some long-standing vendors report that they can no longer afford the places they helped to make famous.
+tfng|Taiwan's night markets have existed in their present form for many centuries.|1|文中說 relatively recent，所以是 False。
+tfng|Factory work was one reason the markets grew.|0|A 段：long shifts left little time to cook。
+tfng|Most stall owners have a university degree.|2|沒有提到比例，Not Given。
+tfng|Popular dishes are quickly imitated.|0|B 段：copied within a month。
+tfng|Improvements have caused difficulties for some vendors.|0|C 段：higher rents。
+tfng|Rents are controlled by the national government.|2|沒有提到。
+@hear|10
+form|Student club booking%Woman: Room bookings, good morning.%Man: Hi, I'd like to book a room for the drawing club. My name's Harlow. That's H-A-R-L-O-W.%Woman: And which day?%Man: Wednesday, from half past four.%Woman: How many people?%Man: Usually twelve, but let's say fifteen.%Woman: Room six has space for fifteen. Do you need anything?%Man: Just a projector, please.%Woman: That's a deposit of twenty pounds.
+blank|Name of student|Harlow
+blank|Day|Wednesday
+blank|Time|4:30;half past four;4.30;430
+blank|Number of people|15;fifteen
+blank|Equipment|projector;a projector
+blank|Deposit (£)|20;twenty
+@write|60
+chart|Hours per week spent on three activities by students in one school|2016,2021,2026|Reading books:6,4,5|Watching video:9,15,18|Drawing or music:4,5,7
+task2|Some people believe that schools should teach every student how to manage money. Others think this is the responsibility of parents. Discuss both views and give your own opinion.
+@speak|14
+part1|Let's talk about where you live. Do you live in a house or an apartment?
+part1|What do you like most about your neighbourhood?
+part1|How often do you listen to music? When?
+part2|Describe a skill you taught yourself.|what the skill was;how you learned it;what was difficult;and explain why it matters to you
+part3|Why do some people prefer learning alone?
+part3|Is formal education becoming less important?
+part3|How might technology change the way people prove their skills?
+
+#ielts2|IELTS practice B|ielts
+@read|20
+passage|Moss|A. Moss has no true roots. It takes in water directly through its leaves, which are usually only one cell thick, and it can dry out almost completely and then revive within minutes of rain. This ability explains why it survives on bare rock and city walls, where few other plants can.%B. Because it absorbs whatever falls on it, moss is a useful record of air quality. Since the 1960s, scientists have collected samples to map heavy metals across Europe, a method far cheaper than building monitoring stations. The results have sometimes embarrassed industries whose own reports looked much cleaner.%C. In Japan, moss has long been valued in temple gardens as a sign of age and calm. Gardeners remove fallen leaves by hand, since rakes can tear the surface. Interest elsewhere is growing, and moss is now sold as a low-maintenance alternative to grass, although experts point out that it dislikes heavy foot traffic.
+tfng|Moss absorbs water mainly through its roots.|1|A 段：no true roots。
+tfng|Moss can recover quickly after drying.|0|revive within minutes。
+tfng|Studying moss costs more than monitoring stations.|1|far cheaper，所以 False。
+tfng|Companies' reports always agreed with the moss data.|1|sometimes embarrassed industries。
+tfng|Moss gardens were first created in Kyoto.|2|沒有提到地點。
+tfng|Moss is unsuitable for places where many people walk.|0|dislikes heavy foot traffic。
+@hear|10
+form|Guided walk%Man: Thank you for calling Fern Valley. How can I help?%Woman: I'd like to join the morning walk on the ninth of March.%Man: Lovely. It starts at seven fifteen from the old mill.%Woman: How long is it?%Man: About three kilometres, so roughly two hours.%Woman: Is there anything I should bring?%Man: Waterproof boots, please. And it's eight pounds each, free for under-twelves.%Woman: Perfect. It's Mrs Bryce, B-R-Y-C-E.
+blank|Date|9 March;9th March;March 9;ninth of March;9
+blank|Start time|7:15;7.15;715;seven fifteen
+blank|Meeting place|old mill;the old mill;mill
+blank|Distance (km)|3;three
+blank|Bring|boots;waterproof boots
+blank|Surname|Bryce
+@write|60
+chart|Percentage of visitors to a museum by reason for visiting|2010,2018,2026|A special exhibition:42,38,30|School visit:28,22,17|Café, shop or events:10,20,33
+task2|In many countries, more people are choosing to work for themselves instead of for a company. Do the advantages of this development outweigh the disadvantages?
+@speak|14
+part1|Do you enjoy spending time outdoors?
+part1|What kind of weather do you find difficult?
+part1|Do you prefer to plan things or decide at the last moment?
+part2|Describe a work of art you find interesting.|what it is;where you saw it;what it looks like;and explain why it interests you
+part3|Should museums be free?
+part3|How has the internet changed the way people experience art?
+part3|Do you think everyone can learn to be creative?

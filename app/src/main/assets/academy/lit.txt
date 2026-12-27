@@ -1,0 +1,83 @@
+#lit|English Literature|English Literature|book|#C48D3F|eng|讀真的文學。每課一段公版作品的背景、手法和一個可以馬上寫的題目，全書在圖書館可以下載。|Real books. Context, craft and something to write. Download the full texts from the library.
+##Stories|Stories
+=Pride and Prejudice：諷刺的聲音|Irony in Austen|lib:1342
+珍‧奧斯汀的敘述者常常「說反話」：第一句像在說真理，其實在笑急著嫁女兒的鄰居。讀的時候問：是誰這樣想？作者同意嗎？
+自由間接引語（free indirect style）把角色的想法混進敘述裡，不加「她想」。
+閱讀目標：第 1 到 3 章。找出三個在開玩笑的句子。
+e:Austen's narrator says one thing and means another. Ask whose opinion a sentence really is.
+*irony|諷刺
+*free indirect style|自由間接引語
+!Write three sentences about your day in a voice that is quietly making fun of it.
+?In irony, the writer…|means something different from the words|makes a spelling mistake|describes the weather|0|字面和意思不同。
+?Whose point of view does free indirect style slip into?|the character's|the reader's|the publisher's|0|不寫 she thought。
+=Alice：荒謬的邏輯|Nonsense and logic|lib:11
+仙境裡每個人都「照規則」講話，只是規則很奇怪。荒謬文學靠的是語言的雙關和太認真的邏輯。
+注意 Carroll 怎麼用 tale／tail 這種同音字。讀到不懂的雙關時，把它唸出來。
+閱讀目標：第 7 章 A Mad Tea-Party。
+e:Nonsense works because everyone is so serious about the wrong rules. Read puns aloud.
+*pun|雙關
+*absurd|荒謬的
+!Invent one silly rule for a tea party and let two characters argue about it.
+?A pun plays with…|words that sound alike|numbers|maps|0|同音或多義。
+?Nonsense stories feel funny because the logic is…|strict but strange|missing entirely|scientific|0|很認真的奇怪。
+=Frankenstein：框架敘事|A story inside a story|lib:84
+瑪麗‧雪萊十八歲開始寫。故事套了三層：船長的信、科學家的話、造物自己的話。每一層都讓你重新決定要同情誰。
+主題：創造者對被創造的東西有什麼責任？做 OC 的人也可以想一想。
+閱讀目標：第 5 章，和「造物」第一次開口的第 11 章。
+e:Three narrators, one inside another. Who deserves our sympathy, and does it change?
+*frame narrative|框架敘事
+*creature|造物
+!Write a short letter from one of your characters to you, their maker.
+?How many main narrators are there?|three|one|ten|0|Walton、Victor、Creature。
+?The novel asks about the duty of a…|creator|sailor|teacher|0|造了就要負責。
+=Sherlock Holmes：線索怎麼藏|How clues are hidden|lib:1661
+短篇偵探的結構：客戶上門 → 奇怪的細節 → 實地看 → 解釋。華生的作用是「比我們慢半拍」，讓讀者不會覺得自己笨。
+觀察句型：You have been…, I perceive.
+閱讀目標：The Red-Headed League。
+e:Watson is there to be half a step behind us. Plant the clue early and make it look boring.
+*clue|線索
+*narrator|敘述者
+!Describe a room so that the reader can guess who lives there. Don't tell us.
+?Why does Doyle use Watson as narrator?|he can be surprised for us|he solves the case|he is the criminal|0|替讀者問問題。
+?A good clue is placed…|early and quietly|on the last line|in the title only|0|藏在平常裡。
+=Dracula 與哥德文學|Gothic mood|lib:345
+哥德的元素：老房子、天氣、祕密、過去不肯過去。全書用日記、信、剪報拼起來（書信體），所以每個人都只知道一部分。
+氣氛靠感官：聲音、溫度、味道，比「很可怕」有用。
+閱讀目標：第 1、2 章。
+e:Old houses, bad weather, a past that won't stay past. Build mood with the senses.
+*Gothic|哥德的
+*epistolary|書信體的
+!Write five lines of diary set in a building that seems to be listening.
+?An epistolary novel is told through…|letters and documents|pictures|songs|0|日記、信件、電報。
+?Which line builds more mood?|The stairs were warm, as if someone had just sat there.|It was very scary.|The house was old.|0|感官細節。
+##Poems and plays|Poems and plays
+=詩怎麼讀：狄金生與濟慈|How to read a poem
+第一遍唸出聲音，第二遍找動作，第三遍才問意思。注意停在哪裡：行尾不一定是句尾（跨行 enjambment）。
+狄金生（1830–1886）愛用破折號和大寫；濟慈（1795–1821）用五感堆出豐盛的畫面。兩人的詩都是公版，圖書館可下載。
+英詩的基本拍子是抑揚（da-DUM）；五個一行叫 iambic pentameter。
+e:Read it aloud, find the actions, then ask what it means. A line can end before the sentence does.
+*enjambment|跨行
+*iambic pentameter|抑揚五步格
+!Write a four-line poem. End at least one line in the middle of a sentence.
+?An iamb sounds like…|da-DUM|DUM-da|DUM-DUM|0|輕重。
+?Enjambment means the sentence…|runs past the end of the line|rhymes|stops at every line|0|一行裝不下。
+=莎士比亞：讀懂一段獨白|Unlocking Shakespeare|lib:1513
+三個鑰匙：thou/thee ＝ you；-eth/-est 是動詞結尾；語序常常倒過來。先找動詞，再找「誰」。
+《羅密歐與茱麗葉》開場詩就告訴你結局：懸疑不在會不會死，在怎麼走到那裡。
+閱讀目標：第 2 幕第 2 場（陽台）。「wherefore」是「為什麼」，不是「在哪裡」。
+e:Find the verb, then the subject. "Wherefore" means why, not where.
+*soliloquy|獨白
+*prologue|開場詩
+!Rewrite two lines of the balcony scene as text messages.
+?"Wherefore art thou Romeo?" asks…|why he is called Romeo|where he is|when he will come|0|問的是名字。
+?"Thou" means…|you|they|though|0|單數、親近。
+=比較閱讀與短論文|Comparing two texts
+IB、AP 式的比較不是「A 說這個、B 說那個」，而是一條主張：Both texts use ___, but while A ___, B ___.
+每段：主張 → 短短一句引文 → 分析「這個字」為什麼重要 → 接回主張。引文越短越好。
+試試比較兩個造物主：Victor Frankenstein 和仙境裡的王后。
+e:One claim, one short quotation, then explain a single word. Always return to the claim.
+*thesis|論點
+*evidence|證據
+!Write one thesis sentence comparing two characters you love.
+?The best place for analysis is…|right after a short quotation|in the title|only at the end|0|引完立刻解釋。
+?Which is a thesis?|Both writers use storms, but only Shelley's storm feels guilty.|This essay is about storms.|I like storms.|0|可以被反駁的主張。

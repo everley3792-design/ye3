@@ -1,0 +1,115 @@
+#occult|神秘學與巫術|Occult Studies|wand|#8E7BEF|craft|兩層分開學：歷史上的人相信過什麼，以及你自己的實踐。每一課都標清楚哪一層。|Two layers, always kept apart: what people believed, and what you practise.
+##底子|Groundwork
+=怎麼研究神秘學|How to study the occult
+來源分三級：當時的人自己寫的（一手）、學者的研究（二手）、網路整理（要回頭找前兩級）。看到「古老的傳統」先問：最早的文字是哪一年？很多「自古以來」其實是十九、二十世紀整理的。
+學界把「神秘學、煉金術、占星、魔法」放在「西方神秘主義」裡研究，不急著說真假，先問它對那些人有什麼用。
+筆記格式：主張／出處／年代／我的經驗。四格分開寫。
+e:Ask for the earliest source. Keep four boxes: the claim, the source, the date, my own experience.
+*一手資料|primary source
+*西方神秘主義|Western esotericism
+!挑一個你相信的對應（例如薰衣草＝安眠），用四格寫下來。
+?「一手資料」是？|當時的人留下的|最新的影片|很多人轉的|0|離事件最近。
+?遇到「千年傳統」的說法，先？|找最早的文獻|直接相信|直接否定|0|兩邊都別急。
+=魔法史（一）古代到中世紀|History 1: antiquity to the Middle Ages|osiris
+古埃及的 heka 是讓世界運作的力量，醫療、宗教、咒語分不開。希臘羅馬有詛咒板、護符和神諭。中世紀的 magia naturalis（自然魔法）相信植物、石頭、星星之間有隱藏的對應。
+「把東西和意義連起來」——這個想法從那時一直到你的素材櫃。
+e:In Egypt, heka made the world work. Natural magic looked for hidden links between plants, stones and stars.
+*護符|amulet
+*對應|correspondence
+!看素材櫃裡一樣東西，查它最早被記載的用途。
+?heka 在埃及是？|推動世界的力量|一種藥|一位法老|0|神、人都會用。
+?「自然魔法」研究的是？|自然物之間隱藏的關聯|魔術表演|鬼故事|0|科學的遠親。
+=魔法史（二）獵巫的真相|History 2: the witch trials
+大規模獵巫主要在 15 到 18 世紀的歐洲，不是「黑暗的中世紀」。多數研究估計約四到六萬人被處死，多數是女性，但各地差很多。原因混在一起：宗教衝突、飢荒、鄰里糾紛、刑求逼供。
+被抓的人大多不是「女巫」，是弱勢的鄰居。瑪格麗特‧默里說她們是古老宗教的傳人，後來的史學家大多不接受。
+e:The trials peaked in early modern Europe, not the Middle Ages. Most victims were ordinary, vulnerable neighbours.
+*獵巫|witch-hunt
+*刑求|torture
+!想一想：現在有哪些「大家一起怪一個人」的時刻？
+?獵巫高峰在？|15 到 18 世紀|5 世紀|20 世紀|0|近代早期。
+?默里的「女巫是古老宗教」說法，學界現在？|多半不接受|完全證實|沒人研究|0|證據不足。
+=現代巫術的誕生|The birth of modern witchcraft
+威卡（Wicca）由英國人傑拉德‧加德納在 1950 年代公開，混合了儀式魔法、民俗和新創。之後有各種傳統，也有很多不屬於任何宗教的個人實踐者。
+混沌魔法從 1970 年代開始：把信念當工具，重點是有效的儀式和自我觀察，和你的假設法則有些像。
+尊重封閉的傳統：有些儀式屬於特定族群，不是拿來用的素材。
+e:Wicca went public in the 1950s. Chaos magic treats belief as a tool. Some practices are closed, so leave them to their people.
+*威卡|Wicca
+*封閉的傳統|closed practice
+!寫下你的巫術比較像哪一種，或混了哪些。
+?威卡公開流傳大約在？|1950 年代|中世紀|西元前|0|相當年輕的宗教。
+?混沌魔法把信念看成？|可以更換的工具|唯一真理|違法的事|0|重點在做與記錄。
+##系統|Systems
+=四元素與對應|The four elements
+火、水、風、土來自古希臘恩培多克勒，亞里斯多德加上冷熱乾濕。塔羅的權杖／聖杯／寶劍／錢幣、占星的星座分組都用它。中國五行是「過程」不是「材料」，不要硬對。
+對應表是語言，不是定律：同一種植物不同書寫法不一樣很正常。
+e:Fire, water, air, earth began with Empedocles. The Chinese five phases describe change, so don't force them to match.
+*四元素|four elements
+*五行|five phases
+!用四元素寫今天的自己：哪一個太多、哪一個不夠？
+?塔羅的聖杯對應？|水|火|風|0|情感。
+?五行和四元素？|是不同的系統|完全一樣|一個錯一個對|0|不要硬對。
+=月相、節氣與年輪|Moon and year
+新月到滿月約 14.8 天，一個循環約 29.5 天。現代巫術常用：新月許願、上弦推進、滿月慶祝、下弦放下。
+八個節日的「年輪」是二十世紀組合成的，日期照北半球；台灣的二十四節氣是太陽黃經每 15° 一個，其實更貼近你窗外。
+e:A lunar cycle is about 29.5 days. The eight-fold Wheel of the Year is modern; Taiwan's 24 solar terms fit your window better.
+*新月|new moon
+*節氣|solar term
+!看 App 的月相，寫一件要開始或要放下的事。
+?朔望月大約幾天？|29.5|28|31|0|所以農曆月有大有小。
+?二十四節氣依據的是？|太陽的位置|月亮的圓缺|星座|0|所以國曆日期差不多固定。
+=塔羅的結構|How tarot is built
+塔羅 15 世紀在義大利是紙牌遊戲，18 世紀後期法國人才拿來占卜並說它來自埃及（沒有證據）。1909 年的偉特牌由潘蜜拉‧柯曼‧史密斯作畫，小牌第一次都有場景。
+22 張大牌像一趟旅程；56 張小牌是四元素 × 1 到 10 的過程 ＋ 四種宮廷性格。先懂數字和元素，就不用死背 78 張：聖杯三＝水 × 成長＝分享的快樂。
+e:Tarot began as a card game. Number × element gives you the meaning before you memorise anything.
+*大阿爾克那|Major Arcana
+*宮廷牌|court cards
+!今天抽一張小牌，先用「數字 × 元素」猜，再翻牌義。
+?塔羅最早的用途？|紙牌遊戲|占卜|宗教儀式|0|15 世紀義大利。
+?偉特牌的畫家是？|潘蜜拉‧柯曼‧史密斯|偉特|克勞利|0|很久沒有被好好記得。
+=占星的基本句型|The grammar of astrology
+行星是「什麼」、星座是「怎麼做」、宮位是「在哪裡」、相位是「彼此的關係」。句型：月亮（情緒需要）在牡羊（直接、快）在第十宮（工作）＝工作上的情緒來得快、去得也快。
+占星和天文在古代是同一門學問。科學研究沒有找到它能預測事件的證據；把它當成描述自己的語言，會用得比較舒服。
+e:Planet = what, sign = how, house = where. As science it fails tests; as a language for talking about yourself, it can still be useful.
+*星盤|birth chart
+*相位|aspect
+!用句型寫一句自己的月亮。
+?宮位說的是？|生活的哪個領域|性格|日期|0|在哪裡發生。
+?把占星當預測科學？|研究不支持|已經證實|從沒人研究|0|當作語言就好。
+=盧恩與符號|Runes and symbols
+盧恩是古代日耳曼人的字母，最早的弗薩克有 24 個，刻在石頭、木頭和武器上，也用來寫很普通的「某某做了這個」。占卜用法的細節多半是近代重建。
+做符印（sigil）：把願望寫成一句 → 去掉重複的字母 → 剩下的組成一個圖。它有用的地方是讓你把意圖想清楚。
+e:Runes were an alphabet first. A sigil helps because making it forces you to decide what you want.
+*盧恩|rune
+*符印|sigil
+!做一個英文願望符印，先寫完整的句子。
+?盧恩最初是？|文字|骰子|樂譜|0|也刻日常的話。
+?做符印最關鍵的一步？|把意圖寫清楚|用昂貴的紙|等月蝕|0|想清楚才有方向。
+=煉金術與化學|Alchemy and chemistry|melencolia
+煉金術士想把鉛變成金，也想把自己變得更好。他們留下蒸餾、結晶、酸的製法，波以耳和牛頓都研究過。化學從這裡長出來。
+三個階段：黑化（崩解）、白化（淨化）、紅化（完成）。榮格後來拿它比喻心理的轉變。
+e:Alchemists wanted gold and a better soul. They left us distillation, crystals and acids.
+*蒸餾|distillation
+*黑化|nigredo
+!用三個階段形容一件你正在改變的事。
+?煉金術留給化學的是？|蒸餾等實驗技術|元素週期表|原子彈|0|器具和方法。
+?牛頓和煉金術？|花很多時間研究|完全反對|不知道|0|留下大量手稿。
+##實踐|Practice
+=儀式怎麼設計|Designing a ritual
+一個好的儀式有五段：劃出界線（洗手、關燈）→ 說出意圖 → 一個象徵動作 → 感受已經是真的 → 收尾（吹熄、道謝、吃點東西）。
+研究發現儀式可以降低焦慮，靠的是固定順序和專注，不是材料貴不貴。做完記四格：日期月相、做了什麼、當下感覺、後來。
+e:Boundary, intention, one symbolic act, feel it done, close. Fixed order is what calms you.
+*意圖|intention
+*收尾|closing
+!設計一個 5 分鐘的「上課前儀式」，連做三天。
+?儀式讓人安定的主要原因？|固定的順序與專注|昂貴的材料|很長|0|簡單就好。
+?哪一步最常被忘？|收尾|開始|買材料|0|要回到日常。
+=安全與倫理|Safety and ethics
+火：不離人、離布料 1 公尺、旁邊有水。精油：不要口服；茶樹、尤加利、薄荷、柑橘、肉桂等對貓特別危險，家裡有毛孩就不要擴香。百合對貓有致命毒性，整株都不行。
+水晶：孔雀石、螢石、硫化物類不要泡水喝。煙燻要通風。
+倫理：不對別人做他不想要的事；不用儀式取代醫療、吃藥和求助；覺得害怕或好幾天睡不著時，先停，找人說。
+e:Never leave a flame. Many essential oils and all lilies can kill cats. Magic never replaces medicine or asking for help.
+*中毒|poisoning
+*同意|consent
+!走一圈家裡，把對毛孩危險的東西收高。
+?家裡有貓，不該出現的花？|百合|玫瑰|向日葵|0|連花粉、花瓶水都危險。
+?哪一種情況要先停下來？|好幾天幾乎沒睡卻很亢奮|剛吃飽|下雨|0|先照顧身體，照自己的醫療計畫走。

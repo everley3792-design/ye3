@@ -18,6 +18,8 @@ enum class Wire(val key: String, val label: String, val icon: String, val note: 
     WEATHER("weather", "即時天氣", "cloud", "Open-Meteo 的預報和空氣品質", "只送出一組大概的座標（取到小數第二位）"),
     DICT("dict", "字典", "abc", "查英文單字的解釋和發音，也能打開劍橋辭典", "只送出你查的那個字"),
     WEB("web", "上網找", "globe", "在 App 裡開 Google 搜尋", "只送出你打的關鍵字"),
+    LIBRARY("library", "圖書館與 Podcast", "book", "下載公版書、課本和節目", "只連到你按的那個網站"),
+    PROF("prof", "AI 教授", "school", "用你自己的 Gemini 金鑰批改作業", "只送出你按「交給教授」的那一篇或那段錄音"),
 }
 
 object Online {

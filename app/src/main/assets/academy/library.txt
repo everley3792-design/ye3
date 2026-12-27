@@ -1,0 +1,78 @@
+#lit|英文文學|Literature
+book|g1342|Pride and Prejudice|Jane Austen|C1|gut:1342
+book|g11|Alice's Adventures in Wonderland|Lewis Carroll|B2|gut:11
+book|g84|Frankenstein|Mary Shelley|C1|gut:84
+book|g1661|The Adventures of Sherlock Holmes|Arthur Conan Doyle|B2|gut:1661
+book|g345|Dracula|Bram Stoker|C1|gut:345
+book|g1513|Romeo and Juliet|William Shakespeare|C2|gut:1513
+book|g174|The Picture of Dorian Gray|Oscar Wilde|C1|gut:174
+book|g514|Little Women|Louisa May Alcott|B2|gut:514
+book|g113|The Secret Garden|Frances Hodgson Burnett|B2|gut:113
+book|g16|Peter Pan|J. M. Barrie|B2|gut:16
+book|g55|The Wonderful Wizard of Oz|L. Frank Baum|B1|gut:55
+book|g45|Anne of Green Gables|L. M. Montgomery|B2|gut:45
+book|g35|The Time Machine|H. G. Wells|B2|gut:35
+book|g1260|Jane Eyre|Charlotte Brontë|C1|gut:1260
+book|g12242|Poems: Three Series, Complete|Emily Dickinson|C1|gut:12242
+book|g23684|Poems Published in 1820|John Keats|C2|gut:23684
+#art|藝術與設計|Art and design
+book|g14264|The Practice and Science of Drawing|Harold Speed|C1|gut:14264
+book|g30325|The Elements of Drawing|John Ruskin|C1|gut:30325
+book|g25290|Line and Form|Walter Crane|C1|gut:25290
+book|g20165|The Theory and Practice of Perspective|G. A. Storey|C1|gut:20165
+book|g26054|A Color Notation|Albert H. Munsell|B2|gut:26054
+book|g46915|A Treatise on Painting|Leonardo da Vinci|C1|gut:46915
+book|g25326|Lives of the Most Eminent Painters, Vol. 1|Giorgio Vasari|C1|gut:25326
+book|g769|The Book of Tea|Okakura Kakuzō|C1|gut:769
+web|smart|Smarthistory|藝術史短文與影片，由學者撰寫|B2|https://smarthistory.org/
+web|artic|Art Institute of Chicago|公版名畫，可放大看筆觸|B2|https://www.artic.edu/collection?is_public_domain=1
+#occult|神話與神秘學|Myth and the occult
+book|g4928|Bulfinch's Mythology|Thomas Bulfinch|C1|gut:4928
+book|g3623|The Golden Bough|James George Frazer|C2|gut:3623
+book|g10459|The Celtic Twilight|W. B. Yeats|C1|gut:10459
+book|g44638|Plant Lore, Legends, and Lyrics|Richard Folkard|C1|gut:44638
+book|g49513|The Complete Herbal|Nicholas Culpeper|C2|gut:49513
+book|g14218|The Story of Alchemy|M. M. Pattison Muir|C1|gut:14218
+book|g43240|Alchemy: Ancient and Modern|H. Stanley Redgrove|C1|gut:43240
+book|g20411|The Witch-cult in Western Europe|Margaret Murray|C2|gut:20411
+book|g18253|Discovery of Witches (Lancaster, 1613)|Thomas Potts|C2|gut:18253
+#gen|歷史與科學|History and science
+book|g35461|A Short History of the World|H. G. Wells|B2|gut:35461
+book|g754|The Story of Mankind|Hendrik van Loon|B2|gut:754
+book|g14474|The Chemical History of a Candle|Michael Faraday|B2|gut:14474
+book|g1408|The Natural History of Selborne|Gilbert White|C1|gut:1408
+book|g37134|The Elements of Style|William Strunk|B2|gut:37134
+#text|課本（OpenStax）|Textbooks (OpenStax)
+pdf|oprealg|Prealgebra 2e|OpenStax・60 MB|B2|https://assets.openstax.org/oscms-prodcms/media/documents/prealgebra-2e_-_WEB.pdf
+pdf|oalg|Elementary Algebra 2e|OpenStax・54 MB|B2|https://assets.openstax.org/oscms-prodcms/media/documents/elementary-algebra-2e_-_WEB.pdf
+pdf|ostat|Statistics|OpenStax・30 MB|B2|https://assets.openstax.org/oscms-prodcms/media/documents/high-school-statistics_-_WEB.pdf
+pdf|ophys|Physics|OpenStax・55 MB|B2|https://assets.openstax.org/oscms-prodcms/media/documents/Physics_-_WEB.pdf
+pdf|obio|Concepts of Biology|OpenStax・177 MB|B2|https://assets.openstax.org/oscms-prodcms/media/documents/Concepts-Biology_-_WEB.pdf
+pdf|ochem|Chemistry 2e|OpenStax・208 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/chemistry-2e_-_WEB.pdf
+pdf|owh|World History, Volume 1|OpenStax・192 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/World_History_Volume_1-WEB.pdf
+pdf|oecon|Principles of Economics 3e|OpenStax・47 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/principles-economics-3e_-_WEB.pdf
+pdf|oacc|Principles of Accounting 1|OpenStax・159 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/principles-financial-accounting_-_WEB.pdf
+pdf|ofin|Principles of Finance 2e|OpenStax・29 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/Principles_of_Finance_2e_-_WEB_.pdf
+pdf|omgt|Principles of Management|OpenStax・63 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/principles-management_-_WEB.pdf
+pdf|omkt|Principles of Marketing|OpenStax・60 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/principles-marketing_-_WEB.pdf
+pdf|oip|Introduction to Intellectual Property|OpenStax・23 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/introduction-intellectual-property_-_WEB.pdf
+pdf|owrite|Writing Guide with Handbook|OpenStax・61 MB|C1|https://assets.openstax.org/oscms-prodcms/media/documents/WritingGuide-WEB.pdf
+#pod|Podcast|Podcasts
+pod|bbc6|6 Minute English|BBC Learning English|B1|https://podcasts.files.bbci.co.uk/p02pc9tn.rss
+pod|bbcst|Learning English Stories|BBC Learning English|B2|https://podcasts.files.bbci.co.uk/p02pc9s1.rss
+pod|voa|VOA Learning English|美國之音，2025 年 3 月前的節目|B1|https://learningenglish.voanews.com/podcast/?zoneId=1689
+pod|indic|The Indicator|NPR・十分鐘講經濟|C1|https://feeds.npr.org/510325/podcast.xml
+pod|planet|Planet Money|NPR・用故事講經濟|C1|https://feeds.npr.org/510289/podcast.xml
+pod|short|Short Wave|NPR・十分鐘講科學|C1|https://feeds.npr.org/510351/podcast.xml
+pod|life|Life Kit|NPR・生活技巧|B2|https://feeds.npr.org/510338/podcast.xml
+pod|nasa|Curious Universe|NASA|B2|https://www.nasa.gov/feeds/podcasts/curious-universe
+pod|hist|HistoryExtra|BBC History Magazine|C1|https://feeds.acast.com/public/shows/historyextra
+pod|iot|In Our Time|BBC Radio 4・歷史、哲學、藝術|C2|https://podcasts.files.bbci.co.uk/b006qykl.rss
+pod|p99|99% Invisible|設計與建築|C1|https://feeds.simplecast.com/BqbsxVfO
+pod|ted|TED Talks Daily|每天一場演講|C1|https://feeds.feedburner.com/TEDTalks_audio
+#zh|高中與考古題|Taiwan high school
+web|junyi|均一教育平台|從國小到高中，免費影片與練習|中文|https://www.junyiacademy.org/
+web|ceec|大考中心歷屆試題|學測、分科測驗題本與答案|中文|https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634
+web|exlaw|學力鑑定考試辦法|誰可以考、怎麼算及格|中文|https://edu.law.moe.gov.tw/LawContent.aspx?id=GL001250
+web|etsx|TOEFL 官方題型|免費練習題 PDF|C1|https://www.ca.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf
+web|ielts|IELTS 官方練習|題型與範例|C1|https://ielts.org/take-a-test/preparation-resources/sample-test-questions

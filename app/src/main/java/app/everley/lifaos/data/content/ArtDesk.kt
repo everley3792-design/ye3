@@ -47,6 +47,11 @@ object ArtDesk {
 
     val TONES = listOf("溫和", "直接", "堅定")
     val SAYS = listOf(
+        Say("競標", "規則", "【{稿}】\n結標：{期}\n起標價：{總}，每次加價至少 50 元\n最後十分鐘有人出價就延長十分鐘。\n得標後 48 小時內付款，付款後交無浮水印原檔。\n可以：改名、改性別、改服裝、當個人頭像。\n不可以：商用、訓練 AI、轉賣超過買入價加上後來投入的金額。", "[{稿}]\nEnds: {期}\nStarting bid: {總}, minimum increase NT$50\nA bid in the last 10 minutes extends the auction by 10 minutes.\nPayment within 48 hours of winning. Full-resolution files after payment.\nOkay: rename, change gender or outfit, use as an avatar.\nNot okay: commercial use, AI training, reselling above what you paid plus later art."),
+        Say("競標", "預告", "「{稿}」快要開標了。先給你們看剪影，猜猜看是什麼。開標時間會再發一則。", "\"{稿}\" is opening soon. Here are the silhouettes first. Any guesses? I'll post the exact time."),
+        Say("競標", "通知得標", "恭喜！「{稿}」是你的了，得標價 {總}。{期} 前付款就可以，付款方式我貼在下面。有任何問題都可以問我。", "Congratulations! \"{稿}\" is yours at {總}. Payment is due by {期}; the options are below. Ask me anything."),
+        Say("競標", "棄標", "你好，「{稿}」的付款期限已經過了，所以我會把它問下一位出價的人。如果之後想參加別的，歡迎再來。", "Hi, the payment window for \"{稿}\" has passed, so I'll offer it to the next bidder. You're welcome to join another one later."),
+        Say("競標", "感謝", "「{稿}」全部找到家了，謝謝每一位出價和轉發的人。原檔都寄出了，想看你們帶牠們去哪裡！", "Every one of \"{稿}\" found a home. Thank you to everyone who bid and shared. Files are sent. Show me where you take them!"),
         Say("催款", "溫和", "你好，想跟你確認「{稿}」的尾款 {尾}。方便的時候處理就好，付款後跟我說一聲，我馬上傳原檔。", "Hi! Just checking in about the remaining {尾} for \"{稿}\". Whenever it's convenient for you. I'll send the files as soon as it's paid."),
         Say("催款", "直接", "你好，「{稿}」的尾款 {尾} 還沒收到。可以在 {期} 前付款嗎？收到後我會傳原檔。", "Hi, I haven't received the remaining {尾} for \"{稿}\" yet. Could you pay it by {期}? I'll send the files right after."),
         Say("催款", "堅定", "你好，「{稿}」的尾款已經超過約定的日期。請在 {期} 前完成付款；超過的話，這張圖會保留在我這裡，訂金不退。謝謝。", "Hi, the final payment for \"{稿}\" is now past the agreed date. Please complete it by {期}. After that I'll keep the artwork and the deposit won't be refunded. Thank you."),

@@ -1,0 +1,109 @@
+// File: app/src/main/java/app/everley/lifaos/ui/i18n/Lang.kt
+package app.everley.lifaos.ui.i18n
+
+import android.content.Context
+import android.util.LruCache
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+
+/**
+ * 語言：繁體中文或英文，隨時切換。程式裡寫的都是中文，顯示的時候才翻；
+ * 對照表在 assets/en。你自己寫的東西不在表裡，會維持原文。
+ */
+object Lang {
+    const val ZH = "zh"; const val EN = "en"
+    /** 整個 App 都用英文 */
+    var en by mutableStateOf(false); private set
+    /** 學院的 English Only：只有校園用英文 */
+    var campus by mutableStateOf(false); private set
+    private fun p(c: Context) = c.getSharedPreferences("lifa_lang", Context.MODE_PRIVATE)
+    fun init(c: Context) { val a = c.applicationContext; en = p(a).getBoolean("en", false); campus = p(a).getBoolean("campus", false); source = { listOf("ui", "more").joinToString("\n") { n -> runCatching { a.assets.open("en/$n.tsv").bufferedReader().use { it.readText() } }.getOrDefault("") } } }
+    fun set(c: Context, v: Boolean) { en = v; p(c).edit().putBoolean("en", v).apply() }
+    fun setCampus(c: Context, v: Boolean) { campus = v; p(c).edit().putBoolean("campus", v).apply() }
+
+    @Volatile internal var source: (() -> String)? = null
+    private val HAN = Regex("[\\u3400-\\u9fff]")
+    fun hasHan(s: String): Boolean = s.any { it in '\u3400'..'\u9fff' }
+
+    /** 有洞的句子：讀了 {0} 次 */
+    private class Shape(val rx: Regex, val out: String, val anchor: String)
+    private class Book(val exact: Map<String, String>, val shapes: Map<String, List<Shape>>)
+    private val book: Book by lazy { load(runCatching { source!!() }.getOrDefault("")) }
+    private val HOLE = Regex("\\{(\\d)\\}")
+
+    private fun load(raw: String): Book {
+        val ex = HashMap<String, String>(16_384); val sh = HashMap<String, MutableList<Shape>>()
+        raw.lineSequence().forEach { l ->
+            val i = l.indexOf('\t'); if (i <= 0) return@forEach
+            val k = l.substring(0, i).replace("\\n", "\n"); val v = l.substring(i + 1).replace("\\n", "\n")
+            if (v.isEmpty()) return@forEach
+            if (!HOLE.containsMatchIn(k)) ex[k] = v else {
+                val parts = k.split(HOLE); val anchor = parts.filter { hasHan(it) }.maxByOrNull { it.length } ?: return@forEach
+                val rx = StringBuilder("^"); var at = 0; HOLE.findAll(k).forEach { m -> rx.append(Regex.escape(k.substring(at, m.range.first))).append("(.*?)"); at = m.range.last + 1 }; rx.append(Regex.escape(k.substring(at))).append("$")
+                runCatching { sh.getOrPut(anchor.take(2)) { ArrayList() } += Shape(Regex(rx.toString(), RegexOption.DOT_MATCHES_ALL), v, anchor) }
+            }
+        }
+        sh.values.forEach { l -> l.sortByDescending { it.anchor.length } }
+        return Book(ex, sh)
+    }
+
+    private val memo = LruCache<String, String>(4096)
+    /** 翻成現在的語言；中文模式就原樣回傳 */
+    fun t(s: String): String = if (en) toEn(s) else s
+    /** 兩種都寫好的時候用這個 */
+    fun of(zh: String, e: String): String = if (en && e.isNotBlank()) e else zh
+    /** 校園裡：全英文或 English Only 都算 */
+    fun campus(zh: String, e: String): String = if ((en || campus) && e.isNotBlank()) e else zh
+
+    fun toEn(s: String): String { if (!hasHan(s)) return s; memo.get(s)?.let { return it }; val r = find(s, 0); memo.put(s, r); return r }
+    private fun find(s: String, deep: Int): String {
+        val b = book; b.exact[s]?.let { return it }
+        val t = s.trim(); if (t.length != s.length) b.exact[t]?.let { return s.takeWhile { c -> c.isWhitespace() } + it + s.takeLastWhile { c -> c.isWhitespace() } }
+        if (deep > 4 || !hasHan(s)) return s
+        // 有洞的句子：先用句子裡每兩個字去找
+        for (i in 0 until s.length - 1) { val l = b.shapes[s.substring(i, i + 2)] ?: continue; for (x in l) { if (x.anchor !in s) continue; val m = x.rx.find(s) ?: continue; return HOLE.replace(x.out) { h -> Regex.escapeReplacement(m.groupValues.getOrElse(h.groupValues[1].toInt() + 1) { "" }.let { g -> if (hasHan(g)) find(g, deep + 1) else g }).replace("\\", "") } } }
+        // 一句接一句的，分開來翻
+        for (sep in charArrayOf('\n', '・', '。', '！', '？', '；', '　', '：', '，', '、')) {
+            val k = s.indexOf(sep); if (k < 0) continue
+            val parts = s.split(sep); if (parts.size < 2 || parts.size > 40) continue
+            val got = parts.map { if (hasHan(it)) find(it, deep + 1) else it }; if (got.indices.none { got[it] != parts[it] }) continue
+            val join = when (sep) { '\n' -> "\n"; '・' -> " · "; '。' -> ". "; '！' -> "! "; '？' -> "? "; '；' -> "; "; '　' -> "  "; '：' -> ": "; else -> ", " }
+            return got.joinToString(join).trimEnd(' ')
+        }
+        return s
+    }
+    /** 給檢查用：還有多少字沒有對照 */
+    fun missing(l: Collection<String>): List<String> = l.filter { hasHan(it) && HAN.containsMatchIn(toEn(it)) }
+}
+
+/** 全 App 的文字都從這裡出去：英文模式時自動翻。用法和 material3 的 Text 一樣。 */
+@Composable
+fun Text(
+    text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, autoSize: TextAutoSize? = null, fontSize: TextUnit = TextUnit.Unspecified, fontStyle: FontStyle? = null, fontWeight: FontWeight? = null, fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified, textDecoration: TextDecoration? = null, textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip, softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE, minLines: Int = 1, onTextLayout: ((TextLayoutResult) -> Unit)? = null, style: TextStyle = LocalTextStyle.current,
+) = androidx.compose.material3.Text(Lang.t(text), modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style)
+
+@Composable
+fun Text(
+    text: AnnotatedString, modifier: Modifier = Modifier, color: Color = Color.Unspecified, autoSize: TextAutoSize? = null, fontSize: TextUnit = TextUnit.Unspecified, fontStyle: FontStyle? = null, fontWeight: FontWeight? = null, fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified, textDecoration: TextDecoration? = null, textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip, softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE, minLines: Int = 1, inlineContent: Map<String, InlineTextContent> = mapOf(), onTextLayout: (TextLayoutResult) -> Unit = {}, style: TextStyle = LocalTextStyle.current,
+) = androidx.compose.material3.Text(text, modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, inlineContent, onTextLayout, style)

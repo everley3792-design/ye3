@@ -1,0 +1,142 @@
+#science|自然|Science|globe|#77C35B|ged|物理、化學、生物、地科四科輪流。先懂「為什麼」，再算。|Physics, chemistry, biology and earth science in turn. Why first, then how much.
+##物理|Physics
+=測量與單位|Measurement and units
+七個基本量裡最常用的：長度（公尺）、質量（公斤）、時間（秒）、溫度（克耳文 K）、電流（安培）。其他單位都由它們組成，例如速度是 m/s。
+字首：k＝千，c＝百分之一，m＝千分之一，μ＝百萬分之一，n＝十億分之一。
+檢查答案先看單位：算距離得到「秒」，一定哪裡錯了。
+e:Most units are built from metres, kilograms and seconds. Check the unit before you trust the number.
+*質量|mass
+*公制|metric system
+!量一個馬克杯的高度、裝滿水的質量，寫上單位。
+?1 nm 是多少 m？|10⁻⁹|10⁻⁶|10⁻³|0|奈是十億分之一。
+?速度的單位是？|m/s|m·s|kg/s|0|距離除以時間。
+=運動與牛頓定律|Motion and Newton's laws
+速度看多快，加速度看速度改變多快。等加速：v ＝ v₀ ＋ at，x ＝ v₀t ＋ ½at²。自由落體 a ≈ 9.8 m/s²，跟輕重無關（不計空氣）。
+第一定律：沒有合力就維持原樣。第二定律：F ＝ ma。第三定律：你推牆，牆也推你，力一樣大、方向相反、作用在不同物體上。
+例題：2 公斤的箱子受 10 牛頓合力，a ＝ 5 m/s²。
+e:No net force, no change. F = ma. Forces come in pairs that act on different objects.
+*加速度|acceleration
+*慣性|inertia
+!讓一枚硬幣和一張紙同時落下，再把紙揉成球試一次。
+?質量 3 kg、合力 12 N，加速度？|4 m/s²|36 m/s²|0.25 m/s²|0|a＝F/m。
+?作用力與反作用力不會抵銷，因為？|作用在不同物體上|大小不同|方向相同|0|要抵銷得在同一個物體上。
+=能量與熱|Energy and heat
+功 ＝ 力 × 沿力方向的位移。動能 ½mv²，重力位能 mgh。沒有摩擦時，動能和位能互換，總和不變。
+熱從高溫流到低溫。傳導靠接觸，對流靠流動，輻射不用介質（太陽曬過來）。
+能量守恆：不會消失，只會變成別種，最後大多變成散掉的熱。
+e:Energy is never lost, it only changes form. Heat flows from hot to cold.
+*動能|kinetic energy
+*位能|potential energy
+!冰箱磁鐵、熱茶、陽光，各說出是哪一種能量或傳熱方式。
+?高度變兩倍，重力位能變？|2 倍|4 倍|不變|0|mgh 和 h 成正比。
+?太陽的熱傳到地球靠？|輻射|傳導|對流|0|太空幾乎是真空。
+=電、磁與光|Electricity, magnetism and light
+歐姆定律 V ＝ IR。功率 P ＝ IV。串聯電流一樣，並聯電壓一樣；家裡的插座是並聯。
+電流會產生磁場；磁場改變會產生電流（發電機、變壓器）。
+光是電磁波，也有粒子性。頻率高能量大：無線電波 ＜ 微波 ＜ 紅外線 ＜ 可見光 ＜ 紫外線 ＜ X 光 ＜ γ 射線。可見光紅色波長最長、紫色最短。
+e:V = IR, P = IV. Moving charge makes magnetism, changing magnetism makes current. Higher frequency means more energy.
+*電阻|resistance
+*電磁感應|electromagnetic induction
+!看一個充電器背後，用 P ＝ IV 算它最大幾瓦。
+?110 V、2.2 A 的電器功率？|242 W|50 W|112 W|0|110×2.2。
+?能量最高的是？|X 光|紅外線|無線電波|0|頻率最高。
+##化學|Chemistry
+=原子與週期表|Atoms and the periodic table
+原子核裡有質子和中子，外面有電子。質子數＝原子序，決定它是哪個元素。質量數＝質子＋中子。同位素：質子一樣、中子不同。
+週期表同一直行（族）價電子一樣，性質相似：第 1 族鹼金屬很活潑，第 18 族惰性氣體很安定。
+失去電子變陽離子，得到電子變陰離子。
+e:Protons decide the element. Columns share outer electrons, so they behave alike.
+*原子序|atomic number
+*同位素|isotope
+!找一樣家裡的東西，寫出它主要的元素（鹽：鈉和氯）。
+?碳-12 和 碳-14 差在？|中子數|質子數|電荷|0|同位素。
+?鈉容易失去 1 個電子，變成？|Na⁺|Na⁻|Na²⁺|0|少了一個負電。
+=化學鍵與物質|Bonds and matter
+離子鍵：金屬給電子、非金屬收電子，像食鹽，熔點高、溶在水裡會導電。共價鍵：非金屬共用電子，像水、二氧化碳。金屬鍵：電子到處跑，所以金屬會導電、可延展。
+水分子是極性的，彼此有氫鍵，所以沸點特別高、冰會浮在水上。
+e:Metals give, non-metals take: ionic. Non-metals share: covalent. Hydrogen bonds make water strange and useful.
+*離子鍵|ionic bond
+*共價鍵|covalent bond
+!放一塊冰在水裡，想想為什麼會浮。（冰的密度比較小）
+?二氧化碳的鍵是？|共價鍵|離子鍵|金屬鍵|0|碳和氧都是非金屬。
+?食鹽水會導電是因為？|有可以移動的離子|有自由電子|水本身導電很好|0|純水幾乎不導電。
+=莫耳與化學計量|Moles and equations
+1 莫耳 ＝ 6.02×10²³ 個。莫耳數 ＝ 質量 ÷ 莫耳質量。水 H₂O 的莫耳質量 ＝ 2×1 ＋ 16 ＝ 18 g/mol，所以 36 g 水是 2 莫耳。
+方程式要平衡：兩邊每種原子個數一樣。2H₂ ＋ O₂ → 2H₂O，係數就是莫耳數比。
+濃度：體積莫耳濃度 M ＝ 莫耳數 ÷ 公升。
+e:Moles = mass ÷ molar mass. The numbers in a balanced equation are mole ratios.
+*莫耳|mole
+*限量試劑|limiting reagent
+!平衡 N₂ ＋ H₂ → NH₃。（1、3、2）
+?88 g 的 CO₂（莫耳質量 44）是幾莫耳？|2|0.5|44|0|88÷44。
+?4 莫耳 H₂ 完全燃燒需要幾莫耳 O₂？|2|4|8|0|2：1。
+=酸鹼與氧化還原|Acids, bases and redox
+pH ＝ −log[H⁺]。25°C 時 7 是中性，越小越酸；差 1 就差 10 倍。酸＋鹼 → 鹽＋水。
+氧化是失去電子，還原是得到電子，兩件事一定同時發生。鐵生鏽是鐵被氧化。電池就是讓電子繞外面走一圈。
+居家安全：漂白水不要和酸性清潔劑或氨水混在一起，會產生有毒氣體。
+e:Each step of pH is ten times. Oxidation loses electrons, reduction gains. Never mix bleach with acid or ammonia.
+*中和|neutralization
+*氧化還原|redox
+!看看清潔劑標示，分出酸性和漂白水類，分開放。
+?pH 3 的氫離子濃度是 pH 5 的幾倍？|100|2|10|0|差 2 級，10²。
+?鋅失去電子變 Zn²⁺，鋅被？|氧化|還原|中和|0|失去電子是氧化。
+##生物|Biology
+=細胞與能量|Cells and energy
+真核細胞有細胞核；細菌沒有，是原核。粒線體做呼吸作用，把葡萄糖和氧變成 ATP、二氧化碳和水。葉綠體做光合作用，用光把二氧化碳和水變成葡萄糖和氧。
+酵素是催化反應的蛋白質，溫度太高或酸鹼不對會變形失效。
+細胞膜選擇性通透：擴散從濃到稀，主動運輸要花能量。
+e:Mitochondria release energy; chloroplasts capture light. Enzymes stop working when they lose their shape.
+*粒線體|mitochondrion
+*光合作用|photosynthesis
+!畫一個動物細胞和植物細胞，圈出植物多的三樣。（細胞壁、葉綠體、大液胞）
+?產生 ATP 最多的胞器？|粒線體|葉綠體|細胞核|0|細胞的發電廠。
+?沒有細胞核的是？|細菌|植物細胞|人類皮膚細胞|0|原核生物。
+=遺傳與演化|Genetics and evolution
+DNA 的 A 配 T、C 配 G。DNA → RNA → 蛋白質。
+孟德爾：一對等位基因分開，Aa × Aa 的後代 AA：Aa：aa ＝ 1：2：1，外表顯性：隱性 ＝ 3：1。
+天擇：個體有差異、差異能遺傳、適合環境的留下比較多後代。演化的是族群，不是單一個體努力變出來的。
+e:DNA makes RNA makes protein. Natural selection acts on differences that can be inherited.
+*等位基因|allele
+*天擇|natural selection
+!設計一個物種：寫出牠的一個特徵和那個環境為什麼會留下它。
+?Aa × aa 的後代是 aa 的機率？|1/2|1/4|3/4|0|棋盤格 Aa、aa 各半。
+?長頸鹿脖子長，天擇的說法是？|原本就有長短，長的留下較多後代|一直伸長所以變長|想要變長|0|差異先存在。
+=人體與生態|Body and ecosystems
+循環：心臟右邊送去肺，左邊送去全身，所以左心室最厚。神經快而短，內分泌慢而久；胰島素降血糖。免疫：疫苗讓身體先認識敵人，留下記憶細胞。
+生態系：能量單向流動，每往上一層大約剩 10%；物質會循環（碳、氮）。生物多樣性越高，越耐得住變動。
+e:Nerves are fast, hormones last. Energy flows one way, matter cycles.
+*恆定性|homeostasis
+*食物鏈|food chain
+!畫一條窗外的食物鏈，至少三層。
+?草有 10,000 單位能量，到第二層消費者大約剩？|100|1,000|10|0|10,000→1,000→100。
+?疫苗主要讓身體留下？|記憶細胞|紅血球|胰島素|0|下次反應更快。
+##地球科學|Earth science
+=地球的內部與板塊|Inside the Earth
+由外到內：地殼、地函、外核（液態）、內核（固態）。板塊漂在軟流圈上：張裂（中洋脊）、聚合（海溝、高山）、錯動（轉形斷層）。
+台灣在歐亞板塊和菲律賓海板塊的聚合帶，所以山高、地震多。震度是「這裡搖多大」，規模是「釋放多少能量」；規模差 1，能量約差 32 倍。
+e:Plates pull apart, collide or slide. Magnitude is the energy released; intensity is how it felt where you are.
+*板塊|tectonic plate
+*規模|magnitude
+!確認家裡的防震包：水、手電筒、哨子、常用藥、毛孩的提籠。
+?一次地震有幾個規模？|1 個|每個地方不同|沒有|0|震度才會每個地方不同。
+?台灣的山主要來自？|板塊聚合|張裂|冰河|0|推擠隆起。
+=天氣與氣候|Weather and climate
+空氣熱會上升，形成低壓、容易下雨；下沉是高壓、多半晴朗。水氣上升變冷，凝結成雲。冷鋒來時天氣變化快，滯留鋒帶來梅雨。
+颱風靠溫暖海水供能，北半球逆時針旋轉，眼牆最強。
+溫室效應本來讓地球不會太冷；問題是二氧化碳增加太快。天氣是今天，氣候是三十年的平均。
+e:Rising air makes low pressure and rain. Weather is today; climate is decades.
+*鋒面|front
+*溫室效應|greenhouse effect
+!看今天的雲，猜是積雲、層雲還是卷雲，畫下來。
+?颱風的能量主要來自？|溫暖海面的水氣凝結|閃電|地熱|0|凝結放熱。
+?北半球低壓的風往哪個方向轉？|逆時針|順時針|不轉|0|科氏力。
+=太陽系與宇宙|The solar system and the universe
+地球自轉造成日夜，公轉加上地軸傾斜 23.5° 造成四季，不是因為離太陽遠近。月相是我們看到月亮被照亮的部分不同；新月在太陽和地球之間。
+日食在新月、月食在滿月，但不是每個月都有，因為月球軌道和黃道差約 5°。
+恆星用核融合發光。光年是距離。星系離我們越遠退得越快，表示宇宙在膨脹。
+e:Seasons come from the tilt. Phases come from the angle. A light-year is a distance.
+*地軸傾角|axial tilt
+*光年|light-year
+!今晚看月亮，畫下亮的那一邊，和 App 的月相對照。
+?四季的主因？|地軸傾斜|離太陽遠近|月球引力|0|南北半球季節相反就是證據。
+?月食發生在？|滿月|新月|上弦月|0|地球在中間擋住光。

@@ -1,0 +1,80 @@
+#write|Writing Workshop|Writing Workshop|feather|#E59BB5|eng|從一個好句子，寫到雅思 Task 2 和托福學術討論。每課都有可以交給教授的作業。|From one good sentence to IELTS Task 2 and TOEFL discussion posts.
+##Sentences|Sentences
+=長短句的節奏|Sentence rhythm
+連三個一樣長的句子，讀起來像機器。先寫一句長的，把原因、時間、細節放進去；再寫一句短的。停。
+檢查法：把每句的字數寫在旁邊。
+C1 常用接法：分詞開頭（Having finished the sketch, she…）、同位語（My senior, a quiet fox, …）。
+e:Mix long and short. Count the words in each sentence and look for a pattern you didn't intend.
+*participle|分詞
+*appositive|同位語
+!Write four sentences: 20 words, 5 words, 15 words, 3 words.
+?Which is correct?|Having finished the sketch, she sent it.|Having finished the sketch, it was sent by she.|Finished the sketch, she sending it.|0|分詞的主詞要和主句一樣。
+?To fix a flat paragraph, first change the…|sentence length|font|topic|0|節奏先。
+=準確的動詞|Precise verbs
+把 very＋形容詞、弱動詞換掉：walk slowly → drift；look at → study；make better → refine。
+學術寫作避開 get、do、big、a lot of：obtain、conduct、substantial、a considerable number of。
+但不要為了高級而高級：用錯的難字比簡單的字扣更多。
+e:One exact verb beats a verb plus an adverb. A simple word used well beats a hard word used wrong.
+*collocation|搭配詞
+*register|語體
+!Find three weak verbs in something you wrote and replace them.
+?Best academic choice: "The study ___ a survey."|conducted|did|made|0|conduct a survey。
+?"walk slowly" could become…|drift|sprint|jump|0|看語氣選。
+=連接與邏輯|Linking ideas
+轉折：however 前面要句點或分號，不能只用逗號。因果：therefore、as a result；讓步：although（後面不要再加 but）、while、despite＋名詞。
+好的連貫大多不靠連接詞，而是「舊資訊放前面、新資訊放後面」。
+e:"However" needs a full stop before it. Start with what the reader already knows, end with what's new.
+*concession|讓步
+*cohesion|連貫
+!Write three linked sentences without any linking words.
+?Which is correct?|Although it rained, we walked.|Although it rained, but we walked.|Despite it rained, we walked.|0|although 不加 but；despite 接名詞。
+?"I was tired, however I finished." needs…|a full stop or semicolon before however|nothing|two commas|0|逗號接句是錯的。
+##Forms|Forms
+=寫一封得體的 email|A good email
+托福新題型就有寫 email：7 分鐘左右，把三個要點都回答到。結構：目的一句 → 細節 → 請求或下一步 → 結尾。
+語氣：Could you…? 比 I want… 好；I was wondering if… 更客氣。
+接案也用同一套。
+e:Say why you're writing in the first line. Cover every bullet point. End with the next step.
+*request|請求
+*polite distance|禮貌距離
+!Email a professor: you'll miss class, you want the reading, and you propose a time to meet.
+?The most polite request is…|I was wondering if you could send the file.|Send me the file.|I want the file.|0|間接＝客氣。
+?The first line of an email should give…|the purpose|your life story|a joke|0|先說為什麼寫。
+=托福：學術討論|TOEFL academic discussion
+10 分鐘左右，讀教授的問題和兩位同學的意見，寫 100 字以上：表態 → 回應一位同學 → 加一個新理由或例子。
+模板不要背整段，背功能：I see Kelly's point about ___; however, ___.
+評分看：有沒有切題、有沒有發展、語言是否多樣準確。
+e:Take a side, answer a classmate, add something new. Around 100 words or more.
+*stance|立場
+*elaborate|展開說明
+!Professor: Should cities ban cars from their centres? Write 100 words.
+?What adds most to the discussion?|a new reason or example|repeating the question|a longer greeting|0|要推進討論。
+?"I see Kelly's point about cost; however…" does what?|responds and turns|only agrees|changes the topic|0|先接再轉。
+=雅思 Task 1|IELTS Academic Task 1
+20 分鐘、至少 150 字，描述圖表，不加意見、不猜原因。四段：改寫題目 → 總覽（最大的兩個趨勢，最重要）→ 細節 A → 細節 B。
+數字要比較：twice as high as、accounted for roughly a third、peaked at。
+e:Describe, don't explain. The overview paragraph matters most. Compare numbers instead of listing them.
+*overview|總覽
+*peak|達到高峰
+!Describe your screen time for a week in 80 words, with an overview.
+?In Task 1 you should not…|give your opinion|compare numbers|write an overview|0|只描述。
+?Sales went from 10 to 20. They…|doubled|halved|levelled off|0|變兩倍。
+=雅思 Task 2|IELTS Task 2
+40 分鐘、至少 250 字，佔寫作三分之二。先花 5 分鐘想：題目的關鍵限制字、你的立場、兩個理由、各一個具體例子。
+四項評分：回應題目、連貫與銜接、詞彙、文法，各佔四分之一。
+常見失分：沒回答到「to what extent」、例子太空泛、背的模板太長。
+e:Plan for five minutes. Answer the exact question. Two reasons, each with one concrete example.
+*to what extent|到什麼程度
+*counterargument|反方論點
+!Some people think art should be required at school. To what extent do you agree? Plan in 5 minutes, write in 35.
+?Task 2 is worth…|twice as much as Task 1|the same|half|0|三分之二。
+?The strongest example is…|specific and explained|a famous quotation|"many people say"|0|具體。
+=自我編輯與申請文章|Editing and personal statements
+四輪編輯：意思 → 段落 → 句子 → 錯字。一輪只看一件事，最後唸出來。
+留學的個人陳述：一個場景開頭，說你做了什麼、學到什麼、為什麼是這個科系。輟學、自學可以寫，寫你「做了什麼」，不用交代所有的苦。
+e:Edit in four passes. In a personal statement, show one scene and what you did next.
+*draft|草稿
+*personal statement|個人陳述
+!Write the first five sentences of your personal statement, starting in the middle of a scene.
+?Edit first for…|meaning|spelling|commas|0|先確定要說什麼。
+?A strong opening is…|I was labelling my forty-first mushroom drawing when…|Since childhood I have loved art.|My name is…|0|具體的場景。

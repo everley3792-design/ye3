@@ -1,0 +1,100 @@
+#chinese|國文|Chinese|scroll|#C9A24A|ged|文言文不是背的，是拆的。先會讀，再會選，最後會寫。|Read classical Chinese by taking it apart, then learn to choose and to write.
+##讀懂|Reading
+=文言文的五把鑰匙|Five keys to classical Chinese
+第一，單字詞：古文一個字常常就是一個詞，「妻子」是妻和子兩個人。第二，省略：主詞常不寫，自己補「誰」。第三，倒裝：「何陋之有」＝「有何陋」。第四，詞性會變：「春風又綠江南岸」的綠是動詞。第五，虛字先看位置：句尾的「也」多半是判斷，「乎」多半是問。
+讀法：先圈人名和動詞，問「誰做了什麼」，再處理其他字。
+e:Classical Chinese is dense: one character is often one word, subjects vanish, and word order flips.
+*倒裝|inversion
+*詞性活用|conversion of word class
+!拿「學而時習之，不亦說乎」拆：學／而／時／習／之。之指什麼？（指所學的東西）
+?「何陋之有」還原成一般語序是？|有何陋|陋有何|何有陋|0|之是把受詞提前的記號。
+?「春風又綠江南岸」的「綠」是？|動詞，使變綠|名詞，綠色|副詞|0|詞性活用。
+=常考虛字|Function words that always appear
+「之」：的／他（它）／往／無義。「其」：他的／難道／大概。「而」：而且／但是／就。「以」：用／因為／來。「於」：在／比／被。「則」：就／卻。「所」＋動詞：……的事物。「焉」：於此／哪裡／語氣。
+「青出於藍而勝於藍」：第一個於＝從，第二個於＝比，而＝但是。
+e:Meet 之, 其, 而, 以, 於, 則, 所 and 焉. Position tells you which meaning to choose.
+*虛字|function word
+*代詞|pronoun
+!找一句你喜歡的古文，把每個「之」換成白話。
+?「苛政猛於虎」的「於」？|比|在|被|0|苛政比老虎還兇。
+?「吾欲之南海」的「之」？|往|的|他|0|我想去南海。
+=詩、詞、曲怎麼分|Shi, ci and qu
+絕句四句、律詩八句，中間兩聯（頷聯、頸聯）要對仗。古體詩不限句數，可以換韻。
+詞有詞牌，句子長短不一，又叫長短句；題目和詞牌多半無關。曲可以加襯字，口語、活潑。
+讀詩先找：季節和時間、景物、情緒字、最後兩句轉到哪裡。
+e:Jueju has four lines, lüshi eight with two matched couplets. Ci follows a tune; qu sounds spoken.
+*對仗|parallel couplet
+*詞牌|tune title
+!讀王維〈鹿柴〉，寫下你聽到、看到的各一樣。
+?律詩一定要對仗的是？|頷聯與頸聯|首聯與尾聯|全部|0|第三四句、第五六句。
+?「水調歌頭」是？|詞牌名|詩題|曲牌|0|同一個詞牌可以填不同內容。
+=修辭與寫作手法|Figures of speech
+譬喻有喻體、喻詞、喻依；沒有「像」也可以是譬喻（人生是一場旅行＝隱喻）。轉化是把物當人、把人當物。
+借代：用部分代全體，「紅顏」代女子。映襯：對比。頂真：上句尾接下句頭。層遞：一層比一層深。
+考題常問「哪一句用法相同」：先說出題幹那一句「拿什麼做什麼」，再去比。
+e:Name what is being compared to what. A metaphor needs no "like".
+*譬喻|simile and metaphor
+*轉化|personification
+!用今天的天氣寫一句隱喻。
+?「月亮躲進雲裡」用了？|轉化|借代|頂真|0|把月亮當成會躲的人。
+?「朱門酒肉臭」的朱門是？|借代富貴人家|譬喻|映襯|0|用紅漆大門代替住在裡面的人。
+=經典選文地圖（一）先秦到唐|From the Zhou to the Tang
+《論語》語錄體，談仁；《孟子》重義、善辯；《老子》《莊子》順其自然，莊子愛說寓言；《韓非子》談法；《左傳》《戰國策》記事與說話術。
+司馬遷《史記》開紀傳體，〈鴻門宴〉看座位和人物性格。諸葛亮〈出師表〉忠懇勸諫。陶淵明〈桃花源記〉寫理想世界。唐代韓愈、柳宗元推古文運動：〈師說〉〈始得西山宴遊記〉。
+e:Know who wrote it, why, and in what form: sayings, fables, history, memorials, travel notes.
+*紀傳體|annals and biographies
+*古文運動|classical prose movement
+!挑一位你最合得來的思想家，寫一句他會對你說的話。
+?開創紀傳體的是？|史記|左傳|戰國策|0|以人物為中心。
+?古文運動的代表是？|韓愈、柳宗元|李白、杜甫|司馬遷、班固|0|反對駢文只重形式。
+=經典選文地圖（二）宋到台灣|From the Song to Taiwan
+范仲淹〈岳陽樓記〉「先天下之憂而憂」；歐陽脩〈醉翁亭記〉；蘇軾〈赤壁賦〉用水和月談變與不變。明歸有光〈項脊軒志〉用小事寫深情；清蒲松齡《聊齋志異》〈勞山道士〉寫鬼怪諷人間。
+台灣：郁永河《裨海紀遊》〈北投硫穴記〉、洪繻〈鹿港乘桴記〉寫地方與變遷；現代有賴和、白先勇、楊牧等。
+e:Song essays argue through landscapes; Ming and Qing prose finds feeling in small things; Taiwan writes about place and change.
+*遊記|travel essay
+*志怪|tales of the strange
+!〈項脊軒志〉用一棵枇杷樹寫想念。你會用家裡哪一樣東西？
+?「先天下之憂而憂」出自？|岳陽樓記|赤壁賦|醉翁亭記|0|范仲淹。
+?《聊齋志異》寫鬼狐，多半是為了？|借此諷刺或寄託人情|記錄科學|記載戰爭|0|鬼比人還有情。
+##選對|Answering
+=現代文閱讀測驗|Modern passages
+先看題目再看文章，把「作者認為」「文中提到」「可以推論」分開：前兩個要在文中找到，第三個要由文中的話推得出來。
+刪選項的四種陷阱：說得太滿（一定、只有）、張冠李戴、把例子當結論、常識對但文中沒說。
+圖表題先看標題、單位、軸，再看變化最大的地方。
+e:Read the question first. Delete options that are too absolute, swapped, or true but not in the text.
+*推論|inference
+*主旨|main idea
+!讀一則新聞，寫出「事實」一句、「作者的意見」一句。
+?選項寫「所有年輕人都……」，文中只說「不少年輕人」，錯在？|說得太滿|張冠李戴|離題|0|範圍被放大了。
+?題目問「可以推論」時，答案應該？|由文中的話推得出來|是一般常識|是自己的看法|0|證據要在文章裡。
+=字音、字形、成語|Characters and idioms
+錯字多半是同音或長得像：再接再「厲」、一「蹴」可幾、「迫」不及待、「川」流不息。
+成語要看使用對象和褒貶：「罄竹難書」只說罪狀；「美輪美奐」說房屋；「不刊之論」是不能更改的好言論。
+學法：看到錯的那一次，寫一句自己的例句，比抄十遍有用。
+e:Most mistakes are sound-alikes. Learn an idiom with its target and tone.
+*褒義|positive sense
+*貶義|negative sense
+!用「川流不息」寫一句你看過的畫面。
+?正確的是？|再接再厲|再接再勵|再接再力|0|厲是磨利。
+?「美輪美奐」原本形容？|房屋|人的長相|歌聲|0|輪、奐都說建築。
+##寫出來|Writing
+=作文的骨架|The skeleton of an essay
+知性題：觀點 → 理由 → 例子 → 回到觀點。情意題：一個具體的場景 → 當時的感覺 → 後來怎麼想。
+開頭直接進場景，不要從「每個人都有……」開始。一段只說一件事。例子要小：外婆切芭樂的手，比「親情很偉大」有用。
+結尾不喊口號，讓一個畫面停在那裡。
+e:Reflective writing needs one concrete scene. Argument needs a claim, a reason and an example.
+*論點|claim
+*論據|evidence
+!用三句話寫「一次說不出口的事」：場景、動作、一個聲音。
+?哪一句最適合當情意題的開頭？|鑰匙轉了兩圈，門才開。|家是每個人的避風港。|自古以來，人都需要家。|0|具體的動作讓人進到場景。
+?知性題一段裡最重要的是？|理由撐得住觀點|用很多成語|字數很多|0|閱卷看邏輯。
+=應用文與國學常識|Practical writing and general knowledge
+書信：給長輩用「膝下」（父母）「尊鑒」，結尾「敬請　福安」；給朋友「如晤」。平信信封中路寫收件人，稱呼給郵差看，所以寫「先生／女士收」「啟」，不寫「敬啟」。
+題辭：祝新居「美輪美奐」、祝結婚「珠聯璧合」、哀輓「音容宛在」。
+四書：論語、孟子、大學、中庸。五經：詩、書、易、禮、春秋。
+e:Know the forms: letter openings, envelope etiquette, the Four Books and Five Classics.
+*提稱語|salutation
+*四書五經|Four Books and Five Classics
+!寫一封三行的信給半年後的自己，用上「如晤」。
+?信封上不該寫？|敬啟|啟|收|0|敬啟是叫對方恭敬地打開，不禮貌。
+?下列哪一本不是四書？|春秋|中庸|大學|0|春秋是五經。

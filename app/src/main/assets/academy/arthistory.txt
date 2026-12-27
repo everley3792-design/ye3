@@ -1,0 +1,131 @@
+#arthistory|藝術史|Art History|palette|#C98F4E|art|每一課看一件真的作品。先說看到什麼，再說它在做什麼，最後才問什麼時代。圖片都是芝加哥藝術博物館的公版收藏。|One real artwork per lesson. What do you see, what is it doing, and only then, when was it made?
+##古代到中世紀|Ancient to medieval
+=怎麼看一張畫|How to look|jatte
+四步：描述（只說看得到的）→ 分析（線、形、色、光、構圖）→ 解釋（在說什麼）→ 評價（對你有沒有用）。
+試試秀拉的《大碗島的星期日下午》：近看全是小點，遠看才混成顏色。人像剪影一樣站著，熱鬧的公園卻很安靜。
+英文描述三句就夠：In the foreground… / The light comes from… / It feels… because…
+e:Describe, analyse, interpret, judge, in that order. Seurat built this park from dots of colour.
+*前景|foreground
+*點描|pointillism
+!用三句英文描述你現在看得到的窗戶。
+?看畫的第一步？|描述看到的|說喜不喜歡|查作者|0|先看再判斷。
+?秀拉用小點的目的？|讓顏色在眼睛裡混合|省顏料|因為不會畫線|0|光學混色。
+=古埃及|Ancient Egypt|mask
+這是喪葬面具，讓靈魂認得回家的臉。埃及藝術不是「不會畫透視」，而是把每個部位最清楚的角度放在一起：臉側面、眼睛正面、肩膀正面——像說明書一樣，確保來世一樣都不缺。
+金色代表神的皮膚，藍色代表天空與重生。規則維持了將近三千年，因為目的不是新鮮，是永恆。
+e:A funerary mask so the soul could find its face. Egyptian figures combine the clearest view of every part.
+*喪葬面具|funerary mask
+*程式化|convention
+!畫一個側臉配正面眼睛的自己，用 3 個代表你的符號。
+?埃及人臉側面、眼睛正面，是因為？|要呈現每個部位最完整的樣子|不會畫|材料限制|0|完整比真實重要。
+?金色象徵？|神的肌膚與永恆|有錢|太陽曬黑|0|不會生鏽。
+=希臘與羅馬|Greece and Rome|amphora
+這只雙耳瓶是黑繪：人物塗成黑色，細節用刻的。後來變成紅繪：背景塗黑，人物留紅色，可以用筆畫細節，身體就更立體。
+希臘雕像從僵硬站直，到把重心放在一隻腳（對立式平衡），再到激烈扭動。羅馬人喜歡寫實的皺紋，因為老代表資歷。
+e:Black-figure pots were scratched; red-figure pots were painted, so bodies became fuller. Romans kept the wrinkles.
+*黑繪|black-figure
+*對立式平衡|contrapposto
+!用兩種方式畫同一隻貓：黑剪影刻白線、黑背景留白貓。
+?紅繪比黑繪更能表現立體，因為？|細節可以用筆畫|顏色比較多|瓶子比較大|0|刻的線比較硬。
+?羅馬肖像常畫出皺紋是為了？|表現經驗與地位|醜化|技術不好|0|真實主義。
+=中世紀手抄本|Medieval manuscripts|hours
+時禱書是有錢人的隨身祈禱書，每一頁都手寫手畫。邊框的藤蔓、小怪物和主圖一樣有趣，是最早的「滿版裝飾」。
+中世紀人物大小看重要性，不看遠近；金色背景不是天空，是神聖的光。畫師和抄寫員分工，很像現在的工作室。
+e:A Book of Hours was a private prayer book. Size shows importance, and gold means heaven, not sky.
+*時禱書|Book of Hours
+*彩飾|illumination
+!替自己今天的日記做一個邊框：三種植物、一隻小怪物。
+?中世紀畫裡最大的人通常是？|最重要的|最近的|最高的|0|階層比例。
+?金色背景代表？|神聖的空間|夕陽|沙漠|0|不屬於人間。
+##文藝復興到浪漫|Renaissance to Romanticism
+=文藝復興|The Renaissance|botticelli
+波提切利把聖母畫得像真的抱過小孩：重量、眼神、衣服的重疊都來自觀察。15 世紀的義大利重新研究古代，發展出線性透視、解剖和油畫技法。
+贊助人付錢，藝術家的名字開始變重要。看構圖：常用穩定的三角形。
+e:Artists studied the ancient world, bodies and perspective, and began to sign their names.
+*線性透視|linear perspective
+*贊助人|patron
+!用三角形構圖畫一個家人和一隻毛孩。
+?文藝復興構圖常用？|三角形|漩渦|棋盤|0|穩定。
+?「贊助人」是？|出錢委託的人|模特兒|學生|0|最早的委託客戶。
+=北方版畫：杜勒|Dürer and the print|melencolia
+《憂鬱 I》裡一位有翅膀的人被工具包圍，卻托著臉不動——想得到、卻開始不了。五百年前就有人畫下創作者的卡關。
+版畫可以印很多張，杜勒用它把名聲賣到全歐洲，還簽上 AD 花押，是很早懂得品牌與著作的藝術家。右上角的魔方陣每一行加起來都是 34。
+e:A winged figure sits among tools, unable to begin. Prints travelled, and so did Dürer's monogram.
+*版畫|print
+*花押|monogram
+!設計一個只有兩個字母的花押，放在你的浮水印裡。
+?杜勒靠什麼讓作品流傳很廣？|可以大量印製的版畫|壁畫|雕塑|0|很早的「可重複販售商品」。
+?《憂鬱 I》描寫的是？|有能力卻動不了的時刻|戰爭|婚禮|0|很多創作者懂。
+=巴洛克的光|Baroque light|rembrandt
+林布蘭《戴金鍊的老人》：黑帽、黑衣、黑背景，光只給臉和一條鍊子。強烈明暗對比叫 chiaroscuro。
+巴洛克要你「在現場」：對角線、戲劇的光、正在發生的瞬間。畫角色時想要戲劇性，先把背景壓暗。
+e:Chiaroscuro: strong light against dark. Rembrandt lights only what matters.
+*明暗對照法|chiaroscuro
+*戲劇性|drama
+!用手電筒從側面照自己的臉，畫出只有兩個明度的版本。
+?chiaroscuro 是？|強烈的明暗對比|透視法|一種顏料|0|光當主角。
+?巴洛克常用的構圖線？|對角線|水平線|正中對稱|0|有動感。
+=哥雅與浪漫主義|Goya and the Romantics|goya
+《理性沉睡，心魔生焉》：人趴著睡，貓頭鷹和蝙蝠從背後湧出來。哥雅諷刺迷信與愚昧，也承認想像力有它的黑暗。
+浪漫主義不是談戀愛，是重視情感、自然的巨大、個人的內心，反對只講規則。黑暗學院風的源頭很多在這裡。
+e:When reason sleeps, monsters come. Romanticism trusted feeling, storm and imagination.
+*浪漫主義|Romanticism
+*銅版畫|etching
+!畫出「我睡著時，背後會跑出來什麼」，可愛的也可以。
+?浪漫主義重視？|情感與想像|工業效率|宗教教條|0|不是愛情片。
+?哥雅這張是哪種媒材？|版畫|油畫|雕塑|0|蝕刻與細點腐蝕。
+##近代|Modern eyes
+=浮世繪：北齋與廣重|Ukiyo-e|wave
+《神奈川沖浪裏》裡，最高的山變得最小，浪像爪子。平塗色塊、清楚輪廓、大膽裁切。藍色是當時的新顏料普魯士藍。
+浮世繪是大眾印刷品，不貴，一張圖要靠繪師、雕師、摺師和出版商合作。它傳到歐洲，改變了梵谷和莫內。
+e:The mountain is the smallest thing in the picture. Flat colour, bold outline, daring crops.
+*浮世繪|ukiyo-e
+*平塗|flat colour
+!把最喜歡的風景裁成很奇怪的框，讓主角變小。
+?浮世繪在當時是？|便宜的大眾印刷品|皇室收藏|宗教用品|0|像現在的海報。
+?富士山為什麼那麼小？|用遠近讓浪更可怕|畫錯了|版面不夠|0|大小是說故事的工具。
+=印象派：畫光|Impressionism: painting light|wheat2
+莫內把麥草堆畫了二十幾次，因為他畫的不是麥草堆，是「這個時間的光」。把兩張放在一起，影子不是黑的，是藍和紫。
+管裝顏料和火車讓畫家可以帶著出門。學院沙龍不收，他們就自己辦展覽——最早的「不靠平台」。
+e:Monet painted the same stack again and again; the subject is the light. Shadows are blue and violet.
+*印象派|Impressionism
+*戶外寫生|en plein air
+!早上、傍晚各拍一張同一面牆，吸出影子的顏色。
+?莫內的影子常用？|藍紫色|純黑|不畫|0|天空的反光。
+?印象派被沙龍拒絕後？|自己辦展|放棄|改畫宗教|0|1874 年第一次聯展。
+=後印象與象徵|After Impressionism|bedroom
+梵谷《臥室》的地板往前傾、牆是歪的，他想用顏色給人「休息」的感覺。塞尚把東西看成圓柱、球、錐，後來有了立體派。高更和魯東往夢和象徵走。
+共同點：不再照抄眼睛看到的，而是畫「感覺起來」的樣子。
+e:Van Gogh wanted colour to feel like rest. After 1886, artists painted how things feel, not only how they look.
+*表現性色彩|expressive colour
+*象徵主義|Symbolism
+!畫你的房間，用顏色表現你今天想要的感覺。
+?梵谷用顏色主要為了？|表達感覺|完全寫實|省錢|0|他在信裡這樣說。
+?「把自然看成圓柱、球、錐」的是？|塞尚|莫內|林布蘭|0|通往立體派。
+=女性藝術家|Women artists|bath
+卡薩特《孩子的洗澡》：從上往下看、大塊花紋、緊緊挨著的兩個人，構圖學自浮世繪。莫里索畫鏡子前的女人，筆觸快得像還在動。
+19 世紀的女性多半不能上人體課、不能隨便上街畫咖啡館，於是把家裡畫成同樣重要的地方。藝術史少了誰，和誰可以進教室有關。
+e:Cassatt borrowed high viewpoints from Japanese prints. Who is missing from history often depends on who was let into the room.
+*視角|viewpoint
+*筆觸|brushwork
+!從正上方畫一個家裡的日常動作。
+?卡薩特這張的俯視角度受誰影響？|浮世繪|埃及壁畫|攝影機|0|日本版畫在巴黎很流行。
+?當時很多女畫家畫室內，主要因為？|能去的地方被限制|只喜歡室內|顏料問題|0|制度，不是天分。
+=東亞山水|East Asian landscape|wang
+手卷和立軸不是從一個點看的：視線可以走進去、爬上去，叫「散點透視」；郭熙說山有高遠、深遠、平遠。
+留白是霧、水、也是呼吸。王原祁仿黃公望，「仿」不是抄，是和幾百年前的人對話。
+e:You walk through a Chinese landscape; there is no single viewpoint. Empty space is mist, water and breath.
+*留白|blank space
+*散點透視|shifting perspective
+!畫一座山，至少留一半空白。
+?山水畫的「仿某某」表示？|向前人學習並對話|盜版|作業|0|傳統的學習方式。
+?留白在畫裡是？|霧、水或空氣|沒畫完|紙太大|0|空也有內容。
+=二十世紀與現在|The twentieth century and now|rouge
+土魯斯－羅特列克把海報變成藝術：大色塊、裁切、手寫字，和今天的社群圖是同一種語言。
+之後：立體派拆開角度、超現實畫夢、抽象只留顏色和動作、普普拿商品當主角。到現在，角色設計、遊戲、插畫都是視覺文化的一部分——你也在這條線上。
+e:Posters became art, then art took apart angles, dreams and products. Character design belongs on this line too.
+*海報|poster
+*視覺文化|visual culture
+!用一句話把自己放進時間線：「埃verley，2026，台中，……」
+?把夢當題材的是？|超現實主義|立體派|印象派|0|佛洛伊德的影響。
+?羅特列克的海報和社群圖像的地方？|大色塊與強裁切|都要用油彩|都很寫實|0|遠遠一眼就看懂。

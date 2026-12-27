@@ -54,7 +54,7 @@ fun OnlineCard(open: (String) -> Unit) {
     val p = LifaTheme.colors
     val c = LocalContext.current
     LifaCard {
-        Hint("沒有網路的時候，Lifa 照樣能用。日記、對話、畫作、帳本，從來不會送出去。")
+        Hint("沒有網路的時候，Lifa 照樣能用。日記、對話、畫作、帳本，從來不會送出去；只有你按「交給教授」的作業會。")
         Wire.entries.forEach { w -> ToggleRow(w.label, Online.on(c, w), { Online.set(c, w, it) }, subtitle = "${w.note}。${w.sends}", icon = w.icon) }
     }
 }

@@ -1,0 +1,86 @@
+#money|理財與會計|Finance & Accounting|wallet|#E3B52E|biz|拿自己的工作室當教材。只教觀念和記帳，不推薦任何投資標的。|Your own studio is the textbook. Concepts and bookkeeping only; no investment picks.
+##個人理財|Personal finance
+=錢的四個位置|Four places for money
+錢進來就分四份：生活必要、營運與稅、儲蓄、自由。順序很重要：先分再花，不是花剩才存。
+收入不固定的人，用「比例」比「固定金額」好；但先保住必要生活費，再談比例。
+範例 20,000：生活 14,000、營運 1,500、儲蓄 3,000、自由 1,500。收入低於必要生活費的月份，儲蓄可以是 0，不算失敗。
+e:Split money the day it arrives: needs, business, savings, fun. In a low month, saving zero is fine.
+*預算|budget
+*現金流|cash flow
+!把最近一筆收入照四個位置分一次。
+?收入不固定時，什麼時候存？|入帳當天先分|月底看剩多少|有大筆才存|0|先分再花。
+?低收入月份存不到 3,000？|先保生活費，沒關係|借錢來存|下個月加倍|0|不處罰自己。
+=緊急預備金|The emergency fund
+目標分三級：先 5,000，再一個月的必要生活費，再三個月。放在隨時領得出來、但不會順手花掉的帳戶。
+什麼算緊急：看醫生、毛孩就醫、手機壞掉（那是你的工具）、突然沒收入。特價不是緊急。
+用掉了就慢慢補回來，不用自責——它的工作就是被用掉。
+e:Five thousand first, then one month, then three. A sale is not an emergency. Using it means it worked.
+*緊急預備金|emergency fund
+*流動性|liquidity
+!寫下你的一個月必要生活費：房租、吃飯、交通、藥、毛孩。
+?哪一個算緊急？|手機壞掉不能接案|限量周邊|朋友推薦的課|0|影響收入的工具。
+?預備金最重要的條件？|隨時領得出來|報酬高|不能動|0|流動性優先。
+=利息、複利與通膨|Interest and inflation
+單利只算本金；複利連利息一起算。72 法則：72 ÷ 年利率 ≈ 本金翻倍的年數，2% 大約 36 年。
+通膨讓同樣的錢買到的東西變少。存款利率 1.7%、通膨 2%，實際上是縮水的。
+複利也會倒過來咬人：信用卡循環利息很高，最低應繳會讓債越滾越久。
+e:Compound interest pays you interest on interest, and charges you the same way on debt.
+*複利|compound interest
+*通貨膨脹|inflation
+!用 72 法則算：年利率 6%，大約幾年翻倍？（12 年）
+?名目利率 1.5%、通膨 2%，購買力？|變少|變多|不變|0|實質約 −0.5%。
+?信用卡只繳最低應繳的結果？|利息一直加上去|沒差|變免費|0|循環利息。
+=辨認詐騙與高風險|Scams and high risk
+三個警訊：保證獲利、催你現在就決定、要你先付錢或給驗證碼。接案常見的：假買家多匯款要你退差額、假的付款通知信、叫你點連結「驗證帳戶」。
+報酬越高風險越高，沒有例外。看不懂的東西不買。
+停下來的做法：先關掉視窗，等一天，問一個不缺錢的人，或打 165。
+e:Guaranteed profit, hurry up, pay first: walk away. If a buyer "overpays" and wants a refund, it's a scam.
+*詐騙|scam
+*風險|risk
+!檢查付款通知：直接打開銀行 App 看，不點信裡的連結。
+?客人說多匯了，要你先退差額？|等銀行確認真的入帳，不退|馬上退|給他驗證碼|0|多半是假匯款。
+?「保證月獲利 10%」？|幾乎可以確定是騙局|好機會|小額試試|0|沒有保證這種事。
+##會計|Accounting
+=收入、費用、利潤|Revenue, expense, profit
+營業額是客人付的總數；扣手續費後是實收；再扣材料、軟體、宣傳是淨利。真正能存的還要再扣生活費。
+應計制看「事情發生的時候」，現金制看「錢進出的時候」。一個人的工作室先用現金制，簡單又不會騙自己。
+例題：賣 2,000，平台抽 100，這張的素材攤 50 → 淨利 1,850。花了 6 小時 → 每小時約 308。
+e:Revenue is what they pay; profit is what's left. Use cash accounting: count money when it moves.
+*營業額|revenue
+*淨利|net profit
+*現金基礎|cash basis
+!拿一件賣掉的作品，算到「每小時實際賺多少」。
+?賣 1,500、手續費 75、材料 25，淨利？|1,400|1,500|1,425|0|兩項都要扣。
+?還沒收到的得標金？|不算這個月收入|算|算一半|0|現金制看入帳。
+=資產、負債、權益|Assets, liabilities, equity
+資產 ＝ 負債 ＋ 業主權益。資產是你有的（現金、手機、客人欠你的尾款）；負債是你欠的（已收錢還沒交的稿、信用卡）；剩下的才是你的。
+重點：收了訂金還沒畫，那筆錢還不算真的是你的，是負債（預收款）。所以不要一收到就花光。
+e:Assets = liabilities + equity. A deposit for work you haven't done is a liability.
+*資產|asset
+*負債|liability
+*預收款項|unearned revenue
+!列出今天的三欄：有什麼、欠什麼、剩什麼。
+?收到訂金還沒動工，屬於？|負債|利潤|費用|0|欠客人一份作品。
+?客人欠你的尾款是？|資產|負債|費用|0|應收帳款。
+=三張報表|The three statements
+損益表：這個月賺還是賠。資產負債表：今天這一刻的樣子。現金流量表：錢從哪裡來、去哪裡。
+有賺錢也可能沒現金：接了 10,000 的案子，尾款下個月才付，這個月的房租還是要繳。
+月結五步：收入全記 → 支出分類 → 對帳戶餘額 → 算淨利 → 寫一句「下個月改什麼」。
+e:Profit is not cash. You can earn money on paper and still be short on rent day.
+*損益表|income statement
+*資產負債表|balance sheet
+*現金流量表|cash flow statement
+!做一次月結，寫下「下個月改什麼」。
+?想看這個月賺不賺，看？|損益表|資產負債表|身分證|0|一段期間的成績。
+?為什麼有賺錢卻繳不出房租？|錢還沒收到|會計算錯|不可能|0|現金流的問題。
+=成本與損益兩平|Costs and break-even
+固定成本不管賣幾件都要付（軟體、網路）；變動成本跟著件數走（手續費、寄送）。
+損益兩平件數 ＝ 固定成本 ÷（單價 − 變動成本）。固定 1,200、單價 1,500、變動 300 → 1 件就打平。
+但你的時間也是成本：加上「想要的時薪 × 工時」，才是定價的底線。
+e:Break-even = fixed cost ÷ (price − variable cost). Your own time is a cost too.
+*固定成本|fixed cost
+*變動成本|variable cost
+*損益兩平|break-even
+!用工作室的試算器算自己的最低價。
+?固定 3,000、單價 800、變動 200，要賣幾件打平？|5|4|15|0|3000÷600。
+?定價時最常漏掉的成本？|自己的時間|網路費|紙|0|時間不是免費的。

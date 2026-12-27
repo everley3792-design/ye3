@@ -50,6 +50,11 @@ object DayBook {
             Rec.CARE -> put(x.at, DeedKind.CARE, x.title.ifBlank { if (x.tag == "med") "吃了藥" else "照顧了自己" }, ref = x.tag)
             Rec.SLEEP -> put(x.at, DeedKind.SLEEP, "睡了 %.1f 小時".format(x.num), num = x.num)
             Rec.ACHE -> put(x.at, DeedKind.ACHE, x.title.ifBlank { x.d("where") }.ifBlank { "不太舒服" })
+            "ac_lesson" -> if (x.state == "done") put(x.at, DeedKind.CLASS, "上完《${x.title}》", "academy/lesson-${x.refId}", x.refId)
+            "ac_exam" -> put(x.at, DeedKind.CLASS, "考完${x.title}", "academy/exam", x.id, x.num); "ac_talk" -> put(x.at, DeedKind.WORD, "用英文自言自語 ${x.num.toInt()} 秒", "academy/lab", x.id)
+            "ac_work" -> put(x.at, DeedKind.CLASS, "交了作業「${x.title}」", "academy/works", x.id); "ac_club" -> put(x.at, DeedKind.CLASS, "社團：${x.title}", "academy")
+            "st_day" -> if (x.d("stop").isNotBlank()) put(x.d("stop"), DeedKind.STUDIO, "工作室收工，做了 %.1f 小時".format(x.num / 60), "atelier", x.id, x.num)
+            "st_review" -> put(x.at, DeedKind.STUDIO, "做了${x.title}", "atelier/review", x.id)
             Rec.CRAVE -> put(x.at, DeedKind.BOAT, "上了小船")
         }
         r.quests.forEach { q -> if (q.doneAt.isNotBlank()) put(q.doneAt, DeedKind.QUEST, q.title, ref = q.skillId) }

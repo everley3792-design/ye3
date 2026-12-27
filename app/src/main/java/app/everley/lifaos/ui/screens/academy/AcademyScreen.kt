@@ -1,0 +1,205 @@
+// File: app/src/main/java/app/everley/lifaos/ui/screens/academy/AcademyScreen.kt
+package app.everley.lifaos.ui.screens.academy
+
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.audio.*
+import app.everley.lifaos.net.*
+import app.everley.lifaos.data.content.*
+import app.everley.lifaos.data.local.entity.*
+import app.everley.lifaos.data.repository.*
+import app.everley.lifaos.ui.LifaViewModel
+import app.everley.lifaos.ui.RewardPopup
+import app.everley.lifaos.ui.components.*
+import app.everley.lifaos.ui.components.clickable
+import app.everley.lifaos.ui.i18n.Lang
+import app.everley.lifaos.ui.i18n.Text
+import app.everley.lifaos.ui.navigation.AppScope
+import app.everley.lifaos.ui.screens.common.*
+import app.everley.lifaos.ui.screens.daily.recs
+import app.everley.lifaos.ui.screens.growth.SayButton
+import app.everley.lifaos.ui.screens.tea.TeaField
+import app.everley.lifaos.ui.screens.tea.TeaSheet
+import app.everley.lifaos.ui.theme.LifaTheme
+import app.everley.lifaos.ui.theme.hexColor
+import app.everley.lifaos.util.TimeUtil
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** 校園裡的字：開了 English Only 就用英文 */
+@Composable internal fun cz(zh: String, en: String): String = Lang.campus(zh, en)
+internal val INK = Color(0xFF4A3A2C)
+
+/** 學院：國際部的一天。校園、課程、英文廳、考場、圖書館。 */
+@Composable
+fun AcademyScreen(scope: AppScope) {
+    val vm = scope.vm; val me = Ac.me(vm.recs(Ac.ME)); var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub.startsWith("lesson-") || scope.sub == "works" -> "course"; scope.sub in setOf("exam", "lab", "library", "course") -> scope.sub; else -> "campus" }) }
+    var lesson by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.removePrefix("lesson-").takeIf { scope.sub.startsWith("lesson-") }.orEmpty()) }; var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.takeIf { it in setOf("works", "gym", "prof", "talk", "gallery") }.orEmpty()) }
+    if (!Ac.joined(me) && vm.recs(Ac.ME).let { true }) { Admission(vm, me); return }
+    Academy.lesson(lesson)?.let { l -> androidx.activity.compose.BackHandler { lesson = "" }; LessonPage(scope, l, { lesson = "" }) { lesson = it }; return }
+    if (page.isNotBlank()) { androidx.activity.compose.BackHandler { page = "" }; when { page == "works" -> WorksPage(vm) { page = "" }; page == "gallery" -> GalleryPage { page = "" }; page == "gym" -> GymPage(vm) { page = "" }; page == "prof" -> OfficePage(vm) { page = "" }; page == "talk" -> TalkPage(vm) { page = "" }; page.startsWith("mock-") -> MockPage(vm, page.removePrefix("mock-")) { page = "" }; page.startsWith("test-") -> TestPage(vm, page.removePrefix("test-")) { page = "" }; page.startsWith("pod-") -> PodPage(vm, page.removePrefix("pod-")) { page = "" }; else -> page = "" }; return }
+    val tabs: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("campus", cz("校園", "Campus"), "school"), ChipOption("course", cz("課程", "Courses"), "book"), ChipOption("lab", cz("練習室", "Studio Lab"), "mic"), ChipOption("exam", cz("考場", "Exam Hall"), "crown"), ChipOption("library", cz("圖書館", "Library"), "scroll")), tab, { tab = it }) }
+    when (tab) {
+        "course" -> CoursesPage(vm, tabs, { page = it }) { lesson = it }
+        "lab" -> LabPage(vm, tabs) { if (it.startsWith("app:")) scope.open(it.drop(4)) else page = it }
+        "exam" -> ExamPage(vm, tabs) { page = it }
+        "library" -> LibraryPage(scope, tabs) { page = it }
+        else -> CampusPage(scope, me, tabs, { tab = it }) { lesson = it }
+    }
+}
+
+/** 錄取信：第一次打開學院看到的那一張。 */
+@Composable
+private fun Admission(vm: LifaViewModel, me: RecordEntity) {
+    val p = LifaTheme.colors; val who by vm.who.collectAsStateWithLifecycle(); var name by rememberSaveable { mutableStateOf("") }; var load by rememberSaveable { mutableStateOf(1) }; var club by rememberSaveable { mutableStateOf("art") }; val first = name.ifBlank { who.app.name.ifBlank { "Everley" } }
+    ScreenList {
+        item(key = "letter") {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color(0xFFFFFBEF)).padding(22.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("school", null, size = 46.dp); Spacer(Modifier.width(12.dp)); Column { Text("Lifa Academy", style = MaterialTheme.typography.headlineSmall, color = INK); Text("International Division", style = MaterialTheme.typography.labelLarge, color = INK.copy(alpha = 0.65f)) } }
+                Text("Dear $first,", style = MaterialTheme.typography.titleMedium, color = INK, modifier = Modifier.padding(top = 18.dp))
+                Text("It is our great pleasure to offer you a place in the International Division. We read your application twice, the second time only because we liked it so much. There is no age limit here, and no minimum score. Your seat by the window has already been labelled.", style = MaterialTheme.typography.bodyLarge, color = INK, modifier = Modifier.padding(top = 10.dp))
+                Text("你錄取了。這裡沒有年齡限制，也不看以前的成績。缺課可以補，考差可以重考，靠窗的位子已經貼上你的名字。", style = MaterialTheme.typography.bodyMedium, color = INK.copy(alpha = 0.75f), modifier = Modifier.padding(top = 12.dp))
+                Text("Welcome home,\nThe Admissions Office", style = MaterialTheme.typography.bodyLarge, color = INK, modifier = Modifier.padding(top = 14.dp))
+            }
+        }
+        item(key = "form") {
+            LifaCard {
+                Text("註冊", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("學生證上的名字", Modifier.padding(top = 8.dp, bottom = 6.dp)); TeaField(name, { name = it.take(30) }, first, Modifier.fillMaxWidth())
+                Hint("一天幾節晚課？建議從一節開始，三個月內慢慢加到三節。隨時能改。", Modifier.padding(top = 14.dp, bottom = 6.dp)); SegTabs(listOf(ChipOption("1", "1 節"), ChipOption("2", "2 節"), ChipOption("3", "3 節")), "$load", { load = it.toInt() })
+                Hint("想參加的社團", Modifier.padding(top = 14.dp, bottom = 6.dp)); ChoiceChipRow(Campus.clubs.map { ChipOption(it.id, it.zh, it.icon) }, club, { club = it })
+                NookButton("接受錄取", {
+                    SoundFx.play(Cue.STAMP); vm.save(me.copy(title = first, at = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()).with("load" to "$load", "club" to club, "since" to TimeUtil.todayKey(), "evening" to "1"))
+                    vm.popup(RewardPopup("歡迎入學", "Lifa Academy, International Division", "school", "#6FAE9C", who = "霖蘅")); LifaMessenger.say("你來了。走吧，我先帶你去看靠窗的位子。", "Placement test is this week, but nobody is timing you. 先逛圖書館也可以。", who = "霖蘅")
+                }, Modifier.fillMaxWidth().padding(top = 18.dp), kind = ButtonKind.LEAF, icon = "check", big = true)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Bubble(who: String, zh: String, en: String, onNext: (() -> Unit)? = null) {
+    val p = LifaTheme.colors; val both = !(Lang.en || Lang.campus); var open by remember(zh) { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(hexColor("#7CCABB"), 0.22f)).clickable(role = Role.Button) { if (onNext != null) { SoundFx.play(Cue.POP); onNext() } else open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        LifaIcon("fan", null, size = 34.dp); Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) { Text(who, style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(en, style = MaterialTheme.typography.bodyLarge, color = p.ink); if (both || open) Text(zh, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 2.dp)) }
+        SayButton(en, 38.dp)
+    }
+}
+
+/** 校園：學生證、學姊、今天的課、大日子。 */
+@Composable
+private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -> Unit, go: (String) -> Unit, onLesson: (String) -> Unit) {
+    val vm = scope.vm; val p = LifaTheme.colors; val d = TimeUtil.today(); val term = Campus.term(d); val lessons = vm.recs(Ac.LESSON); val att = vm.recs(Ac.ATTEND); val sick = vm.recs(Ac.SICK).any { it.id == "acs_$d" }; val load = Ac.load(me); val ev = Campus.today(d); val prefs by vm.prefs.collectAsStateWithLifecycle()
+    var k by rememberSaveable { mutableStateOf(0) }; var card by remember { mutableStateOf(false) }; val examSoon = ev?.kind == "exam" || Campus.next(d, 1).firstOrNull()?.let { it.kind == "exam" && it.from <= d.plusDays(5) } == true
+    val line = Senpai.pick(if (sick) Senpai.sick else if (examSoon) Senpai.before else Senpai.hello, d.toEpochDay() + k); val mode = St.mode(prefs.energy)
+    ScreenList {
+        item(key = "tabs") { tabs() }
+        item(key = "id") {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.mix(hexColor("#6FAE9C"), if (p.isDark) 0.4f else 0.34f)).clickable(role = Role.Button) { card = true }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(p.surface), contentAlignment = Alignment.Center) { LifaIcon("school", null, size = 38.dp) }; Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) { Text(me.title.ifBlank { "Everley" }, style = MaterialTheme.typography.titleLarge, color = p.ink); Text("International Division", style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(cz("${term.zh}・第 ${Campus.week(d)} 週", "${term.en} · Week ${Campus.week(d)}"), style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 2.dp)) }
+                Column(horizontalAlignment = Alignment.End) { Text("${Ac.done(lessons).size}", style = MaterialTheme.typography.headlineMedium, color = p.ink); Hint(cz("課上完了", "lessons done")) }
+            }
+        }
+        item(key = "senpai") { Bubble(cz("學姊霖蘅", "Rainne, your senior"), line.zh, line.en) { k++ } }
+        if (ev != null) item(key = "event") { LifaCard(accent = if (ev.kind == "exam") p.indigo else p.star) { Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(ev.icon, null, size = 40.dp); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(cz(ev.zh, ev.en), style = MaterialTheme.typography.titleLarge, color = p.ink); Text(cz(ev.note, ev.noteEn), style = MaterialTheme.typography.bodyMedium, color = p.ink2) } }; if (ev.kind == "exam") NookButton(cz("去考場", "Go to the exam hall"), { go("exam") }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "crown") else if (ev.kind == "fest") Fest(vm, ev) } }
+        val low = mode == St.Mode.LOW; val today = Campus.day(d, if (low) 1 else load, Ac.evening(me) && !low)
+        item(key = "h") { SectionHeader(cz("今天的課", "Today's classes")) { if (today.isNotEmpty()) NookButton(if (sick) cz("取消請假", "I'm back") else cz("請假", "Take a sick day"), { if (sick) vm.exec { database.recordDao().deleteById("acs_$d") } else { vm.save(RecordEntity("acs_$d", Ac.SICK, at = TimeUtil.nowIso())); LifaMessenger.say(Senpai.pick(Senpai.sick, d.toEpochDay()).zh, who = "霖蘅") } }, kind = ButtonKind.GHOST, icon = "bed", small = true) } }
+        if (sick) item(key = "sick") { LifaCard { Text(cz("今天請假了，老師們都知道。課會留到你回來。", "You're excused today. The lessons will wait."), style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
+        else if (today.isEmpty()) item(key = "off") { LifaCard { Text(if (d.dayOfWeek.value >= 6) cz("週末不上課。想去社團、想睡到中午都可以。", "No classes at the weekend. Clubs, or sleep till noon.") else cz("今天放假。", "It's a holiday."), style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
+        else today.forEach { x ->
+            val id = "aca_${d}_${x.slot}"; val ok = att.any { it.id == id && it.state == "done" }; val nx = Ac.next(x.course, lessons)
+            item(key = "p${x.slot}") {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); if (nx != null) onLesson(nx.id) else when (x.course) { "exam" -> go("exam"); "quiz" -> go("exam"); "read" -> scope.open("books"); "pod" -> go("library"); else -> go("lab") } }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(50.dp).clip(RoundedCornerShape(18.dp)).background(p.mix(hexColor(Campus.color(x.course)), 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(Campus.icon(x.course), null, size = 30.dp) }; Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) { Text("${minToHm(x.from)}–${minToHm(x.to)}", style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(cz(x.zh, x.en), style = MaterialTheme.typography.titleMedium, color = p.ink); if (nx != null) Hint(cz(nx.zh, nx.en)) }
+                    IconCircleButton(if (ok) "check" else "plus", if (ok) "取消出席" else "有來上課", { if (ok) vm.exec { attend(id) } else vm.act(x.zh, "school") { attend(id) } }, background = if (ok) p.leaf else p.surface2, tint = if (ok) Color.White else p.ink2)
+                }
+            }
+        }
+        if (low && load > 1) item(key = "low") { Hint(cz("現在是低電量，課自動減成一節。", "Low battery today, so the timetable is down to one class."), Modifier.padding(horizontal = 6.dp)) }
+        if (mode == St.Mode.HIGH) item(key = "high") { Hint(cz("今天精神很好也照原本的節數就停，睡覺時間不變。", "Plenty of energy today? Same number of classes, same bedtime."), Modifier.padding(horizontal = 6.dp)) }
+        Campus.club(me.d("club"))?.let { c -> item(key = "club") { ClubCard(vm, c, d) } }
+        item(key = "next") { SectionHeader(cz("接下來的大日子", "Coming up")) }
+        Campus.next(d).forEach { e -> item(key = "n${e.from}${e.en}") { ListRow(cz(e.zh, e.en), subtitle = "${e.from.monthValue}/${e.from.dayOfMonth}" + (if (e.to != e.from) "–${e.to.monthValue}/${e.to.dayOfMonth}" else "") + "　" + cz(e.note, e.noteEn), icon = e.icon) } }
+        item(key = "ged") { val g = Campus.gedYear(d); LifaCard(accent = p.leaf) { Text(cz("高中學力鑑定", "High school equivalency exam"), style = MaterialTheme.typography.titleMedium, color = p.ink); Text(cz("預計 ${g.year} 年 10 月考試，8 月現場報名。還有大約 ${TimeUtil.daysBetween(d, g) / 7} 週。日期以正式簡章為準。", "Expected October ${g.year}, with in-person registration in August. About ${TimeUtil.daysBetween(d, g) / 7} weeks away; check the official notice."), style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp)); val ged = Academy.courses.filter { it.track == "ged" }; val n = ged.sumOf { it.lessons.size }; val done = Ac.done(lessons).count { id -> ged.any { id.startsWith(it.id + "-") } }; LifaProgressBar(if (n == 0) 0f else done / n.toFloat(), Modifier.padding(top = 10.dp), color = p.leaf); Hint(cz("五科 $done／$n 課", "$done of $n lessons across five subjects"), Modifier.padding(top = 4.dp)) } }
+    }
+    if (card) StudentCard(vm, me, lessons) { card = false }
+}
+
+/** 節慶：做一件小事就算參加。 */
+@Composable
+private fun Fest(vm: LifaViewModel, e: Campus.Event) {
+    val p = LifaTheme.colors; val id = "acf_${e.from}"; val got = vm.recs(Ac.CLUB).firstOrNull { it.id == id }; var t by rememberDraft(id)
+    if (got != null) { Text(got.body, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 10.dp)); TagChip(cz("參加了", "You were there"), icon = "check", accent = p.leaf, modifier = Modifier.padding(top = 8.dp)) }
+    else { TeaField(t, { t = it }, cz("寫下你做了什麼、穿了什麼、跟誰一起", "What did you do, wear, and with whom?"), Modifier.fillMaxWidth().padding(top = 12.dp), lines = 2); NookButton(cz("參加", "Join in"), { vm.save(RecordEntity(id, Ac.CLUB, e.zh, t.trim(), at = TimeUtil.nowIso(), state = "done")); Drafts.clear(id); vm.act(e.zh, e.icon) { practiceSkill("sk_social", 15) } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.STAR, icon = "sparkle", enabled = t.isNotBlank()) }
+}
+
+@Composable
+private fun ClubCard(vm: LifaViewModel, c: Campus.Club, d: java.time.LocalDate) {
+    val p = LifaTheme.colors; val w = TimeUtil.weekStart(d); val id = "acc_${c.id}_$w"; val (zh, en) = c.weeks[Math.floorMod(w.toEpochDay() / 7, c.weeks.size.toLong()).toInt()]; val ok = vm.recs(Ac.CLUB).any { it.id == id }
+    LifaCard(accent = hexColor(c.color)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(c.icon, null, size = 34.dp); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(cz("${c.zh}・這週", "${c.en} · this week"), style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(cz(zh, en), style = MaterialTheme.typography.titleMedium, color = p.ink) } }
+        if (ok) TagChip(cz("這週去過了", "Been this week"), icon = "check", accent = p.leaf, modifier = Modifier.padding(top = 10.dp)) else NookButton(cz("做完了", "Done"), { vm.save(RecordEntity(id, Ac.CLUB, c.zh, zh, at = TimeUtil.nowIso(), state = "done")); vm.act(c.zh, c.icon) { practiceSkill("sk_social", 10) } }, Modifier.padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "check", small = true)
+    }
+}
+
+/** 學生證與成績單。 */
+@Composable
+private fun StudentCard(vm: LifaViewModel, me: RecordEntity, lessons: List<RecordEntity>, onClose: () -> Unit) {
+    val p = LifaTheme.colors; var name by remember { mutableStateOf(me.title) }; val c = LocalContext.current; val exams = vm.recs(Ac.EXAM)
+    TeaSheet({ if (name.isNotBlank() && name != me.title) vm.save(me.copy(title = name.trim())); onClose() }) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(cz("學生證", "Student card"), style = MaterialTheme.typography.headlineSmall, color = p.ink); TeaField(name, { name = it.take(30) }, "Everley", Modifier.fillMaxWidth().padding(top = 10.dp)); Hint(cz("${me.d("since")} 入學", "Enrolled ${me.d("since")}"), Modifier.padding(top = 6.dp))
+            Hint(cz("一天幾節晚課", "Evening classes a day"), Modifier.padding(top = 16.dp, bottom = 6.dp)); SegTabs(listOf(ChipOption("1", "1"), ChipOption("2", "2"), ChipOption("3", "3")), "${Ac.load(me)}", { vm.save(me.with("load" to it)) })
+            ToggleRow(cz("九點後的安靜時段", "Quiet half-hour after nine"), Ac.evening(me), { vm.save(me.with("evening" to if (it) "1" else "0")) }, icon = "lamp"); ToggleRow(cz("把課排進「今天」", "Show classes in Today"), me.d("today") != "0", { vm.save(me.with("today" to if (it) "1" else "0")) }, icon = "calendar")
+            ToggleRow("English Only", Lang.campus, { Lang.setCampus(c, it) }, subtitle = "校園裡全部用英文，課文可以按一下看中文", icon = "globe")
+            Hint(cz("社團", "Club"), Modifier.padding(top = 12.dp, bottom = 6.dp)); ChoiceChipRow(Campus.clubs.map { ChipOption(it.id, cz(it.zh, it.en), it.icon) }, me.d("club"), { vm.save(me.with("club" to it)) })
+            Text(cz("成績單", "Transcript"), style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))
+            Academy.courses.forEach { x -> val l = lessons.filter { it.tag == x.id && it.state == "done" }; if (l.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon(x.icon, null, size = 24.dp); Text(cz(x.zh, x.en), style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f).padding(start = 10.dp)); Text("${l.size}/${x.lessons.size}", style = MaterialTheme.typography.labelLarge, color = p.ink2); Text(grade(l.map { it.num }.average()), style = MaterialTheme.typography.titleMedium, color = p.inkOf(p.leaf), modifier = Modifier.width(46.dp), textAlign = TextAlign.End) } }
+            if (lessons.none { it.state == "done" }) Hint(cz("上完第一課，這裡就會有第一行。", "Finish one lesson and the first line appears here."))
+            exams.sortedByDescending { it.at }.take(8).forEach { e -> Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) { Text(e.title, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f)); Text(e.d("band").ifBlank { grade(e.num) }, style = MaterialTheme.typography.labelLarge, color = p.ink) } }
+        }
+    }
+}
+/** 沒有 F：還沒會的寫「再練」 */
+internal fun grade(v: Double): String = when { v >= 0.97 -> "A+"; v >= 0.9 -> "A"; v >= 0.8 -> "B+"; v >= 0.7 -> "B"; v >= 0.6 -> "C+"; v >= 0.5 -> "C"; else -> "再練" }
+
+/** 課程：五個學程、十三門課。 */
+@Composable
+private fun CoursesPage(vm: LifaViewModel, tabs: @Composable () -> Unit, onPage: (String) -> Unit, onLesson: (String) -> Unit) {
+    val p = LifaTheme.colors; val rec = vm.recs(Ac.LESSON); val done = Ac.done(rec); var open by rememberSaveable { mutableStateOf("") }; if (open.isNotBlank()) androidx.activity.compose.BackHandler { open = "" }
+    val tracks = listOf("ged" to ("高中學力" to "High School Core"), "eng" to ("英文學程" to "English Programme"), "art" to ("藝術與設計" to "Art & Design"), "craft" to ("神秘學" to "Occult Studies"), "biz" to ("理財與商業" to "Money & Business"))
+    val c = Academy.course(open)
+    ScreenList {
+        item(key = "tabs") { tabs() }
+        if (c == null) {
+            item(key = "tools") { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { NookButton(cz("我的作業", "My work"), { onPage("works") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "folder"); NookButton(cz("名畫牆", "Gallery"), { onPage("gallery") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image") } }
+            tracks.forEach { (t, n) -> item(key = "t$t") { SectionHeader(cz(n.first, n.second)) }; Academy.courses.filter { it.track == t }.forEach { x -> item(key = x.id) { val k = x.lessons.count { it.id in done }
+                LifaCard(accent = hexColor(x.color), onClick = { SoundFx.play(Cue.OPEN); open = x.id }) { Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(x.icon, null, size = 40.dp); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(cz(x.zh, x.en), style = MaterialTheme.typography.titleLarge, color = p.ink); Text(cz(x.about, x.aboutEn), style = MaterialTheme.typography.bodySmall, color = p.ink2) } }; LifaProgressBar(k / x.lessons.size.coerceAtLeast(1).toFloat(), Modifier.padding(top = 10.dp), color = hexColor(x.color), height = 8.dp); Hint(cz("$k／${x.lessons.size} 課", "$k of ${x.lessons.size} lessons"), Modifier.padding(top = 4.dp)) } } } }
+        } else {
+            item(key = "head") { Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "回課程", { open = "" }, size = 46.dp); Spacer(Modifier.width(10.dp)); LifaIcon(c.icon, null, size = 34.dp); Text(cz(c.zh, c.en), style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(start = 8.dp)) } }
+            if (c.id == "math") item(key = "gym") { NookButton(cz("去數學練習場，題目用不完", "Maths gym: endless questions"), { onPage("gym") }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "calc") }
+            val nx = c.lessons.firstOrNull { it.id !in done }
+            c.lessons.groupBy { it.unit }.forEach { (u, l) -> item(key = "u$u") { SectionHeader(cz(u, l[0].unitEn)) }
+                l.forEach { x -> item(key = x.id) { val r = rec.firstOrNull { it.refId == x.id && it.state == "done" }; ListRow("${x.n}. " + cz(x.zh, x.en), subtitle = (if (r != null) cz("小考 ", "Quiz ") + grade(r.num) + "・" else "") + cz("約 ${x.minutes} 分鐘", "about ${x.minutes} min"), icon = if (r != null) "check" else if (x.id == nx?.id) "star" else "book", iconTint = if (r != null) p.leaf else p.star, onClick = { SoundFx.play(Cue.PAGE); onLesson(x.id) }) } } }
+        }
+    }
+}

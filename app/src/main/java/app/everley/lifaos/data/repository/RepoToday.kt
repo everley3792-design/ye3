@@ -21,7 +21,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /** 「今天」裡的一件事是從哪裡來的。 */
-enum class DayKind { EVENT, MED, VISIT, CHORES, QUEST, TODO, DUE, BILL, STOCK, FEED, HER, ROUTINE, GOAL, PAPER, BDAY }
+enum class DayKind { EVENT, MED, VISIT, CHORES, QUEST, TODO, DUE, BILL, STOCK, FEED, HER, ROUTINE, GOAL, PAPER, BDAY, CLASS, STUDIO }
 
 data class DayItem(
     val key: String, val kind: DayKind, val ref: String, val icon: String, val title: String, val sub: String = "",
@@ -67,7 +67,7 @@ object DayMath {
     fun build(
         now: LocalDateTime, events: List<CalendarEventEntity>, reminds: List<RecordEntity>, cares: Set<String>, chores: List<RecordEntity>, quests: List<QuestEntity>, locks: Set<String>, energy: EnergyMode,
         plan: RecordEntity?, todos: List<RecordEntity>, bounties: List<BountyEntity>, feeds: List<RecordEntity>, waiting: Int, cells: Map<String, String> = emptyMap(),
-        bills: List<RecordEntity> = emptyList(), logs: List<RecordEntity> = emptyList(), drawers: List<RecordEntity> = emptyList(),
+        bills: List<RecordEntity> = emptyList(), logs: List<RecordEntity> = emptyList(), drawers: List<RecordEntity> = emptyList(), extra: List<DayItem> = emptyList(),
     ): List<DayItem> {
         val night = if (now.hour < 5) now.toLocalDate().minusDays(1) else now.toLocalDate()
         val out = ArrayList<DayItem>()
@@ -120,10 +120,11 @@ object DayMath {
         }
         feeds.mapNotNull { f -> feedDays(f, now.toLocalDate())?.let { f to it } }.filter { it.second <= 3 }.forEach { (f, n) -> out += DayItem("fd:${f.id}", DayKind.FEED, f.id, "bag", "${f.title}快沒了", if (n <= 0) "今天要補" else "還能吃 $n 天", act = "看看", route = "pets/feed") }
         if (waiting > 0) out += DayItem("her", DayKind.HER, "", "fan", if (waiting == 1) "霖蘅寫了一則給你" else "霖蘅寫了 $waiting 則給你", act = "看看", route = "tea/feed+drafts")
+        out += extra
         return sort(out, now.toLocalTime())
     }
 
-    private val ORDER = listOf(DayKind.MED, DayKind.VISIT, DayKind.EVENT, DayKind.CHORES, DayKind.BDAY, DayKind.TODO, DayKind.GOAL, DayKind.QUEST, DayKind.ROUTINE, DayKind.STOCK, DayKind.BILL, DayKind.PAPER, DayKind.DUE, DayKind.FEED, DayKind.HER)
+    private val ORDER = listOf(DayKind.MED, DayKind.VISIT, DayKind.EVENT, DayKind.CHORES, DayKind.BDAY, DayKind.TODO, DayKind.STUDIO, DayKind.CLASS, DayKind.GOAL, DayKind.QUEST, DayKind.ROUTINE, DayKind.STOCK, DayKind.BILL, DayKind.PAPER, DayKind.DUE, DayKind.FEED, DayKind.HER)
 
     /** 半夜還沒睡：早上那些不要又排到「晚一點」 */
     private fun place(t: LocalTime, now: LocalTime) = if (now.hour < 5 && t.hour >= 5) t.toSecondOfDay() - 86_400 else if (now.hour >= 5 && t.hour < 5) t.toSecondOfDay() + 86_400 else t.toSecondOfDay()
@@ -151,7 +152,7 @@ suspend fun LifaRepository.dayItems(now: LocalDateTime = LocalDateTime.now()): L
     return DayMath.build(
         now, db.calendarEventDao().getAll(), rec.getKind(Rec.REMIND), cares.map { it.id }.toSet(), pets.filter { it.tag == "chore" }.sortedBy { it.sortOrder }, db.questDao().getAll(), questLocks().keys, prefs.current().energy,
         rec.getById(planId(now.toLocalDate())), rec.getKind(Rec.TODO), db.bountyDao().getAll(), rec.getKind(Rec.FEED), tea, db.realityOverrideDao().getAll().associate { it.id to it.label },
-        rec.getKind(Rec.BILL), cares, listOf(Rec.ROUTINE, Rec.GOAL, Rec.PAPER, Rec.FRIEND).flatMap { rec.getKind(it) },
+        rec.getKind(Rec.BILL), cares, listOf(Rec.ROUTINE, Rec.GOAL, Rec.PAPER, Rec.FRIEND).flatMap { rec.getKind(it) }, campusToday(now.toLocalDate()) + studioToday(now.toLocalDate()),
     )
 }
 
@@ -172,6 +173,7 @@ suspend fun LifaRepository.dayTick(item: DayItem): Gain? = when (item.kind) {
     DayKind.BILL -> { billPay(item.ref); null }
     DayKind.ROUTINE -> routineDone(item.ref)
     DayKind.GOAL -> goalStep(item.ref)
+    DayKind.CLASS -> attend(item.ref)
     else -> null
 }
 

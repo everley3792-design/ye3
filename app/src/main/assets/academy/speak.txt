@@ -1,0 +1,77 @@
+#speak|Speaking Lab|Speaking Lab|mic|#F2A3BE|eng|先敢出聲，再求流暢，最後才求準確。自言自語就是最好的練習。|Voice first, then flow, then accuracy. Talking to yourself is real practice.
+##Voice|Voice
+=用英文想事情|Thinking in English
+三階段：命名（看到什麼說什麼）→ 旁白（I'm looking for my keys because…）→ 決定（Should I… or…? I'd rather…）。
+不會的字不要停下來翻譯，用繞的：the thing you use to… 這叫 circumlocution，考官很喜歡。
+e:Name it, narrate it, decide it. If a word is missing, walk around it.
+*circumlocution|繞著說
+*narrate|旁白
+!Narrate making a drink for one minute, out loud, without stopping.
+?You forget the word "kettle". Say…|the thing you boil water in|nothing|the Chinese word|0|繞過去。
+?The first stage of thinking in English is…|naming things|debating|writing essays|0|從名字開始。
+=重音與節奏|Stress and rhythm
+英文是「重音計時」：重要的字拉長、小字縮短。I'd LIKE to GET a CUP of TEA.
+重音放不同地方，意思不同：I didn't say SHE did it.／I didn't SAY she did it.
+跟讀法：聽一句 → 只哼旋律 → 加上字 → 錄音對照。
+e:Stretch the important words, squash the small ones. Hum the tune before you add the words.
+*sentence stress|句子重音
+*weak form|弱讀
+!Shadow three sentences: hum first, then speak, then record.
+?In "a cup of tea" which words are weak?|a, of|cup, tea|all of them|0|功能字縮短。
+?English rhythm is based on…|stressed syllables|every syllable equally|tones|0|和中文不同。
+=連音與聽不清楚|Connected speech
+子音＋母音會黏起來：turn off → tur-noff；did you → didja；next door 的 t 幾乎不見。聽不懂常常不是單字問題，是沒聽過「黏起來的樣子」。
+做法：聽一句寫下來，和文字稿比，圈出黏掉的地方。
+e:Words stick together. Often you know the word; you just haven't heard it stuck to its neighbour.
+*linking|連音
+*elision|省音
+!Dictate one sentence from a podcast and circle what disappeared.
+?"Did you" often sounds like…|didja|did-yoo with a pause|dead you|0|同化。
+?In "next door" what usually disappears?|the t in next|the n|the r|0|省音。
+##Performance|Performance
+=30 秒結構|A 30-second answer
+PREP：Point → Reason → Example → Point。第一句就給答案，不要從 This is a very interesting question 開始。
+買時間的說法：Let me think about that for a second. / Off the top of my head…
+e:Point, reason, example, point. Give the answer in your first sentence.
+*filler|填補詞
+*fluency|流暢
+!Answer: What is one thing people misunderstand about you? 30 seconds, PREP.
+?The first sentence of an answer should be…|your point|an apology|the question repeated|0|先答再解釋。
+?A natural way to buy time is…|Let me think for a second.|long silence|Sorry my English is bad.|0|不用道歉。
+=托福口說新題型|TOEFL speaking
+兩種題：Listen and Repeat（聽一句照著說，由短到長）和 Take an Interview（像訪談一樣回答問題，沒有準備時間）。合計約 8 分鐘。
+Repeat 的技巧：記意群不記單字；漏掉就保住語調往下說。Interview 用 PREP，講滿時間但不硬撐。
+e:Repeat in chunks, not word by word. In the interview, start speaking at once and use PREP.
+*chunk|意群
+*prompt|提示題
+!Do the mock interview in the exam hall and listen back once.
+?In Listen and Repeat, remember…|groups of words|every letter|only the last word|0|一塊一塊記。
+?In the interview task you get…|no preparation time|five minutes to prepare|a partner|0|直接回答。
+=雅思口說三部分|IELTS speaking
+Part 1（4–5 分）：熟悉的話題，每題 2–3 句。Part 2：1 分鐘準備、講 1–2 分鐘。Part 3（4–5 分）：抽象討論，要比較、推測、讓步。
+Part 2 筆記只寫 4 個字，每個字講一小段。Part 3 句型：It depends on… / That might have been true, but…
+e:Part 1 short, Part 2 long, Part 3 abstract. Four note words are enough for two minutes.
+*long turn|長時間獨白
+*speculate|推測
+!Describe an object you would save from a fire. One minute to plan, two to speak.
+?Part 2 preparation time is…|1 minute|5 minutes|none|0|一分鐘加紙筆。
+?Which phrase fits Part 3?|It depends on how we define success.|I like red.|My name is Everley.|0|抽象、有條件。
+=討論、不同意、插話|Seminar skills
+國際部的討論課：先接住再轉。I take your point, but… / Building on what she said… / Could I jump in here?
+不同意「想法」，不針對人。聽不懂就問：When you say ___, do you mean ___?
+e:Catch the idea before you turn it. Disagree with the idea, not the person.
+*build on|接著發展
+*clarify|釐清
+!Disagree politely with this: "Digital art isn't real art."
+?Which is polite disagreement?|I see why you'd say that, but…|You're wrong.|No.|0|先承認再轉。
+?To check meaning, ask…|When you say "real", do you mean "handmade"?|What?|Why are you like this?|0|具體確認。
+=簡報與說故事|Presenting
+開頭用一個畫面或問題，不是 Today I'm going to talk about。三個重點、一個記得住的句子。
+介紹作品的句型：I wanted it to feel like… / Notice how… / The part I'm still unsure about is…
+承認不確定，反而顯得專業。
+e:Open with an image. Three points, one line to remember. Say what you're still unsure about.
+*hook|開頭鉤子
+*takeaway|帶走的一句
+!Present one of your characters for 90 seconds as if to a gallery.
+?The best opening is…|an image or a question|Hello everyone today I will…|reading the title|0|先勾住人。
+?How many main points should a short talk have?|three|ten|none|0|記得住。
