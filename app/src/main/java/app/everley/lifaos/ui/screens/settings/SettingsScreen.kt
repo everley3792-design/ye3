@@ -152,7 +152,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
             item {
                 LifaCard {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ThemeMode.entries.forEach { t -> PillToggle(t.label.substringBefore(' '), prefs.theme == t, { vm.setTheme(t) }, Modifier.weight(1f), icon = when (t) { ThemeMode.NOOK -> "sun"; ThemeMode.SWITCH -> "cup"; ThemeMode.TWILIGHT -> "moon" }) }
+                        ThemeMode.entries.forEach { t -> PillToggle(t.label.substringBefore(' '), prefs.theme == t, { vm.setTheme(t) }, Modifier.weight(1f), icon = if (prefs.fontScale > 1.1f) null else when (t) { ThemeMode.NOOK -> "sun"; ThemeMode.SWITCH -> "cup"; ThemeMode.TWILIGHT -> "moon" }) }
                     }
                     ToggleRow("低刺激模式", prefs.lowStim, { vm.setLowStim(it) }, subtitle = "顏色變柔和、按鈕變大，動畫、音效、震動先一起關掉", icon = "leaf")
                     Text("字級", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))

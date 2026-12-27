@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -201,6 +202,7 @@ fun Chip(
             .background(bg)
             .clickable(interactionSource = source, indication = null, role = Role.Tab) { if (bare) { Haptics.tick(ctx); onClick() } else { Haptics.tap(ctx); SoundFx.tap(Cue.PICK) { onClick() } } }
             .then(if (quick != null) Modifier.quickTouch(quick) else Modifier)
+            .semantics { this.selected = selected }
             .padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

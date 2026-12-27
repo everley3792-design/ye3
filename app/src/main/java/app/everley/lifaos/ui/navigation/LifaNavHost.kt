@@ -134,7 +134,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
         when {
             r == Routes.HOME -> goHome()
             // 已經在茶話裡：直接翻到那一頁，不要再開一個茶話
-            r.startsWith("tea") && nav.currentBackStackEntry?.destination?.route == Routes.TEA -> app.everley.lifaos.ui.screens.tea.TeaJump.want.value = id.substringAfter('/', "")
+            r.startsWith("tea") && nav.currentBackStackEntry?.destination?.route == Routes.TEA -> app.everley.lifaos.ui.screens.tea.TeaJump.want.value = id.substringAfter('/', "").ifBlank { "feed" }
             else -> go(r)
         }
     }

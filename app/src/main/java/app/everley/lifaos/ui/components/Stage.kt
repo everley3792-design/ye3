@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.everley.lifaos.ui.theme.LifaTheme
@@ -52,7 +53,8 @@ fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> U
     val pill = rememberPill(spots[selected])
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(LifaTheme.app, if (p.isDark) 0.24f else 0.14f)).padding(4.dp).drawBehind {
-            if (pill.ready) drawRoundRect(p.sel, androidx.compose.ui.geometry.Offset(pill.left.value, 0f), androidx.compose.ui.geometry.Size((pill.right.value - pill.left.value).coerceAtLeast(1f), size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2))
+            val at = spots[selected]
+            if (at != null) { val l = if (pill.ready) pill.left.value else at.first.toFloat(); val r = if (pill.ready) pill.right.value else (at.first + at.second).toFloat(); drawRoundRect(p.sel, androidx.compose.ui.geometry.Offset(l, 0f), androidx.compose.ui.geometry.Size((r - l).coerceAtLeast(1f), size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }
         },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -66,7 +68,7 @@ fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> U
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (o.icon != null) { LifaIcon(o.icon, null, size = 18.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
-                Text(o.label + if (o.count > 0) " ${o.count}" else "", style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(o.label + if (o.count > 0) " ${o.count}" else "", style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 0.5.sp))
             }
         }
     }

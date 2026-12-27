@@ -253,8 +253,10 @@ fun ChoiceChipRow(
     Row(
         modifier.fillMaxWidth().sideScroll(scroll).padding(top = 4.dp, bottom = 6.dp).drawWithContent {
             // 沒選中的底色先畫，再畫滑動的膠囊，最後才是文字
-            spots.forEach { (k, v) -> if (k != selected || !pill.ready) drawRoundRect(idle, Offset(v.first.toFloat(), 0f), Size(v.second.toFloat(), size.height), CornerRadius(size.height / 2)) }
-            if (pill.ready && spot != null) drawRoundRect(pillColor, Offset(pill.left.value, 0f), Size((pill.right.value - pill.left.value).coerceAtLeast(size.height), size.height), CornerRadius(size.height / 2))
+            spots.forEach { (k, v) -> if (k != selected) drawRoundRect(idle, Offset(v.first.toFloat(), 0f), Size(v.second.toFloat(), size.height), CornerRadius(size.height / 2)) }
+            // 膠囊還沒就位的第一格，先直接畫在該在的地方，不會閃一下白的
+            val at = spots[selected]; val go = pill.ready && spot != null
+            if (at != null) { val l = if (go) pill.left.value else at.first.toFloat(); val r = if (go) pill.right.value else (at.first + at.second).toFloat(); drawRoundRect(pillColor, Offset(l, 0f), Size((r - l).coerceAtLeast(size.height), size.height), CornerRadius(size.height / 2)) }
             drawContent()
         },
         horizontalArrangement = Arrangement.spacedBy(6.dp),

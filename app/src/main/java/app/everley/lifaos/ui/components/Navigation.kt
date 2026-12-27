@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.ui.theme.LifaTheme
 
@@ -146,7 +147,9 @@ fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: M
         ) {
             Box(Modifier.size(42.dp).clip(CircleShape).background(p.surface), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 30.dp, tint = accent) }
             Spacer(Modifier.width(10.dp))
-            Text(title, style = MaterialTheme.typography.headlineMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // 名字長就縮小一點，不要變成「…」
+            val big = MaterialTheme.typography.headlineMedium
+            Text(title, style = big, color = p.ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 15.sp, maxFontSize = big.fontSize, stepSize = 1.sp))
         }
         if (trailing != null) { Spacer(Modifier.width(8.dp)); trailing() }
     }

@@ -197,3 +197,6 @@ data class MoonRitualEntity(
     val note: String = "",
     val updatedAt: String = "",
 )
+
+/** 平常叫的名字：「霖蘅 Rainne」叫「霖蘅」，全英文的名字就整個叫。 */
+val TulpaEntity.call: String get() = name.substringBefore(' ').takeIf { a -> a.any { it.code > 0x2E80 } } ?: name

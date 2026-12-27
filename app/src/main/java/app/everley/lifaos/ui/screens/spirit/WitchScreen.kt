@@ -126,7 +126,7 @@ private fun Altar(scope: AppScope) {
         Box(Modifier.align(Alignment.TopCenter).padding(top = 16.dp).clickable(onClickLabel = "塔羅") { scope.open("tarot") }) { if (card != null) TarotCardFace(card, c?.getOrNull(1) == "1", 64.dp) else TarotBack(64.dp) }
         if (seal != null) SigilArt(seal.title, seal.d("style"), Modifier.align(Alignment.TopEnd).padding(18.dp).size(52.dp), Color(0xFFFFE3A8))
         Text(if (moon == "new") "新月，適合種下新的" else if (moon == "full") "滿月，適合說謝謝" else if (card == null) "今天的牌還沒抽" else card.name, style = MaterialTheme.typography.labelLarge, color = Color(0xFFFFF0D0), modifier = Modifier.align(Alignment.BottomStart).padding(16.dp))
-        NookButton(if (lit) "吹熄" else "點亮", { lit = !lit; SoundFx.play(if (lit) Cue.LAMP_ON else Cue.LAMP_OFF); vm.save(meta.with("lit" to if (lit) TimeUtil.todayKey() else "", "off" to if (lit) "" else TimeUtil.todayKey())) }, Modifier.align(Alignment.BottomEnd).padding(10.dp), kind = ButtonKind.GHOST, icon = "flame", small = true)
+        NookButton(if (lit) "吹熄" else "點亮", { lit = !lit; SoundFx.play(if (lit) Cue.LAMP_ON else Cue.LAMP_OFF); vm.save(meta.with("lit" to if (lit) TimeUtil.todayKey() else "", "off" to if (lit) "" else TimeUtil.todayKey())) }, Modifier.align(Alignment.BottomEnd).padding(10.dp), kind = ButtonKind.STAR, icon = "flame", small = true)
     }
 }
 
