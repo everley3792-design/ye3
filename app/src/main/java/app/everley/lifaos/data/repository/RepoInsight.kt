@@ -62,7 +62,7 @@ suspend fun LifaRepository.think(force: Boolean = false): Now1 {
         val heed = if (set.on && Side1.MIND !in set.off) Insight.heed(l, today) else null
         val w = l.filter { it.words >= 5 }.takeLast(7); val recall = if (w.size >= 3) 1 - w.sumOf { it.missed }.toDouble() / w.sumOf { it.words } else null
         val social = database.recordDao().getKind(Rec.SOCIALCOST).filter { it.state == "done" }.map { Triple(it.title, it.num.toInt(), it.num2.toInt()) }
-        val finds = if (!set.on) emptyList() else (Insight.find(l, today, set.off) + if (Side1.PEOPLE in set.off) emptyList() else Insight.social(social)).sortedByDescending { it.weight }
+        val finds = if (!set.on) emptyList() else (Insight.find(l, today, set.off) + app.everley.lifaos.data.content.Insight2.lag(l, today).filter { it.side !in set.off } + if (Side1.PEOPLE in set.off) emptyList() else Insight.social(social)).filter { it.id !in set.r.d("bad").split(',') }.sortedByDescending { it.weight }
         Now1(l, deeds, finds, heed, Insight.load(l.lastOrNull(), energy.name, heed != null), recall, set.on)
     }
     Brain.now.value = out

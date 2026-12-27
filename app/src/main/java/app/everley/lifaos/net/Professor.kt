@@ -95,6 +95,13 @@ object Professor {
         } catch (_: Exception) { return@withContext Reply("", "連不上教授的辦公室，等一下再試。你寫的都還在。") }
         Reply("", when (last) { 400, 401, 403 -> "金鑰不對，或這個帳號不能用。到 AI Studio 重新複製一次。"; 429 -> "今天的免費次數用完了，明天會重新計算。可以先用離線教授。"; else -> "教授沒有回話（$last）。等一下再試，你寫的都還在。" })
     }
+    /** 不扮教授，單純請它做一件事（Gemini 模式用） */
+    suspend fun plain(c: Context, role: String, text: String): Reply = withContext(Dispatchers.IO) {
+        if (!Online.on(c, Wire.PROF)) return@withContext Reply("", "「AI 教授」的連網開關是關著的，到設定的「連網」打開。"); val k = key(c); if (k.isBlank()) return@withContext Reply("", "還沒放金鑰。"); if (!Online.connected(c)) return@withContext Reply("", "現在沒有網路。")
+        val pay = buildJsonObject { putJsonObject("systemInstruction") { putJsonArray("parts") { add(buildJsonObject { put("text", role) }) } }; putJsonArray("contents") { add(buildJsonObject { put("role", "user"); putJsonArray("parts") { add(buildJsonObject { put("text", text) }) } }) }; putJsonObject("generationConfig") { put("temperature", 0.6); put("maxOutputTokens", 4096) } }.toString(); var last = 0
+        try { for (m in listOfNotNull(p(c).getString("model", null), "gemini-flash-lite-latest", "gemini-flash-latest").distinct() + pick(k)) { val (code, raw) = post("${HOST}models/$m:generateContent", k, pay); last = code; if (code in 200..299) { val t = read(raw); if (t.isNotBlank()) return@withContext Reply(t) } else if (code == 400 && "API key" in raw || code == 401 || code == 403) break } } catch (_: Exception) { return@withContext Reply("", "連不上，等一下再試。") }
+        Reply("", when (last) { 400, 401, 403 -> "金鑰不對，或這個帳號不能用。"; 429 -> "今天的免費次數用完了，明天會重新計算。"; else -> "沒有回應（$last）。等一下再試。" })
+    }
     /** 名字換了的時候，自己去找一個能用的 flash */
     private fun pick(k: String): List<String> = runCatching { val (code, raw) = post("${HOST}models?pageSize=100", k, null); if (code !in 200..299) emptyList() else Json.parseToJsonElement(raw).jsonObject["models"]!!.jsonArray.map { it.jsonObject }.filter { m -> m["supportedGenerationMethods"]?.jsonArray?.any { it.jsonPrimitive.contentOrNull == "generateContent" } == true }.mapNotNull { it["name"]?.jsonPrimitive?.contentOrNull?.removePrefix("models/") }.filter { "flash" in it && listOf("image", "tts", "live", "audio", "preview").none { x -> x in it } }.take(3) }.getOrDefault(emptyList())
 

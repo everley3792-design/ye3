@@ -35,7 +35,7 @@ object Insight {
     /** 種類代號 → 句子裡怎麼說、沒做的時候怎麼說 */
     val ACT = linkedMapOf(
         "ART" to "畫畫", "READ" to "讀書", "TULPA" to "跟霖蘅相處", "OUT" to "出門", "PET" to "照顧毛孩", "WORD" to "練英文", "TAROT" to "抽牌", "SPELL" to "做小魔法", "TRPG" to "跑團", "GARDEN" to "顧花園", "HOME" to "整理家裡",
-        "NOTE" to "寫筆記", "JOB" to "接案工作", "PEOPLE" to "見人或回訊息", "OC" to "寫 OC", "FOCUS" to "用計時器", "MAGIC" to "做顯化練習", "CARE" to "好好照顧身體",
+        "NOTE" to "寫筆記", "JOB" to "接案工作", "PEOPLE" to "見人或回訊息", "OC" to "寫 OC", "FOCUS" to "用計時器", "MAGIC" to "做顯化練習", "CARE" to "好好照顧身體", "CLASS" to "上課", "STUDIO" to "工作室開工",
     )
     private fun md(d: LocalDate) = "${d.monthValue}/${d.dayOfMonth}"
 
@@ -67,7 +67,7 @@ object Insight {
 
         // 做了什麼的日子，心情比較平穩、電量比較夠
         for ((k, name) in ACT) {
-            val side = when (k) { "ART", "JOB", "OC" -> Side1.MAKE; "WORD", "READ" -> Side1.STUDY; "OUT", "PEOPLE" -> Side1.PEOPLE; "TULPA", "TAROT", "SPELL", "MAGIC" -> Side1.SPIRIT; else -> Side1.MIND }
+            val side = when (k) { "ART", "JOB", "OC", "STUDIO" -> Side1.MAKE; "WORD", "READ", "CLASS" -> Side1.STUDY; "OUT", "PEOPLE" -> Side1.PEOPLE; "TULPA", "TAROT", "SPELL", "MAGIC" -> Side1.SPIRIT; else -> Side1.MIND }
             pair(l, "calm_$k", side, name, "沒有$name", { it.has(k) }, calm, "心情是平穩", tip = "想安穩一點的時候，可以先試試$name。")?.let { out += it }
             pair(l, "low_$k", side, name, "沒有$name", { it.has(k) }, next(low), "隔天電量偏低", tip = "$name 之後，隔天留一點空白。")?.let { out += it }
         }

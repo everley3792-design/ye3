@@ -108,6 +108,9 @@ private fun TextPane(vm: LifaViewModel, d: RecordEntity, all: List<RecordEntity>
     val miss = listOf("名字" to d.title.isBlank(), "價格" to (d.num2 <= 0), "攔截價" to (mode == "bid" && d.d("cap").isBlank())).filter { it.second }.map { it.first }
     if (miss.isNotEmpty()) Hint("還沒填：${miss.joinToString("、")}。空著的那一行不會出現。", Modifier.padding(bottom = 10.dp))
     Adopt.TPLS.filter { it.mode == "all" || it.mode == mode }.filter { it.key !in setOf("win", "hand") || d.state == "賣出" }.forEach { t -> val own = tpls.firstOrNull { it.id == "at_${t.key}" }?.body.orEmpty(); CopyCard(t.key, t.zh, t.where + if (own.isNotBlank()) "・你改過的版本" else "", Adopt.text(t.key, d, set, own, end, h, g)) { edit = t } }
+    val ctx = LocalContext.current; var gem by remember { mutableStateOf("") }; val post = if (mode == "bid") "fb_bid" else "fb_sale"; val body = Adopt.text(post, d, set, tpls.firstOrNull { it.id == "at_$post" }?.body.orEmpty(), end, h)
+    if (app.everley.lifaos.net.Gem.on(ctx)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("翻成英文給海外買家", { gem = "把這篇售設貼文翻成自然的英文，保留段落、價格和規則，不要增加內容。只給英文。" }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "globe", small = true); NookButton("想三句開頭", { gem = "替這篇售設貼文想三句不同語氣的開頭，每句三十字以內，照設計本身寫，不要誇大。" }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "sparkle", small = true) }
+    if (gem.isNotBlank()) app.everley.lifaos.ui.screens.care.GemSheet(vm, app.everley.lifaos.net.Gem.Kind.COPY, gem, body) { gem = "" }
     edit?.let { TplSheet(vm, it, tpls) { edit = null } }
 }
 

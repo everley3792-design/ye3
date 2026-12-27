@@ -1,6 +1,10 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/care/InsightScreen.kt
 package app.everley.lifaos.ui.screens.care
 
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.data.repository.museSet
+import app.everley.lifaos.data.repository.ahead
+import app.everley.lifaos.data.repository.Ahead
 import app.everley.lifaos.data.repository.createMicroQuest
 import app.everley.lifaos.data.repository.todoAdd
 import androidx.compose.foundation.Canvas
@@ -71,7 +75,7 @@ private fun InsightBody(scope: AppScope) {
     val b by Brain.now.collectAsStateWithLifecycle(); val meta = vm.rows("rec_muse") { it.recordDao().observeKind("meta") }.firstOrNull { it.id == MUSE }; val set = remember(meta) { MuseSet(meta ?: RecordEntity(MUSE, "meta")) }
     var side by rememberSaveable { mutableStateOf("all") }; var days by remember { mutableStateOf<Pair<String, List<LocalDate>>?>(null) }; var ask by remember { mutableStateOf<Ask1?>(null) }; var setup by rememberSaveable(scope.sub) { mutableStateOf(scope.sub == "set") }; var day by remember { mutableStateOf<LocalDate?>(null) }
     LaunchedEffect(meta?.updatedAt) { vm.exec { think(force = true) } }
-    val seen = b.looks.count { it.seen }
+    val seen = b.looks.count { it.seen }; var ah by remember { mutableStateOf(Ahead()) }; var turn by remember { mutableStateOf(0) }; LaunchedEffect(b, turn) { ah = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { vm.repo.ahead(b) }.getOrDefault(Ahead()) } }
     ScreenList {
         b.heed?.let { h -> item(key = "heed") { LifaCard(accent = p.sakura) { Row { LifaIcon("heart", null, size = 34.dp); Text(h, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(start = 12.dp)) }; Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("排成一頁給醫師", { scope.open("weekly") }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "scroll", small = true); NookButton("平安卡", { scope.open("safety") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "buoy", small = true) }; Hint("這不是診斷，只是和你平常不太一樣。", Modifier.padding(top = 8.dp)) } } }
         item(key = "today") {
@@ -82,7 +86,10 @@ private fun InsightBody(scope: AppScope) {
             }
         }
         item(key = "ask") { SectionHeader("直接問") }
+        item(key = "box") { AskBox(scope) }
         item(key = "asks") { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { ASKS.forEach { a -> Chip(a.q, false, { ask = a }, icon = a.icon) } } }
+        aheadCards(scope, ah) { turn++ }
+        item(key = "trial") { TrialCard(vm, b) }
         item(key = "fh") { SectionHeader("看得出來的事 ${b.finds.size}") }
         if (b.finds.isEmpty()) item(key = "none") { EmptyState(if (!b.on) "分析關著。想看的時候在下面打開。" else if (seen < Insight.NEED) "現在有 $seen 天的紀錄。滿 ${Insight.NEED} 天之後，這裡會開始有東西。\n不用每天記，也不用補。" else "目前沒有特別明顯的規律。沒有也是一種答案，表示你的日子不太被單一件事牽著走。", icon = "chart") }
         else {
@@ -91,6 +98,7 @@ private fun InsightBody(scope: AppScope) {
         }
         item(key = "maph") { SectionHeader("最近三十天") }
         item(key = "map") { LifaCard { DeedMap(b, { day = it }); Hint("一格是一天，點一下看那天的事件簿。空著的日子就是空著，沒有別的意思。", Modifier.padding(top = 8.dp)) } }
+        item(key = "gem") { GemCard(vm) }
         item(key = "set") { NookButton(if (setup) "收起設定" else "要看哪些、誰看得到", { setup = !setup }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "sliders") }
         if (setup) {
             item(key = "s1") {
@@ -119,15 +127,17 @@ fun topicName(t: String): String = DeedKind.entries.firstOrNull { it.name.lowerc
 @Composable
 private fun FindCard(vm: LifaViewModel, f: Finding, onDays: () -> Unit, onGo: (() -> Unit)?) {
     val p = LifaTheme.colors; var put by rememberSaveable(f.id) { mutableStateOf(false) }; val c = hexColor(f.side.color)
+    val wrong: () -> Unit = { vm.exec { val r = museSet().r; museSave("bad" to (r.d("bad").split(',').filter { it.isNotBlank() } + f.id).distinct().joinToString(",")); think(true) }; LifaMessenger.banner("知道了，這一條以後不說", "洞察", "check") }
     LifaCard(onClick = if (f.days.isEmpty()) null else onDays) {
-        Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(CircleShape).background(p.mix(c, 0.3f)), contentAlignment = Alignment.Center) { LifaIcon(f.side.icon, null, size = 20.dp, tint = p.inkOf(c)) }; Text(f.side.label, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 10.dp)); if (f.days.isNotEmpty()) Text("看是哪幾天", style = MaterialTheme.typography.labelMedium, color = p.ink3) }
+        Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(CircleShape).background(p.mix(c, 0.3f)), contentAlignment = Alignment.Center) { LifaIcon(f.side.icon, null, size = 20.dp, tint = p.inkOf(c)) }; Text(f.side.label, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 10.dp)); if (f.days.isNotEmpty()) Text("${app.everley.lifaos.data.content.Insight2.sure(f.weight)}・${f.days.size} 天", style = MaterialTheme.typography.labelMedium, color = p.ink3) }
         Text(f.text, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
-        if (f.tip.isBlank() && onGo != null) NookButton("去看看", onGo, Modifier.padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "chev", small = true)
+        if (f.tip.isBlank()) Row(Modifier.padding(top = 6.dp)) { if (onGo != null) NookButton("去看看", onGo, kind = ButtonKind.GHOST, icon = "chev", small = true); NookButton("不準", wrong, kind = ButtonKind.GHOST, small = true) }
         if (f.tip.isNotBlank()) Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface2).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("bulb", null, size = 18.dp, tint = p.orange); Text(f.tip, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 8.dp)); if (onGo != null) NookButton("去看看", onGo, kind = ButtonKind.GHOST, small = true) }
         // 一則洞察給一個下一步：變成任務，或放進明天。只給生活上的事，不推商城和扭蛋
         if (f.tip.isNotBlank()) { if (put) Hint("放好了，做不做都可以。", Modifier.padding(top = 8.dp)) else Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val step = f.tip.substringBefore('。').trim().take(40)
             NookButton("變成任務", { put = true; vm.did(step, "flag", "放進任務公會", "guild") { createMicroQuest(step); app.everley.lifaos.data.repository.Gain() } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "flag", small = true)
+            NookButton("不準", wrong, kind = ButtonKind.GHOST, small = true)
             NookButton("放進明天", { put = true; vm.did(step, "calendar", "明天的「今天」會看到", "today") { todoAdd(step, f.side.icon, TimeUtil.nightDay().plusDays(1)); app.everley.lifaos.data.repository.Gain() } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "calendar", small = true)
         } }
     }
