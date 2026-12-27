@@ -82,7 +82,7 @@ private fun FragmentTile(f: FragmentEntity, modifier: Modifier, onClick: () -> U
     Column(modifier.clip(RoundedCornerShape(18.dp)).background(if (f.count > 0) p.mix(c, 0.18f) else p.paper).clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (f.count > 0) c else p.line2), contentAlignment = Alignment.Center) { LifaIcon(f.icon, null, size = 22.dp, tint = androidx.compose.ui.graphics.Color.White) }
         Text("${f.count}", style = MaterialTheme.typography.titleMedium.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.ink)
-        Text(f.name, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp), color = p.ink2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(f.name, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 13.sp), color = p.ink2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -160,7 +160,7 @@ fun CraftScreen(scope: AppScope) {
                                     Spacer(Modifier.width(6.dp))
                                     Column {
                                         Text("$have/${inp.qty}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = if (have >= inp.qty) p.ink else p.ink3)
-                                        Text(f?.name ?: "？", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp, lineHeight = 11.sp), color = p.ink2)
+                                        Text(f?.name ?: "？", style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 11.sp), color = p.ink2)
                                     }
                                 }
                             }

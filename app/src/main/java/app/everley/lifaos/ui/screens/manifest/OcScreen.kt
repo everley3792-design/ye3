@@ -101,6 +101,7 @@ fun OcScreen(scope: AppScope) {
     var editPool by remember { mutableStateOf<app.everley.lifaos.data.local.entity.OcTraitPoolEntity?>(null) }
 
     val single = ocs.firstOrNull { it.id == one }; val entry = wiki.firstOrNull { it.id == term }
+    if (entry == null && single == null && tab == "oc") app.everley.lifaos.ui.components.Thumb("新角色") { newOc = true }
     if (entry != null) WikiPage(scope, entry, wiki, ocs, { term = it }) { term = "" }
     else if (single != null) OcPage(scope, single, ocs, species, works.filter { it.d("oc") == single.id }, single.id in self, { editOc = single }) { one = "" }
     else ScreenList {

@@ -131,7 +131,7 @@ fun CalendarScreen(scope: AppScope) {
     val phoneBy = remember(phone) { phone.groupBy { it.day } }
     var holi by remember { mutableStateOf(false) }
     if (holi) HolidaySheet { holi = false }
-    var view by rememberSaveable { mutableStateOf("month") }
+    var view by rememberSaveable { mutableStateOf("month") }; var seek by rememberSaveable { mutableStateOf(false) }; var dots by remember { mutableStateOf(calDots(cx)) }
     var pickSticker by remember { mutableStateOf(false) }; var find by rememberSaveable { mutableStateOf("") }; var look by remember { mutableStateOf<java.time.LocalDate?>(null) }
     look?.let { d -> app.everley.lifaos.ui.screens.care.DaySheet(vm, d, { r -> look = null; scope.open(r) }) { look = null } }
     if (pickSticker) {
@@ -141,9 +141,14 @@ fun CalendarScreen(scope: AppScope) {
             app.everley.lifaos.ui.components.StickerPicker(mine.map { it.refId }, rows = 320.dp) { s -> val d = day.toString(); vm.exec { setMoodSticker(d, "stk:$s") }; pickSticker = false }
         }
     }
+    app.everley.lifaos.ui.components.Thumb("記一件") { ask() }
     ScreenList {
-        item { SegTabs(listOf(ChipOption("month", "月", "calendar"), ChipOption("week", "週", "list"), ChipOption("day", "日", "clock")), view, { view = it }) }
-        item(key = "find") { app.everley.lifaos.ui.screens.tea.TeaField(find, { find = it }, "找行程", Modifier.fillMaxWidth()) }
+        item(key = "seg") { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SegTabs(listOf(ChipOption("month", "月", "calendar"), ChipOption("week", "週", "list"), ChipOption("day", "日", "clock")), view, { view = it }, Modifier.weight(1f))
+            IconCircleButton(if (seek) "x" else "search", if (seek) "關掉搜尋" else "找行程", { seek = !seek; find = "" }, size = 46.dp, background = p.surface)
+            if (view == "month") IconCircleButton(if (dots) "list" else "grid", if (dots) "月曆改成顯示標題" else "月曆改成顯示色點", { dots = !dots; calLook(cx, dots) }, size = 46.dp, background = p.surface)
+        } }
+        if (seek) item(key = "find") { app.everley.lifaos.ui.screens.tea.TeaField(find, { find = it }, "找行程", Modifier.fillMaxWidth()) }
         fun shiftDays(e: CalendarEventEntity, k: Long, t: String = e.time, end: String = e.endTime): CalendarEventEntity { fun mv(x: String) = if (x.isBlank()) x else runCatching { java.time.LocalDate.parse(x).plusDays(k).toString() }.getOrDefault(x)
             return e.copy(date = mv(e.date), endDate = mv(e.endDate), time = t, endTime = end, updatedAt = TimeUtil.nowIso()) }
         if (find.isNotBlank()) {
@@ -152,43 +157,16 @@ fun CalendarScreen(scope: AppScope) {
             hit.take(60).forEach { (e, d) -> item(key = "f_" + e.id) { ListRow(e.title, subtitle = listOf("${d.year}/${d.monthValue}/${d.dayOfMonth}", e.time, repeatText(e), e.note).filter { it.isNotBlank() }.joinToString("・"), icon = "calendar", iconTint = hexColor(e.colorHex), onClick = { day = d; month = d.withDayOfMonth(1); view = "month"; find = "" }) } }
             return@ScreenList
         }
-        if (view == "month") item(key = "count") { CountRow(vm, events) { day = it; month = it.withDayOfMonth(1) } }
         if (view == "week") item { WeekBoardGrid(day, events, onShift = { day = day.plusWeeks(it); month = day.withDayOfMonth(1) }, onPick = { day = it; month = it.withDayOfMonth(1); view = "day" }, onNew = { d, t -> day = d; ask(t) },
             onMove = { e, a, b, t, end -> vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} ${b.monthValue}/${b.dayOfMonth} $t・${e.title}", "clock") { save(shiftDays(e, TimeUtil.daysBetween(a, b), t, end)) }; vm.reschedule() }) { editing = it } }
         if (view == "day") item { DayBoard(
             day, dayEvents, pets.associate { it.id to it.name }, onShift = { day = day.plusDays(it); month = day.withDayOfMonth(1) }, onNew = { ask(it) },
             onMove = { e, t, end -> vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} $t${if (end.isNotBlank()) "－$end" else ""}・${e.title}", "clock") { save(e.copy(time = t, endTime = end, updatedAt = TimeUtil.nowIso())) }; vm.reschedule() },
         ) { editing = it } }
-        if (view == "month") item(key = "monthboard") { MonthBoard(month, day, events, phoneBy, stickerByDay.mapValues { it.value.sticker }, { dayNote(it, sets, lunar) }, { month = it }, { day = it }, { look = it },
+        if (view == "month") item(key = "monthboard") { MonthBoard(dots, month, day, events, phoneBy, stickerByDay.mapValues { it.value.sticker }, { dayNote(it, sets, lunar) }, { month = it }, { day = it }, { look = it },
             onMove = { e, a, b -> vm.undoable("${if (e.repeatDays != 0) "每次都" else ""}搬到 ${b.monthValue}/${b.dayOfMonth}・${e.title}", "calendar") { save(shiftDays(e, TimeUtil.daysBetween(a, b))) }; vm.reschedule() },
             onRange = { a, b -> day = a; if (a == b) ask() else draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = "", date = a.toString(), endDate = b.toString(), allDay = true, remind = false, colorHex = "#F2B23A") }) { editing = it } }
-        item(key = "dayword") { androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("這天的事件簿", { look = day }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "book"); NookButton("記一件", { ask() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "plus") } }
-        item(key = "holi") { DayHolidayCard(day, sets) { holi = true } }
-        item {
-            LifaCard {
-                Text("${day.monthValue}/${day.dayOfMonth} 的心情天氣", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                Spacer(Modifier.height(6.dp))
-                ChoiceChipRow(MOOD_STICKERS.map { ChipOption(it[0], it[1], it[2]) }, stickerByDay[day.toString()]?.sticker.orEmpty(), { s -> val d = day.toString(); vm.exec { setMoodSticker(d, s) } })
-                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Hint("什麼天氣都可以，貼上去就好。", Modifier.weight(1f))
-                    NookButton("用貼紙簿的", { pickSticker = true }, kind = ButtonKind.SOFT, icon = "sticker", small = true)
-                }
-            }
-        }
-        item { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { ask() }) }
-        if (templates.isNotEmpty()) item {
-            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("快速範本", style = MaterialTheme.typography.labelMedium, color = p.ink3)
-                templates.forEach { t ->
-                    PillToggle(t.name, false, {
-                        val now = TimeUtil.nowIso()
-                        val color = categories.firstOrNull { it.id == t.categoryId }?.colorHex ?: "#0CC6B8"
-                        vm.save(CalendarEventEntity(id = TimeUtil.newId("ev"), title = t.title.ifBlank { t.name }, kind = kindOfCategory(categories.firstOrNull { it.id == t.categoryId }?.name.orEmpty()), date = day.toString(),
-                            time = if (t.allDay) "" else t.startTime, repeatDays = t.repeatDays, colorHex = color, updatedAt = now, categoryId = t.categoryId, endTime = t.endTime, allDay = t.allDay), t.title.ifBlank { t.name })
-                    }, icon = t.icon)
-                }
-            }
-        }
+        item(key = "dayhead") { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { ask() }) }
         phoneBy[day].orEmpty().forEachIndexed { i, e -> item(key = "ph_${e.id}_$i") { PhoneEventRow(e) } }
         if (dayEvents.isEmpty() && phoneBy[day].isNullOrEmpty()) item { EmptyState("這天沒有安排，是自由的一天。", icon = "sun", action = { NookButton("放一件", { ask() }, kind = ButtonKind.SOFT, icon = "plus") }) }
         dayEvents.forEach { e ->
@@ -209,6 +187,33 @@ fun CalendarScreen(scope: AppScope) {
                         }
                     },
                 )
+            }
+        }
+        if (templates.isNotEmpty()) item {
+            Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("快速範本", style = MaterialTheme.typography.labelMedium, color = p.ink3)
+                templates.forEach { t ->
+                    PillToggle(t.name, false, {
+                        val now = TimeUtil.nowIso()
+                        val color = categories.firstOrNull { it.id == t.categoryId }?.colorHex ?: "#0CC6B8"
+                        vm.save(CalendarEventEntity(id = TimeUtil.newId("ev"), title = t.title.ifBlank { t.name }, kind = kindOfCategory(categories.firstOrNull { it.id == t.categoryId }?.name.orEmpty()), date = day.toString(),
+                            time = if (t.allDay) "" else t.startTime, repeatDays = t.repeatDays, colorHex = color, updatedAt = now, categoryId = t.categoryId, endTime = t.endTime, allDay = t.allDay), t.title.ifBlank { t.name })
+                    }, icon = t.icon)
+                }
+            }
+        }
+        if (view == "month") item(key = "count") { CountRow(vm, events) { day = it; month = it.withDayOfMonth(1) } }
+        item(key = "dayword") { androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("這天的事件簿", { look = day }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "book"); NookButton("記一件", { ask() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus") } }
+        item(key = "holi") { DayHolidayCard(day, sets) { holi = true } }
+        item {
+            LifaCard {
+                Text("${day.monthValue}/${day.dayOfMonth} 的心情天氣", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                Spacer(Modifier.height(6.dp))
+                ChoiceChipRow(MOOD_STICKERS.map { ChipOption(it[0], it[1], it[2]) }, stickerByDay[day.toString()]?.sticker.orEmpty(), { s -> val d = day.toString(); vm.exec { setMoodSticker(d, s) } })
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Hint("什麼天氣都可以，貼上去就好。", Modifier.weight(1f))
+                    NookButton("用貼紙簿的", { pickSticker = true }, kind = ButtonKind.SOFT, icon = "sticker", small = true)
+                }
             }
         }
         val upcoming = (1..14).flatMap { i -> val d = TimeUtil.today().plusDays(i.toLong()); events.filter { GameMath.isDueOn(it, d) }.map { d to it } }.take(10)
@@ -370,6 +375,7 @@ internal fun AffirmList(scope: AppScope, tabs: @Composable () -> Unit) {
     var newFolder by remember { mutableStateOf(false) }
     val shown = affs.filter { folder.isEmpty() || (folder == "fav" && it.fav) || it.folderId == folder }
 
+    app.everley.lifaos.ui.components.Thumb("寫一句", "feather") { creating = true }
     ScreenList {
         item(key = "tabs") { tabs() }
         item {

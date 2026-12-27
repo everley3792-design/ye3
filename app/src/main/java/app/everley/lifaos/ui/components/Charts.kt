@@ -109,7 +109,7 @@ fun BarChart(bars: List<BarDatum>, modifier: Modifier = Modifier, height: Dp = 1
         Canvas(Modifier.fillMaxWidth().height(height)) {
             val n = bars.size.coerceAtLeast(1)
             val slot = size.width / n
-            val w = slot * 0.58f
+            val w = (slot * 0.58f).coerceAtMost(30.dp.toPx())
             bars.forEachIndexed { i, b ->
                 val h = (b.value / max).toFloat() * (size.height - 6f) * grow
                 val x = i * slot + (slot - w) / 2

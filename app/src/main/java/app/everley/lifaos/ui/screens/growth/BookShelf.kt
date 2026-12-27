@@ -127,6 +127,7 @@ fun BooksScreen(scope: AppScope) {
         BookPage(scope, vm, cur, xs[cur.id], logs.filter { it.refId == cur.id }, quotes.filter { it.refId == cur.id }, now) { SoundFx.play(Cue.PAGE); open = "" }
         return
     }
+    app.everley.lifaos.ui.components.Thumb("放一本") { creating = true }
     ScreenList {
         val month = logs.filter { it.at.startsWith(TimeUtil.todayKey().take(7)) }
         if (month.isNotEmpty()) item(key = "month") {

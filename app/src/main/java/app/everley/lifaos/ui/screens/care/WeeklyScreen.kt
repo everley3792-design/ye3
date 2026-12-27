@@ -165,7 +165,7 @@ fun FactChart(f: List<DayFacts>, ink: Color, soft: Color, line: Color, laneH: Dp
     Column(Modifier.fillMaxWidth().semantics { contentDescription = desc }) {
         lanes.forEachIndexed { k, l ->
             Row(Modifier.fillMaxWidth().height(laneH), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.width(44.dp)) { Text(l.name, style = MaterialTheme.typography.labelMedium, color = ink); Text(when (k) { 0 -> "小時"; 3 -> "最高 ${maxSpent}"; 4 -> "最多 $maxDone"; else -> "" }, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp), color = soft, maxLines = 1) }
+                Column(Modifier.width(44.dp)) { Text(l.name, style = MaterialTheme.typography.labelMedium, color = ink); Text(when (k) { 0 -> "小時"; 3 -> "最高 ${maxSpent}"; 4 -> "最多 $maxDone"; else -> "" }, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = soft, maxLines = 1) }
                 Canvas(Modifier.weight(1f).height(laneH - 12.dp)) {
                     val n = f.size; val w = size.width / n; val h = size.height
                     drawLine(line, Offset(0f, h), Offset(size.width, h), 1.5.dp.toPx())
@@ -185,7 +185,7 @@ fun FactChart(f: List<DayFacts>, ink: Color, soft: Color, line: Color, laneH: Dp
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(start = 44.dp)) { f.forEachIndexed { i, d -> Text(if (f.size <= 7 || i % (f.size / 7) == 0) "${d.day.monthValue}/${d.day.dayOfMonth}" else "", style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp), color = soft, textAlign = TextAlign.Center, modifier = Modifier.weight(1f), maxLines = 1, softWrap = false) } }
+        Row(Modifier.fillMaxWidth().padding(start = 44.dp)) { f.forEachIndexed { i, d -> Text(if (f.size <= 7 || i % (f.size / 7) == 0) "${d.day.monthValue}/${d.day.dayOfMonth}" else "", style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = soft, textAlign = TextAlign.Center, modifier = Modifier.weight(1f), maxLines = 1, softWrap = false) } }
     }
 }
 

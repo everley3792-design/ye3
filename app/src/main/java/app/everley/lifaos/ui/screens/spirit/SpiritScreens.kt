@@ -354,6 +354,7 @@ fun CrystalsScreen(scope: AppScope) {
     val phase = TimeUtil.moonPhase(age)
     val today = TimeUtil.today()
 
+    app.everley.lifaos.ui.components.Thumb("新水晶") { creating = true }
     ScreenList {
         item(key = "solar") { SolarCard() }
         item(key = "dex_progress") { DexProgress(vm, "水晶收藏", "顆", crystals.size, "sk_star", listOf(5, 10, 20), "新增一顆水晶，觀星技能也會一起成長。") }

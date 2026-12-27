@@ -48,6 +48,8 @@ class LifaApp : Application() {
             runCatching { oneSelf(this@LifaApp, container.repository) }
             runCatching { tidy(this@LifaApp, container.repository) }
             runCatching { container.repository.moveTo15() }.onFailure { android.util.Log.w("Lifa", "moveTo15", it) }
+            // 排背景工作不急，讓第一個畫面先順順地出來
+            kotlinx.coroutines.delay(2500)
             WorkScheduler.scheduleAll(this@LifaApp, container.prefs.current())
             runCatching { app.everley.lifaos.worker.Reminders.reschedule(this@LifaApp) }
         }

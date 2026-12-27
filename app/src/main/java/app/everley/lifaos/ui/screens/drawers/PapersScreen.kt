@@ -76,6 +76,7 @@ private fun Papers(scope: AppScope) {
     var open by remember { mutableStateOf("") }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     fun fresh() = RecordEntity(TimeUtil.newId("pa"), Rec.PAPER, tag = kind.ifBlank { "證件" }, at = TimeUtil.nowIso())
+    app.everley.lifaos.ui.components.Thumb("放一份", "camera") { edit = fresh() }
     ScreenList {
         if (!prefs.lockEnabled || !prefs.hasPin) item(key = "lock") {
             LifaCard(accent = p.star) {

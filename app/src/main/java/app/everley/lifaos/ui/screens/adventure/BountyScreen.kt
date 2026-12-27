@@ -63,6 +63,7 @@ fun BountyScreen(scope: AppScope) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val pr = remember { ctx.getSharedPreferences("lifa_jobs", 0) }
     var view by remember { mutableStateOf(pr.getString("view", "kanban") ?: "kanban") }
+    app.everley.lifaos.ui.components.Thumb("新的案子") { creating = true }
     ScreenList {
         item(key = "view") { SegTabs(listOf(ChipOption("kanban", "看板", "grid"), ChipOption("wood", "木板", "pin"), ChipOption("due", "照截稿", "calendar")), view, { view = it; pr.edit().putString("view", it).apply() }) }
         if (view != "wood") {

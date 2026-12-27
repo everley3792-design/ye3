@@ -63,7 +63,7 @@ fun ScreenList(modifier: Modifier = Modifier, state: androidx.compose.foundation
     val motion = LifaTheme.motion.enabled
     LazyColumn(
         modifier.fillMaxSize(), state = state,
-        contentPadding = PaddingValues(start = LifaTheme.sizes.gutter, end = LifaTheme.sizes.gutter, top = 6.dp, bottom = 48.dp),
+        contentPadding = PaddingValues(start = LifaTheme.sizes.gutter, end = LifaTheme.sizes.gutter, top = 6.dp, bottom = if (app.everley.lifaos.ui.components.ThumbSpot.now != null) 92.dp else 48.dp),
         verticalArrangement = Arrangement.spacedBy(LifaTheme.sizes.gap),
         content = { app.everley.lifaos.ui.components.StaggerScope(this, born, motion).content() },
     )

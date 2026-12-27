@@ -91,6 +91,7 @@ fun TodayScreen(scope: AppScope) {
     val done = day.rows.filter { it.done }
     fun late(i: DayItem) = i.at != null && DayMath.isLater(i.at, now.toLocalTime())
     fun openItem(i: DayItem) { if (i.kind == DayKind.TODO && i.route.isBlank()) edit = i.ref else scope.open(i.route) }
+    app.everley.lifaos.ui.components.Thumb("放一件") { SayBox.open() }
     ScreenList {
         item(key = "feel") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { FeelStrip(scope) } }
         val sections = listOf("現在" to open.filter { !late(it) }, "晚一點" to open.filter { late(it) })

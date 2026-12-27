@@ -173,7 +173,7 @@ internal fun WeeklyMilestones(vm: LifaViewModel, chests: List<ChestRewardEntity>
                         Text("${c.pct}%", style = MaterialTheme.typography.titleMedium.copy(fontFamily = Fredoka), color = p.ink)
                         LifaIcon(if (got) "check" else rewardIcon(c.type), null, size = 22.dp, tint = if (got) p.leaf else p.inkOf(p.wood))
                         Text(
-                            if (got) "已領取" else rewardText(c.toSpec(), fragments, items), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Medium),
+                            if (got) "已領取" else rewardText(c.toSpec(), fragments, items), style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Medium),
                             color = p.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp),
                         )
                     }

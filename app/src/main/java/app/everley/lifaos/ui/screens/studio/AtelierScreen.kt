@@ -89,8 +89,9 @@ private fun hm(d: java.time.LocalDateTime) = "${d.monthValue}/${d.dayOfMonth}（
 private fun LaunchTab(scope: AppScope, tabs: @Composable () -> Unit) {
     val vm = scope.vm; val p = LifaTheme.colors; val l = vm.recs(St.LAUNCH).sortedByDescending { it.at }; val batches = vm.recs(Rec.BATCH); val designs = vm.recs(Rec.DESIGN); val bids = vm.recs(St.BID); var edit by remember { mutableStateOf<RecordEntity?>(null) }; var open by rememberSaveable { mutableStateOf("") }; var bidOn by remember { mutableStateOf<RecordEntity?>(null) }
     val fresh = { val a = St.nextOpen(TimeUtil.today()); RecordEntity(TimeUtil.newId("sl"), St.LAUNCH, at = a.toString(), until = a.plusDays(2).toString(), tag = "tw", state = "plan") }
+    app.everley.lifaos.ui.components.Thumb("排發售", "flag") { edit = fresh() }
     ScreenList {
-        item(key = "tabs") { tabs() }; item(key = "new") { NookButton("排一次發售", { edit = fresh() }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "plus", big = true) }
+        item(key = "tabs") { tabs() }
         if (l.isEmpty()) item(key = "no") { EmptyState("一次發售從八天前的剪影預告開始，週二晚上開標、週四晚上結標。日期都會幫你倒推好，每一步會出現在「今天」。", icon = "flag") }
         l.forEach { x -> val st = steps(x); val mine = designs.filter { it.refId == x.refId && x.refId.isNotBlank() }; val done = st.indices.count { x.d("s$it") == "1" }; val a = St.iso(x.at); val b = St.iso(x.until)
             item(key = x.id) { LifaCard(accent = if (x.state == "over") null else p.star, onClick = { open = if (open == x.id) "" else x.id }) {
@@ -150,8 +151,9 @@ private val KINDS = listOf("預告", "過程", "成品", "競標", "委託", "�
 @Composable
 private fun PostTab(vm: LifaViewModel, tabs: @Composable () -> Unit) {
     val p = LifaTheme.colors; val l = vm.recs(St.POST).sortedByDescending { it.at }; var edit by remember { mutableStateOf<RecordEntity?>(null) }
+    app.everley.lifaos.ui.components.Thumb("記貼文") { edit = RecordEntity(TimeUtil.newId("sp"), St.POST, tag = "Threads", at = TimeUtil.nowIso()) }
     ScreenList {
-        item(key = "tabs") { tabs() }; item(key = "new") { NookButton("記一則貼文", { edit = RecordEntity(TimeUtil.newId("sp"), St.POST, tag = "Threads", at = TimeUtil.nowIso()) }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "plus", big = true) }
+        item(key = "tabs") { tabs() }
         if (l.size >= 3) { item(key = "a") { LifaCard { Text("每則貼文平均帶來幾個詢問", style = MaterialTheme.typography.titleMedium, color = p.ink); BarChart(l.groupBy { it.tag }.map { (k, v) -> BarDatum(k, v.map { it.num2 }.average()) }.sortedByDescending { it.value }.take(6), height = 120.dp, color = p.orange, modifier = Modifier.padding(top = 10.dp)) } }
             item(key = "b") { LifaCard { Text("哪一種貼文觸及最高", style = MaterialTheme.typography.titleMedium, color = p.ink); val k = l.groupBy { it.d("kind") }.filter { it.key.isNotBlank() }.map { (k, v) -> BarDatum(k, v.map { it.num }.average()) }.sortedByDescending { it.value }; BarChart(k, height = 120.dp, color = p.ice, modifier = Modifier.padding(top = 10.dp)); k.firstOrNull()?.takeIf { l.size >= 8 }?.let { Text("「${it.label}」目前看得最多，下週可以多排一則。", style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp)) } } } }
         else item(key = "no") { EmptyState("記滿三則就會開始比較。發完一兩天後再填，數字比較準。", icon = "chart") }

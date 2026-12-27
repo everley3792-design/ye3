@@ -49,6 +49,7 @@ class MainActivity : FragmentActivity() {
         app.everley.lifaos.ui.art.IconArt.warmUp(this)
         app.everley.lifaos.ui.art.HeroArt.warmUp(this)
         super.onCreate(savedInstanceState)
+        app.everley.lifaos.util.StartClock.watch(this)
         // 旁邊的音量鍵直接調媒體音量，App 的聲音都接在那裡
         volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         // 音效等第一個畫面出來之後再讀，不跟開啟動畫搶
@@ -63,7 +64,7 @@ class MainActivity : FragmentActivity() {
             QuickHide(prefs.quickHide) { app.everley.lifaos.audio.VoiceNotes.stopPlay(); app.everley.lifaos.audio.Speak.stop(); vm.lockHaven(); moveTaskToBack(true) }
             LifaTheme(mode = prefs.theme, lowStim = prefs.lowStim, fontScale = prefs.fontScale, anim = prefs.anim) {
                 app.everley.lifaos.ui.components.BarsTone(LifaTheme.colors.isDark)
-                NotificationPermissionOnce()
+                NotificationPermissionOnce(prefs.onboarded)
                 val host: @Composable () -> Unit = { LifaNavHost(vm, pendingRoute.value, onRouteHandled = { pendingRoute.value = null }) }
                 if (prefs.lockAll) app.everley.lifaos.ui.components.PaperBackground { app.everley.lifaos.ui.screens.safe.PinGate(vm, host) } else host()
             }
@@ -165,11 +166,14 @@ private fun QuickHide(mode: String, onHide: () -> Unit) {
 
 /** Android 13 以上第一次打開時問一次通知權限（計時器、肯定語、毛孩提醒都需要）。 */
 @Composable
-private fun NotificationPermissionOnce() {
+private fun NotificationPermissionOnce(ready: Boolean) {
+    // 第一次打開：先說完歡迎，再問權限，一次只出現一件事
+    val talking by app.everley.lifaos.ui.components.LifaMessenger.talking.collectAsStateWithLifecycle(); if (!ready || talking) return
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(1200)
         val prefs = context.getSharedPreferences("lifa_nav", android.content.Context.MODE_PRIVATE)
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (!granted && !prefs.getBoolean("asked_notif", false)) {

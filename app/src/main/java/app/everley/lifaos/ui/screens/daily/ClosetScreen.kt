@@ -81,6 +81,7 @@ fun ClosetScreen(scope: AppScope) {
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     var editSet by remember { mutableStateOf<RecordEntity?>(null) }
     var type by rememberSaveable { mutableStateOf("") }
+    if (tab == "clothes") app.everley.lifaos.ui.components.Thumb("放一件", "camera") { edit = RecordEntity(TimeUtil.newId("cl"), Rec.OUTFIT, tag = "item", data = mapOf("type" to type.ifBlank { "上衣" })) }
     ScreenList {
         item { SegTabs(listOf(ChipOption("today", "今天", "sun"), ChipOption("clothes", "衣服", "shirt"), ChipOption("sets", "搭配", "heart"), ChipOption("mirror", "鏡子", "mirror")), tab, { tab = it }) }
         when (tab) {

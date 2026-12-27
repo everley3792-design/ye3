@@ -86,28 +86,29 @@ val ENERGY_ICON = mapOf(EnergyMode.LOW to "battery", EnergyMode.STEADY to "leaf"
  * 右邊是鈴錢、扭蛋券、音效開關、逃離現實。每個畫面都在。
  */
 @Composable
-fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifier: Modifier = Modifier, onMeLong: () -> Unit = onMe, onSound: () -> Unit = {}) {
+fun LifaTopBar(vm: LifaViewModel, onMe: () -> Unit, onEscape: () -> Unit, modifier: Modifier = Modifier, onMeLong: () -> Unit = onMe, onSound: () -> Unit = {}, /** 在 App 裡的時候只留一條薄薄的，把地方讓給內容 */ slim: Boolean = false) {
     val p = LifaTheme.colors
     val player by vm.face.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val images = vm.rows("genderImages") { it.genderImageDao().observeAll() }
     val gi = images.firstOrNull { it.id == player.genderImageId } ?: images.firstOrNull()
-    Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = if (slim) 5.dp else 10.dp, bottom = if (slim) 3.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).clip(RoundedCornerShape(50)).background(p.surface)
+            Modifier.weight(1f).defaultMinSize(minHeight = if (slim) 36.dp else 44.dp).clip(RoundedCornerShape(50)).background(p.surface)
                 .pressable(onMe, onLong = onMeLong).padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp)
                 .semantics { contentDescription = "我的護照，長按換頭像" },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            app.everley.lifaos.ui.components.MeAvatar(player, 40.dp)
+            app.everley.lifaos.ui.components.MeAvatar(player, if (slim) 30.dp else 40.dp)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(player.nickname, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 2.dp)) {
+                if (!slim) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 2.dp)) {
                     if (gi != null) MiniTag(gi.name, hexColor(gi.colorHex, p.sakura))
                     MiniTag(prefs.energy.short, when (prefs.energy) { EnergyMode.LOW -> p.ice; EnergyMode.STEADY -> p.leaf; EnergyMode.SURGE -> p.indigo }, ENERGY_ICON[prefs.energy])
                 }
             }
+            if (slim) ENERGY_ICON[prefs.energy]?.let { LifaIcon(it, prefs.energy.label, size = 18.dp, tint = when (prefs.energy) { EnergyMode.LOW -> p.ice; EnergyMode.STEADY -> p.leaf; EnergyMode.SURGE -> p.indigo }) }
         }
         Spacer(Modifier.width(5.dp))
         CurrencyPill("bells", player.bells, p.orange, p.inkOf(p.wood), Currency.bells)
@@ -129,7 +130,7 @@ private fun MiniTag(text: String, color: Color, icon: String? = null) {
     Row(Modifier.clip(RoundedCornerShape(50)).background(p.mix(color, 0.30f)).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) LifaIcon(icon, if (cut) text else null, size = if (cut) 13.dp else 10.dp, tint = p.inkOf(color))
         if (!cut) Text(
-            text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = p.inkOf(color), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = p.inkOf(color), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = if (icon != null) 3.dp else 0.dp), onTextLayout = { if (icon != null && it.hasVisualOverflow) cut = true },
         )
     }
@@ -182,17 +183,18 @@ private fun SmallRound(icon: String, label: String, bg: Color, tint: Color, onLo
 @Composable
 fun GuideBar(inApp: Boolean, onBack: () -> Unit, onRing: () -> Unit, onHome: () -> Unit, onEscape: () -> Unit, onSay: () -> Unit, homeBadge: Int = 0, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK) else GuideKey("", "記一下", onSay, icon = "plus", cue = Cue.PICK, dot = LifaTheme.colors.mint)
+        if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK, soft = "back") else GuideKey("", "記一下", onSay, icon = "plus", cue = Cue.PICK, dot = LifaTheme.colors.mint)
         Spacer(Modifier.weight(1f))
-        GuideKey("Y", "工具輪", onRing, cue = Cue.TURN, modifier = Modifier.ringSlide(onRing))
+        GuideKey("Y", "工具輪", onRing, cue = Cue.TURN, modifier = Modifier.ringSlide(onRing), soft = "wheel")
         Spacer(Modifier.width(6.dp))
-        if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", onEscape)
+        if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", onEscape, soft = "umbrella")
     }
 }
 
 @Composable
-private fun GuideKey(key: String, label: String, onClick: (() -> Unit)?, icon: String? = null, badge: Int = 0, cue: Cue = Cue.TAP, dot: Color = LifaTheme.colors.ink, modifier: Modifier = Modifier) {
+private fun GuideKey(key: String, label: String, onClick: (() -> Unit)?, icon: String? = null, badge: Int = 0, cue: Cue = Cue.TAP, dot: Color = LifaTheme.colors.ink, modifier: Modifier = Modifier, /** 沒接手把的時候畫的圖示；接了才顯示 B、Y、X */ soft: String? = null) {
     val p = LifaTheme.colors
+    val pic = icon ?: soft.takeIf { !padMode() }
     val hint = onClick == null
     Row(
         modifier.defaultMinSize(minHeight = 46.dp).clip(RoundedCornerShape(50)).background(if (hint) Color.Transparent else p.surface)
@@ -202,7 +204,7 @@ private fun GuideKey(key: String, label: String, onClick: (() -> Unit)?, icon: S
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(30.dp).clip(CircleShape).background(dot), contentAlignment = Alignment.Center) {
-            if (icon != null) LifaIcon(icon, null, size = 16.dp, tint = p.surface)
+            if (pic != null) LifaIcon(pic, null, size = 16.dp, tint = p.surface)
             else Text(key, color = p.surface, style = MaterialTheme.typography.labelLarge.copy(fontFamily = Fredoka, fontWeight = FontWeight.Bold))
         }
         Spacer(Modifier.width(7.dp))
@@ -264,9 +266,9 @@ fun SideDock(
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK) else GuideKey("", "記一下", onSay, icon = "plus", cue = Cue.PICK, dot = LifaTheme.colors.mint)
-            GuideKey("Y", "工具", onRing, cue = Cue.TURN, modifier = Modifier.ringSlide(onRing))
-            if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", { open("escape") })
+            if (inApp) GuideKey("B", "返回", onBack, cue = Cue.BACK, soft = "back") else GuideKey("", "記一下", onSay, icon = "plus", cue = Cue.PICK, dot = LifaTheme.colors.mint)
+            GuideKey("Y", "工具", onRing, cue = Cue.TURN, modifier = Modifier.ringSlide(onRing), soft = "wheel")
+            if (inApp) GuideKey("", "首頁", onHome, icon = "home", badge = homeBadge) else GuideKey("X", "避難", { open("escape") }, soft = "umbrella")
         }
     }
 }

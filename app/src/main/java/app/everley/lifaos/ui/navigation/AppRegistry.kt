@@ -74,7 +74,7 @@ object AppRegistry {
         AppDef("atelier", "工作室", "desk", "#D98F3E", "workshop", "工作室") { app.everley.lifaos.ui.screens.studio.AtelierScreen(it) },
         AppDef("bounty", "接案", "pin", "#B9824A", "workshop", "接案", suite = "bounty") { BountyScreen(it) },
         AppDef("batch", "設計", "grid", "#8B9DF2", "workshop", "設計") { app.everley.lifaos.ui.screens.studio.BatchScreen(it) },
-        AppDef("desk", "報價與貼文", "desk", "#C98F4E", "workshop", "報價與貼文", suite = "bounty") { app.everley.lifaos.ui.screens.studio.DeskScreen(it) },
+        AppDef("desk", "報價", "desk", "#C98F4E", "workshop", "報價與貼文", suite = "bounty") { app.everley.lifaos.ui.screens.studio.DeskScreen(it) },
         AppDef("clients", "客戶", "person", "#B9824A", "workshop", "客戶", suite = "bounty") { app.everley.lifaos.ui.screens.studio.ClientsScreen(it) },
         AppDef("income", "收入", "chart", "#77A35B", "workshop", "收入報表", suite = "bounty") { app.everley.lifaos.ui.screens.studio.IncomeScreen(it) },
         AppDef("kit", "創作工具", "comic", "#F49AB5", "workshop", "創作工具") { app.everley.lifaos.ui.screens.studio.KitScreen(it) },

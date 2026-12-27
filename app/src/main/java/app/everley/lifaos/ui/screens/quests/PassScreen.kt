@@ -238,11 +238,11 @@ private fun PassTile(lv: PassLevelEntity, claimed: Boolean, ready: Boolean, edit
             .clickable(role = Role.Button, onClick = onTap).padding(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("${lv.lv}", style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontFamily = Fredoka), color = p.ink2, modifier = Modifier.align(Alignment.Start))
+        Text("${lv.lv}", style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontFamily = Fredoka), color = p.ink2, modifier = Modifier.align(Alignment.Start))
         Box(Modifier.size(30.dp).clip(CircleShape).background(if (ready) p.star else p.mix(p.star, 0.2f)), contentAlignment = Alignment.Center) {
             LifaIcon(if (claimed) "check" else rewardIcon(lv.type), null, size = 17.dp, tint = if (claimed) p.leaf else p.inkOf(p.wood))
         }
-        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium), color = if (ready || claimed) p.ink else p.ink2, maxLines = 2,
+        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium), color = if (ready || claimed) p.ink else p.ink2, maxLines = 2,
             overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
 }

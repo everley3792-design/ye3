@@ -116,6 +116,7 @@ fun ArtScreen(scope: AppScope) {
     }
     var q by rememberSaveable { mutableStateOf("") }; val ocn = vm.rows("ocs") { it.ocDao().observeAll() }.associate { it.id to it.name }
     val shown = works.filter { (kind == "all" || kind == "fav" && it.fav || it.tag == kind) && (q.isBlank() || q.trim().lowercase() in (it.title + it.body + it.tag + it.d("labels") + ocn[it.d("oc")].orEmpty()).lowercase()) }.let { l -> if (kind == "fav") l.sortedWith(compareBy<RecordEntity> { it.d("ford").toIntOrNull() ?: 999 }.thenByDescending { it.at }) else l }
+    app.everley.lifaos.ui.components.Thumb("放作品", "image") { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     ScreenList {
         item { NookButton("放一張作品進來", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "image", big = true) }
         item { ChoiceChipRow(listOf(ChipOption("all", "全部", count = works.size), ChipOption("fav", "作品集", "star", works.count { it.fav })) + ART_KINDS.map { k -> ChipOption(k, k, count = works.count { it.tag == k }) }, kind, { kind = it }) }
@@ -231,6 +232,7 @@ fun BatchScreen(scope: AppScope) {
     sheet?.let { b -> SaleSheet(vm, b, designs.filter { it.refId == b.id }.sortedBy { it.sortOrder }) { sheet = null } }
     var line by remember { mutableStateOf("") }; designs.firstOrNull { it.id == line }?.let { d -> ClaimSheet(vm, d, { editD = it }) { line = "" } }
     val sold = designs.filter { it.state == "賣出" }
+    app.everley.lifaos.ui.components.Thumb("新的一批") { newB = true }
     ScreenList {
         item {
             LifaCard(accent = p.indigo) {

@@ -61,7 +61,7 @@ object St {
         Step(close, "結標", "timer"), Step(close.plusDays(1).with(LocalTime.of(9, 30)), "通知付款、交件、感謝文", "mail"), Step(close.plusDays(7).with(LocalTime.of(12, 30)), "沒賣出的改固定價或拆配件", "refresh"),
     ).sortedBy { it.at }
 
-    fun iso(s: String): LocalDateTime? = TimeUtil.parse(s)?.atZone(TimeUtil.zone)?.toLocalDateTime() ?: runCatching { LocalDateTime.parse(s) }.getOrNull()
+    fun iso(s: String): LocalDateTime? = runCatching { LocalDateTime.parse(s) }.getOrNull() ?: TimeUtil.parse(s)?.atZone(TimeUtil.zone)?.toLocalDateTime()
     /** 下一個適合開標的週二晚上八點，至少留八天預告 */
     fun nextOpen(from: LocalDate): LocalDateTime { var d = from.plusDays(9); while (d.dayOfWeek.value != 2) d = d.plusDays(1); return d.atTime(20, 0) }
 }

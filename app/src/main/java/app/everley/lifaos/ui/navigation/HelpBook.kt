@@ -48,8 +48,9 @@ internal fun Locked(vm: LifaViewModel, id: String, content: @Composable () -> Un
 internal fun HelpSheet(app: AppDef, onClose: () -> Unit) {
     val p = LifaTheme.colors; val c = LocalContext.current; val l = remember(app.id) { HelpBook.of(c, app.id) }
     TeaSheet(onClose) { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(p.mix(hexColor(app.colorHex), 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(app.icon, null, size = 38.dp) }; Text(app.title.ifBlank { app.name }, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(start = 14.dp)) }
+        AppIntro.text[app.id]?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 14.dp)) }
         l.forEachIndexed { i, s -> Row(Modifier.fillMaxWidth().padding(top = 14.dp)) { Box(Modifier.size(28.dp).clip(CircleShape).background(p.sel), contentAlignment = Alignment.Center) { Text("${i + 1}", fontFamily = Fredoka, style = MaterialTheme.typography.titleSmall, color = p.ink) }; Text(s, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(start = 12.dp).weight(1f)) } }
-        Hint("長按任何一樣東西都有選單；刪掉的都能按「復原」。長按最上面的標題，可以回報哪裡怪怪的。", Modifier.padding(top = 16.dp)) }
+        Hint("長按任何一樣東西都有選單；刪掉的都能按「復原」。長按最上面的標題，可以回報哪裡怪怪的。", Modifier.padding(top = 16.dp)); NookButton("燈泡的小點全部關掉", { AppIntro.allSeen(c); onClose() }, Modifier.padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "check", small = true) }
 }
 
 /** 設定裡挑要單獨上鎖的地方 */

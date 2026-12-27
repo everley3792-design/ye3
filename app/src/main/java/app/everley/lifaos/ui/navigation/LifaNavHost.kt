@@ -80,6 +80,7 @@ import app.everley.lifaos.ui.components.IconCircleButton
 import app.everley.lifaos.ui.components.FoldBars
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.art.SvgArt
+import app.everley.lifaos.ui.components.ThumbHost
 import app.everley.lifaos.ui.components.foldUp
 import app.everley.lifaos.ui.components.ItemGetDialog
 import app.everley.lifaos.ui.components.LifaIcon
@@ -196,7 +197,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                             SideDock(vm, currentHub, inApp, homeBadges["vault"] ?: 0, homeBadges, onHub = { go(Routes.hub(it)) }, open = openApp, onBack = back, onRing = { ring = true }, onHome = goHome, onSay = { app.everley.lifaos.ui.screens.home.SayBox.open() })
                         }
                         Column(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().navigationBarsPadding().nestedScroll(fold)) {
-                            if (!full && !wide) LifaTopBar(vm, modifier = Modifier.foldUp(fold, "top"), onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onSound = { openApp("settings/sound") }, onEscape = { openApp("escape") })
+                            if (!full && !wide) LifaTopBar(vm, modifier = Modifier.foldUp(fold, "top"), onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onSound = { openApp("settings/sound") }, onEscape = { openApp("escape") }, slim = inApp)
                             NavHost(
                                 nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f),
                                 enterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 0.94f) else EnterTransition.None },
@@ -339,7 +340,7 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     val p = LifaTheme.colors
     Column(Modifier.fillMaxSize()) {
         var help by remember { mutableStateOf(false) }; if (help) HelpSheet(app) { help = false }
-        ScreenHeader(app.header, app.icon, onBack = onBack, trailing = { IconCircleButton("bulb", "這一頁能做什麼", { help = true }); IconCircleButton("search", "找東西", onSeek) })
+        ScreenHeader(app.header, app.icon, onBack = onBack, trailing = { BulbButton(current) { help = true }; IconCircleButton("search", "找東西", onSeek) })
         if (apps.size > 1) HubTabRow(
             modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { a -> AppRegistry.suites[a.id]?.let { (n, ic) -> TabItem(a.id, n, ic, AppRegistry.mates(a.id).sumOf { badges[it.id] ?: 0 }) } ?: TabItem(a.id, a.name, a.icon, badges[a.id] ?: 0) }, selected = lead, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
             menu = { id ->
@@ -355,10 +356,10 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
         if (mates.size > 1) androidx.compose.foundation.layout.Box(Modifier.foldUp(fold, "mates:$hubId").padding(horizontal = 14.dp, vertical = 2.dp)) {
             SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } })
         }
-        Box(Modifier.foldUp(fold, "intro:$hubId")) { AppIntroCard(current) }
         val motion = LifaTheme.motion
+        Box(Modifier.weight(1f)) {
         androidx.compose.animation.AnimatedContent(
-            targetState = current, modifier = Modifier.weight(1f), label = "app",
+            targetState = current, modifier = Modifier.fillMaxSize(), label = "app",
             transitionSpec = {
                 // 往右邊的分頁切，內容就從右邊推進來；往左則相反
                 fun spot(x: String) = apps.indexOfFirst { it.id == AppRegistry.lead(x) } * 10 + AppRegistry.mates(x).indexOfFirst { it.id == x }
@@ -377,6 +378,8 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
                     Locked(vm, a.id) { a.content(AppScope(vm, open = { id -> if (has(id)) jump(AppRegistry.get(id)!!.id) else openApp(id) }, home = onHome, sub = sub)) }
                 }
             }
+        }
+        ThumbHost(Modifier.align(Alignment.BottomEnd))
         }
     }
 }

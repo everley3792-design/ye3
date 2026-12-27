@@ -274,7 +274,7 @@ private fun BarItem(icon: String, label: String, on: Boolean, onClick: () -> Uni
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         LifaIcon(icon, null, size = 27.dp)
-        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = if (on) p.onStar else p.ink2)
+        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = if (on) p.onStar else p.ink2)
     }
 }
 

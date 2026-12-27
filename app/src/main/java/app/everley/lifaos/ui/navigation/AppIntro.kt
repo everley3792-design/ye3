@@ -7,6 +7,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -103,30 +105,20 @@ object AppIntro {
     )
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("lifa_appintro", Context.MODE_PRIVATE)
     fun seen(ctx: Context, id: String) = prefs(ctx).getBoolean(id, false)
-    fun markSeen(ctx: Context, id: String) = prefs(ctx).edit().putBoolean(id, true).apply()
-    fun reset(ctx: Context) = prefs(ctx).edit().clear().apply()
+    val tick = androidx.compose.runtime.mutableIntStateOf(0)
+    fun markSeen(ctx: Context, id: String) { if (!seen(ctx, id)) { prefs(ctx).edit().putBoolean(id, true).apply(); tick.intValue++ } }
+    /** 不想看到小點：全部當作看過 */
+    fun allSeen(ctx: Context) { prefs(ctx).edit().apply { text.keys.forEach { putBoolean(it, true) } }.apply(); tick.intValue++ }
+    fun reset(ctx: Context) { prefs(ctx).edit().clear().apply(); tick.intValue++ }
 }
 
+/** 燈泡：這一頁還沒看過說明的話，右上角有一顆小點。 */
 @Composable
-fun AppIntroCard(appId: String, modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current
-    val msg = AppIntro.text[appId] ?: return
-    var visible by remember(appId) { mutableStateOf(!AppIntro.seen(ctx, appId)) }
-    val p = LifaTheme.colors
-    AnimatedVisibility(visible, exit = fadeOut() + shrinkVertically()) {
-        Row(
-            modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp).clip(RoundedCornerShape(26.dp)).background(p.mix(p.sel, 0.2f))
-                .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LifaIcon("bulb", null, size = 20.dp, tint = p.orange)
-            Spacer(Modifier.width(10.dp))
-            Text(msg, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, lineHeight = 17.sp), color = p.ink, modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(6.dp))
-            Text(
-                "知道了", style = MaterialTheme.typography.labelSmall, color = p.ink,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(p.mix(p.sel, 0.45f)).clickable { AppIntro.markSeen(ctx, appId); visible = false }.padding(horizontal = 12.dp, vertical = 9.dp),
-            )
-        }
+fun BulbButton(appId: String, onClick: () -> Unit) {
+    val ctx = LocalContext.current; val p = LifaTheme.colors; val n = AppIntro.tick.intValue
+    val fresh = remember(appId, n) { AppIntro.text[appId] != null && !AppIntro.seen(ctx, appId) }
+    Box {
+        app.everley.lifaos.ui.components.IconCircleButton("bulb", if (fresh) "這一頁能做什麼，還沒看過" else "這一頁能做什麼", { AppIntro.markSeen(ctx, appId); onClick() })
+        if (fresh) Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(11.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.orange))
     }
 }

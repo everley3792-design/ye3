@@ -104,7 +104,7 @@ internal fun HandIn(vm: LifaViewModel, title: String, task: String, ref: String,
     TeaSheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(cz("交作業", "Hand in"), style = MaterialTheme.typography.headlineSmall, color = p.ink); Text(task, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
-            TeaField(t, { t = it }, if (staff == "speak") cz("可以寫重點，也可以只錄音", "Notes are optional; you can just record") else cz("寫在這裡", "Write here"), Modifier.fillMaxWidth(), lines = 5)
+            TeaField(t, { t = it }, if (staff == "speak") cz("可以寫重點，也可以只錄音", "Notes are optional; you can just record") else cz("寫在這裡", "Write here"), Modifier.fillMaxWidth(), lines = 5, background = LifaTheme.colors.surface2)
             val n = Regex("[A-Za-z']+").findAll(t).count(); if (n > 3) Hint(cz("$n 個英文字", "$n words"), Modifier.padding(top = 4.dp, start = 6.dp))
             RecordRow(voice, sec) { v, s -> voice = v; sec = s }
             if (staff == "art") { val shot = rememberPhotoPick(1f) { pic = it }; Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) { if (pic.isNotBlank()) { Pic(pic, Modifier.size(86.dp).clip(RoundedCornerShape(18.dp)), edge = 220); Spacer(Modifier.width(10.dp)) }; NookButton(if (pic.isBlank()) "貼一張圖" else "換一張", { shot() }, kind = ButtonKind.SOFT, icon = "image", small = true) }; Hint("圖只留在手機裡，教授看到的是文字。", Modifier.padding(top = 4.dp)) }

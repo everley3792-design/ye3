@@ -169,7 +169,7 @@ private fun WrongSheet(s: Wrong.Shot, onClose: () -> Unit) {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.surface).padding(16.dp)) {
                     Text("會一起附上", style = MaterialTheme.typography.labelLarge, color = p.ink2)
                     facts.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.padding(top = 4.dp)) }
-                    if (s.crash.isNotBlank()) SelectionContainer { Text(s.crash.substringAfter("\n\n").take(3000), style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 14.sp), color = p.ink2, modifier = Modifier.padding(top = 10.dp)) }
+                    if (s.crash.isNotBlank()) SelectionContainer { Text(s.crash.substringAfter("\n\n").take(3000), style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 14.sp), color = p.ink2, modifier = Modifier.padding(top = 10.dp)) }
                 }
                 Text("不會自己送出去。按「傳出去」之後，由你選要給誰。", style = MaterialTheme.typography.bodySmall, color = p.ink3)
             }

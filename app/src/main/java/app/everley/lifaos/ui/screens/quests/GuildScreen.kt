@@ -133,6 +133,7 @@ fun GuildScreen(scope: AppScope) {
     } + ChipOption(TAB_CHAINS, "主線鏈", "flag", chains.count { it.completedAt.isBlank() }) +
         ChipOption(TAB_LATER, "改天再試", "leaf", quests.count { it.status == QuestStatus.LATER })
 
+    app.everley.lifaos.ui.components.Thumb("新任務") { creating = true }
     Column {
         ScreenList {
             item { ChoiceChipRow(tierOptions, tab, { tab = it }) }
@@ -365,7 +366,7 @@ fun QuestCard(
             }
         }
         if (recommended != null) Text(
-            recommended, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp), color = Color(0xFF5A4520),
+            recommended, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = Color(0xFF5A4520),
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 16.dp).clip(RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp)).background(p.sel).padding(horizontal = 10.dp, vertical = 3.dp),
         )
     }

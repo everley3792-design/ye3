@@ -117,6 +117,7 @@ fun NotesScreen(scope: AppScope) {
     LaunchedEffect(books.size) { val old = TimeUtil.today().minusDays(30).toString(); val dead = books.filter { it.state == "bin" && it.until.isNotBlank() && it.until < old } + pages.filter { it.state == "bin" && it.until.isNotBlank() && it.until < old }; if (dead.isNotEmpty()) vm.exec { dead.forEach { d -> (if (d.kind == NoteRec.BOOK) pages.filter { it.refId == d.id } else listOf(d)).forEach { x -> NoteStore.write(database, x.id, emptyList()); database.recordDao().deleteById("ink_${x.id}#0"); database.recordDao().deleteById(x.id) }; database.recordDao().deleteById(d.id) } } }
     val folders = live.map { it.tag }.filter { it.isNotBlank() }.distinct()
     val bin = books.count { it.state == "bin" }
+    app.everley.lifaos.ui.components.Thumb("新的一本") { edit = RecordEntity(TimeUtil.newId("nb"), NoteRec.BOOK, tag = folder.takeIf { it != "bin" }.orEmpty(), data = mapOf("color" to COVERS.random(), "paper" to "LINE")) }
     ScreenList {
         item(key = "top") { TeaField(q, { q = it }, "找筆記本、打字過的內容", Modifier.fillMaxWidth()) }
         item(key = "new") { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("新的一本", { edit = RecordEntity(TimeUtil.newId("nb"), NoteRec.BOOK, tag = folder.takeIf { it != "bin" }.orEmpty(), data = mapOf("color" to COVERS.random(), "paper" to "LINE")) }, Modifier.weight(1f), icon = "plus"); NookButton("匯入 PDF 來寫", { pdf.launch(arrayOf("application/pdf")) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "scroll") } }

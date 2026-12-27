@@ -120,6 +120,7 @@ fun CrudSheet(
     var again by remember { mutableStateOf(left.isNotEmpty()) }
     var round by remember { mutableIntStateOf(0) }
     val values = remember { mutableStateMapOf<String, Any?>().apply { putAll(initial); putAll(left) } }
+    var all by remember { mutableStateOf(fields.size <= 6) }
     var error by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { SoundFx.play(Cue.SHEET_UP) }
@@ -135,10 +136,9 @@ fun CrudSheet(
         containerColor = p.surface,
         modifier = modifier,
     ) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
-                .padding(horizontal = LifaTheme.sizes.gutter).padding(bottom = 16.dp),
-        ) {
+        // 「收好」固定在最下面，鍵盤打開也在手邊；欄位自己捲
+        Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(horizontal = LifaTheme.sizes.gutter).padding(bottom = 14.dp)) {
+        Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())) {
             val app = LifaTheme.app
             Row(
                 Modifier.clip(RoundedCornerShape(50)).background(p.mix(app, 0.16f)).padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
@@ -150,10 +150,14 @@ fun CrudSheet(
             }
             if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 10.dp))
             if (again) DraftNote(if (isNew) "重新寫" else "回到原本的", Modifier.padding(top = 12.dp)) { Drafts.clear(draft); values.clear(); values.putAll(initial); again = false; round++ }
+            var hidden = 0
             // 紙片是白底：選項要有自己的底色，才看得出來可以點
             androidx.compose.runtime.CompositionLocalProvider(LocalOnWhite provides true) {
                 androidx.compose.runtime.key(round) {
-                    fields.forEach { f ->
+                    fields.forEachIndexed { i, f ->
+                        // 欄位多的表單：先露前四個和必填、已經有內容的，其他按一下再打開
+                        val has = when (val x = values[f.key]) { null, "", false -> false; is Number -> x.toDouble() != 0.0 && !isNew; is Collection<*> -> x.isNotEmpty(); is String -> !isNew && f !is FieldSpec.Pick && f !is FieldSpec.ColorPick; else -> !isNew }
+                        if (!all && i > 3 && (f as? FieldSpec.Text)?.required != true && !has) { hidden++; return@forEachIndexed }
                         Spacer(Modifier.size(14.dp))
                         FieldEditor(f, values[f.key]) { v ->
                             values[f.key] = v; error = null
@@ -162,12 +166,15 @@ fun CrudSheet(
                     }
                 }
             }
+            if (hidden > 0) NookButton("還有 $hidden 個可以填", { all = true }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.GHOST, icon = "plus")
+            Spacer(Modifier.size(6.dp))
+            }
             if (error != null) {
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(8.dp))
                 Text(error.orEmpty(), color = p.inkOf(p.orange), style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.tint(p.orange)).padding(12.dp))
             }
-            Spacer(Modifier.size(18.dp))
+            Spacer(Modifier.size(10.dp))
             NookButton("收好", onClick = {
                 val missing = fields.filterIsInstance<FieldSpec.Text>().firstOrNull { it.required && values.str(it.key).isBlank() }
                 if (missing != null) { SoundFx.play(Cue.NOPE); error = "「${missing.label}」還空著，填一點點就好。"; return@NookButton }

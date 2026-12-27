@@ -212,7 +212,7 @@ fun Chip(
         if (count > 0) {
             Spacer(Modifier.width(5.dp))
             Text(
-                count.toString(), color = fg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                count.toString(), color = fg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (selected) p.surface.copy(alpha = 0.18f) else p.ink.copy(alpha = 0.10f)).padding(horizontal = 6.dp),
             )
         }

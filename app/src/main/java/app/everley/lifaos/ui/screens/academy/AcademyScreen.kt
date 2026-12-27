@@ -52,7 +52,9 @@ internal val INK = Color(0xFF4A3A2C)
 fun AcademyScreen(scope: AppScope) {
     val vm = scope.vm; val me = Ac.me(vm.recs(Ac.ME)); var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub.startsWith("lesson-") || scope.sub == "works" -> "course"; scope.sub in setOf("exam", "lab", "library", "course") -> scope.sub; else -> "campus" }) }
     var lesson by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.removePrefix("lesson-").takeIf { scope.sub.startsWith("lesson-") }.orEmpty()) }; var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.takeIf { it in setOf("works", "gym", "prof", "talk", "gallery") }.orEmpty()) }
-    if (!Ac.joined(me) && vm.recs(Ac.ME).let { true }) { Admission(vm, me); return }
+    // 資料還在讀的時候先不出錄取信，不然已經入學的人會閃一下
+    val was by produceState(-1) { value = if (vm.database.recordDao().getById(Ac.ME)?.let { Ac.joined(it) } == true) 1 else 0 }
+    if (!Ac.joined(me)) { if (was == 0) Admission(vm, me); return }
     Academy.lesson(lesson)?.let { l -> androidx.activity.compose.BackHandler { lesson = "" }; LessonPage(scope, l, { lesson = "" }) { lesson = it }; return }
     if (page.isNotBlank()) { androidx.activity.compose.BackHandler { page = "" }; when { page == "works" -> WorksPage(vm) { page = "" }; page == "gallery" -> GalleryPage { page = "" }; page == "gym" -> GymPage(vm) { page = "" }; page == "prof" -> OfficePage(vm) { page = "" }; page == "talk" -> TalkPage(vm) { page = "" }; page.startsWith("mock-") -> MockPage(vm, page.removePrefix("mock-")) { page = "" }; page.startsWith("test-") -> TestPage(vm, page.removePrefix("test-")) { page = "" }; page.startsWith("pod-") -> PodPage(vm, page.removePrefix("pod-")) { page = "" }; else -> page = "" }; return }
     val tabs: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("campus", cz("校園", "Campus"), "school"), ChipOption("course", cz("課程", "Courses"), "book"), ChipOption("lab", cz("練習室", "Studio Lab"), "mic"), ChipOption("exam", cz("考場", "Exam Hall"), "crown"), ChipOption("library", cz("圖書館", "Library"), "scroll")), tab, { tab = it }) }
@@ -81,7 +83,7 @@ private fun Admission(vm: LifaViewModel, me: RecordEntity) {
         }
         item(key = "form") {
             LifaCard {
-                Text("註冊", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("學生證上的名字", Modifier.padding(top = 8.dp, bottom = 6.dp)); TeaField(name, { name = it.take(30) }, first, Modifier.fillMaxWidth())
+                Text("註冊", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("學生證上的名字", Modifier.padding(top = 8.dp, bottom = 6.dp)); TeaField(name, { name = it.take(30) }, first, Modifier.fillMaxWidth(), background = LifaTheme.colors.surface2)
                 Hint("一天幾節晚課？建議從一節開始，三個月內慢慢加到三節。隨時能改。", Modifier.padding(top = 14.dp, bottom = 6.dp)); SegTabs(listOf(ChipOption("1", "1 節"), ChipOption("2", "2 節"), ChipOption("3", "3 節")), "$load", { load = it.toInt() })
                 Hint("想參加的社團", Modifier.padding(top = 14.dp, bottom = 6.dp)); ChoiceChipRow(Campus.clubs.map { ChipOption(it.id, it.zh, it.icon) }, club, { club = it })
                 NookButton("接受錄取", {
@@ -149,7 +151,7 @@ private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -
 private fun Fest(vm: LifaViewModel, e: Campus.Event) {
     val p = LifaTheme.colors; val id = "acf_${e.from}"; val got = vm.recs(Ac.CLUB).firstOrNull { it.id == id }; var t by rememberDraft(id)
     if (got != null) { Text(got.body, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 10.dp)); TagChip(cz("參加了", "You were there"), icon = "check", accent = p.leaf, modifier = Modifier.padding(top = 8.dp)) }
-    else { TeaField(t, { t = it }, cz("寫下你做了什麼、穿了什麼、跟誰一起", "What did you do, wear, and with whom?"), Modifier.fillMaxWidth().padding(top = 12.dp), lines = 2); NookButton(cz("參加", "Join in"), { vm.save(RecordEntity(id, Ac.CLUB, e.zh, t.trim(), at = TimeUtil.nowIso(), state = "done")); Drafts.clear(id); vm.act(e.zh, e.icon) { practiceSkill("sk_social", 15) } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.STAR, icon = "sparkle", enabled = t.isNotBlank()) }
+    else { TeaField(t, { t = it }, cz("寫下你做了什麼、穿了什麼、跟誰一起", "What did you do, wear, and with whom?"), Modifier.fillMaxWidth().padding(top = 12.dp), lines = 2, background = LifaTheme.colors.surface2); NookButton(cz("參加", "Join in"), { vm.save(RecordEntity(id, Ac.CLUB, e.zh, t.trim(), at = TimeUtil.nowIso(), state = "done")); Drafts.clear(id); vm.act(e.zh, e.icon) { practiceSkill("sk_social", 15) } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.STAR, icon = "sparkle", enabled = t.isNotBlank()) }
 }
 
 @Composable
@@ -167,7 +169,7 @@ private fun StudentCard(vm: LifaViewModel, me: RecordEntity, lessons: List<Recor
     val p = LifaTheme.colors; var name by remember { mutableStateOf(me.title) }; val c = LocalContext.current; val exams = vm.recs(Ac.EXAM)
     TeaSheet({ if (name.isNotBlank() && name != me.title) vm.save(me.copy(title = name.trim())); onClose() }) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text(cz("學生證", "Student card"), style = MaterialTheme.typography.headlineSmall, color = p.ink); TeaField(name, { name = it.take(30) }, "Everley", Modifier.fillMaxWidth().padding(top = 10.dp)); Hint(cz("${me.d("since")} 入學", "Enrolled ${me.d("since")}"), Modifier.padding(top = 6.dp))
+            Text(cz("學生證", "Student card"), style = MaterialTheme.typography.headlineSmall, color = p.ink); TeaField(name, { name = it.take(30) }, "Everley", Modifier.fillMaxWidth().padding(top = 10.dp), background = LifaTheme.colors.surface2); Hint(cz("${me.d("since")} 入學", "Enrolled ${me.d("since")}"), Modifier.padding(top = 6.dp))
             Hint(cz("一天幾節晚課", "Evening classes a day"), Modifier.padding(top = 16.dp, bottom = 6.dp)); SegTabs(listOf(ChipOption("1", "1"), ChipOption("2", "2"), ChipOption("3", "3")), "${Ac.load(me)}", { vm.save(me.with("load" to it)) })
             ToggleRow(cz("九點後的安靜時段", "Quiet half-hour after nine"), Ac.evening(me), { vm.save(me.with("evening" to if (it) "1" else "0")) }, icon = "lamp"); ToggleRow(cz("把課排進「今天」", "Show classes in Today"), me.d("today") != "0", { vm.save(me.with("today" to if (it) "1" else "0")) }, icon = "calendar")
             ToggleRow("English Only", Lang.campus, { Lang.setCampus(c, it) }, subtitle = "校園裡全部用英文，課文可以按一下看中文", icon = "globe")
