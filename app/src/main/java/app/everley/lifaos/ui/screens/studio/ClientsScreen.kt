@@ -66,7 +66,7 @@ fun ClientsScreen(scope: AppScope) {
                 val on = open == c.name; val k = c.card
                 LifaCard(onClick = { open = if (on) "" else c.name; SoundFx.play(if (on) Cue.FOLD_CLOSE else Cue.FOLD_OPEN) }, menu = listOf(QuickItem("編輯名片", "edit", p.star) { edit = k ?: RecordEntity(TimeUtil.newId("cl"), "client", c.name, at = TimeUtil.nowIso()) })) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(46.dp).clip(CircleShape).background(p.mix(p.wood, 0.4f)), contentAlignment = Alignment.Center) { Text(c.name.take(1).uppercase(), style = MaterialTheme.typography.titleLarge, color = p.ink) }
+                        Box(Modifier.size(46.dp).clip(CircleShape).background(p.mix(p.wood, 0.4f)), contentAlignment = Alignment.Center) { Text(app.everley.lifaos.ui.i18n.Lang.t(c.name).take(1).uppercase(), style = MaterialTheme.typography.titleLarge, color = p.ink) }
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(c.name, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(listOf(k?.d("where").orEmpty(), if (c.jobs.isNotEmpty()) "委託 ${c.jobs.size} 件" else "", if (c.buys.isNotEmpty()) "買過 ${c.buys.size} 隻設計" else "").filter { it.isNotBlank() }.joinToString("・")) }
                         if (c.sum > 0) Text(GameMath.formatNt(c.sum.toLong()), style = MaterialTheme.typography.titleSmall, color = p.inkOf(p.leaf))
                     }

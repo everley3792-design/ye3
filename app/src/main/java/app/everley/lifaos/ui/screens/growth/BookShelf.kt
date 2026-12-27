@@ -237,7 +237,7 @@ private fun BookPage(scope: AppScope, vm: LifaViewModel, b: BookEntity, x: Recor
                     var at by remember(page) { mutableStateOf(page.toFloat()) }
                     RoundSlider(at, { at = it }, 0f..pages.toFloat(), p.leaf, "讀到第幾頁", Modifier.padding(top = 4.dp), step = 1f) { val v = at.toInt(); vm.exec { bookPage(b.id, v) } }
                 } else LifaProgressBar(b.progress / 100f, Modifier.padding(top = 10.dp), height = 10.dp)
-                if (b.status != "done") NookButton("讀完了，蓋章", { vm.act(b.title, "stamp", popup = true, title = "讀完一本了") { bookDone(b.id) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (pages > 0 && page >= pages) ButtonKind.STAR else ButtonKind.GHOST, icon = "stamp", cue = Cue.STAMP_BIG)
+                if (b.status != "done") NookButton("讀完了，蓋章", { vm.did("讀完《${b.title}》", "stamp", "記在書架和事件簿", "books/${b.id}", popup = "讀完一本了") { bookDone(b.id) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (pages > 0 && page >= pages) ButtonKind.STAR else ButtonKind.GHOST, icon = "stamp", cue = Cue.STAMP_BIG)
             }
         }
         item(key = "acts") {

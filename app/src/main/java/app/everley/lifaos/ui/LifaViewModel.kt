@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/LifaViewModel.kt
 package app.everley.lifaos.ui
 
+import app.everley.lifaos.ui.i18n.cut
 import app.everley.lifaos.audio.Speak
 import app.everley.lifaos.ui.components.PicStore
 import android.app.Application
@@ -381,7 +382,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     fun completeQuest(id: String) = launch {
         val (out, t) = repo.undoable { this.completeQuest(id) }
         when (val o = out) {
-            is QuestOutcome.Completed -> { SoundFx.play(streak()); Haptics.stamp(ctx); gainBanner(o.gain, "蓋章成功：${o.quest.title}", "stamp"); offerUndo("蓋章了「${o.quest.title.take(14)}」", "stamp", t) }
+            is QuestOutcome.Completed -> { SoundFx.play(streak()); Haptics.stamp(ctx); gainBanner(o.gain, "蓋章成功：${o.quest.title}", "stamp"); offerUndo("蓋章了「${o.quest.title.cut(14)}」", "stamp", t) }
             is QuestOutcome.Progressed -> { SoundFx.play(Cue.STEP); LifaMessenger.banner("${o.quest.progress}/${o.quest.target}，一步一步來", o.quest.title, "flag") }
             is QuestOutcome.Locked -> LifaMessenger.banner("這個任務還鎖著：${o.reason}", "任務公會", "lock")
             QuestOutcome.AlreadyDone, QuestOutcome.NotFound -> Unit
@@ -407,14 +408,14 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         launch {
             val (g, t) = repo.undoable { this.dayTick(i) }
             if (g != null) gainBanner(g, i.title, "stamp")
-            if (!i.done) offerUndo("做好了「${i.title.take(14)}」", i.icon, t)
+            if (!i.done) offerUndo("做好了「${i.title.cut(14)}」", i.icon, t)
             refreshAfterChange()
         }
     }
     /** 改天：往左滑，或在選單裡點。 */
     fun laterDay(i: DayItem) {
         SoundFx.play(Cue.BASKET)
-        launch { val (_, t) = repo.undoable { this.dayLater(i) }; offerUndo(if (i.kind == DayKind.QUEST) "放進「改天再試」了" else "「${i.title.take(12)}」明天再說", "leaf", t); refreshAfterChange() }
+        launch { val (_, t) = repo.undoable { this.dayLater(i) }; offerUndo(if (i.kind == DayKind.QUEST) "放進「改天再試」了" else "「${i.title.cut(12)}」明天再說", "leaf", t); refreshAfterChange() }
     }
     fun laterQuest(id: String) = launch { val (_, t) = repo.undoable { setQuestStatus(id, QuestStatus.LATER) }; SoundFx.play(Cue.BASKET); offerUndo("放進「改天再試」了", "leaf", t) }
     fun reviveQuest(id: String) = launch { repo.setQuestStatus(id, QuestStatus.OPEN) }
@@ -620,6 +621,16 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             val (g, t) = repo.undoable { block() }
             if (g != null) gainBanner(g, who, icon)
             offerUndo(text, icon, t)
+            refreshAfterChange()
+        }
+    }
+    /** 做完就回流：一張小卡說記到哪裡了，可以去看，也可以復原。[block] 回 null 代表這次沒有新東西，就安靜。 */
+    fun did(text: String, icon: String, where: String, route: String, popup: String = "", block: suspend LifaRepository.() -> Gain?) {
+        launch {
+            val (g, t) = repo.undoable { block() }
+            if (g == null) { refreshAfterChange(); return@launch }
+            if (popup.isNotBlank()) _popup.tryEmit(RewardPopup(popup, "", icon, "#9DFFB0", g, text)) else gainBanner(g, text, icon)
+            app.everley.lifaos.ui.components.Undo.done(text, icon, where, route, if (t != 0) ({ undoNow(t); Unit }) else null)
             refreshAfterChange()
         }
     }

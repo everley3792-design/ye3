@@ -10,10 +10,10 @@ import kotlin.math.sin
 /** 農曆與節氣，全部在手機裡算，不用連網（1950～2099）。 */
 data class LunarDay(val year: Int, val month: Int, val day: Int, val leap: Boolean) {
     /** 「臘月廿三」這種寫法 */
-    val text: String get() = (if (leap) "閏" else "") + MONTHS[month - 1] + "月" + dayText
+    val text: String get() = if (app.everley.lifaos.ui.i18n.Lang.en) "$month/$day" else (if (leap) "閏" else "") + MONTHS[month - 1] + "月" + dayText
     val dayText: String get() = when (day) { 10 -> "初十"; 20 -> "二十"; 30 -> "三十"; else -> listOf("初", "十", "廿")[day / 10] + "一二三四五六七八九"[day % 10 - 1] }
     /** 月曆格子裡用的短字：初一就寫月份 */
-    val short: String get() = if (day == 1) (if (leap) "閏" else "") + MONTHS[month - 1] + "月" else dayText
+    val short: String get() = if (app.everley.lifaos.ui.i18n.Lang.en) "$month/$day" else if (day == 1) (if (leap) "閏" else "") + MONTHS[month - 1] + "月" else dayText
     companion object { private val MONTHS = listOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "臘") }
 }
 

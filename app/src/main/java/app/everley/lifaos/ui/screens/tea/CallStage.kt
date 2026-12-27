@@ -228,7 +228,7 @@ fun TalkStage(d: TeaData, id: String) {
                 listening = false; ask = null
                 val t = heard.orEmpty()
                 if (t.isNotBlank()) { sub = Sub(t, true); mine += t }
-                val r = l.r.firstOrNull { a -> a[0].split(',').any { it in t } }?.get(1) ?: if (t.isNotBlank() || heard == "") l.r.randomOrNull()?.takeIf { l.r.size == 1 }?.get(1) ?: listOf("嗯，我聽到了。", "這樣啊。", "嗯嗯。").random().takeIf { l.r.isNotEmpty() } else null
+                val r = l.r.firstOrNull { a -> app.everley.lifaos.data.content.TeaEn.hears(a[0], t) }?.get(1) ?: if (t.isNotBlank() || heard == "") l.r.randomOrNull()?.takeIf { l.r.size == 1 }?.get(1) ?: listOf("嗯，我聽到了。", "這樣啊。", "嗯嗯。").random().takeIf { l.r.isNotEmpty() } else null
                 delay(420)
                 if (r != null) speak(r)
             } else { val s0 = skip; var w = 0; val gap = if (l.t.startsWith("……") || call.id == "company") 5200 else if (call.id == "sleep" || call.id == "night") 2600 else 900; while (w < gap && skip == s0) { delay(100); w += 100 } }

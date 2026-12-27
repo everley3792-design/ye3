@@ -133,12 +133,12 @@ fun MailboxScreen(scope: AppScope) {
         if (tab == "inbox") {
             val shown0 = letters.filter { !it.read }.sortedByDescending { it.at }
             if (unread > 0) item {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    app.everley.lifaos.ui.art.PigeonArt(size = 58.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text("信鴿送來 $unread 封新信。", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
-                    NookButton("連著讀", { queue = shown0.map { it.id }; open = shown0.first().id }, kind = ButtonKind.STAR, icon = "mail", small = true)
-                    NookButton("一鍵收好", { vm.exec { letters.filter { !it.read }.forEach { l -> readLetter(l.id) } } }, kind = ButtonKind.GHOST, small = true)
+                Column(Modifier.padding(horizontal = 4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) { app.everley.lifaos.ui.art.PigeonArt(size = 58.dp); Spacer(Modifier.width(10.dp)); Text("信鴿送來 $unread 封新信。", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f)) }
+                    Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NookButton("連著讀", { queue = shown0.map { it.id }; open = shown0.first().id }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "mail", small = true)
+                        NookButton("一鍵收好", { vm.exec { letters.filter { !it.read }.forEach { l -> readLetter(l.id) } } }, Modifier.weight(1f), kind = ButtonKind.GHOST, small = true)
+                    }
                 }
             }
             item(key = "capsule") { CapsuleCard(vm) }

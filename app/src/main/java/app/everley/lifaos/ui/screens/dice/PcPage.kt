@@ -85,7 +85,7 @@ internal fun LazyListScope.pcTab(scope: AppScope, pcs: List<RecordEntity>, open:
 @Composable
 internal fun PcFace(r: RecordEntity, size: Dp) {
     val p = LifaTheme.colors; val c = r.d("color").ifBlank { "#8B9DF2" }.let { hexColor(it) }
-    Portrait(r.images.firstOrNull().orEmpty(), Modifier, size = size, background = p.mix(c, 0.4f)) { Text(r.title.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) }
+    Portrait(r.images.firstOrNull().orEmpty(), Modifier, size = size, background = p.mix(c, 0.4f)) { Text(app.everley.lifaos.ui.i18n.Lang.t(r.title).take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) }
 }
 
 @Composable
@@ -126,7 +126,7 @@ private fun NewPcCard(vm: LifaViewModel, pcs: List<RecordEntity>, open: (String)
 @Composable
 private fun Who(name: String, image: String, color: String, onClick: () -> Unit) {
     val p = LifaTheme.colors; val c = hexColor(color)
-    Column(Modifier.width(70.dp).clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) { Portrait(image, Modifier, size = 60.dp, background = p.mix(c, 0.4f)) { Text(name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) }; Text(name, style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp)) }
+    Column(Modifier.width(70.dp).clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) { Portrait(image, Modifier, size = 60.dp, background = p.mix(c, 0.4f)) { Text(app.everley.lifaos.ui.i18n.Lang.t(name).take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) }; Text(name, style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp)) }
 }
 
 /** 角色卡：點屬性或技能就直接擲，血量、狀態、物品都在同一頁。 */

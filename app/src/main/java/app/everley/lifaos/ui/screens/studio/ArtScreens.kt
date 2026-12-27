@@ -207,7 +207,7 @@ private fun ArtEditor(vm: LifaViewModel, w: RecordEntity, isNew: Boolean, onClos
         onDismiss = onClose, icon = "palette", isNew = isNew,
         onSave = { v ->
             val x = w.copy(title = v.str("title").trim(), tag = v.str("tag").ifBlank { "完成" }, num = v.num("hours"), num2 = v.num("price"), body = v.str("body").trim()).with("labels" to v.str("labels"), "oc" to v.str("oc"), "species" to v.str("species"), "bounty" to v.str("bounty"))
-            if (isNew) vm.act("作品收好了", "palette") { save(x); artPractice(12, "作品") } else vm.save(x)
+            if (isNew) vm.did("作品收好了", "palette", "記在作品和回憶相簿", "art") { save(x); artPractice(12, "作品") } else vm.save(x)
             null
         },
         onDelete = if (isNew) null else ({ vm.delete(w) }),

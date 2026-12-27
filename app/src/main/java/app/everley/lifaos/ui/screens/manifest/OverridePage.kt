@@ -128,7 +128,7 @@ internal fun OverridePage(room: OverrideRoom, o: RealityOverrideEntity, onEdit: 
                 GlassPill(o.label, room.icon(o))
                 BigLine(OverrideMath.headline(o), Modifier.padding(top = 14.dp, start = 6.dp, end = 6.dp))
                 AnimatedContent(done, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(160)) }, label = "sealed", modifier = Modifier.padding(top = 16.dp)) { on ->
-                    if (on) SealedMark(t.days.size, just, size = 108) else HoldOrb("按住\n寫進現實", { just = true; vm.writeDown(o) }, size = 172.dp)
+                    if (on) SealedMark(t.days.size, just, size = 108) else HoldOrb(if (app.everley.lifaos.ui.i18n.Lang.en) "Hold to\nmake it real" else "按住\n寫進現實", { just = true; vm.writeDown(o) }, size = 172.dp)
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Tally("${t.days.size}", "天寫過"); Tally("${t.proofs}", "件證據"); Tally("${t.acts}", "件小事")

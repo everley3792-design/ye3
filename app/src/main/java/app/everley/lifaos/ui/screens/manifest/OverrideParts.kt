@@ -165,7 +165,7 @@ internal fun TodayCell(room: OverrideRoom, o: RealityOverrideEntity, onNext: () 
                     GlassPill("打開看", "eye", onClick = onOpen)
                     GlassPill("收一件證據", "sparkle") { room.scope.open("evidence/new:${o.id}") }
                 }
-            } else HoldOrb("按住\n寫進現實", { just = true; room.vm.writeDown(o) }, Modifier.padding(bottom = 8.dp), size = 188.dp)
+            } else HoldOrb(if (app.everley.lifaos.ui.i18n.Lang.en) "Hold to\nmake it real" else "按住\n寫進現實", { just = true; room.vm.writeDown(o) }, Modifier.padding(bottom = 8.dp), size = 188.dp)
         }
     }
 }
@@ -321,7 +321,7 @@ internal fun ComboRun(room: OverrideRoom, c: RecordEntity, onClose: () -> Unit) 
                             Spacer(Modifier.height(26.dp))
                             // 剛寫完的那一格先留在畫面上看一眼
                             if (i == at && day > 0) SealedMark(day, true)
-                            else if (i == at) HoldOrb("按住\n寫進現實", { sealed = sealed + i; vm.writeDown(o) { day = it.coerceAtLeast(1) } }, size = 196.dp)
+                            else if (i == at) HoldOrb(if (app.everley.lifaos.ui.i18n.Lang.en) "Hold to\nmake it real" else "按住\n寫進現實", { sealed = sealed + i; vm.writeDown(o) { day = it.coerceAtLeast(1) } }, size = 196.dp)
                             else if (i in sealed) SealArt(128.dp, Modifier.padding(25.dp))
                             else Spacer(Modifier.height(196.dp))
                         }

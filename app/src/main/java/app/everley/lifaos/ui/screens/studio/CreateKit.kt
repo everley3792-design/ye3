@@ -314,7 +314,7 @@ private fun ComicEditor(scope: AppScope, c: RecordEntity, onClose: () -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton("存成圖", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, c.title.ifBlank { "四格漫畫" }), "image/png", "四格漫畫"); vm.act("四格完成", "comic") { kitDone("comic", 80, "sk_art", 16, "art", "四格漫畫") } } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "send")
-                NookButton("收進作品", { co.launch { val b = snapper.bitmap() ?: return@launch; val ref = withContext(Dispatchers.IO) { PicStore.saveBitmap(b.copy(Bitmap.Config.ARGB_8888, false), 92) }; vm.save(RecordEntity(TimeUtil.newId("aw"), Rec.ARTWORK, title = c.title.ifBlank { "四格漫畫" }, tag = "完成", images = listOf(ref), at = TimeUtil.nowIso()), "作品") } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "palette")
+                NookButton("收進作品", { co.launch { val b = snapper.bitmap() ?: return@launch; val ref = withContext(Dispatchers.IO) { PicStore.saveBitmap(b.copy(Bitmap.Config.ARGB_8888, false), 92) }; vm.did("四格收進作品了", "comic", "記在作品和回憶相簿", "art") { save(RecordEntity(TimeUtil.newId("aw"), Rec.ARTWORK, title = c.title.ifBlank { "四格漫畫" }, tag = "完成", images = listOf(ref), at = TimeUtil.nowIso())); app.everley.lifaos.data.repository.Gain() } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "palette")
                 NookButton("丟掉", { LifaMessenger.ask("要把這張四格收掉嗎？", listOf("收掉", "留著")) { if (it == 0) { vm.delete(c); onClose() } } }, kind = ButtonKind.GHOST, icon = "x")
             }
         }

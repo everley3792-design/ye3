@@ -216,7 +216,7 @@ internal fun OcBoard(vm: LifaViewModel, ocs: List<OcEntity>, self: Set<String> =
                                 }
                                 .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { SoundFx.play(Cue.PICK); on = if (sel) "" else o.id }
                                 .semantics { contentDescription = o.name }.padding(4.dp),
-                        ) { Portrait(o.imageUri, size = face - 8.dp, background = p.mix(c, 0.45f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) } }
+                        ) { Portrait(o.imageUri, size = face - 8.dp, background = p.mix(c, 0.45f)) { Text(app.everley.lifaos.ui.i18n.Lang.t(o.name).take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(c)) } }
                         Text(short(o.name) + if (o.id in self) "・我" else "", style = MaterialTheme.typography.labelMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.86f)).padding(horizontal = 8.dp, vertical = 2.dp))
                     }
                 }
@@ -402,7 +402,7 @@ internal fun SpeciesPassport(scope: AppScope, s: SpeciesEntity, onClose: () -> U
                 if (shown("people") && ocs.isNotEmpty()) {
                     Head("住民", col, ink)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ocs.forEach { o -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp)) { Portrait(o.imageUri, size = 54.dp, background = col.copy(alpha = 0.35f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleMedium, color = ink) }; Text(o.name, style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) } }
+                        ocs.forEach { o -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp)) { Portrait(o.imageUri, size = 54.dp, background = col.copy(alpha = 0.35f)) { Text(app.everley.lifaos.ui.i18n.Lang.t(o.name).take(1), style = MaterialTheme.typography.titleMedium, color = ink) }; Text(o.name, style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) } }
                     }
                 }
                 val rl = RULES.mapNotNull { (k, n) -> ANSWERS.firstOrNull { it.first == rec.d("r_$k") }?.let { Triple(n, it.first, it.second) } }

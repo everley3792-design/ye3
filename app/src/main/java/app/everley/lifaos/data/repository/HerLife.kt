@@ -334,7 +334,7 @@ suspend fun LifaRepository.herAnswer(msg: SocialMessageEntity): HerMind.Answer {
     if (r.k == "crisis") return HerMind.Answer(r.t.take(2), kind = "crisis")
     val main = one(r.t) ?: "嗯，我在聽。"
     val call = who().tea.let { it.call.ifBlank { it.name } }
-    val head = if (call.isNotBlank() && main.length > 7 && !main.startsWith("…") && !main.startsWith("「") && !main.startsWith("（") && rnd.nextInt(5) == 0) "$call，$main" else main
+    val head = if (!app.everley.lifaos.ui.i18n.Lang.en && call.isNotBlank() && main.length > 7 && !main.startsWith("…") && !main.startsWith("「") && !main.startsWith("（") && rnd.nextInt(5) == 0) "$call，$main" else main
     val lines = HerMind.split(head, rnd).toMutableList()
     // 聽不出來是什麼事、或講得比較長的時候，她會再問一句
     if (r.k == "fallback" && text.length > 6 && rnd.nextInt(100) < 45 || text.length > 26 && rnd.nextInt(100) < 40) one(pack.talk["ask"].orEmpty())?.let { if (lines.size < 3 && it != main) lines += it }

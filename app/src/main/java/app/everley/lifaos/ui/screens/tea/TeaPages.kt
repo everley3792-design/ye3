@@ -201,7 +201,7 @@ fun TeaProfile(d: TeaData, who: String, asId: String = "") {
                 highlights.forEach { (name, l) ->
                     val c = l.maxBy { it.at }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { SoundFx.play(Cue.STORY); d.nav.go("story/hl:$name") }) {
-                        Box(Modifier.size(70.dp).clip(CircleShape).background(p.surface).padding(4.dp).clip(CircleShape)) { if (c.images.isNotEmpty()) Pic(c.images.first(), Modifier.fillMaxSize(), edge = 220) else Box(Modifier.fillMaxSize().background(hexColor(c.bg.ifBlank { "#FFE9A8" })), contentAlignment = Alignment.Center) { Text(c.text.take(1), style = MaterialTheme.typography.titleLarge, color = Color(0xFF5B4636)) } }
+                        Box(Modifier.size(70.dp).clip(CircleShape).background(p.surface).padding(4.dp).clip(CircleShape)) { if (c.images.isNotEmpty()) Pic(c.images.first(), Modifier.fillMaxSize(), edge = 220) else Box(Modifier.fillMaxSize().background(hexColor(c.bg.ifBlank { "#FFE9A8" })), contentAlignment = Alignment.Center) { Text(app.everley.lifaos.ui.i18n.Lang.t(c.text).take(1), style = MaterialTheme.typography.titleLarge, color = Color(0xFF5B4636)) } }
                         Text(name, style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }

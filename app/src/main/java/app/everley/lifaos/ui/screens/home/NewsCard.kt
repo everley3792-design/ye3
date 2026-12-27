@@ -47,19 +47,18 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 150
+    const val EDITION = 170
     private val list = listOf(
-        New("chart", "它開始懂你了", "所有紀錄放在同一本裡。首頁的建議、紙條和信會照你的狀態說話，每一句都能問為什麼。", "insight"),
-        New("cards", "塔羅的牌會彎、會滑", "自動、半自動、手動三種洗法。七十八張的牌義重寫過，還能匯入自己的牌組。", "tarot"),
-        New("wheel", "骰子整套重做", "真的多面體在滾。拿起一顆或一把，十二種材質，卡住會自己重擲。", "dice"),
-        New("scroll", "跑團：六十隻怪物、十二個故事", "帶團板、時鐘、戰鬥卡和日誌。一個人玩也有霖蘅當主持人。", "dice/camp"),
-        New("wand", "巫術是一個 App 了", "配方、影子書、素材櫃、月相。家裡有毛孩會先提醒哪些不能用。", "witch"),
-        New("feather", "英文：每天三站", "一千四百個字、四十篇短文、兩百句聽寫。三分鐘也有三分鐘的走法。", "vocab"),
-        New("teacup", "茶話多了好幾天的故事", "三十一條連續劇情，她會記得你選了什麼。還有相簿、地圖、共同貼文。", "tea"),
-        New("companion", "和霖蘅的練習", "十二種帶著做的陪伴，感覺到的回應另外收好。分數拿掉了。", "tulpa"),
-        New("feather", "筆記本、日曆、書架", "翻頁會彎，拖曳就能改時間，長按選字畫線。舊的東西都還在原位。", "notes"),
-        New("bulb", "每一頁右上角的燈泡", "三行講清楚這一頁能做什麼。", ""),
-
+        New("school", "Lifa 學院開學了", "晚上一節課就好：九門學科、考試週、圖書館，霖蘅是你的學姊。缺課能補，考差能重考。", "academy"),
+        New("feather", "英文走到 C2", "閱讀、聽力、口說、寫作，加上雅思、托福和英檢的模擬考。", "academy/exam"),
+        New("scroll", "請 AI 當教授", "作文和口說交出去，會照評分面向一項一項回你。沒有金鑰也能複製題目去問。", "academy/lab"),
+        New("book", "圖書館下載中心", "公版書、有聲書、OpenStax 課本，按一下就存進手機。每一份都寫著出處。", "academy/library"),
+        New("star", "高中學力，從零開始", "國文、數學、社會、自然，先看例題、再跟著做、最後自己做。", "academy/course"),
+        New("desk", "工作室開張", "今天三件、發售日曆、營收試算、分帳和每週檢討，都在同一張桌上。", "atelier"),
+        New("chat", "整個 App 可以換成英文", "設定的外觀裡切換，隨時換回來。你自己寫的字會維持原樣。", "settings"),
+        New("check", "做完會告訴你記到哪裡", "讀完一章、上完一課、走完一團，下面會有一張小卡：可以去看，也可以復原。", "today"),
+        New("chart", "洞察多了下一步", "看得出來的事，一按就變成任務，或放進明天。", "insight"),
+        New("crown", "結團寫進角色的經歷", "戰役可以單獨打包帶走，讀書畫的線能變成影子書。", "dice/camp"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

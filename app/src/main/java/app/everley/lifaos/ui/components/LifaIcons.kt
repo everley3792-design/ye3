@@ -229,7 +229,7 @@ fun LifaIcon(name: String, contentDescription: String?, modifier: Modifier = Mod
     if (!mono) {
         val art = app.everley.lifaos.ui.art.IconArt.painter(ctx, name)
         if (art != null) {
-            androidx.compose.foundation.Image(art, contentDescription, modifier.size(size), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+            androidx.compose.foundation.Image(art, contentDescription?.let { app.everley.lifaos.ui.i18n.Lang.t(it) }, modifier.size(size), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
             return
         }
     }

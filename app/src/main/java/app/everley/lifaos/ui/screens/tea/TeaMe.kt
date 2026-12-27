@@ -55,7 +55,7 @@ import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 
 /** 我的某個身份在茶話裡的臉。 */
-fun faceOf(i: Ident): Face = Face(TeaWho.ME, i.name, i.avatar, hexColor(i.color), "leaf", if (i.avatar.isBlank()) i.name.take(1).uppercase() else "", i.bio)
+fun faceOf(i: Ident): Face = Face(TeaWho.ME, i.name, i.avatar, hexColor(i.color), "leaf", if (i.avatar.isBlank()) app.everley.lifaos.ui.i18n.Lang.t(i.name).take(1).uppercase() else "", i.bio)
 
 /** 名字旁邊一個小箭頭，點一下換身份；跟換帳號一樣，可是每一個都是我。 */
 @Composable

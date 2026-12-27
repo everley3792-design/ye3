@@ -66,6 +66,6 @@ fun AvatarFrame(frame: String, size: Dp, modifier: Modifier = Modifier, content:
 fun MeAvatar(player: PlayerStateEntity, size: Dp, modifier: Modifier = Modifier, frame: String = player.avatarFrame) {
     val p = LifaTheme.colors
     AvatarFrame(frame, size, modifier) {
-        Portrait(player.avatar, size = size * 0.93f, background = p.mint) { Text(player.nickname.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontSize = (size.value * 0.44f).sp)) }
+        Portrait(player.avatar, size = size * 0.93f, background = p.mint) { Text(app.everley.lifaos.ui.i18n.Lang.t(player.nickname).take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontSize = (size.value * 0.44f).sp)) }
     }
 }

@@ -253,7 +253,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                 }
             }
             BannerHost(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 56.dp))
-            app.everley.lifaos.ui.components.UndoHost(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = if (wide) 14.dp else if (full) 86.dp else 74.dp))
+            app.everley.lifaos.ui.components.UndoHost(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = if (wide) 14.dp else if (full) 86.dp else 74.dp), openApp)
             val ringAll = remember(p, openApp) {
                 listOf(
                     RingItem("say", "記一下", "edit", p.mint, Color.White) { app.everley.lifaos.ui.screens.home.SayBox.open() },

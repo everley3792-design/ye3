@@ -110,6 +110,9 @@ object Lang {
     fun missing(l: Collection<String>): List<String> = l.filter { hasHan(it) && HAN.containsMatchIn(toEn(it)) }
 }
 
+/** 先翻再剪短；英文字母比較窄，留長一點 */
+fun String.cut(n: Int): String { val s = Lang.t(this); val m = if (Lang.en) n * 5 / 2 else n; return if (s.length > m && Lang.en) s.take(m).substringBeforeLast(' ').trimEnd(',', ' ') + "…" else s.take(m) }
+
 /** 給朗讀螢幕的說明也一起換語言 */
 var androidx.compose.ui.semantics.SemanticsPropertyReceiver.contentDescription: String
     get() = ""

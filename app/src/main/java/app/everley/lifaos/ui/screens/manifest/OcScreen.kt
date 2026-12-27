@@ -116,7 +116,7 @@ fun OcScreen(scope: AppScope) {
                         LifaCard(onClick = { app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.PAGE); one = o.id }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val oc = o.palette.firstOrNull()?.let { hexColor(it) } ?: p.sakura
-                                app.everley.lifaos.ui.components.Portrait(o.imageUri, Modifier.padding(end = 10.dp), size = 56.dp, background = p.mix(oc, 0.4f)) { Text(o.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(oc)) }
+                                app.everley.lifaos.ui.components.Portrait(o.imageUri, Modifier.padding(end = 10.dp), size = 56.dp, background = p.mix(oc, 0.4f)) { Text(app.everley.lifaos.ui.i18n.Lang.t(o.name).take(1), style = MaterialTheme.typography.titleLarge, color = p.inkOf(oc)) }
                                 Column(Modifier.weight(1f)) {
                                     Text(o.name + if (o.fav) " ★" else "", style = MaterialTheme.typography.titleMedium, color = p.ink)
                                     if (o.id in self) TagChip("我", Modifier.padding(top = 4.dp), icon = "person", accent = p.star)

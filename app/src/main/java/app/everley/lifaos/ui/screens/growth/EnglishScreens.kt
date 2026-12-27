@@ -172,7 +172,7 @@ private fun OcEnglish(scope: AppScope, tabs: @Composable () -> Unit) {
             if (mine.isNotEmpty()) item(key = "sheet") {
                 LifaCard(accent = p.star) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Portrait(oc.imageUri, size = 56.dp, background = p.surface2) { Text(oc.name.take(1), style = MaterialTheme.typography.titleLarge, color = p.ink) }
+                        Portrait(oc.imageUri, size = 56.dp, background = p.surface2) { Text(app.everley.lifaos.ui.i18n.Lang.t(oc.name).take(1), style = MaterialTheme.typography.titleLarge, color = p.ink) }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) { Text("$name's sheet", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("${mine.size} 句") }
                         NookButton("全部複製", { ShareOut.copy(ctx, mine.joinToString("\n") { it.title }, "OC 英文") }, kind = ButtonKind.SOFT, icon = "copy", small = true)

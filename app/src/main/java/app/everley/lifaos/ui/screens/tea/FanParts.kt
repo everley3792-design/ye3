@@ -62,7 +62,7 @@ internal fun rememberFanLikes(x: SocialPostEntity): Int { val m = LocalFans.curr
 @Composable
 internal fun rememberFanSaid(x: SocialPostEntity): List<FanSim.Said> { val m = LocalFans.current; val t = rememberMinute(); return remember(x.id, m?.crowd, t) { if (m == null || !m.crowd) emptyList() else FanSim.comments(x.id, fanKind(x), minutesSince(x.at), LifeBook.pack, x.author == TeaWho.ME, x.people.isNotEmpty() || "你" in x.text || x.kind == "live") } }
 
-internal fun fanFace(f: Fan) = Face("fan:${f.id}", f.id, "", hexColor(f.color), f.icon, if (f.icon.isBlank()) f.name.take(1) else "", f.name)
+internal fun fanFace(f: Fan) = Face("fan:${f.id}", f.id, "", hexColor(f.color), f.icon, if (f.icon.isBlank()) app.everley.lifaos.ui.i18n.Lang.t(f.name).take(1) else "", f.name)
 
 /** 幾片葉子 */
 @Composable

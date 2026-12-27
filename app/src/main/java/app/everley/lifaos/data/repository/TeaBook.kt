@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/TeaBook.kt
 package app.everley.lifaos.data.repository
 
+import app.everley.lifaos.data.content.TeaEn
 import app.everley.lifaos.data.content.More1
 import app.everley.lifaos.data.content.TeaMore
 import android.content.Context
@@ -64,12 +65,13 @@ object TeaBook {
     fun intentOf(text: String): TeaReply {
         val t = text.lowercase()
         val list = pack.replies
-        list.firstOrNull { it.k == "crisis" }?.takeIf { r -> r.q.any { it in t } }?.let { return it }
+        list.firstOrNull { it.k == "crisis" }?.takeIf { r -> r.q.any { it in t } || TeaEn.crisis(t) }?.let { return it }
+        val en = TeaEn.hits(t)
         val order = listOf("selfblame", "alcohol", "dad", "insomnia", "sick", "anxious", "sad", "nothing", "angry")
-        val hits = list.filter { it.k != "crisis" && it.k != "fallback" }.map { r -> r to r.q.filter { it.lowercase() in t }.maxOfOrNull { it.length }.let { it ?: 0 } }.filter { it.second > 0 }
+        val hits = list.filter { it.k != "crisis" && it.k != "fallback" }.map { r -> r to r.q.filter { it.lowercase() in t }.maxOfOrNull { it.length }.let { maxOf(it ?: 0, en[r.k] ?: 0) } }.filter { it.second > 0 }
         if (hits.isEmpty()) return list.first { it.k == "fallback" }
         // 單一個字（好、嗯、早）只有在整句很短的時候才算
-        val ok = hits.filter { (r, n) -> n >= 2 || t.trim().length <= 4 || r.k in setOf("tea", "pets", "bird", "rain", "food") }
+        val ok = hits.filter { (r, n) -> n >= 2 && !(r.k in setOf("yes", "no", "hello") && t.trim().length > 14 && r.k in en) || t.trim().length <= 4 || r.k in setOf("tea", "pets", "bird", "rain", "food") }
         if (ok.isEmpty()) return list.first { it.k == "fallback" }
         return ok.maxWith(compareBy({ it.second + if (it.first.k in order) 2 else 0 }, { -order.indexOf(it.first.k).let { i -> if (i < 0) 99 else i } })).first
     }
@@ -89,8 +91,8 @@ object TeaBook {
     fun replies(kind: String): List<String> = pack.replies.firstOrNull { it.k == kind }?.t.orEmpty()
 
     /** 寫到很難受的字眼時，把平安卡輕輕放到旁邊（茶話、日記共用）。 */
-    fun needsCare(text: String): Boolean = pack.replies.firstOrNull { it.k == "crisis" }?.q.orEmpty().any { it in text }
-    fun wantsDrink(text: String): Boolean = pack.replies.firstOrNull { it.k == "alcohol" }?.q.orEmpty().any { it in text }
+    fun needsCare(text: String): Boolean = pack.replies.firstOrNull { it.k == "crisis" }?.q.orEmpty().any { it in text } || TeaEn.crisis(text)
+    fun wantsDrink(text: String): Boolean = pack.replies.firstOrNull { it.k == "alcohol" }?.q.orEmpty().any { it in text } || TeaEn.wantsDrink(text)
 
     fun moonName(): String = TimeUtil.moonPhase(TimeUtil.moonAge()).zh
 }

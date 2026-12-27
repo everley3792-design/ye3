@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/care/InsightScreen.kt
 package app.everley.lifaos.ui.screens.care
 
+import app.everley.lifaos.data.repository.createMicroQuest
+import app.everley.lifaos.data.repository.todoAdd
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -84,7 +86,7 @@ private fun InsightBody(scope: AppScope) {
         if (b.finds.isEmpty()) item(key = "none") { EmptyState(if (!b.on) "分析關著。想看的時候在下面打開。" else if (seen < Insight.NEED) "現在有 $seen 天的紀錄。滿 ${Insight.NEED} 天之後，這裡會開始有東西。\n不用每天記，也不用補。" else "目前沒有特別明顯的規律。沒有也是一種答案，表示你的日子不太被單一件事牽著走。", icon = "chart") }
         else {
             item(key = "sides") { ChoiceChipRow(listOf(ChipOption("all", "全部", count = b.finds.size)) + Side1.entries.filter { s -> b.finds.any { it.side == s } }.map { s -> ChipOption(s.name, s.label, s.icon, b.finds.count { it.side == s }) }, side, { side = it }) }
-            b.finds.filter { side == "all" || it.side.name == side }.forEach { f -> item(key = "f_" + f.id) { FindCard(f, { days = f.text to f.days }, ({ scope.open(f.route.ifBlank { when (f.side) { Side1.MIND -> "sanctuary"; Side1.BODY -> "body"; Side1.STUDY -> "academy"; Side1.PEOPLE -> "people"; Side1.LIFE -> "today"; Side1.MAKE -> "atelier"; Side1.SPIRIT -> "witch" } }) })) } }
+            b.finds.filter { side == "all" || it.side.name == side }.forEach { f -> item(key = "f_" + f.id) { FindCard(vm, f, { days = f.text to f.days }, ({ scope.open(f.route.ifBlank { when (f.side) { Side1.MIND -> "sanctuary"; Side1.BODY -> "body"; Side1.STUDY -> "academy"; Side1.PEOPLE -> "people"; Side1.LIFE -> "today"; Side1.MAKE -> "atelier"; Side1.SPIRIT -> "witch" } }) })) } }
         }
         item(key = "maph") { SectionHeader("最近三十天") }
         item(key = "map") { LifaCard { DeedMap(b, { day = it }); Hint("一格是一天，點一下看那天的事件簿。空著的日子就是空著，沒有別的意思。", Modifier.padding(top = 8.dp)) } }
@@ -114,13 +116,19 @@ private fun InsightBody(scope: AppScope) {
 fun topicName(t: String): String = DeedKind.entries.firstOrNull { it.name.lowercase() == t.removePrefix("her_") }?.label ?: when (t) { "mail" -> "歡迎回來"; "mood", "heed" -> "心情"; "due" -> "截稿"; "goal" -> "大目標"; "people" -> "生日"; "book" -> "讀到一半的書"; "insight" -> "洞察"; "sleep" -> "睡眠"; "tarot" -> "塔羅"; "capsule" -> "時間膠囊"; else -> t }
 
 @Composable
-private fun FindCard(f: Finding, onDays: () -> Unit, onGo: (() -> Unit)?) {
-    val p = LifaTheme.colors; val c = hexColor(f.side.color)
+private fun FindCard(vm: LifaViewModel, f: Finding, onDays: () -> Unit, onGo: (() -> Unit)?) {
+    val p = LifaTheme.colors; var put by rememberSaveable(f.id) { mutableStateOf(false) }; val c = hexColor(f.side.color)
     LifaCard(onClick = if (f.days.isEmpty()) null else onDays) {
         Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(CircleShape).background(p.mix(c, 0.3f)), contentAlignment = Alignment.Center) { LifaIcon(f.side.icon, null, size = 20.dp, tint = p.inkOf(c)) }; Text(f.side.label, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 10.dp)); if (f.days.isNotEmpty()) Text("看是哪幾天", style = MaterialTheme.typography.labelMedium, color = p.ink3) }
         Text(f.text, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
         if (f.tip.isBlank() && onGo != null) NookButton("去看看", onGo, Modifier.padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "chev", small = true)
         if (f.tip.isNotBlank()) Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface2).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("bulb", null, size = 18.dp, tint = p.orange); Text(f.tip, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 8.dp)); if (onGo != null) NookButton("去看看", onGo, kind = ButtonKind.GHOST, small = true) }
+        // 一則洞察給一個下一步：變成任務，或放進明天。只給生活上的事，不推商城和扭蛋
+        if (f.tip.isNotBlank()) { if (put) Hint("放好了，做不做都可以。", Modifier.padding(top = 8.dp)) else Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val step = f.tip.substringBefore('。').trim().take(40)
+            NookButton("變成任務", { put = true; vm.did(step, "flag", "放進任務公會", "guild") { createMicroQuest(step); app.everley.lifaos.data.repository.Gain() } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "flag", small = true)
+            NookButton("放進明天", { put = true; vm.did(step, "calendar", "明天的「今天」會看到", "today") { todoAdd(step, f.side.icon, TimeUtil.nightDay().plusDays(1)); app.everley.lifaos.data.repository.Gain() } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "calendar", small = true)
+        } }
     }
 }
 

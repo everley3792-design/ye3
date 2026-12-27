@@ -171,24 +171,25 @@ object HerMind {
     private val WANT = Regex("一起|要不要|想不想|陪我|來嗎|去嗎|好不好|出去|約")
     private val KEYS = mapOf("lake" to "湖|看鳥|賞鳥", "tea" to "喝茶|下午茶|泡茶", "draw" to "畫畫|畫圖", "walk" to "散步|走走|出門", "movie" to "電影|追劇|看劇", "library" to "圖書館", "cook" to "煮飯|煮|晚餐|吃飯", "stars" to "星星|星空|看夜景", "night" to "睡前|陪睡|睡不著", "bake" to "烤|蛋糕", "photo" to "拍照", "market" to "市場|買菜", "rain" to "聽雨", "trpg" to "跑團|開團|骰", "tarot" to "塔羅|抽牌|占卜", "study" to "念書|讀書|唸書|背單字|英文").mapValues { Regex(it.value) }
 
-    fun wantsInvite(t: String, pack: LifePack): HerInvite? = if (!WANT.containsMatchIn(t)) null else KEYS.entries.firstOrNull { it.value.containsMatchIn(t) }?.let { k -> pack.invites.firstOrNull { it.id == k.key } }
-    fun asksNow(t: String): Boolean = WHAT.containsMatchIn(t)
+    fun wantsInvite(t: String, pack: LifePack): HerInvite? = TeaEn.invite(t)?.let { k -> pack.invites.firstOrNull { it.id == k } } ?: if (!WANT.containsMatchIn(t)) null else KEYS.entries.firstOrNull { it.value.containsMatchIn(t) }?.let { k -> pack.invites.firstOrNull { it.id == k.key } }
+    fun asksNow(t: String): Boolean = WHAT.containsMatchIn(t) || TeaEn.asksNow(t)
 
     /** 上一句是她問的二選一（或三選一）：看你打的字比較像哪一個 */
     fun chain(id: String, t: String, pack: LifePack): List<String>? {
         val c = pack.chains.firstOrNull { it.id == id } ?: return null
         val s = t.trim()
         c.a.firstOrNull { it[0] == s }?.let { return it }
-        return c.a.firstOrNull { a -> val k = a[0]; k in s || s.length >= 2 && s in k || k.windowed(2).count { it in s } >= maxOf(1, k.length / 3) }
+        return c.a.firstOrNull { a -> val k = a[0]; k in s || s.length >= 2 && s in k || k.windowed(2).count { it in s } >= maxOf(1, k.length / 3) } ?: c.a.firstOrNull { TeaEn.picks(it[0], s) }
     }
 
     /** 一長句拆成兩段傳，比較像真的在打字 */
     fun split(t: String, r: Random): List<String> {
+        if (app.everley.lifaos.ui.i18n.Lang.en) return listOf(t)
         val cut = t.indexOf('。')
         if (cut in 3 until t.length - 4 && t.length > 14 && r.nextInt(100) < 55) return listOf(t.substring(0, cut), t.substring(cut + 1).trim()).map { it.removeSuffix("。").ifBlank { "…" } }
         return listOf(t)
     }
     /** 打這句話要多久（毫秒） */
     fun typing(t: String, r: Random): Long = (500L + t.length * (70L + r.nextInt(45))).coerceIn(900L, 6500L)
-    fun react(t: String, r: Random): String = if (r.nextInt(100) >= 24) "" else if (Regex("謝|愛|喜歡|想你|抱").containsMatchIn(t)) "heart" else if (Regex("哈|笑|XD|好笑|www", RegexOption.IGNORE_CASE).containsMatchIn(t)) "smile" else if (Regex("完成|做完|好了|畫完|成功").containsMatchIn(t)) "star" else "leaf"
+    fun react(t: String, r: Random): String = if (r.nextInt(100) >= 24) "" else if (Regex("謝|愛|喜歡|想你|抱|thank|love|miss you|hug", RegexOption.IGNORE_CASE).containsMatchIn(t)) "heart" else if (Regex("哈|笑|XD|好笑|www|haha|lol|funny", RegexOption.IGNORE_CASE).containsMatchIn(t)) "smile" else if (Regex("完成|做完|好了|畫完|成功|finished|did it|\\bdone\\b", RegexOption.IGNORE_CASE).containsMatchIn(t)) "star" else "leaf"
 }

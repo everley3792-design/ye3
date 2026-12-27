@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/timers/TimersScreen.kt
 package app.everley.lifaos.ui.screens.timers
 
+import app.everley.lifaos.ui.i18n.cut
 import app.everley.lifaos.ui.components.LifaIcon
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
@@ -138,7 +139,7 @@ fun TimersScreen(scope: AppScope) {
                     Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "循環數")
                     val open = quests.filter { it.status == app.everley.lifaos.data.local.entity.QuestStatus.OPEN && it.id !in locks }.sortedBy { if (it.durationMin >= 15) 0 else 1 }.take(24)
                     Text("綁定任務（專注會練到它的技能，結束後提醒你蓋章）", style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 10.dp))
-                    app.everley.lifaos.ui.components.ChoiceChipRow(listOf(app.everley.lifaos.ui.components.ChipOption("", "不綁定")) + open.map { app.everley.lifaos.ui.components.ChipOption(it.id, it.title.take(12)) }, bind, { bind = it })
+                    app.everley.lifaos.ui.components.ChoiceChipRow(listOf(app.everley.lifaos.ui.components.ChipOption("", "不綁定")) + open.map { app.everley.lifaos.ui.components.ChipOption(it.id, it.title.cut(12)) }, bind, { bind = it })
                     Text("每分鐘專注都會打目前的 Boss，也會累積技能經驗。", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
                     NookButton("開始專注", { vm.startPomodoro(work, rest, rounds, bind) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
                 }
