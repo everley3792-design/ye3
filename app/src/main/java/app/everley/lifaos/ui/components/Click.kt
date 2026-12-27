@@ -15,10 +15,10 @@ import app.everley.lifaos.audio.SoundFx
  */
 
 fun Modifier.clickable(enabled: Boolean = true, onClickLabel: String? = null, role: Role? = null, onClick: () -> Unit): Modifier =
-    rawClickable(enabled = enabled, onClickLabel = onClickLabel, role = role) { SoundFx.tap { onClick() } }
+    rawClickable(enabled = enabled, onClickLabel = onClickLabel?.let { app.everley.lifaos.ui.i18n.Lang.t(it) }, role = role) { SoundFx.tap { onClick() } }
 
 fun Modifier.clickable(interactionSource: MutableInteractionSource?, indication: Indication?, enabled: Boolean = true, onClickLabel: String? = null, role: Role? = null, onClick: () -> Unit): Modifier =
-    rawClickable(interactionSource = interactionSource, indication = indication, enabled = enabled, onClickLabel = onClickLabel, role = role) { SoundFx.tap { onClick() } }
+    rawClickable(interactionSource = interactionSource, indication = indication, enabled = enabled, onClickLabel = onClickLabel?.let { app.everley.lifaos.ui.i18n.Lang.t(it) }, role = role) { SoundFx.tap { onClick() } }
 
 /** 只把點擊接住、什麼都不做也不出聲（彈窗的卡片本體，免得點到後面的遮罩）。 */
 fun Modifier.catchTaps(): Modifier = rawClickable(interactionSource = null, indication = null) {}

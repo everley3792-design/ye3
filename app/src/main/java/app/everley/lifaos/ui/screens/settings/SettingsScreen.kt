@@ -156,6 +156,11 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ThemeMode.entries.forEach { t -> PillToggle(t.label.substringBefore(' '), prefs.theme == t, { vm.setTheme(t) }, Modifier.weight(1f), icon = if (prefs.fontScale > 1.1f) null else when (t) { ThemeMode.NOOK -> "sun"; ThemeMode.SWITCH -> "cup"; ThemeMode.TWILIGHT -> "moon" }) }
                     }
+                    Text("語言 Language", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(false to "中文", true to "English").forEach { (v, l) -> PillToggle(l, app.everley.lifaos.ui.i18n.Lang.en == v, { app.everley.lifaos.ui.i18n.Lang.set(context, v); app.everley.lifaos.widget.LifaWidgets.refreshAll(context) }, Modifier.weight(1f)) }
+                    }
+                    Hint("你自己寫的字、作品名和暱稱會照原文顯示。只想讓校園用英文，到學院的學生證打開 English Only。", Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp))
                     ToggleRow("低刺激模式", prefs.lowStim, { vm.setLowStim(it) }, subtitle = "顏色變柔和、按鈕變大，動畫、音效、震動先一起關掉", icon = "leaf")
                     Text("字級", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

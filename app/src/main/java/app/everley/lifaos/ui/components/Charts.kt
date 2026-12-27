@@ -35,7 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.contentDescription
+import app.everley.lifaos.ui.i18n.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -152,7 +152,7 @@ fun RingProgress(
 fun RadarChart(values: List<Float>, colors: List<Color>, modifier: Modifier = Modifier, maxValue: Float = 10f, labels: List<String> = emptyList()) {
     val p = LifaTheme.colors
     val tm = androidx.compose.ui.text.rememberTextMeasurer()
-    val measured = labels.map { tm.measure(it, MaterialTheme.typography.labelSmall.copy(color = Color.White, fontFamily = app.everley.lifaos.ui.theme.Fredoka)) }
+    val measured = labels.map { tm.measure(app.everley.lifaos.ui.i18n.Lang.t(it), MaterialTheme.typography.labelSmall.copy(color = Color.White, fontFamily = app.everley.lifaos.ui.theme.Fredoka)) }
     val accent = p.mint
     Canvas(modifier.aspectRatio(1.1f)) {
         val n = values.size.coerceAtLeast(3)

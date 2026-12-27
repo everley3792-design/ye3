@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.semantics.contentDescription
+import app.everley.lifaos.ui.i18n.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -202,7 +202,7 @@ private fun WheelDial(slices: List<Pair<String, Int>>, angle: () -> Float, modif
     val total = slices.sumOf { it.second }.coerceAtLeast(1)
     val n = slices.size
     val ink = Color(0xFF352F55)
-    val texts = remember(slices) { slices.map { (l, _) -> measurer.measure(if (l.length > 7) l.take(6) + "…" else l, TextStyle(fontSize = if (n > 8) 11.sp else 13.sp, fontWeight = FontWeight.Bold, color = ink), maxLines = 1) } }
+    val texts = remember(slices, app.everley.lifaos.ui.i18n.Lang.en) { slices.map { (raw, _) -> val l = app.everley.lifaos.ui.i18n.Lang.t(raw); measurer.measure(if (l.length > 7) l.take(6) + "…" else l, TextStyle(fontSize = if (n > 8) 11.sp else 13.sp, fontWeight = FontWeight.Bold, color = ink), maxLines = 1) } }
     Canvas(modifier.semantics { contentDescription = "轉盤：" + slices.joinToString("、") { it.first } }) {
         val r = size.minDimension / 2
         val c = Offset(size.width / 2, size.height / 2)

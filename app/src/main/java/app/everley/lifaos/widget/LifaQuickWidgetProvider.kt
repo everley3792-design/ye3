@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/widget/LifaQuickWidgetProvider.kt
 package app.everley.lifaos.widget
 
+import app.everley.lifaos.ui.i18n.putText
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -72,10 +73,10 @@ class LifaQuickWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_lifa_quick).apply {
                 LifaWidgets.icon(context, "bells", 60)?.let { setImageViewBitmap(R.id.widget_ic_bells, it) }
                 LifaWidgets.icon(context, "star", 60)?.let { setImageViewBitmap(R.id.widget_ic_seals, it) }
-                setTextViewText(R.id.widget_affirmation, affText)
-                setTextViewText(R.id.widget_bells, "%,d".format(player.bells))
-                setTextViewText(R.id.widget_seals, player.starSeals.toString())
-                setTextViewText(R.id.widget_savings, if (goal > 0) "${GameMath.formatNt(saved)} / ${GameMath.formatNt(goal)}" else GameMath.formatNt(saved))
+                putText(R.id.widget_affirmation, affText)
+                putText(R.id.widget_bells, "%,d".format(player.bells))
+                putText(R.id.widget_seals, player.starSeals.toString())
+                putText(R.id.widget_savings, if (goal > 0) "${GameMath.formatNt(saved)} / ${GameMath.formatNt(goal)}" else GameMath.formatNt(saved))
                 setProgressBar(R.id.widget_savings_bar, 100, pct, false)
                 setOnClickPendingIntent(R.id.widget_affirmation, nextIntent(context))
                 setOnClickPendingIntent(R.id.widget_root, LifaNotifications.openApp(context, requestCode = 31))

@@ -47,7 +47,10 @@ object Professor {
     fun ready(c: Context): Boolean = key(c).isNotBlank() && Online.on(c, Wire.PROF)
     const val WHERE = "https://aistudio.google.com/apikey"
 
-    fun asks(kind: String): String = when (kind) {
+    fun asks(kind: String): String = asksZh(kind).let { if (app.everley.lifaos.ui.i18n.Lang.en || app.everley.lifaos.ui.i18n.Lang.campus) EN.fold(it) { a, (x, y) -> a.replace(x, y) } else it }
+    private val EN = listOf("做得好的" to "What works", "先改這三個" to "Fix these three first", "下一步" to "Next step", "估計分數" to "Estimated score", "為什麼" to "Why", "聽到的" to "What I heard", "發音與節奏" to "Pronunciation and rhythm", "更自然的說法" to "More natural ways to say it",
+        " used in Taiwan" to "", ", quoting the student" to " quoting the student", "Explanations in Traditional Chinese; examples in English" to "Everything in clear English", "Traditional Chinese summary" to "English summary", "answer in Traditional Chinese" to "still answer in English", "Traditional Chinese" to "clear English")
+    private fun asksZh(kind: String): String = when (kind) {
         "write" -> "Review this writing. Reply in this order with these exact headings:\n## 做得好的\n(2 points, in Traditional Chinese used in Taiwan, quoting the student's own words)\n## 先改這三個\n(3 items: original → better, then the reason in Traditional Chinese)\n## Better version\n(rewrite in English at the same length, keeping the student's voice)\n## 下一步\n(one small exercise, Traditional Chinese)"
         "ielts" -> "Mark this as IELTS Writing. Give an estimated band (0.5 steps) for each of the four criteria and overall, clearly labelled as an estimate. Headings: ## 估計分數 ## 為什麼 ## 先改這三個 ## Model paragraph. Explanations in Traditional Chinese used in Taiwan; examples in English."
         "toefl" -> "Mark this as a TOEFL iBT 2026 writing response (0–5), clearly labelled as an estimate. Headings: ## 估計分數 ## 為什麼 ## 先改這三個 ## Sample answer. Explanations in Traditional Chinese used in Taiwan; examples in English."

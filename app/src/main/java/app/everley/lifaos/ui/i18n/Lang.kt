@@ -34,8 +34,10 @@ object Lang {
     /** 學院的 English Only：只有校園用英文 */
     var campus by mutableStateOf(false); private set
     private fun p(c: Context) = c.getSharedPreferences("lifa_lang", Context.MODE_PRIVATE)
-    fun init(c: Context) { val a = c.applicationContext; en = p(a).getBoolean("en", false); campus = p(a).getBoolean("campus", false); source = { listOf("ui", "more").joinToString("\n") { n -> runCatching { a.assets.open("en/$n.tsv").bufferedReader().use { it.readText() } }.getOrDefault("") } } }
-    fun set(c: Context, v: Boolean) { en = v; p(c).edit().putBoolean("en", v).apply() }
+    fun init(c: Context) { val a = c.applicationContext; en = p(a).getBoolean("en", false); campus = p(a).getBoolean("campus", false); source = { listOf("ui", "more").joinToString("\n") { n -> runCatching { a.assets.open("en/$n.tsv").bufferedReader().use { it.readText() } }.getOrDefault("") } }; if (en) warm() }
+    /** 對照表有一點大，先在旁邊讀好 */
+    private fun warm() { kotlin.concurrent.thread(name = "lang") { runCatching { book } } }
+    fun set(c: Context, v: Boolean) { if (v) warm(); en = v; memo.evictAll(); p(c).edit().putBoolean("en", v).apply() }
     fun setCampus(c: Context, v: Boolean) { campus = v; p(c).edit().putBoolean("campus", v).apply() }
 
     @Volatile internal var source: (() -> String)? = null
@@ -84,6 +86,8 @@ object Lang {
             val k = s.indexOf(sep); if (k < 0) continue
             val parts = s.split(sep); if (parts.size < 2 || parts.size > 40) continue
             val got = parts.map { if (hasHan(it)) find(it, deep + 1) else it }; if (got.indices.none { got[it] != parts[it] }) continue
+            // 你自己寫的句子裡剛好有一兩個認得的詞，不要翻成一半
+            if (sep in "。！？；，、\n" && got.count { hasHan(it) } * 2 > parts.count { hasHan(it) } - (if (sep == '\n') 0 else 1)) continue
             val join = when (sep) { '\n' -> "\n"; '・' -> " · "; '。' -> ". "; '！' -> "! "; '？' -> "? "; '；' -> "; "; '　' -> "  "; '：' -> ": "; else -> ", " }
             return got.joinToString(join).trimEnd(' ')
         }
@@ -105,6 +109,13 @@ object Lang {
     /** 給檢查用：還有多少字沒有對照 */
     fun missing(l: Collection<String>): List<String> = l.filter { hasHan(it) && HAN.containsMatchIn(toEn(it)) }
 }
+
+/** 給朗讀螢幕的說明也一起換語言 */
+var androidx.compose.ui.semantics.SemanticsPropertyReceiver.contentDescription: String
+    get() = ""
+    set(v) { with(androidx.compose.ui.semantics.SemanticsProperties) { this@contentDescription[ContentDescription] = listOf(Lang.t(v)) } }
+/** 桌面小工具的文字 */
+fun android.widget.RemoteViews.putText(id: Int, s: CharSequence?) = setTextViewText(id, s?.let { Lang.t(it.toString()) })
 
 /** 全 App 的文字都從這裡出去：英文模式時自動翻。用法和 material3 的 Text 一樣。 */
 @Composable

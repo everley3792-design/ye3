@@ -4,7 +4,7 @@ package app.everley.lifaos.ui.screens.home
 import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
+import app.everley.lifaos.ui.i18n.contentDescription
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import app.everley.lifaos.ui.components.clickable
@@ -117,7 +117,7 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(220); runCatching { fr.requestFocus() } }
     val k = q.trim().lowercase()
-    val apps = remember(k) { if (k.isEmpty()) NavMemory.often(ctx, 8).mapNotNull { AppRegistry.get(it) }.ifEmpty { AppRegistry.apps.take(8) } else AppRegistry.apps.filter { a -> k in a.name.lowercase() || k in a.title.lowercase() || k in ALIAS[a.id].orEmpty().lowercase() || k in a.id.lowercase() || k in ALIAS_EN[a.id].orEmpty() || Hubs.get(a.hubId)?.name?.contains(k) == true } }
+    val apps = remember(k) { if (k.isEmpty()) NavMemory.often(ctx, 8).mapNotNull { AppRegistry.get(it) }.ifEmpty { AppRegistry.apps.take(8) } else AppRegistry.apps.filter { a -> k in a.name.lowercase() || k in a.title.lowercase() || k in ALIAS[a.id].orEmpty().lowercase() || k in a.id.lowercase() || k in ALIAS_EN[a.id].orEmpty() || (app.everley.lifaos.ui.i18n.Lang.en && k in app.everley.lifaos.ui.i18n.Lang.t(a.title).lowercase()) || Hubs.get(a.hubId)?.name?.contains(k) == true } }
     fun go(id: String) { onClose(); scope.open(id) }
     TeaSheet(onClose) {
         TeaField(q, { q = it }, "想找什麼？", Modifier.fillMaxWidth().focusRequester(fr), onSend = { apps.firstOrNull()?.let { go(it.id) } })

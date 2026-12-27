@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/widget/LifaWidgets.kt
 package app.everley.lifaos.widget
 
+import app.everley.lifaos.ui.i18n.putText
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -145,10 +146,10 @@ class HerWidget : LiveWidget() {
         val drafts = repo.database.socialPostDao().getAll().count { it.state == app.everley.lifaos.data.local.entity.TeaState.DRAFT }
         return RemoteViews(c.packageName, R.layout.widget_her).apply {
             setImageViewBitmap(R.id.her_face, LifaWidgets.face(c, her?.imageUri.orEmpty(), her?.colorHex ?: "#4FB3A5", 186))
-            setTextViewText(R.id.her_name, if (her == null || RainneDay.isRainne(her.name)) "$name・$time" else name)
-            setTextViewText(R.id.her_line, if (poured) THANKS[box.getInt("line", 0) % THANKS.size] else if (her == null || RainneDay.isRainne(her.name)) line else "在這裡。")
-            setTextViewText(R.id.her_open, if (drafts > 0) "茶話 $drafts" else "茶話")
-            setTextViewText(R.id.her_pour, if (poured) "再倒一杯" else "倒一杯茶")
+            putText(R.id.her_name, if (her == null || RainneDay.isRainne(her.name)) "$name・$time" else name)
+            putText(R.id.her_line, if (poured) THANKS[box.getInt("line", 0) % THANKS.size] else if (her == null || RainneDay.isRainne(her.name)) line else "在這裡。")
+            putText(R.id.her_open, if (drafts > 0) "茶話 $drafts" else "茶話")
+            putText(R.id.her_pour, if (poured) "再倒一杯" else "倒一杯茶")
             setOnClickPendingIntent(R.id.her_root, LifaWidgets.open(c, "tea/chat", 41))
             setOnClickPendingIntent(R.id.her_open, LifaWidgets.open(c, if (drafts > 0) "tea/feed+drafts" else "tea", 42))
             setOnClickPendingIntent(R.id.her_pour, LifaWidgets.send(c, HerWidget::class.java, PREFIX + "pour", "", 43))
@@ -206,9 +207,9 @@ class OverrideWidget : LiveWidget() {
         val icon = o?.icon?.ifBlank { book?.cells?.firstOrNull { it.id == o.id || it.web == o.id }?.icon }?.ifBlank { null } ?: "wand"
         return RemoteViews(c.packageName, R.layout.widget_override).apply {
             LifaWidgets.icon(c, icon, 78)?.let { setImageViewBitmap(R.id.ov_icon, it) }
-            setTextViewText(R.id.ov_name, o?.label ?: "今天這一格")
-            setTextViewText(R.id.ov_line, o?.let { app.everley.lifaos.data.repository.OverrideMath.headline(it) } ?: "打開 App，寫下第一句「我已經……」。")
-            setTextViewText(R.id.ov_go, if (done) "寫進現實了，第 ${t?.days?.size ?: 1} 天" else "去寫進現實")
+            putText(R.id.ov_name, o?.label ?: "今天這一格")
+            putText(R.id.ov_line, o?.let { app.everley.lifaos.data.repository.OverrideMath.headline(it) } ?: "打開 App，寫下第一句「我已經……」。")
+            putText(R.id.ov_go, if (done) "寫進現實了，第 ${t?.days?.size ?: 1} 天" else "去寫進現實")
             setOnClickPendingIntent(R.id.ov_root, LifaWidgets.open(c, "override", 71))
             setOnClickPendingIntent(R.id.ov_go, LifaWidgets.open(c, "override", 71))
             setOnClickPendingIntent(R.id.ov_next, LifaWidgets.send(c, OverrideWidget::class.java, PREFIX + "next", "", 72))
@@ -241,15 +242,15 @@ private val TAGS = intArrayOf(R.id.list_tag1, R.id.list_tag2, R.id.list_tag3, R.
 
 private fun list(c: Context, k: Class<*>, layout: Int, icon: String, title: String, note: String, rows: List<Row>, route: String, empty: String, code: Int) = RemoteViews(c.packageName, layout).apply {
     LifaWidgets.icon(c, icon, 72)?.let { setImageViewBitmap(R.id.list_icon, it) }
-    setTextViewText(R.id.list_title, title); setTextViewText(R.id.list_note, note)
+    putText(R.id.list_title, title); putText(R.id.list_note, note)
     setOnClickPendingIntent(R.id.list_root, LifaWidgets.open(c, route, code))
-    setViewVisibility(R.id.list_empty, if (rows.isEmpty()) View.VISIBLE else View.GONE); setTextViewText(R.id.list_empty, empty)
+    setViewVisibility(R.id.list_empty, if (rows.isEmpty()) View.VISIBLE else View.GONE); putText(R.id.list_empty, empty)
     ROWS.indices.forEach { i ->
         val r = rows.getOrNull(i)
         setViewVisibility(ROWS[i], if (r != null) View.VISIBLE else View.GONE)
         if (r != null) {
             setImageViewResource(CHKS[i], if (r.done) R.drawable.ic_widget_check else if (r.go.isNotBlank()) R.drawable.ic_widget_go else R.drawable.widget_chk_off)
-            setTextViewText(TXTS[i], r.title); setTextViewText(TAGS[i], r.tag)
+            putText(TXTS[i], r.title); putText(TAGS[i], r.tag)
             // 圈圈是打勾，字是打開 App；同一種小工具的每一列要有不同的 request code，不然後面的會蓋掉前面的
             val tap = if (r.go.isNotBlank()) LifaWidgets.open(c, r.go, code + 1 + i) else LifaWidgets.send(c, k, LiveWidget.PREFIX + "row", r.id, code + 1 + i)
             setOnClickPendingIntent(CHKS[i], tap)
@@ -266,9 +267,9 @@ class CardWidget : LiveWidget() {
         val card = part.firstOrNull()?.takeIf { it.isNotBlank() }?.let { id -> repo.database.tarotCardDao().getAll().firstOrNull { it.id == id } }; val rev = part.getOrNull(1) == "1"
         return RemoteViews(c.packageName, R.layout.widget_override).apply {
             LifaWidgets.icon(c, "cards", 78)?.let { setImageViewBitmap(R.id.ov_icon, it) }
-            setTextViewText(R.id.ov_name, if (card == null) "今日牌" else "今日牌・${card.name}" + if (rev) "（逆位）" else "")
-            setTextViewText(R.id.ov_line, if (card == null) "今天還沒抽牌。" else card.keywords.take(3).joinToString("、").ifBlank { (if (rev) card.reversed else card.upright).take(40) })
-            setTextViewText(R.id.ov_go, if (card == null) "去抽一張" else "看牌義"); setTextViewText(R.id.ov_next, "塔羅")
+            putText(R.id.ov_name, if (card == null) "今日牌" else "今日牌・${card.name}" + if (rev) "（逆位）" else "")
+            putText(R.id.ov_line, if (card == null) "今天還沒抽牌。" else card.keywords.take(3).joinToString("、").ifBlank { (if (rev) card.reversed else card.upright).take(40) })
+            putText(R.id.ov_go, if (card == null) "去抽一張" else "看牌義"); putText(R.id.ov_next, "塔羅")
             val go = LifaWidgets.open(c, if (r == null) "tarot" else "tarot/read/${r.id}", 81); setOnClickPendingIntent(R.id.ov_root, go); setOnClickPendingIntent(R.id.ov_go, go); setOnClickPendingIntent(R.id.ov_next, LifaWidgets.open(c, "tarot", 82))
         }
     }
@@ -281,11 +282,11 @@ class WordWidget : LiveWidget() {
         val l = repo.database.vocabCardDao().getAll().filter { it.box < 5 }.sortedBy { it.id }; val i = box(c).getInt("i", 0); val w = if (l.isEmpty()) null else l[Math.floorMod(i * 7 + TimeUtil.today().toEpochDay().toInt(), l.size)]; val open = box(c).getBoolean("open", false)
         return RemoteViews(c.packageName, R.layout.widget_override).apply {
             LifaWidgets.icon(c, "feather", 78)?.let { setImageViewBitmap(R.id.ov_icon, it) }
-            setTextViewText(R.id.ov_name, if (w == null) "單字卡" else if (open) w.word else "這個字記得嗎")
-            setTextViewText(R.id.ov_line, if (w == null) "還沒有單字卡。讀書的時候長按一個字就有了。" else if (open) w.zh + (w.examples.firstOrNull()?.let { "\n$it" } ?: "") else w.word)
-            setTextViewText(R.id.ov_go, if (w == null) "去找幾個字" else if (open) "蓋起來" else "看中文")
+            putText(R.id.ov_name, if (w == null) "單字卡" else if (open) w.word else "這個字記得嗎")
+            putText(R.id.ov_line, if (w == null) "還沒有單字卡。讀書的時候長按一個字就有了。" else if (open) w.zh + (w.examples.firstOrNull()?.let { "\n$it" } ?: "") else w.word)
+            putText(R.id.ov_go, if (w == null) "去找幾個字" else if (open) "蓋起來" else "看中文")
             setOnClickPendingIntent(R.id.ov_root, LifaWidgets.open(c, "vocab", 85))
-            setOnClickPendingIntent(R.id.ov_go, if (w == null) LifaWidgets.open(c, "vocab", 85) else LifaWidgets.send(c, WordWidget::class.java, PREFIX + "flip", "", 86)); setTextViewText(R.id.ov_next, "下一個"); setOnClickPendingIntent(R.id.ov_next, LifaWidgets.send(c, WordWidget::class.java, PREFIX + "next", "", 87))
+            setOnClickPendingIntent(R.id.ov_go, if (w == null) LifaWidgets.open(c, "vocab", 85) else LifaWidgets.send(c, WordWidget::class.java, PREFIX + "flip", "", 86)); putText(R.id.ov_next, "下一個"); setOnClickPendingIntent(R.id.ov_next, LifaWidgets.send(c, WordWidget::class.java, PREFIX + "next", "", 87))
         }
     }
     override suspend fun onTap(c: Context, repo: LifaRepository, action: String, id: String) { val b = box(c); if (action == "next") b.edit().putInt("i", b.getInt("i", 0) + 1).putBoolean("open", false).apply() else b.edit().putBoolean("open", !b.getBoolean("open", false)).apply() }
@@ -301,7 +302,7 @@ class DueWidget : LiveWidget() {
         val i = if (l.isEmpty()) 0 else Math.floorMod(box(c).getInt("i", 0), l.size); val x = l.getOrNull(i); val n = x?.let { TimeUtil.daysBetween(today, it.second) }
         return RemoteViews(c.packageName, R.layout.widget_override).apply {
             LifaWidgets.icon(c, "hourglass", 78)?.let { setImageViewBitmap(R.id.ov_icon, it) }
-            setTextViewText(R.id.ov_name, x?.first ?: "倒數"); setTextViewText(R.id.ov_line, if (x == null) "最近沒有要截止的事。" else if (n == 0L) "就是今天" else "還有 $n 天"); setTextViewText(R.id.ov_go, x?.second?.toString()?.replace("-", "/") ?: "新增一個倒數"); setTextViewText(R.id.ov_next, if (l.size > 1) "下一個" else "日曆")
+            putText(R.id.ov_name, x?.first ?: "倒數"); putText(R.id.ov_line, if (x == null) "最近沒有要截止的事。" else if (n == 0L) "就是今天" else "還有 $n 天"); putText(R.id.ov_go, x?.second?.toString()?.replace("-", "/") ?: "新增一個倒數"); putText(R.id.ov_next, if (l.size > 1) "下一個" else "日曆")
             val go = LifaWidgets.open(c, x?.third ?: "calendar", 91); setOnClickPendingIntent(R.id.ov_root, go); setOnClickPendingIntent(R.id.ov_go, go); setOnClickPendingIntent(R.id.ov_next, if (l.size > 1) LifaWidgets.send(c, DueWidget::class.java, PREFIX + "next", "", 92) else LifaWidgets.open(c, "calendar", 93))
         }
     }

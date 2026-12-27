@@ -25,6 +25,7 @@ object HerVoice {
     var pitch = 1.08f; var rate = 0.9f
 
     private fun p(c: Context) = c.getSharedPreferences("lifa_hervoice", Context.MODE_PRIVATE)
+    private var spoken: Locale = Locale.TAIWAN
     fun load(c: Context) { pitch = p(c).getFloat("pitch", 1.08f); rate = p(c).getFloat("rate", 0.9f) }
     fun keep(c: Context) { p(c).edit().putFloat("pitch", pitch).putFloat("rate", rate).apply() }
 
@@ -51,7 +52,7 @@ object HerVoice {
 
     /** 說完才回來。clip 是錄音包裡的那一段。動作（括號裡的）不唸出來。 */
     suspend fun say(c: Context, text: String, clip: String = "", soft: Float = 1f) {
-        val clean = text.replace(Regex("（.*?）"), "").replace("……", "，").replace("…", "，").trim(' ', '，', '。')
+        val clean = app.everley.lifaos.ui.i18n.Lang.t(text).replace(Regex("（.*?）|\\(.*?\\)"), "").replace("……", "，").replace("…", "，").trim(' ', '，', '。')
         if (clip.isNotBlank()) {
             _speaking.value = true
             if (VoiceNotes.toggle(clip, soft)) { delay(200); var n = 0; while (VoiceNotes.playing.value == clip && n++ < 1200) delay(80); _speaking.value = false; return }
@@ -61,6 +62,8 @@ object HerVoice {
         val t = tts
         if (!ready || t == null) { _speaking.value = true; Voices.say("霖蘅", clean, max = 14); delay(600L + clean.length * 170L); _speaking.value = false; return }
         val g = CompletableDeferred<Unit>(); gate = g
+        val tongue = if (app.everley.lifaos.ui.i18n.Lang.hasHan(clean)) Locale.TAIWAN else Locale.UK
+        if (tongue != spoken) runCatching { if (tongue == Locale.UK) { t.setLanguage(Locale.UK); spoken = tongue } else { t.setLanguage(Locale.TAIWAN); spoken = tongue } }
         t.setPitch(pitch); t.setSpeechRate(rate * (if (soft < 0.9f) 0.88f else 1f))
         t.speak(clean, TextToSpeech.QUEUE_FLUSH, android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, soft) }, "her")
         withTimeoutOrNull(2500L + clean.length * 420L) { g.await() }
