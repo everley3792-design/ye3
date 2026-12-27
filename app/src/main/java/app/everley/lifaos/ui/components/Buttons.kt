@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.everley.lifaos.ui.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -156,7 +156,7 @@ fun IconCircleButton(
             .clip(CircleShape)
             .background(background)
             .clickable(interactionSource = source, indication = null, role = Role.Button) { Haptics.tap(ctx); SoundFx.tap(cueFor(icon)) { onClick() } }
-            .semantics { this.contentDescription = contentDescription },
+            .semantics { this.contentDescription = app.everley.lifaos.ui.i18n.Lang.t(contentDescription) },
         contentAlignment = Alignment.Center,
     ) {
         LifaIcon(icon, null, size = size * 0.46f, tint = tint)

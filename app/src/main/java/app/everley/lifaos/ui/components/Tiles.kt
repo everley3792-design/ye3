@@ -29,7 +29,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.everley.lifaos.ui.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -90,7 +90,7 @@ fun AppTile(
                 if (art.isEmpty()) onClick() else Launcher.req.value = Launcher.Req(spot[0], color, art, onClick)
             }
             .then(if (quick != null) Modifier.quickTouch(quick) else Modifier)
-            .semantics { contentDescription = description }
+            .semantics { contentDescription = app.everley.lifaos.ui.i18n.Lang.t(description) }
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

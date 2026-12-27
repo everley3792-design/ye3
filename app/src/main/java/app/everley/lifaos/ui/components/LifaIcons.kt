@@ -233,5 +233,5 @@ fun LifaIcon(name: String, contentDescription: String?, modifier: Modifier = Mod
             return
         }
     }
-    Icon(imageVector = LifaIcons.get(name), contentDescription = contentDescription, modifier = modifier.size(size), tint = tint)
+    Icon(imageVector = LifaIcons.get(name), contentDescription = contentDescription?.let { app.everley.lifaos.ui.i18n.Lang.t(it) }, modifier = modifier.size(size), tint = tint)
 }

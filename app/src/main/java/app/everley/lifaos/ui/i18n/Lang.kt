@@ -87,7 +87,20 @@ object Lang {
             val join = when (sep) { '\n' -> "\n"; '・' -> " · "; '。' -> ". "; '！' -> "! "; '？' -> "? "; '；' -> "; "; '　' -> "  "; '：' -> ": "; else -> ", " }
             return got.joinToString(join).trimEnd(' ')
         }
-        return s
+        return piece(s) ?: s
+    }
+    /** 由好幾小段接起來的句子：每一段都在表裡才翻，剩下的只能是引號裡的名字。不然會把你自己寫的字翻成一半 */
+    private fun piece(s: String): String? {
+        val ex = book.exact; val o = StringBuilder(); var i = 0; var hit = false
+        while (i < s.length) {
+            val c = s[i]
+            if (c == '《' || c == '「') { val e = s.indexOf(if (c == '《') '》' else '」', i); if (e > 0) { val inner = s.substring(i + 1, e); if (o.isNotEmpty() && !o.last().isWhitespace()) o.append(' '); o.append('“').append(ex[inner] ?: inner).append('”'); i = e + 1; continue } }
+            if (!hasHan(c.toString())) { o.append(when (c) { '，', '、' -> ", "; '。' -> ". "; '：' -> ": "; '　' -> "  "; '・' -> " · "; '（' -> " ("; '）' -> ")"; '！' -> "! "; '？' -> "? "; else -> c.toString() }); i++; continue }
+            var n = minOf(40, s.length - i); while (n > 0 && ex[s.substring(i, i + n)] == null) n--
+            if (n == 0) return null
+            val w = ex.getValue(s.substring(i, i + n)); if (o.isNotEmpty() && (o.last().isLetterOrDigit() || o.last() == '”')) o.append(' '); o.append(w); i += n; hit = true; if (i < s.length && s[i].isLetterOrDigit()) o.append(' ')
+        }
+        return if (hit) o.toString().replace("  ", " ").trim() else null
     }
     /** 給檢查用：還有多少字沒有對照 */
     fun missing(l: Collection<String>): List<String> = l.filter { hasHan(it) && HAN.containsMatchIn(toEn(it)) }

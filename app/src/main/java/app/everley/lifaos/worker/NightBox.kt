@@ -30,7 +30,7 @@ object NightBox {
         val p = LifaApp.container(c).prefs.current(); if (HerAlarm.quiet(p.dndStartMin, p.dndEndMin)) return
         val l = box(c).getString("l", "").orEmpty().lines().filter { it.isNotBlank() }; c.getSharedPreferences("lifa_remind", Context.MODE_PRIVATE).edit().remove("night").apply(); if (l.isEmpty()) return
         box(c).edit().remove("l").apply()
-        val b = NotificationCompat.Builder(c, LifaNotifications.CH_CARE).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setContentTitle("休息的時候收到 ${l.size} 件").setContentText(l.last()).setStyle(NotificationCompat.InboxStyle().also { s -> l.takeLast(6).forEach { x -> s.addLine(x) } }).setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = "today", requestCode = ID))
+        val b = NotificationCompat.Builder(c, LifaNotifications.CH_CARE).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setContentTitle(app.everley.lifaos.ui.i18n.Lang.t("休息的時候收到 ${l.size} 件")).setContentText(app.everley.lifaos.ui.i18n.Lang.t(l.last())).setStyle(NotificationCompat.InboxStyle().also { s -> l.takeLast(6).forEach { x -> s.addLine(x) } }).setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = "today", requestCode = ID))
         LifaNotifications.notify(c, ID, b, urgent = true)
     }
 }

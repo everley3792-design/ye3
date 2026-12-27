@@ -55,14 +55,14 @@ object HerAlarm {
         pings.lastOrNull { it.call }?.let { x ->
             val open = LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = x.route, requestCode = ID_CALL)
             val b = NotificationCompat.Builder(c, Reminders.CH_TEA).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_CALL).setPriority(NotificationCompat.PRIORITY_HIGH).setTimeoutAfter(55_000)
-                .setContentTitle(if (p.privateNotify) "Lifa" else name).setContentText(if (p.privateNotify) "有人打給你" else "來電中……").setContentIntent(open).addAction(0, "接聽", open)
+                .setContentTitle(app.everley.lifaos.ui.i18n.Lang.t(if (p.privateNotify) "Lifa" else name)).setContentText(app.everley.lifaos.ui.i18n.Lang.t(if (p.privateNotify) "有人打給你" else "來電中……")).setContentIntent(open).addAction(0, "接聽", open)
             LifaNotifications.notify(c, ID_CALL, b)
         }
         val say = pings.filter { !it.call }
         if (say.isEmpty() || say.any { it.route == "tea/chat" } && app.everley.lifaos.ui.screens.tea.ChatOpen.on && Soundscape.inFront) return
         val last = say.last()
         val b = NotificationCompat.Builder(c, Reminders.CH_TEA).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setContentTitle(if (p.privateNotify) "Lifa" else name).setContentText(if (p.privateNotify) "有一封信" else last.text)
+            .setContentTitle(app.everley.lifaos.ui.i18n.Lang.t(if (p.privateNotify) "Lifa" else name)).setContentText(app.everley.lifaos.ui.i18n.Lang.t(if (p.privateNotify) "有一封信" else last.text))
             .setVisibility(if (p.privateNotify) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = last.route, requestCode = ID))
         if (!p.privateNotify && say.size > 1) b.setStyle(NotificationCompat.InboxStyle().also { s -> say.takeLast(4).forEach { x -> s.addLine(x.text) } })

@@ -159,8 +159,8 @@ object Reminders {
         val quiet = visit || r.tag in PINGS
         val key = logId(r, at)
         val b = NotificationCompat.Builder(c, CH).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true).setOnlyAlertOnce(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setContentTitle(if (hide) "Lifa" else if (visit) "回診提醒" else r.title)
-            .setContentText(if (hide) "有一件小事要記得" else if (visit) "${if (r.d("date") == at.toLocalDate().toString()) "今天" else "明天"} ${r.d("times")}　${r.title}" else r.body.ifBlank { "時間到了" })
+            .setContentTitle(app.everley.lifaos.ui.i18n.Lang.t(if (hide) "Lifa" else if (visit) "回診提醒" else r.title))
+            .setContentText(app.everley.lifaos.ui.i18n.Lang.t(if (hide) "有一件小事要記得" else if (visit) "${if (r.d("date") == at.toLocalDate().toString()) "今天" else "明天"} ${r.d("times")}　${r.title}" else r.body.ifBlank { "時間到了" }))
             .setVisibility(if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = when (r.tag) { "bill" -> "wallet"; "paper" -> "papers"; "bday" -> "people/friends"; else -> "remind" }, requestCode = id))
         if (!quiet) {
@@ -190,7 +190,7 @@ object Reminders {
         channels(c)
         val hide = k.prefs.current().privateNotify
         val b = NotificationCompat.Builder(c, CH_TEA).setSmallIcon(R.drawable.ic_stat_lifa).setAutoCancel(true)
-            .setContentTitle(if (hide) "Lifa" else "茶話").setContentText(if (hide) "有一封信" else text)
+            .setContentTitle(app.everley.lifaos.ui.i18n.Lang.t(if (hide) "Lifa" else "茶話")).setContentText(app.everley.lifaos.ui.i18n.Lang.t(if (hide) "有一封信" else text))
             .setVisibility(if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = "tea", requestCode = ID_TEA))
         LifaNotifications.notify(c, ID_TEA, b, Cue.R_HER)
