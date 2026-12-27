@@ -1,8 +1,9 @@
-# Lifa OS 17：現在的狀態（給接手的對話看）
+# Lifa OS 18：現在的狀態（給接手的對話看）
 分支 v150 是完整原始碼，**已經編譯、打包、在電腦上測過**（沒有真的手機也沒有模擬器）。計畫文件的六版（15.1、16.0、16.1、16.2、16.3、17.0）都在裡面。
 - 打包：`gradle assembleRelease`（Gradle 9.3.1、JDK 21、SDK 37、簽章是專案裡的 debug keystore，跟 14.4.3、15.0.0 同一把，可以直接蓋過去裝）。`res/font` 的兩個字型不在 git 裡，CI 會自己抓。
 - 測試：`SHOTS=… OLDDATA=… gradle :app:testDebugUnitTest --tests '*WalkTest*'`（每一頁）、`'*EnglishTest*'`（英文模式每一頁，沒翻到的字寫進 en/han.txt）、`'*CampusTest*'`（學院）、`'*TeaEnTest*'`（英文打字、小心的字）、`'*DoTest.use*'`、`'*DoTest.touch*'`、`'*DoTest.look*'`、`'*UpgradeTest*'`（14.4.3 的資料升級）。一次跑一個。
-- versionCode 30／17.0.0，資料庫 7（沒有改）。
+- versionCode 36／18.4.0，資料庫 7（沒有改，新東西都在 records）。
+- 18 的測試：`Next17Test`（接線、售設、資料夾）、`TalkTest`＋`Next18Test`（私訊）、`InsightTest`（自由發問、預測）、`WorkTest`（案件、經營、貼文、三十天、連接中心）、`SchoolTest`（一節課、題庫、課綱、成績單）、`HutTest`（魔女小屋）、`LinkTest`（交接包、待回、日曆橋、拼貼、排程）。
 - GitHub Actions 額度用完的時候 CI 不會跑；額度回來可以推 `lifa-os-native`（提交訊息加 `[smoke:v150]`）。
 
 ## 英文模式
@@ -10,3 +11,11 @@
 刻意留中文的：搜尋關鍵字、取名產生器的字、英文單字卡的中文解釋、國文課的課文。
 
 手機上才看得準的：塔羅手感、骰子手感、聲音、語音輸入、霖蘅來電、桌面小工具、鍵盤、下載中心、Gemini 金鑰。
+
+## 18 新增的檔案
+- 分析：`Insight2`（延遲、偏移、預測、一週實驗）、`RepoAsk`（自由發問）、`InsightMore`（畫面）、`net/Gem`（Gemini 模式：私密的種類沒有開關，也沒有路可以送出去）。
+- 工作：`RepoCase`（委託和售設同一條線、經營數字、內容行事曆、三十天）、`content/Thirty`、`CaseTab`、`SocialTab`、`RepoSocial`、`net/Meta`（Threads／IG，權杖在 `net/Safe` 用 Keystore 加密）。
+- 學院：`RepoClass`（錯題本、課綱、聯絡簿、成績）、`ClassPage`（五步一節課）、`TermBook`（PDF）、題庫 `assets/academy/bank1.txt`、`bank2.txt`（`=課的 id`，下面一行一題）、`content/Hooks`（應用題）。
+- 小屋：`HutRoom`（盧恩袋、撒石頭、占星骰、安全線）、`content/HutBook`。
+- 手機：`LinksScreen`＋`LinkSheets`（連接中心、日曆橋、交接包）、`Reminders.digests`（早晚合成一則）。
+沒有在真的帳號上試過的：Threads／IG 發文與抓數據、Gemini 模式、日曆橋寫入、語音轉文字。
