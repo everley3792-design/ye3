@@ -76,6 +76,8 @@ android {
         )
     }
 
+    testOptions { unitTests { isIncludeAndroidResources = true } }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -129,4 +131,10 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.biometric)
     implementation(libs.kotlinx.serialization.json)
+
+    // 只給電腦上的測試用（tools 裡的說明），不會進 APK
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
+
+tasks.withType<Test>().configureEach { maxHeapSize = "3g"; testLogging.showStandardStreams = true; systemProperty("shots", System.getenv("SHOTS") ?: "build/shots"); systemProperty("olddata", System.getenv("OLDDATA") ?: ""); outputs.upToDateWhen { false } }
