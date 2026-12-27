@@ -49,11 +49,14 @@ import app.everley.lifaos.data.repository.*
 import app.everley.lifaos.data.content.Word1
 import app.everley.lifaos.ui.screens.tea.TeaSheet
 
+/** 上一次看到的樣子：回到首頁直接擺好，不會先空一格再把下面推開 */
+private object Last { var words: List<Word1> = emptyList(); var pick: Pick1? = null }
+
 /** 首頁的小紙條：值得提起的一兩件事。點了去那裡；長按看為什麼，或叫它少說一點。 */
 @Composable
 fun SmartNotes(scope: AppScope, max: Int = 2) {
     val vm = scope.vm; val b by Brain.now.collectAsStateWithLifecycle(); var skip by rememberSaveable { mutableStateOf(listOf<String>()) }
-    val l by produceState(emptyList<Word1>(), b, skip) { value = runCatching { vm.repo.homeWords() }.getOrDefault(emptyList()) }
+    val l by produceState(Last.words, b, skip) { value = runCatching { vm.repo.homeWords() }.getOrDefault(emptyList()); Last.words = value }
     var why by remember { mutableStateOf<Word1?>(null) }; val p = LifaTheme.colors
     val show = l.filter { it.id !in skip }.take(max)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -79,7 +82,7 @@ fun SmartNotes(scope: AppScope, max: Int = 2) {
 fun BestPick(scope: AppScope) {
     val vm = scope.vm; val p = LifaTheme.colors; val b by Brain.now.collectAsStateWithLifecycle(); val quests by vm.quests.collectAsStateWithLifecycle()
     var skip by rememberSaveable { mutableStateOf(listOf<String>()) }; var hide by rememberSaveable { mutableStateOf("") }
-    val x by produceState<Pick1?>(null, b, skip, quests) { value = runCatching { vm.repo.bestQuest(skip.toSet()) }.getOrNull() }
+    val x by produceState(Last.pick, b, skip, quests) { value = runCatching { vm.repo.bestQuest(skip.toSet()) }.getOrNull(); Last.pick = value }
     val q = x ?: return; if (hide == TimeUtil.todayKey()) return
     LifaCard(accent = p.leaf, menu = listOf(QuickItem("今天不用建議", "eye", p.ice) { hide = TimeUtil.todayKey() })) {
         Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("compass", null, size = 22.dp); Text("現在適合的一件", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 8.dp)); NookButton("換一件", { skip = skip + q.quest.id; SoundFx.play(Cue.FLIP) }, kind = ButtonKind.GHOST, small = true) }

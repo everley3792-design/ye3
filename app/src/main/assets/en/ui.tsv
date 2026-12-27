@@ -6450,7 +6450,7 @@ OC 靈感收藏	OC idea collection
 配方	Recipes
 素材櫃	Ingredients
 問問看	Ask
-{0}・{1}的日子	{0} · a day for {1}
+{0}・{1}的日子	{0} · day of {1}
 星期{0}：{1}	{0}: {1}
 今天是{0}。{1}配 {2} 和一杯{3}。	Today is {0}. {1} With {2} and a cup of {3}.
 新月 {0}/{1}	New moon {0}/{1}
@@ -24935,6 +24935,7 @@ I finished it!　我完成了！	I finished it!
 葉子的手札	Leaf notes
 茶的手札	Tea notes
 天氣的手札	Weather notes
+{0}的日子	Day of {0}
 台中東區	Taichung East
 台中中區	Taichung Central
 台中西區	Taichung West

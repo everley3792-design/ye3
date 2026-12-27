@@ -64,6 +64,9 @@ import java.time.LocalDate
 /** 「換成你自己的」那張紙從首頁和設定都打得開。 */
 object FillBox { val open = MutableStateFlow(false) }
 
+/** 上一次數到的範例，回首頁不用再等一下 */
+private var lastSamples: Samples? = null
+
 /** 一開始放的範例只問這一次：都收走、挑一下、都留著。 */
 @Composable
 fun SampleCard(scope: AppScope) {
@@ -71,8 +74,8 @@ fun SampleCard(scope: AppScope) {
     val p = LifaTheme.colors
     val mark = vm.recs("meta").firstOrNull { it.id == TIDY } ?: return
     if (mark.d("asked") == "1") return
-    var found by remember { mutableStateOf<Samples?>(null) }
-    LaunchedEffect(mark.updatedAt) { found = vm.samples(); if (found?.size == 0) vm.samplesDone(emptySet(), quiet = true) }
+    var found by remember { mutableStateOf(lastSamples) }
+    LaunchedEffect(mark.updatedAt) { found = vm.samples(); lastSamples = found; if (found?.size == 0) vm.samplesDone(emptySet(), quiet = true) }
     val s = found?.takeIf { it.size > 0 } ?: return
     var pick by remember { mutableStateOf(false) }
     val ids = s.events.map { it.id } + s.bounties.map { it.id }
