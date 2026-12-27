@@ -171,7 +171,7 @@ fun SatsScreen(scope: AppScope) {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (on) p.mix(p.indigo, 0.26f) else p.surface).clickable(role = Role.RadioButton) { pick = s.title; SoundFx.play(Cue.PICK) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (s.board != null) BoardView(s.board, Modifier.size(64.dp, 85.dp)) else if (s.pic.isNotBlank()) Pic(s.pic, Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)), edge = 220) else LifaIcon(if (s.tag.isNotBlank()) "wand" else "lotus", null, Modifier.padding(12.dp), size = 40.dp)
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { if (s.tag.isNotBlank()) TagChip(s.tag, Modifier.padding(bottom = 3.dp), accent = p.indigo); Text(s.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(s.body.replaceFirst("\n", "").replace("\n", "、").let { if (it.length > 46) it.take(45) + "……" else it }) }
+                    Column(Modifier.weight(1f)) { if (s.tag.isNotBlank()) TagChip(s.tag, Modifier.padding(bottom = 3.dp), accent = p.indigo); Text(s.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(s.body.split("\n").map { app.everley.lifaos.ui.i18n.Lang.t(it) }.let { l -> if (app.everley.lifaos.ui.i18n.Lang.en) l.joinToString(" ") else l.joinToString("\n").replaceFirst("\n", "").replace("\n", "、") }.let { if (it.length > (if (app.everley.lifaos.ui.i18n.Lang.en) 90 else 46)) it.take(if (app.everley.lifaos.ui.i18n.Lang.en) 88 else 45) + "……" else it }) }
                     if (on) LifaIcon("check", null, size = 22.dp, tint = p.leaf)
                 }
             }

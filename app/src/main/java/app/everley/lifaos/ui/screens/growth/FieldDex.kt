@@ -131,7 +131,7 @@ fun DexArt(r: RecordEntity, size: Dp, modifier: Modifier = Modifier) {
         // 天氣是整張圓角小圖，塗成影子會變一塊方塊，所以改成淡淡的灰階
         val whole = art.startsWith("s") && art.drop(1).all { it.isDigit() }
         if (img != null) Image(
-            img, r.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (!seen && whole) 0.4f else 1f,
+            img, app.everley.lifaos.ui.i18n.Lang.t(r.title), Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = if (!seen && whole) 0.4f else 1f,
             colorFilter = when { seen -> null; whole -> ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0.08f) }); else -> ColorFilter.tint(p.mix(p.ink, 0.22f)) },
         )
     }

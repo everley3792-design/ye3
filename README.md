@@ -1,7 +1,7 @@
 <!-- File: README.md -->
 # Lifa OS（Everley 專屬版）· 原生 Android
 
-假設法則個人生活管理 × 個人 MMORPG。Kotlin + Jetpack Compose + Material 3，完全離線（不宣告 INTERNET 權限），資料只存在手機裡。
+假設法則個人生活管理 × 個人 MMORPG。Kotlin + Jetpack Compose + Material 3，離線也能用，資料只存在手機裡。只有天氣、字典、圖書館下載和你自己放金鑰的 AI 教授會連網。
 
 ## 安裝到手機
 
@@ -17,6 +17,13 @@
 **和網頁版並存**：網頁版 APK 的套件名是 `app.everley.lifaos.web`，原生版是 `app.everley.lifaos`，兩個可以同時裝。要把網頁版的資料搬過來：網頁版「設定 → 匯出」，原生版「設定 → 備份 → 匯入」。
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
+
+## 17.0：學院、工作室、雙語
+
+- **Lifa 學院**（`ui/screens/academy`、`data/content/Academy.kt`）：課表、九門學科、考試、圖書館下載、AI 教授（`net/Professor.kt`）。
+- **工作室**（`ui/screens/studio/AtelierScreen.kt`）：今天、發售、試算、貼文數據、檢討。
+- **英文模式**（`ui/i18n/Lang.kt`、`assets/en/ui.tsv`）：設定 → 外觀 → 語言。
+- **做完回流小卡**（`Undo.done`、`vm.did`）：說記到哪裡、可以去看、可以復原。
 
 ## 13.3：人生管理的抽屜
 

@@ -45,7 +45,7 @@ object Lang {
     fun hasHan(s: String): Boolean = s.any { it in '\u3400'..'\u9fff' }
 
     /** 有洞的句子：讀了 {0} 次 */
-    private class Shape(val rx: Regex, val out: String, val anchor: String)
+    private class Shape(val rx: Regex, val out: String, val anchor: String, /** 寫死的字有多少：越多越像 */ val weight: Int, val han: Int)
     private class Book(val exact: Map<String, String>, val shapes: Map<String, List<Shape>>)
     private val book: Book by lazy { load(runCatching { source!!() }.getOrDefault("")) }
     private val HOLE = Regex("\\{(\\d)\\}")
@@ -59,7 +59,7 @@ object Lang {
             if (!HOLE.containsMatchIn(k)) ex[k] = v else {
                 val parts = k.split(HOLE); val anchor = parts.filter { hasHan(it) }.maxByOrNull { it.length } ?: return@forEach
                 val rx = StringBuilder("^"); var at = 0; HOLE.findAll(k).forEach { m -> rx.append(Regex.escape(k.substring(at, m.range.first))).append("(.*?)"); at = m.range.last + 1 }; rx.append(Regex.escape(k.substring(at))).append("$")
-                runCatching { sh.getOrPut(anchor.take(2)) { ArrayList() } += Shape(Regex(rx.toString(), RegexOption.DOT_MATCHES_ALL), v, anchor) }
+                runCatching { sh.getOrPut(anchor.take(2)) { ArrayList() } += Shape(Regex(rx.toString(), RegexOption.DOT_MATCHES_ALL), v, anchor, parts.sumOf { it.length }, parts.sumOf { x -> x.count { c -> hasHan(c.toString()) } }) }
             }
         }
         sh.values.forEach { l -> l.sortByDescending { it.anchor.length } }
@@ -69,6 +69,8 @@ object Lang {
     private val memo = LruCache<String, String>(4096)
     /** 翻成現在的語言；中文模式就原樣回傳 */
     fun t(s: String): String = if (en) toEn(s) else s
+    /** 有樣式的字：整段都認得才換（換了就沒有裡面的底色和連結），不然維持原樣 */
+    fun t(s: AnnotatedString): AnnotatedString = if (!en || !hasHan(s.text)) s else toEn(s.text).let { e -> if (hasHan(e)) s else AnnotatedString(e) }
     /** 兩種都寫好的時候用這個 */
     fun of(zh: String, e: String): String = if (en && e.isNotBlank()) e else zh
     /** 校園裡：全英文或 English Only 都算 */
@@ -80,7 +82,14 @@ object Lang {
         val t = s.trim(); if (t.length != s.length) b.exact[t]?.let { return s.takeWhile { c -> c.isWhitespace() } + it + s.takeLastWhile { c -> c.isWhitespace() } }
         if (deep > 4 || !hasHan(s)) return s
         // 有洞的句子：先用句子裡每兩個字去找
-        for (i in 0 until s.length - 1) { val l = b.shapes[s.substring(i, i + 2)] ?: continue; for (x in l) { if (x.anchor !in s) continue; val m = x.rx.find(s) ?: continue; return HOLE.replace(x.out) { h -> Regex.escapeReplacement(m.groupValues.getOrElse(h.groupValues[1].toInt() + 1) { "" }.let { g -> if (hasHan(g)) find(g, deep + 1) else g }).replace("\\", "") } } }
+        val seen = ArrayList<Pair<Shape, MatchResult>>(4)
+        for (i in 0 until s.length - 1) { val l = b.shapes[s.substring(i, i + 2)] ?: continue; for (x in l) { if (x.anchor !in s || seen.any { it.first === x }) continue; val m = x.rx.find(s) ?: continue; seen += x to m } }
+        for ((x, m) in seen.sortedByDescending { it.first.weight }) {
+            var raw = false
+            val r = HOLE.replace(x.out) { h -> m.groupValues.getOrElse(h.groupValues[1].toInt() + 1) { "" }.let { g -> if (hasHan(g)) find(g, deep + 1).also { if (hasHan(it)) raw = true } else g } }
+            // 只對到一兩個字、洞裡又有不認得的：先試別的切法，都不行就整句不動
+            if (!raw || x.han >= 3) return r
+        }
         // 一句接一句的，分開來翻
         for (sep in charArrayOf('\n', '・', '。', '！', '？', '；', '　', '：', '，', '、')) {
             val k = s.indexOf(sep); if (k < 0) continue
@@ -98,7 +107,7 @@ object Lang {
         val ex = book.exact; val o = StringBuilder(); var i = 0; var hit = false
         while (i < s.length) {
             val c = s[i]
-            if (c == '《' || c == '「') { val e = s.indexOf(if (c == '《') '》' else '」', i); if (e > 0) { val inner = s.substring(i + 1, e); if (o.isNotEmpty() && !o.last().isWhitespace()) o.append(' '); o.append('“').append(ex[inner] ?: inner).append('”'); i = e + 1; continue } }
+            if (c == '《' || c == '「') { val e = s.indexOf(if (c == '《') '》' else '」', i); if (e > 0) { val inner = s.substring(i + 1, e); if (o.isNotEmpty() && !o.last().isWhitespace()) o.append(' '); o.append('“').append(ex[inner]?.also { hit = true } ?: inner).append('”'); i = e + 1; continue } }
             if (!hasHan(c.toString())) { o.append(when (c) { '，', '、' -> ", "; '。' -> ". "; '：' -> ": "; '　' -> "  "; '・' -> " · "; '（' -> " ("; '）' -> ")"; '！' -> "! "; '？' -> "? "; else -> c.toString() }); i++; continue }
             var n = minOf(40, s.length - i); while (n > 0 && ex[s.substring(i, i + n)] == null) n--
             if (n == 0) return null
@@ -133,4 +142,4 @@ fun Text(
     text: AnnotatedString, modifier: Modifier = Modifier, color: Color = Color.Unspecified, autoSize: TextAutoSize? = null, fontSize: TextUnit = TextUnit.Unspecified, fontStyle: FontStyle? = null, fontWeight: FontWeight? = null, fontFamily: FontFamily? = null,
     letterSpacing: TextUnit = TextUnit.Unspecified, textDecoration: TextDecoration? = null, textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip, softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE, minLines: Int = 1, inlineContent: Map<String, InlineTextContent> = mapOf(), onTextLayout: (TextLayoutResult) -> Unit = {}, style: TextStyle = LocalTextStyle.current,
-) = androidx.compose.material3.Text(text, modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, inlineContent, onTextLayout, style)
+) = androidx.compose.material3.Text(Lang.t(text), modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, inlineContent, onTextLayout, style)

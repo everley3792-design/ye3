@@ -161,7 +161,7 @@ fun Pic(uri: String, modifier: Modifier = Modifier, edge: Int = 820, contentScal
     val a = remember(uri) { Animatable(if (hit) 1f else 0f) }
     val motion = LifaTheme.motion.enabled
     LaunchedEffect(img != null) { if (img != null && a.value < 1f) { if (motion) a.animateTo(1f, tween(220)) else a.snapTo(1f) } }
-    Box(modifier.background(background)) { img?.let { Image(it, description, Modifier.fillMaxSize().graphicsLayer { alpha = a.value }, alignment = alignment, contentScale = contentScale) } }
+    Box(modifier.background(background)) { img?.let { Image(it, description?.let { d -> app.everley.lifaos.ui.i18n.Lang.t(d) }, Modifier.fillMaxSize().graphicsLayer { alpha = a.value }, alignment = alignment, contentScale = contentScale) } }
 }
 
 /** 內建頭像的圖案。 */
