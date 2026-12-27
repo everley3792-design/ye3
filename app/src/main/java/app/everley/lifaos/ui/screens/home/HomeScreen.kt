@@ -200,7 +200,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         row.forEachIndexed { i, h ->
                             val badge = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
-                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 64.dp, description = "${h.name}：${h.desc}", phase = i, art = h.id, menu = app.everley.lifaos.ui.navigation.hubMenu(context, h.id, scope.open))
+                            AppTile(h.name, h.icon, hexColor(h.colorHex), { onOpenHub(h.id) }, Modifier.weight(1f), badge = badge, tileSize = 64.dp, description = "${h.name}：${h.desc}", phase = i, art = h.art, menu = app.everley.lifaos.ui.navigation.hubMenu(context, h.id, scope.open))
                         }
                     }
                 }

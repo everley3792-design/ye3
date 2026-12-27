@@ -52,5 +52,5 @@ suspend fun LifaRepository.sellStep(id: String, to: String, tail: String = ""): 
 internal fun sellToday(designs: List<RecordEntity>, d: LocalDate): List<DayItem> = Sell.open(designs).mapNotNull { x ->
     val sold = TimeUtil.dateOf(x.d("soldAt")) ?: return@mapNotNull null; if (d < sold) return@mapNotNull null
     val (t, sub) = when (Sell.step(x)) { Sell.WAIT -> "傳匯款資訊給${x.d("buyer")}" to "文字已經寫好了"; Sell.CHECK -> "看${x.d("buyer")}的款項進來了沒" to (if (x.d("tail").isNotBlank()) "後五碼 ${x.d("tail")}" else ""); else -> "交件給${x.d("buyer")}" to "背景圖檔和透明圖檔" }
-    DayItem("sell:${x.id}", DayKind.STUDIO, x.id, if (Sell.step(x) == Sell.PAID) "gift" else "coin", "$t：${Adopt.name(x)}", sub, act = "打開", route = "atelier/sell:${x.id}")
+    DayItem("sell:${x.id}", DayKind.STUDIO, x.id, if (Sell.step(x) == Sell.PAID) "gift" else "bells", "$t：${Adopt.name(x)}", sub, act = "打開", route = "atelier/sell:${x.id}")
 }

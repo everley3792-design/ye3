@@ -157,7 +157,7 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
                 val rs = some.values.flatten()
                 if (sealed) item { SealedNote(vm, "茶話和安全屋還鎖著，裡面的字沒有列出來") }
                 if (app.everley.lifaos.net.Online.on(ctx, app.everley.lifaos.net.Wire.WEB)) item(key = "web") { ListRow("上網找「${q.trim()}」", subtitle = "Google", icon = "globe", onClick = { app.everley.lifaos.net.Online.open(ctx, "https://www.google.com/search?q=" + android.net.Uri.encode(q.trim())) }) }
-                if (apps.isEmpty() && qs.isEmpty() && ps.isEmpty() && rs.isEmpty()) item { Text("沒找到「$q」。換一個字試試？", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(14.dp)) }
+                if (acts.isEmpty() && said.isEmpty() && apps.isEmpty() && qs.isEmpty() && ps.isEmpty() && rs.isEmpty()) item { Text("沒找到「$q」。換一個字試試？", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(14.dp)) }
             }
         }
     }

@@ -305,8 +305,8 @@ private val motionOn: Boolean get() = MotionFlag.on
 @Composable
 private fun NightDim() {
     val ctx = LocalContext.current; if (!NavMemory.dim(ctx)) return
-    val t = rememberNow(true, 60_000).let { java.time.LocalTime.now() }; val k = when (t.hour) { 22 -> 0.10f + 0.06f * t.minute / 60f; 23 -> 0.16f; in 0..4 -> 0.22f; else -> 0f }
-    val a by androidx.compose.animation.core.animateFloatAsState(k, androidx.compose.animation.core.tween(1200), label = "dim"); if (a > 0f) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { drawRect(Color(0xFF2B1A0C).copy(alpha = a)) }
+    val t = rememberNow(true, 60_000).let { java.time.LocalTime.now() }; val k = when (t.hour) { 22 -> 0.3f + 0.4f * t.minute / 60f; 23 -> 0.7f; in 0..4 -> 1f; else -> 0f }
+    val a by androidx.compose.animation.core.animateFloatAsState(k, androidx.compose.animation.core.tween(1200), label = "dim"); if (a > 0f) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { drawRect(androidx.compose.ui.graphics.lerp(Color.White, Color(0xFFFFE6CB), a), blendMode = androidx.compose.ui.graphics.BlendMode.Multiply) }
 }
 
 /** NavHost 的轉場 lambda 不是 Composable，透過這個旗標讀低刺激設定。 */

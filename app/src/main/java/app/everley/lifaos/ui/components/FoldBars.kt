@@ -47,7 +47,7 @@ class FoldBars internal constructor(private val scope: CoroutineScope) : NestedS
     internal fun gone(key: String): Int { val r = rank(key); return (off.roundToInt() - (0 until r).sumOf { of(it) }).coerceIn(0, tall[key] ?: 0) }
 
     /** 往下滑了一段：浮動按鈕縮成小圓點 */
-    val away: Boolean by androidx.compose.runtime.derivedStateOf { on && off > full * 0.35f && full > 0f }
+    val away: Boolean by androidx.compose.runtime.derivedStateOf { val o = off; val f = full; f > 0f && o > f * 0.35f }
 
     fun open() = go(0f)
     private fun go(to: Float) {

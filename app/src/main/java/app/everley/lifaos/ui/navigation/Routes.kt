@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import app.everley.lifaos.ui.LifaViewModel
 
 /** 首頁的 8 個資料夾。 */
-data class HubDef(val id: String, val name: String, val icon: String, val colorHex: String, val desc: String)
+data class HubDef(val id: String, val name: String, val icon: String, val colorHex: String, val desc: String, /** 首頁彩色方塊的插畫 */ val art: String = id)
 
 /** 畫面要用的導覽能力：打開某個 App（可跨區）、返回首頁。 */
 class AppScope(val vm: LifaViewModel, val open: (appId: String) -> Unit, val home: () -> Unit, val sub: String = "")
@@ -31,12 +31,12 @@ data class AppDef(
 
 object Hubs {
     val all: List<HubDef> = listOf(
-        HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、筆記、清單、記帳和出門"),
+        HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、筆記、清單、記帳和出門", "calendar"),
         HubDef("haven", "照顧", "shield", "#5FBF8F", "身體、心情、吃飯和避難小島"),
-        HubDef("campus", "學院", "school", "#6FAE9C", "上課、禮儀、英文和書架"),
+        HubDef("campus", "學院", "school", "#6FAE9C", "上課、禮儀、英文和書架", "school"),
         HubDef("workshop", "工作室", "hammer", "#D98F3E", "作品、設計、接案和收入"),
         HubDef("manifest", "顯化", "wand", "#A58BE8", "肯定語、覆寫、占卜和霖蘅"),
-        HubDef("nest", "家園", "home", "#F28FA8", "小屋、花園、兔子和夢想家"),
+        HubDef("nest", "家園", "home", "#F28FA8", "小屋、花園、兔子和夢想家", "life"),
         HubDef("growth", "成長", "tree", "#5CC24E", "任務、計時、技能和商城"),
         HubDef("letters", "信箱與遊樂", "mail", "#8C8AF0", "信、護照、骰桌和遠征"),
     )

@@ -44,7 +44,7 @@ suspend fun LifaRepository.peek(hub: String, now: LocalDateTime = LocalDateTime.
             val jobs = db.bountyDao().getAll().filter { it.real && it.sealedAt.isBlank() && it.stage != BountyStage.POSTED }; val who = jobs.filter { it.due.isNotBlank() }.minByOrNull { it.due }
             o += if (who != null) Peek("person", "${who.client.ifBlank { "有人" }}在等「${who.title}」", runCatching { LocalDate.parse(who.due.take(10)) }.getOrNull()?.let { x -> "${x.monthValue}/${x.dayOfMonth} 交" } ?: "", "bounty/${who.id}") else Peek("person", "現在沒有人在等你", "", "bounty")
             val pay = Sell.open(dao.getKind(Rec.DESIGN)); val owe = pay.filter { Sell.step(it) != Sell.PAID }
-            o += if (pay.isEmpty()) Peek("coin", "款項都收齊了", "", "atelier/sell") else if (owe.isEmpty()) Peek("gift", "有 ${pay.size} 隻等著交件", "", "atelier/sell") else Peek("coin", "還有 ${Adopt.nt(owe.sumOf { Adopt.total(it) })} 沒收到", owe.joinToString("、") { it.d("buyer") }.take(20), "atelier/sell")
+            o += if (pay.isEmpty()) Peek("bells", "款項都收齊了", "", "atelier/sell") else if (owe.isEmpty()) Peek("gift", "有 ${pay.size} 隻等著交件", "", "atelier/sell") else Peek("bells", "還有 ${Adopt.nt(owe.sumOf { Adopt.total(it) })} 沒收到", owe.joinToString("、") { it.d("buyer") }.take(20), "atelier/sell")
         }
         "manifest" -> {
             val line = DayLine.of(dao.getKind("meta")); o += Peek("sun", line.ifBlank { "挑今天的一句" }, if (line.isBlank()) "首頁、白天的提醒和睡前都用它" else "今天的一句", "affirm")
@@ -61,7 +61,7 @@ suspend fun LifaRepository.peek(hub: String, now: LocalDateTime = LocalDateTime.
             val q = db.questDao().getAll(); val n = q.count { it.status == QuestStatus.DONE && it.doneAt.startsWith("$d") }
             o += Peek("flag", if (n == 0) "今天三件，從最小的開始" else "今天蓋了 $n 個章", "", "guild")
             db.bossDao().getAll().firstOrNull { it.id == loadPlayer().targetBossId && it.defeatedAt.isBlank() }?.let { o += Peek("sword", it.name, "還剩 ${it.hp}", "boss") }
-            loadPlayer().let { o += Peek("coin", "${it.bells} 鈴錢・${it.tickets} 張券", "逛逛商城和扭蛋", "shop") }
+            loadPlayer().let { o += Peek("bells", "${it.bells} 鈴錢・${it.tickets} 張券", "逛逛商城和扭蛋", "shop") }
         }
         "letters" -> {
             val n = db.mailLetterDao().getAll().count { !it.read }; o += if (n > 0) Peek("mail", "有 $n 封信還沒拆", "", "mailbox") else Peek("mail", "信都看完了", "寫一封回信也可以", "mailbox")
