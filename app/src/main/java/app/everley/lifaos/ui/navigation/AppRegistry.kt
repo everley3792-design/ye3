@@ -55,7 +55,7 @@ object AppRegistry {
     fun get(id: String): AppDef? = byId[moved[id] ?: id]
     fun hubOf(appId: String): String? = get(appId)?.hubId
     /** 住在一起的 App：分頁列只出現一格，進去之後再切換 */
-    val suites: Map<String, Pair<String, String>> = mapOf("bounty" to ("接案" to "seal"), "tarot" to ("占卜" to "cards"), "witch" to ("巫術" to "wand"), "outing" to ("出門" to "train"), "calendar" to ("日曆" to "calendar"), "insight" to ("洞察" to "chart"))
+    val suites: Map<String, Pair<String, String>> = mapOf("bounty" to ("接案" to "seal"), "witch" to ("魔女小屋" to "wand"), "outing" to ("出門" to "train"), "calendar" to ("日曆" to "calendar"), "insight" to ("洞察" to "chart"))
     fun lead(id: String): String = get(id)?.suite?.ifBlank { null } ?: id
     fun mates(id: String): List<AppDef> = get(id)?.suite?.takeIf { it.isNotBlank() }?.let { k -> apps.filter { it.suite == k }.sortedBy { if (it.id == k) 0 else 1 } }.orEmpty()
     fun hubApps(hubId: String): List<AppDef> = apps.filter { it.hubId == hubId }
@@ -103,10 +103,10 @@ object AppRegistry {
         AppDef("goals", "大目標", "target", "#F5A44C", "manifest", "大目標") { app.everley.lifaos.ui.screens.drawers.GoalsScreen(it) },
         AppDef("sats", "睡前", "moon", "#7F8CE0", "manifest", "睡前流程") { app.everley.lifaos.ui.screens.manifest.SatsScreen(it) },
         AppDef("tulpa", "Tulpa", "companion", "#F2A3BE", "manifest", "Tulpamancy 空間") { TulpaScreen(it) },
-        AppDef("tarot", "塔羅", "cards", "#7F8CE0", "manifest", "塔羅", suite = "tarot") { TarotScreen(it) },
-        AppDef("fortune", "抽籤轉盤", "wheel", "#8E7BEF", "manifest", "抽籤與轉盤", suite = "tarot") { FortuneScreen(it) },
-        AppDef("slipList", "籤詩本", "list", "#8E7BEF", "manifest", "籤詩本", suite = "tarot") { SlipListScreen(it) },
-        AppDef("witch", "巫術", "wand", "#8E7BEF", "manifest", "巫術", suite = "witch") { app.everley.lifaos.ui.screens.spirit.WitchScreen(it) },
+        AppDef("witch", "魔女屋", "wand", "#8E7BEF", "manifest", "魔女小屋", suite = "witch") { app.everley.lifaos.ui.screens.spirit.WitchScreen(it) },
+        AppDef("tarot", "塔羅", "cards", "#7F8CE0", "manifest", "塔羅", suite = "witch") { TarotScreen(it) },
+        AppDef("fortune", "抽籤轉盤", "wheel", "#8E7BEF", "manifest", "抽籤與轉盤", suite = "witch") { FortuneScreen(it) },
+        AppDef("slipList", "籤詩本", "list", "#8E7BEF", "manifest", "籤詩本", suite = "witch") { SlipListScreen(it) },
         AppDef("crystals", "水晶", "gem", "#B39CE6", "manifest", "水晶收藏櫃", suite = "witch") { CrystalsScreen(it) },
         AppDef("shifting", "Shifting", "swirl", "#6FA3E8", "manifest", "Reality Shifting") { ShiftingScreen(it) },
         AppDef("telekinesis", "念力", "pinwheel", "#4FCBD0", "manifest", "念力訓練") { TelekinesisScreen(it) },

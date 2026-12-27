@@ -23,8 +23,12 @@ internal object TermBook {
     private fun cut(s: String, p: Paint, w: Float): String { if (p.measureText(s) <= w) return s; val n = p.breakText(s, true, w - p.measureText("…"), null); return s.take(n) + "…" }
 
     suspend fun make(ctx: Context, repo: LifaRepository, name: String, r: Report, book: Boolean): File = withContext(Dispatchers.IO) {
-        val doc = PdfDocument(); var n = 0
-        fun page(draw: (Canvas) -> Unit) { n++; val pg = doc.startPage(PdfDocument.PageInfo.Builder(W, H, n).create()); val c = pg.canvas; c.drawColor(PAPER); c.drawRoundRect(RectF(24f, 24f, W - 24f, H - 24f), 22f, 22f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = LEAF }); draw(c); c.drawText("Lifa Academy・International Division", W / 2f, H - 38f, paint(9f, SOFT, align = Paint.Align.CENTER)); doc.finishPage(pg) }
+        val doc = PdfDocument(); pages(repo, name, r, book).forEachIndexed { i, draw -> val pg = doc.startPage(PdfDocument.PageInfo.Builder(W, H, i + 1).create()); draw(pg.canvas); doc.finishPage(pg) }
+        val f = ShareOut.file(ctx, if (book) "學期手冊_${r.term.from}.pdf" else "成績單_${r.term.from}.pdf"); f.outputStream().use { doc.writeTo(it) }; doc.close(); f
+    }
+    suspend fun pages(repo: LifaRepository, name: String, r: Report, book: Boolean): List<(Canvas) -> Unit> = withContext(Dispatchers.IO) {
+        val out = ArrayList<(Canvas) -> Unit>()
+        fun page(draw: (Canvas) -> Unit) { out += { c -> c.drawColor(PAPER); c.drawRoundRect(RectF(24f, 24f, W - 24f, H - 24f), 22f, 22f, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = LEAF }); draw(c); c.drawText("Lifa Academy・International Division", W / 2f, H - 38f, paint(9f, SOFT, align = Paint.Align.CENTER)) } }
         val art = if (book) repo.database.recordDao().getKind(Rec.ARTWORK).filter { it.images.isNotEmpty() && TimeUtil.dateOf(it.at)?.let { d -> d in r.term.from..r.term.to } == true }.sortedByDescending { it.at }.take(18) else emptyList()
         val kids = if (book) repo.database.recordDao().getKind(Rec.DESIGN).filter { it.state == "賣出" && TimeUtil.dateOf(it.d("soldAt").ifBlank { it.updatedAt })?.let { d -> d in r.term.from..r.term.to } == true }.take(24) else emptyList()
         if (book) page { c -> c.drawText(r.term.zh, W / 2f, 330f, paint(40f, INK1, true, Paint.Align.CENTER)); c.drawText(r.term.en, W / 2f, 362f, paint(16f, SOFT, align = Paint.Align.CENTER)); c.drawText(name, W / 2f, 430f, paint(26f, INK1, true, Paint.Align.CENTER)); c.drawText("${r.term.from}　–　${r.term.to}", W / 2f, 458f, paint(12f, SOFT, align = Paint.Align.CENTER)); c.drawText("${r.marks.sumOf { it.lessons }} 課　${art.size} 件作品　${kids.size} 個孩子有了家", W / 2f, 520f, paint(14f, INK1, align = Paint.Align.CENTER)) }
@@ -39,6 +43,6 @@ internal object TermBook {
             runCatching { val f = PicStore.file(pic).path; val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFile(f, o); BitmapFactory.decodeFile(f, BitmapFactory.Options().apply { inSampleSize = maxOf(1, maxOf(o.outWidth, o.outHeight) / 900) })?.let { b -> val s = minOf(226f / b.width, 174f / b.height); val w = b.width * s; val h = b.height * s; c.drawBitmap(b, null, RectF(box.centerX() - w / 2, box.centerY() - h / 2, box.centerX() + w / 2, box.centerY() + h / 2), Paint(Paint.FILTER_BITMAP_FLAG)) } }
             val q = paint(11f, INK1, true); c.drawText(cut(t, q, 236f), left, top + 202f, q) } } } }
         if (art.isNotEmpty()) wall("這學期的作品", art.map { it.images.first() to it.title.ifBlank { "無題" } }); if (kids.isNotEmpty()) wall("收編出去的孩子", kids.map { it.images.firstOrNull().orEmpty() to "${Adopt.kind(it).zh}　${Adopt.name(it)}" })
-        val f = ShareOut.file(ctx, if (book) "學期手冊_${r.term.from}.pdf" else "成績單_${r.term.from}.pdf"); f.outputStream().use { doc.writeTo(it) }; doc.close(); f
+        out
     }
 }

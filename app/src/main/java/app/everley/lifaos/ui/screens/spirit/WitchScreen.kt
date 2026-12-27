@@ -67,17 +67,17 @@ private fun rememberSpells(vm: LifaViewModel): List<WitchBook.Spell> { val mine 
 /** 巫術：巫曆、配方書、影子書、素材櫃、印記、問問看。 */
 @Composable
 fun WitchScreen(scope: AppScope) {
-    val vm = scope.vm; var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringBefore('/').ifBlank { "today" }) }
+    val vm = scope.vm; var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringBefore('/').let { if (it.isBlank() || it == "ask") "hut" else it }) }
     val all = rememberSpells(vm); var open by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringAfter('/', "")) }; var play by remember { mutableStateOf<WitchBook.Spell?>(null) }; var edit by remember { mutableStateOf<RecordEntity?>(null) }
     val logs = vm.recs("spelllog").sortedByDescending { it.at }; val pets = vm.rows("pets") { it.petDao().observeAll() }
     ScreenList {
-        item(key = "tabs") { ChoiceChipRow(listOf(ChipOption("today", "今天", "moon"), ChipOption("spells", "配方", "wand", all.size), ChipOption("book", "影子書", "book", logs.size), ChipOption("mats", "素材櫃", "jar"), ChipOption("sigil", "印記", "stamp"), ChipOption("ask", "問問看", "swirl")), tab, { tab = it }) }
+        item(key = "tabs") { ChoiceChipRow(listOf(ChipOption("hut", "小屋", "swirl"), ChipOption("today", "巫曆", "moon"), ChipOption("spells", "配方", "wand", all.size), ChipOption("book", "影子書", "book", logs.size), ChipOption("mats", "素材櫃", "jar"), ChipOption("sigil", "印記", "stamp")), tab, { tab = it }) }
         when (tab) {
             "spells" -> spellList(vm, all, logs, pets.isNotEmpty(), { open = it.id }, { edit = RecordEntity(TimeUtil.newId("sx"), "spell") })
             "book" -> shadowBook(vm, logs, all) { open = it }
             "mats" -> item(key = "mats") { MatShelf(vm) }
             "sigil" -> item(key = "sigil") { SigilTab(vm) }
-            "ask" -> item(key = "ask") { AskTab(vm) }
+            "hut" -> item(key = "hut") { HutHome(vm, scope.open) }
             else -> item(key = "today") { TodayWitch(scope, all, pets.isNotEmpty(), logs) { open = it } }
         }
     }

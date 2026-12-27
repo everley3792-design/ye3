@@ -76,12 +76,12 @@ fun TarotScreen(scope: AppScope) {
     val deck = decks.firstOrNull { it.selected } ?: decks.firstOrNull(); val own = vm.recs(ART).filter { it.refId == deck?.id }.associate { it.tag to it.images.firstOrNull().orEmpty() }
     val tint = deck?.colorHex?.let { p.mix(hexColor(it), 0.75f, Color(0xFF4A4688)) } ?: Color(0xFF6E66B8)
     var seg by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringBefore("/").ifBlank { "daily" }) }; var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.substringAfter("read/", "")) }
-    var spread by remember { mutableStateOf<TarotBook.Spread?>(null) }; var q by rememberSaveable { mutableStateOf("") }; var side by rememberSaveable { mutableStateOf("SELF") }; var with by rememberSaveable { mutableStateOf(false) }
+    var spread by remember { mutableStateOf<TarotBook.Spread?>(null) }; var q by rememberSaveable { mutableStateOf(Hut.q) }; var side by rememberSaveable { mutableStateOf("SELF") }; var with by rememberSaveable { mutableStateOf(false) }
     var card by rememberSaveable { mutableStateOf("") }
     val setR = vm.recs("meta").firstOrNull { it.id == "tarotset" }; var opts by remember { mutableStateOf(false) }
     spread?.let { sp -> TarotTable(cards, sp, own, tint, TableSet.of(setR), { spread = null }) { got, rest ->
         val h = if (with) rest.randomOrNull() else null
-        vm.exec { page = keepReading(sp, q, side, got.map { it.card to it.rev }, h?.let { it.card to it.rev }) }; q = ""; spread = null; SoundFx.play(Cue.PAGE)
+        vm.exec { page = keepReading(sp, q, side, got.map { it.card to it.rev }, h?.let { it.card to it.rev }) }; q = ""; Hut.q = ""; spread = null; SoundFx.play(Cue.PAGE)
     } }
     books.firstOrNull { it.id == page }?.let { r -> ReadingPage(vm, r, by, own, books, readings) { page = "" }; return }
     by[card]?.let { c -> CardPage(vm, c, deck?.id.orEmpty(), own[c.id].orEmpty(), readings) { card = "" }; return }
