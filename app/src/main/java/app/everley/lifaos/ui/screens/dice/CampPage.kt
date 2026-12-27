@@ -58,6 +58,8 @@ internal fun LazyListScope.campTab(scope: AppScope, camps: List<RecordEntity>, o
     item(key = "camp_new") {
         var add by remember { mutableStateOf(false) }
         AddTile("開一場新的戰役", { add = true })
+        val cx = androidx.compose.ui.platform.LocalContext.current; val vm0 = scope.vm; val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { u -> if (u != null) vm0.exec { val t = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { cx.contentResolver.openInputStream(u)!!.use { it.readBytes().toString(Charsets.UTF_8) } }; val ok = runCatching { app.everley.lifaos.data.repository.CampPack.open(this, t) }.isSuccess; LifaMessenger.banner(if (ok) "戰役帶進來了，原本的不會被蓋掉" else "這個檔案不是戰役檔", "骰桌", "dice") } }
+        NookButton("帶一場戰役進來", { pick.launch(arrayOf("application/json", "text/plain", "*/*")) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "folder")
         if (add) CampEdit(scope.vm, RecordEntity(TimeUtil.newId("cp"), DiceRec.CAMP, at = TimeUtil.nowIso()), true, { add = false }) {}
     }
     if (camps.isEmpty()) item(key = "camp_none") { EmptyState("還沒有戰役。可以是一個晚上的小故事，也可以是一整年的。", icon = "flag") }
@@ -87,7 +89,7 @@ private val BITS = listOf(
 
 @Composable
 internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>, onBack: () -> Unit) {
-    val vm = scope.vm; val p = LifaTheme.colors
+    val vm = scope.vm; val p = LifaTheme.colors; val cx = androidx.compose.ui.platform.LocalContext.current; val co = androidx.compose.runtime.rememberCoroutineScope()
     BackHandler { onBack() }
     val bits = vm.recs(DiceRec.BIT).filter { it.refId == c.id }
     var tab by rememberSaveable { mutableStateOf("gm") }; var edit by remember { mutableStateOf(false) }; var bit by remember { mutableStateOf<RecordEntity?>(null) }; var plan by remember { mutableStateOf(false) }
@@ -96,7 +98,7 @@ internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>,
         item(key = "head") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("back", "回到戰役", onBack, size = 46.dp); Text(c.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                IconCircleButton("edit", "編輯戰役", { edit = true }, size = 46.dp)
+                IconCircleButton("download", "把這場戰役存成一個檔", { co.launch { val t = app.everley.lifaos.data.repository.CampPack.pack(vm.repo, c.id); val f = java.io.File(cx.cacheDir, "share").apply { mkdirs() }.let { d -> java.io.File(d, c.title.replace(Regex("[^\\p{L}\\p{N} _-]"), "").ifBlank { "戰役" } + ".lifacamp.json").apply { writeText(t) } }; app.everley.lifaos.ui.components.ShareOut.send(cx, f, "application/json", c.title) } }, size = 46.dp); Spacer(Modifier.width(8.dp)); IconCircleButton("edit", "編輯戰役", { edit = true }, size = 46.dp)
             }
         }
         item(key = "party") {
@@ -121,7 +123,7 @@ internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>,
             if (l.isEmpty()) item(key = "none_${k.id}") { EmptyState(k.empty, icon = k.icon) }
             l.forEachIndexed { i, b -> item(key = b.id) { BitCard(vm, k, b, i + 1) { bit = b } } }
         } else if (tab == "gm") item(key = "gm") { GmBoard(vm, c, bits, pcs.filter { it.id in party }) { tab = "turn" } }
-        else if (tab == "log") item(key = "log") { LogBoard(vm, c, pcs.filter { it.id in party }) }
+        else if (tab == "log") item(key = "log") { androidx.compose.runtime.CompositionLocalProvider(LocalJump provides scope.open) { LogBoard(vm, c, pcs.filter { it.id in party }) } }
         else if (tab == "turn") item(key = "turn") { TurnBoard(vm, c, pcs.filter { it.id in party }) }
         else if (tab == "map") item(key = "map") { MapBoard(vm, c, pcs.filter { it.id in party }) }
         else item(key = "sound") { SoundBoard() }

@@ -16,6 +16,10 @@ object EnglishPack {
     @Volatile var source: (() -> String)? = null
     val pack: Pack by lazy { runCatching { parse(source!!()) }.getOrDefault(Pack(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())) }
 
+    /** 背熟單字才會一篇一篇打開的 */
+    @Volatile var extra: (() -> String)? = null
+    val bonus: List<Read> by lazy { runCatching { parse(extra!!()).reads }.getOrDefault(emptyList()) }
+
     fun parse(raw: String): Pack {
         val sec = HashMap<String, MutableList<String>>(); var cur = ""
         raw.lines().forEach { l -> if (l.startsWith("#")) cur = l.drop(1).trim() else if (l.isNotBlank()) sec.getOrPut(cur) { ArrayList() } += l }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -72,6 +73,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
     if (sub == "sound") { SoundScreen(vm, open, onBack); return }
     if (sub == "storage") { StorageScreen(vm, onBack); return }
     var locks by remember { mutableStateOf(false) }; if (locks) app.everley.lifaos.ui.navigation.LockSheet(vm) { locks = false }
+    var joins by remember { mutableStateOf(false) }; if (joins) JoinSheet { joins = false }
     var night by remember { mutableStateOf(false) }
     val p = LifaTheme.colors
     val context = LocalContext.current
@@ -231,6 +233,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                 LifaCard {
                     ListRow(if (prefs.hasPin) "已設定 PIN" else "還沒設定 PIN", subtitle = "安全屋、日記、茶話會先問 PIN；其他地方不用", icon = "lock", onClick = { pinSheet = true })
                     ListRow("單獨上鎖的地方", subtitle = "接案收入、筆記、Tulpa……想鎖哪個就鎖哪個", icon = "shield", onClick = { locks = true })
+                    ListRow("自動連動", subtitle = "讀完一章打勾任務、跑團寫進 OC……每一條都能單獨關", icon = "yarn", onClick = { joins = true })
                     if (prefs.hasPin) {
                         ToggleRow("也可以用手機的解鎖方式", prefs.biometricEnabled, { v -> vm.exec { store.setBiometric(v) } }, subtitle = "指紋、臉，或手機的圖形鎖", icon = "eye")
                         ToggleRow("整個 App 都上鎖", prefs.lockAll, { v -> vm.exec { store.setLockAll(v) } }, subtitle = "關著的時候，只鎖茶話、日記和安全屋", icon = "shield")
@@ -277,6 +280,10 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                     }
                     Hint("匯入會用檔案裡的資料取代目前的資料，先匯出一份比較安心。", Modifier.padding(top = 6.dp))
                 }
+            }
+            item(key = "try") { var say by remember { mutableStateOf("") }
+                LifaCard { Text("這份備份救得回來嗎", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(say.ifBlank { "把現在的資料還原到一個暫時的地方，一筆一筆數，確認備份真的能用。你的資料不會動。" }, Modifier.padding(top = 2.dp))
+                    NookButton("試著還原", { scope.launch { busy = true; say = "檢查中……"; say = runCatching { vm.backup.tryRestore() }.fold({ t -> if (t.ok) "沒問題。${t.tables} 張表、${"%,d".format(t.rows)} 筆，全部救得回來，還有 ${t.pics} 個圖檔會一起帶走。" else "有些東西對不上：${t.want} 筆裡救回 ${t.rows} 筆。${t.bad.take(2).joinToString("；")}。用「哪裡怪怪的」回報一下。" }, { "沒有跑完：${it.message ?: "不知道原因"}。資料沒有受影響。" }); busy = false } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "shield", enabled = !busy) }
             }
             item {
                 LifaCard {
@@ -538,4 +545,12 @@ private fun ConfirmDialog(title: String, body: String, ok: String, onDismiss: ()
         confirmButton = { NookButton(ok, onOk, kind = ButtonKind.PRIMARY) },
         dismissButton = { NookButton("先不要", onDismiss, kind = ButtonKind.GHOST) },
     )
+}
+
+/** 每一條自動連動的開關 */
+@Composable
+private fun JoinSheet(onClose: () -> Unit) {
+    val p = LifaTheme.colors; app.everley.lifaos.data.repository.Joins.tick.intValue
+    app.everley.lifaos.ui.screens.tea.TeaSheet(onClose) { Text("自動連動", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("關掉之後，那兩個地方就各做各的，已經記下來的不會消失。", Modifier.padding(top = 4.dp, bottom = 8.dp))
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 520.dp)) { items(app.everley.lifaos.data.repository.Joins.all.size) { i -> val j = app.everley.lifaos.data.repository.Joins.all[i]; ToggleRow(j.name, app.everley.lifaos.data.repository.Joins.on(j.id), { app.everley.lifaos.data.repository.Joins.set(j.id, it) }, subtitle = j.about, icon = j.icon) } } }
 }

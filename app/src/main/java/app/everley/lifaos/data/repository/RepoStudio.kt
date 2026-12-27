@@ -68,6 +68,7 @@ object St {
 
 /** 發售的步驟、今天的開工，排進「今天」。 */
 suspend fun LifaRepository.studioToday(d: LocalDate): List<DayItem> {
+    if (!Joins.on("studio_today")) return emptyList()
     val dao = db.recordDao(); val out = ArrayList<DayItem>()
     dao.getKind(St.LAUNCH).filter { it.state != "over" }.forEach { l ->
         val a = St.iso(l.at) ?: return@forEach; val b = St.iso(l.until) ?: return@forEach

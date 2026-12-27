@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/island/GardenScreen.kt
 package app.everley.lifaos.ui.screens.island
 
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -170,9 +171,9 @@ private fun Plot(pl: GardenPlotEntity, modifier: Modifier, onClick: () -> Unit) 
     val s = GardenCatalog.seed(pl.seedId)
     val ripe = s != null && pl.growth >= s.need
     val svg = remember(pl.seedId, s?.let { GardenCatalog.stage(it, pl.growth) }) { s?.let { GardenCatalog.art(it, pl.growth) } ?: GardenCatalog.empty }
-    val feedback = rememberTapFeedback()
-    Column(modifier.clip(RoundedCornerShape(20.dp)).background(if (ripe) p.star.copy(alpha = 0.35f) else Color.Transparent).clickable(role = Role.Button) { feedback(); onClick() }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        SvgArt(svg, Modifier.fillMaxWidth().height(104.dp), description = s?.name ?: "空地", animated = s != null)
+    val feedback = rememberTapFeedback(); val sway = remember { androidx.compose.animation.core.Animatable(0f) }; val co = androidx.compose.runtime.rememberCoroutineScope()
+    Column(modifier.clip(RoundedCornerShape(20.dp)).background(if (ripe) p.star.copy(alpha = 0.35f) else Color.Transparent).clickable(role = Role.Button) { feedback(); co.launch { sway.snapTo(1f); sway.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.18f, stiffness = 160f)) }; onClick() }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        SvgArt(svg, Modifier.fillMaxWidth().height(104.dp).graphicsLayer { transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.95f); rotationZ = sway.value * 7f }, description = s?.name ?: "空地", animated = s != null)
         if (s == null) Text("空地", style = MaterialTheme.typography.labelSmall, color = p.ink2)
         else if (ripe) Text("可以收成！", style = MaterialTheme.typography.labelSmall, color = p.ink)
         else LifaProgressBar(pl.growth.toFloat() / s.need, Modifier.width(62.dp).padding(vertical = 4.dp), color = p.leaf, height = 7.dp)

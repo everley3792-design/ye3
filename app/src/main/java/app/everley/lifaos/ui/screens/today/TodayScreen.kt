@@ -90,14 +90,14 @@ fun TodayScreen(scope: AppScope) {
     val open = day.rows.filter { !it.done }
     val done = day.rows.filter { it.done }
     fun late(i: DayItem) = i.at != null && DayMath.isLater(i.at, now.toLocalTime())
-    fun openItem(i: DayItem) { if (i.kind == DayKind.TODO && i.route.isBlank()) edit = i.ref else scope.open(i.route) }
+    fun openItem(i: DayItem) { if (i.kind == DayKind.TODO && i.route.isBlank()) edit = i.ref else { app.everley.lifaos.ui.navigation.TodayTrip.go(open.count { !it.done }); scope.open(i.route) } }
     app.everley.lifaos.ui.components.Thumb("放一件") { SayBox.open() }
     ScreenList {
         item(key = "feel") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { FeelStrip(scope) } }
         val sections = listOf("現在" to open.filter { !late(it) }, "晚一點" to open.filter { late(it) })
         sections.forEach { (title, list) ->
             if (list.isNotEmpty()) {
-                item(key = "h_$title") { SectionHeader("$title　${list.size}") { if (title == "現在") NookButton("放一件", { SayBox.open() }, kind = ButtonKind.LEAF, icon = "plus", small = true) } }
+                item(key = "h_$title") { SectionHeader("$title　${list.size}") }
                 item(key = "l_$title") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) {
                         list.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), i === open.firstOrNull(), { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } }
@@ -106,6 +106,7 @@ fun TodayScreen(scope: AppScope) {
             }
         }
         if (day.ready && open.isEmpty()) item(key = "none") { EmptyState(if (done.isEmpty()) "今天沒有排事情，是自由的一天。" else "今天的都做完了，剩下的時間都是你的。", icon = if (done.isEmpty()) "sun" else "teacup", action = { NookButton("放一件", { SayBox.open() }, kind = ButtonKind.LEAF, icon = "plus") }) }
+        item(key = "ends") { app.everley.lifaos.ui.screens.daily.LooseEnds(scope) }
         if (done.isNotEmpty()) {
             item(key = "h_done") { SectionHeader("做好了　${done.size}") { if (done.size > 3) NookButton(if (doneOpen) "收起來" else "全部", { doneOpen = !doneOpen }, kind = ButtonKind.GHOST, small = true) } }
             item(key = "l_done") {

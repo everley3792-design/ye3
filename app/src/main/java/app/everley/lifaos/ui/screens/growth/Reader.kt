@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.everley.lifaos.data.repository.chapterDone
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Haptics
 import app.everley.lifaos.audio.SoundFx
@@ -136,7 +137,7 @@ fun ReaderScreen(vm: LifaViewModel, b: BookEntity, x: RecordEntity, onClose: () 
             if (err.isNotBlank()) Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(err, style = MaterialTheme.typography.titleMedium, color = ink, textAlign = TextAlign.Center); NookButton("回到書架", onClose, Modifier.padding(top = 16.dp)) }
             else if (bk == null || s == null) Text("翻開中……", color = ink, modifier = Modifier.align(Alignment.Center))
             else {
-                fun next(d: Int) { sel = null; if (ch + d in 0 until bk.chapters) { back = d < 0; if (d > 0) off = 0; ch += d; set = null; keep(off) } else if (d > 0) LifaMessenger.banner("這是最後一頁了。讀完的話，回書架蓋個章吧", b.title, "book") }
+                fun next(d: Int) { sel = null; if (d > 0) { val c0 = ch; val nm = bk.name(ch); if (s.text.length > 400) vm.act(nm.ifBlank { b.title }, "book") { chapterDone(b.id, c0, nm) } }; if (ch + d in 0 until bk.chapters) { back = d < 0; if (d > 0) off = 0; ch += d; set = null; keep(off) } else if (d > 0) LifaMessenger.banner("這是最後一頁了。讀完的話，回書架蓋個章吧", b.title, "book") }
                 val here = marks.filter { it.d("ch") == "$ch" }; val say = lines.getOrNull(at)
                 fun hold(o: Int) { val t = s.text; if (o !in t.indices) return; Haptics.stamp(ctx); val c = t[o]; sel = if (c.isLetter() && c.code < 0x250) { var a = o; var e = o; while (a > 0 && (t[a - 1].isLetter() || t[a - 1] in "'’-")) a--; while (e < t.length - 1 && (t[e + 1].isLetter() || t[e + 1] in "'’-")) e++; a..e } else sentence(t, o) }
                 val page: @Composable (Int, Modifier) -> Unit = { i, m -> PageText(s, i, m, here, sel, say?.let { it.first until it.first + it.second.length }, k.skin.dark, { hold(it) }, { sel = sel?.let { r -> minOf(r.first, it)..maxOf(r.last, it) } }) { r -> sel = r } }

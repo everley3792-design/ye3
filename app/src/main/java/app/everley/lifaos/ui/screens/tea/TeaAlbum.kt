@@ -60,18 +60,19 @@ private class Shot(val ref: String, val at: String, val from: String, val open: 
 @Composable
 internal fun TeaAlbum(d: TeaData) {
     val p = LifaTheme.colors; var k by rememberSaveable { mutableStateOf("all") }; val cast = LocalCast.current
-    val all = remember(d.posts, d.messages) {
-        (d.posts.filter { it.state == TeaState.LIVE }.flatMap { x -> x.images.filter { it.isNotBlank() }.map { Shot(it, x.at, if (x.source == "both") "both" else if (x.author == TeaWho.HER) "her" else "me", "post/${x.id}") } } + d.messages.filter { it.image.isNotBlank() }.map { Shot(it.image, it.at, "chat", "chat") }).distinctBy { it.ref + it.at.take(10) }.sortedByDescending { it.at }
+    val art = d.vm.recs(app.everley.lifaos.data.local.entity.Rec.ARTWORK); val dates = d.vm.recs(app.everley.lifaos.data.repository.HerRec.DATE); val camps = d.vm.recs("trpg_camp"); val bits = d.vm.recs("trpg_bit")
+    val all = remember(d.posts, d.messages, art, dates, camps, bits) {
+        (app.everley.lifaos.data.repository.memories(art, dates, camps, bits).map { Shot(it.ref, it.at, it.from, it.open) } + d.posts.filter { it.state == TeaState.LIVE }.flatMap { x -> x.images.filter { it.isNotBlank() }.map { Shot(it, x.at, if (x.source == "both") "both" else if (x.author == TeaWho.HER) "her" else "me", "post/${x.id}") } } + d.messages.filter { it.image.isNotBlank() }.map { Shot(it.image, it.at, "chat", "chat") }).distinctBy { it.ref + it.at.take(10) }.sortedByDescending { it.at }
     }
     val l = all.filter { k == "all" || it.from == k || k == "photo" && !it.ref.startsWith("art:") }; val by = remember(l) { l.groupBy { it.at.take(7) } }
     Column(Modifier.fillMaxSize()) {
         TeaTop("相簿", d, icon = "image")
-        ChoiceChipRow(listOf(ChipOption("all", "全部", count = all.size), ChipOption("photo", "照片"), ChipOption("me", "我的"), ChipOption("her", cast.her.name), ChipOption("both", "一起發的"), ChipOption("chat", "私訊")), k, { k = it }, Modifier.padding(horizontal = 14.dp))
-        if (l.isEmpty()) TeaEmpty("image", "這一格還沒有圖", "貼文和私訊裡的圖都會自己收進來。") else LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize().padding(top = 8.dp), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 30.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ChoiceChipRow(listOf(ChipOption("all", "全部", count = all.size), ChipOption("photo", "照片"), ChipOption("me", "我的"), ChipOption("her", cast.her.name), ChipOption("both", "一起發的"), ChipOption("chat", "私訊"), ChipOption("art", "作品"), ChipOption("date", "約會"), ChipOption("trpg", "跑團")), k, { k = it }, Modifier.padding(horizontal = 14.dp))
+        if (l.isEmpty()) TeaEmpty("image", "這一格還沒有圖", "貼文、私訊、作品、約會和跑團的圖都會自己收進來。") else LazyVerticalGrid(GridCells.Fixed(3), Modifier.fillMaxSize().padding(top = 8.dp), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 30.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             by.forEach { (m, x) ->
                 item(key = "m_$m", span = { GridItemSpan(maxLineSpan) }) { Row(Modifier.padding(top = 10.dp, start = 4.dp), verticalAlignment = Alignment.Bottom) { Text("${m.takeLast(2).trimStart('0')} 月", style = MaterialTheme.typography.headlineSmall, color = p.ink); Text("　${m.take(4)}・${x.size} 張", style = MaterialTheme.typography.labelLarge, color = p.ink3) } }
                 // 每個月的第一張放大，其他照格子排
-                itemsIndexedSafe(x) { i, s -> Pic(s.ref, Modifier.aspectRatio(if (i == 0 && x.size > 3) 2.05f else 1f).clip(RoundedCornerShape(18.dp)).clickable { SoundFx.play(Cue.TAP); d.nav.go(s.open) }, edge = if (i == 0) 700 else 320) }
+                itemsIndexedSafe(x) { i, s -> Pic(s.ref, Modifier.aspectRatio(if (i == 0 && x.size > 3) 2.05f else 1f).clip(RoundedCornerShape(18.dp)).clickable { SoundFx.play(Cue.TAP); if (s.from == "art") Viewer.show(x.filter { it.from == "art" }.map { it.ref }, x.filter { it.from == "art" }.indexOf(s)) else if (s.from == "trpg") Viewer.show(listOf(s.ref)) else d.nav.go(s.open) }, edge = if (i == 0) 700 else 320) }
             }
         }
     }

@@ -1,6 +1,10 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/daily/DailyParts.kt
 package app.everley.lifaos.ui.screens.daily
 
+import app.everley.lifaos.ui.components.NookButton
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Box
@@ -99,6 +103,7 @@ fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
     val stay = vm.recs(app.everley.lifaos.data.repository.KitRec.STAY).firstOrNull { it.state == "in" && !stayOver(it) }
     val term = androidx.compose.runtime.remember(today) { app.everley.lifaos.data.content.SolarTerms.on(TimeUtil.today()) }
     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        BackupNote(scope)
         if (heat) LyingCard(vm)
         if (shrooms > 0) NoteRow("mushroom", "床邊長了 $shrooms 朵蘑菇", "起床的話來收") { scope.open("sats/lamp") }
         soon?.let { f -> NoteRow("fridge", "${f.title}${if (f.d("guess") == "1") "大概" else ""}${if (daysLeft(f) == 0L) "今天" else "明天"}到期", "可以先吃它") { scope.open("food/fridge") } }
@@ -106,6 +111,28 @@ fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
         term?.let { t -> NoteRow("leaf", "今天是${t.name}", "${t.line}配一杯${t.tea}。") { scope.open("crystals") } }
         low.forEach { (f, d) -> NoteRow("bag", "${f.title}還能吃 $d 天", "可以準備買了") { scope.open("pets/feed") } }
     }
+}
+
+/** 還沒選備份資料夾：只提醒這一次，點了或關掉就不再出現 */
+@Composable
+private fun BackupNote(scope: app.everley.lifaos.ui.navigation.AppScope) {
+    val c = androidx.compose.ui.platform.LocalContext.current; val sp = c.getSharedPreferences("lifa_nav", 0); val prefs by scope.vm.prefs.collectAsStateWithLifecycle(); var told by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(sp.getBoolean("told_backup", false)) }
+    if (told || prefs.backupTree.isNotBlank() || !prefs.onboarded) return
+    fun done() { told = true; sp.edit().putBoolean("told_backup", true).apply() }
+    LifaCard(accent = LifaTheme.colors.leaf) { Text("幫你的紀錄找一個家", style = MaterialTheme.typography.titleMedium, color = LifaTheme.colors.ink); Hint("選一個資料夾，每天第一次打開就自己放一份備份。換手機、手機掉了都救得回來。這句只說一次。", Modifier.padding(top = 2.dp)); Row(Modifier.padding(top = 10.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) { NookButton("去選", { done(); scope.open("settings/backup") }, Modifier.weight(1f), kind = app.everley.lifaos.ui.components.ButtonKind.LEAF, icon = "folder"); NookButton("先不要", { done() }, Modifier.weight(1f), kind = app.everley.lifaos.ui.components.ButtonKind.GHOST) } }
+}
+
+/** 順手的：到期的單字、讀到一半的書、快要開的團。低電量只留一件。 */
+@Composable
+fun LooseEnds(scope: app.everley.lifaos.ui.navigation.AppScope) {
+    val vm = scope.vm; val prefs by vm.prefs.collectAsStateWithLifecycle(); app.everley.lifaos.data.repository.Joins.tick.intValue; if (!app.everley.lifaos.data.repository.Joins.on("home_words")) return
+    val today = TimeUtil.todayKey(); val cards = vm.rows("vocab") { it.vocabCardDao().observeAll() }; val books = vm.rows("books") { it.bookDao().observeAll() }; val xs = vm.recs(app.everley.lifaos.data.local.entity.Rec.BOOKX).associateBy { it.refId }; val camps = vm.recs("trpg_camp"); val logs = vm.recs("trpg_log")
+    val out = ArrayList<Triple<String, Pair<String, String>, String>>()
+    val due = cards.count { it.nextReview.isNotBlank() && it.nextReview.take(10) <= today }; if (due > 0) out += Triple("cards", "$due 個單字到期了" to "先看十個就好，大約三分鐘", "vocab/cards")
+    books.filter { it.status == "reading" }.maxByOrNull { xs[it.id]?.updatedAt.orEmpty() }?.let { b -> val k = (app.everley.lifaos.data.repository.ShelfMath.part(b, xs[b.id]) * 100).toInt(); out += Triple("book", "《${b.title}》" to if (k > 0) "讀到 $k%，下一頁在等你" else "翻開第一頁", "books/${b.id}") }
+    camps.filter { it.state != "over" && it.d("next").isNotBlank() }.minByOrNull { it.d("next") }?.takeIf { it.d("next").take(5) >= today.takeLast(5).replace("-", "/") }?.let { c -> out += Triple("dice", c.title to "下次 ${c.d("next")}", "dice/camp") }
+    if (out.isEmpty()) return
+    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) { out.take(if (prefs.energy == app.everley.lifaos.data.preferences.EnergyMode.LOW) 1 else 3).forEach { (i, t, r) -> NoteRow(i, t.first, t.second) { scope.open(r) } } }
 }
 
 @Composable

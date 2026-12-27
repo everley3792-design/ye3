@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/dice/CampMore.kt
 package app.everley.lifaos.ui.screens.dice
 
+import app.everley.lifaos.data.repository.campEnd
 import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Canvas
@@ -107,12 +108,18 @@ internal fun FoeRow(f: Foe, n: Int) {
     }
 }
 
+/** 骰桌裡要跳去別的 App 時用的 */
+internal val LocalJump = androidx.compose.runtime.staticCompositionLocalOf<(String) -> Unit> { {} }
+
 /** 戰役日誌：一條一條的事，可以自己補，最後寫成一段故事 */
 @Composable
 internal fun LogBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEntity>) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val l = vm.recs(CAMPLOG).filter { it.refId == c.id }.sortedByDescending { it.at }; var add by remember { mutableStateOf(false) }; var tale by remember { mutableStateOf("") }; var edit by remember { mutableStateOf<RecordEntity?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("記一句", { add = true }, Modifier.weight(1f), icon = "edit"); NookButton("寫成故事", { tale = storyOf(c, party.map { it.title }, l.asReversed()) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "scroll", enabled = l.isNotEmpty()) }
+        val go = LocalJump.current
+        if (c.state == "over") LifaCard(accent = p.star) { Text("這場走完了", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("${c.d("ended").replace("-", "/")} 結團，故事收在下面。"); NookButton("貼到茶話", { val t = storyOf(c, party.map { it.title }, l.asReversed()); app.everley.lifaos.ui.screens.tea.TeaShare.put("「${c.title}」走完了。\n" + t.take(400), c.images.take(1)); go("tea/compose/share") }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.SAKURA, icon = "teacup") }
+        else if (l.size >= 3) NookButton("結團，把故事收好", { val t = storyOf(c, party.map { it.title }, l.asReversed()); vm.exec { val n = campEnd(c.id, t); LifaMessenger.banner(if (n > 0) "故事收好了，也寫進 $n 個角色的經歷" else "故事收好了", c.title, "crown") }; SoundFx.play(Cue.FANFARE) }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "crown")
         if (l.isEmpty()) EmptyState("還沒有紀錄。遇到怪物、找到線索、玩完一場，會自己記進來。", icon = "scroll")
         l.groupBy { it.at.take(10) }.forEach { (d, x) -> LifaCard { Text(d.replace("-", "/"), style = MaterialTheme.typography.labelLarge, color = p.ink2); x.asReversed().forEach { r -> Row(Modifier.fillMaxWidth().clickable { edit = r }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon(r.tag.ifBlank { "scroll" }, null, size = 20.dp); Text(r.title, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(start = 10.dp)) } } } }
         val old = vm.recs("trpg_story").filter { it.refId == c.id }.sortedByDescending { it.at }; old.forEach { s -> LifaCard(accent = p.sakura, onClick = { tale = s.body }) { Text(s.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Text(s.body, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 3, overflow = TextOverflow.Ellipsis) } }

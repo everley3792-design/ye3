@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/island/RoomScreen.kt
 package app.everley.lifaos.ui.screens.island
 
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -265,11 +266,12 @@ private fun Piece(it0: RoomItemEntity, width: Float, aspect: Float, w: Float, h:
     var pos by remember(it0.id, it0.x, it0.y) { mutableStateOf(Offset(it0.x.toFloat(), it0.y.toFloat())) }
     var dragging by remember { mutableStateOf(false) }
     val latest by rememberUpdatedState(it0)
+    val hop = remember { androidx.compose.animation.core.Animatable(0f) }; val co = androidx.compose.runtime.rememberCoroutineScope()
     Box(
         Modifier
             .offset { IntOffset((pos.x * w - pw / 2).roundToInt(), (pos.y * h - ph).roundToInt()) }
             .size(with(density) { pw.toDp() }, with(density) { ph.toDp() })
-            .graphicsLayer { scaleX = if (it0.flip) -1f else 1f; val s = if (dragging) 1.08f else 1f; scaleX *= s; scaleY = s }
+            .graphicsLayer { scaleX = if (it0.flip) -1f else 1f; val s = if (dragging) 1.08f else 1f; scaleX *= s * (1f + hop.value * 0.06f); scaleY = s * (1f - hop.value * 0.05f); translationY = -hop.value * 9f }
             .then(if (selected) Modifier.border(3.dp, p.sel, RoundedCornerShape(12.dp)) else Modifier)
             .then(
                 if (edit) Modifier.pointerInput(it0.id, w, h) {
@@ -282,7 +284,7 @@ private fun Piece(it0: RoomItemEntity, width: Float, aspect: Float, w: Float, h:
                         val dx = if (latest.flip) -amt.x else amt.x
                         pos = Offset((pos.x + dx / w).coerceIn(0.04f, 0.96f), (pos.y + amt.y / h).coerceIn(ph / h * 0.7f, 1.0f))
                     }
-                }.pointerInput(it0.id) { detectTapGestures { onSelect(latest.id) } } else Modifier,
+                }.pointerInput(it0.id) { detectTapGestures { onSelect(latest.id) } } else Modifier.pointerInput(it0.id) { detectTapGestures { SoundFx.play(if (latest.id.contains("lamp")) Cue.LAMP_ON else if (latest.id.contains("plant") || latest.id.contains("flower")) Cue.SPRINKLE else Cue.DROP, gain = 0.6f); co.launch { hop.snapTo(1f); hop.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.28f, stiffness = 420f)) } } },
             ),
     ) { art() }
 }

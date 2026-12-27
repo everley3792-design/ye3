@@ -73,11 +73,11 @@ private const val HAVE = "have"
 /** 櫥窗上面的條紋遮雨棚：進門的時候輕輕晃一下。 */
 @Composable
 private fun Awning(c: Color, modifier: Modifier = Modifier) {
-    val sway = remember { Animatable(1f) }
+    val sway = remember { Animatable(1f) }; var poke by remember { mutableStateOf(0) }
     val calm = !LifaTheme.motion.enabled
-    LaunchedEffect(c) { if (!calm) { sway.snapTo(1f); sway.animateTo(0f, spring(dampingRatio = 0.22f, stiffness = 90f)) } else sway.snapTo(0f) }
+    LaunchedEffect(c, poke) { if (!calm) { sway.snapTo(1f); sway.animateTo(0f, spring(dampingRatio = 0.22f, stiffness = 90f)) } else sway.snapTo(0f) }
     val p = LifaTheme.colors
-    Canvas(modifier) {
+    Canvas(modifier.clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, onClickLabel = "碰一下遮雨棚") { poke++; SoundFx.play(Cue.DOOR, gain = 0.6f) }) {
         val n = 9; val w = size.width / n; val h = size.height
         for (i in 0 until n) {
             val col = if (i % 2 == 0) c else p.surface
@@ -262,7 +262,7 @@ private fun Product(x: ShopItemEntity, tone: Color, pinned: Boolean, ready: Bool
     val p = LifaTheme.colors
     var at by remember { mutableStateOf(Offset.Zero) }
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val menu = listOf(QuickItem(if (pinned) "從願望拿下來" else "放進願望", "pin", p.star, onPin), QuickItem("跟另一樣比比看", "scale", p.ice, onVersus), QuickItem("改價錢或說明", "edit", p.leaf, onEdit))
+    val menu = listOf(QuickItem("打開看說明和存錢進度", "search", p.mint, onLook), QuickItem(if (pinned) "從願望拿下來" else "放進願望", "pin", p.star, onPin), QuickItem("跟另一樣比比看", "scale", p.ice, onVersus), QuickItem("改價錢或說明", "edit", p.leaf, onEdit))
     val q = rememberQuick(x.title, menu)
     Column(
         Modifier.fillMaxWidth().quickDraw(q).quickTouch(q).squish(source, 0.96f).clip(RoundedCornerShape(24.dp)).clickable(source, null, role = Role.Button, onClickLabel = "看這一樣", onClick = onLook)

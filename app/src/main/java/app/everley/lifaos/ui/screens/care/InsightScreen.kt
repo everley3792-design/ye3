@@ -84,7 +84,7 @@ private fun InsightBody(scope: AppScope) {
         if (b.finds.isEmpty()) item(key = "none") { EmptyState(if (!b.on) "分析關著。想看的時候在下面打開。" else if (seen < Insight.NEED) "現在有 $seen 天的紀錄。滿 ${Insight.NEED} 天之後，這裡會開始有東西。\n不用每天記，也不用補。" else "目前沒有特別明顯的規律。沒有也是一種答案，表示你的日子不太被單一件事牽著走。", icon = "chart") }
         else {
             item(key = "sides") { ChoiceChipRow(listOf(ChipOption("all", "全部", count = b.finds.size)) + Side1.entries.filter { s -> b.finds.any { it.side == s } }.map { s -> ChipOption(s.name, s.label, s.icon, b.finds.count { it.side == s }) }, side, { side = it }) }
-            b.finds.filter { side == "all" || it.side.name == side }.forEach { f -> item(key = "f_" + f.id) { FindCard(f, { days = f.text to f.days }, if (f.route.isBlank()) null else ({ scope.open(f.route) })) } }
+            b.finds.filter { side == "all" || it.side.name == side }.forEach { f -> item(key = "f_" + f.id) { FindCard(f, { days = f.text to f.days }, ({ scope.open(f.route.ifBlank { when (f.side) { Side1.MIND -> "sanctuary"; Side1.BODY -> "body"; Side1.STUDY -> "academy"; Side1.PEOPLE -> "people"; Side1.LIFE -> "today"; Side1.MAKE -> "atelier"; Side1.SPIRIT -> "witch" } }) })) } }
         }
         item(key = "maph") { SectionHeader("最近三十天") }
         item(key = "map") { LifaCard { DeedMap(b, { day = it }); Hint("一格是一天，點一下看那天的事件簿。空著的日子就是空著，沒有別的意思。", Modifier.padding(top = 8.dp)) } }
@@ -119,6 +119,7 @@ private fun FindCard(f: Finding, onDays: () -> Unit, onGo: (() -> Unit)?) {
     LifaCard(onClick = if (f.days.isEmpty()) null else onDays) {
         Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(CircleShape).background(p.mix(c, 0.3f)), contentAlignment = Alignment.Center) { LifaIcon(f.side.icon, null, size = 20.dp, tint = p.inkOf(c)) }; Text(f.side.label, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 10.dp)); if (f.days.isNotEmpty()) Text("看是哪幾天", style = MaterialTheme.typography.labelMedium, color = p.ink3) }
         Text(f.text, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 8.dp))
+        if (f.tip.isBlank() && onGo != null) NookButton("去看看", onGo, Modifier.padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "chev", small = true)
         if (f.tip.isNotBlank()) Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface2).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("bulb", null, size = 18.dp, tint = p.orange); Text(f.tip, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.weight(1f).padding(start = 8.dp)); if (onGo != null) NookButton("去看看", onGo, kind = ButtonKind.GHOST, small = true) }
     }
 }

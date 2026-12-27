@@ -103,6 +103,9 @@ private fun Player(vm: LifaViewModel, l: List<Line>, rec: Map<String, RecordEnti
     LaunchedEffect(Unit) { if (noise != NoiseKind.OFF) vm.setNoise(noise); HerVoice.open(ctx) }
     LaunchedEffect(run) { var t = android.os.SystemClock.elapsedRealtime(); while (run) { delay(500); val n = android.os.SystemClock.elapsedRealtime(); ms += n - t; t = n; if (ms >= all) { end(); break } } }
     LaunchedEffect(run, i) { if (!run) return@LaunchedEffect; delay(900); val x = order[i % order.size]; val soft = if (fade) (1f - part * 0.8f) else 1f; val t = AffirmBook.person(x.text, who, name); val clip = rec[x.id]?.body.orEmpty(); when { voice == "mute" -> delay(2200L + t.length * 160L); voice == "mine" && clip.isNotBlank() -> HerVoice.say(ctx, t, clip, soft); else -> HerVoice.say(ctx, t, soft = soft) }; heard++; delay((gap * 1000 * (if (fade) 1 + part else 1f)).toLong()); i++ }
+    // 鎖屏、耳機和通知欄也能暫停、下一句
+    LaunchedEffect(run, i) { app.everley.lifaos.worker.NowPlay.show(ctx, app.everley.lifaos.worker.NowPlay.Card(AffirmBook.person(order[i % order.size].text, who, name), "肯定語", run, "affirm", { run = !run; if (!run) HerVoice.stop() }, { HerVoice.stop(); i++ }, { HerVoice.stop(); if (i > 0) i-- }) { end() }) }
+    DisposableEffect(Unit) { onDispose { app.everley.lifaos.worker.NowPlay.stop(ctx) } }
     DisposableEffect(Unit) { val w = (ctx as? android.app.Activity)?.window; w?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); onDispose { w?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); HerVoice.stop() } }
     Dialog({ end() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) { BarsTone(true); HoldPopups(); val live = LifaTheme.motion.enabled
         val inf = rememberInfiniteTransition(label = "breath"); val b by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(4600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b"); val br = if (live) b else 0.5f

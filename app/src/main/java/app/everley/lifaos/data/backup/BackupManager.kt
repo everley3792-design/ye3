@@ -95,6 +95,18 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         return importText(text, replace = true)
     }
 
+    class Trial(val tables: Int, val rows: Int, val want: Int, val pics: Int, val bad: List<String>) { val ok: Boolean get() = bad.isEmpty() && rows == want }
+    /** 試著還原：把現在的資料匯出來，倒進記憶體裡的一個空資料庫，數數看有沒有少。原本的資料完全不動。 */
+    suspend fun tryRestore(): Trial = withContext(Dispatchers.Default) {
+        val text = exportJson(); val root = LifaJson.parseToJsonElement(text).jsonObject; val want = root["tables"]!!.jsonObject.values.sumOf { (it as? kotlinx.serialization.json.JsonArray)?.size ?: 0 }
+        val mem = androidx.room.Room.inMemoryDatabaseBuilder(context, app.everley.lifaos.data.local.LifaDatabase::class.java).build()
+        try {
+            val r = BackupManager(context, LifaRepository(mem, repo.prefs)).importNative(root, true)
+            val got = LifaRepository(mem, repo.prefs).tables.sumOf { (it.exportJson() as? kotlinx.serialization.json.JsonArray)?.size ?: 0 }
+            Trial(r.tables, got, want, picDir.listFiles().orEmpty().count { it.name in text }, r.skipped)
+        } finally { mem.close() }
+    }
+
     private val picDir get() = java.io.File(context.filesDir, "pics").apply { mkdirs() }
     private val voiceDir get() = java.io.File(context.filesDir, "voice").apply { mkdirs() }
 

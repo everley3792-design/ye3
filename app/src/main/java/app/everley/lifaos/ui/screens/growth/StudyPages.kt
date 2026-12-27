@@ -61,12 +61,13 @@ private fun LifaViewModel.did(what: String, id: String, xp: Int) { exec { save(R
 /** 閱讀：分級短文，點哪個字查哪個字 */
 @Composable
 fun ReadPage(vm: LifaViewModel, tabs: @Composable () -> Unit, first: String = "") {
-    val p = LifaTheme.colors; val ctx = LocalContext.current; val l = EnglishPack.pack.reads; val done = vm.recs(DONE).filter { it.tag == "read" }.map { it.title }.toSet(); val cards = vm.rows("vocab") { it.vocabCardDao().observeAll() }.map { it.word.lowercase() }.toSet()
+    val p = LifaTheme.colors; val ctx = LocalContext.current; val known = vm.rows("vocab") { it.vocabCardDao().observeAll() }.count { it.box >= 3 }; val gift = if (app.everley.lifaos.data.repository.Joins.on("words_read")) (known / 10).coerceAtMost(EnglishPack.bonus.size) else EnglishPack.bonus.size; val l = EnglishPack.pack.reads + EnglishPack.bonus.take(gift); val done = vm.recs(DONE).filter { it.tag == "read" }.map { it.title }.toSet(); val cards = vm.rows("vocab") { it.vocabCardDao().observeAll() }.map { it.word.lowercase() }.toSet()
     var i by rememberSaveable { mutableIntStateOf(l.indexOfFirst { it.title == first }) }; val learn = learningWords(vm); var w by remember { mutableStateOf<Pair<String, String>?>(null) }; val r = l.getOrNull(i); val reading by Speak.at.collectAsStateWithLifecycle()
     ScreenList {
         item(key = "tabs") { tabs() }
         if (r == null) {
             item(key = "hint") { Hint("先整篇讀過去，不懂的字先猜，第二次再點開查。有你正在學的字的排在前面。") }
+            if (gift < EnglishPack.bonus.size) item(key = "gift") { ListRow("再背熟 ${10 - known % 10} 個字，多一篇新的", subtitle = "背熟了 $known 個字，打開了 $gift／${EnglishPack.bonus.size} 篇", icon = "gift") }
             l.withIndex().sortedByDescending { (_, x) -> (if (x.title in done) -100 else 0) + app.everley.lifaos.data.content.EnglishRoute.shared(x.text, learn).size }.forEach { (k, x) -> item(key = "r$k") { val sh = app.everley.lifaos.data.content.EnglishRoute.shared(x.text, learn); ListRow(x.title, subtitle = "${x.level}・${x.words} 字" + if (sh.isNotEmpty()) "・有 ${sh.take(3).joinToString("、")}" else "・約 ${(x.words / 120 + 1)} 分鐘", icon = if (x.title in done) "check" else "book", iconTint = if (x.title in done) p.leaf else p.ice, onClick = { SoundFx.play(Cue.PAGE); i = k }) } }
         } else {
             item(key = "top") { Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "回到清單", { Speak.stop(); i = -1 }, size = 46.dp); Text(r.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 12.dp)); IconCircleButton(if (reading >= 0) "stop" else "sound", "整篇唸給我聽", { if (reading >= 0) Speak.stop() else Speak.read(ctx, sentences(r.text), 0.88f) {} }, size = 46.dp) } }

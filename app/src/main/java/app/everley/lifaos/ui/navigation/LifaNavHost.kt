@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/navigation/LifaNavHost.kt
 package app.everley.lifaos.ui.navigation
 
+import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.ui.components.SegTabs
 import app.everley.lifaos.ui.components.ChipOption
 import app.everley.lifaos.audio.SoundFx
@@ -238,6 +239,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                                     HubScreen(vm, hubId, tab, openApp, fold, onHome = goHome, onBack = back, onSeek = { seek = true }, onShown = { currentApp = it })
                                 }
                             }
+                            if (!full) TodayPill(hidden = !inApp || currentApp == "today") { openApp("today") }
                             if (!full) TimerMiniPill(vm, hidden = currentHub != null && currentApp == "timers", onOpen = { openApp("timers") })
                             if (!full && !wide) GuideBar(
                                 inApp = inApp,
@@ -382,6 +384,17 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
         ThumbHost(Modifier.align(Alignment.BottomEnd))
         }
     }
+}
+
+/** 從「今天」點出去做的那一趟：做完一按就回去接下一件 */
+object TodayTrip { var left by mutableStateOf(-1); fun go(n: Int) { left = n } }
+@Composable
+private fun TodayPill(hidden: Boolean, onOpen: () -> Unit) {
+    val n = TodayTrip.left; var away by remember { mutableStateOf(false) }
+    LaunchedEffect(hidden, n) { if (n >= 0) { if (!hidden) away = true else if (away) { kotlinx.coroutines.delay(400); away = false; TodayTrip.left = -1 } } }
+    if (n < 0 || hidden) return
+    val p = LifaTheme.colors
+    Row(Modifier.padding(start = 14.dp, top = 4.dp).clip(RoundedCornerShape(50)).background(p.mix(p.star, 0.55f)).clickable(role = Role.Button) { SoundFx.play(Cue.BACK); TodayTrip.left = -1; onOpen() }.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("sun", null, size = 18.dp); Spacer(Modifier.width(7.dp)); Text(if (n > 1) "做完了就回到今天，還有 ${n - 1} 件" else "做完了就回到今天", style = MaterialTheme.typography.labelLarge, color = p.ink) }
 }
 
 /** 計時中、但不在計時器畫面時，膠囊列上方顯示剩餘時間；點一下回到計時器。 */

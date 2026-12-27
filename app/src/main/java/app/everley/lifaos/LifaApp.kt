@@ -36,7 +36,8 @@ class LifaApp : Application() {
         app.everley.lifaos.data.content.WitchBook.source = { assets.open("witch.txt").bufferedReader().use { it.readText() } }
         app.everley.lifaos.data.content.EnglishPack.source = { listOf("english.txt", "english2.txt").joinToString("\n") { n -> assets.open(n).bufferedReader().use { it.readText() } } }
         app.everley.lifaos.data.content.Academy.source = { n -> assets.open("academy/$n.txt").bufferedReader().use { it.readText() } }; app.everley.lifaos.data.content.Mock.source = { assets.open("academy/mock.txt").bufferedReader().use { it.readText() } }
-        app.everley.lifaos.ui.i18n.Lang.init(this)
+        app.everley.lifaos.ui.i18n.Lang.init(this); app.everley.lifaos.data.repository.Joins.init(this)
+        app.everley.lifaos.data.content.EnglishPack.extra = { assets.open("english3.txt").bufferedReader().use { it.readText() } }
         container = AppContainer(this)
         LifaNotifications.ensureChannels(this)
         container.appScope.launch {

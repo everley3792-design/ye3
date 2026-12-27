@@ -52,6 +52,7 @@ suspend fun LifaRepository.attend(ref: String): Gain? {
 
 /** 今天的課，排進「今天」。沒註冊、請假、放假就沒有。 */
 suspend fun LifaRepository.campusToday(d: LocalDate): List<DayItem> {
+    if (!Joins.on("class_today")) return emptyList()
     val dao = db.recordDao(); val me = dao.getById(Ac.ME) ?: return emptyList()
     if (!Ac.joined(me) || me.d("today") == "0" || dao.getById("acs_$d") != null) return emptyList()
     val done = dao.getKind(Ac.ATTEND).filter { it.state == "done" }.map { it.id }.toSet(); val lessons = dao.getKind(Ac.LESSON)
