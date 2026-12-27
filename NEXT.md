@@ -2,7 +2,7 @@
 分支 v150 是完整原始碼，**已經編譯、打包、在電腦上測過**（沒有真的手機也沒有模擬器）。計畫文件的六版（15.1、16.0、16.1、16.2、16.3、17.0）都在裡面。
 - 打包：`gradle assembleRelease`（Gradle 9.3.1、JDK 21、SDK 37、簽章是專案裡的 debug keystore，跟 14.4.3、15.0.0 同一把，可以直接蓋過去裝）。`res/font` 的兩個字型不在 git 裡，CI 會自己抓。
 - 測試：`SHOTS=… OLDDATA=… gradle :app:testDebugUnitTest --tests '*WalkTest*'`（每一頁）、`'*EnglishTest*'`（英文模式每一頁，沒翻到的字寫進 en/han.txt）、`'*CampusTest*'`（學院）、`'*TeaEnTest*'`（英文打字、小心的字）、`'*DoTest.use*'`、`'*DoTest.touch*'`、`'*DoTest.look*'`、`'*UpgradeTest*'`（14.4.3 的資料升級）。一次跑一個。
-- versionCode 36／18.4.0，資料庫 7（沒有改，新東西都在 records）。
+- versionCode 37／18.5.0，資料庫 7（沒有改，新東西都在 records）。
 - 18 的測試：`Next17Test`（接線、售設、資料夾）、`TalkTest`＋`Next18Test`（私訊）、`InsightTest`（自由發問、預測）、`WorkTest`（案件、經營、貼文、三十天、連接中心）、`SchoolTest`（一節課、題庫、課綱、成績單）、`HutTest`（魔女小屋）、`LinkTest`（交接包、待回、日曆橋、拼貼、排程）。
 - GitHub Actions 額度用完的時候 CI 不會跑；額度回來可以推 `lifa-os-native`（提交訊息加 `[smoke:v150]`）。
 
@@ -19,3 +19,10 @@
 - 小屋：`HutRoom`（盧恩袋、撒石頭、占星骰、安全線）、`content/HutBook`。
 - 手機：`LinksScreen`＋`LinkSheets`（連接中心、日曆橋、交接包）、`Reminders.digests`（早晚合成一則）。
 沒有在真的帳號上試過的：Threads／IG 發文與抓數據、Gemini 模式、日曆橋寫入、語音轉文字。
+
+## 18.5 改了什麼
+- 長按選字：`growth/Look.kt`（`WordLook.unit` 找手指底下的字；`HoldText` 是可以按住查字的一般文字；`LookHost` 掛在 NavHost 最外層）。閱讀器不再左右對齊：對齊後 `StaticLayout` 算的字位置會偏掉，按這個字會選到旁邊。
+- `Dict`：片語用底線存檔，`tries` 還原第一個字，中英文一起問。
+- 日曆：`Agenda.build` 多了待辦、貼文、結標、決算日；`Agenda.bands` 把作息墊在日、週底下（圖層 `DAILY`）。`Agenda.moved` 讓待辦和貼文可以直接拖。
+- `fullDay()`：第一次開 18.5 把作息排到第三階段，只做一次。第三階段 17:00 下班、17:00–17:30 留白。
+- 測試：`Next185Test`。

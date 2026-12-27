@@ -3,6 +3,8 @@ package app.everley.lifaos.net
 
 import android.content.Context
 import app.everley.lifaos.data.content.EnglishPack
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.*
 import java.io.File
 import java.net.URLEncoder
@@ -12,7 +14,7 @@ class Sense(val pos: String, val def: String, val ex: String)
 class WordInfo(val word: String, val phon: String, val uk: String, val us: String, val senses: List<Sense>, val syn: List<String>, val ant: List<String>, val zh: String)
 
 object Dict {
-    private fun f(c: Context, w: String) = File(File(c.filesDir, "dict").apply { mkdirs() }, w.filter { it.isLetter() || it == '-' }.take(40) + ".json")
+    private fun f(c: Context, w: String) = File(File(c.filesDir, "dict").apply { mkdirs() }, w.trim().replace(Regex("\\s+"), "_").filter { it.isLetter() || it == '-' || it == '_' }.take(40) + ".json")
     fun cambridge(w: String) = "https://dictionary.cambridge.org/dictionary/english-chinese-traditional/" + URLEncoder.encode(w.trim().lowercase().replace(' ', '-'), "UTF-8")
     private fun JsonElement?.s() = (this as? JsonPrimitive)?.contentOrNull.orEmpty()
     private fun JsonElement?.l() = (this as? JsonArray).orEmpty()
@@ -29,13 +31,20 @@ object Dict {
             me.flatMap { m -> m["synonyms"].l().map { it.s() } + m["definitions"].l().flatMap { it.jsonObject["synonyms"].l().map { s -> s.s() } } }.filter { clean(it) && !it.equals(a[0]["word"].s(), true) }.distinct().take(8), me.flatMap { m -> m["antonyms"].l().map { it.s() } }.filter { clean(it) }.distinct().take(6), zh)
     }.getOrNull()
 
+    /** 片語的後半：take off、look after 這種，查字的時候順便問要不要一起查 */
+    private val AFTER = setOf("off", "in", "out", "up", "down", "on", "over", "away", "back", "through", "into", "along", "around", "about", "after", "for", "to", "with", "by", "across", "apart", "forward", "together", "of", "at", "from")
+    fun phrase(word: String, rest: String): String { val n = rest.trimStart(' ').takeWhile { it.isLetter() }.lowercase(); return if (rest.startsWith(" ") && n in AFTER && word.none { it == ' ' }) "${word.lowercase()} $n" else "" }
+    /** 變化形還原成原形；片語只還原第一個字（took off → take off） */
+    fun tries(word: String): List<String> { val w = word.trim().lowercase().replace(Regex("\\s+"), " "); if (' ' !in w) return EnglishPack.bases(w); val r = w.substringAfter(' '); return (listOf(w) + EnglishPack.bases(w.substringBefore(' ')).map { "$it $r" }).distinct() }
+
     suspend fun look(c: Context, word: String): WordInfo? {
-        val tries = EnglishPack.bases(word)
+        val tries = tries(word)
         val own = EnglishPack.pack.words.firstOrNull { it.word in tries }
-        for (t in tries) { val x = f(c, t); if (x.exists()) runCatching { val o = Json.parseToJsonElement(x.readText()).jsonObject; parse(o["en"].s(), o["zh"].s()) }.getOrNull()?.let { return it } }
+        for (t in tries) { val x = f(c, t); if (x.exists()) runCatching { val o = Json.parseToJsonElement(x.readText()).jsonObject; parse(o["en"].s(), o["zh"].s()) }.getOrNull()?.takeIf { it.word.any { ch -> ch == ' ' } == t.any { ch -> ch == ' ' } }?.let { return it } }
         if (Online.on(c, Wire.DICT) && Online.connected(c)) for (t in tries.take(4)) {
-            val raw = Online.get("https://api.dictionaryapi.dev/api/v2/entries/en/" + URLEncoder.encode(t, "UTF-8")) ?: continue
-            val zh = own?.zh ?: zh(t); val i = parse(raw, zh) ?: continue
+            // 英文和中文一起問，不用等完一個再問一個
+            val (raw, zh) = coroutineScope { val z = async { own?.zh ?: zh(t) }; val r = Online.get("https://api.dictionaryapi.dev/api/v2/entries/en/" + URLEncoder.encode(t, "UTF-8").replace("+", "%20")); if (r == null) { z.cancel(); null to "" } else r to z.await() }
+            val i = parse(raw ?: continue, zh) ?: continue
             runCatching { f(c, t).writeText(buildJsonObject { put("en", raw); put("zh", zh) }.toString()) }; return i
         }
         return own?.let { WordInfo(it.word, "", "", "", listOf(Sense(it.pos, it.zh, it.line)), emptyList(), emptyList(), it.zh) }

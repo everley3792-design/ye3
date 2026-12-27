@@ -14,8 +14,8 @@ android {
         applicationId = "app.everley.lifaos"
         minSdk = 24
         targetSdk = 36
-        versionCode = 36
-        versionName = "18.4.0"
+        versionCode = 37
+        versionName = "18.5.0"
         vectorDrawables { useSupportLibrary = true }
     }
 

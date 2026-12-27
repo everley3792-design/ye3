@@ -11,7 +11,7 @@ object Rhythm {
     val stages = listOf(
         Stage(1, "第一階段", 4, 2, 9 * 60 + 30, 14 * 60 + 30, "先把上午和兩節課站穩"),
         Stage(2, "第二階段", 6, 3, 9 * 60 + 30, 16 * 60 + 30, "加上營業時段，課到九點"),
-        Stage(3, "第三階段", 8, 4, 9 * 60, 17 * 60 + 30, "完整的一天"),
+        Stage(3, "第三階段", 8, 4, 9 * 60, 17 * 60, "完整的一天，五點下班後留半小時空白"),
     )
     fun stage(n: Int): Stage = stages[(n - 1).coerceIn(0, 2)]
 
@@ -37,7 +37,8 @@ object Rhythm {
             if (s.n >= 2) o += Block(h(14, 30), h(16), "open", "營業時段：貼文、回覆、結標、收款", "flag", "work", "atelier/launch", "時間到就關訊息", 25 to 5, "biz")
         }
         o += Block(h(16), h(16, 30), "lunch", "午餐", "rice", "eat", "food", "16:45 前吃完")
-        if (work && !low && s.n >= 2) o += Block(h(16, 30), if (s.n == 3) h(17, 30) else h(16, 45), "wrap", "收尾：圖鑑、備份、記帳", "folder", "work", "atelier", if (s.n == 3) "" else "十五分鐘就好", if (s.n == 3) 25 to 5 else null, "biz")
+        if (work && !low && s.n >= 2) o += Block(h(16, 30), if (s.n == 3) h(17) else h(16, 45), "wrap", "收尾：圖鑑、備份、記帳", "folder", "work", "atelier", if (s.n == 3) "半小時就好" else "十五分鐘就好", if (s.n == 3) 25 to 5 else null, "biz")
+        if (work && !low && s.n == 3) o += Block(h(17), h(17, 30), "blank", "留白：什麼都不用做", "cup", "rest")
         o += Block(h(17, 30), h(17, 45), "bun_pm", "兔子放風", "rabbit", "care", "pets/today", "洗澡日順便洗澡")
         if (classes.isNotEmpty()) {
             o += Block(h(17, 45), classes.first().from, "bell", "預備鈴：開書包", "bell", "class", "academy")
@@ -49,6 +50,9 @@ object Rhythm {
         o += Block(h(23, 30), h(24), "sleep", "熄燈", "sleep", "rest", "sats")
         return o.sortedBy { it.from }
     }
+
+    /** 格子小的時候用的短名字 */
+    fun short(b: Block): String = when (b.id) { "walk" -> "散步"; "open" -> "營業"; "bed" -> "睡前"; else -> b.zh.split('：', '、').first() }
 
     /** 現在在哪一段；兩段中間的空檔是 null */
     fun now(l: List<Block>, m: Int): Block? = l.lastOrNull { m in it.from until it.to }

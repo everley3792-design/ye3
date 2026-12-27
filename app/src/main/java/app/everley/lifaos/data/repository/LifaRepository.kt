@@ -120,6 +120,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
     suspend fun bootstrap(): RolloverReport {
         EverleySeed.seedIfEmpty(db)
         EverleySeed.ensureCoreRows(db)
+        fullDay()
         return rollover()
     }
 

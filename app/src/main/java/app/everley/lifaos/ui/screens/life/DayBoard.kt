@@ -48,6 +48,10 @@ import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Haptics
 import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.data.local.entity.CalendarEventEntity
+import app.everley.lifaos.data.content.Rhythm
+import app.everley.lifaos.data.repository.Agenda
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.unit.sp
 import app.everley.lifaos.ui.components.ButtonKind
 import app.everley.lifaos.ui.components.IconCircleButton
 import app.everley.lifaos.ui.components.LifaCard
@@ -60,7 +64,7 @@ import app.everley.lifaos.util.TimeUtil
 import java.time.LocalDate
 import java.time.LocalTime
 
-private val HOUR = 56.dp
+private val HOUR = 64.dp
 private fun mins(s: String): Int? = runCatching { LocalTime.parse(s.trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }
 internal fun hm(m: Int): String = "%02d:%02d".format((m / 60).coerceIn(0, 23), m % 60)
 
@@ -81,11 +85,11 @@ private fun layout(list: List<CalendarEventEntity>): List<Slot> {
 }
 
 /**
- * 一天：每件事放在它的時間上。按住一件往上往下拖，就改時間（十五分鐘一格）；按住空白的地方，就在那個時間加一件。
+ * 一天：左邊一條是作息，右邊是行程。點空白的地方，就在那個時間加一件；按住一件往上往下拖，就改時間（十五分鐘一格）。
  */
 @Composable
 internal fun DayBoard(
-    day: LocalDate, list: List<CalendarEventEntity>, pets: Map<String, String>, onShift: (Long) -> Unit, onNew: (String) -> Unit,
+    day: LocalDate, list: List<CalendarEventEntity>, bands: List<Rhythm.Block>, onBand: (Rhythm.Block) -> Unit, pets: Map<String, String>, onShift: (Long) -> Unit, onNew: (String) -> Unit,
     onMove: (CalendarEventEntity, String, String) -> Unit, onEdit: (CalendarEventEntity) -> Unit,
 ) {
     val p = LifaTheme.colors
@@ -93,8 +97,10 @@ internal fun DayBoard(
     val slots = remember(list) { layout(list.filter { it.time.isNotBlank() && !it.allDay }) }
     val allDay = list.filter { it.time.isBlank() || it.allDay }
     val now = LocalTime.now().let { it.hour * 60 + it.minute }.takeIf { day == TimeUtil.today() }
-    val from = minOf(8, slots.minOfOrNull { it.from / 60 } ?: 8, (now ?: 1440) / 60)
-    val to = maxOf(22, slots.maxOfOrNull { (it.to + 59) / 60 } ?: 22).coerceAtMost(24)
+    // 半夜沒有事的時候先收起來，點一下就看得到 0 點開始的整天
+    var early by rememberSaveable { mutableStateOf(false) }
+    val from = if (early) 0 else minOf(7, slots.minOfOrNull { it.from / 60 } ?: 7)
+    val to = 24
     val px = with(LocalDensity.current) { HOUR.toPx() } / 60f
     val add by rememberUpdatedState(onNew)
     var swipe by remember { mutableFloatStateOf(0f) }; val shift by rememberUpdatedState(onShift)
@@ -110,18 +116,24 @@ internal fun DayBoard(
                 Hint(listOf("整天", pets[e.petId].orEmpty(), e.note).filter { it.isNotBlank() }.joinToString("・"))
             }
         }
-        Hint("按住一件事拖著改時間，拉底下的小把手改長短；按住空白的地方加一件；左右滑換天。", Modifier.padding(top = 8.dp, start = 4.dp))
+        if (from > 0 || early) Text(if (early) "收起半夜" else if (now != null && now < from * 60) "現在 ${hm(now)}，看 0 點到 $from 點" else "看 0 點到 $from 點", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(p.surface2).clickable(role = Role.Button) { early = !early }.padding(horizontal = 14.dp, vertical = 8.dp))
         BoxWithConstraints(
             Modifier.fillMaxWidth().padding(top = 8.dp).height(HOUR * (to - from) + 14.dp).pointerInput(from) {
-                detectTapGestures(onLongPress = { o -> Haptics.tick(ctx); SoundFx.play(Cue.HOLD); add(hm(((o.y / px / 15).toInt() * 15 + from * 60).coerceIn(0, 1425))) })
+                fun put(o: androidx.compose.ui.geometry.Offset) { Haptics.tick(ctx); SoundFx.play(Cue.HOLD); add(hm(((o.y / px / 15).toInt() * 15 + from * 60).coerceIn(0, 1425))) }
+                detectTapGestures(onTap = ::put, onLongPress = ::put)
             },
         ) {
-            val left = 50.dp
+            val strip = if (bands.isEmpty()) 0.dp else 92.dp
+            val left = 46.dp + strip
             val wide = maxWidth - left
             for (h in from..to) {
                 Text(if (h == 24 || now != null && kotlin.math.abs(now - h * 60) < 18) "" else "%02d:00".format(h), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.offset(y = HOUR * (h - from)).width(46.dp))
-                Box(Modifier.offset(left, HOUR * (h - from) + 7.dp).width(wide).height(1.5.dp).background(p.line2))
+                Box(Modifier.offset(46.dp, HOUR * (h - from) + 7.dp).width(wide + strip).height(1.5.dp).background(p.line2))
             }
+            // 作息：現在這一段會亮起來，做過的淡掉
+            bands.filter { it.to > from * 60 }.forEach { b -> val a = maxOf(b.from, from * 60); val on = now != null && now in b.from until b.to; val c = hexColor(Agenda.tone(b.kind))
+                Row(Modifier.offset(46.dp, HOUR * (a - from * 60) / 60 + 7.dp).width(strip - 4.dp).height(HOUR * (b.to - a) / 60 - 2.dp).clip(RoundedCornerShape(if (b.to - a < 25) 7.dp else 12.dp)).background(p.mix(c, if (on) 0.5f else if (now != null && b.to <= now) 0.12f else 0.26f)).clickable(role = Role.Button) { onBand(b) }.semantics { contentDescription = "${hm(b.from)} ${b.zh}" }.padding(horizontal = 7.dp), verticalAlignment = if (b.to - a >= 60) Alignment.Top else Alignment.CenterVertically) {
+                    Text(Rhythm.short(b), style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 14.sp), color = if (now != null && b.to <= now) p.ink3 else p.ink, maxLines = if (b.to - a >= 60) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = if (b.to - a >= 60) 7.dp else 0.dp)) } }
             slots.forEach { s ->
                 androidx.compose.runtime.key(s.e.id) {
                     var drag by remember(s.e.time) { mutableFloatStateOf(0f) }
@@ -168,11 +180,12 @@ internal fun DayBoard(
                 }
             }
             if (now != null && now in from * 60..to * 60) Row(Modifier.offset(y = HOUR * (now - from * 60) / 60 + 2.dp).zIndex(3f), verticalAlignment = Alignment.CenterVertically) {
-                Text(hm(now), style = MaterialTheme.typography.labelSmall, color = p.coral, modifier = Modifier.background(p.surface).width(46.dp))
-                Box(Modifier.width(wide + 4.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(p.coral))
+                Text(hm(now), style = MaterialTheme.typography.labelSmall, color = p.coral, modifier = Modifier.background(p.surface).width(42.dp))
+                Box(Modifier.width(wide + strip + 4.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(p.coral))
             }
         }
         Spacer(Modifier.height(4.dp))
+        Hint("點空白的地方就能加一件；按住一件事可以拖著改時間，拉底下的小把手改長短。", Modifier.padding(start = 4.dp))
         NookButton("新增這天的行程", { onNew("") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "plus")
     }
 }

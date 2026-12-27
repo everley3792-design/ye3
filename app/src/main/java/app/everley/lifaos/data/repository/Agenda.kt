@@ -16,7 +16,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** 日曆的五層，每一層都能單獨關掉。手機日曆那一層在 PhoneCal。 */
-enum class Layer(val zh: String, val icon: String, val color: String) { STUDY("學院", "school", "#6FAE9C"), WORK("工作", "desk", "#D98F3E"), LIFE("生活", "leaf", "#56BA5A"), HER("霖蘅的約", "fan", "#F2A3BE"), PHONE("手機日曆", "phone", "#8B9DF2") }
+enum class Layer(val zh: String, val icon: String, val color: String) { STUDY("學院", "school", "#6FAE9C"), WORK("工作", "desk", "#D98F3E"), LIFE("生活", "leaf", "#56BA5A"), DAILY("作息", "clock", "#4FCBD0"), HER("霖蘅的約", "fan", "#F2A3BE"), PHONE("手機日曆", "phone", "#8B9DF2") }
 
 /**
  * 一份時間表：課、考試、發售、截稿、繳費、回診，全部從各自的紀錄讀出來，不另外存一份。
@@ -38,7 +38,7 @@ object Agenda {
     )
 
     /** 用到的紀錄種類，畫面要跟著這些一起更新 */
-    val KINDS = listOf(Ac.ME, Ac.SWAP, Ac.SICK, Ac.ATTEND, Ac.LESSON, St.LAUNCH, Rec.BILL, Rec.REMIND, Rec.PAPER)
+    val KINDS = listOf(Ac.ME, Ac.SWAP, Ac.SICK, Ac.ATTEND, Ac.LESSON, St.LAUNCH, Rec.BILL, Rec.REMIND, Rec.PAPER, Rec.TODO, PLANPOST, Rec.DESIGN)
 
     fun build(from: LocalDate, to: LocalDate, recs: Map<String, List<RecordEntity>>, jobs: List<BountyEntity>): List<CalendarEventEntity> {
         fun k(s: String): List<RecordEntity> = recs[s].orEmpty()
@@ -62,8 +62,32 @@ object Agenda {
         k(Rec.REMIND).filter { it.tag == "visit" && it.state != "off" }.forEach { r -> runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.takeIf { it in from..to }?.let { d -> val m = runCatching { java.time.LocalTime.parse(r.d("times").substringBefore(',').trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }; out += ev("visit_${r.id}", Layer.LIFE, "回診：${r.title}", d, m, m?.plus(60), "remind", "#5EB9E8") } }
         // 重要的東西放在鎖後面，日曆上不寫是哪一份
         k(Rec.PAPER).forEach { r -> runCatching { LocalDate.parse(r.d("until")) }.getOrNull()?.takeIf { it in from..to }?.let { out += ev("paper_${r.id}", Layer.LIFE, "有一份重要的東西到期", it, route = "papers", color = "#C98F4E") } }
+        // 答應自己的小事：沒做完的跟著你三天，再久就回到籃子裡，不留在過去
+        val today = TimeUtil.today()
+        k(Rec.TODO).forEach { r -> val d0 = DayMath.day(r) ?: return@forEach; val done = r.state == "done"; if (!done && (r.state.isNotBlank() || d0 < today.minusDays(DayMath.KEEP_DAYS))) return@forEach
+            val d = if (done || d0 >= today) d0 else today; if (d in from..to) { val m = mins(r.d("time")); out += ev("td_${r.id}", Layer.LIFE, r.title, d, m, m?.plus(30), "today", "#56BA5A", done = done) } }
+        // 排好的貼文
+        k(PLANPOST).forEach { r -> val a = St.iso(r.at) ?: return@forEach; val d = a.toLocalDate(); if (d in from..to) { val m = a.hour * 60 + a.minute; out += ev("post_${r.id}", Layer.WORK, "貼文：${r.title}", d, m, m + 30, "atelier/plan", "#8B9DF2", note = r.tag.replace(",", "、"), done = r.state == "done") } }
+        // 單獨結標的孩子；跟著一整批發售的，上面已經有了
+        val batch = k(St.LAUNCH).map { it.refId }.filter { it.isNotBlank() }.toSet()
+        k(Rec.DESIGN).filter { it.state == "上架" && it.refId !in batch }.forEach { r -> val b = St.iso(r.d("end")) ?: return@forEach; val d = b.toLocalDate(); if (d in from..to) { val m = b.hour * 60 + b.minute; out += ev("end_${r.id}", Layer.WORK, "結標：${app.everley.lifaos.data.content.Adopt.name(r).ifBlank { "還沒取名" }}", d, m, m + 30, "atelier/sell:${r.id}", "#EF6F61") } }
+        var cd = from.withDayOfMonth(1); while (cd <= to) { val x = (0L..6L).map { cd.withDayOfMonth(cd.lengthOfMonth()).minusDays(it) }.first { closeDay(it) }; if (x in from..to) out += ev("close_$x", Layer.WORK, "決算日", x, route = "atelier/shop", color = "#C98F4E"); cd = cd.plusMonths(1) }
         return out
     }
+    private fun mins(s: String): Int? = runCatching { java.time.LocalTime.parse(s.trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }
+
+    /** 一天的作息，墊在日曆底下：上班、吃飯、兔子、散步、睡前。課已經在行程裡了，這裡不重複。[low] 只看今天的電量 */
+    fun bands(d: LocalDate, stage: Int, me: RecordEntity, swaps: List<RecordEntity>, sick: Set<String>, low: Boolean, layers: Set<Layer>): List<Rhythm.Block> =
+        Rhythm.day(stage, d.dayOfWeek.value < 6 && "off_$d" !in sick, low, Ac.day(d, me, swaps, "acs_$d" in sick, low)).filter { b -> b.kind != "class" && (if (b.kind == "work") Layer.WORK else Layer.DAILY) in layers }
+    fun tone(kind: String): String = when (kind) { "work" -> "#D98F3E"; "eat" -> "#F5A44C"; "care" -> "#4FCBD0"; else -> "#8B9DF2" }
+
+    /** 在日曆裡直接改日期或時間：小事和貼文可以；其他的回傳 false，去原本的地方改 */
+    fun moved(e: CalendarEventEntity, r: RecordEntity, to: LocalDate, time: String): RecordEntity? = when {
+        e.id.startsWith(TAG + "td_") -> r.with("day" to "$to", "time" to if (e.allDay) r.d("time") else time)
+        e.id.startsWith(TAG + "post_") -> St.iso(r.at)?.let { a -> r.copy(at = LocalDateTime.of(to, mins(time)?.let { java.time.LocalTime.of(it / 60, it % 60) } ?: a.toLocalTime()).atZone(TimeUtil.zone).toOffsetDateTime().toString()) }
+        else -> null
+    }
+    fun ref(e: CalendarEventEntity): String = e.id.removePrefix(TAG).substringAfter('_')
 
     // ── 開關 ──
     private fun sp(c: Context) = c.getSharedPreferences("lifa_layers", Context.MODE_PRIVATE)
@@ -86,6 +110,9 @@ suspend fun LifaRepository.stageSet(n: Int) = db.withTransaction {
     dao.upsert(r.with("stage" to "$n", "since" to TimeUtil.todayKey(), "on" to "1").copy(updatedAt = now))
     dao.getById(Ac.ME)?.let { dao.upsert(it.with("load" to "${Rhythm.stage(n).load}").copy(updatedAt = now)) }
 }
+
+/** 18.5：照你的決定，作息直接排到最滿（上班 8 小時、晚課 4 節）。只做一次，之後自己換階段都不會被改回來。 */
+suspend fun LifaRepository.fullDay() { val dao = db.recordDao(); val r = dao.getById(Ry.ID); if (r?.d("full") == "1") return; if (r == null || Ry.stage(r) < 3) stageSet(3); (dao.getById(Ry.ID) ?: RecordEntity(Ry.ID, "meta", at = TimeUtil.nowIso())).let { dao.upsert(it.with("full" to "1")) } }
 
 /** 今天的作息 */
 suspend fun LifaRepository.rhythmToday(now: LocalDateTime = LocalDateTime.now()): List<Rhythm.Block> {

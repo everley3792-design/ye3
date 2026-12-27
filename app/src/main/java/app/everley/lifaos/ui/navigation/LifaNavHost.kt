@@ -268,7 +268,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
             val here = LocalContext.current
             if (ring) ToolRing(RingBook.pick(ringAll, NavMemory.ring(here)), onClose = { ring = false }, onEdit = { ringEdit = true })
             if (ringEdit) RingEditor(ringAll, RingBook.pick(ringAll, NavMemory.ring(here)), onSave = { NavMemory.setRing(here, it) }) { ringEdit = false }
-            app.everley.lifaos.ui.screens.home.SayHost(vm, openApp)
+            app.everley.lifaos.ui.screens.home.SayHost(vm, openApp); app.everley.lifaos.ui.screens.growth.LookHost(vm)
             app.everley.lifaos.ui.screens.today.FillHost(vm)
             if (seek) app.everley.lifaos.ui.screens.home.HomeSearch(AppScope(vm, openApp, goHome)) { seek = false }
             app.everley.lifaos.ui.screens.home.FolderPickHost(vm)

@@ -59,6 +59,9 @@ import kotlin.math.roundToInt
 
 /** 月曆上的一條：同一件事跨幾天就畫成一條長的 */
 /** 月曆的樣子：預設用色點（一格不擠），想看標題再切換 */
+/** 上次停在日、週還是月；第一次打開是今天 */
+internal fun calView(c: android.content.Context): String = c.getSharedPreferences("lifa_cal", 0).getString("view", null) ?: "day"
+internal fun calView(c: android.content.Context, v: String) = c.getSharedPreferences("lifa_cal", 0).edit().putString("view", v).apply()
 internal fun calDots(c: android.content.Context) = c.getSharedPreferences("lifa_cal", 0).getBoolean("dots", true)
 internal fun calLook(c: android.content.Context, dots: Boolean) = c.getSharedPreferences("lifa_cal", 0).edit().putBoolean("dots", dots).apply()
 
@@ -139,10 +142,10 @@ private fun MonthPage(dots: Boolean, m: LocalDate, day: LocalDate, events: List<
 
 /** 週：七欄時間表。左右滑換週，按住一件事可以換到別天、別的時間。 */
 @Composable
-internal fun WeekBoardGrid(day: LocalDate, events: List<CalendarEventEntity>, onShift: (Long) -> Unit, onPick: (LocalDate) -> Unit, onNew: (LocalDate, String) -> Unit, onMove: (CalendarEventEntity, LocalDate, LocalDate, String, String) -> Unit, onEdit: (CalendarEventEntity) -> Unit) {
+internal fun WeekBoardGrid(day: LocalDate, events: List<CalendarEventEntity>, bands: Map<LocalDate, List<app.everley.lifaos.data.content.Rhythm.Block>>, onShift: (Long) -> Unit, onPick: (LocalDate) -> Unit, onNew: (LocalDate, String) -> Unit, onMove: (CalendarEventEntity, LocalDate, LocalDate, String, String) -> Unit, onEdit: (CalendarEventEntity) -> Unit) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val start = TimeUtil.weekStart(day); val today = TimeUtil.today(); val hour = 40.dp; val from = 7; val to = 24; val den = LocalDensity.current
     fun mins(s: String) = runCatching { java.time.LocalTime.parse(s.padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }
-    val days = (0..6).map { start.plusDays(it.toLong()) }; val all = remember(events, start) { days.map { d -> events.filter { GameMath.isDueOn(it, d) } } }
+    val days = (0..6).map { start.plusDays(it.toLong()) }; val add by rememberUpdatedState(onNew); val all = remember(events, start) { days.map { d -> events.filter { GameMath.isDueOn(it, d) } } }
     var held by remember { mutableStateOf<Pair<CalendarEventEntity, Int>?>(null) }; var pos by remember { mutableStateOf(Offset.Zero) }; var grab by remember { mutableStateOf(Offset.Zero) }; val slide = remember { Animatable(0f) }; val co = rememberCoroutineScope(); val evs by rememberUpdatedState(all); val move by rememberUpdatedState(onMove); val shift by rememberUpdatedState(onShift)
     LifaCard(padding = PaddingValues(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "上一週", { onShift(-1) }, size = 44.dp, background = p.surface2); Text("${start.monthValue}/${start.dayOfMonth} － ${days[6].monthValue}/${days[6].dayOfMonth}", style = MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)); IconCircleButton("chev", "下一週", { onShift(1) }, size = 44.dp, background = p.surface2) }
@@ -151,19 +154,21 @@ internal fun WeekBoardGrid(day: LocalDate, events: List<CalendarEventEntity>, on
             Column {
                 Row { Spacer(Modifier.width(left)); days.forEach { d -> Column(Modifier.width(cw).clip(RoundedCornerShape(12.dp)).background(if (d == day) p.mix(p.star, 0.3f) else Color.Transparent).clickable(onClickLabel = "看這一天") { onPick(d) }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text("一二三四五六日"[d.dayOfWeek.value - 1].toString(), fontSize = 11.sp, color = p.ink3); Text("${d.dayOfMonth}", fontFamily = Fredoka, fontSize = 17.sp, color = if (d == today) p.inkOf(p.coral) else p.ink) } } }
                 val whole = days.mapIndexed { i, _ -> all[i].filter { mins(it.time) == null || it.allDay } }; if (whole.any { it.isNotEmpty() }) Row(Modifier.padding(vertical = 4.dp)) { Spacer(Modifier.width(left)); whole.forEach { l -> Column(Modifier.width(cw).padding(horizontal = 1.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { l.take(3).forEach { e -> Text(e.title, fontSize = 11.sp, lineHeight = 12.sp, color = p.ink, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(5.dp)).background(p.mix(hexColor(e.colorHex), 0.4f)).clickable { onEdit(e) }.padding(horizontal = 3.dp, vertical = 2.dp)) }; if (l.size > 3) Text("+${l.size - 3}", fontSize = 11.sp, color = p.ink3) } } }
-                Box(Modifier.fillMaxWidth().height(hour * (to - from)).pointerInput(start) {
+                Box(Modifier.fillMaxWidth().height(hour * (to - from)).pointerInput(start) { detectTapGestures { o -> if (o.x < lpx) return@detectTapGestures; val c = ((o.x - lpx) / cpx).toInt().coerceIn(0, 6); Haptics.tick(ctx); SoundFx.play(Cue.HOLD); add(days[c], hm(((o.y / hpx * 60 / 15).toInt() * 15 + from * 60).coerceAtMost(1425))) } }.pointerInput(start) {
                     fun find(o: Offset): Pair<CalendarEventEntity, Int>? { val c = ((o.x - lpx) / cpx).toInt(); if (c !in 0..6 || o.x < lpx) return null; val m = o.y / hpx * 60 + from * 60; return evs[c].lastOrNull { e -> val f = mins(e.time); f != null && !e.allDay && m >= f && m <= (mins(e.endTime)?.takeIf { it > f } ?: (f + 45)).coerceAtLeast(f + 30) }?.let { it to c } }
                     detectDragGesturesAfterLongPress(onDragStart = { o -> Haptics.tap(ctx); val h = find(o); held = h; pos = o; if (h != null) { SoundFx.play(Cue.DRAG); val f = mins(h.first.time)!!; grab = Offset(o.x - lpx - h.second * cpx, o.y - (f - from * 60) / 60f * hpx) } else { val c = ((o.x - lpx) / cpx).toInt().coerceIn(0, 6); SoundFx.play(Cue.HOLD); onNew(days[c], hm(((o.y / hpx * 60 / 15).toInt() * 15 + from * 60).coerceAtMost(1425))) } }, onDragCancel = { held = null }, onDragEnd = { held?.let { (e, c) -> val nc = ((pos.x - lpx) / cpx).toInt().coerceIn(0, 6); val f = mins(e.time)!!; val nf = (((pos.y - grab.y) / hpx * 60 / 15).roundToInt() * 15 + from * 60).coerceIn(0, 1425); if (nc != c || nf != f) { SoundFx.play(Cue.DROP); val end = mins(e.endTime)?.let { hm((nf + it - f).coerceAtMost(1439)) }.orEmpty(); move(e, days[c], days[nc], hm(nf), end) } }; held = null }) { ch, d -> if (held != null) { ch.consume(); val o = pos; pos += d; if (((o.x - lpx) / cpx).toInt() != ((pos.x - lpx) / cpx).toInt() || (o.y / hpx * 4).toInt() != (pos.y / hpx * 4).toInt()) Haptics.tick(ctx) } }
                 }) {
                     for (h in from until to) { if (h % 2 == 0) Text("$h", fontSize = 11.sp, color = p.ink3, modifier = Modifier.offset(y = hour * (h - from) - 6.dp)); Box(Modifier.offset(left, hour * (h - from)).fillMaxWidth().height(1.dp).background(p.line2)) }
                     days.forEachIndexed { i, d -> if (d == today) Box(Modifier.offset(left + cw * i).width(cw).fillMaxHeight().background(p.mint.copy(alpha = 0.10f)))
+                        bands[d].orEmpty().filter { it.to > from * 60 }.forEach { b -> val a = maxOf(b.from, from * 60); val c = hexColor(app.everley.lifaos.data.repository.Agenda.tone(b.kind))
+                            Box(Modifier.offset(left + cw * i + 1.dp, hour * ((a - from * 60) / 60f)).size(cw - 2.dp, hour * ((b.to - a) / 60f) - 1.dp).clip(RoundedCornerShape(6.dp)).background(p.mix(c, 0.17f)).padding(horizontal = 3.dp, vertical = 1.dp)) { if (b.to - b.from >= 30) Text(app.everley.lifaos.data.content.Rhythm.short(b), fontSize = 11.sp, lineHeight = 12.sp, color = p.ink2, overflow = TextOverflow.Clip) } }
                         all[i].filter { mins(it.time) != null && !it.allDay }.forEach { e -> val f = mins(e.time)!!; val t = (mins(e.endTime)?.takeIf { it > f } ?: (f + 45)).coerceAtLeast(f + 30); val on = held?.first?.id == e.id
                             Box(Modifier.offset(left + cw * i + 1.dp, hour * ((f - from * 60) / 60f).coerceAtLeast(0f)).size(cw - 2.dp, hour * ((t - f) / 60f) - 1.dp).graphicsLayer { alpha = if (on) 0.3f else 1f }.clip(RoundedCornerShape(8.dp)).background(p.mix(hexColor(e.colorHex), 0.42f)).clickable { onEdit(e) }.padding(3.dp)) { Text(e.title, fontSize = 11.sp, lineHeight = 11.sp, color = p.ink, overflow = TextOverflow.Clip) } } }
                     held?.let { (e, _) -> Box(Modifier.offset { IntOffset((pos.x - grab.x).roundToInt(), (pos.y - grab.y).roundToInt()) }.zIndex(5f).width(cw).shadow(12.dp, RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp)).background(p.mix(hexColor(e.colorHex), 0.6f)).padding(4.dp)) { Text(hm((((pos.y - grab.y) / hpx * 60 / 15).roundToInt() * 15 + from * 60).coerceIn(0, 1425)) + "\n" + e.title, fontSize = 11.sp, lineHeight = 12.sp, color = p.ink, maxLines = 3) } }
                 }
             }
         }
-        Hint("按住一件事拖到別天或別的時間；按住空白的地方加一件；左右滑換週。", Modifier.padding(top = 8.dp, start = 4.dp))
+        Hint("點空白的地方就能加一件；按住一件事可以拖到別天；點日期看那一天。", Modifier.padding(top = 8.dp, start = 4.dp))
     }
 }
 
