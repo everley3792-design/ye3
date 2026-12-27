@@ -34,7 +34,7 @@ object Lang {
     /** 學院的 English Only：只有校園用英文 */
     var campus by mutableStateOf(false); private set
     private fun p(c: Context) = c.getSharedPreferences("lifa_lang", Context.MODE_PRIVATE)
-    fun init(c: Context) { val a = c.applicationContext; en = p(a).getBoolean("en", false); campus = p(a).getBoolean("campus", false); source = { listOf("ui", "more").joinToString("\n") { n -> runCatching { a.assets.open("en/$n.tsv").bufferedReader().use { it.readText() } }.getOrDefault("") } }; if (en) warm() }
+    fun init(c: Context) { val a = c.applicationContext; en = p(a).getBoolean("en", false); campus = p(a).getBoolean("campus", false); source = { listOf("ui", "more").joinToString("\n") { n -> runCatching { a.assets.open("en/$n.tsv").bufferedReader().use { it.readText() } }.getOrDefault("") } + "\n" + app.everley.lifaos.data.content.HerTalk.english { n -> a.assets.open(n).bufferedReader().use { it.readText() } } }; if (en) warm() }
     /** 對照表有一點大，先在旁邊讀好 */
     private fun warm() { kotlin.concurrent.thread(name = "lang") { runCatching { book } } }
     fun set(c: Context, v: Boolean) { if (v) warm(); en = v; memo.evictAll(); p(c).edit().putBoolean("en", v).apply() }

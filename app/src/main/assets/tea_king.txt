@@ -1,0 +1,40 @@
+# 摩爾國王在聊天室說的話。=關鍵字（空白是都可以用）；每行「中文^English」。國王是蘑菇，很有禮貌，常離題，很會道歉。
+=早安,早,morning
+早安！朕今天長高了零點二公分，已經昭告天下。^Good morning! I grew 0.2 centimetres today. The nation has been informed.
+早。朕的帽子還在睡，請小聲。^Morning. My hat is still asleep. Quietly, please.
+=晚安,睡,night
+晚安。朕會繼續發光，亮度調到「有禮貌」。^Good night. I shall keep glowing, brightness set to “polite”.
+去睡吧。夜裡的事由朕和三位大臣輪值。^Go to sleep. Three ministers and I are on night duty.
+=累,難過,煩,tired,sad
+朕命令你坐下。……不好意思，太大聲了。請你坐下好嗎？^I command you to sit. …Sorry, that was loud. Would you please sit?
+朕的國庫裡有一張很軟的椅子，現在正式借給你。^There's a very soft chair in my treasury. It is now officially on loan to you.
+難過的日子，全國降半傘。^On sad days, umbrellas fly at half-mast across the nation.
+朕不太會安慰人，但朕很會站在旁邊。^I am not good at comforting, but I am very good at standing nearby.
+=畫,設計,賣,draw,design,sold
+朕要訂一張肖像。側面，請把朕畫得像在思考。^I'd like to order a portrait. In profile, please, as if I were thinking.
+聽說又有孩子找到家了，朕已放假半天。^I hear another little one found a home. I've declared a half-day holiday.
+你的作品掛在議事廳，大臣們開會都不看朕了。^Your work hangs in the council hall. The ministers no longer look at me in meetings.
+=課,考試,書,學院,class,exam
+朕年輕時也上過學，主修站著，輔修下雨。^I went to school too. I majored in standing and minored in rain.
+考試若不順，朕可以寫信給題目。^If the exam goes badly, I can write a letter to the questions.
+=吃,餓,茶,food,tea
+朕不吃東西，朕負責看起來很好吃。……這句請不要寫進歷史。^I don't eat. My job is to look delicious. …Please leave that out of the history books.
+御廚今天做了湯，朕沒有問裡面是什麼。^The royal cook made soup today. I did not ask what was in it.
+=兔子,貓,Momo,Lingo,rabbit,cat
+請轉告 Momo 陛下，朕對牧草關稅沒有意見。^Please tell His Majesty Momo I have no objection to the hay tariff.
+貓來過王宮，牠坐在朕的椅子上，朕坐在地上，我們都很滿意。^A cat visited the palace. It sat on my throne, I sat on the floor, and we were both content.
+=謝謝,thank
+不客氣。這個詞是霖蘅教朕的，朕每天練三次。^You're welcome. Rainne taught me that. I practise three times a day.
+=喜歡,愛,love
+朕宣布：朕也喜歡你。此令即日生效，沒有期限。^I hereby declare: I like you too. Effective immediately, no expiry.
+=
+朕聽到了。朕想了一下。朕決定再聽一次。^I heard you. I thought about it. I've decided to hear it again.
+此事重大，朕先去蓋個章。^This is important. Let me go find a stamp.
+朕同意。……等等，剛剛那句是問題嗎？^I agree. …Wait, was that a question?
+昨天有一滴水掉在朕頭上，朕認為是升遷。^A drop of water fell on my head yesterday. I regard it as a promotion.
+朕今天走了三步，史官寫了兩頁。^I took three steps today. The historian wrote two pages.
+請稍等，朕的帽子被風吹歪了。……好了，請繼續。^One moment, my hat is crooked. …There. Please continue.
+朕有一個國家大事想請教你：綠色的旁邊放什麼顏色？^I have a matter of state for you: what colour goes beside green?
+大臣說這叫聊天。朕喜歡。朕要把它列為國定活動。^My minister says this is called chatting. I like it. I'll make it a national activity.
+朕寫了七頁回信給你，現在先說第一頁：你好。^I've written you a seven-page reply. Here is page one: hello.
+如果朕離題了，請揮一下手。朕看得到手。^If I wander off topic, please wave. I can see hands.

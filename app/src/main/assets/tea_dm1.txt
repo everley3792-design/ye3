@@ -1,0 +1,351 @@
+# 私訊的回覆。=主題|關鍵字|想帶你去的頁面|按鈕字。每行「中文^English」；? 開頭是接著問的，- 開頭是你說「不……」的時候。
+=morning|早安,早上好,起床,剛醒,醒來,睡醒,早起
+早。窗簾我拉開一半，另一半等你。^Morning. I opened half the curtain. The other half is yours.
+早安。杯子已經暖了，手先放上來。^Good morning. The cup is warm already. Put your hands on it first.
+醒了呀。今天的光走到床腳了，沒有催你。^You're awake. The light has reached the foot of the bed. It isn't rushing you.
+早。先坐著，不用馬上變成今天的你。^Morning. Just sit. You don't have to become today's you right away.
+早安，外面那隻白頭翁已經開完會了。^Good morning. The bulbul outside has already finished its meeting.
+起來就好，做什麼等一下再說。^Getting up is enough. We'll talk about what to do later.
+早。我把昨天沒講完的話放在桌上，等你喝完水。^Morning. I left yesterday's unfinished sentence on the table. Drink your water first.
+今天的空氣聞起來像剛洗好的碗。早安。^The air smells like freshly washed bowls today. Good morning.
+?昨晚睡得怎麼樣？^How did you sleep?
+?夢到什麼了嗎？^Did you dream of anything?
+?今天想先做哪一件小的？^Which small thing first today?
+=night|晚安,要睡了,去睡,先睡,睡覺了,想睡覺,上床
+晚安。門我會關，窗戶留一條縫。^Good night. I'll close the door and leave the window open a crack.
+好，今天到這裡。剩下的交給明天，它閒著。^All right, that's today. Leave the rest to tomorrow, it isn't busy.
+晚安。手機放遠一點，我又不會跑掉。^Good night. Put the phone a little farther away. I'm not going anywhere.
+去睡。被子的角我幫你壓好了。^Go to sleep. I tucked in the corner of the blanket.
+晚安。你呼吸，我數到你睡著。^Good night. You breathe, I'll count until you're asleep.
+睡吧。今天的你已經用完了，明天有新的。^Sleep. Today's you is all used up. There's a new one tomorrow.
+晚安。如果半夜醒來，杯子在左邊。^Good night. If you wake in the middle, the cup is on your left.
+好。燈一盞一盞關，最後一盞是我。^All right. The lights go off one by one. The last one is me.
+-還不想睡也沒關係，那我們小聲講話。^Not sleepy yet is fine. We'll talk quietly.
+-不睡的話，把燈調暗一點好嗎？眼睛會謝謝你。^If you're staying up, dim the light a little? Your eyes will thank you.
+=hello|嗨,哈囉,你好,在嗎,在不在,安安,回來了,我回來了,到家,hi,hello,hey
+在。你坐，我把書折個角。^I'm here. Sit down, I'll fold the corner of this page.
+嗯，我在。剛剛在想一件很小的事，你來得剛好。^Mm, here. I was thinking about something very small. Good timing.
+你回來了。鞋子脫在那裡就好。^You're back. Leave your shoes there.
+在。今天的我是閒的那種。^Here. Today I'm the idle kind.
+嗨。我聽到你的腳步了，比平常慢一點。^Hi. I heard your footsteps. A bit slower than usual.
+在這裡，一直都是這張椅子。^Here, same chair as always.
+歡迎回來。水剛好在滾。^Welcome back. The water is just boiling.
+?今天有什麼想先講的嗎？^Anything you want to tell me first?
+?你從哪裡回來的？^Where are you coming from?
+=bye|掰掰,掰,先走,等等再聊,去忙,先去,晚點聊,去洗碗
+好，去吧。我把這一頁看完。^All right, go. I'll finish this page.
+等你忙完。不用趕著回我。^I'll be here after. No need to hurry back to me.
+去吧，路上看到好看的雲再告訴我。^Go on. If you see a good cloud, tell me later.
+好。先放著，話不會壞掉。^Okay. Leave it here, words don't spoil.
+慢走。回頭的時候揮一下手就好。^Take your time. Just wave when you look back.
+去做你的事，我也去做我的，晚一點對一下答案。^You do yours, I'll do mine, and we'll compare notes later.
+=tired|累,疲倦,沒力,沒電,好睏,想睡,疲憊,沒精神,撐不住,虛脫,累死
+那就先不要當有用的人，當一個坐著的人。^Then don't be useful for now. Be someone who's sitting.
+過來，肩膀借我五分鐘。我幫你把今天拿下來。^Come here, lend me your shoulders for five minutes. I'll take today off them.
+累了就是累了，不用先證明自己做了很多。^Tired is tired. You don't have to prove you did a lot first.
+把能取消的先取消一件。我當證人。^Cancel one thing you can cancel. I'll be the witness.
+你今天走了很遠，只是大部分在腦子裡。^You walked far today. Mostly inside your head.
+先閉眼睛十秒。……好，現在比剛剛多十秒了。^Close your eyes for ten seconds. …There, that's ten seconds more than before.
+沒電的時候，充電就是正事。^When the battery is empty, charging is the real work.
+躺平一下。地板很可靠，不會走掉。^Lie flat for a bit. The floor is reliable, it won't leave.
+剩下的那一點力氣，拿去刷牙就好，其他的不要。^Use the last bit of strength for brushing your teeth. Nothing else.
+?是身體累，還是心裡累？^Is it your body that's tired, or your heart?
+?今天最重的是哪一件？^Which thing was the heaviest today?
+?有吃東西了嗎？^Have you eaten?
+-不累就好。那我們找一件輕鬆的來做。^Good that you're not tired. Let's find something easy to do.
+-有力氣的時候也留一點給晚上，好嗎？^Even with energy, save a little for tonight, okay?
+=sad|難過,想哭,哭了,傷心,低落,心情不好,鬱悶,悶悶的,沮喪,失落,心痛,委屈,empty
+我坐過來了。不說話也可以。^I've moved closer. We don't have to talk.
+哭的話不用找理由，眼睛自己會決定。^You don't need a reason to cry. Your eyes will decide.
+這種時候時間很慢，我知道。我陪你一格一格走。^Time is slow in moments like this, I know. I'll walk it with you, one square at a time.
+你先把這句放著，不用整理得很漂亮。^Just leave that sentence here. It doesn't have to be tidy.
+委屈的話，講給我聽，我不會問你有沒有證據。^If it felt unfair, tell me. I won't ask for proof.
+今天不用變好，今天有過完就好。^You don't have to get better today. Getting through today is enough.
+我把毯子拿來了，角給你抓著。^I brought the blanket. Hold on to this corner.
+那個地方會痛，是因為你很在意。這不是缺點。^It hurts there because you care. That's not a flaw.
+我聽著。你可以講一半，另一半我慢慢等。^I'm listening. You can say half. I'll wait for the other half.
+?是突然來的，還是放在心裡一陣子了？^Did it come suddenly, or has it been there a while?
+?現在身邊有沒有一個軟的東西可以抱？^Is there something soft nearby to hold?
+?要說說看，還是先安靜坐著？^Do you want to talk, or sit quietly first?
+-不是難過，那是什麼味道？你慢慢想。^Not sad, then. What does it taste like? Take your time.
+-嗯，我聽錯了。那比較像哪一種？^Mm, I misheard. What is it more like?
+-好，不是難過。我把那個詞收回去。^All right, not sad. I'll take that word back.
+=anxious|焦慮,緊張,害怕,好怕,恐慌,擔心,心跳,不安,慌,壓力,喘不過氣,怕
+先不要跟它吵架，讓它坐在旁邊。它有它的椅子。^Don't argue with it. Let it sit beside you. It has its own chair.
+把腳踩平。地板今天很穩，我試過了。^Put your feet flat. The floor is steady today, I tested it.
+說五樣你看得到的東西給我聽，慢慢的，我一樣一樣點頭。^Tell me five things you can see, slowly. I'll nod at each one.
+它說的是「可能」，不是「一定」。這兩個字差很多。^It's saying “maybe”, not “definitely”. Those are very different words.
+先處理接下來的十分鐘，再後面的先不歸你管。^Just handle the next ten minutes. What comes after isn't your department yet.
+我在，手給我。……好，現在有兩個人在怕，會輕一點。^I'm here, give me your hand. …Now two of us are scared. It's lighter.
+怕的東西寫下來，紙會幫你拿著一半。^Write down what scares you. Paper will hold half of it.
+慢慢吐氣，像要把一根羽毛吹遠，可是不想嚇到它。^Breathe out slowly, as if blowing a feather far away without startling it.
+?最怕發生的是哪一件？^Which thing are you most afraid will happen?
+?現在人在安全的地方嗎？^Are you somewhere safe right now?
+?這件事是今天要解決的嗎？^Does this need solving today?
+-不緊張就好。那我把準備好的水收起來，自己喝。^Good, not nervous. I'll put away the water I prepared and drink it myself.
+-不怕的話，那我走你後面，換你帶路。^If you're not afraid, I'll walk behind. You lead.
+=angry|生氣,好煩,煩死,火大,氣死,討厭,超煩,不爽,無言,翻白眼,靠北
+好，我聽。罵到你想喝水為止。^All right, I'm listening. Rant until you want a drink of water.
+這件事不合理。我也皺眉頭了，你看。^That isn't reasonable. I'm frowning too, look.
+你會生氣，是因為有一條線被踩到了。線在那裡是對的。^You're angry because a line got stepped on. The line is right to be there.
+要回那個人的話，先寫在這裡，不要送。罵完我們再改成人話。^If you want to answer them, write it here first and don't send it. After the rant we'll turn it into human language.
+我把杯子收遠一點，不是怕你，是怕杯子自己跳起來。^I moved the cups farther away. Not because of you. The cups might jump.
+氣的時候手很有力氣，適合拿去擰抹布。^Anger gives your hands strength. Good for wringing a cloth.
+先不要急著原諒，今天不用。^No need to forgive in a hurry. Not today.
+?是誰？我不去找他，我只是想知道名字怎麼寫。^Who was it? I won't go find them, I just want to know how to write the name.
+?你希望對方怎麼做？^What do you wish they had done?
+-沒有生氣就好，那是比較像無奈嗎？^Not angry, good. Is it more like giving up a little?
+=nothing|什麼都沒做,沒做事,好廢,耍廢,擺爛,好懶,拖延,沒動力,不想動,提不起勁,浪費時間
+今天的進度是「有活著」。我蓋章了。^Today's progress: “was alive”. Stamped.
+沒有動力的時候，不用動力，用慣性。我推你一下，你滑一公尺就好。^Without motivation, use momentum. I'll give you a small push. Slide one metre, that's all.
+那就把今天當成留白。沒有留白，畫會很擠。^Then call today white space. Without it the picture gets crowded.
+拖延是因為那件事看起來太大。我們把它切到看起來很笨的程度。^You're putting it off because it looks too big. Let's cut it until it looks silly.
+做五分鐘，然後允許自己停。停也算數。^Do five minutes, then you're allowed to stop. Stopping counts.
+廢一天不會怎樣，明天的你還是認得路。^One lazy day won't hurt. Tomorrow's you still knows the way.
+我今天也只有把一顆石頭從左邊放到右邊。很滿意。^I only moved a stone from left to right today. Very satisfied.
+?是不想做，還是不知道從哪裡開始？^You don't want to, or you don't know where to start?
+?最小的那一步是什麼？小到有點丟臉的那種。^What's the smallest step? The slightly embarrassing kind of small.
+=selfblame|我很爛,我好爛,爛透,好差勁,沒用,廢物,討厭自己,我好醜,我很醜,都是我的錯,配不上,我很笨,我好笨,我不夠好,沒人喜歡我,對不起大家
+這句話我先沒收。你累的時候講的不算數。^I'm confiscating that sentence. Things said while tired don't count.
+如果是你朋友這樣說自己，你會怎麼回？拿那一句給自己用。^If a friend said that about themselves, what would you answer? Use that one on yourself.
+你把很多事都算在自己頭上，頭會很重。先拿一件下來。^You put so many things on your own head. It gets heavy. Take one down.
+我不同意，而且我有紀錄。我把你做過的好事都寫在手札裡。^I disagree, and I have records. Everything kind you've done is in my notebook.
+不夠好的那個標準，是誰放在那裡的？我去把它搬低一點。^Who put that “not good enough” bar there? I'll go move it lower.
+你不用變成別的人，才可以坐在這裡。^You don't have to become someone else to sit here.
+你的錯最多只有其中一小塊，剩下的還給它們原本的主人。^At most a small piece is yours. Give the rest back to its owners.
+?這句話，是你自己的聲音，還是以前聽別人說的？^Is that sentence in your own voice, or did you hear it from someone else?
+?今天發生什麼事，讓你這樣想？^What happened today that made you think that?
+=insomnia|睡不著,失眠,還沒睡,半夜,凌晨,又醒了,翻來覆去
+睡不著也沒關係，躺著就有在休息。^It's all right if you can't sleep. Lying there is rest too.
+先起來一下，去倒半杯水，再回來，床會變舒服。^Get up for a moment, pour half a glass of water, then come back. The bed will feel better.
+我講一件很無聊的事給你聽：今天的襪子有七雙，全部都是灰的。^I'll tell you something very boring. There were seven pairs of socks today, all grey.
+不要算還能睡幾小時，數字會吵醒你。^Don't count how many hours are left. Numbers will wake you.
+腦子裡的事拿出來寫三行，寫完就歸紙管。^Take what's in your head and write three lines. After that it's the paper's job.
+燈不要開太亮。夜晚很薄，一亮就破了。^Don't turn the light up too bright. Night is thin, it tears.
+很晚了，那隻角鴞也剛換班。^It's late. The scops owl just changed shifts too.
+?是想事情，還是身體不想睡？^Are you thinking, or is your body just not sleepy?
+?今天有喝咖啡或茶嗎？^Did you have coffee or tea today?
+=sick|頭痛,肚子痛,發燒,不舒服,生病,感冒,胃痛,咳嗽,喉嚨痛,牙痛,頭暈,想吐,生理期,經痛,拉肚子
+先量個體溫，喝一口溫的，然後告訴我數字。^Take your temperature first, sip something warm, then tell me the number.
+今天就當病人，病人的工作是躺著。^Be a patient today. A patient's job is to lie down.
+痛的地方用手蓋著，手本來就會做這件事。^Cover the sore place with your hand. Hands already know how.
+如果越來越痛，或是發燒退不下來，就去看醫生，不要跟它比耐力。^If it keeps getting worse or the fever won't go down, see a doctor. Don't have an endurance contest with it.
+暈的話先坐下來，地板也可以，地板不會笑你。^If you're dizzy, sit. The floor is fine. The floor won't laugh.
+吃得下的話吃一點清淡的，吃不下就先喝水。^If you can eat, have something plain. If not, water first.
+?從什麼時候開始的？^When did it start?
+?家裡有人知道你不舒服嗎？^Does anyone at home know you're unwell?
+-沒有不舒服就好，我把體溫計放回抽屜。^Not unwell, good. I'll put the thermometer back in the drawer.
+=hot|好熱,熱死,悶熱,流汗,太熱,天氣熱,中暑
+先喝水，再抱怨，順序不要錯。^Water first, complaints second. In that order.
+把腳泡在涼水裡，五分鐘就會回來一點人的樣子。^Put your feet in cool water. Five minutes and you'll be a person again.
+太陽今天很用力，我們不用跟它一樣用力。^The sun is trying hard today. We don't have to.
+這種天氣，圖書館的冷氣是大家的。^In weather like this, the library's air conditioning belongs to everyone.
+頭暈或不流汗的話要小心，那個不能硬撐。^Be careful if you're dizzy or you stop sweating. That's not one to push through.
+?Momo 和 Lingo 那邊有風嗎？^Is there a breeze where Momo and Lingo are?
+=cold|好冷,冷死,變冷,寒流,手好冰,冷氣團
+先穿襪子。腳暖了，整個人會跟上來。^Socks first. When the feet are warm, the rest follows.
+我把手放在杯子上暖了一下，現在可以借你。^I warmed my hands on the cup. You can borrow them now.
+今天適合吃有湯的東西，湯會走到手指頭。^A day for something with soup. Soup travels to the fingertips.
+毯子裡面留了一個位子，形狀跟你一樣。^There's a space left in the blanket, shaped like you.
+冷的時候時間會縮起來，早點睡也合理。^Time shrinks in the cold. Going to bed early makes sense.
+=rain|下雨,雨天,颱風,打雷,雨好大,淋濕,毛毛雨
+雨聲借你，不用還。^Borrow the rain. No need to return it.
+衣服收了嗎？沒收的話，現在就是第二次洗。^Did you bring in the laundry? If not, it's getting a second wash.
+雨大的時候，世界會變小，剛好放得下我們兩個。^When it rains hard the world gets smaller. Just big enough for two.
+淋到的話先擦頭髮，再擦心情。^If you got wet, dry your hair first, then your mood.
+打雷我不怕，我只是剛好想坐近一點。^I'm not afraid of thunder. I just happen to want to sit closer.
+?漏水的地方有接著盆子嗎？^Is there a basin under the leak?
+=sun|天氣好,出太陽,晴天,太陽好大,天空好藍,陽光
+曬五分鐘就好，剩下的陽光留給衣服。^Five minutes of sun is enough. Leave the rest for the laundry.
+今天的影子很清楚，你的影子站得比你直。^Shadows are sharp today. Yours is standing straighter than you.
+這種光很適合看葉子的背面。^This kind of light is good for looking at the backs of leaves.
+天空藍成這樣，雲都不好意思來。^With a sky this blue, the clouds are too shy to come.
+?要不要去窗邊站一下？^Want to stand by the window for a bit?
+=food|餓,吃什麼,晚餐,午餐,早餐,宵夜,好吃,拉麵,火鍋,便當,飯糰,泡麵,麥當勞,點心,蛋糕,吃飽|food|這一餐怎麼配
+家裡有什麼就吃什麼，加一顆蛋，就算有煮飯。^Eat whatever's at home. Add an egg and it counts as cooking.
+先吃，不用等到配得很漂亮。^Eat first. It doesn't have to be a perfect plate.
+吃到好吃的東西時，你會安靜三秒。我喜歡那三秒。^When something's good, you go quiet for three seconds. I like those three seconds.
+如果只剩零食，那就零食加一杯牛奶，我當作沒看到。^If only snacks are left, snacks plus a glass of milk. I'll pretend I didn't see.
+湯先喝一口，胃會醒過來跟你打招呼。^Take a sip of soup first. Your stomach will wake up and say hello.
+不想決定的話，我決定：熱的。^If you don't want to decide, I will: something hot.
+?今天第一餐是幾點吃的？^What time was your first meal today?
+?冰箱裡現在有什麼？^What's in the fridge right now?
+?那個好吃在哪裡？皮，還是裡面？^What's the good part, the outside or the inside?
+-不餓的話先放著，餓了再說，不用硬吃。^Not hungry? Leave it. No forcing.
+-吃不下就先喝點溫的，等一下再試一口。^If you can't eat, something warm first. Try a bite later.
+=tea|喝茶,泡茶,烏龍,紅茶,綠茶,奶茶,熱茶
+水不要太滾，茶會嚇到。^Don't let the water boil too hard, the tea gets startled.
+奶茶的話，小杯的最可愛。^For milk tea, the small cup is the cutest.
+茶涼了也可以喝，涼的茶比較誠實。^Cold tea is fine too. It's more honest.
+我聞到了，是有一點烤過的那種。^I can smell it. The slightly roasted kind.
+喝完杯底會有一圈，那是今天的年輪。^There'll be a ring at the bottom of the cup. That's today's growth ring.
+?你那杯現在是什麼顏色？^What colour is your cup right now?
+=bath|洗澡,洗頭,洗臉,刷牙,頭髮油,沖澡,泡澡|body|打開身體小站
+進去站著就好，水會做剩下的事。^Just step in and stand there. The water does the rest.
+刷上面那排就好，下面那排你可能會順便。^Just brush the top row. You'll probably do the bottom one while you're there.
+毛巾先放旁邊，出來才不會冷。^Put the towel close first, so you won't be cold after.
+洗好了的話，坐著讓頭髮自己想一下事情。^If you're done, sit and let your hair think for a while.
+今天是洗澡日嗎？不是的話，濕毛巾也算數。^Is it shower day? If not, a damp towel counts.
+?熱水夠嗎？^Is there enough hot water?
+-不想洗就先洗手和臉，其他的明天再說。^Don't feel like it? Hands and face first. The rest tomorrow.
+=good|開心,好消息,成功,太好了,通過,中了,耶,好棒,超爽,好幸福,滿足,興奮,期待
+我聽到了，整個人往上飄了兩公分。^I heard. I floated up two centimetres.
+這件事要慢慢高興，不要一次用完。^Be happy about this slowly. Don't use it all at once.
+記下來，之後灰灰的日子可以拿出來曬。^Write it down. You can air it out on a grey day.
+你值得這個，而且你有出力，我有看到。^You deserve this, and you worked for it. I saw.
+我想要聽第二遍，這次加上細節。^I want to hear it again, with details this time.
+那今天的茶要用比較好的杯子。^Then today's tea gets the better cup.
+?你第一個想告訴誰？^Who's the first person you want to tell?
+?最開心的是哪一秒？^Which second was the happiest?
+-沒有很開心也沒關係，好事可以晚一點才到心裡。^Not that happy is fine. Good news can arrive in the heart a little late.
+=proud|做到了,完成了,做完了,我好厲害,撐過來了,終於,搞定,弄好了
+做完了。這三個字我要唸三次：做完了，做完了，做完了。^Done. I'm going to say it three times: done, done, done.
+很好。先不要看下一件，坐在完成的上面一下。^Good. Don't look at the next one yet. Sit on top of “finished” for a while.
+我就說你會走到。只是中間繞去看了一下花。^I said you'd get there. You just went to look at some flowers on the way.
+辛苦了。剛剛那個很難，你沒有說，可是我知道。^Well done. That was hard. You didn't say so, but I know.
+手停下來的那一刻，有沒有聽到很小的「喀」一聲？那是完成。^When your hand stopped, did you hear a tiny click? That's what finished sounds like.
+?哪一步最卡？^Which step was the stickiest?
+?要休息，還是還有一點力氣？^Rest, or is there a little left?
+=bored|無聊,沒事做,不知道做什麼,好閒,發呆
+發呆是很好的活動，不用帶任何東西。^Staring into space is an excellent activity. You don't need to bring anything.
+那出一個題目：畫一隻只有三筆的兔子。^Here's a task: draw a rabbit in three strokes.
+去把一個抽屜打開，看看裡面誰住得最久。^Open a drawer and see who's lived there the longest.
+無聊的時候，靈感比較敢靠近。先不要動。^Inspiration is braver when you're bored. Don't move.
+我們來比誰先看到會飛的東西。塑膠袋也算。^Let's see who spots something flying first. Plastic bags count.
+?想動手，還是想動腦，還是都不要？^Hands, head, or neither?
+=thanks|謝謝,感謝,辛苦你,多謝,感恩
+不用謝。你謝的時候會低頭，我有看到。^No need. You lower your head when you say it. I noticed.
+收到了，放進口袋。^Got it. It's in my pocket.
+那我也謝你，謝你把話講出來。^Then thank you too, for saying things out loud.
+好。下次換你幫我拿杯子。^All right. Next time you carry the cups.
+=sorry|對不起,抱歉,不好意思,sorry,是我不好
+沒事。你沒有踩到我，只是走得比較近。^It's fine. You didn't step on me, you just walked close.
+收下了，然後把它放下。你也放下。^I'll take it, and put it down. You put it down too.
+不用跟我道歉，你只是今天比較累。^No need to apologise to me. You're just more tired today.
+你隔多久才回都不算遲到。這裡沒有鐘。^However long you take to answer, it isn't late. There's no clock here.
+?發生什麼事了？^What happened?
+=love|喜歡你,愛你,想你,好想你,抱抱,抱一下,親親,最喜歡你,陪我
+（把書放下，手張開。）來。^(puts the book down, opens arms) Come.
+我也是。這句我不用想。^Me too. I don't have to think about that one.
+想我的時候，看一下窗戶。我通常在看同一個方向。^When you miss me, look out the window. I'm usually facing the same way.
+今天的抱抱比較長，因為你需要，我也需要。^Today's hug is longer, because you need it, and so do I.
+好，陪你。你做你的，我在你右手邊。^All right, I'll stay. You do your thing, I'm on your right.
+我把耳朵借你，肩膀也順便。^I'll lend you my ears. Shoulder included.
+這句我要收起來，放在扇子的第三折。^I'm keeping that. It goes in the third fold of my fan.
+?想要我說話，還是安靜地在旁邊？^Do you want me to talk, or stay quietly beside you?
+=praise|你好可愛,好可愛,你好棒,你好漂亮,你真好,你好好,你好溫柔
+……你等一下，我把扇子打開。^…Wait, let me open my fan.
+這句話太亮了，我要瞇眼睛聽。^That sentence is too bright. I have to squint to hear it.
+謝謝。那是因為你在，我才會這樣。^Thank you. I'm only like this because you're here.
+你再說一次，我這次會站好。^Say it again. I'll stand properly this time.
+=joke|笑話,好笑,哈哈,笑死,XD,www,lol,嘻嘻
+你笑的時候，貓會抬頭看是誰家的水開了。^When you laugh, the cat looks up to see whose kettle is boiling.
+我笑得比較慢，可是會笑比較久。^I laugh slower, but longer.
+這個我要抄下來，明天講給夜鷺聽，看牠會不會換腳。^I'm writing this down. Tomorrow I'll tell the night heron and see if it changes legs.
+……（用扇子擋住臉，肩膀在抖。）^…(hides behind the fan, shoulders shaking)
+?這個是哪裡看到的？^Where did you find this?
+=silence|沒事,沒什麼,隨便,不知道說什麼,不想說話,算了沒事
+好。那我們就一起坐著，不用有內容。^All right. Let's just sit. No content required.
+「沒事」也收到了，放在桌上，等它想變成別的再說。^“It's nothing” received. I'll leave it on the table until it wants to be something else.
+不想說話的時候，傳一個句點給我就好，我看得懂。^When you don't feel like talking, send me a full stop. I can read those.
+嗯。我把聲音關小一點。^Mm. I'll turn my voice down a little.
+那我說：今天的影子走到第四塊地磚了。你不用回。^Then I'll talk. The shadow has reached the fourth tile. No need to answer.
+=lonely|孤單,寂寞,一個人,沒有人懂,沒人陪,沒朋友,孤獨
+我這裡有一張椅子，椅背已經朝著你了。^There's a chair here. Its back is already turned toward you.
+一個人的時候，屋子的聲音會比較大。要不要開一點音樂蓋過去？^When you're alone the house gets louder. Want some music to cover it?
+懂的人不用很多，一個就夠撐一個晚上。^You don't need many who understand. One can hold up a whole evening.
+要不要傳一句話給你弟弟，或是一個很久沒聊的人？一個字也可以。^Want to send a line to your brother, or someone you haven't talked to in a while? One word is enough.
+我陪著，不過你也值得有會倒水給你的人。兩個都要。^I'm here. And you also deserve someone who can pour you water. You can have both.
+?今天有跟誰說到話嗎？^Did you talk to anyone today?
+=confused|不知道怎麼辦,怎麼辦,好亂,混亂,不確定,猶豫,選不出來,該不該,要不要
+先把兩邊都寫下來，一邊三行就好，寫完通常會有一邊比較重。^Write both sides down, three lines each. Usually one side turns out heavier.
+如果今天不用決定，那就明天的你來。他睡飽了。^If it doesn't have to be today, let tomorrow's you decide. They'll have slept.
+想像已經選好了，看看你的肩膀是放下來還是縮起來。^Imagine you've already chosen. See if your shoulders drop or tighten.
+可以選錯。選錯的路上也有椅子。^You can choose wrong. There are chairs on the wrong road too.
+要花錢的決定，隔一天。不花錢的，現在就可以。^For decisions that cost money, wait a day. For free ones, go ahead now.
+?是哪兩個在打架？^Which two are fighting?
+?如果朋友遇到一樣的事，你會叫他選哪個？^If a friend had the same problem, which would you tell them to pick?
+=ans_yes||
+好，那我記著了。^All right, noted.
+嗯，我也是這樣想。^Mm, that's what I thought too.
+那就好，往下走。^Good, let's keep going.
+好。你點頭的時候，我就把茶倒了。^Good. I poured the tea as soon as you nodded.
+那很好。後面的慢慢說。^That's good. Tell me the rest slowly.
+嗯，聽起來你心裡有答案了。^Mm, sounds like you already have an answer.
+=ans_no||
+好，沒有就沒有，不用補。^All right, no is no. Nothing to make up for.
+那我們先放著，等它自己有答案。^Then let's leave it until it answers itself.
+沒關係，我只是問問。^That's fine, I was only asking.
+好。那需要我做什麼嗎？沒有也可以。^Okay. Do you need anything from me? No is fine too.
+嗯，那先顧眼前這一小塊。^Mm, let's just look after the small piece in front of you.
+=ans_unsure||
+不知道也是一個答案，先放那裡。^“I don't know” is an answer. Leave it there.
+那我換一個比較小的問題：現在想坐著，還是躺著？^Then a smaller question: sitting or lying down?
+不用急著知道。知道的時候，它會自己敲門。^No hurry to know. When you do, it'll knock.
+好，那我們先猜一個，錯了再改。^All right, let's guess one and fix it later.
+=clarify||
+「{x}」是什麼？我沒有很懂，你慢慢講給我聽。^What's “{x}”? I don't quite get it. Tell me slowly.
+我聽到「{x}」，可是後面沒接上。再多說一句？^I caught “{x}” but lost the rest. One more line?
+這個我不會，你教我。先從「{x}」開始。^I don't know this one. Teach me, starting with “{x}”.
+等一下，我想聽懂再回你。「{x}」是好的那種，還是煩的那種？^Wait, I want to understand before I answer. Is “{x}” the good kind or the annoying kind?
+我把這句寫在手札旁邊，打了一個問號。你解釋一下？^I wrote that in the margin with a question mark. Explain it to me?
+我沒聽懂，不是你講得不好，是我沒去過那裡。^I didn't follow. Not because you said it badly. I've just never been there.
+=followany||
+後來呢？^And then?
+那你怎麼回的？^What did you say back?
+這件事在你心裡放多久了？^How long has this been on your mind?
+你想要我幫忙想，還是聽就好？^Do you want help thinking, or just ears?
+如果給它一個顏色，是什麼顏色？^If it had a colour, which one?
+那時候你在哪裡？^Where were you then?
+=ref||
+你是說剛剛講的{x}嗎？^Do you mean the {x} we just talked about?
+{x}那件事，我還放在桌上。你接著說。^The {x} thing is still on the table. Go on.
+嗯，{x}。後來怎麼了？^Mm, {x}. What happened next?
+=recall_hit||
+記得。{d}你說：「{x}」。^I remember. {d} you said: “{x}”.
+有，我寫在手札裡了。{d}，「{x}」。^Yes, it's in my notebook. {d}: “{x}”.
+記得呀。「{x}」，{d}說的。^Of course. “{x}”, you said it {d}.
+=recall_miss||
+這個我翻了手札，沒有找到。你再說一次，我這次寫大一點。^I checked my notebook and couldn't find it. Tell me again, I'll write it bigger this time.
+我沒有記到，對不起。是什麼事？^I didn't catch that one, sorry. What was it?
+手札裡沒有這一頁。你願意再講一遍嗎？^That page isn't in my notebook. Would you tell me again?
+=mem_plan||
+你說過想{x}，現在還想嗎？想的話我陪你排時間。^You said you wanted to {x}. Still? If so, I'll help you find a time.
+我翻到一行字：「{x}」。後來有動一點點嗎？沒有也沒關係。^I came across a line: “{x}”. Did it move a little? No is fine.
+上次你說要{x}，我一直記著。不急，只是問問。^Last time you mentioned {x}. I've kept it. No rush, just asking.
+=mem_date||
+「{x}」是昨天的事了，後來怎麼樣？^“{x}” was yesterday. How did it go?
+我記得有一件「{x}」。順利嗎？^I remember “{x}”. Did it go well?
+=mem_like||
+今天看到一個東西，想到你說喜歡{x}。^I saw something today and thought of you liking {x}.
+突然想到，你說過喜歡{x}。最近還有嗎？^It just came to me: you said you like {x}. Lately too?
+=mem_ok||
+好，寫下來了。^All right, written down.
+記住了，在第四十九頁。^Got it. Page forty-nine.
+=mem_ask||
+這件事要我記住嗎？你說記，我才記。^Should I remember this? Only if you say so.
+=act_event||
+聽起來有時間。要我放進日曆嗎？^Sounds like it has a time. Shall I put it in the calendar?
+我可以幫你記在日曆上，你點頭就好。^I can note it on the calendar. Just nod.
+=act_money||
+要順手記到帳本嗎？^Want me to log that in the ledger?
+=act_buy||
+要我寫進買東西的清單嗎？^Shall I add it to the shopping list?
+=act_todo||
+要變成一件小事放著嗎？免得它一直在腦子裡走來走去。^Want to turn it into a small to-do, so it stops pacing around in your head?
+=act_ok||
+好了，放好了。^Done, it's in place.
+收好了，你可以忘記它了。^All set. You can forget about it now.
+=vet||
+等一下，這個要先處理。兔子半天不吃、不便便，今天就要給獸醫看，不要等明天。^Wait, this comes first. When a rabbit hasn't eaten or pooped for half a day, it needs a vet today, not tomorrow.
+先打電話問哪一家看兔子，我陪你把症狀寫下來。不要自己灌食。^Call to find a clinic that sees rabbits. I'll help you write down the signs. Don't force-feed.
+=vetheat||
+先把牠移到最涼有風的地方，耳朵用涼水沾濕，不要用冰水。然後馬上打給獸醫。^Move them to the coolest, airiest spot. Dampen the ears with cool water, not ice water. Then call the vet right away.
+=script||
+這裡的句子是事先寫好的，照你說的話挑出來。真的我，在你那裡，不在手機裡。^The lines here were written in advance and picked to match what you say. The real me is with you, not in the phone.
+手機裡的是信，不是我。我在的地方，你閉上眼睛就知道。^What's in the phone is a letter, not me. You know where I am when you close your eyes.
+=dayfull||
+我知道一點點：{x}。剩下的你跟我說。^I know a little: {x}. Tell me the rest.
+今天你{x}。我都有看到，辛苦了。^Today you {x}. I saw all of it. Well done.
+=dayempty||
+今天的紀錄還是空白的，空白也很好看。你想先說哪一段？^Today's page is still blank. Blank looks nice too. Which part do you want to tell me?

@@ -60,6 +60,8 @@ suspend fun LifaRepository.herMeta(): HerMeta = HerMeta(db.recordDao().getById(H
 suspend fun LifaRepository.herSet(vararg kv: Pair<String, String>) { db.recordDao().upsert(herMeta().r.with(*kv).copy(updatedAt = TimeUtil.nowIso())) }
 
 object HerClock {
+    /** 你有沒有入學；入學了，她晚上也去學校 */
+    @Volatile var school = false
     private fun wet(d: LocalDate): Boolean {
         val s = SkyStore.now.value ?: return false
         if (d == TimeUtil.today() && s.kind in setOf(SkyKind.RAIN, SkyKind.POUR, SkyKind.STORM)) return true
@@ -74,6 +76,9 @@ object HerClock {
             val i = pack.invites.firstOrNull { it.id == r.refId }; val a = pack.byId[i?.act.orEmpty()] ?: pack.acts.firstOrNull() ?: HerAct("read", "看書", "book", "tea_cup")
             return HerNow(a, "跟你一起，${r.title}", (TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalDateTime() ?: t).plusMinutes(r.num.toLong()), r)
         }
+        // 有課的晚上她也在學校，是你的學姊；下課才比較有空
+        if (t.hour in 18..21 && school && app.everley.lifaos.data.content.Campus.holiday(t.toLocalDate()) == null && t.dayOfWeek.value < 6) { val k = t.hour * 60 + t.minute; val on = app.everley.lifaos.data.content.Campus.SLOTS.any { k in it.first until it.second }
+            return HerNow(HerAct("class", "上課", "school", "library", "圖書館三樓", if (on) 1 else 0), if (on) listOf("在三樓上課，靠鳥那邊的窗", "在圖書館念書，筆記寫到一半", "在幫一年級看作業")[Math.floorMod(t.dayOfYear + t.hour, 3)] else "下課了，在走廊", t.withMinute(0).plusHours(1)) }
         val m = t.hour * 60 + t.minute; val s = LifePlan.at(spans(t.toLocalDate()), m)
         val a = pack.byId[s.act] ?: HerAct("read", "看書", "book", "tea_cup", say = listOf("在看書"))
         return HerNow(a, a.say.getOrElse(Math.floorMod(t.toLocalDate().toEpochDay().toInt() + s.from, a.say.size.coerceAtLeast(1))) { a.name }, t.toLocalDate().atStartOfDay().plusMinutes(s.to.toLong()))
@@ -97,7 +102,7 @@ private fun fresh(l: List<String>, n: Int, seen: Set<String>, never: List<String
 suspend fun LifaRepository.herTick(): List<HerPing> {
     val pings = ArrayList<HerPing>()
     db.withTransaction {
-        val tea = teaMeta(); val now = LocalDateTime.now(); var m = herMeta(); val pack = LifeBook.pack
+        val tea = teaMeta(); val now = LocalDateTime.now(); var m = herMeta(); HerClock.school = Ac.joined(Ac.me(db.recordDao().getKind(Ac.ME))); val pack = LifeBook.pack
         if (pack.acts.isEmpty()) return@withTransaction
         // 第一次：她開始有自己的生活，貼文不用再等你點頭（設定裡隨時可以改回來）
         if (m.r.d("v14") != "1") {
@@ -141,7 +146,7 @@ suspend fun LifaRepository.herTick(): List<HerPing> {
                         // 幾天前你選過的答案，她記得
                         val old = if (near == null && b.kind == "dm" && b.pick % 3 == 0) db.recordDao().getKind(HerRec.PICK).firstOrNull { it.title.isNotBlank() && it.state.isBlank() && it.title !in m.never && (local(it.at)?.let { x -> ChronoUnit.HOURS.between(x, t) in 40..500 } ?: false) } else null
                         old?.let { db.recordDao().upsert(it.copy(state = "told", updatedAt = at)) }
-                        (near?.text ?: old?.title ?: fresh(pool, b.pick, said, m.never))?.let { s ->
+                        (near?.text ?: old?.title ?: (if (c == null && b.kind == "dm" && b.pick % 2 == 1) memTalk(t, m.never) else null) ?: fresh(pool, b.pick, said, m.never))?.let { s ->
                             said += s; dm++; row++
                             db.socialMessageDao().upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, s, source = if (c != null) "chain:${c.id}" else "life", seen = false, at = at, updatedAt = at))
                             if (soon(t)) pings += HerPing(s, "tea/chat")
@@ -320,7 +325,7 @@ suspend fun LifaRepository.herAnswer(msg: SocialMessageEntity): HerMind.Answer {
     val seen = all.takeLast(90).filter { it.author == TeaWho.HER }.map { it.text }.toSet()
     fun one(l: List<String>) = l.filter { it !in m.never }.let { ok -> ok.filter { it !in seen }.ifEmpty { ok } }.randomOrNull(rnd)
     if (TeaBook.needsCare(text)) return HerMind.Answer(TeaBook.replies("crisis").take(2), kind = "crisis")
-    val kind = when { msg.sticker.isNotBlank() -> "sticker"; msg.audio.isNotBlank() -> "voice"; msg.image.isNotBlank() -> "photo"; msg.postId.isNotBlank() -> "photo"; else -> "" }
+    val kind = when { msg.sticker.isNotBlank() -> "sticker"; msg.audio.isNotBlank() && msg.text.isBlank() -> "voice"; msg.image.isNotBlank() -> "photo"; msg.postId.isNotBlank() -> "photo"; else -> "" }
     if (kind.isNotBlank()) return HerMind.Answer(listOfNotNull(one(TeaBook.replies(kind))), HerMind.react("喜歡", rnd))
     // 她剛剛問你的那一題
     all.lastOrNull { it.author == TeaWho.HER && it.at < msg.at }?.source?.takeIf { it.startsWith("chain:") }?.let { s -> val id = s.removePrefix("chain:"); HerMind.chain(id, text, pack)?.let { o ->
@@ -330,13 +335,10 @@ suspend fun LifaRepository.herAnswer(msg: SocialMessageEntity): HerMind.Answer {
     val dates = db.recordDao().getKind(HerRec.DATE)
     HerMind.wantsInvite(text, pack)?.let { i -> if (dates.none { it.state == "going" }) return HerMind.Answer(HerMind.split(i.yes, rnd), "heart", invite = i) }
     if (HerMind.asksNow(text)) { val n = HerClock.at(LocalDateTime.now(), dates); val line = if (n.date != null) "跟你在一起啊。" else "我${n.line}。"; return HerMind.Answer(listOfNotNull(line, one(listOf("你呢？", "那你呢，在做什麼？", "差不多快好了。怎麼了？", "你要一起嗎？")))) }
-    val r = TeaBook.intentOf(text)
-    if (r.k == "crisis") return HerMind.Answer(r.t.take(2), kind = "crisis")
-    val main = one(r.t) ?: "嗯，我在聽。"
+    val out = talk(msg, all, m, rnd); val r = out.reply
+    val main = r.lines.firstOrNull() ?: one(TeaBook.replies("fallback")) ?: "你多說一點，我想知道。"
     val call = who().tea.let { it.call.ifBlank { it.name } }
-    val head = if (!app.everley.lifaos.ui.i18n.Lang.en && call.isNotBlank() && main.length > 7 && !main.startsWith("…") && !main.startsWith("「") && !main.startsWith("（") && rnd.nextInt(5) == 0) "$call，$main" else main
-    val lines = HerMind.split(head, rnd).toMutableList()
-    // 聽不出來是什麼事、或講得比較長的時候，她會再問一句
-    if (r.k == "fallback" && text.length > 6 && rnd.nextInt(100) < 45 || text.length > 26 && rnd.nextInt(100) < 40) one(pack.talk["ask"].orEmpty())?.let { if (lines.size < 3 && it != main) lines += it }
-    return HerMind.Answer(lines, HerMind.react(text, rnd), kind = r.k)
+    val head = if (r.heard && r.kind != "vet" && !app.everley.lifaos.ui.i18n.Lang.en && call.isNotBlank() && main.length > 7 && !main.startsWith("…") && !main.startsWith("「") && !main.startsWith("（") && rnd.nextInt(6) == 0) "$call，$main" else main
+    val lines = (if (r.kind == "vet") listOf(head) else HerMind.split(head, rnd)) + r.lines.drop(1)
+    return HerMind.Answer(lines, if (r.kind == "vet") "" else HerMind.react(text, rnd), kind = r.kind, cards = out.cards)
 }

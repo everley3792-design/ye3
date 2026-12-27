@@ -178,24 +178,20 @@ fun TeaProfile(d: TeaData, who: String, asId: String = "") {
             LocalFans.current?.let { fm -> Text("@" + if (mine) fm.myHandle else fm.handle, style = MaterialTheme.typography.labelLarge, color = p.ink3, modifier = Modifier.padding(start = 6.dp)) }
             if (!mine) { val hn = rememberHerNow(d.vm); Row(Modifier.padding(6.dp).clip(RoundedCornerShape(50)).background(p.mix(f.color, 0.2f)).clickable { d.nav.go("day") }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).clip(CircleShape).background(hn.color(p))); Text("　${hn.line}", style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
             Text(bioText.ifBlank { "點這裡寫一句自我介紹" }, style = MaterialTheme.typography.bodyMedium, color = if (bioText.isBlank()) p.ink3 else p.ink2, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { bio = true }.padding(6.dp))
+            var moreHer by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (mine) NookButton("編輯檔案", { d.openApp("passport/id:${ident.id}") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit") else NookButton("傳訊息", { d.nav.go("chat") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "chat")
-                NookButton(if (mine) "看${cast.her.name}的頁面" else "回到我的頁面", { SoundFx.play(Cue.TAB); d.nav.go(if (mine) "her" else "me") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
+                if (mine) { NookButton("編輯檔案", { d.openApp("passport/id:${ident.id}") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit"); NookButton("看${cast.her.name}的頁面", { SoundFx.play(Cue.TAB); d.nav.go("her") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh") }
+                else { NookButton("傳訊息", { d.nav.go("chat") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "chat"); NookButton("打給她", { d.nav.go("call") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "phone"); NookButton("更多", { moreHer = true }, kind = ButtonKind.GHOST, icon = "list") }
             }
+            if (moreHer) TeaSheet({ moreHer = false }) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ListRow("替她貼", icon = "plus", onClick = { moreHer = false; d.nav.go("compose/her") }); ListRow("形象卡", icon = "feather", onClick = { moreHer = false; d.nav.go("forms") }); ListRow("角落", subtitle = "她的桌子、衣櫃和收藏", icon = "desk", onClick = { moreHer = false; d.nav.go("corner") })
+                ListRow("記憶本", subtitle = "她記得你說過什麼", icon = "memo", onClick = { moreHer = false; d.nav.go("memory") }); ListRow("編輯她的檔案", icon = "edit", onClick = { moreHer = false; herEdit = true }); ListRow("回到我的頁面", icon = "refresh", onClick = { moreHer = false; d.nav.go("me") })
+            } }
             if (!mine) d.vm.rows("rec_herwear") { it.recordDao().observeKind("herwear") }.firstOrNull { it.id == d.meta.r.d("wear") }?.let { w ->
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(f.color, 0.18f)).clickable { d.nav.go("corner/closet") }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Pic(w.images.firstOrNull().orEmpty(), Modifier.size(54.dp).clip(RoundedCornerShape(17.dp)), edge = 220)
                     Column(Modifier.padding(start = 12.dp)) { Text("今天穿：${w.title}", style = MaterialTheme.typography.titleSmall, color = p.ink); Text("你畫給她的", style = MaterialTheme.typography.labelSmall, color = p.ink2) }
                 }
-            }
-            if (!mine) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("替她貼", { d.nav.go("compose/her") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus")
-                NookButton("形象卡", { d.nav.go("forms") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather")
-                NookButton("角落", { d.nav.go("corner") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "desk")
-            }
-            if (!mine) Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("打給她", { d.nav.go("call") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "phone")
-                NookButton("編輯她的檔案", { herEdit = true }, Modifier.weight(1.4f), kind = ButtonKind.SOFT, icon = "edit")
             }
             Row(Modifier.sideScroll().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 highlights.forEach { (name, l) ->

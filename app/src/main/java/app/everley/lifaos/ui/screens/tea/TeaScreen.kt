@@ -221,6 +221,9 @@ private fun TeaRoute(r: String, d: TeaData) {
         "place" -> TeaPlacePage(d, arg)
         "saved" -> TeaSaved(d)
         "chat" -> TeaChat(d)
+        "rooms" -> TeaRooms(d)
+        "room" -> RoomChat(d, arg)
+        "memory" -> MemoryPage(d)
         "me" -> TeaProfile(d, TeaWho.ME, arg)
         "her" -> TeaProfile(d, TeaWho.HER)
         "post" -> TeaPostPage(d, arg)
@@ -333,7 +336,7 @@ private fun TeaFeed(d: TeaData) {
             if (d.meta.mode == "review") { TopBadge("tray", "草稿匣", d.drafts.size) { d.nav.go("drafts") }; Spacer(Modifier.width(7.dp)) }
             TopBadge("bell", "動靜", teaNews(d)) { d.nav.go("notif") }
             Spacer(Modifier.width(7.dp))
-            TopBadge("chat", "私訊", d.messages.count { !it.seen && !isFuture(it.at) }) { d.nav.go("chat") }
+            TopBadge("chat", "私訊", d.messages.count { !it.seen && !isFuture(it.at) }) { d.nav.go("rooms") }
         }
         LazyColumn(Modifier.fillMaxSize(), state, contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             item(key = "stories") { StoryRow(d) }

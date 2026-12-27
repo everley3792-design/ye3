@@ -11,6 +11,7 @@ import app.everley.lifaos.R
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Soundscape
 import app.everley.lifaos.data.local.entity.TeaWho
+import app.everley.lifaos.data.repository.herAnswerLater
 import app.everley.lifaos.data.repository.HerClock
 import app.everley.lifaos.data.repository.HerPing
 import app.everley.lifaos.data.repository.HerRec
@@ -65,6 +66,9 @@ object HerAlarm {
             .setContentTitle(app.everley.lifaos.ui.i18n.Lang.t(if (p.privateNotify) "Lifa" else name)).setContentText(app.everley.lifaos.ui.i18n.Lang.t(if (p.privateNotify) "有一封信" else last.text))
             .setVisibility(if (p.privateNotify) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = last.route, requestCode = ID))
+        // 通知上直接回：畫面鎖著、或藏起內容的時候不開放
+        if (!p.privateNotify && last.route == "tea/chat") b.addAction(NotificationCompat.Action.Builder(0, app.everley.lifaos.ui.i18n.Lang.t("回她"), PendingIntent.getBroadcast(c, 7712, Intent(c, HerReplyReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)))
+            .addRemoteInput(androidx.core.app.RemoteInput.Builder(HerReplyReceiver.KEY).setLabel(app.everley.lifaos.ui.i18n.Lang.t("說點什麼")).build()).setAllowGeneratedReplies(false).build())
         if (!p.privateNotify && say.size > 1) b.setStyle(NotificationCompat.InboxStyle().also { s -> say.takeLast(4).forEach { x -> s.addLine(x.text) } })
         LifaNotifications.notify(c, ID, b, Cue.R_HER, name to (if (p.privateNotify) "有一封信" else last.text))
     }
@@ -76,5 +80,20 @@ class HerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext; val pending = goAsync()
         LifaApp.container(app).appScope.launch { try { HerAlarm.run(app); delay(1200) } finally { pending.finish() } }
+    }
+}
+
+/** 在通知上回她：你的話馬上存好，她過一下子才回，跟在聊天室裡一樣。 */
+class HerReplyReceiver : BroadcastReceiver() {
+    companion object { const val KEY = "say" }
+    override fun onReceive(context: Context, intent: Intent) {
+        val t = androidx.core.app.RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY)?.toString()?.trim().orEmpty(); if (t.isEmpty()) return
+        val app = context.applicationContext; val pending = goAsync()
+        LifaApp.container(app).appScope.launch { try {
+            val r = LifaApp.container(app).repository; val a = r.herAnswerLater(t)
+            androidx.core.app.NotificationManagerCompat.from(app).cancel(HerAlarm.ID)
+            // 聽起來很難受的時候不等：馬上回，點開就是平安卡
+            if (a.kind == "crisis") HerAlarm.tell(app, listOf(HerPing(a.lines.joinToString(" "), "tea/chat"))) else HerAlarm.schedule(app)
+        } finally { pending.finish() } }
     }
 }

@@ -1,9 +1,15 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaChat.kt
 package app.everley.lifaos.ui.screens.tea
 
+import app.everley.lifaos.ui.screens.daily.recs
+import app.everley.lifaos.ui.components.IconCircleButton
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
@@ -122,6 +128,7 @@ fun TeaChat(d: TeaData) {
     var boat by rememberSaveable { mutableStateOf(false) }
     var sug by remember { mutableStateOf<List<String>>(emptyList()) }
     var again by remember { mutableStateOf(0) }
+    var more by remember { mutableStateOf(false) }
     val recording by VoiceNotes.recording.collectAsStateWithLifecycle()
     // 排在以後才會到的先不顯示；快到的那幾秒顯示她正在打字
     val tick = app.everley.lifaos.ui.screens.common.rememberNow(true, 1000)
@@ -132,7 +139,10 @@ fun TeaChat(d: TeaData) {
     val hnow = rememberHerNow(d.vm)
     val typing by HerTyping.typing.collectAsStateWithLifecycle()
     var quote by remember { mutableStateOf<SocialMessageEntity?>(null) }
-    var invite by remember { mutableStateOf(false) }
+    var invite by remember { mutableStateOf(false) }; var find by remember { mutableStateOf(false) }; val pins = d.vm.recs(MSG_PIN)
+    // 進來的那一刻，從哪一句開始是新的
+    var newFrom by remember { mutableStateOf("?") }; if (newFrom == "?" && d.messages.isNotEmpty()) newFrom = d.messages.firstOrNull { it.author == TeaWho.HER && !it.seen && ms(it) <= tick + 400 }?.id.orEmpty()
+    var glow by remember { mutableStateOf("") }
     if (invite) InviteSheet(d) { invite = false }
     DisposableEffect(Unit) { ChatOpen.on = true; onDispose { ChatOpen.on = false } }
     val last = list.lastOrNull()
@@ -144,7 +154,7 @@ fun TeaChat(d: TeaData) {
         if (m.text.isNotBlank()) Voices.say(if (m.author == TeaWho.ME) Voices.ME else "霖蘅", m.text, from = 190)
         val out = m.copy(at = TimeUtil.nowIso(), source = quote?.takeIf { m.author == TeaWho.ME }?.let { q -> "q:${q.id}" } ?: m.source); quote = null
         d.vm.exec { save(out); if (m.author == TeaWho.HER) teaCompany(1) }
-        if (auto && m.author == TeaWho.ME) HerTyping.answer(d.vm, d.scope, ctx.applicationContext, out)
+        if (auto && m.author == TeaWho.ME) { if (m.audio.isNotBlank() && app.everley.lifaos.audio.Scribe.ok(ctx)) d.scope.launch { val s = app.everley.lifaos.audio.Scribe.read(ctx.applicationContext, m.audio).orEmpty(); val got = out.copy(text = s); if (s.isNotBlank()) d.vm.repo.save(got); if (TeaBook.needsCare(s)) care = true; HerTyping.answer(d.vm, d.scope, ctx.applicationContext, got) } else HerTyping.answer(d.vm, d.scope, ctx.applicationContext, out) }
         if (m.author == TeaWho.ME) { if (TeaBook.needsCare(m.text)) care = true else if (TeaBook.wantsDrink(m.text)) boat = true }
         tray = ""
     }
@@ -160,11 +170,14 @@ fun TeaChat(d: TeaData) {
         if (k == "crisis") care = true
         sug = three
     }
-    LaunchedEffect(list.size) { if (list.isNotEmpty()) state.animateScrollToItem(0) }
+    var born by remember { mutableStateOf(true) }
+    LaunchedEffect(list.size) { if (list.isEmpty()) return@LaunchedEffect; val i = if (born && newFrom.length > 1) list.asReversed().indexOfFirst { it.id == newFrom } else -1; born = false; if (i > 6) state.scrollToItem(i) else if (i >= 0 || list.last().author == TeaWho.ME || state.firstVisibleItemIndex < 4) state.animateScrollToItem(0) }
+    fun jump(id: String) { val i = list.asReversed().indexOfFirst { it.id == id }; if (i >= 0) scope.launch { state.scrollToItem((i + 1).coerceAtLeast(0)); glow = id; delay(1800); glow = "" } }
+    if (find) ChatSearch(d, list, { find = false }) { id -> find = false; jump(id) }
     LaunchedEffect(Unit) { d.vm.exec { database.socialMessageDao().getAll().filter { !it.seen }.forEach { save(it.copy(seen = true)) } } }
     LaunchedEffect(list.size) { d.vm.exec { database.socialMessageDao().getAll().filter { !it.seen && ms(it) <= System.currentTimeMillis() + 500 }.forEach { save(it.copy(seen = true)) } } }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) scope.launch { withContext(Dispatchers.IO) { PicStore.save(ctx, u) }?.let { send(blank().copy(image = it)) } } }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(9)) { us -> if (us.isNotEmpty()) scope.launch { us.forEach { u -> withContext(Dispatchers.IO) { PicStore.save(ctx, u) }?.let { send(blank().copy(image = it)); delay(120) } } } }
     val mic = rememberMic()
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -178,13 +191,15 @@ fun TeaChat(d: TeaData) {
                     Text(if (typing || comingSoon) "正在輸入……" else hnow.line, style = MaterialTheme.typography.labelSmall, color = if (typing || comingSoon) p.inkOf(cast.her.color) else p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+            TeaIcon("search", "找對話", mono = true) { find = true }
             TeaIcon("phone", "打給她") { d.nav.go("call") }
-            TeaIcon("leaf", "約她") { invite = true }
-            TeaIcon("palette", "換信紙") { tray = if (tray == "paper") "" else "paper" }
+            TeaIcon("list", "更多", mono = true) { more = true }
         }
+        pins.maxByOrNull { it.at }?.let { x -> d.messages.firstOrNull { it.id == x.refId } }?.let { m -> Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp).clip(RoundedCornerShape(20.dp)).background(p.mix(p.star, 0.24f)).clickable(role = Role.Button) { jump(m.id) }.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("pin", null, size = 18.dp); Text(m.text, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp)); TeaIcon("x", "拿下來", mono = true, size = 14.dp) { d.vm.exec { database.recordDao().getKind(MSG_PIN).filter { it.refId == m.id }.forEach { delete(it) } } } } }
         if (tray == "paper") PaperTray(d.meta.r.d("paper").ifBlank { "plain" }) { k -> d.vm.exec { teaSet("paper" to k) } }
         val paper = paperOf(d.meta.r.d("paper"))
-        LazyColumn(Modifier.weight(1f).fillMaxWidth().then(if (paper.id == "plain") Modifier else Modifier.clip(RoundedCornerShape(28.dp)).letterPaper(paper)), state, reverseLayout = true, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        LazyColumn(Modifier.fillMaxSize().then(if (paper.id == "plain") Modifier else Modifier.clip(RoundedCornerShape(28.dp)).letterPaper(paper)), state, reverseLayout = true, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val rev = list.asReversed()
 if (typing || comingSoon) item(key = "typing") { Typing() }
             // 已讀：她看到最後一句了，還沒回
@@ -192,13 +207,16 @@ if (typing || comingSoon) item(key = "typing") { Typing() }
             itemsIndexed(rev, key = { _, m -> m.id }) { i, m ->
                 val older = rev.getOrNull(i + 1)
                 val gap = older == null || (TimeUtil.parse(m.at)?.toEpochMilli() ?: 0L) - (TimeUtil.parse(older.at)?.toEpochMilli() ?: 0L) > 40 * 60_000L
-                Column(Modifier.fillMaxWidth().animateItem()) {
+                Column(Modifier.fillMaxWidth().animateItem().then(if (glow == m.id) Modifier.clip(RoundedCornerShape(24.dp)).background(p.mix(p.star, 0.4f)) else Modifier)) {
+                    if (m.id == newFrom && i > 0) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f).height(2.dp).background(p.mix(p.coral, 0.5f))); Text("　從這裡開始是新的　", style = MaterialTheme.typography.labelSmall, color = p.inkOf(p.coral)); Box(Modifier.weight(1f).height(2.dp).background(p.mix(p.coral, 0.5f))) }
                     if (gap) Text(TimeUtil.friendly(m.at), style = MaterialTheme.typography.labelSmall, color = if (paper.dark) Color(0xCCFFF8E4) else if (paper.id == "plain") p.ink3 else Color(0xB35B4636), modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp))
                     if (m.postId.startsWith("call:")) CallLog(m, paper.dark) { d.nav.go("call") }
                     else SwipeQuote(m.author == TeaWho.ME, { quote = m }) { Bubble(m, d, first = gap || older?.author != m.author) { Haptics.tick(ctx); menu = m } }
                 }
             }
             if (list.isEmpty()) item { TeaEmpty("chat", "還沒有說過話", if (auto) "說什麼都可以，她會自己回你。" else "說什麼都可以。下面會有三句她可能會說的話，你覺得像她，才讓她說。") }
+        }
+        if (state.firstVisibleItemIndex > 5) IconCircleButton("down", "回到最新", { scope.launch { state.scrollToItem(0) } }, Modifier.align(Alignment.BottomEnd).padding(12.dp), size = 46.dp, background = p.surface)
         }
         if (care) CareCard(d.openApp, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { care = false }
         if (boat && !care) Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(p.ice, 0.32f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -241,16 +259,20 @@ if (typing || comingSoon) item(key = "typing") { Typing() }
             NookButton("貼圖", { tray = "sticker" }, kind = ButtonKind.SOFT, icon = "sticker", small = true)
             NookButton("一起待著", { d.nav.go("together") }, kind = ButtonKind.SOFT, icon = "two", small = true)
         }
-        if (recording) RecordBar { got -> if (got != null) send(blank().copy(audio = got.first, seconds = got.second)) }
+        if (recording && !HoldMicState.on) RecordBar { got -> if (got != null) send(blank().copy(audio = got.first, seconds = got.second)) }
         else Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             SpeakerSwitch(asHer, { asHer = it })
             Spacer(Modifier.width(8.dp))
             TeaField(text, { text = it }, if (asHer) "以${cast.her.name}的身分說" else "說點什麼", Modifier.weight(1f), onSend = { sendText() })
             Spacer(Modifier.width(6.dp))
-            if (text.isBlank()) TeaIcon("plus", "更多", mono = true) { tray = if (tray.isEmpty()) "more" else "" }
+            if (text.isBlank()) { HoldMic(mic) { got -> if (got != null) send(blank().copy(audio = got.first, seconds = got.second)) }; TeaIcon("plus", "更多", mono = true) { tray = if (tray.isEmpty()) "more" else "" } }
             else Box(Modifier.size(48.dp).clip(CircleShape).background(if (asHer) cast.her.color else p.mint).clickable(role = Role.Button) { sendText() }.semantics { contentDescription = "送出" }, contentAlignment = Alignment.Center) { LifaIcon("send", null, size = 23.dp, tint = Color.White) }
         }
     }
+    if (more) TeaSheet({ more = false }) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListRow("約她", subtitle = "現在，或選個時間", icon = "leaf", onClick = { more = false; invite = true }); ListRow("記憶本", subtitle = "她記得你說過什麼，都可以改", icon = "memo", onClick = { more = false; d.nav.go("memory") })
+        ListRow("聊天室", subtitle = "摩爾國王、你的角色、大家一起", icon = "chat", onClick = { more = false; d.nav.go("rooms") }); ListRow("換信紙", icon = "palette", onClick = { more = false; tray = "paper" })
+    } }
     menu?.let { m -> MessageMenu(m, d, onQuote = { quote = m; menu = null }) { menu = null } }
 }
 
@@ -321,15 +343,16 @@ private fun Bubble(m: SocialMessageEntity, d: TeaData, first: Boolean, onLong: (
         if (!mine) { if (first) FaceDot(f, 32.dp) else Spacer(Modifier.width(32.dp)); Spacer(Modifier.width(8.dp)) }
         Box {
             val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = if (mine) 22.dp else 6.dp, bottomEnd = if (mine) 6.dp else 22.dp)
-            val tap = Modifier.combinedClickable(onClick = { if (m.postId.isNotBlank() && !m.postId.contains(':')) d.nav.go("post/${m.postId}") else if (LINK.containsMatchIn(m.text)) app.everley.lifaos.net.Online.open(ctxB, LINK.find(m.text)!!.value) else if (m.image.isNotBlank()) Viewer.show(listOf(m.image), title = m.text) }, onLongClick = onLong)
+            val tap = Modifier.combinedClickable(onClick = { if (m.postId.isNotBlank() && !m.postId.contains(':')) d.nav.go("post/${m.postId}") else if (LINK.containsMatchIn(m.text)) app.everley.lifaos.net.Online.open(ctxB, LINK.find(m.text)!!.value) else if (m.image.isNotBlank()) Viewer.show(listOf(m.image), title = m.text) }, onLongClick = onLong, onDoubleClick = { SoundFx.play(Cue.LIKE); d.vm.exec { save(m.copy(reaction = if (m.reaction == "heart") "" else "heart")) } })
             when {
                 m.sticker.isNotBlank() -> StickerArt(m.sticker, 118.dp, Modifier.clip(RoundedCornerShape(30.dp)).then(tap))
                 m.image.isNotBlank() -> Pic(m.image, Modifier.size(210.dp).clip(shape).then(tap), edge = 480)
-                m.audio.isNotBlank() -> Box(Modifier.clip(shape).background(if (mine) p.mix(p.sakura, 0.42f) else p.mix(f.color, 0.24f)).then(tap)) { VoicePill(m.audio, m.seconds, if (mine) p.sakura else f.color) }
+                m.audio.isNotBlank() -> Box(Modifier.clip(shape).background(if (mine) p.mix(p.sakura, 0.42f) else p.mix(f.color, 0.24f)).then(tap)) { Column { VoicePill(m.audio, m.seconds, if (mine) p.sakura else f.color); if (m.text.isNotBlank()) Text(m.text, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.widthIn(max = 250.dp).padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) } }
                 m.postId.startsWith("date:") -> Column(horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
                     if (m.text.isNotBlank()) { Text(m.text, Modifier.widthIn(max = 280.dp).clip(shape).background(if (mine) p.mix(p.sakura, 0.42f) else p.mix(f.color, 0.24f)).then(tap).padding(horizontal = 16.dp, vertical = 11.dp), style = MaterialTheme.typography.bodyLarge, color = p.ink); Spacer(Modifier.height(6.dp)) }
                     DateCard(d, m.postId.removePrefix("date:"))
                 }
+                m.postId.startsWith("do:") || m.postId.startsWith("mem:") || m.postId.startsWith("go:") -> ActCard(d, m.postId)
                 m.postId.isNotBlank() -> SharedPost(d.posts.firstOrNull { it.id == m.postId }, Modifier.clip(shape).background(p.surface).then(tap))
                 else -> Text(m.text, Modifier.widthIn(max = 280.dp).clip(shape).background(if (mine) p.mix(p.sakura, 0.42f) else p.mix(f.color, 0.24f)).then(tap).padding(horizontal = 16.dp, vertical = 11.dp), style = MaterialTheme.typography.bodyLarge, color = p.ink)
             }
@@ -384,6 +407,8 @@ private fun MessageMenu(m: SocialMessageEntity, d: TeaData, onQuote: () -> Unit 
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ListRow("回覆這句", icon = "bubble", onClick = onQuote)
+            if (m.text.isNotBlank()) { val pin = d.vm.recs(MSG_PIN).firstOrNull { it.refId == m.id }; ListRow(if (pin == null) "釘起來" else "拿下來", subtitle = if (pin == null) "放在最上面，找對話也找得到" else "", icon = "pin", onClick = { d.vm.exec { if (pin == null) save(RecordEntity(TimeUtil.newId("mp"), MSG_PIN, m.text.take(40), refId = m.id, at = TimeUtil.nowIso())) else delete(pin) }; onClose() }) }
+            if (m.audio.isNotBlank() && app.everley.lifaos.audio.Scribe.ok(ctx)) ListRow(if (m.text.isBlank()) "轉成文字" else "重新轉一次", icon = "feather", onClick = { onClose(); d.vm.exec { val s = app.everley.lifaos.audio.Scribe.read(ctx.applicationContext, m.audio); if (s.isNullOrBlank()) LifaMessenger.banner("這一段聽不清楚，或手機還沒下載語音辨識", "轉成文字", "mic") else save(m.copy(text = s)) } })
             if (m.author == TeaWho.HER && m.text.isNotBlank()) ListRow("這不像她", subtitle = "拿掉，而且以後不會再說這一句", icon = "x", onClick = { d.vm.exec { herSet("never" to (herMeta().never + m.text.trim()).distinct().joinToString("\n")); delete(m) }; onClose() })
             if (m.text.isNotBlank()) {
                 ListRow("貼到牆上", subtitle = "變成一則貼文", icon = "leaf", onClick = {
@@ -472,4 +497,25 @@ private fun SwipeQuote(mine: Boolean, onQuote: () -> Unit, content: @Composable 
             co.launch { x.snapTo(v) }
         }
     }) { content() }
+}
+
+/** 按住錄音的狀態：按著的時候不顯示那一整列錄音欄 */
+internal object HoldMicState { var on by mutableStateOf(false) }
+
+/** 按住講話，放開就送出；往左滑開是不要。點一下就是原本的錄音欄。 */
+@Composable
+private fun HoldMic(tap: () -> Unit, onDone: (Pair<String, Int>?) -> Unit) {
+    val p = LifaTheme.colors; val ctx = LocalContext.current; var away by remember { mutableStateOf(false) }; val on = HoldMicState.on; val done by rememberUpdatedState(onDone)
+    DisposableEffect(Unit) { onDispose { if (HoldMicState.on) { HoldMicState.on = false; VoiceNotes.cancel() } } }
+    Box(Modifier.size(if (on) 64.dp else 46.dp).clip(CircleShape).background(if (!on) Color.Transparent else if (away) p.ink3 else p.coral).pointerInput(Unit) {
+        awaitEachGesture {
+            val a = awaitFirstDown(); val t0 = System.currentTimeMillis(); val up = withTimeoutOrNull(280) { waitForUpOrCancellation() }
+            if (up != null) { tap(); return@awaitEachGesture }
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { tap(); return@awaitEachGesture }
+            MusicBox.stop(); Haptics.stamp(ctx); if (!VoiceNotes.start()) return@awaitEachGesture; HoldMicState.on = true; away = false
+            while (true) { val e = awaitPointerEvent(); val c = e.changes.first(); away = c.position.x - a.position.x < -90.dp.toPx(); c.consume(); if (!c.pressed) break }
+            HoldMicState.on = false; val short = System.currentTimeMillis() - t0 < 900
+            if (away || short) { VoiceNotes.cancel(); done(null) } else done(VoiceNotes.stop()); away = false
+        }
+    }.semantics { contentDescription = "按住錄音" }, contentAlignment = Alignment.Center) { LifaIcon("mic", null, size = if (on) 30.dp else 22.dp, tint = if (on) Color.White else p.ink2) }
 }

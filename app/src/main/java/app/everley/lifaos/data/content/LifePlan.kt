@@ -166,7 +166,7 @@ object FanSim {
 
 /** 你說了什麼 → 她怎麼回。全部照規則挑，不連網。 */
 object HerMind {
-    class Answer(val lines: List<String>, val react: String = "", val invite: HerInvite? = null, val kind: String = "", /** 回完之後接著問的下一題 */ val next: HerChain? = null)
+    class Answer(val lines: List<String>, val react: String = "", val invite: HerInvite? = null, val kind: String = "", /** 回完之後接著問的下一題 */ val next: HerChain? = null, /** 接在後面的卡片 */ val cards: List<String> = emptyList())
     private val WHAT = Regex("在(幹嘛|幹麻|做什麼|做啥|哪|忙什麼|忙嗎)|(幹嘛|做什麼)呢|妳在哪|你在哪|有空嗎|今天做了什麼")
     private val WANT = Regex("一起|要不要|想不想|陪我|來嗎|去嗎|好不好|出去|約")
     private val KEYS = mapOf("lake" to "湖|看鳥|賞鳥", "tea" to "喝茶|下午茶|泡茶", "draw" to "畫畫|畫圖", "walk" to "散步|走走|出門", "movie" to "電影|追劇|看劇", "library" to "圖書館", "cook" to "煮飯|煮|晚餐|吃飯", "stars" to "星星|星空|看夜景", "night" to "睡前|陪睡|睡不著", "bake" to "烤|蛋糕", "photo" to "拍照", "market" to "市場|買菜", "rain" to "聽雨", "trpg" to "跑團|開團|骰", "tarot" to "塔羅|抽牌|占卜", "study" to "念書|讀書|唸書|背單字|英文").mapValues { Regex(it.value) }

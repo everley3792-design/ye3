@@ -163,9 +163,13 @@ suspend fun LifaRepository.teaScan() {
             Rec.DAYDONE -> ev += "rest"; Rec.SCHOOL -> if (r.state == "built") ev += "school"; Rec.DEX -> ev += "dex"
             // 點子庫：每天第一次做的那一下會留一筆 kitday
             "kitday" -> when (r.tag) { "comic" -> ev += "comic"; "novel" -> ev += "novel"; "palette" -> ev += "color"; "stay" -> ev += "stay"; "lamp" -> ev += "mush"; "place" -> ev += "outing"; "food" -> ev += "eat" }
+            Ac.LESSON, Ac.ATTEND -> if (r.state == "done") ev += "class"
             Rec.ARTWORK, Rec.PRACTICE -> ev += "art"; Rec.CORNER -> ev += "clean"; Rec.EVIDENCE -> ev += "affirm"; Rec.CARE -> ev += "care"
         }
     }
+    if (db.recordDao().getKind(Rec.DESIGN).any { it.state == "賣出" && new(it.d("soldAt")) }) ev += "sold"
+    if (db.recordDao().getById("std_${TimeUtil.today()}")?.let { it.num >= 60 && new(it.d("stop")) } == true) ev += "work"
+    val ch = db.recordDao().getKind(Rec.PETREC).mineChores(); if (ch.isNotEmpty() && ch.all { it.d("day") == TimeUtil.nightDay().toString() } && ch.any { new(it.updatedAt) }) ev += "rabbit"
     if (ev.isEmpty()) return
     teaSet("lastScan" to TimeUtil.nowIso())
     db.withTransaction { ev.forEach { teaEventLocked(it) } }
