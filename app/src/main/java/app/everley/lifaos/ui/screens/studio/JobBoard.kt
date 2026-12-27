@@ -65,7 +65,7 @@ suspend fun LifaRepository.jobTimer(b: BountyEntity): Double {
         min = TimeUtil.parse(run.at)?.let { java.time.Duration.between(it, java.time.Instant.now()).toMinutes().toDouble() } ?: 0.0
         // 忘了關的時候，最多算十小時
         min = min.coerceAtMost(600.0)
-        if (min >= 1) { val x = dao.getById("cx_${run.refId}") ?: RecordEntity("cx_${run.refId}", Rec.COMMX, title = run.title, at = now); dao.upsert(x.copy(num = x.num + min / 60, updatedAt = now)); dao.upsert(RecordEntity(TimeUtil.newId("wl"), "worklog", run.title, refId = run.refId, num = min, at = now)) }
+        if (min >= 1) { val x = dao.getById("cx_${run.refId}") ?: RecordEntity("cx_${run.refId}", Rec.COMMX, title = run.title, at = now); dao.upsert(x.copy(num = x.num + min / 60, updatedAt = now)); dao.upsert(RecordEntity(TimeUtil.newId("wl"), "worklog", run.title, refId = run.refId, num = min, at = now)); recordFocus(min.toInt(), "job", "on:job:${run.refId}") }
         dao.upsert(run.copy(state = "off"))
     }
     if (run?.refId != b.id) dao.upsert(RecordEntity(JOBTIMER, "meta", b.title, refId = b.id, state = "on", at = now, updatedAt = now))

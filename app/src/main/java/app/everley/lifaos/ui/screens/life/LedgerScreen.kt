@@ -85,6 +85,8 @@ import app.everley.lifaos.data.local.entity.LedgerCategoryEntity
 private val EXPENSE_CATS = listOf("飲食", "毛孩", "交通", "生活用品", "創作用品", "娛樂", "醫療", "帳單", "其他支出")
 private val INCOME_CATS = listOf("委託收入", "賣貨便", "duidui", "其他收入")
 private val MOODS = listOf("平穩", "鬱期買快樂", "躁期衝動")
+/** 存的字不變，畫面上寫得中性一點，旁邊有人也沒關係 */
+internal fun spendMood(s: String): String = when (s) { "鬱期買快樂" -> "低落時買的"; "躁期衝動" -> "衝動時買的"; else -> s }
 private val SLICE_COLORS = listOf("#56BA5A", "#8B9DF2", "#FDC0C7", "#F7A48B", "#81F1F7", "#FFD66B", "#B8A7E8", "#C48D3F", "#7FCBEA")
 
 /**

@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/data/backup/BackupManager.kt
 package app.everley.lifaos.data.backup
 
+import app.everley.lifaos.data.repository.moveTo17
 import app.everley.lifaos.data.repository.moveTo15
 import android.content.Context
 import android.net.Uri
@@ -271,7 +272,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
         app.everley.lifaos.data.local.seed.ContentPack.afterImport(context, repo.database)
         runCatching { app.everley.lifaos.LifaApp.oneSelf(context, repo) }
         runCatching { app.everley.lifaos.LifaApp.tidy(context, repo, again = true) }
-        runCatching { repo.moveTo15() }
+        runCatching { repo.moveTo15() }; runCatching { repo.moveTo17() }
         repo.rollover()
         return report
     }

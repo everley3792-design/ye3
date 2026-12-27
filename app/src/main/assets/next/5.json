@@ -1,0 +1,354 @@
+{
+"achievements": [
+{
+"id": "ac_lessonsDone_1",
+"title": "第一節課",
+"desc": "在學院上完第一課",
+"icon": "school",
+"colorHex": "#6FAE9C",
+"stat": "lessonsDone",
+"gte": 1,
+"sortOrder": 1400
+},
+{
+"id": "ac_lessonsDone_10",
+"title": "有自己的位子",
+"desc": "上完 10 課",
+"icon": "book",
+"colorHex": "#6FAE9C",
+"stat": "lessonsDone",
+"gte": 10,
+"sortOrder": 1401
+},
+{
+"id": "ac_lessonsDone_30",
+"title": "筆記本用完一本",
+"desc": "上完 30 課",
+"icon": "memo",
+"colorHex": "#6FAE9C",
+"stat": "lessonsDone",
+"gte": 30,
+"sortOrder": 1402
+},
+{
+"id": "ac_lessonsDone_70",
+"title": "半本課表",
+"desc": "上完 70 課",
+"icon": "scroll",
+"colorHex": "#6FAE9C",
+"stat": "lessonsDone",
+"gte": 70,
+"sortOrder": 1403
+},
+{
+"id": "ac_lessonsDone_139",
+"title": "全部的教室",
+"desc": "139 課都去過了",
+"icon": "crown",
+"colorHex": "#6FAE9C",
+"stat": "lessonsDone",
+"gte": 139,
+"sortOrder": 1404
+},
+{
+"id": "ac_classDays_5",
+"title": "第一週",
+"desc": "有上課的日子累計 5 天",
+"icon": "calendar",
+"colorHex": "#6FAE9C",
+"stat": "classDays",
+"gte": 5,
+"sortOrder": 1405
+},
+{
+"id": "ac_classDays_20",
+"title": "認得路了",
+"desc": "有上課的日子累計 20 天",
+"icon": "compass",
+"colorHex": "#6FAE9C",
+"stat": "classDays",
+"gte": 20,
+"sortOrder": 1406
+},
+{
+"id": "ac_classDays_60",
+"title": "靠窗的位子",
+"desc": "有上課的日子累計 60 天",
+"icon": "window",
+"colorHex": "#6FAE9C",
+"stat": "classDays",
+"gte": 60,
+"sortOrder": 1407
+},
+{
+"id": "ac_classFull_1",
+"title": "四節都在",
+"desc": "一天把四節課都上完",
+"icon": "star",
+"colorHex": "#F2B23A",
+"stat": "classFull",
+"gte": 1,
+"sortOrder": 1408
+},
+{
+"id": "ac_examsTaken_1",
+"title": "走進考場",
+"desc": "考完第一次",
+"icon": "crown",
+"colorHex": "#7F8CE0",
+"stat": "examsTaken",
+"gte": 1,
+"sortOrder": 1409
+},
+{
+"id": "ac_examsTaken_5",
+"title": "考場常客",
+"desc": "考過 5 次",
+"icon": "crown",
+"colorHex": "#7F8CE0",
+"stat": "examsTaken",
+"gte": 5,
+"sortOrder": 1410
+},
+{
+"id": "ac_worksIn_1",
+"title": "交出去了",
+"desc": "交第一份作業",
+"icon": "feather",
+"colorHex": "#E59BB5",
+"stat": "worksIn",
+"gte": 1,
+"sortOrder": 1411
+},
+{
+"id": "ac_worksIn_10",
+"title": "十份作業",
+"desc": "交過 10 份作業",
+"icon": "feather",
+"colorHex": "#E59BB5",
+"stat": "worksIn",
+"gte": 10,
+"sortOrder": 1412
+},
+{
+"id": "ac_examBosses_1",
+"title": "石像倒了",
+"desc": "打倒一隻考試的 Boss",
+"icon": "sword",
+"colorHex": "#EF6F61",
+"stat": "examBosses",
+"gte": 1,
+"sortOrder": 1413
+},
+{
+"id": "ac_wordsKnown_20",
+"title": "認得二十個字",
+"desc": "背熟 20 個英文單字",
+"icon": "abc",
+"colorHex": "#5EB9E8",
+"stat": "wordsKnown",
+"gte": 20,
+"sortOrder": 1414
+},
+{
+"id": "ac_wordsKnown_100",
+"title": "一百個字",
+"desc": "背熟 100 個英文單字",
+"icon": "abc",
+"colorHex": "#5EB9E8",
+"stat": "wordsKnown",
+"gte": 100,
+"sortOrder": 1415
+},
+{
+"id": "ac_wordsKnown_300",
+"title": "三百個字",
+"desc": "背熟 300 個英文單字",
+"icon": "abc",
+"colorHex": "#5EB9E8",
+"stat": "wordsKnown",
+"gte": 300,
+"sortOrder": 1416
+},
+{
+"id": "ac_wordsKnown_1000",
+"title": "一千個字",
+"desc": "背熟 1000 個英文單字",
+"icon": "abc",
+"colorHex": "#5EB9E8",
+"stat": "wordsKnown",
+"gte": 1000,
+"sortOrder": 1417
+},
+{
+"id": "ac_chaptersRead_1",
+"title": "翻開第一章",
+"desc": "讀完一章",
+"icon": "book",
+"colorHex": "#C48D3F",
+"stat": "chaptersRead",
+"gte": 1,
+"sortOrder": 1418
+},
+{
+"id": "ac_chaptersRead_20",
+"title": "二十章",
+"desc": "讀完 20 章",
+"icon": "book",
+"colorHex": "#C48D3F",
+"stat": "chaptersRead",
+"gte": 20,
+"sortOrder": 1419
+},
+{
+"id": "ac_booksDone_1",
+"title": "闔上一本書",
+"desc": "讀完一本書",
+"icon": "book",
+"colorHex": "#C48D3F",
+"stat": "booksDone",
+"gte": 1,
+"sortOrder": 1420
+},
+{
+"id": "ac_booksDone_6",
+"title": "書架有重量了",
+"desc": "讀完 6 本書",
+"icon": "book",
+"colorHex": "#C48D3F",
+"stat": "booksDone",
+"gte": 6,
+"sortOrder": 1421
+},
+{
+"id": "ac_booksDone_12",
+"title": "一年十二本",
+"desc": "讀完 12 本書",
+"icon": "book",
+"colorHex": "#C48D3F",
+"stat": "booksDone",
+"gte": 12,
+"sortOrder": 1422
+},
+{
+"id": "ac_tripsOut_1",
+"title": "走出門口",
+"desc": "出門一次",
+"icon": "door",
+"colorHex": "#77C35B",
+"stat": "tripsOut",
+"gte": 1,
+"sortOrder": 1423
+},
+{
+"id": "ac_tripsOut_10",
+"title": "附近都熟了",
+"desc": "出門 10 次",
+"icon": "leaf",
+"colorHex": "#77C35B",
+"stat": "tripsOut",
+"gte": 10,
+"sortOrder": 1424
+},
+{
+"id": "ac_tripsOut_30",
+"title": "走遠一點",
+"desc": "出門 30 次",
+"icon": "train",
+"colorHex": "#77C35B",
+"stat": "tripsOut",
+"gte": 30,
+"sortOrder": 1425
+},
+{
+"id": "ac_designsMade_5",
+"title": "第一排",
+"desc": "上架 5 隻設計",
+"icon": "palette",
+"colorHex": "#F08FA8",
+"stat": "designsMade",
+"gte": 5,
+"sortOrder": 1426
+},
+{
+"id": "ac_designsMade_25",
+"title": "展示櫃滿了",
+"desc": "上架 25 隻設計",
+"icon": "palette",
+"colorHex": "#F08FA8",
+"stat": "designsMade",
+"gte": 25,
+"sortOrder": 1427
+},
+{
+"id": "ac_designsSold_1",
+"title": "有人帶牠回家",
+"desc": "賣出第一隻",
+"icon": "seal",
+"colorHex": "#D98F3E",
+"stat": "designsSold",
+"gte": 1,
+"sortOrder": 1428
+},
+{
+"id": "ac_designsSold_10",
+"title": "十個新家",
+"desc": "賣出 10 隻",
+"icon": "seal",
+"colorHex": "#D98F3E",
+"stat": "designsSold",
+"gte": 10,
+"sortOrder": 1429
+},
+{
+"id": "ac_designsSold_50",
+"title": "五十個新家",
+"desc": "賣出 50 隻",
+"icon": "seal",
+"colorHex": "#D98F3E",
+"stat": "designsSold",
+"gte": 50,
+"sortOrder": 1430
+},
+{
+"id": "ac_launchesDone_1",
+"title": "第一次發售",
+"desc": "走完一次發售",
+"icon": "flag",
+"colorHex": "#D98F3E",
+"stat": "launchesDone",
+"gte": 1,
+"sortOrder": 1431
+},
+{
+"id": "ac_launchesDone_6",
+"title": "固定的節奏",
+"desc": "走完 6 次發售",
+"icon": "flag",
+"colorHex": "#D98F3E",
+"stat": "launchesDone",
+"gte": 6,
+"sortOrder": 1432
+},
+{
+"id": "ac_workDays_5",
+"title": "開工五天",
+"desc": "工作滿一小時的日子累計 5 天",
+"icon": "desk",
+"colorHex": "#D98F3E",
+"stat": "workDays",
+"gte": 5,
+"sortOrder": 1433
+},
+{
+"id": "ac_workDays_40",
+"title": "自己的工作室",
+"desc": "工作滿一小時的日子累計 40 天",
+"icon": "desk",
+"colorHex": "#D98F3E",
+"stat": "workDays",
+"gte": 40,
+"sortOrder": 1434
+}
+]
+}

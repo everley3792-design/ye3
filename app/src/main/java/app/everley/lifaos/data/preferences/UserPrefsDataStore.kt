@@ -27,7 +27,7 @@ enum class ThemeMode(val label: String) { NOOK("島嶼晨光"), SWITCH("蜜桃�
 
 /** 三檔能量：低電量求生（鬱期）／穩定推進／躁期能量導流。 */
 enum class EnergyMode(val label: String, val short: String) {
-    LOW("低電量求生模式", "低電量"), STEADY("穩定推進", "穩定"), SURGE("躁期能量導流模式", "導流")
+    LOW("低電量求生模式", "低電量"), STEADY("穩定推進", "穩定"), SURGE("高能量導流模式", "導流")
 }
 
 /** 白噪音種類（程式合成，無外部音檔）。 */

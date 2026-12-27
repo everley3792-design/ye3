@@ -57,7 +57,7 @@ data class TimerSnapshot(
         else -> label.ifBlank { "計時器" }
     }
     fun subtitle(): String = when (kind) {
-        KIND_STARTER -> "只要開始就已經贏了，時間到想停就停"
+        KIND_STARTER -> if (label.isNotBlank()) label else "只要開始就已經贏了，時間到想停就停"
         KIND_POMODORO -> if (phase == PHASE_WORK) (if (label.isNotBlank()) label else "專注一下下") else "喝口水、看看遠方"
         KIND_EXPEDITION -> "夥伴在外面旅行，你可以安心睡"
         else -> "時間到會提醒你"
@@ -117,9 +117,9 @@ object TimerController {
         startService(context)
     }
 
-    fun startStarter(context: Context, questId: String = "") {
+    fun startStarter(context: Context, questId: String = "", label: String = "") {
         val now = System.currentTimeMillis()
-        begin(context, TimerSnapshot(kind = TimerSnapshot.KIND_STARTER, totalMs = 5 * 60_000L, endAtMs = now + 5 * 60_000L, startedAtMs = now, questId = questId))
+        begin(context, TimerSnapshot(kind = TimerSnapshot.KIND_STARTER, label = label, totalMs = 5 * 60_000L, endAtMs = now + 5 * 60_000L, startedAtMs = now, questId = questId))
     }
 
     fun startPomodoro(context: Context, workMin: Int, breakMin: Int, rounds: Int, questId: String = "", label: String = "") {

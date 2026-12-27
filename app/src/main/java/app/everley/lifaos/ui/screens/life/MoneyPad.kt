@@ -127,7 +127,7 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
         }
         val from = accounts.firstOrNull { it.id == a }
         if (t == TxType.EXPENSE && !h && from?.protectedFloor == true) LifaMessenger.say("這筆從「${from.name}」支出。這個帳戶是毛孩和生活的底線，確定是必要的就好。", who = "安全底線")
-        else if (t == TxType.EXPENSE && md == "躁期衝動") LifaMessenger.ask("看到你標記了躁期衝動，誠實記下來就很好。要不要把接下來的獎勵先放進冷靜箱？", listOf("開啟冷靜鎖", "先不用"), who = "Lifa") { if (it == 0) vm.exec { vm.prefsStore.setCoolingLock(true); LifaMessenger.banner("冷靜鎖開啟了，它會陪你守住想要的未來", "冷靜箱", "lock") } }
+        else if (t == TxType.EXPENSE && md == "躁期衝動") LifaMessenger.ask("看到你標記了衝動時買的，誠實記下來就很好。要不要把接下來的獎勵先放進冷靜箱？", listOf("開啟冷靜鎖", "先不用"), who = "Lifa") { if (it == 0) vm.exec { vm.prefsStore.setCoolingLock(true); LifaMessenger.banner("冷靜鎖開啟了，它會陪你守住想要的未來", "冷靜箱", "lock") } }
         clear()
     }
 
@@ -165,7 +165,7 @@ fun MoneyPad(vm: LifaViewModel, accounts: List<AccountEntity>, expenseCats: List
             if (home && type != TxType.TRANSFER) Hint("只記下來，不會動到你的罐子，也不算進這週花的。")
             if (type == TxType.EXPENSE && !home) {
                 ChoiceChipRow(listOf(ChipOption("", "平常那一罐")) + accounts.map { ChipOption(it.id, it.name) }, acc, { acc = it })
-                ChoiceChipRow(listOf("平穩", "鬱期買快樂", "躁期衝動").map { ChipOption(it, it) }, mood, { mood = it })
+                ChoiceChipRow(listOf("平穩", "鬱期買快樂", "躁期衝動").map { ChipOption(it, spendMood(it)) }, mood, { mood = it })
             }
             if (type == TxType.INCOME && !home) {
                 ToggleRow("照比例分到三個罐子", split, { split = it }, subtitle = accounts.joinToString("・") { "${it.name} ${it.ratio}%" })

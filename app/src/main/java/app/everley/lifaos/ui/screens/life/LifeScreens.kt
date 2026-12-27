@@ -1,6 +1,16 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/life/LifeScreens.kt
 package app.everley.lifaos.ui.screens.life
 
+import app.everley.lifaos.data.repository.dayLine
+import app.everley.lifaos.data.repository.DayLine
+import app.everley.lifaos.data.repository.petsMine
+import app.everley.lifaos.data.repository.mineChores
+import app.everley.lifaos.data.repository.Mine17
+import app.everley.lifaos.ui.screens.daily.recs
+import app.everley.lifaos.data.repository.classMove
+import app.everley.lifaos.data.repository.real
+import app.everley.lifaos.data.repository.Layer
+import app.everley.lifaos.data.repository.Agenda
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.heightIn
 import app.everley.lifaos.ui.screens.common.minToHm
@@ -104,7 +114,7 @@ private val EVENT_KINDS = listOf(Option("custom", "一般"), Option("pet", "毛�
 fun CalendarScreen(scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
-    val events = vm.rows("events") { it.calendarEventDao().observeAll() }
+    val own = vm.rows("events") { it.calendarEventDao().observeAll() }
     val stickers = vm.rows("moodStickers") { it.moodStickerDao().observeAll() }
     val pets = vm.rows("pets") { it.petDao().observeAll() }
     val templates = vm.rows("calTemplates") { it.calTemplateDao().observeAll() }
@@ -122,12 +132,25 @@ fun CalendarScreen(scope: AppScope) {
         draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = s.title, date = (s.date ?: day).toString(), time = hm(s.time), endTime = hm(s.end), repeatDays = s.repeat, kind = app.everley.lifaos.data.repository.saidEventKind(s.title), allDay = s.time == null)
     }))
     val stickerByDay = stickers.associateBy { it.id }
+    // 一份時間表：自己記的行程，加上課、發售、截稿、繳費、回診
+    val cx = androidx.compose.ui.platform.LocalContext.current
+    var layers by remember { mutableStateOf(Agenda.on(cx)) }
+    val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }.filter { it.real }; val recs = Agenda.KINDS.map { vm.recs(it) }
+    val events = remember(own, jobs, recs, month, layers) { (own + Agenda.build(minOf(month, TimeUtil.today()).minusDays(8), maxOf(month.plusMonths(1), TimeUtil.today()).plusDays(16), Agenda.KINDS.zip(recs).toMap(), jobs)).filter { Agenda.layer(it) in layers } }
+    fun tap(e: CalendarEventEntity) { if (Agenda.mine(e)) scope.open(Agenda.route(e)) else editing = e }
+    /** 拖動課就是調課：和那天最近的一節互換。其他從別處來的，去原本的地方改 */
+    fun held(e: CalendarEventEntity, to: java.time.LocalDate, time: String): Boolean {
+        if (!Agenda.mine(e)) return false
+        val c = Agenda.period(e); val m = runCatching { java.time.LocalTime.parse(time.padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute } ?: 0
+        if (c == null) LifaMessenger.banner("這件要去原本的地方改日期，點一下就會過去", "日曆", "calendar")
+        else vm.exec { val x = classMove(c.first, c.second, to, m); LifaMessenger.banner(if (x == null) "那天沒有課可以換，先放在原本的位置" else "調好了：和 ${to.monthValue}/${to.dayOfMonth} 第 ${x.slot + 1} 節「${x.zh}」互換", "調課", "school"); vm.reschedule() }
+        return true
+    }
     val dayEvents = events.filter { GameMath.isDueOn(it, day) }.sortedBy { it.time.ifBlank { "99" } }
     val isToday = day == TimeUtil.today()
 
-    val cx = androidx.compose.ui.platform.LocalContext.current
     val sets = HolidayPick.sets(cx); val lunar = HolidayPick.lunar(cx)
-    val phone = rememberPhone(month.minusDays(7), month.plusMonths(1).plusDays(15))
+    val phone = rememberPhone(month.minusDays(7), month.plusMonths(1).plusDays(15)).let { if (Layer.PHONE in layers) it else emptyList() }
     val phoneBy = remember(phone) { phone.groupBy { it.day } }
     var holi by remember { mutableStateOf(false) }
     if (holi) HolidaySheet { holi = false }
@@ -158,14 +181,15 @@ fun CalendarScreen(scope: AppScope) {
             return@ScreenList
         }
         if (view == "week") item { WeekBoardGrid(day, events, onShift = { day = day.plusWeeks(it); month = day.withDayOfMonth(1) }, onPick = { day = it; month = it.withDayOfMonth(1); view = "day" }, onNew = { d, t -> day = d; ask(t) },
-            onMove = { e, a, b, t, end -> vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} ${b.monthValue}/${b.dayOfMonth} $t・${e.title}", "clock") { save(shiftDays(e, TimeUtil.daysBetween(a, b), t, end)) }; vm.reschedule() }) { editing = it } }
+            onMove = { e, a, b, t, end -> if (!held(e, b, t)) vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} ${b.monthValue}/${b.dayOfMonth} $t・${e.title}", "clock") { save(shiftDays(e, TimeUtil.daysBetween(a, b), t, end)) }; vm.reschedule() }) { tap(it) } }
         if (view == "day") item { DayBoard(
             day, dayEvents, pets.associate { it.id to it.name }, onShift = { day = day.plusDays(it); month = day.withDayOfMonth(1) }, onNew = { ask(it) },
-            onMove = { e, t, end -> vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} $t${if (end.isNotBlank()) "－$end" else ""}・${e.title}", "clock") { save(e.copy(time = t, endTime = end, updatedAt = TimeUtil.nowIso())) }; vm.reschedule() },
-        ) { editing = it } }
+            onMove = { e, t, end -> if (!held(e, day, t)) vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} $t${if (end.isNotBlank()) "－$end" else ""}・${e.title}", "clock") { save(e.copy(time = t, endTime = end, updatedAt = TimeUtil.nowIso())) }; vm.reschedule() },
+        ) { tap(it) } }
         if (view == "month") item(key = "monthboard") { MonthBoard(dots, month, day, events, phoneBy, stickerByDay.mapValues { it.value.sticker }, { dayNote(it, sets, lunar) }, { month = it }, { day = it }, { look = it },
-            onMove = { e, a, b -> vm.undoable("${if (e.repeatDays != 0) "每次都" else ""}搬到 ${b.monthValue}/${b.dayOfMonth}・${e.title}", "calendar") { save(shiftDays(e, TimeUtil.daysBetween(a, b))) }; vm.reschedule() },
-            onRange = { a, b -> day = a; if (a == b) ask() else draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = "", date = a.toString(), endDate = b.toString(), allDay = true, remind = false, colorHex = "#F2B23A") }) { editing = it } }
+            onMove = { e, a, b -> if (!held(e, b, e.time)) vm.undoable("${if (e.repeatDays != 0) "每次都" else ""}搬到 ${b.monthValue}/${b.dayOfMonth}・${e.title}", "calendar") { save(shiftDays(e, TimeUtil.daysBetween(a, b))) }; vm.reschedule() },
+            onRange = { a, b -> day = a; if (a == b) ask() else draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = "", date = a.toString(), endDate = b.toString(), allDay = true, remind = false, colorHex = "#F2B23A") }) { tap(it) } }
+        item(key = "layers") { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Layer.entries.filter { it != Layer.PHONE || app.everley.lifaos.util.PhoneCal.on(cx) }.forEach { l -> app.everley.lifaos.ui.components.Chip(l.zh, l in layers, { val v = l !in layers; Agenda.set(cx, l, v); layers = if (v) layers + l else layers - l }, icon = l.icon) } } }
         item(key = "dayhead") { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { ask() }) }
         phoneBy[day].orEmpty().forEachIndexed { i, e -> item(key = "ph_${e.id}_$i") { PhoneEventRow(e) } }
         if (dayEvents.isEmpty() && phoneBy[day].isNullOrEmpty()) item { EmptyState("這天沒有安排，是自由的一天。", icon = "sun", action = { NookButton("放一件", { ask() }, kind = ButtonKind.SOFT, icon = "plus") }) }
@@ -174,9 +198,9 @@ fun CalendarScreen(scope: AppScope) {
                 val done = e.lastDoneDate == day.toString()
                 ListRow(
                     e.title, subtitle = listOf(if (e.endDate.isNotBlank()) "${e.date.takeLast(5).replace("-", "/")}－${e.endDate.takeLast(5).replace("-", "/")}" else e.time, pets.firstOrNull { it.id == e.petId }?.name.orEmpty(), repeatText(e), e.note).filter { it.isNotBlank() }.joinToString("・"),
-                    icon = when (e.kind) { "pet" -> "paw"; "care" -> "drop"; "commission" -> "brush"; "social" -> "chat"; "moon" -> "moon"; else -> "calendar" }, iconTint = hexColor(e.colorHex),
-                    onClick = { editing = e },
-                    trailing = {
+                    icon = if (Agenda.mine(e)) Agenda.layer(e).icon else when (e.kind) { "pet" -> "paw"; "care" -> "drop"; "commission" -> "brush"; "social" -> "chat"; "moon" -> "moon"; else -> "calendar" }, iconTint = hexColor(e.colorHex),
+                    onClick = { tap(e) },
+                    trailing = if (Agenda.mine(e)) ({ LifaIcon(if (done) "check" else "chev", if (done) "完成了" else null, size = 20.dp, tint = if (done) p.leaf else p.ink3) }) else ({
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconCircleButton("phone", "放進手機日曆", { app.everley.lifaos.util.PhoneCal.send(cx, e.title, day, e.time, e.endTime, e.note) }, size = 40.dp, background = p.surface2)
                             Spacer(Modifier.width(6.dp))
@@ -185,7 +209,7 @@ fun CalendarScreen(scope: AppScope) {
                             if (done) LifaIcon("check", "完成了", size = 22.dp, tint = p.leaf)
                             else if (isToday) NookButton("完成", { val id = e.id; vm.act(e.title, "check") { markEventDone(id) } }, kind = ButtonKind.LEAF)
                         }
-                    },
+                    }),
                 )
             }
         }
@@ -202,7 +226,7 @@ fun CalendarScreen(scope: AppScope) {
                 }
             }
         }
-        if (view == "month") item(key = "count") { CountRow(vm, events) { day = it; month = it.withDayOfMonth(1) } }
+        if (view == "month") item(key = "count") { CountRow(vm, own) { day = it; month = it.withDayOfMonth(1) } }
         item(key = "dayword") { androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("這天的事件簿", { look = day }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "book"); NookButton("記一件", { ask() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus") } }
         item(key = "holi") { DayHolidayCard(day, sets) { holi = true } }
         item {
@@ -289,23 +313,26 @@ fun PetsScreen(scope: AppScope) {
     var newCard by remember { mutableStateOf(false) }
     var many by remember { mutableStateOf(false) }
     var vet by remember { mutableStateOf<app.everley.lifaos.data.local.entity.RecordEntity?>(null) }
-    val chores = recs.filter { it.tag == "chore" }
+    val chores = recs.mineChores(); val mark = vm.recs("meta").firstOrNull { it.id == Mine17.ID }; val hides = Mine17.hides(mark)
     val low = feed.any { (app.everley.lifaos.data.repository.feedDays(it) ?: 99) <= 5 }
     if (newCard) app.everley.lifaos.ui.screens.daily.PetCardEditor(vm, app.everley.lifaos.data.local.entity.RecordEntity(TimeUtil.newId("pt"), app.everley.lifaos.data.local.entity.Rec.PETREC, tag = "card", sortOrder = recs.count { it.tag == "card" }), true) { newCard = false }
     if (many) app.everley.lifaos.ui.screens.daily.ManyPets(vm, recs.count { it.tag == "card" }) { many = false }
     vet?.let { v -> app.everley.lifaos.ui.screens.daily.VetSheet(vm, v, recs.firstOrNull { it.id == v.refId }, recs) { vet = null } }
         ?: recs.firstOrNull { it.id == card }?.let { c -> app.everley.lifaos.ui.screens.daily.PetCardSheet(vm, c, recs, { vet = it }) { card = "" } }
 
+    val mine = pets.filter { !hides || it.species == "rabbit" }
     ScreenList {
         item { SegTabs(listOf(ChipOption("today", "今天", "check"), ChipOption("cards", "每一隻", "paw"), ChipOption("feed", if (low) "飼料 !" else "飼料", "bag")), tab, { tab = it }) }
         if (tab == "cards") petCards(vm, recs, { card = it }, { newCard = true }, { many = true })
         if (tab == "feed" || tab == "today" && low) item(key = "feed") { app.everley.lifaos.ui.screens.daily.FeedCard(vm, feed) }
+        if (tab == "today") item(key = "bun") { app.everley.lifaos.ui.screens.daily.BunCard(vm) { tab = "cards" } }
         if (tab == "today") item(key = "chores") { app.everley.lifaos.ui.screens.daily.SharedChores(vm, chores) }
         if (tab != "today") return@ScreenList
-        item { AddHeader("一群一群照顧 ${pets.sumOf { if (it.isGroup) it.count else 1 }}", { creating = true }) }
+        item(key = "mine") { app.everley.lifaos.ui.components.ToggleRow("只看我照顧的兔子", hides, { v -> vm.exec { petsMine(v) }; vm.reschedule() }, subtitle = "貓和狗由家人照顧，行程先停著，關掉就會回來", icon = "rabbit") }
+        item { AddHeader("一群一群照顧 ${mine.sumOf { if (it.isGroup) it.count else 1 }}", { creating = true }) }
         item { Hint("每做一件照護 +15 鈴錢，也會讓「馴獸」技能成長。全部做完那隻會得到一個小愛心。") }
         if (pets.isEmpty()) item { EmptyState("還沒有毛孩資料。", icon = "paw", action = { NookButton("加一隻", { creating = true }, icon = "plus") }) }
-        pets.forEach { pet ->
+        mine.forEach { pet ->
             item(key = pet.id) {
                 val done = logs.filter { it.petId == pet.id }.map { it.act }.toSet()
                 val full = pet.careActs.isNotEmpty() && pet.careActs.all { it in done }
@@ -373,6 +400,7 @@ internal fun AffirmList(scope: AppScope, tabs: @Composable () -> Unit) {
     var creating by remember { mutableStateOf(false) }
     var editFolder by remember { mutableStateOf<AffirmationFolderEntity?>(null) }
     var newFolder by remember { mutableStateOf(false) }
+    val dayText = DayLine.of(vm.recs("meta"))
     val shown = affs.filter { folder.isEmpty() || (folder == "fav" && it.fav) || it.folderId == folder }
 
     app.everley.lifaos.ui.components.Thumb("寫一句", "feather") { creating = true }
@@ -414,6 +442,8 @@ internal fun AffirmList(scope: AppScope, tabs: @Composable () -> Unit) {
                     Text(a.text, style = MaterialTheme.typography.bodyLarge, color = p.ink)
                     Hint("接收過 ${a.receivedCount} 次" + if (prefs.widgetAffirmationId == a.id) "・在桌面小工具上" else "", Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(8.dp))
+                    val today = dayText == a.text
+                    NookButton(if (today) "今天用的就是這句" else "今天用這句", { val x = a; vm.exec { dayLine(if (today) null else x) }; if (!today) LifaMessenger.banner("首頁、白天的提醒和睡前都會用這句", "今天的一句", "sun") }, Modifier.fillMaxWidth().padding(bottom = 8.dp), kind = if (today) ButtonKind.STAR else ButtonKind.SOFT, icon = "sun", small = true)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         NookButton("接收", { val id = a.id; vm.act("接收肯定語", "sparkle") { receiveAffirmation(id) } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "sparkle")
                         IconCircleButton(if (a.fav) "heart" else "star", if (a.fav) "取消收藏" else "收藏", { vm.save(a.copy(fav = !a.fav)) }, size = 44.dp, background = p.surface)

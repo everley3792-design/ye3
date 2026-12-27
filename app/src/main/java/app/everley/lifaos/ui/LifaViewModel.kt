@@ -498,7 +498,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
 
     // ───────────────────────────── 計時器 ─────────────────────────────
 
-    fun startStarter(questId: String = "") { TimerController.startStarter(ctx, questId); SoundFx.play(Cue.CLOCK) }
+    fun startStarter(questId: String = "", label: String = "") { TimerController.startStarter(ctx, questId, label); SoundFx.play(Cue.CLOCK) }
     fun startPomodoro(work: Int, rest: Int, rounds: Int, questId: String = "", label: String = "") { TimerController.startPomodoro(ctx, work, rest, rounds, questId, label); SoundFx.play(Cue.CLOCK) }
     fun startPreset(p: TimerPresetEntity) {
         if (p.kind == "pomodoro") startPomodoro(p.workMin, p.breakMin, p.rounds, label = p.name)

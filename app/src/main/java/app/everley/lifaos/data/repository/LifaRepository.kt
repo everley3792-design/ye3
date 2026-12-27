@@ -514,18 +514,20 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         val r = loadRules()
         val g = Gain()
         db.focusLogDao().upsert(FocusLogEntity(TimeUtil.newId("fl"), m, source, questId, TimeUtil.nowIso(), TimeUtil.nowIso()))
-        val (p2, hit) = bossHitLocked(p, r, m, source, g)
+        // 記到哪一件事：技能、Boss、工時、出席都跟著它走。沒選的時候只算專注，不猜你在做什麼
+        val on = subjectOf(questId)
+        val (p2, hit) = bossHitLocked(p, r, m, source, g, questId, on?.tags.orEmpty())
         p = addPassExp(p2, r, max(3, m / 3), g)
-        val q = if (questId.isNotBlank()) db.questDao().getById(questId) else null
-        skillGain(q?.let { it.skillId.ifBlank { guessSkill(it) } } ?: "sk_art", (m * r.skillPerMin).roundToInt(), "專注 $m 分鐘", g)
+        on?.skill?.takeIf { it.isNotBlank() }?.let { skillGain(it, (m * r.skillPerMin).roundToInt(), "專注 $m 分鐘", g) }
+        focusSpread(questId, m, source)
         db.gardenPlotDao().growAll(max(1, m / 10))
         storePlayer(p.bump("focusMinutes", m).bump("focusSessions"))
         FocusResult(g, hit)
     }
 
-    internal suspend fun bossHitLocked(p0: PlayerStateEntity, r: GameRulesEntity, minutes: Int, source: String, g: Gain): Pair<PlayerStateEntity, HitResult?> {
+    internal suspend fun bossHitLocked(p0: PlayerStateEntity, r: GameRulesEntity, minutes: Int, source: String, g: Gain, key: String = "", tags: List<String> = emptyList()): Pair<PlayerStateEntity, HitResult?> {
         var p = p0
-        val b = targetBossLocked(p) ?: return p to null
+        val b = bossFor(p.targetBossId, key, tags) ?: return p to null
         if (b.unit != BossUnit.MINUTES) return p to null
         // v6：弱點傷害吃「整潔結界」等被動與安神花草茶；一般專注吃「體力回復」與專注薄荷糖
         val skills = db.lifeSkillDao().getAll()
@@ -575,7 +577,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         HitResult(b.id, b.name, 1, false, nb.hp, b.hpMax, nb.hp <= 0, loot)
     }
 
-    private suspend fun defeatBossLocked(p0: PlayerStateEntity, r: GameRulesEntity, b: BossEntity, g: Gain): Pair<PlayerStateEntity, List<String>> {
+    internal suspend fun defeatBossLocked(p0: PlayerStateEntity, r: GameRulesEntity, b: BossEntity, g: Gain): Pair<PlayerStateEntity, List<String>> {
         var p = p0
         val loot = mutableListOf<String>()
         val defeated = b.copy(hp = 0, status = "defeated", defeatedAt = TimeUtil.nowIso(), defeatCount = b.defeatCount + 1, updatedAt = TimeUtil.nowIso())
@@ -600,12 +602,6 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
     }
 
     suspend fun setTargetBoss(id: String) = storePlayer(loadPlayer().copy(targetBossId = id))
-
-    private suspend fun targetBossLocked(p: PlayerStateEntity): BossEntity? {
-        val t = db.bossDao().getById(p.targetBossId)
-        if (t != null && t.status == "active") return t
-        return db.bossDao().getAll().firstOrNull { it.status == "active" }
-    }
 
     private suspend fun nextActiveBossId(exclude: String): String =
         db.bossDao().getAll().firstOrNull { it.status == "active" && it.id != exclude }?.id ?: ""

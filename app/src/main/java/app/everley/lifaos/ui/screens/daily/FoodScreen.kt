@@ -83,9 +83,9 @@ import kotlin.random.Random
 /** 今天吃什麼：抽三個、冰箱、菜單。不算熱量，也不評分。 */
 @Composable
 fun FoodScreen(scope: AppScope) {
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "draw" }) }
-    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("draw", "抽三個", "gacha"), ChipOption("fridge", "冰箱", "fridge"), ChipOption("menu", "菜單", "list")), tab, { tab = it }) }
-    when (tab) { "fridge" -> FridgeTab(scope, tabs) { tab = "draw" }; "menu" -> MenuTab(scope, tabs); else -> DrawTab(scope, tabs) { tab = "fridge" } }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "meal" }) }
+    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("meal", "這一餐", "rice"), ChipOption("draw", "抽三個", "gacha"), ChipOption("fridge", "冰箱", "fridge"), ChipOption("menu", "菜單", "list")), tab, { tab = it }) }
+    when (tab) { "meal" -> MealTab(scope, tabs); "fridge" -> FridgeTab(scope, tabs) { tab = "draw" }; "menu" -> MenuTab(scope, tabs); else -> DrawTab(scope, tabs) { tab = "fridge" } }
 }
 
 private fun needs(d: RecordEntity) = d.d("need").split('、', ',', '，').map { it.trim() }.filter { it.isNotEmpty() }

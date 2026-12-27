@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/LifaApp.kt
 package app.everley.lifaos
 
+import app.everley.lifaos.data.repository.examBoss
+import app.everley.lifaos.data.repository.moveTo17
 import app.everley.lifaos.data.local.seed.ContentPack
 import android.app.Application
 import android.content.Context
@@ -49,6 +51,8 @@ class LifaApp : Application() {
             runCatching { oneSelf(this@LifaApp, container.repository) }
             runCatching { tidy(this@LifaApp, container.repository) }
             runCatching { container.repository.moveTo15() }.onFailure { android.util.Log.w("Lifa", "moveTo15", it) }
+            runCatching { container.repository.moveTo17() }.onFailure { android.util.Log.w("Lifa", "moveTo17", it) }
+            runCatching { container.repository.examBoss() }
             // 排背景工作不急，讓第一個畫面先順順地出來
             kotlinx.coroutines.delay(2500)
             WorkScheduler.scheduleAll(this@LifaApp, container.prefs.current())

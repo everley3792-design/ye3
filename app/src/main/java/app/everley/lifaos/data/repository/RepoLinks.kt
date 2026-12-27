@@ -175,6 +175,21 @@ internal class StatReader(private val repo: LifaRepository, private val p: Playe
             "skillMax" -> db.lifeSkillDao().getAll().maxOfOrNull { it.level } ?: 0
             "titlesUnlocked" -> db.titlePartDao().getAll().count { !it.locked && it.kind != "subjob" }
             "questsDone" -> maxOf(p.stats["questsDone"] ?: 0, db.questDao().getAll().sumOf { maxOf(it.doneCount, if (it.status == QuestStatus.DONE) 1 else 0) })
+            // 17.1：學院、語言、閱讀、出門、工作室
+            "lessonsDone" -> db.recordDao().getKind(Ac.LESSON).count { it.state == "done" }
+            "classDays" -> db.recordDao().getKind(Ac.ATTEND).filter { it.state == "done" }.map { it.at.take(10) }.distinct().size
+            "classFull" -> db.recordDao().getKind(Ac.ATTEND).filter { it.state == "done" }.groupBy { it.at.take(10) }.count { it.value.size >= 4 }
+            "examsTaken" -> db.recordDao().getKind(Ac.EXAM).size
+            "worksIn" -> db.recordDao().getKind(Ac.WORK).size
+            "examBosses" -> db.bossDao().getAll().count { it.id.startsWith("boss_exam_") && it.defeatCount > 0 }
+            "wordsKnown" -> repo.knownWords()
+            "chaptersRead" -> db.recordDao().getKind("bk_ch").count { it.state == "done" }
+            "booksDone" -> db.bookDao().getAll().count { it.status == "done" }
+            "tripsOut" -> db.recordDao().getKind("trip").size
+            "designsSold" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.DESIGN).count { it.state == "賣出" }
+            "designsMade" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.DESIGN).count { it.state in setOf("上架", "保留", "賣出") }
+            "launchesDone" -> db.recordDao().getKind(St.LAUNCH).count { it.state == "over" }
+            "workDays" -> db.recordDao().getKind(St.DAY).count { it.num >= 60 }
             "stickersGot" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.STICKER).size
             "dexSeen" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.DEX).count { it.state == "seen" }
             "schoolRooms" -> db.recordDao().getKind(app.everley.lifaos.data.local.entity.Rec.SCHOOL).count { it.tag == "room" && it.state == "built" }
@@ -252,7 +267,7 @@ internal suspend fun LifaRepository.afterQuestLinks(p0: PlayerStateEntity, r: Ga
     listOf("care" to "bubble", "pets" to "paw", "art" to "paint").firstOrNull { it.first in tags }?.let { giveSticker(it.second, g, daily = true) }
     // Boss 弱點：完成相關分類的任務也會扣血
     val target = db.bossDao().getById(p.targetBossId)
-    if (target != null && target.status == "active" && target.unit == BossUnit.MINUTES && target.weak.isNotBlank()) {
+    if (target != null && target.status == "active" && target.unit == BossUnit.MINUTES && target.weak.isNotBlank() && bossLinks()[target.id].isNullOrBlank()) {
         val weak = target.weak.split(',', '，').map { it.trim() }.filter { it.isNotEmpty() }
         if (q.category in weak || tags.any { LifaTags.name(it) in weak }) {
             val mins = max(1, (max(5, q.durationMin) * LinkRules.WEAK_MULT).roundToInt())

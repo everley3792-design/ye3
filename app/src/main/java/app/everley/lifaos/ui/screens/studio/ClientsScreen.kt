@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/studio/ClientsScreen.kt
 package app.everley.lifaos.ui.screens.studio
 
+import app.everley.lifaos.data.repository.real
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,12 +50,12 @@ import app.everley.lifaos.data.repository.GameMath
 import app.everley.lifaos.ui.screens.daily.recs
 import app.everley.lifaos.ui.screens.tea.TeaField
 
-private class Client(val name: String, val card: RecordEntity?, val jobs: List<BountyEntity>, val buys: List<RecordEntity>) { val sum: Double get() = jobs.filter { it.sealedAt.isNotBlank() }.sumOf { it.priceTwd }.toDouble() + buys.sumOf { it.num2 }; val last: String get() = (jobs.map { it.updatedAt } + buys.map { it.updatedAt.ifBlank { it.at } }).maxOrNull().orEmpty() }
+private class Client(val name: String, val card: RecordEntity?, val jobs: List<BountyEntity>, val buys: List<RecordEntity>) { val sum: Double get() = jobs.filter { it.sealedAt.isNotBlank() }.sumOf { it.priceTwd }.toDouble() + buys.sumOf { app.everley.lifaos.data.content.Adopt.total(it) }; val last: String get() = (jobs.map { it.updatedAt } + buys.map { it.updatedAt.ifBlank { it.at } }).maxOrNull().orEmpty() }
 
 /** 客戶：從委託和賣出的設計自己長出來，再補上喜好和怎麼付款。 */
 @Composable
 fun ClientsScreen(scope: AppScope) {
-    val vm = scope.vm; val p = LifaTheme.colors; val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }; val cards = vm.recs("client"); val designs = vm.recs(Rec.DESIGN).filter { it.state == "賣出" && it.d("buyer").isNotBlank() }
+    val vm = scope.vm; val p = LifaTheme.colors; val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }.filter { it.real }; val cards = vm.recs("client"); val designs = vm.recs(Rec.DESIGN).filter { it.state == "賣出" && it.d("buyer").isNotBlank() }
     var q by rememberSaveable { mutableStateOf("") }; var open by rememberSaveable { mutableStateOf("") }; var edit by remember { mutableStateOf<RecordEntity?>(null) }
     val all = remember(jobs, cards, designs) { (cards.map { it.title } + jobs.map { it.client.trim() } + designs.map { it.d("buyer").trim() }).filter { it.isNotBlank() && it != "自己" }.distinctBy { it.lowercase() }.map { n -> Client(n, cards.firstOrNull { it.title.equals(n, true) }, jobs.filter { it.client.trim().equals(n, true) }, designs.filter { it.d("buyer").trim().equals(n, true) }) }.sortedWith(compareByDescending<Client> { it.card?.fav == true }.thenByDescending { it.last }) }
     val l = all.filter { q.isBlank() || q.trim().lowercase() in (it.name + it.card?.body.orEmpty() + it.card?.d("where").orEmpty()).lowercase() }
@@ -91,9 +92,9 @@ fun ClientsScreen(scope: AppScope) {
 /** 收入：從結案的委託和賣出的設計算，不用另外記。 */
 @Composable
 fun IncomeScreen(scope: AppScope) {
-    val vm = scope.vm; val p = LifaTheme.colors; val ctx = LocalContext.current; val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }; val extras = vm.recs(Rec.COMMX).associateBy { it.id }; val designs = vm.recs(Rec.DESIGN).filter { it.state == "賣出" && it.num2 > 0 }
+    val vm = scope.vm; val p = LifaTheme.colors; val ctx = LocalContext.current; val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }.filter { it.real }; val extras = vm.recs(Rec.COMMX).associateBy { it.id }; val designs = vm.recs(Rec.DESIGN).filter { it.state == "賣出" && it.num2 > 0 && app.everley.lifaos.data.repository.Sell.step(it) in setOf(app.everley.lifaos.data.repository.Sell.PAID, app.everley.lifaos.data.repository.Sell.SENT) }
     class In(val day: java.time.LocalDate, val name: String, val kind: String, val from: String, val who: String, val sum: Double, val hours: Double)
-    val all = remember(jobs, designs, extras) { (jobs.filter { it.sealedAt.isNotBlank() && it.priceTwd > 0 }.mapNotNull { b -> TimeUtil.dateOf(b.sealedAt)?.let { d -> In(d, b.title, when (b.kind) { "adopt" -> "設計"; "species" -> "物種"; "creative" -> "創作"; else -> "委託" }, b.platform, b.client, b.priceTwd.toDouble(), extras["cx_${b.id}"]?.num ?: 0.0) } } + designs.mapNotNull { d -> TimeUtil.dateOf(d.updatedAt.ifBlank { d.at })?.let { t -> In(t, d.title.ifBlank { "設計" }, "設計", d.d("pay"), d.d("buyer"), d.num2, d.num) } }).sortedByDescending { it.day } }
+    val all = remember(jobs, designs, extras) { (jobs.filter { it.sealedAt.isNotBlank() && it.priceTwd > 0 }.mapNotNull { b -> TimeUtil.dateOf(b.sealedAt)?.let { d -> In(d, b.title, when (b.kind) { "adopt" -> "設計"; "species" -> "物種"; "creative" -> "創作"; else -> "委託" }, b.platform, b.client, b.priceTwd.toDouble(), extras["cx_${b.id}"]?.num ?: 0.0) } } + designs.mapNotNull { d -> TimeUtil.dateOf(d.d("paidAt").ifBlank { d.d("soldAt") }.ifBlank { d.updatedAt.ifBlank { d.at } })?.let { t -> In(t, app.everley.lifaos.data.content.Adopt.name(d), "設計", d.d("pay"), d.d("buyer"), app.everley.lifaos.data.content.Adopt.total(d), d.num) } }).sortedByDescending { it.day } }
     val now = TimeUtil.today(); var year by rememberSaveable { mutableIntStateOf(now.year) }; val l = all.filter { it.day.year == year }; val years = (all.map { it.day.year } + now.year).distinct().sortedDescending(); val owed = jobs.filter { it.sealedAt.isBlank() && it.stage != BountyStage.POSTED }.sumOf { (it.priceTwd - if (it.depositPaid) it.depositTwd else 0).coerceAtLeast(0) }
     ScreenList {
         if (years.size > 1) item(key = "y") { ChoiceChipRow(years.map { ChipOption("$it", "$it 年") }, "$year", { year = it.toInt() }) }

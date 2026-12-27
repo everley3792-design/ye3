@@ -1,6 +1,11 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/quests/BossScreen.kt
 package app.everley.lifaos.ui.screens.quests
 
+import app.everley.lifaos.ui.components.num
+import app.everley.lifaos.ui.screens.daily.recs
+import app.everley.lifaos.data.repository.bossFromGoal
+import app.everley.lifaos.data.repository.bossFromJob
+import app.everley.lifaos.data.repository.real
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -91,6 +96,7 @@ fun BossScreen(scope: AppScope) {
     val target = bosses.firstOrNull { it.id == player.targetBossId && it.status == "active" } ?: bosses.firstOrNull { it.status == "active" }
     val hits = vm.rows("bossHits") { it.bossHitDao().observeAll() }
     val rules by vm.rules.collectAsStateWithLifecycle()
+    val links = vm.recs(app.everley.lifaos.data.repository.BossLink.KIND).associate { it.id.removePrefix("bl_") to it.refId }
     val defeated = bosses.filter { it.status != "active" }
 
     ScreenList {
@@ -129,6 +135,7 @@ fun BossScreen(scope: AppScope) {
                         Text("${((1f - b.hp.toFloat() / b.hpMax.coerceAtLeast(1)) * 100).toInt()}% 已削減", style = MaterialTheme.typography.labelSmall, color = p.ink2)
                     }
                     if (b.phase2) Text(b.phaseLine.ifBlank { "第二階段：牠開始認真了，但你也是。" }, style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.padding(top = 6.dp))
+                    links[b.id]?.let { k -> Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(16.dp)).background(p.mix(p.star, 0.3f)).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("target", null, size = 20.dp); Text(if (k == "on:exam") "複習到哪個單元，牠就少哪一格" else "只有為了這件事的專注打得到牠", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(start = 8.dp)) } }
                     if (b.weak.isNotBlank()) {
                         Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -139,13 +146,13 @@ fun BossScreen(scope: AppScope) {
                     }
                     if (b.unit == BossUnit.STEPS && b.steps.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        b.steps.forEach { s -> BossStepRow(s) { if (!s.done) vm.bossStep(b.id, s.id) } }
+                        b.steps.forEach { s -> BossStepRow(s) { if (!s.done) { if (s.id.startsWith("u:")) scope.open("academy/course") else vm.bossStep(b.id, s.id) } } }
                     } else {
                         Text("每次專注有 ${(rules.critChance * 100).toInt()}% 機率「靈感爆擊」（傷害 ×${fmtNum(rules.critMult)}）。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
                         Spacer(Modifier.height(8.dp))
-                        NookButton("5 分鐘起步鐘（5 傷害）", { vm.startStarter(); scope.open("timers") }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "bolt")
+                        NookButton("5 分鐘起步鐘（5 傷害）", { vm.startStarter(links[b.id].orEmpty(), if (links[b.id] != null) b.name else ""); scope.open("timers") }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "bolt")
                         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            NookButton("番茄鐘（整輪專注）", { scope.open("timers") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "timer", small = true)
+                            NookButton("番茄鐘（整輪專注）", { scope.open("timers" + links[b.id]?.let { "/$it" }.orEmpty()) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "timer", small = true)
                             NookButton("我專注過了", { manual = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true)
                         }
                     }
@@ -159,6 +166,7 @@ fun BossScreen(scope: AppScope) {
                 }
             }
         }
+        item(key = "real") { RealBoss(vm, bosses) }
         item { SectionHeader("討伐名單") { NookButton("召喚新 Boss", { creating = true }, kind = ButtonKind.SOFT, icon = "plus", small = true) } }
         val active = bosses.filter { it.status == "active" }
         if (active.isEmpty()) item { EmptyState("目前沒有討伐中的 Boss。把一件拖很久的大事變成 Boss，用專注慢慢磨牠。", icon = "sword", action = { NookButton("變一隻出來", { creating = true }, icon = "sword") }) }
@@ -306,4 +314,26 @@ private fun BossEditor(vm: LifaViewModel, b: BossEntity?, onClose: () -> Unit) {
         },
         onDelete = b?.let { { vm.delete(it) } },
     )
+}
+
+/** 把真的大事變成 Boss：手上的委託、大目標。考試的那隻考前兩週會自己出現。 */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun RealBoss(vm: LifaViewModel, bosses: List<BossEntity>) {
+    val p = LifaTheme.colors; val ids = bosses.map { it.id }.toSet(); val extra = vm.recs(app.everley.lifaos.data.local.entity.Rec.COMMX).associateBy { it.id }
+    val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }.filter { it.real && it.sealedAt.isBlank() && it.stage != app.everley.lifaos.data.local.entity.BountyStage.POSTED && "boss_job_${it.id}" !in ids }.take(5)
+    val goals = vm.recs(app.everley.lifaos.data.local.entity.Rec.GOAL).filter { it.state != "done" && it.state != "off" && "boss_goal_${it.id}" !in ids }.take(3)
+    var job by remember { mutableStateOf<app.everley.lifaos.data.local.entity.BountyEntity?>(null) }; var goal by remember { mutableStateOf<app.everley.lifaos.data.local.entity.RecordEntity?>(null) }
+    LifaCard {
+        Text("把真的大事變成 Boss", style = MaterialTheme.typography.titleLarge, color = p.ink)
+        Text("選一件，為它花的每一分鐘都會打到牠。事情做完，牠就倒下。", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+        if (jobs.isEmpty() && goals.isEmpty()) Text("接下委託或寫一個大目標，這裡就能選。期中考和期末考的 Boss 會在考前兩週自己出現。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
+        else androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            jobs.forEach { b -> app.everley.lifaos.ui.components.Chip(b.title.take(14), false, { job = b }, icon = "pin") }; goals.forEach { g -> app.everley.lifaos.ui.components.Chip(g.title.take(14), false, { goal = g }, icon = "target") }
+        }
+    }
+    val name = job?.title ?: goal?.title
+    if (name != null) CrudSheet("「${name.take(14)}」大概要多久", listOf(FieldSpec.Number("h", "幾小時", min = 1.0, max = 500.0, hint = "抓個大概就好，之後能改")), mapOf("h" to if (job != null) 8 else 20), onDismiss = { job = null; goal = null }, icon = "sword", isNew = true, onSave = { v ->
+        val b = job; val g = goal; val h = v.num("h"); job = null; goal = null
+        vm.exec { val x = if (b != null) bossFromJob(b, (h - (extra["cx_${b.id}"]?.num ?: 0.0)).coerceAtLeast(1.0)) else bossFromGoal(g!!, h.toInt()); setTargetBoss(x.id); LifaMessenger.banner("「${x.name}」站到你面前了", "Boss 討伐", "sword") }; null })
 }

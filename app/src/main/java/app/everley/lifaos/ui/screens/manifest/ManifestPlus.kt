@@ -145,7 +145,7 @@ fun SatsScreen(scope: AppScope) {
     var pick by rememberSaveable { mutableStateOf("") }
     val sc = scenes.firstOrNull { it.title == pick } ?: scenes.firstOrNull()
     val night = TimeUtil.nightDay().toString()
-    val given = if (meta?.d("day") == night) meta.d("line") else cell?.let { app.everley.lifaos.data.repository.OverrideMath.headline(it) } ?: meta?.d("line").orEmpty()
+    val given = if (meta?.d("day") == night) meta.d("line") else app.everley.lifaos.data.repository.DayLine.of(vm.recs("meta")).ifBlank { null } ?: cell?.let { app.everley.lifaos.data.repository.OverrideMath.headline(it) } ?: meta?.d("line").orEmpty()
     var line by rememberSaveable(given) { mutableStateOf(given) }
     var run by remember { mutableStateOf(false) }
     ScreenList {

@@ -89,7 +89,7 @@ object DayMath {
         if (chores.isNotEmpty()) {
             val left = chores.filter { it.d("day") != night.toString() }
             val names = (left.ifEmpty { chores }).map { it.title.substringBefore('、') }
-            out += DayItem("ch", DayKind.CHORES, "", "paw", "毛孩：" + names.take(3).joinToString("、") + if (names.size > 3) "等 ${names.size} 件" else "", if (left.isNotEmpty() && left.size < chores.size) "已經做了 ${chores.size - left.size} 件" else "", done = left.isEmpty(), act = if (left.size > 1) "都做了" else "", route = "pets/today")
+            out += DayItem("ch", DayKind.CHORES, "", "rabbit", "兔子：" + names.take(3).joinToString("、") + if (names.size > 3) "等 ${names.size} 件" else "", if (left.isNotEmpty() && left.size < chores.size) "已經做了 ${chores.size - left.size} 件" else "", done = left.isEmpty(), act = if (left.size > 1) "都做了" else "", route = "pets/today")
         }
         val today = now.toLocalDate().toString()
         val picked = plan?.d("q").orEmpty().split(',').toSet()
@@ -150,7 +150,7 @@ suspend fun LifaRepository.dayItems(now: LocalDateTime = LocalDateTime.now()): L
     val cares = rec.getKind(Rec.CARE)
     val tea = db.socialPostDao().getAll().count { it.state == TeaState.DRAFT } + db.socialMessageDao().getAll().count { it.author == TeaWho.HER && !it.seen }
     return DayMath.build(
-        now, db.calendarEventDao().getAll(), rec.getKind(Rec.REMIND), cares.map { it.id }.toSet(), pets.filter { it.tag == "chore" }.sortedBy { it.sortOrder }, db.questDao().getAll(), questLocks().keys, prefs.current().energy,
+        now, db.calendarEventDao().getAll(), rec.getKind(Rec.REMIND), cares.map { it.id }.toSet(), pets.mineChores(), db.questDao().getAll(), questLocks().keys, prefs.current().energy,
         rec.getById(planId(now.toLocalDate())), rec.getKind(Rec.TODO), db.bountyDao().getAll(), rec.getKind(Rec.FEED), tea, db.realityOverrideDao().getAll().associate { it.id to it.label },
         rec.getKind(Rec.BILL), cares, listOf(Rec.ROUTINE, Rec.GOAL, Rec.PAPER, Rec.FRIEND).flatMap { rec.getKind(it) }, campusToday(now.toLocalDate()) + studioToday(now.toLocalDate()),
     )
@@ -165,7 +165,7 @@ suspend fun LifaRepository.dayTick(item: DayItem): Gain? = when (item.kind) {
     DayKind.CHORES -> db.withTransaction {
         val g = Gain()
         val night = TimeUtil.nightDay().toString()
-        db.recordDao().getKind(Rec.PETREC).filter { it.tag == "chore" && it.d("day") != night }.forEach { c -> petChore(c.id, "我")?.let { x -> g.bells += x.bells; g.stickers += x.stickers } }
+        db.recordDao().getKind(Rec.PETREC).mineChores().filter { it.d("day") != night }.forEach { c -> petChore(c.id, "我")?.let { x -> g.bells += x.bells; g.stickers += x.stickers } }
         g
     }
     DayKind.QUEST -> if (item.done) { undoQuest(item.ref); null } else when (val o = completeQuest(item.ref)) { is QuestOutcome.Completed -> o.gain; is QuestOutcome.Progressed -> o.gain; else -> null }

@@ -62,7 +62,7 @@ object DayBook {
         val spreads = out.filter { it.kind == DeedKind.TAROT }.map { it.at.withSecond(0) }.toSet()
         r.tarot.forEach { x -> t(x.at)?.let { if (it.withSecond(0) !in spreads) out += Deed(it, DeedKind.TAROT, "抽到${r.cardName(x.cardId)}${if (x.reversed) "（逆位）" else ""}", "tarot/log", x.cardId) } }
         r.bounties.forEach { if (it.sealedAt.isNotBlank()) put(it.sealedAt, DeedKind.JOB, "交件：${it.title}", "bounty", it.id) }
-        r.focus.forEach { put(it.at, DeedKind.FOCUS, "專注 ${it.minutes} 分鐘", num = it.minutes.toDouble()) }
+        r.focus.forEach { put(it.at, DeedKind.FOCUS, "專注 ${it.minutes} 分鐘" + (Subject.plain(it.questId)?.let { s -> "・" + s.zh } ?: ""), num = it.minutes.toDouble()) }
         r.forcing.forEach { put(it.at, DeedKind.TULPA, "陪伴練習 ${it.minutes} 分鐘", num = it.minutes.toDouble()) }
         r.duo.forEach { put(it.at, DeedKind.TULPA, "寫了雙人日記") }
         r.shift.forEach { put(it.at, DeedKind.MAGIC, "Shifting 練習 ${it.minutes} 分鐘", "shifting", num = it.minutes.toDouble()) }

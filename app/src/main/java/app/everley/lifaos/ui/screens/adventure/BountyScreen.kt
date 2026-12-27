@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/adventure/BountyScreen.kt
 package app.everley.lifaos.ui.screens.adventure
 
+import app.everley.lifaos.data.repository.sample
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,7 +50,12 @@ import app.everley.lifaos.util.TimeUtil
 fun BountyScreen(scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
-    val list = vm.rows("bounties") { it.bountyDao().observeAll() }
+    val whole = vm.rows("bounties") { it.bountyDao().observeAll() }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val pr = remember { ctx.getSharedPreferences("lifa_jobs", 0) }
+    var view by remember { mutableStateOf(pr.getString("view", "kanban") ?: "kanban") }
+    // 看板和照截稿是真的案子；木板是公會委託，寫給自己和角色的
+    val list = whole.filter { if (view == "wood") it.kind == "creative" else it.kind != "creative" }; val samples = whole.filter { it.sample }
     val player by vm.player.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<BountyEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -60,15 +66,12 @@ fun BountyScreen(scope: AppScope) {
     var flow by rememberSaveable { mutableStateOf(scope.sub) }
     val sealed = list.filter { it.sealedAt.isNotBlank() }.sortedByDescending { it.sealedAt }
 
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val pr = remember { ctx.getSharedPreferences("lifa_jobs", 0) }
-    var view by remember { mutableStateOf(pr.getString("view", "kanban") ?: "kanban") }
     app.everley.lifaos.ui.components.Thumb("新的案子") { creating = true }
     ScreenList {
-        item(key = "view") { SegTabs(listOf(ChipOption("kanban", "看板", "grid"), ChipOption("wood", "木板", "pin"), ChipOption("due", "照截稿", "calendar")), view, { view = it; pr.edit().putString("view", it).apply() }) }
+        item(key = "view") { SegTabs(listOf(ChipOption("kanban", "真的案子", "grid"), ChipOption("due", "照截稿", "calendar"), ChipOption("wood", "公會委託", "pin")), view, { view = it; pr.edit().putString("view", it).apply() }) }
         if (view != "wood") {
             val live = list.filter { it.sealedAt.isBlank() }
-            item(key = "kb_new") { NookButton("新的案子", { creating = true }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "plus") }
+            if (samples.isNotEmpty()) item(key = "kb_sample") { LifaCard(accent = p.star) { Text("有 ${samples.size} 件是一開始附的範例", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("範例不算進客戶和收入。看懂怎麼用之後，可以一次收掉。"); NookButton("收掉範例", { vm.undoable("收掉 ${samples.size} 件範例", "x") { samples.forEach { delete(it) } } }, Modifier.padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "x", small = true) } }
             if (live.isEmpty()) item(key = "kb_none") { EmptyState("手上沒有案子，可以休息，也可以去作品集整理一下。", icon = "seal") }
             else if (view == "kanban") item(key = "kb") { app.everley.lifaos.ui.screens.studio.JobKanban(vm, list, { flow = it.id }, { editing = it }, { sealing = it }) }
             else live.sortedBy { it.due.ifBlank { "9999" } }.forEach { b -> item(key = "du_" + b.id) { ListRow(b.title, subtitle = listOf(b.client, BountyStage.label(b.stage), if (b.due.isBlank()) "沒寫截稿" else b.due).filter { it.isNotBlank() }.joinToString("・"), icon = "seal", iconTint = p.wood, onClick = { flow = b.id }, trailing = { IconCircleButton("edit", "編輯", { editing = b }, size = 38.dp, background = p.surface2) }) } }
@@ -82,8 +85,8 @@ fun BountyScreen(scope: AppScope) {
                     LifaIcon("pin", null, size = 26.dp, tint = p.inkOf(p.wood))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("真實接案與創作的木板", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                        Hint("揭榜接下委託，完成後蓋上蠟印，會同步記帳本收入並發放${Currency.seals}。截止日只是提醒，不會扣任何東西。")
+                        Text("公會委託", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                        Hint("寫給自己、角色和霖蘅的創作邀請。揭榜接下，完成後蓋上蠟印，會發放${Currency.seals}。真的案子在「真的案子」那一格。")
                     }
                 }
                 if (sealed.isNotEmpty()) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -106,7 +109,7 @@ fun BountyScreen(scope: AppScope) {
     list.firstOrNull { it.id == flow }?.let { b -> app.everley.lifaos.ui.screens.studio.CommissionFlow(vm, b) { flow = "" } }
     tearing?.let { b -> TearStage(b.title) { tearing = null; vm.exec { acceptBounty(b.id); LifaMessenger.banner("接下「${b.title}」，加油，慢慢來", "公會木板", "pin") } } }
     sealing?.let { b -> WaxStage { sealing = null; vm.act("蠟印交件：${b.title}", "seal", popup = true, title = "蠟印送達！") { sealBounty(b.id) } } }
-    if (creating || editing != null) BountyEditor(vm, editing) { creating = false; editing = null }
+    if (creating || editing != null) BountyEditor(vm, editing, view == "wood") { creating = false; editing = null }
 }
 
 /** 軟木板：兩欄釘滿紙條。 */
@@ -199,9 +202,9 @@ private fun WaxStage(onDone: () -> Unit) {
 private val WAX_SIZE = 84.dp
 
 @Composable
-private fun BountyEditor(vm: LifaViewModel, b: BountyEntity?, onClose: () -> Unit) {
+private fun BountyEditor(vm: LifaViewModel, b: BountyEntity?, board: Boolean, onClose: () -> Unit) {
     val accounts = vm.rows("accounts") { it.accountDao().observeAll() }
-    val base = b ?: BountyEntity(id = TimeUtil.newId("bt"), title = "")
+    val base = b ?: BountyEntity(id = TimeUtil.newId("bt"), title = "", kind = if (board) "creative" else "commission")
     CrudSheet(
         title = if (b == null) "貼一張委託" else "編輯委託",
         fields = listOf(

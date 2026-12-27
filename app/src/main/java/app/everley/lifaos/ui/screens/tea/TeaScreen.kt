@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaScreen.kt
 package app.everley.lifaos.ui.screens.tea
 
+import app.everley.lifaos.ui.screens.daily.recs
+import app.everley.lifaos.data.repository.HerRec
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -510,22 +512,32 @@ private fun TeaNotif(d: TeaData) {
     val cast = LocalCast.current
     val since = remember { d.meta.seenAt }
     LaunchedEffect(Unit) { d.vm.exec { teaSet("seenAt" to TimeUtil.nowIso()) } }
-    val list = d.comments.values.flatten().filter { it.author != TeaWho.ME && it.state == TeaState.LIVE && !isFuture(it.at) }.sortedByDescending { it.at }.take(60)
+    // 留言、愛心、邀約、沒接到的電話、粉絲數，全部照時間排
+    class Bit(val key: String, val at: String, val title: String, val body: String, val route: String, val icon: String = "", val face: Face? = null, val post: SocialPostEntity? = null)
+    val her = cast.her; val recs = d.vm.recs(HerRec.DATE); val calls = d.vm.recs(HerRec.CALL); val fans = d.vm.recs(HerRec.FANS); val old = TimeUtil.today().minusDays(30).toString()
+    val list = remember(d.comments, d.posts, recs, calls, fans) {
+        val o = ArrayList<Bit>()
+        d.comments.values.flatten().filter { it.author != TeaWho.ME && it.state == TeaState.LIVE }.forEach { c -> val f = cast.of(c.author, c.asId); o += Bit("c" + c.id, c.at, "${f.name}留言了", c.text.ifBlank { "（貼圖）" }, "post/${c.postId}", face = f, post = d.posts.firstOrNull { it.id == c.postId }) }
+        d.posts.filter { it.author == TeaWho.ME && it.likedHer && it.state == TeaState.LIVE }.forEach { x -> o += Bit("l" + x.id, x.updatedAt.ifBlank { x.at }, "${her.name}喜歡你的貼文", x.text.take(40), "post/${x.id}", "leaf", post = x) }
+        recs.filter { it.tag == "her" }.forEach { r -> o += Bit("d" + r.id, r.at.takeIf { r.state == "asked" } ?: r.updatedAt.ifBlank { r.at }, when (r.state) { "asked" -> "${her.name}約你"; "yes" -> "和${her.name}約好了"; "done" -> "和${her.name}一起待過了"; else -> "${her.name}的邀約" }, r.title, "chat", "leaf") }
+        calls.filter { it.state == "miss" && it.tag == "in" }.forEach { r -> o += Bit("p" + r.id, r.at, "沒接到${her.name}的電話", "想回撥的時候再撥就好", "chat", "phone") }
+        fans.filter { it.tag.isNotBlank() }.forEach { r -> r.tag.split(',').forEach { t -> val (w, n) = t.split(':').let { it[0] to it.getOrElse(1) { "" } }; o += Bit("f" + r.id + w, r.at, if (w == "me") "你有 $n 位粉絲了" else "${her.name}有 $n 位粉絲了", "謝謝大家來坐坐", "fans/" + if (w == "me") TeaWho.ME else TeaWho.HER, "heart") } }
+        o.filter { !isFuture(it.at) && it.at > old }.sortedByDescending { it.at }.take(80)
+    }
     Column(Modifier.fillMaxSize()) {
         TeaTop("動靜", d, icon = "bell")
         LazyColumn(contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (list.isEmpty()) item { TeaEmpty("teacup", "現在很安靜", "有人留言的時候會出現在這裡。") }
-            items(list, key = { it.id }) { c ->
-                val f = cast.of(c.author, c.asId)
-                val post = d.posts.firstOrNull { it.id == c.postId }
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (c.at > since) p.mix(p.star, 0.22f) else p.surface).clickable { d.nav.go("post/${c.postId}") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FaceDot(f, 42.dp); Spacer(Modifier.width(12.dp))
+            if (list.isEmpty()) item { TeaEmpty("teacup", "現在很安靜", "留言、愛心、邀約和沒接到的電話都會出現在這裡。") }
+            items(list, key = { it.key }) { c ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (c.at > since) p.mix(p.star, 0.22f) else p.surface).clickable { d.nav.go(c.route) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (c.face != null) FaceDot(c.face, 42.dp) else Box(Modifier.size(42.dp).clip(CircleShape).background(p.mix(her.color, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon(c.icon, null, size = 24.dp) }
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("${f.name}留言了", style = MaterialTheme.typography.titleSmall, color = p.ink)
-                        Text(c.text.ifBlank { "（貼圖）" }, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(c.title, style = MaterialTheme.typography.titleSmall, color = p.ink)
+                        if (c.body.isNotBlank()) Text(c.body, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(teaAgo(c.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
                     }
-                    if (post != null) PostThumb(post, 52.dp)
+                    if (c.post != null) PostThumb(c.post, 52.dp)
                 }
             }
         }

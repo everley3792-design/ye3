@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/academy/AcademyScreen.kt
 package app.everley.lifaos.ui.screens.academy
 
+import app.everley.lifaos.data.repository.Subject
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -50,7 +51,7 @@ internal val INK = Color(0xFF4A3A2C)
 /** 學院：國際部的一天。校園、課程、英文廳、考場、圖書館。 */
 @Composable
 fun AcademyScreen(scope: AppScope) {
-    val vm = scope.vm; val me = Ac.me(vm.recs(Ac.ME)); var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub.startsWith("lesson-") || scope.sub == "works" -> "course"; scope.sub in setOf("exam", "lab", "library", "course") -> scope.sub; else -> "campus" }) }
+    val vm = scope.vm; val me = Ac.me(vm.recs(Ac.ME)); app.everley.lifaos.net.Professor.level = Ac.level(me, vm.recs("en_test")); var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub.startsWith("lesson-") || scope.sub == "works" -> "course"; scope.sub in setOf("exam", "lab", "library", "course") -> scope.sub; else -> "campus" }) }
     var lesson by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.removePrefix("lesson-").takeIf { scope.sub.startsWith("lesson-") }.orEmpty()) }; var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.takeIf { it in setOf("works", "gym", "prof", "talk", "gallery") }.orEmpty()) }
     // 資料還在讀的時候先不出錄取信，不然已經入學的人會閃一下
     val was by produceState(-1) { value = if (vm.database.recordDao().getById(Ac.ME)?.let { Ac.joined(it) } == true) 1 else 0 }
@@ -70,7 +71,7 @@ fun AcademyScreen(scope: AppScope) {
 /** 錄取信：第一次打開學院看到的那一張。 */
 @Composable
 private fun Admission(vm: LifaViewModel, me: RecordEntity) {
-    val p = LifaTheme.colors; val who by vm.who.collectAsStateWithLifecycle(); var name by rememberSaveable { mutableStateOf("") }; var load by rememberSaveable { mutableStateOf(1) }; var club by rememberSaveable { mutableStateOf("art") }; val first = name.ifBlank { who.app.name.ifBlank { "Everley" } }
+    val p = LifaTheme.colors; val who by vm.who.collectAsStateWithLifecycle(); var name by rememberSaveable { mutableStateOf("") }; var load by rememberSaveable { mutableStateOf(2) }; var club by rememberSaveable { mutableStateOf("art") }; val first = name.ifBlank { who.app.name.ifBlank { "Everley" } }
     ScreenList {
         item(key = "letter") {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color(0xFFFFFBEF)).padding(22.dp)) {
@@ -84,10 +85,10 @@ private fun Admission(vm: LifaViewModel, me: RecordEntity) {
         item(key = "form") {
             LifaCard {
                 Text("註冊", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("學生證上的名字", Modifier.padding(top = 8.dp, bottom = 6.dp)); TeaField(name, { name = it.take(30) }, first, Modifier.fillMaxWidth(), background = LifaTheme.colors.surface2)
-                Hint("一天幾節晚課？建議從一節開始，三個月內慢慢加到三節。隨時能改。", Modifier.padding(top = 14.dp, bottom = 6.dp)); SegTabs(listOf(ChipOption("1", "1 節"), ChipOption("2", "2 節"), ChipOption("3", "3 節")), "$load", { load = it.toInt() })
+                Hint("一天幾節晚課？先從兩節開始，站穩兩週再加，滿的是四節（18:00–22:00）。隨時能改。", Modifier.padding(top = 14.dp, bottom = 6.dp)); SegTabs(listOf(ChipOption("1", "1 節"), ChipOption("2", "2 節"), ChipOption("3", "3 節"), ChipOption("4", "4 節")), "$load", { load = it.toInt() })
                 Hint("想參加的社團", Modifier.padding(top = 14.dp, bottom = 6.dp)); ChoiceChipRow(Campus.clubs.map { ChipOption(it.id, it.zh, it.icon) }, club, { club = it })
                 NookButton("接受錄取", {
-                    SoundFx.play(Cue.STAMP); vm.save(me.copy(title = first, at = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()).with("load" to "$load", "club" to club, "since" to TimeUtil.todayKey(), "evening" to "1"))
+                    SoundFx.play(Cue.STAMP); vm.save(me.copy(title = first, at = TimeUtil.nowIso(), updatedAt = TimeUtil.nowIso()).with("load" to "$load", "club" to club, "since" to TimeUtil.todayKey()))
                     vm.popup(RewardPopup("歡迎入學", "Lifa Academy, International Division", "school", "#6FAE9C", who = "霖蘅")); LifaMessenger.say("你來了。走吧，我先帶你去看靠窗的位子。", "Placement test is this week, but nobody is timing you. 先逛圖書館也可以。", who = "霖蘅")
                 }, Modifier.fillMaxWidth().padding(top = 18.dp), kind = ButtonKind.LEAF, icon = "check", big = true)
             }
@@ -111,6 +112,7 @@ private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -
     val vm = scope.vm; val p = LifaTheme.colors; val d = TimeUtil.today(); val term = Campus.term(d); val lessons = vm.recs(Ac.LESSON); val att = vm.recs(Ac.ATTEND); val sick = vm.recs(Ac.SICK).any { it.id == "acs_$d" }; val load = Ac.load(me); val ev = Campus.today(d); val prefs by vm.prefs.collectAsStateWithLifecycle()
     var k by rememberSaveable { mutableStateOf(0) }; var card by remember { mutableStateOf(false) }; val examSoon = ev?.kind == "exam" || Campus.next(d, 1).firstOrNull()?.let { it.kind == "exam" && it.from <= d.plusDays(5) } == true
     val line = Senpai.pick(if (sick) Senpai.sick else if (examSoon) Senpai.before else Senpai.hello, d.toEpochDay() + k); val mode = St.mode(prefs.energy)
+    val swaps = vm.recs(Ac.SWAP); val prefHour = app.everley.lifaos.ui.screens.common.rememberNow(true, 30_000).let { java.time.LocalTime.now().let { t -> t.hour * 60 + t.minute } }
     ScreenList {
         item(key = "tabs") { tabs() }
         item(key = "id") {
@@ -122,20 +124,22 @@ private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -
         }
         item(key = "senpai") { Bubble(cz("學姊霖蘅", "Rainne, your senior"), line.zh, line.en) { k++ } }
         if (ev != null) item(key = "event") { LifaCard(accent = if (ev.kind == "exam") p.indigo else p.star) { Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(ev.icon, null, size = 40.dp); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(cz(ev.zh, ev.en), style = MaterialTheme.typography.titleLarge, color = p.ink); Text(cz(ev.note, ev.noteEn), style = MaterialTheme.typography.bodyMedium, color = p.ink2) } }; if (ev.kind == "exam") NookButton(cz("去考場", "Go to the exam hall"), { go("exam") }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "crown") else if (ev.kind == "fest") Fest(vm, ev) } }
-        val low = mode == St.Mode.LOW; val today = Campus.day(d, if (low) 1 else load, Ac.evening(me) && !low)
+        val low = mode == St.Mode.LOW; val today = Ac.day(d, me, swaps, low = low)
         item(key = "h") { SectionHeader(cz("今天的課", "Today's classes")) { if (today.isNotEmpty()) NookButton(if (sick) cz("取消請假", "I'm back") else cz("請假", "Take a sick day"), { if (sick) vm.exec { database.recordDao().deleteById("acs_$d") } else { vm.save(RecordEntity("acs_$d", Ac.SICK, at = TimeUtil.nowIso())); LifaMessenger.say(Senpai.pick(Senpai.sick, d.toEpochDay()).zh, who = "霖蘅") } }, kind = ButtonKind.GHOST, icon = "bed", small = true) } }
         if (sick) item(key = "sick") { LifaCard { Text(cz("今天請假了，老師們都知道。課會留到你回來。", "You're excused today. The lessons will wait."), style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
         else if (today.isEmpty()) item(key = "off") { LifaCard { Text(if (d.dayOfWeek.value >= 6) cz("週末不上課。想去社團、想睡到中午都可以。", "No classes at the weekend. Clubs, or sleep till noon.") else cz("今天放假。", "It's a holiday."), style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
         else today.forEach { x ->
             val id = "aca_${d}_${x.slot}"; val ok = att.any { it.id == id && it.state == "done" }; val nx = Ac.next(x.course, lessons)
             item(key = "p${x.slot}") {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); if (nx != null) onLesson(nx.id) else when (x.course) { "exam" -> go("exam"); "quiz" -> go("exam"); "read" -> scope.open("books"); "pod" -> go("library"); else -> go("lab") } }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); if (nx != null) onLesson(nx.id) else scope.open(Ac.route(x.course, lessons)) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(50.dp).clip(RoundedCornerShape(18.dp)).background(p.mix(hexColor(Campus.color(x.course)), 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(Campus.icon(x.course), null, size = 30.dp) }; Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text("${minToHm(x.from)}–${minToHm(x.to)}", style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(cz(x.zh, x.en), style = MaterialTheme.typography.titleMedium, color = p.ink); if (nx != null) Hint(cz(nx.zh, nx.en)) }
+                    Column(Modifier.weight(1f)) { Text(cz("第 ${x.slot + 1} 節　", "Period ${x.slot + 1}　") + "${minToHm(x.from)}–${minToHm(x.to)}" + if (prefHour in x.from until x.to) cz("　現在", "　now") else "", style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(cz(x.zh, x.en), style = MaterialTheme.typography.titleMedium, color = p.ink); if (nx != null) Hint(cz(nx.zh, nx.en)) }
+                    if (!ok) { IconCircleButton("timer", "開這一節的番茄鐘", { val f = Subject.course(x.course); vm.startPomodoro(f.focus.first, 0, 1, f.key, f.zh); scope.open("timers") }, size = 44.dp, background = p.surface2, tint = p.ink2); Spacer(Modifier.width(6.dp)) }
                     IconCircleButton(if (ok) "check" else "plus", if (ok) "取消出席" else "有來上課", { if (ok) vm.exec { attend(id) } else vm.act(x.zh, "school") { attend(id) } }, background = if (ok) p.leaf else p.surface2, tint = if (ok) Color.White else p.ink2)
                 }
             }
         }
+        item(key = "week") { WeekTable(vm, me, swaps, scope.open) }
         if (low && load > 1) item(key = "low") { Hint(cz("現在是低電量，課自動減成一節。", "Low battery today, so the timetable is down to one class."), Modifier.padding(horizontal = 6.dp)) }
         if (mode == St.Mode.HIGH) item(key = "high") { Hint(cz("今天精神很好也照原本的節數就停，睡覺時間不變。", "Plenty of energy today? Same number of classes, same bedtime."), Modifier.padding(horizontal = 6.dp)) }
         Campus.club(me.d("club"))?.let { c -> item(key = "club") { ClubCard(vm, c, d) } }
@@ -170,8 +174,8 @@ private fun StudentCard(vm: LifaViewModel, me: RecordEntity, lessons: List<Recor
     TeaSheet({ if (name.isNotBlank() && name != me.title) vm.save(me.copy(title = name.trim())); onClose() }) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(cz("學生證", "Student card"), style = MaterialTheme.typography.headlineSmall, color = p.ink); TeaField(name, { name = it.take(30) }, "Everley", Modifier.fillMaxWidth().padding(top = 10.dp), background = LifaTheme.colors.surface2); Hint(cz("${me.d("since")} 入學", "Enrolled ${me.d("since")}"), Modifier.padding(top = 6.dp))
-            Hint(cz("一天幾節晚課", "Evening classes a day"), Modifier.padding(top = 16.dp, bottom = 6.dp)); SegTabs(listOf(ChipOption("1", "1"), ChipOption("2", "2"), ChipOption("3", "3")), "${Ac.load(me)}", { vm.save(me.with("load" to it)) })
-            ToggleRow(cz("九點後的安靜時段", "Quiet half-hour after nine"), Ac.evening(me), { vm.save(me.with("evening" to if (it) "1" else "0")) }, icon = "lamp"); ToggleRow(cz("把課排進「今天」", "Show classes in Today"), me.d("today") != "0", { vm.save(me.with("today" to if (it) "1" else "0")) }, icon = "calendar")
+            Hint(cz("一天幾節晚課", "Evening classes a day"), Modifier.padding(top = 16.dp, bottom = 6.dp)); SegTabs((1..Campus.MAX).map { ChipOption("$it", "$it") }, "${Ac.load(me)}", { vm.save(me.with("load" to it)); vm.reschedule() })
+            ToggleRow(cz("上課前 10 分鐘提醒", "Bell ten minutes before class"), me.d("bell") != "0", { vm.save(me.with("bell" to if (it) "1" else "0")); vm.reschedule() }, icon = "bell"); ToggleRow(cz("把課排進「今天」", "Show classes in Today"), me.d("today") != "0", { vm.save(me.with("today" to if (it) "1" else "0")) }, icon = "calendar")
             ToggleRow("English Only", Lang.campus, { Lang.setCampus(c, it) }, subtitle = "校園裡全部用英文，課文可以按一下看中文", icon = "globe")
             Hint(cz("社團", "Club"), Modifier.padding(top = 12.dp, bottom = 6.dp)); ChoiceChipRow(Campus.clubs.map { ChipOption(it.id, cz(it.zh, it.en), it.icon) }, me.d("club"), { vm.save(me.with("club" to it)) })
             Text(cz("成績單", "Transcript"), style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))

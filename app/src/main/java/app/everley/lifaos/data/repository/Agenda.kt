@@ -1,0 +1,95 @@
+// File: app/src/main/java/app/everley/lifaos/data/repository/Agenda.kt
+package app.everley.lifaos.data.repository
+
+import app.everley.lifaos.data.content.Period
+import android.content.Context
+import androidx.room.withTransaction
+import app.everley.lifaos.data.content.Campus
+import app.everley.lifaos.data.content.Rhythm
+import app.everley.lifaos.data.local.entity.BountyEntity
+import app.everley.lifaos.data.local.entity.BountyStage
+import app.everley.lifaos.data.local.entity.CalendarEventEntity
+import app.everley.lifaos.data.local.entity.Rec
+import app.everley.lifaos.data.local.entity.RecordEntity
+import app.everley.lifaos.util.TimeUtil
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+/** 日曆的五層，每一層都能單獨關掉。手機日曆那一層在 PhoneCal。 */
+enum class Layer(val zh: String, val icon: String, val color: String) { STUDY("學院", "school", "#6FAE9C"), WORK("工作", "desk", "#D98F3E"), LIFE("生活", "leaf", "#56BA5A"), HER("霖蘅的約", "fan", "#F2A3BE"), PHONE("手機日曆", "phone", "#8B9DF2") }
+
+/**
+ * 一份時間表：課、考試、發售、截稿、繳費、回診，全部從各自的紀錄讀出來，不另外存一份。
+ * 變成日曆看得懂的樣子，id 用 [TAG] 開頭；點了去原本的地方，不在日曆裡編輯。
+ */
+object Agenda {
+    const val TAG = "ag:"
+    fun mine(e: CalendarEventEntity): Boolean = e.id.startsWith(TAG)
+    /** 點下去要去哪裡 */
+    fun route(e: CalendarEventEntity): String = e.petId
+    /** 課：哪一天第幾節 */
+    fun period(e: CalendarEventEntity): Pair<LocalDate, Int>? = e.id.removePrefix(TAG + "class_").takeIf { e.id.startsWith(TAG + "class_") }?.split('_')?.let { a -> runCatching { LocalDate.parse(a[0]) to a[1].toInt() }.getOrNull() }
+    fun layer(e: CalendarEventEntity): Layer = when { mine(e) -> Layer.entries.firstOrNull { it.name == e.categoryId } ?: Layer.LIFE; e.id.startsWith("ev_hd") -> Layer.HER; e.kind == "commission" -> Layer.WORK; else -> Layer.LIFE }
+
+    private fun hm(m: Int) = "%02d:%02d".format((m / 60) % 24, m % 60)
+    private fun ev(id: String, l: Layer, title: String, d: LocalDate, from: Int? = null, to: Int? = null, route: String, color: String = l.color, note: String = "", end: LocalDate? = null, done: Boolean = false) = CalendarEventEntity(
+        TAG + id, title = title, kind = "agenda", date = d.toString(), time = from?.let(::hm).orEmpty(), endTime = to?.let { if (it >= 1440) "23:59" else hm(it) }.orEmpty(), petId = route, categoryId = l.name, allDay = from == null, remind = false, colorHex = color, note = note,
+        endDate = end?.takeIf { it > d }?.toString().orEmpty(), lastDoneDate = if (done) d.toString() else "",
+    )
+
+    /** 用到的紀錄種類，畫面要跟著這些一起更新 */
+    val KINDS = listOf(Ac.ME, Ac.SWAP, Ac.SICK, Ac.ATTEND, Ac.LESSON, St.LAUNCH, Rec.BILL, Rec.REMIND, Rec.PAPER)
+
+    fun build(from: LocalDate, to: LocalDate, recs: Map<String, List<RecordEntity>>, jobs: List<BountyEntity>): List<CalendarEventEntity> {
+        fun k(s: String): List<RecordEntity> = recs[s].orEmpty()
+        val out = ArrayList<CalendarEventEntity>()
+        val me = Ac.me(k(Ac.ME)); val sick = k(Ac.SICK).map { it.id }.toSet(); val att = k(Ac.ATTEND).filter { it.state == "done" }.map { it.id }.toSet(); val swaps = k(Ac.SWAP); val lessons = k(Ac.LESSON)
+        val since = runCatching { LocalDate.parse(me.d("since")) }.getOrNull()
+        if (since != null) {
+            var d = maxOf(from, since)
+            while (d <= to) { Ac.day(d, me, swaps, "acs_$d" in sick).forEach { p -> out += ev("class_${d}_${p.slot}", Layer.STUDY, p.zh, d, p.from, p.to, Ac.route(p.course, lessons), Campus.color(p.course), "第 ${p.slot + 1} 節", done = "aca_${d}_${p.slot}" in att) }; d = d.plusDays(1) }
+            Campus.around(from).plus(Campus.around(to)).distinctBy { it.en + it.from }.filter { it.from <= to && it.to >= from && it.kind != "off" }.forEach { e -> out += ev("campus_${e.from}_${e.en.hashCode()}", Layer.STUDY, e.zh, e.from, route = if (e.kind == "exam") "academy/exam" else "academy", color = if (e.kind == "exam") "#7F8CE0" else Layer.STUDY.color, note = e.note, end = e.to) }
+        }
+        k(St.LAUNCH).forEach { l ->
+            val a = St.iso(l.at) ?: return@forEach; val b = St.iso(l.until) ?: return@forEach
+            St.steps(a, b).forEachIndexed { i, s -> val d = s.at.toLocalDate(); if (d in from..to) { val m = s.at.hour * 60 + s.at.minute; out += ev("launch_${l.id}_$i", Layer.WORK, "${s.zh}：${l.title}", d, m, m + 30, "atelier/launch", if (s.zh == "開標" || s.zh == "結標") "#EF6F61" else Layer.WORK.color, done = l.d("s$i") == "1") } }
+        }
+        jobs.filter { it.sealedAt.isBlank() && it.stage != BountyStage.POSTED && it.due.isNotBlank() }.forEach { b -> runCatching { LocalDate.parse(b.due.take(10)) }.getOrNull()?.takeIf { it in from..to }?.let { out += ev("due_${b.id}", Layer.WORK, "交稿：${b.title}", it, route = "bounty/${b.id}", color = "#C98F4E") } }
+        k(Rec.BILL).filter { it.state != "off" }.forEach { b ->
+            var m = from.withDayOfMonth(1)
+            while (m <= to) { val x = m.withDayOfMonth(BillMath.dayOf(b).coerceAtMost(m.lengthOfMonth())); if (x in from..to) out += ev("bill_${b.id}_$x", Layer.LIFE, "繳${b.title}", x, route = "wallet", color = "#E3B52E", note = if (b.num > 0) GameMath.formatNt(b.num.toLong()) else "", done = b.d("last") >= BillMath.ym(x)); m = m.plusMonths(1) }
+        }
+        k(Rec.REMIND).filter { it.tag == "visit" && it.state != "off" }.forEach { r -> runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.takeIf { it in from..to }?.let { d -> val m = runCatching { java.time.LocalTime.parse(r.d("times").substringBefore(',').trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }; out += ev("visit_${r.id}", Layer.LIFE, "回診：${r.title}", d, m, m?.plus(60), "remind", "#5EB9E8") } }
+        // 重要的東西放在鎖後面，日曆上不寫是哪一份
+        k(Rec.PAPER).forEach { r -> runCatching { LocalDate.parse(r.d("until")) }.getOrNull()?.takeIf { it in from..to }?.let { out += ev("paper_${r.id}", Layer.LIFE, "有一份重要的東西到期", it, route = "papers", color = "#C98F4E") } }
+        return out
+    }
+
+    // ── 開關 ──
+    private fun sp(c: Context) = c.getSharedPreferences("lifa_layers", Context.MODE_PRIVATE)
+    fun on(c: Context): Set<Layer> = Layer.entries.filter { sp(c).getBoolean(it.name, true) }.toSet()
+    fun set(c: Context, l: Layer, v: Boolean) = sp(c).edit().putBoolean(l.name, v).apply()
+}
+
+/** 作息：現在第幾階段、從哪天開始、要不要顯示。 */
+object Ry {
+    const val ID = "rhythm"
+    fun of(l: List<RecordEntity>): RecordEntity = l.firstOrNull { it.id == ID } ?: RecordEntity(ID, "meta")
+    fun stage(r: RecordEntity): Int = r.d("stage").toIntOrNull()?.coerceIn(1, 3) ?: 1
+    fun on(r: RecordEntity): Boolean = r.d("on") != "0"
+    fun days(r: RecordEntity): Int = runCatching { TimeUtil.daysBetween(LocalDate.parse(r.d("since")), TimeUtil.today()).toInt() }.getOrDefault(0)
+}
+
+/** 換階段：晚課的節數跟著一起換。 */
+suspend fun LifaRepository.stageSet(n: Int) = db.withTransaction {
+    val dao = db.recordDao(); val now = TimeUtil.nowIso(); val r = dao.getById(Ry.ID) ?: RecordEntity(Ry.ID, "meta", at = now)
+    dao.upsert(r.with("stage" to "$n", "since" to TimeUtil.todayKey(), "on" to "1").copy(updatedAt = now))
+    dao.getById(Ac.ME)?.let { dao.upsert(it.with("load" to "${Rhythm.stage(n).load}").copy(updatedAt = now)) }
+}
+
+/** 今天的作息 */
+suspend fun LifaRepository.rhythmToday(now: LocalDateTime = LocalDateTime.now()): List<Rhythm.Block> {
+    val d = now.toLocalDate(); val dao = db.recordDao(); val low = St.mode(prefs.current().energy) == St.Mode.LOW; val me = dao.getById(Ac.ME) ?: RecordEntity(Ac.ME, Ac.ME)
+    val off = d.dayOfWeek.value >= 6
+    return Rhythm.day(Ry.stage(dao.getById(Ry.ID) ?: RecordEntity(Ry.ID, "meta")), !off, low, Ac.day(d, me, listOfNotNull(dao.getById("acx_$d")), dao.getById("acs_$d") != null, low))
+}

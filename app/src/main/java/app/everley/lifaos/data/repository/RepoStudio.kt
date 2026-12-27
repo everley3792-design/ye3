@@ -50,20 +50,21 @@ object St {
     }
     fun mode(e: EnergyMode): Mode = when (e.name) { "LOW" -> Mode.LOW; "SURGE" -> Mode.HIGH; else -> Mode.OK }
     /** 週一到週五各有重心 */
-    val focus = listOf("概念與草稿" to "想主題、剪影、草稿", "完稿" to "線稿、上色", "完稿與宣傳素材" to "完稿、局部圖、縮時", "販售與客戶" to "開結標、回覆、委託", "數據與下週規劃" to "記帳、檢討、排下週")
+    val focus = listOf("企劃與草稿" to "週會、想主題、剪影、草稿", "線稿" to "線稿、發過程圖、回詢問", "上色與開標" to "上色；15:00 開標", "完稿與結標" to "完稿、透明圖檔；15:00 結標", "圖鑑與收尾" to "圖鑑、交檔、記帳、週結")
     fun focus(d: LocalDate): Pair<String, String>? = focus.getOrNull(d.dayOfWeek.value - 1)
 
     class Step(val at: LocalDateTime, val zh: String, val icon: String)
     /** 發售前後的每一步；從開標那天倒推 */
     fun steps(open: LocalDateTime, close: LocalDateTime): List<Step> = listOf(
         Step(open.minusDays(8).with(LocalTime.of(12, 30)), "發剪影預告", "image"), Step(open.minusDays(6).with(LocalTime.of(12, 30)), "發製作過程", "brush"),
-        Step(open.minusDays(1).with(LocalTime.of(12, 30)), "全部公開：編號、起標價、規則", "scroll"), Step(open, "開標", "flag"), Step(open.plusDays(1).with(LocalTime.of(12, 30)), "整理目前出價", "list"),
+        Step(open.minusDays(1).with(LocalTime.of(12, 30)), "全部公開：編號、起標價、規則", "scroll"), Step(open, "開標", "flag"), Step(close.minusHours(3), "整理目前出價，發結標提醒", "list"),
         Step(close, "結標", "timer"), Step(close.plusDays(1).with(LocalTime.of(9, 30)), "通知付款、交件、感謝文", "mail"), Step(close.plusDays(7).with(LocalTime.of(12, 30)), "沒賣出的改固定價或拆配件", "refresh"),
     ).sortedBy { it.at }
 
     fun iso(s: String): LocalDateTime? = runCatching { LocalDateTime.parse(s) }.getOrNull() ?: TimeUtil.parse(s)?.atZone(TimeUtil.zone)?.toLocalDateTime()
-    /** 下一個適合開標的週二晚上八點，至少留八天預告 */
-    fun nextOpen(from: LocalDate): LocalDateTime { var d = from.plusDays(9); while (d.dayOfWeek.value != 2) d = d.plusDays(1); return d.atTime(20, 0) }
+    /** 下一個適合開標的週三下午三點，至少留八天預告。你的規則是起標後 24 小時結標，剛好週四同一時間，都在營業時段裡 */
+    fun nextOpen(from: LocalDate): LocalDateTime { var d = from.plusDays(9); while (d.dayOfWeek.value != 3) d = d.plusDays(1); return d.atTime(15, 0) }
+    const val HOURS = 24L
 }
 
 /** 發售的步驟、今天的開工，排進「今天」。 */
@@ -74,6 +75,7 @@ suspend fun LifaRepository.studioToday(d: LocalDate): List<DayItem> {
         val a = St.iso(l.at) ?: return@forEach; val b = St.iso(l.until) ?: return@forEach
         St.steps(a, b).forEachIndexed { i, s -> if (s.at.toLocalDate() == d) out += DayItem("sl:${l.id}:$i", DayKind.STUDIO, "${l.id}#$i", s.icon, "${s.zh}：${l.title}", at = s.at.toLocalTime(), done = l.d("s$i") == "1", act = if (l.d("s$i") == "1") "" else "看看", route = "atelier/launch") }
     }
+    out += sellToday(dao.getKind(Rec.DESIGN), d)
     return out
 }
 
@@ -93,8 +95,8 @@ class StSum(val hours: Double, val draw: Double, val made: Int, val sold: Int, v
 suspend fun LifaRepository.stSum(from: LocalDate, to: LocalDate): StSum {
     val dao = db.recordDao(); fun inn(s: String) = TimeUtil.dateOf(s)?.let { it in from..to } == true
     val days = dao.getKind(St.DAY).filter { inn(it.at) }; val ds = dao.getKind(Rec.DESIGN); val sold = ds.filter { it.state == "賣出" && inn(it.d("soldAt").ifBlank { it.updatedAt.ifBlank { it.at } }) }; val posts = dao.getKind(St.POST).filter { inn(it.at) }
-    val jobs = db.bountyDao().getAll().filter { it.sealedAt.isNotBlank() && inn(it.sealedAt) }
-    val place = (sold.map { it.d("pay").ifBlank { "其他" } to it.num2 } + jobs.map { it.platform.ifBlank { "其他" } to it.priceTwd.toDouble() }).groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }
-    return StSum(days.sumOf { it.num } / 60, dao.getKind("worklog").filter { inn(it.at) }.sumOf { it.num } / 60, ds.count { it.state in setOf("上架", "保留", "賣出") && inn(it.updatedAt.ifBlank { it.at }) } + jobs.size, sold.size + jobs.size, ds.count { it.state == "上架" }, sold.sumOf { it.num2 } + jobs.sumOf { it.priceTwd },
+    val jobs = db.bountyDao().getAll().filter { it.real && it.sealedAt.isNotBlank() && inn(it.sealedAt) }
+    val place = (sold.map { it.d("pay").ifBlank { "其他" } to app.everley.lifaos.data.content.Adopt.total(it) } + jobs.map { it.platform.ifBlank { "其他" } to it.priceTwd.toDouble() }).groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }
+    return StSum(days.sumOf { it.num } / 60, dao.getKind("worklog").filter { inn(it.at) }.sumOf { it.num } / 60, ds.count { it.state in setOf("上架", "保留", "賣出") && inn(it.updatedAt.ifBlank { it.at }) } + jobs.size, sold.size + jobs.size, ds.count { it.state == "上架" }, sold.sumOf { app.everley.lifaos.data.content.Adopt.total(it) } + jobs.sumOf { it.priceTwd },
         posts.size, posts.sumOf { it.num2 }.toInt(), dao.getKind(St.BID).filter { inn(it.at) }.map { it.title }.distinct().size, dao.getKind(Ac.LESSON).count { it.state == "done" && inn(it.at) }, days.size, place)
 }

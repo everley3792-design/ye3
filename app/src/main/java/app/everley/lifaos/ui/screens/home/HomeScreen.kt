@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/home/HomeScreen.kt
 package app.everley.lifaos.ui.screens.home
 
+import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import app.everley.lifaos.util.TimeUtil
 import androidx.compose.ui.graphics.graphicsLayer
@@ -187,6 +188,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
             }
             return@ScreenList
         }
+        item(key = "now") { app.everley.lifaos.ui.screens.today.NowCard(scope) }
         item(key = "today") { app.everley.lifaos.ui.screens.today.TodayCard(scope) }
         item(key = "words") { SmartNotes(scope) }
         item(key = "best") { BestPick(scope) }
@@ -553,7 +555,8 @@ private fun AffCard(scope: AppScope, name: String, hour: Int) {
     var turn by rememberSaveable { mutableIntStateOf(0) }
     val onCell = cell != null && turn == 0
     val idx = java.time.LocalTime.now().hour + turn
-    val text = if (onCell) app.everley.lifaos.data.repository.OverrideMath.headline(cell!!.first) else if (affs.isEmpty()) "我已經被好好地接住了。" else affs[((idx % affs.size) + affs.size) % affs.size].text
+    val mine = app.everley.lifaos.data.repository.DayLine.of(vm.recs("meta"))
+    val text = if (turn == 0 && mine.isNotBlank()) mine else if (onCell) app.everley.lifaos.data.repository.OverrideMath.headline(cell!!.first) else if (affs.isEmpty()) "我已經被好好地接住了。" else affs[((idx % affs.size) + affs.size) % affs.size].text
     val bob = app.everley.lifaos.ui.components.rememberLoop(0f, 1f, 500)
     Box(Modifier.fillMaxWidth().padding(top = 18.dp)) {
         Row(

@@ -63,7 +63,7 @@ suspend fun LifaRepository.peek() {
 suspend fun LifaRepository.ate(dish: RecordEntity, usedUp: List<RecordEntity>): Gain = db.withTransaction {
     db.recordDao().upsert(dish.copy(until = TimeUtil.todayKey(), updatedAt = TimeUtil.nowIso()).with("times" to "${(dish.d("times").toIntOrNull() ?: 0) + 1}"))
     usedUp.forEach { db.recordDao().deleteById(it.id) }
-    db.recordDao().deleteById(FOOD_NOW)
+    db.recordDao().deleteById(FOOD_NOW); mealAdd(dish.title, emptyList())
     kitDone("food", 40, "sk_home", 6, "home", "吃飯")
 }
 const val FOOD_NOW = "food_now"

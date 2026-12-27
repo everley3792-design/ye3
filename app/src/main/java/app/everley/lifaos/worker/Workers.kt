@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/worker/Workers.kt
 package app.everley.lifaos.worker
 
+import app.everley.lifaos.data.repository.pushLine
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -30,7 +31,7 @@ class AffirmationWorker(context: Context, params: WorkerParameters) : CoroutineW
         val c = LifaApp.container(applicationContext)
         val prefs = c.prefs.current()
         if (!prefs.affEnabled || !AffirmationWindow.allowed(prefs)) return Result.success()
-        val aff = c.repository.randomPushAffirmation() ?: return Result.success()
+        val aff = c.repository.pushLine() ?: return Result.success()
         LifaNotifications.postAffirmation(applicationContext, aff)
         c.prefs.setWidgetAffirmation(aff.id)
         LifaWidgets.refreshAll(applicationContext)

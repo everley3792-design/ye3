@@ -216,7 +216,6 @@ private fun ArtEditor(vm: LifaViewModel, w: RecordEntity, isNew: Boolean, onClos
 
 // ───────────────────────────── 設計批次 ─────────────────────────────
 
-private val D_STATES = listOf("想法", "草稿", "上色", "上架", "保留", "賣出")
 
 /** 設計批次：一次開五隻角色設計，每一隻的狀態、價格、買家和付款方式都記在一起。 */
 @Composable
@@ -228,9 +227,9 @@ fun BatchScreen(scope: AppScope) {
     var newB by remember { mutableStateOf(false) }
     var editB by remember { mutableStateOf<RecordEntity?>(null) }
     var editD by remember { mutableStateOf<RecordEntity?>(null) }
-    var sheet by remember { mutableStateOf<RecordEntity?>(null) }
+    var sell by remember { mutableStateOf("") }; var sheet by remember { mutableStateOf<RecordEntity?>(null) }
     sheet?.let { b -> SaleSheet(vm, b, designs.filter { it.refId == b.id }.sortedBy { it.sortOrder }) { sheet = null } }
-    var line by remember { mutableStateOf("") }; designs.firstOrNull { it.id == line }?.let { d -> ClaimSheet(vm, d, { editD = it }) { line = "" } }
+    var line by remember { mutableStateOf("") }; designs.firstOrNull { it.id == line }?.let { d -> ClaimSheet(vm, d, { sell = it.id }) { line = "" } }
     val sold = designs.filter { it.state == "賣出" }
     app.everley.lifaos.ui.components.Thumb("新的一批") { newB = true }
     ScreenList {
@@ -259,8 +258,9 @@ fun BatchScreen(scope: AppScope) {
                                 Text(d.title.ifBlank { "第 ${d.sortOrder + 1} 隻" }, style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                                 Text(d.state + if (d.num2 > 0) "・${GameMath.formatNt(d.num2.toLong())}" else "", style = MaterialTheme.typography.labelSmall, color = if (d.state == "賣出") p.inkOf(p.leaf) else p.ink2, textAlign = TextAlign.Center)
                                 val i = D_STATES.indexOf(d.state); val q = Claim.list(d).size
+                                if (i >= 2) NookButton(if (d.state == "賣出") "收款與交件" else "文案", { sell = d.id }, kind = ButtonKind.LEAF, small = true)
                                 if (i >= 3) NookButton(if (d.state == "賣出") "歸屬" else if (q > 0) "排隊 $q" else "排隊", { line = d.id }, kind = if (q > 0 && d.state != "賣出") ButtonKind.STAR else ButtonKind.SOFT, small = true)
-                                if (i in 0..3) NookButton("→ ${D_STATES[if (i == 3) 5 else i + 1]}", { if (i == 3) editD = d.copy(state = "賣出") else vm.save(d.copy(state = D_STATES[i + 1])) }, kind = ButtonKind.GHOST, small = true)
+                                if (i in 0..3) NookButton("→ ${D_STATES[if (i == 3) 5 else i + 1]}", { if (i == 3) sell = d.id else vm.save(d.copy(state = D_STATES[i + 1])) }, kind = ButtonKind.GHOST, small = true)
                             }
                         }
                         Box(Modifier.size(70.dp, 150.dp).clip(RoundedCornerShape(22.dp)).background(p.surface2).clickable { vm.save(RecordEntity(TimeUtil.newId("ds"), Rec.DESIGN, refId = b.id, state = "想法", sortOrder = mine.size, num2 = b.num2, at = TimeUtil.nowIso())) }, contentAlignment = Alignment.Center) { LifaIcon("plus", "再加一隻", size = 26.dp, tint = p.ink3) }
@@ -282,24 +282,6 @@ fun BatchScreen(scope: AppScope) {
             onDelete = editB?.let { e -> { vm.exec { database.recordDao().getKind(Rec.DESIGN).filter { it.refId == e.id }.forEach { delete(it) }; delete(e) } } },
         )
     }
-    editD?.let { d ->
-        val saved = designs.firstOrNull { it.id == d.id }
-        CrudSheet(
-            d.title.ifBlank { "第 ${d.sortOrder + 1} 隻" },
-            listOf(
-                FieldSpec.Picture("pic", "圖", round = false), FieldSpec.Text("title", "名字或編號"), FieldSpec.Pick("state", "狀態", D_STATES.map { Option(it, it) }), FieldSpec.Number("price", "價格", max = 1_000_000.0),
-                FieldSpec.Text("buyer", "買家"), FieldSpec.Pick("pay", "付款方式", listOf("賣貨便", "duidui", "轉帳", "PayPal", "其他").map { Option(it, it) }), FieldSpec.Number("hours", "畫了幾小時", decimals = 1, max = 999.0), FieldSpec.Text("body", "備註", multiline = true),
-            ),
-            mapOf("pic" to d.images.firstOrNull().orEmpty(), "title" to d.title, "state" to d.state, "price" to d.num2, "buyer" to d.d("buyer"), "pay" to d.d("pay").ifBlank { "賣貨便" }, "hours" to d.num, "body" to d.body),
-            onDismiss = { editD = null }, icon = "palette", isNew = false,
-            onSave = { v ->
-                val x = d.copy(images = listOf(v.str("pic")).filter { it.isNotBlank() }, title = v.str("title").trim(), state = v.str("state").ifBlank { "想法" }, num2 = v.num("price"), num = v.num("hours"), body = v.str("body")).with("buyer" to v.str("buyer"), "pay" to v.str("pay"))
-                val justSold = x.state == "賣出" && saved?.state != "賣出" && x.num2 > 0
-                vm.exec { save(x) }
-                if (justSold) LifaMessenger.ask("「${x.title.ifBlank { "這一隻" }}」找到主人了！要把 ${GameMath.formatNt(x.num2.toLong())} 記到帳本嗎？", listOf("記到帳本", "還沒收到錢"), who = "設計批次") { i -> if (i == 0) vm.act("賣出一隻", "seal", popup = true, title = "找到主人了！") { addIncome(x.num2.toLong(), "角色設計：${x.title.ifBlank { "第 ${x.sortOrder + 1} 隻" }}", if (x.d("pay") in setOf("賣貨便", "duidui")) x.d("pay") else "委託收入", x.d("pay")); artPractice(25, "賣出設計") } }
-                null
-            },
-            onDelete = { vm.delete(saved ?: d) },
-        )
-    }
+    editD?.let { d -> DesignSheet(vm, d, { sell = it.id }) { editD = null } }
+    if (sell.isNotBlank()) SellSheet(vm, sell) { sell = "" }
 }

@@ -48,6 +48,7 @@ import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import app.everley.lifaos.data.repository.GameMath
+import app.everley.lifaos.data.repository.sellDone
 import app.everley.lifaos.ui.screens.tea.TeaField
 import app.everley.lifaos.ui.screens.tea.TeaSheet
 import java.time.LocalDateTime
@@ -70,7 +71,7 @@ internal fun ClaimSheet(vm: LifaViewModel, d: RecordEntity, onSold: (RecordEntit
             if (l.isEmpty()) Hint("有人喊了就記下來，先後順序就不用往回翻訊息。")
             DragGrid(l, { it.at + it.name }, { put(it) }, gap = 8.dp) { c, _ -> val i = l.indexOf(c); val win = i == 0
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (win) p.mix(p.star, 0.35f) else p.surface).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Text("${i + 1}", fontFamily = Fredoka, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.width(30.dp)); Column(Modifier.weight(1f)) { Text(c.name, style = MaterialTheme.typography.titleMedium, color = p.ink); Text(listOf(if (c.price > 0) GameMath.formatNt(c.price) else "", c.way, TimeUtil.friendly(c.at)).filter { it.isNotBlank() }.joinToString("・"), style = MaterialTheme.typography.labelMedium, color = p.ink2) }
-                    if (win) NookButton("給他", { onSold(d.copy(state = "賣出", num2 = if (c.price > 0) c.price.toDouble() else d.num2).with("buyer" to c.name, "hands" to (h + Hand("埃verley", c.name, TimeUtil.todayKey(), "第一次出售")).joinToString("\n") { it.raw() })); onClose() }, kind = ButtonKind.LEAF, small = true); IconCircleButton("x", "拿掉", { put(l - c) }, size = 38.dp, background = Color.Transparent) } }
+                    if (win) NookButton("給他", { val x = c; vm.exec { sellDone(d.id, x.name, if (x.price > 0) x.price.toDouble() else d.num2, x.way, d.d("pay").ifBlank { "轉帳" }, false) }; onSold(d); onClose() }, kind = ButtonKind.LEAF, small = true); IconCircleButton("x", "拿掉", { put(l - c) }, size = 38.dp, background = Color.Transparent) } }
             TeaField(name, { name = it }, "誰", Modifier.fillMaxWidth().padding(top = 12.dp)); Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { TeaField(way, { way = it }, "在哪裡喊的", Modifier.weight(1f)); TeaField(price, { price = it.filter { c -> c.isDigit() } }, "出多少", Modifier.weight(1f)) }
             NookButton("排進去", { put(l + Claim(name.trim(), way.trim(), price.toLongOrNull() ?: 0, LocalDateTime.now().toString(), "")); name = ""; way = ""; price = ""; SoundFx.play(Cue.STAMP) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "plus", enabled = name.isNotBlank())
             if (l.isNotEmpty()) NookButton("複製排隊名單", { ShareOut.copy(ctx, l.mapIndexed { i, c -> "${i + 1}. ${c.name}" }.joinToString("\n"), "排隊名單") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "copy")

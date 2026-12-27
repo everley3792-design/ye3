@@ -83,7 +83,7 @@ fun TimersScreen(scope: AppScope) {
     var work by rememberSaveable { mutableIntStateOf(last?.work ?: 25) }
     var rest by rememberSaveable { mutableIntStateOf(last?.rest ?: 5) }
     var rounds by rememberSaveable { mutableIntStateOf(last?.rounds ?: 2) }
-    var bind by rememberSaveable { mutableStateOf("") }
+    var bind by rememberSaveable(scope.sub) { mutableStateOf(scope.sub) }; var label by rememberSaveable(scope.sub) { mutableStateOf(app.everley.lifaos.data.repository.Subject.plain(scope.sub)?.zh.orEmpty()) }
     val quests by vm.quests.collectAsStateWithLifecycle()
     val locks by vm.locks.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<TimerPresetEntity?>(null) }
@@ -99,11 +99,11 @@ fun TimersScreen(scope: AppScope) {
                     LifaCard(accent = p.mint) {
                         Text(l.label.ifBlank { q?.title ?: "和上次一樣" }, style = MaterialTheme.typography.titleLarge, color = p.ink)
                         Text("專注 ${l.work} 分" + (if (l.rest > 0) "，休息 ${l.rest} 分" else "") + if (l.rounds > 1) "，${l.rounds} 輪" else "", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
-                        NookButton("開始", { vm.startPomodoro(l.work, l.rest, l.rounds, q?.id.orEmpty(), l.label) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "play", big = true)
+                        NookButton("開始", { vm.startPomodoro(l.work, l.rest, l.rounds, q?.id ?: l.quest.takeIf { it.startsWith(app.everley.lifaos.data.repository.Subject.ON) }.orEmpty(), l.label) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "play", big = true)
                     }
                 }
             }
-            item { StarterCard { vm.startStarter() } }
+            item { StarterCard { vm.startStarter(bind, label) } }
         }
 
         if (!snap.active) {
@@ -137,11 +137,9 @@ fun TimersScreen(scope: AppScope) {
                     Stepper(rest, { rest = it }, Modifier.fillMaxWidth(), min = 0, max = 30, step = 1, label = "休息（分鐘）")
                     Spacer(Modifier.height(6.dp))
                     Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "循環數")
-                    val open = quests.filter { it.status == app.everley.lifaos.data.local.entity.QuestStatus.OPEN && it.id !in locks }.sortedBy { if (it.durationMin >= 15) 0 else 1 }.take(24)
-                    Text("綁定任務（專注會練到它的技能，結束後提醒你蓋章）", style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.padding(top = 10.dp))
-                    app.everley.lifaos.ui.components.ChoiceChipRow(listOf(app.everley.lifaos.ui.components.ChipOption("", "不綁定")) + open.map { app.everley.lifaos.ui.components.ChipOption(it.id, it.title.cut(12)) }, bind, { bind = it })
-                    Text("每分鐘專注都會打目前的 Boss，也會累積技能經驗。", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
-                    NookButton("開始專注", { vm.startPomodoro(work, rest, rounds, bind) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
+                    Text("這段時間要記到哪裡", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 14.dp))
+                    SubjectPick(vm, bind) { x -> bind = x?.key.orEmpty(); label = x?.zh.orEmpty(); if (x != null) { work = x.focus.first; rest = x.focus.second } }
+                    NookButton("開始專注", { vm.startPomodoro(work, rest, rounds, bind, label) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
                 }
             }
         }
@@ -273,7 +271,7 @@ private fun LifeTimerGrid(vm: LifaViewModel, cards: List<TimerPresetEntity>, onE
     }
 }
 
-/** ADHD 起步鐘（網頁版 .starter-btn）：星黃色卡片中間一顆會呼吸的大黃按鈕。 */
+/** 起步鐘（網頁版 .starter-btn）：星黃色卡片中間一顆會呼吸的大黃按鈕。 */
 @Composable
 private fun StarterCard(onStart: () -> Unit) {
     val p = LifaTheme.colors
@@ -281,7 +279,7 @@ private fun StarterCard(onStart: () -> Unit) {
     val br = app.everley.lifaos.ui.components.rememberLoop(1f, 1.04f, 1600, rest = 1f)
     LifaCard(accent = p.star) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("ADHD 起步鐘", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp), color = p.ink2)
+            Text("起步鐘", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp), color = p.ink2)
             Box(Modifier.padding(vertical = 18.dp).size(212.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(212.dp).graphicsLayer { scaleX = br.value; scaleY = br.value }.clip(CircleShape).background(p.star.copy(alpha = 0.14f)))
                 Box(Modifier.size(184.dp).graphicsLayer { scaleX = br.value; scaleY = br.value }.clip(CircleShape).background(p.star.copy(alpha = 0.30f)))

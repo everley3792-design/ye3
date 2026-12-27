@@ -140,7 +140,7 @@ private fun CoolingLockCard(vm: LifaViewModel) {
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val rules by vm.rules.collectAsStateWithLifecycle()
     app.everley.lifaos.ui.components.ToggleRow(
-        "躁期防衝動冷靜鎖", prefs.coolingLock,
+        "慢一點鎖", prefs.coolingLock,
         { on -> vm.exec { vm.prefsStore.setCoolingLock(on); LifaMessenger.banner(if (on) "冷靜鎖開啟了。不是限制你，是陪你守住想要的未來。" else "冷靜鎖關閉了。", "冷靜箱", if (on) "lock" else "unlock") } },
         Modifier.clip(RoundedCornerShape(26.dp)).background(if (prefs.coolingLock) p.mix(p.ice, 0.3f) else p.surface).padding(horizontal = 14.dp, vertical = 6.dp),
         subtitle = "開啟後，所有要花台幣的獎勵都先冷靜 ${rules.defaultCoolingHours} 小時。", icon = if (prefs.coolingLock) "lock" else "unlock",

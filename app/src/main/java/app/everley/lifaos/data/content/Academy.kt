@@ -73,31 +73,36 @@ class Period(val slot: Int, val from: Int, val to: Int, val course: String, val 
 
 /** 校園的時間：課表、學期、節慶。全部用日期算出來，不用存。 */
 object Campus {
-    /** 週一到週五的三節晚課 */
+    /** 週一到週五的四節晚課：難的放前兩節，第四節不燒腦。有「/」的是每週輪流 */
     private val WEEK = listOf(
-        listOf("math", "lit", "drawing"), listOf("chinese", "exam", "money"), listOf("science", "write", "arthistory"),
-        listOf("math", "speak", "business"), listOf("social", "design", "occult"),
+        listOf("math", "lit", "social", "self"), listOf("write", "chinese", "business", "read"), listOf("math", "science", "speak", "drawing/design/arthistory"),
+        listOf("gram", "chinese", "money", "science"), listOf("math", "social", "money/business", "club/occult"),
     )
-    private val EVE = listOf("read", "pod", "read", "game", "quiz")
-    val SLOTS = listOf(18 * 60 to 18 * 60 + 50, 19 * 60 + 5 to 19 * 60 + 55, 20 * 60 + 10 to 21 * 60)
+    const val MAX = 4
+    val SLOTS = listOf(18 * 60 to 18 * 60 + 50, 19 * 60 to 19 * 60 + 50, 20 * 60 + 10 to 21 * 60, 21 * 60 + 10 to 22 * 60)
+    /** 換課的時候可以選的 */
+    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "money", "business", "exam", "self", "club")
 
-    private fun name(id: String): Pair<String, String> = when (id) {
-        "exam" -> "托福與雅思" to "TOEFL & IELTS"; "read" -> "安靜閱讀" to "Silent Reading"; "pod" -> "Podcast 時間" to "Podcast Hour"; "game" -> "遊戲英文" to "Games in English"; "quiz" -> "小考與週回顧" to "Weekly Quiz"
+    fun name(id: String): Pair<String, String> = when (id) {
+        "exam" -> "托福與雅思" to "TOEFL & IELTS"; "read" -> "英文泛讀" to "Extensive Reading"; "pod" -> "Podcast 時間" to "Podcast Hour"; "game" -> "遊戲英文" to "Games in English"; "quiz" -> "小考與週回顧" to "Weekly Quiz"
+        "gram" -> "英文文法" to "English Grammar"; "self" -> "自習：錯題與單字" to "Study Hall"; "club" -> "班會與社團" to "Homeroom & Clubs"; "lit" -> "英文精讀" to "Close Reading"; "write" -> "英文寫作" to "English Writing"; "speak" -> "英文聽說" to "Listening & Speaking"
         else -> Academy.course(id).let { (it?.zh ?: id) to (it?.en ?: id) }
     }
-    fun icon(id: String): String = when (id) { "exam" -> "crown"; "read" -> "book"; "pod" -> "ear"; "game" -> "gamepad"; "quiz" -> "list"; else -> Academy.course(id)?.icon ?: "school" }
-    fun color(id: String): String = when (id) { "exam" -> "#5EB9E8"; "read" -> "#C48D3F"; "pod" -> "#F5A44C"; "game" -> "#77C35B"; "quiz" -> "#A58BE8"; else -> Academy.course(id)?.color ?: "#6FAE9C" }
+    fun icon(id: String): String = when (id) { "exam" -> "crown"; "read" -> "book"; "pod" -> "ear"; "game" -> "gamepad"; "quiz" -> "list"; "gram" -> "abc"; "self" -> "cards"; "club" -> "flag"; else -> Academy.course(id)?.icon ?: "school" }
+    fun color(id: String): String = when (id) { "exam" -> "#5EB9E8"; "read" -> "#C48D3F"; "pod" -> "#F5A44C"; "game" -> "#77C35B"; "quiz" -> "#A58BE8"; "gram" -> "#7F8CE0"; "self" -> "#F5A44C"; "club" -> "#6FAE9C"; else -> Academy.course(id)?.color ?: "#6FAE9C" }
+
+    private fun period(slot: Int, id: String): Period { val s = SLOTS[slot]; val n = name(id); return Period(slot, s.first, s.second, id, n.first, n.second) }
+    /** 課表上那一格原本是什麼課 */
+    fun cell(d: LocalDate, slot: Int): String { val w = d.dayOfWeek.value - 1; val week = Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d.minusDays(w.toLong())).toInt(), 12); return WEEK[w][slot].split('/').let { it[week % it.size] } }
 
     /**
-     * 那一天的課。[load] 一天幾節（1～3）：不夠的時候照星期輪，每一科都輪得到。週末和放假沒有課。
+     * 那一天的課。[load] 一天幾節（1～4），從第一節開始算；只上一節的時候，前兩節每週輪流。週末和放假沒有課。
+     * [swap] 是這一天換過的課：第幾節 → 換成哪一科，"off" 是那一節不上。
      */
-    fun day(d: LocalDate, load: Int, evening: Boolean = true): List<Period> {
+    fun day(d: LocalDate, load: Int, swap: Map<Int, String> = emptyMap()): List<Period> {
         if (d.dayOfWeek == DayOfWeek.SATURDAY || d.dayOfWeek == DayOfWeek.SUNDAY || holiday(d) != null) return emptyList()
-        val w = d.dayOfWeek.value - 1; val all = WEEK[w]; val week = Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d.minusDays(w.toLong())).toInt(), 3)
-        val picks = when (load.coerceIn(1, 3)) { 3 -> listOf(0, 1, 2); 2 -> listOf(week, (week + 1) % 3).sorted(); else -> listOf((week + w) % 3) }
-        val out = picks.mapIndexed { i, k -> val s = if (load >= 3) SLOTS[k] else SLOTS[i + if (load == 1) 1 else 0]; val n = name(all[k]); Period(k, s.first, s.second, all[k], n.first, n.second) }.toMutableList()
-        if (evening) name(EVE[w]).let { n -> out += Period(3, 21 * 60, 21 * 60 + 30, EVE[w], n.first, n.second) }
-        return out
+        val n = load.coerceIn(1, MAX); val turn = if (n == 1) Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d).toInt(), 2) else 0
+        return (0 until n).mapNotNull { k -> val id = swap[k] ?: cell(d, if (n == 1) turn else k); if (id == "off") null else period(k, id) }
     }
 
     class Term(val zh: String, val en: String, val from: LocalDate, val to: LocalDate) { val weeks: Int get() = (ChronoUnit.DAYS.between(from, to) / 7 + 1).toInt() }
