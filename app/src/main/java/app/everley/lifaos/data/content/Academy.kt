@@ -11,6 +11,13 @@ object Academy {
     class Term(val zh: String, val en: String)
     class Lesson(val course: String, val n: Int, val unit: String, val unitEn: String, val zh: String, val en: String, val art: String, val book: String, val text: List<String>, val eng: String, val terms: List<Term>, val task: String, val asks: List<Ask>) {
         val id: String get() = "$course-$n"
+        /** 這一課全部的題目：課本的小考、題庫，再加上從關鍵詞長出來的中英對照 */
+        val all: List<Ask> by lazy {
+            fun en(t: Term) = if (t.zh.any { it in 'a'..'z' }) t.zh else t.en
+            fun zh(t: Term) = if (t.zh.any { it in 'a'..'z' }) t.en else t.zh
+            val mates = Academy.course(course)?.lessons.orEmpty().flatMap { it.terms }.filter { en(it).isNotBlank() && zh(it).isNotBlank() }.distinctBy { zh(it) }.distinctBy { en(it) }; val word = track(course) == "eng"
+            asks + bank[id].orEmpty() + terms.filter { en(it).isNotBlank() && zh(it).isNotBlank() }.take(3).mapNotNull { t -> val o = mates.filter { en(it) != en(t) && zh(it) != zh(t) }.sortedBy { (en(it) + en(t)).hashCode() }.take(2); if (o.size < 2) null else if (word) Ask("「${en(t)}」的意思是？", listOf(zh(t)) + o.map { zh(it) }, 0, "${en(t)}：${zh(t)}") else Ask("「${zh(t)}」的英文是？", listOf(en(t)) + o.map { en(it) }, 0, "${en(t)}：${zh(t)}") }
+        }
         val minutes: Int get() = (text.sumOf { it.length } / 55 + 12).coerceIn(15, 45)
     }
     /** track：ged 高中學力、eng 英文、art 藝術、craft 神秘學、biz 商業 */
@@ -30,6 +37,9 @@ object Academy {
     val courses: List<Course> by lazy { FILES.mapNotNull { parse(raw(it)) } }
     private val byId by lazy { courses.associateBy { it.id } }
     private val lessonById by lazy { courses.flatMap { it.lessons }.associateBy { it.id } }
+    /** 題庫（bank1、bank2）：=課的 id，下面一行一題 */
+    val bank: Map<String, List<Ask>> by lazy { val m = HashMap<String, ArrayList<Ask>>(); listOf("bank1", "bank2").forEach { f -> var cur = ""; raw(f).lines().forEach { l -> if (l.startsWith("=")) cur = l.drop(1).trim() else if (l.startsWith("?")) ask(l)?.let { m.getOrPut(cur) { ArrayList() } += it } } }; m }
+    private fun track(id: String): String = byId[id]?.track.orEmpty()
     fun course(id: String): Course? = byId[id]
     fun lesson(id: String): Lesson? = lessonById[id]
     val gallery: List<Art> by lazy { raw("gallery").lines().filter { it.isNotBlank() }.map { l -> l.split('|').let { Art(it[0], it[1], it[2], it[3], it[4], it[5], it[6]) } } }

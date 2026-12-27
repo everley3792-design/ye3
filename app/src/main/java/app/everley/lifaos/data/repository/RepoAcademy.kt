@@ -29,7 +29,7 @@ object Ac {
     /** 這一天真的要上的課：低電量只留第一節，請假就沒有 */
     fun day(d: LocalDate, me: RecordEntity, swaps: List<RecordEntity>, sick: Boolean = false, low: Boolean = false): List<Period> = if (!joined(me) || sick) emptyList() else Campus.day(d, load(me), swap(swaps, d)).let { if (low) it.take(1) else it }
     /** 這一科上課要去哪裡 */
-    fun route(course: String, lessons: List<RecordEntity>): String = next(course, lessons)?.let { "academy/lesson-${it.id}" } ?: when (course) { "exam", "quiz" -> "academy/exam"; "read" -> "books"; "pod" -> "academy/library"; "gram" -> "vocab/use"; "self" -> "vocab/cards"; else -> "academy" }
+    fun route(course: String, lessons: List<RecordEntity>, slot: Int = -1): String = next(course, lessons)?.let { if (slot >= 0) "academy/class-$slot" else "academy/lesson-${it.id}" } ?: when (course) { "exam", "quiz" -> "academy/exam"; "read" -> "books"; "pod" -> "academy/library"; "gram" -> "vocab/use"; "self" -> "academy/miss"; else -> "academy" }
     /** 英文程度：自己選的優先，再來是最近一次程度小測；都沒有就從國中程度開始 */
     val LEVELS = listOf("A2" to "國中", "B1" to "高中", "B2" to "中高級", "C1" to "高級")
     fun level(me: RecordEntity, tests: List<RecordEntity>): String = me.d("en").ifBlank { tests.maxByOrNull { it.at }?.let { t -> ((t.num + t.num2) / 2).let { if (it < 0.4) "A2" else if (it < 0.65) "B1" else if (it < 0.88) "B2" else "C1" } } ?: "A2" }
@@ -89,14 +89,14 @@ suspend fun LifaRepository.campusToday(d: LocalDate): List<DayItem> {
     if (!Ac.joined(me) || me.d("today") == "0" || dao.getById("acs_$d") != null) return emptyList()
     val done = dao.getKind(Ac.ATTEND).filter { it.state == "done" }.map { it.id }.toSet(); val lessons = dao.getKind(Ac.LESSON)
     return campusPeriods(d).let { if (St.mode(prefs.current().energy) == St.Mode.LOW) it.take(1) else it }.map { p ->
-        val k = "aca_${d}_${p.slot}"; val nx = Ac.next(p.course, lessons)
-        DayItem("ac:$k", DayKind.CLASS, k, Campus.icon(p.course), "上課：${p.zh}", nx?.zh ?: "", LocalTime.of(p.from / 60, p.from % 60), k in done, route = Ac.route(p.course, lessons))
-    }
+        val k = "aca_${d}_${p.slot}"; val nx = Syllabus.tonight(p.course, d, Ac.load(me), lessons)?.first
+        DayItem("ac:$k", DayKind.CLASS, k, Campus.icon(p.course), "上課：${p.zh}", nx?.zh ?: "", LocalTime.of(p.from / 60, p.from % 60), k in done, route = Ac.route(p.course, lessons, p.slot))
+    }.let { l -> l + schoolToday(d, l.isNotEmpty()) }
 }
 
 /** 考試成績 */
 suspend fun LifaRepository.examDone(tag: String, title: String, share: Float, parts: Map<String, Float>, extra: Map<String, String> = emptyMap()): Gain? {
     val now = TimeUtil.nowIso()
-    db.recordDao().upsert(RecordEntity(TimeUtil.newId("ex"), Ac.EXAM, title, tag = tag, num = share.toDouble(), at = now, updatedAt = now, data = parts.map { "p_" + it.key to "%.3f".format(java.util.Locale.US, it.value) }.toMap() + extra))
+    db.recordDao().upsert(RecordEntity(TimeUtil.newId("ex"), Ac.EXAM, title, tag = tag, num = share.toDouble(), at = now, updatedAt = now, data = mapOf("part" to if (tag == "term") examPart(TimeUtil.today()) else "") + parts.map { "p_" + it.key to "%.3f".format(java.util.Locale.US, it.value) }.toMap() + extra))
     return practiceSkill("sk_lang", 30)
 }

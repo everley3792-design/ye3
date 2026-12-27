@@ -65,17 +65,19 @@ internal fun ExamPage(vm: LifaViewModel, tabs: @Composable () -> Unit, go: (Stri
 @Composable
 internal fun TestPage(vm: LifaViewModel, kind: String, onBack: () -> Unit) {
     val p = LifaTheme.colors; val done = Ac.done(vm.recs(Ac.LESSON)); var seed by rememberSaveable { mutableStateOf(kotlin.random.Random.nextInt(1, 99_999)) }; val r = remember(seed) { kotlin.random.Random(seed) }
+    val units = remember { Academy.courses.flatMap { c -> c.lessons.groupBy { it.unit }.entries.mapIndexed { i, e -> "unit-${c.id}-$i" to (c to e.value) } }.toMap() }
     val qs = remember(seed, kind, done.isEmpty()) {
-        val all = Academy.courses.flatMap { c -> c.lessons.flatMap { l -> l.asks.map { c to it } } }
+        val all = Academy.courses.flatMap { c -> c.lessons.flatMap { l -> l.all.map { c to it } } }
         when (kind) {
             "place" -> Academy.courses.flatMap { c -> val l = c.lessons; listOf(l[l.size / 4], l[l.size * 3 / 4]).mapNotNull { x -> x.asks.firstOrNull()?.let { c to it } } }
-            "quiz" -> Academy.courses.flatMap { c -> c.lessons.filter { it.id in done }.flatMap { l -> l.asks.map { c to it } } }.shuffled(r).take(10)
-            else -> all.filter { it.first.track == kind }.let { a -> val had = Academy.courses.flatMap { it.lessons }.filter { it.id in done }.flatMap { it.asks }.toSet(); (a.filter { it.second in had }.shuffled(r) + a.filter { it.second !in had }.shuffled(r)).take(20).shuffled(r) }
+            "quiz" -> Academy.courses.flatMap { c -> c.lessons.filter { it.id in done }.flatMap { l -> l.all.map { c to it } } }.shuffled(r).take(10)
+            in units -> units.getValue(kind).let { (c, l) -> l.flatMap { x -> x.all.map { c to it } }.shuffled(r).take(12) }
+            else -> all.filter { it.first.track == kind }.let { a -> val had = Academy.courses.flatMap { it.lessons }.filter { it.id in done }.flatMap { it.all }.toSet(); (a.filter { it.second in had }.shuffled(r) + a.filter { it.second !in had }.shuffled(r)).take(20).shuffled(r) }
         }
     }
-    var at by rememberSaveable(seed) { mutableStateOf(0) }; var got by rememberSaveable(seed) { mutableStateOf(listOf<Int>()) }; var saved by rememberSaveable(seed) { mutableStateOf(false) }; val title = when (kind) { "place" -> "分班測驗"; "quiz" -> "每週小考"; else -> (Campus.today(TimeUtil.today())?.takeIf { it.kind == "exam" }?.zh ?: "練習考") + "・" + mapOf("ged" to "高中學力", "eng" to "英文", "art" to "藝術", "craft" to "神秘學", "biz" to "商業")[kind] }
+    var at by rememberSaveable(seed) { mutableStateOf(0) }; var got by rememberSaveable(seed) { mutableStateOf(listOf<Int>()) }; var saved by rememberSaveable(seed) { mutableStateOf(false) }; val title = when (kind) { "place" -> "分班測驗"; "quiz" -> "每週小考"; in units -> "單元小考・" + units.getValue(kind).second.first().unit; else -> (Campus.today(TimeUtil.today())?.takeIf { it.kind == "exam" }?.zh ?: "練習考") + "・" + mapOf("ged" to "高中學力", "eng" to "英文", "art" to "藝術", "craft" to "神秘學", "biz" to "商業")[kind] }
     val ok = qs.indices.map { i -> got.getOrNull(i)?.let { k -> k >= 0 && Academy.mixed(qs[i].second, seed)[k].second } == true }; val parts = qs.indices.groupBy { qs[it].first.zh }.mapValues { (_, v) -> v.count { ok[it] } / v.size.toFloat() }; val share = if (qs.isEmpty()) 0f else ok.count { it } / qs.size.toFloat()
-    LaunchedEffect(at) { if (at >= qs.size && qs.isNotEmpty() && !saved) { saved = true; vm.act(title, "crown") { examDone(if (kind in setOf("place", "quiz")) kind else "term", title, share, parts) } } }
+    LaunchedEffect(at) { if (at >= qs.size && qs.isNotEmpty() && !saved) { saved = true; vm.act(title, "crown") { examDone(if (kind in setOf("place", "quiz")) kind else if (kind in units) "unit" else "term", title, share, parts) }; if (kind != "place") vm.exec { qs.indices.forEach { i -> val a = qs[i].second; qs[i].first.lessons.firstOrNull { l -> a in l.all }?.let { answered(it.id, a, ok[i]) } } } } }
     ScreenList {
         item(key = "h") { BackHead(title, onBack) }
         if (at < qs.size) {

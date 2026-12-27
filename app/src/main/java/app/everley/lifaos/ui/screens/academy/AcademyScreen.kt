@@ -52,19 +52,19 @@ internal val INK = Color(0xFF4A3A2C)
 @Composable
 fun AcademyScreen(scope: AppScope) {
     val vm = scope.vm; val me = Ac.me(vm.recs(Ac.ME)); app.everley.lifaos.net.Professor.level = Ac.level(me, vm.recs("en_test")); var tab by rememberSaveable(scope.sub) { mutableStateOf(when { scope.sub.startsWith("lesson-") || scope.sub == "works" -> "course"; scope.sub in setOf("exam", "lab", "library", "course") -> scope.sub; else -> "campus" }) }
-    var lesson by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.removePrefix("lesson-").takeIf { scope.sub.startsWith("lesson-") }.orEmpty()) }; var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.takeIf { it in setOf("works", "gym", "prof", "talk", "gallery") }.orEmpty()) }
+    var lesson by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.removePrefix("lesson-").takeIf { scope.sub.startsWith("lesson-") }.orEmpty()) }; var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.takeIf { it in setOf("works", "gym", "prof", "talk", "gallery", "miss", "syllabus", "report", "daybook") || it.startsWith("class-") }.orEmpty()) }
     // 資料還在讀的時候先不出錄取信，不然已經入學的人會閃一下
     val was by produceState(-1) { value = if (vm.database.recordDao().getById(Ac.ME)?.let { Ac.joined(it) } == true) 1 else 0 }
     if (!Ac.joined(me)) { if (was == 0) Admission(vm, me); return }
     Academy.lesson(lesson)?.let { l -> androidx.activity.compose.BackHandler { lesson = "" }; LessonPage(scope, l, { lesson = "" }) { lesson = it }; return }
-    if (page.isNotBlank()) { androidx.activity.compose.BackHandler { page = "" }; when { page == "works" -> WorksPage(vm) { page = "" }; page == "gallery" -> GalleryPage { page = "" }; page == "gym" -> GymPage(vm) { page = "" }; page == "prof" -> OfficePage(vm) { page = "" }; page == "talk" -> TalkPage(vm) { page = "" }; page.startsWith("mock-") -> MockPage(vm, page.removePrefix("mock-")) { page = "" }; page.startsWith("test-") -> TestPage(vm, page.removePrefix("test-")) { page = "" }; page.startsWith("pod-") -> PodPage(vm, page.removePrefix("pod-")) { page = "" }; else -> page = "" }; return }
+    if (page.isNotBlank()) { androidx.activity.compose.BackHandler { page = "" }; when { page == "works" -> WorksPage(vm) { page = "" }; page == "gallery" -> GalleryPage { page = "" }; page == "miss" -> MissPage(vm) { page = "" }; page == "syllabus" -> SyllabusPage(vm, me, { page = "" }) { lesson = it }; page == "report" -> ReportPage(vm) { page = "" }; page == "daybook" -> DaybookPage(vm) { page = "" }; page.startsWith("class-") -> ClassPage(scope, me, page.removePrefix("class-")) { page = "" }; page == "gym" -> GymPage(vm) { page = "" }; page == "prof" -> OfficePage(vm) { page = "" }; page == "talk" -> TalkPage(vm) { page = "" }; page.startsWith("mock-") -> MockPage(vm, page.removePrefix("mock-")) { page = "" }; page.startsWith("test-") -> TestPage(vm, page.removePrefix("test-")) { page = "" }; page.startsWith("pod-") -> PodPage(vm, page.removePrefix("pod-")) { page = "" }; else -> page = "" }; return }
     val tabs: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("campus", cz("校園", "Campus"), "school"), ChipOption("course", cz("課程", "Courses"), "book"), ChipOption("lab", cz("練習室", "Studio Lab"), "mic"), ChipOption("exam", cz("考場", "Exam Hall"), "crown"), ChipOption("library", cz("圖書館", "Library"), "scroll")), tab, { tab = it }) }
     when (tab) {
         "course" -> CoursesPage(vm, tabs, { page = it }) { lesson = it }
         "lab" -> LabPage(vm, tabs) { if (it.startsWith("app:")) scope.open(it.drop(4)) else page = it }
         "exam" -> ExamPage(vm, tabs) { page = it }
         "library" -> LibraryPage(scope, tabs) { page = it }
-        else -> CampusPage(scope, me, tabs, { tab = it }) { lesson = it }
+        else -> CampusPage(scope, me, tabs, { tab = it }, { page = it }) { lesson = it }
     }
 }
 
@@ -108,7 +108,7 @@ internal fun Bubble(who: String, zh: String, en: String, onNext: (() -> Unit)? =
 
 /** 校園：學生證、學姊、今天的課、大日子。 */
 @Composable
-private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -> Unit, go: (String) -> Unit, onLesson: (String) -> Unit) {
+private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -> Unit, go: (String) -> Unit, onPage: (String) -> Unit, onLesson: (String) -> Unit) {
     val vm = scope.vm; val p = LifaTheme.colors; val d = TimeUtil.today(); val term = Campus.term(d); val lessons = vm.recs(Ac.LESSON); val att = vm.recs(Ac.ATTEND); val sick = vm.recs(Ac.SICK).any { it.id == "acs_$d" }; val load = Ac.load(me); val ev = Campus.today(d); val prefs by vm.prefs.collectAsStateWithLifecycle()
     var k by rememberSaveable { mutableStateOf(0) }; var card by remember { mutableStateOf(false) }; val examSoon = ev?.kind == "exam" || Campus.next(d, 1).firstOrNull()?.let { it.kind == "exam" && it.from <= d.plusDays(5) } == true
     val line = Senpai.pick(if (sick) Senpai.sick else if (examSoon) Senpai.before else Senpai.hello, d.toEpochDay() + k); val mode = St.mode(prefs.energy)
@@ -127,11 +127,11 @@ private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -
         val low = mode == St.Mode.LOW; val today = Ac.day(d, me, swaps, low = low)
         item(key = "h") { SectionHeader(cz("今天的課", "Today's classes")) { if (today.isNotEmpty()) NookButton(if (sick) cz("取消請假", "I'm back") else cz("請假", "Take a sick day"), { if (sick) vm.exec { database.recordDao().deleteById("acs_$d") } else { vm.save(RecordEntity("acs_$d", Ac.SICK, at = TimeUtil.nowIso())); LifaMessenger.say(Senpai.pick(Senpai.sick, d.toEpochDay()).zh, who = "霖蘅") } }, kind = ButtonKind.GHOST, icon = "bed", small = true) } }
         if (sick) item(key = "sick") { LifaCard { Text(cz("今天請假了，老師們都知道。課會留到你回來。", "You're excused today. The lessons will wait."), style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
-        else if (today.isEmpty()) item(key = "off") { LifaCard { Text(if (d.dayOfWeek.value >= 6) cz("週末不上課。想去社團、想睡到中午都可以。", "No classes at the weekend. Clubs, or sleep till noon.") else cz("今天放假。", "It's a holiday."), style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
+        else if (today.isEmpty()) item(key = "off") { LifaCard { Text(if (d.dayOfWeek.value >= 6) cz("週末不上課。想去社團、想睡到中午都可以。", "No classes at the weekend. Clubs, or sleep till noon.") else cz("今天放假。", "It's a holiday."), style = MaterialTheme.typography.bodyLarge, color = p.ink); Hint(cz("想先上一節也可以，不算在課表裡。", "You can take one anyway; it won't count toward the timetable."), Modifier.padding(top = 8.dp)); Row(Modifier.padding(top = 8.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Academy.courses.forEach { c -> Chip(cz(c.zh, c.en), false, { onPage("class-x-${c.id}") }, icon = c.icon) } } } }
         else today.forEach { x ->
-            val id = "aca_${d}_${x.slot}"; val ok = att.any { it.id == id && it.state == "done" }; val nx = Ac.next(x.course, lessons)
+            val id = "aca_${d}_${x.slot}"; val ok = att.any { it.id == id && it.state == "done" }; val nx = Syllabus.tonight(x.course, d, load, lessons)?.first
             item(key = "p${x.slot}") {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); if (nx != null) onLesson(nx.id) else scope.open(Ac.route(x.course, lessons)) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); if (nx != null) onPage("class-${x.slot}") else if (x.course == "self") onPage("miss") else scope.open(Ac.route(x.course, lessons)) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(50.dp).clip(RoundedCornerShape(18.dp)).background(p.mix(hexColor(Campus.color(x.course)), 0.35f)), contentAlignment = Alignment.Center) { LifaIcon(Campus.icon(x.course), null, size = 30.dp) }; Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) { Text(cz("第 ${x.slot + 1} 節　", "Period ${x.slot + 1}　") + "${minToHm(x.from)}–${minToHm(x.to)}" + if (prefHour in x.from until x.to) cz("　現在", "　now") else "", style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(cz(x.zh, x.en), style = MaterialTheme.typography.titleMedium, color = p.ink); if (nx != null) Hint(cz(nx.zh, nx.en)) }
                     if (!ok) { IconCircleButton("timer", "開這一節的番茄鐘", { val f = Subject.course(x.course); vm.startPomodoro(f.focus.first, 0, 1, f.key, f.zh); scope.open("timers") }, size = 44.dp, background = p.surface2, tint = p.ink2); Spacer(Modifier.width(6.dp)) }
@@ -139,6 +139,7 @@ private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -
                 }
             }
         }
+        item(key = "kit") { val due = Miss.due(vm.recs(Miss.KIND), d).size; Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) { listOf(Triple("miss", if (due > 0) cz("錯題 $due", "Redo $due") else cz("錯題本", "Mistakes"), "cards"), Triple("syllabus", cz("課綱", "Syllabus"), "list"), Triple("daybook", cz("聯絡簿", "Day book"), "feather"), Triple("report", cz("成績單", "Report"), "crown")).forEach { (k, n, i) -> Column(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if (k == "miss" && due > 0) p.mix(p.star, 0.4f) else p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); onPage(k) }.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) { LifaIcon(i, null, size = 28.dp); Text(n, style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(top = 4.dp)) } } } }
         item(key = "week") { WeekTable(vm, me, swaps, scope.open) }
         if (low && load > 1) item(key = "low") { Hint(cz("現在是低電量，課自動減成一節。", "Low battery today, so the timetable is down to one class."), Modifier.padding(horizontal = 6.dp)) }
         if (mode == St.Mode.HIGH) item(key = "high") { Hint(cz("今天精神很好也照原本的節數就停，睡覺時間不變。", "Plenty of energy today? Same number of classes, same bedtime."), Modifier.padding(horizontal = 6.dp)) }
@@ -204,7 +205,7 @@ private fun CoursesPage(vm: LifaViewModel, tabs: @Composable () -> Unit, onPage:
             item(key = "head") { Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "回課程", { open = "" }, size = 46.dp); Spacer(Modifier.width(10.dp)); LifaIcon(c.icon, null, size = 34.dp); Text(cz(c.zh, c.en), style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(start = 8.dp)) } }
             if (c.id == "math") item(key = "gym") { NookButton(cz("去數學練習場，題目用不完", "Maths gym: endless questions"), { onPage("gym") }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "calc") }
             val nx = c.lessons.firstOrNull { it.id !in done }
-            c.lessons.groupBy { it.unit }.forEach { (u, l) -> item(key = "u$u") { SectionHeader(cz(u, l[0].unitEn)) }
+            c.lessons.groupBy { it.unit }.entries.forEachIndexed { ui, (u, l) -> item(key = "u$u") { SectionHeader(cz(u, l[0].unitEn)) { if (l.any { it.id in done }) NookButton(cz("單元小考", "Unit quiz"), { onPage("test-unit-${c.id}-$ui") }, kind = ButtonKind.GHOST, icon = "list", small = true) } }
                 l.forEach { x -> item(key = x.id) { val r = rec.firstOrNull { it.refId == x.id && it.state == "done" }; ListRow("${x.n}. " + cz(x.zh, x.en), subtitle = (if (r != null) cz("小考 ", "Quiz ") + grade(r.num) + "・" else "") + cz("約 ${x.minutes} 分鐘", "about ${x.minutes} min"), icon = if (r != null) "check" else if (x.id == nx?.id) "star" else "book", iconTint = if (r != null) p.leaf else p.star, onClick = { SoundFx.play(Cue.PAGE); onLesson(x.id) }) } } }
         }
     }
