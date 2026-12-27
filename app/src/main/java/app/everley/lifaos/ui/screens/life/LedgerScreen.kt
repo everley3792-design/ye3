@@ -189,7 +189,7 @@ fun LedgerScreen(scope: AppScope) {
             item { OutlinedTextField(q, { app.everley.lifaos.audio.SoundFx.type(); q = it }, Modifier.fillMaxWidth(), placeholder = { Text("搜尋備註、分類、標籤…") }, singleLine = true, shape = RoundedCornerShape(28.dp), leadingIcon = { LifaIcon("search", null, size = 20.dp, tint = p.ink3) }) }
             item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption(TxType.EXPENSE, "支出"), ChipOption(TxType.INCOME, "收入"), ChipOption(TxType.TRANSFER, "轉帳")), fType, { fType = it }) }
             item { ChoiceChipRow(listOf(ChipOption("all", "我的和家裡的"), ChipOption("me", "我的"), ChipOption("home", "家裡的", "home")), fScope, { fScope = it }) }
-            item { ChoiceChipRow(listOf(ChipOption("all", "所有情緒")) + MOODS.map { ChipOption(it, it) }, fMood, { fMood = it }) }
+            item { ChoiceChipRow(listOf(ChipOption("all", "所有情緒")) + MOODS.map { ChipOption(it, spendMood(it)) }, fMood, { fMood = it }) }
             if (list.isEmpty()) item { EmptyState(if (txs.isEmpty()) "還沒有紀錄。也可以在首頁快速輸入「奶茶 65」。" else "沒有符合的紀錄。", icon = "search") }
             list.groupBy { TimeUtil.dateOf(it.at) }.forEach { (d, day) ->
                 item(key = "d_$d") {
@@ -202,7 +202,7 @@ fun LedgerScreen(scope: AppScope) {
                 day.forEach { t ->
                     item(key = t.id) {
                         val sign = when (t.type) { TxType.INCOME -> "+"; TxType.EXPENSE -> "−"; else -> "⇄" }
-                        val moodTag = if (t.type == TxType.EXPENSE && t.mood.isNotBlank() && t.mood != "平穩") "・${t.mood}" else ""
+                        val moodTag = if (t.type == TxType.EXPENSE && t.mood.isNotBlank() && t.mood != "平穩") "・${spendMood(t.mood)}" else ""
                         ListRow(
                             t.note.ifBlank { t.category }, subtitle = "${t.category}・${if (t.scope == "home") "家裡的錢" else accName[t.accountId] ?: "未指定"}" + (if (t.type == TxType.TRANSFER) " → ${accName[t.toAccountId] ?: ""}" else "") + moodTag,
                             icon = when { t.type == TxType.INCOME -> "download"; t.type == TxType.TRANSFER -> "refresh"; Regex("毛孩|貓砂|飼料").containsMatchIn(t.category + t.note) -> "paw"; Regex("飲|食|餐|茶").containsMatchIn(t.category) -> "coffee"; else -> "bag" },
@@ -222,7 +222,7 @@ fun LedgerScreen(scope: AppScope) {
             fields = listOf(
                 FieldSpec.Number("amount", "金額", max = 1_000_000_000.0), FieldSpec.Text("note", "備註"),
                 FieldSpec.Pick("category", "分類", (if (t.type == TxType.INCOME) incomeCats else expenseCats).let { l -> if (t.category in l || t.category.isBlank()) l else l + t.category }.map { Option(it, it) }), FieldSpec.Pick("accountId", "帳戶", accounts.map { Option(it.id, it.name) }),
-                FieldSpec.Date("date", "日期"), FieldSpec.Pick("mood", "當下情緒", MOODS.map { Option(it, it) }), FieldSpec.Lines("tags", "標籤", hint = "一行一個標籤"),
+                FieldSpec.Date("date", "日期"), FieldSpec.Pick("mood", "當下情緒", MOODS.map { Option(it, spendMood(it)) }), FieldSpec.Lines("tags", "標籤", hint = "一行一個標籤"),
             ),
             initial = mapOf("amount" to t.amount, "note" to t.note, "category" to t.category, "accountId" to t.accountId, "date" to (TimeUtil.dateOf(t.at)?.toString() ?: TimeUtil.todayKey()), "mood" to t.mood, "tags" to t.tags),
             onDismiss = { editTx = null }, icon = "wallet", isNew = false,
@@ -312,7 +312,7 @@ private fun MoodSpendCard(txs: List<TransactionEntity>, monthStart: java.time.Lo
         MOODS.forEachIndexed { i, m ->
             val v = month.filter { it.mood == m }.sumOf { it.amount }
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(m, style = MaterialTheme.typography.labelMedium, color = p.ink, modifier = Modifier.width(82.dp))
+                Text(spendMood(m), style = MaterialTheme.typography.labelMedium, color = p.ink, modifier = Modifier.width(82.dp))
                 LifaProgressBar(v.toFloat() / total, Modifier.weight(1f), color = listOf(p.leaf, p.ice, p.indigo)[i % 3], height = 8.dp)
                 Text(GameMath.formatNt(v), style = MaterialTheme.typography.labelMedium, color = p.ink2, modifier = Modifier.width(76.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }

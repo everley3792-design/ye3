@@ -130,16 +130,18 @@ object DayMath {
     private fun place(t: LocalTime, now: LocalTime) = if (now.hour < 5 && t.hour >= 5) t.toSecondOfDay() - 86_400 else if (now.hour >= 5 && t.hour < 5) t.toSecondOfDay() + 86_400 else t.toSecondOfDay()
     fun isLater(t: LocalTime, now: LocalTime): Boolean = place(t, now) > now.toSecondOfDay()
 
+    /** 時間過了一個半小時以上的，收成一列；藥和回診不收 */
+    fun past(i: DayItem, now: LocalTime): Boolean = !i.done && i.at != null && i.kind != DayKind.MED && i.kind != DayKind.VISIT && now.toSecondOfDay() - place(i.at, now) > 5400
     /** 做好的 → 現在可以做的（時間到了的先，再來是沒寫時間的）→ 晚一點的。 */
     fun sort(l: List<DayItem>, now: LocalTime): List<DayItem> {
         fun rank(t: LocalTime) = place(t, now)
         val n = now.toSecondOfDay()
         val done = l.filter { it.done }.sortedBy { it.at?.let(::rank) ?: Int.MIN_VALUE }
         val open = l.filter { !it.done }
-        val due = open.filter { it.at != null && rank(it.at) <= n }.sortedBy { rank(it.at!!) }
+        val (gone, due) = open.filter { it.at != null && rank(it.at) <= n }.sortedBy { rank(it.at!!) }.partition { past(it, now) }
         val free = open.filter { it.at == null }.sortedBy { ORDER.indexOf(it.kind) }
         val later = open.filter { it.at != null && rank(it.at) > n }.sortedBy { rank(it.at!!) }
-        return done + due + free + later
+        return done + due + free + later + gone
     }
 }
 

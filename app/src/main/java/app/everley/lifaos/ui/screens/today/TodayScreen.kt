@@ -78,6 +78,7 @@ fun TodayScreen(scope: AppScope) {
     val now = rememberMinute()
     var edit by remember { mutableStateOf("") }
     var close by rememberSaveable { mutableStateOf(scope.sub == "close") }
+    var goneOpen by rememberSaveable { mutableStateOf(false) }
     var doneOpen by rememberSaveable { mutableStateOf(false) }
     val events = vm.rows("events") { it.calendarEventDao().observeAll() }
     val quests by vm.quests.collectAsStateWithLifecycle()
@@ -95,7 +96,8 @@ fun TodayScreen(scope: AppScope) {
     ScreenList {
         item(key = "now") { NowCard(scope) }
         item(key = "feel") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { FeelStrip(scope) } }
-        val sections = listOf("現在" to open.filter { !late(it) }, "晚一點" to open.filter { late(it) })
+        val gone = open.filter { DayMath.past(it, now.toLocalTime()) }; val eve = now.hour < 18 && now.hour >= 5
+        val sections = listOf("現在" to open.filter { !late(it) && it !in gone }, (if (eve) "接下來" else "晚一點") to open.filter { late(it) && !(eve && it.at!!.hour >= 18) }, "晚上" to if (eve) open.filter { late(it) && it.at!!.hour >= 18 } else emptyList())
         sections.forEach { (title, list) ->
             if (list.isNotEmpty()) {
                 item(key = "h_$title") { SectionHeader("$title　${list.size}") }
@@ -104,6 +106,12 @@ fun TodayScreen(scope: AppScope) {
                         list.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), i === open.firstOrNull(), { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } }
                     }
                 }
+            }
+        }
+        if (gone.isNotEmpty()) item(key = "gone") {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface.copy(alpha = 0.7f)).padding(8.dp)) {
+                ListRow("早一點的 ${gone.size} 件", subtitle = if (goneOpen) "想做就做，不做也沒關係" else gone.joinToString("、") { it.title }.take(26), icon = "sun", onClick = { goneOpen = !goneOpen; SoundFx.play(if (goneOpen) Cue.FOLD_OPEN else Cue.FOLD_CLOSE) }, trailing = { LifaIcon(if (goneOpen) "up" else "chev", null, size = 18.dp, tint = p.ink3) })
+                if (goneOpen) gone.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), false, { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } }
             }
         }
         if (day.ready && open.isEmpty()) item(key = "none") { EmptyState(if (done.isEmpty()) "今天沒有排事情，是自由的一天。" else "今天的都做完了，剩下的時間都是你的。", icon = if (done.isEmpty()) "sun" else "teacup", action = { NookButton("放一件", { SayBox.open() }, kind = ButtonKind.LEAF, icon = "plus") }) }

@@ -128,7 +128,7 @@ private fun WeeklyBody(scope: AppScope) {
                 app.everley.lifaos.ui.components.RoundSlider(sleep, { sleep = it }, 0f..14f, p.indigo, "睡了幾小時", step = 0.5f) { vm.exec { logSleep(TimeUtil.today(), sleep.toDouble(), q) } }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(1 to "很難睡", 2 to "普通", 3 to "睡得好").forEach { (k, n) -> Chip(n, q == k, { q = k; vm.exec { logSleep(TimeUtil.today(), sleep.toDouble(), k) } }) } }
                 Text("心情", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
-                MOOD_PICK.chunked(2).forEach { pair -> Row(Modifier.padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pair.forEach { m -> PillToggle(m[0], today.moodName == m[0], { vm.save(JournalEntity(id = TimeUtil.newId("jn"), at = TimeUtil.nowIso(), mood = m[0], moodLevel = m[3].toInt(), genderFlow = vm.player.value.genderImageId, updatedAt = TimeUtil.nowIso())) }, Modifier.weight(1f), icon = m[1], accent = hexColor(m[2])) } } }
+                MOOD_PICK.chunked(2).forEach { pair -> Row(Modifier.padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pair.forEach { m -> PillToggle(app.everley.lifaos.data.repository.moodName(m[0]), today.moodName == m[0], { vm.save(JournalEntity(id = TimeUtil.newId("jn"), at = TimeUtil.nowIso(), mood = m[0], moodLevel = m[3].toInt(), genderFlow = vm.player.value.genderImageId, updatedAt = TimeUtil.nowIso())) }, Modifier.weight(1f), icon = m[1], accent = hexColor(m[2])) } } }
                 Text("電量", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { EnergyMode.entries.forEach { m -> PillToggle(m.short, prefs.energy == m, { vm.setEnergy(m) }, Modifier.weight(1f)) } }
             }
@@ -161,7 +161,7 @@ private class Lane(val name: String, val icon: String, val color: Color)
 fun FactChart(f: List<DayFacts>, ink: Color, soft: Color, line: Color, laneH: Dp = 58.dp) {
     val lanes = listOf(Lane("睡眠", "sleep", Color(0xFF8B9DF2)), Lane("心情", "heart", Color(0xFFF08FA8)), Lane("電量", "battery", Color(0xFF7CC98A)), Lane("花費", "wallet", Color(0xFFE3B04B)), Lane("完成", "check", Color(0xFF5CC0B4)))
     val maxSpent = max(1L, f.maxOf { it.spent }); val maxDone = max(1, f.maxOf { it.done })
-    val desc = f.joinToString("；") { "${it.day.monthValue}月${it.day.dayOfMonth}日 " + listOfNotNull(it.sleep?.let { s -> "睡 $s 小時" }, it.moodName.ifBlank { null }, if (it.spent > 0) "花 ${it.spent} 元" else null).joinToString("、") }
+    val desc = f.joinToString("；") { "${it.day.monthValue}月${it.day.dayOfMonth}日 " + listOfNotNull(it.sleep?.let { s -> "睡 $s 小時" }, app.everley.lifaos.data.repository.moodName(it.moodName).ifBlank { null }, if (it.spent > 0) "花 ${it.spent} 元" else null).joinToString("、") }
     Column(Modifier.fillMaxWidth().semantics { contentDescription = desc }) {
         lanes.forEachIndexed { k, l ->
             Row(Modifier.fillMaxWidth().height(laneH), verticalAlignment = Alignment.CenterVertically) {

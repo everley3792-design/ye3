@@ -228,14 +228,14 @@ fun FeelStrip(scope: AppScope, modifier: Modifier = Modifier) {
     if (ask.isBlank()) {
         Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val m = MOODS.firstOrNull { it[0] == mood?.mood }
-            FeelChip("heart", "心情", mood?.mood ?: "記好了", m?.let { hexColor(it[2]) } ?: p.sakura, Modifier.weight(1f)) { again = "mood" }
+            FeelChip("heart", "心情", mood?.mood?.let { app.everley.lifaos.data.repository.moodName(it) } ?: "記好了", m?.let { hexColor(it[2]) } ?: p.sakura, Modifier.weight(1f)) { again = "mood" }
             FeelChip("battery", "電量", when (prefs.energy) { EnergyMode.LOW -> "低電量"; EnergyMode.STEADY -> "穩定"; EnergyMode.SURGE -> "高能" }, p.leaf, Modifier.weight(1f)) { again = "power" }
             FeelChip("sleep", "昨晚", sleep?.num?.let { hours(it) } ?: "記好了", p.indigo, Modifier.weight(1f)) { again = "sleep" }
         }
         return
     }
     val answers = when (ask) {
-        "mood" -> MOODS.map { m -> Ans(m[1], m[0], hexColor(m[2]), mood?.mood == m[0] && again.isNotBlank()) { vm.exec { moodNow(m[0], m[3].toInt()) }; said("mood") } }
+        "mood" -> MOODS.map { m -> Ans(m[1], app.everley.lifaos.data.repository.moodName(m[0]), hexColor(m[2]), mood?.mood == m[0] && again.isNotBlank()) { vm.exec { moodNow(m[0], m[3].toInt()) }; said("mood") } }
         "power" -> listOf(EnergyMode.LOW to "rain", EnergyMode.STEADY to "sun", EnergyMode.SURGE to "storm").map { (e, ic) -> Ans(ic, when (e) { EnergyMode.LOW -> "低電量"; EnergyMode.STEADY -> "穩定"; EnergyMode.SURGE -> "高能" }, when (e) { EnergyMode.LOW -> p.ice; EnergyMode.STEADY -> p.star; EnergyMode.SURGE -> p.indigo }, prefs.energy == e && again.isNotBlank()) { vm.setEnergy(e); said("power") } }
         else -> listOf(4.0, 5.5, 7.0, 8.0, 9.5).map { h -> Ans("", when (h) { 4.0 -> "不到 5"; 5.5 -> "5－6"; 7.0 -> "7"; 8.0 -> "8"; else -> "9 以上" }, p.indigo, false) { val q = sleep?.num2?.toInt() ?: 0; vm.exec { logSleep(night, h, q) }; said("sleep") } }
     }

@@ -129,8 +129,8 @@ fun GuildScreen(scope: AppScope) {
     fun ask() { val t = if (tab in QuestTier.pyramid && tab != QuestTier.FATE) tab else QuestTier.DAILY; SayBox.open(SayAsk("quest", tier = t, onMore = { s -> draft = saidQuest(s, t) })) }
 
     val tierOptions = QuestTier.pyramid.map { t ->
-        ChipOption(t, QuestTier.label(t), TIER_ICON[t], count = if (t == QuestTier.FATE) fates.count { it.enabled } else quests.count { it.tier == t && it.status == QuestStatus.OPEN && it.id !in locks })
-    } + ChipOption(TAB_CHAINS, "主線鏈", "flag", chains.count { it.completedAt.isBlank() }) +
+        ChipOption(t, QuestTier.label(t), TIER_ICON[t])
+    } + ChipOption(TAB_CHAINS, "主線鏈", "flag") +
         ChipOption(TAB_LATER, "改天再試", "leaf", quests.count { it.status == QuestStatus.LATER })
 
     app.everley.lifaos.ui.components.Thumb("新任務") { creating = true }

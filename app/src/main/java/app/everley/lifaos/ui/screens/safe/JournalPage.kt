@@ -128,7 +128,7 @@ fun JournalPage(vm: LifaViewModel, j: JournalEntity?, gender: String, open: (Str
                     MOODS.forEach { m ->
                         val on = mood == m[0]
                         Row(Modifier.clip(RoundedCornerShape(50)).background(if (on) p.mix(hexColor(m[2]), 0.45f) else p.surface).clickable(role = Role.RadioButton) { SoundFx.play(Cue.PICK); mood = m[0]; dirty++ }.padding(start = 10.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            LifaIcon(m[1], null, size = 24.dp); Text(m[0], style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(start = 6.dp))
+                            LifaIcon(m[1], null, size = 24.dp); Text(app.everley.lifaos.data.repository.moodName(m[0]), style = MaterialTheme.typography.labelLarge, color = p.ink, modifier = Modifier.padding(start = 6.dp))
                         }
                     }
                 }

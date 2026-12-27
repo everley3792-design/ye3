@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import app.everley.lifaos.ui.LifaViewModel
 
-/** 首頁的 8 個收納區（與網頁版 v6 同一套分區）。 */
+/** 首頁的 8 個資料夾。 */
 data class HubDef(val id: String, val name: String, val icon: String, val colorHex: String, val desc: String)
 
 /** 畫面要用的導覽能力：打開某個 App（可跨區）、返回首頁。 */
@@ -31,20 +31,22 @@ data class AppDef(
 
 object Hubs {
     val all: List<HubDef> = listOf(
-        HubDef("adventure", "冒險", "flag", "#3CC7B5", "任務、計時、跑團與遠征"),
-        HubDef("market", "市集", "bag", "#77C35B", "商城、扭蛋、鍊金與口袋"),
-        HubDef("workshop", "工坊", "hammer", "#D98F3E", "作品、接案、設計與 OC"),
-        HubDef("growth", "成長", "tree", "#5CC24E", "技能、通行證、圖鑑與稱號"),
-        HubDef("manifest", "顯化", "wand", "#A58BE8", "覆寫、占卜、巫術與夥伴"),
-        HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、記帳、花園與小屋"),
-        HubDef("letters", "信箱回憶", "mail", "#F28FB0", "信件、詩篇與護照"),
-        HubDef("haven", "安心", "shield", "#5FBF8F", "安全屋、洞察與避難小島"),
+        HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、筆記、清單、記帳和出門"),
+        HubDef("haven", "照顧", "shield", "#5FBF8F", "身體、心情、吃飯和避難小島"),
+        HubDef("campus", "學院", "school", "#6FAE9C", "上課、禮儀、英文和書架"),
+        HubDef("workshop", "工作室", "hammer", "#D98F3E", "作品、設計、接案和收入"),
+        HubDef("manifest", "顯化", "wand", "#A58BE8", "肯定語、覆寫、占卜和霖蘅"),
+        HubDef("nest", "家園", "home", "#F28FA8", "小屋、花園、兔子和夢想家"),
+        HubDef("growth", "成長", "tree", "#5CC24E", "任務、計時、技能和商城"),
+        HubDef("letters", "信箱與遊樂", "mail", "#8C8AF0", "信、護照、骰桌和遠征"),
     )
     private val byId = all.associateBy { it.id }
-    fun get(id: String): HubDef? = byId[id]
+    /** 「今天」和茶話不在資料夾裡，從首頁直接進 */
+    val outer = HubDef("outer", "今天", "sun", "#F2B23A", "")
+    /** 以前的分區，舊的通知和捷徑還是帶得到地方 */
+    private val old = mapOf("adventure" to "growth", "market" to "growth")
+    fun get(id: String): HubDef? = byId[old[id] ?: id] ?: outer.takeIf { id == "outer" }
 
-    /** 底部膠囊列固定的四個區（其他從首頁進）。 */
-    val bottom = listOf("adventure", "manifest", "market", "life")
 }
 
 object Routes {
@@ -68,7 +70,7 @@ object Routes {
         val app = route.substringBefore('/')
         if (app == "settings") return settings(route.substringAfter('/', ""))
         if (app == "tea") return tea(route.substringAfter('/', ""))
-        if (Hubs.get(app) != null) return hub(app)
+        Hubs.get(app)?.let { return hub(it.id) }
         val a = AppRegistry.get(app) ?: return HOME
         return hub(a.hubId, a.id + route.removePrefix(app))
     }
@@ -105,6 +107,10 @@ object NavMemory {
     }
     fun setOrder(c: Context, hubId: String, ids: List<String>) { prefs(c).edit().putString("order_$hubId", ids.joinToString(",")).apply(); layoutTick.intValue++ }
     fun resetLayout(c: Context) { val e = prefs(c).edit().remove("hidden"); Hubs.all.forEach { e.remove("order_${it.id}") }; e.apply(); layoutTick.intValue++ }
+
+    /** 晚上十點以後畫面自己暗一點 */
+    fun dim(c: Context): Boolean { layoutTick.intValue; return prefs(c).getBoolean("nightdim", true) }
+    fun setDim(c: Context, v: Boolean) { prefs(c).edit().putBoolean("nightdim", v).apply(); layoutTick.intValue++ }
 
     /** 工具輪的十格 */
     fun ring(c: Context): List<String> { layoutTick.intValue; return prefs(c).getString("ring", "").orEmpty().split(',').filter { it.isNotBlank() }.ifEmpty { app.everley.lifaos.ui.navigation.RingBook.FIRST } }

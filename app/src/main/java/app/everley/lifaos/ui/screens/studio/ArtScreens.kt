@@ -238,7 +238,6 @@ fun BatchScreen(scope: AppScope) {
                 Text("一次開五隻", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 Text("同一個主題畫五隻，配色和姿勢可以共用，上架也只要寫一次。", style = MaterialTheme.typography.bodySmall, color = p.ink2)
                 if (sold.isNotEmpty()) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { TagChip("賣出 ${sold.size} 隻", icon = "seal", accent = p.leaf); TagChip(GameMath.formatNt(sold.sumOf { it.num2 }.toLong()), icon = "wallet", accent = p.star) }
-                NookButton("開新的一批", { newB = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "plus")
             }
         }
         if (batches.isEmpty()) item { EmptyState("第一批想畫什麼？例如「茶點」「雨天」「深海」。", icon = "grid") }

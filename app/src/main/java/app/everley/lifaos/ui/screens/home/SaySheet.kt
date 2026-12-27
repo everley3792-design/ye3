@@ -103,7 +103,7 @@ private fun shape(h: Said, raw: String, ask: SayAsk, forced: SaidKind?): Said {
     return s
 }
 
-private fun lineOf(s: Said): String = when (s.kind) {
+internal fun lineOf(s: Said): String = when (s.kind) {
     SaidKind.SPEND -> "${GameMath.formatNt(s.amount)}・${QuickInputParser.categoryOf(s.title)}"
     SaidKind.EARN -> "${GameMath.formatNt(s.amount)}・照比例分到三個帳戶"
     SaidKind.DONE -> "直接打勾"
@@ -191,7 +191,7 @@ fun SayHost(vm: LifaViewModel, open: (String) -> Unit) {
                     Text(if (q != null) "${QuestTier.label(q.tier)}・${q.durationMin} 分鐘・+${q.rewardBells}" else "${s.kind.label}・${lineOf(s)}", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
                 }
             } }
-            if (said.kind == SaidKind.MOOD) Row(Modifier.padding(top = 10.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("鬱期", "平穩", "輕躁", "高張力").forEach { m -> PillToggle(m, said.extra == m, { SoundFx.play(Cue.PICK); mood[at] = if (said.extra == m) "" else m }) } }
+            if (said.kind == SaidKind.MOOD) Row(Modifier.padding(top = 10.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("鬱期", "平穩", "輕躁", "高張力").forEach { m -> PillToggle(app.everley.lifaos.data.repository.moodName(m), said.extra == m, { SoundFx.play(Cue.PICK); mood[at] = if (said.extra == m) "" else m }) } }
             if (q == null) Row(Modifier.padding(top = 12.dp).sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val kinds = if (ask.mode == "event") listOf(SaidKind.EVENT, SaidKind.REMIND, SaidKind.VISIT, SaidKind.MED) else listOfNotNull(SaidKind.TODO, SaidKind.EVENT, SaidKind.REMIND, SaidKind.BUY, SaidKind.IDEA, SaidKind.MOOD, SaidKind.DREAM, SaidKind.ART, SaidKind.HER, SaidKind.MED, SaidKind.VISIT, SaidKind.BOX, SaidKind.WORD.takeIf { said.title.any { it in 'a'..'z' } }, said.kind) + (if (said.amount > 0) listOf(SaidKind.SPEND, SaidKind.EARN) else emptyList()) + SaidKind.DONE
                 // 現在聽成哪一種就排最前面

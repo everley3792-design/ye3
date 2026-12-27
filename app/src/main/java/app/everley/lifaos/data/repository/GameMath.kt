@@ -73,9 +73,9 @@ object GameMath {
     fun startsOn(ev: CalendarEventEntity, d: LocalDate): Boolean {
         val start = runCatching { LocalDate.parse(ev.date) }.getOrNull() ?: return false
         if (d.isBefore(start)) return false
+        if (ev.repeatDays != 0 && ev.repeatUntil.isNotBlank() && d.toString() > ev.repeatUntil) return false
         if (d == start) return true
         if (ev.repeatDays == 0) return false
-        if (ev.repeatUntil.isNotBlank() && d.toString() > ev.repeatUntil) return false
         // -1：每月同一天（遇到沒有 31 號的月份就算在月底那天）
         if (ev.repeatDays < 0) return d.dayOfMonth == minOf(start.dayOfMonth, d.lengthOfMonth())
         return TimeUtil.daysBetween(start, d) % ev.repeatDays == 0L
@@ -83,7 +83,7 @@ object GameMath {
 
     fun nextOccurrence(ev: CalendarEventEntity, from: LocalDate): LocalDate? {
         val start = runCatching { LocalDate.parse(ev.date) }.getOrNull() ?: return null
-        if (!from.isAfter(start)) return start
+        if (!from.isAfter(start)) return start.takeIf { startsOn(ev, it) }
         if (ev.repeatDays == 0) return null
         if (ev.repeatDays < 0 || ev.repeatUntil.isNotBlank()) return (0L..400L).firstNotNullOfOrNull { i -> from.plusDays(i).takeIf { startsOn(ev, it) } }
         val diff = TimeUtil.daysBetween(start, from)

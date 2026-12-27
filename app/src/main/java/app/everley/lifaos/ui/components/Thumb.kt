@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/components/Thumb.kt
 package app.everley.lifaos.ui.components
 
+import app.everley.lifaos.ui.theme.LifaTheme
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -33,10 +35,15 @@ fun Thumb(label: String, icon: String = "plus", go: () -> Unit) {
 }
 
 @Composable
-fun ThumbHost(modifier: Modifier = Modifier) {
+fun ThumbHost(modifier: Modifier = Modifier, small: Boolean = false) {
     val now = ThumbSpot.now; var last by remember { mutableStateOf<ThumbSpot.Act?>(null) }; if (now != null && last !== now) last = now
     val pop = spring<Float>(dampingRatio = 0.62f, stiffness = 620f)
     AnimatedVisibility(now != null, modifier, enter = fadeIn() + scaleIn(pop, 0.7f), exit = fadeOut() + scaleOut(targetScale = 0.8f)) {
-        last?.let { a -> NookButton(a.label, { a.go() }, Modifier.padding(end = 14.dp, bottom = 6.dp), kind = ButtonKind.LEAF, icon = a.icon, big = true) }
+        last?.let { a ->
+            androidx.compose.animation.AnimatedContent(small, label = "thumb", contentAlignment = androidx.compose.ui.Alignment.BottomEnd, transitionSpec = { (fadeIn() + scaleIn(pop, 0.7f)) togetherWith fadeOut() }) { s ->
+                if (s) IconCircleButton(a.icon, a.label, { a.go() }, Modifier.padding(end = 14.dp, bottom = 8.dp), size = 54.dp, background = LifaTheme.colors.leaf, tint = androidx.compose.ui.graphics.Color.White)
+                else NookButton(a.label, { a.go() }, Modifier.padding(end = 14.dp, bottom = 6.dp), kind = ButtonKind.LEAF, icon = a.icon, big = true)
+            }
+        }
     }
 }

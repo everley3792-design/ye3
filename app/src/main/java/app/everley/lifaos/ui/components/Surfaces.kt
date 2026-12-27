@@ -236,16 +236,15 @@ fun ChoiceChipRow(
     val seen = remember { booleanArrayOf(false) }
     // 選中的那一格如果在畫面外、或碰到兩端淡出的地方，自動捲到中間
     val rim = with(androidx.compose.ui.platform.LocalDensity.current) { 26.dp.roundToPx() }
-    LaunchedEffect(selected, spot, scroll.maxValue) {
-        val (x, w) = spot ?: return@LaunchedEffect
-        val view = scroll.viewportSize
-        if (view <= 0 || scroll.maxValue == Int.MAX_VALUE) return@LaunchedEffect
+    LaunchedEffect(selected) { androidx.compose.runtime.snapshotFlow { Triple(spots[selected], scroll.maxValue, scroll.viewportSize) }.collect { (at, _, view) ->
+        val (x, w) = at ?: return@collect
+        if (view <= 0 || scroll.maxValue == Int.MAX_VALUE) return@collect
         if ((scroll.value > 0 && x - rim < scroll.value) || (scroll.value < scroll.maxValue && x + w + rim > scroll.value + view)) {
             val to = (x + w / 2 - view / 2).coerceIn(0, scroll.maxValue)
             if (seen[0]) scroll.animateScrollTo(to) else scroll.scrollTo(to)
         }
         seen[0] = true
-    }
+    } }
     val pill = rememberPill(spot)
     val p = LifaTheme.colors
     val pillColor = chipOnColor()
@@ -465,9 +464,12 @@ object Motifs {
         "market" -> "M12 5c-5-3-9 1-8 7s5 9 8 7c3 2 7-1 8-7s-3-10-8-7zM12 5c0-2 1.5-3.5 3.5-3.5c0 2-1.5 3.5-3.5 3.5z"
         "workshop" -> "M4 4h12a3 3 0 0 1 3 3v3H4zM8.5 11h4V21h-4z"
         "manifest" -> "M15 3a9.5 9.5 0 1 0 6 13a8 8 0 0 1-6-13zM19.5 2.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z"
-        "life" -> "M12 3L2 12h3v9h5v-6h4v6h5v-9h3z"
         "letters" -> "M3 5h18l-9 7.5zM2 7l10 8 10-8v12H2z"
         "tea" -> "M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 9.500h2a2.600 2.600 0 0 1 0 5.200h-2zM8 6c-1-1.300 1-1.800 0-3.200M12 6c-1-1.300 1-1.800 0-3.200"
+        "campus" -> "M12 4L1 9.500l11 5.500 11-5.500zM5.500 13.500V18c3.500 3 9.500 3 13 0v-4.500L12 17zM21 11h1.600v6H21z"
+        "nest" -> "M12 3L2 12h3v9h5v-6h4v6h5v-9h3z"
+        "life" -> "M5 4h2V2h2v2h6V2h2v2h2v17H5zM7 9v10h10V9z"
+        "outer" -> "M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4z"
         "haven" -> "M12 4C5 4 2 10 3 14c2 4 6 6 9 7c3-1 7-3 9-7C22 10 19 4 12 4zM12 8v9M7 9l3 8M17 9l-3 8"
         else -> "M4 20C2 10 8 3 21 3C21 15 15 22 6 19L12 11L4.5 21z"
     }

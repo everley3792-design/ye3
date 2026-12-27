@@ -145,6 +145,8 @@ fun IconCircleButton(
     background: Color = LifaTheme.colors.surface,
     size: Dp = LifaTheme.sizes.minTouch,
 ) {
+    // 再小也按得到
+    val size = size.coerceAtLeast(40.dp)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.86f else 1f, if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f), label = "press")

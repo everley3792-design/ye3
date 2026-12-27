@@ -162,6 +162,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                     }
                     Hint("你自己寫的字、作品名和暱稱會照原文顯示。只想讓校園用英文，到學院的學生證打開 English Only。", Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp))
                     ToggleRow("低刺激模式", prefs.lowStim, { vm.setLowStim(it) }, subtitle = "顏色變柔和、按鈕變大，動畫、音效、震動先一起關掉", icon = "leaf")
+                    ToggleRow("晚上自己變暗", app.everley.lifaos.ui.navigation.NavMemory.dim(context), { app.everley.lifaos.ui.navigation.NavMemory.setDim(context, it) }, subtitle = "十點以後畫面暗一點、暖一點，早上五點恢復", icon = "moon")
                     Text("字級", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(1f to "標準", 1.15f to "大", 1.3f to "特大").forEach { (v, l) -> PillToggle(l, kotlin.math.abs(prefs.fontScale - v) < 0.01f, { vm.exec { store.setFontScale(v) } }, Modifier.weight(1f)) }

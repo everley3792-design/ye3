@@ -93,3 +93,18 @@ suspend fun LifaRepository.rhythmToday(now: LocalDateTime = LocalDateTime.now())
     val off = d.dayOfWeek.value >= 6
     return Rhythm.day(Ry.stage(dao.getById(Ry.ID) ?: RecordEntity(Ry.ID, "meta")), !off, low, Ac.day(d, me, listOfNotNull(dao.getById("acx_$d")), dao.getById("acs_$d") != null, low))
 }
+
+/** 今天請假：一顆鈕把課、工作和小事收成最小版。沒做的放到明天，不記缺席；取消就全部回來。 */
+suspend fun LifaRepository.dayOff(on: Boolean, d: LocalDate = TimeUtil.today()): Unit = db.withTransaction {
+    val dao = db.recordDao(); val now = TimeUtil.nowIso(); val id = "off_$d"
+    if (on) {
+        val moved = dao.getKind(Rec.TODO).filter { it.state.isBlank() && it.d("day") == "$d" }; moved.forEach { dao.upsert(it.with("day" to "${d.plusDays(1)}").copy(updatedAt = now)) }
+        val was = prefs.current().energy.name; val sick = dao.getById("acs_$d") != null
+        dao.upsert(RecordEntity("acs_$d", Ac.SICK, at = now, updatedAt = now))
+        dao.upsert(RecordEntity(id, "dayoff", at = now, updatedAt = now, data = mapOf("todo" to moved.joinToString(",") { it.id }, "energy" to was, "sick" to if (sick) "1" else "")))
+        prefs.setEnergy(app.everley.lifaos.data.preferences.EnergyMode.LOW)
+    } else dao.getById(id)?.let { r ->
+        r.d("todo").split(',').filter { it.isNotBlank() }.forEach { t -> dao.getById(t)?.takeIf { it.state.isBlank() }?.let { dao.upsert(it.with("day" to "$d").copy(updatedAt = now)) } }
+        if (r.d("sick") != "1") dao.deleteById("acs_$d"); runCatching { prefs.setEnergy(app.everley.lifaos.data.preferences.EnergyMode.valueOf(r.d("energy"))) }; dao.deleteById(id)
+    }
+}

@@ -178,7 +178,7 @@ fun LauncherHost() {
     val ctx = LocalContext.current
     val size = 104.dp
     val center = remember { floatArrayOf(540f, 1000f) }
-    val art = remember(r) { IconArt.painter(ctx, r.icon, true) }
+    val art = remember(r) { (IconArt.painter(ctx, r.icon, true) ?: IconArt.painter(ctx, when (r.icon) { "campus" -> "school"; "nest" -> "home"; else -> r.icon })) }
     Box(Modifier.fillMaxSize().onSizeChanged { center[0] = it.width / 2f; center[1] = it.height * 0.44f }.graphicsLayer { alpha = fade.value }) {
         Canvas(Modifier.fillMaxSize()) {
             val full = hypot(maxOf(r.at.x, this.size.width - r.at.x), maxOf(r.at.y, this.size.height - r.at.y))

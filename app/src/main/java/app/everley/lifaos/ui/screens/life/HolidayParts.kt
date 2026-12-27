@@ -80,7 +80,7 @@ internal fun dayNote(d: LocalDate, sets: Set<HolidaySet>, lunar: Boolean): Pair<
     val first = h.firstOrNull()
     return if (first != null) shortName(first) to first.off else (if (lunar) Lunar.of(d)?.short.orEmpty() else "") to false
 }
-private fun shortName(h: Holiday): String = if (h.name.endsWith("補假")) "補假" else h.name.removePrefix("國際").removePrefix("世界").removeSuffix("（英）").removeSuffix("（美）").let { if (it.length <= 4 || it[0].code < 128) it.take(if (it[0].code < 128) 6 else 4) else it.take(4) }
+private fun shortName(h: Holiday): String = if (h.name.endsWith("補假")) "補假" else h.name.removePrefix("國際").removePrefix("世界").removeSuffix("（英）").removeSuffix("（美）").let { if (it[0].code < 128) it.take(5) else if (it.length <= 2) it else it.removeSuffix("日").removeSuffix("節").removeSuffix("夜").take(2) }
 
 /** 選到的那天有什麼節日、農曆幾號 */
 @Composable

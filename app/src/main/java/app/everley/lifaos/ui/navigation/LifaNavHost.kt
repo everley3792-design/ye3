@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/navigation/LifaNavHost.kt
 package app.everley.lifaos.ui.navigation
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.ui.components.SegTabs
 import app.everley.lifaos.ui.components.ChipOption
@@ -270,6 +272,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
             app.everley.lifaos.ui.screens.today.FillHost(vm)
             if (seek) app.everley.lifaos.ui.screens.home.HomeSearch(AppScope(vm, openApp, goHome)) { seek = false }
             app.everley.lifaos.ui.screens.home.FolderPickHost(vm)
+            NightDim()
             app.everley.lifaos.ui.components.LauncherHost()
             val co = androidx.compose.runtime.rememberCoroutineScope()
             app.everley.lifaos.ui.components.QuickMenuHost(
@@ -298,6 +301,14 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
 
 private val motionOn: Boolean get() = MotionFlag.on
 
+/** 晚上十點到清晨五點，整個畫面慢慢暗一點、暖一點；碰得到下面的東西 */
+@Composable
+private fun NightDim() {
+    val ctx = LocalContext.current; if (!NavMemory.dim(ctx)) return
+    val t = rememberNow(true, 60_000).let { java.time.LocalTime.now() }; val k = when (t.hour) { 22 -> 0.10f + 0.06f * t.minute / 60f; 23 -> 0.16f; in 0..4 -> 0.22f; else -> 0f }
+    val a by androidx.compose.animation.core.animateFloatAsState(k, androidx.compose.animation.core.tween(1200), label = "dim"); if (a > 0f) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { drawRect(Color(0xFF2B1A0C).copy(alpha = a)) }
+}
+
 /** NavHost 的轉場 lambda 不是 Composable，透過這個旗標讀低刺激設定。 */
 object MotionFlag { @Volatile var on: Boolean = true }
 
@@ -306,6 +317,7 @@ object MotionFlag { @Volatile var on: Boolean = true }
 private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp: (String) -> Unit, fold: FoldBars, onHome: () -> Unit, onBack: () -> Unit, onSeek: () -> Unit, onShown: (String) -> Unit) {
     val context = LocalContext.current
     val hub = Hubs.get(hubId)
+    if (hub != null && tabArg.isBlank() && hubId != "outer") { HubHome(vm, hub, openApp, onBack, onSeek); return }
     val argId = AppRegistry.lead(tabArg.substringBefore('/'))
     // 收起來的 App 從搜尋打開時，還是照樣顯示
     val apps = NavMemory.ordered(context, hubId).let { l -> if (argId.isNotBlank() && l.none { it.id == argId }) l + listOfNotNull(AppRegistry.get(argId)?.takeIf { it.hubId == hubId }) else l }
@@ -335,15 +347,21 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     LaunchedEffect(tabs.size, hubId) {
         PadBus.keys.collect { k ->
             val d = if (LifaMessenger.talking.value) 0 else when (k) { PadKey.PREV -> -1; PadKey.NEXT -> 1; else -> 0 }
-            val i = tabs.indexOfFirst { it.id == AppRegistry.lead(current) }
-            if (d != 0 && i >= 0) { val j = (i + d + tabs.size) % tabs.size; SoundFx.step(j); trail.clear(); current = tabs[j].id }
+            val l = AppRegistry.mates(AppRegistry.lead(current)).takeIf { it.size > 1 } ?: tabs; val i = l.indexOfFirst { it.id == current }
+            if (d != 0 && i >= 0 && l.size > 1) { val j = (i + d + l.size) % l.size; SoundFx.step(j); trail.clear(); current = l[j].id }
         }
     }
     val p = LifaTheme.colors
     Column(Modifier.fillMaxSize()) {
         var help by remember { mutableStateOf(false) }; if (help) HelpSheet(app) { help = false }
-        ScreenHeader(app.header, app.icon, onBack = onBack, trailing = { BulbButton(current) { help = true }; IconCircleButton("search", "找東西", onSeek) })
-        if (apps.size > 1) HubTabRow(
+        // 在標題上左右滑，就換到隔壁的分頁
+        ScreenHeader(app.header, app.icon, onBack = onBack, modifier = Modifier.pointerInput(hubId) { var sum = 0f; detectHorizontalDragGestures(onDragStart = { sum = 0f }, onDragEnd = { if (kotlin.math.abs(sum) > 60.dp.toPx()) PadBus.send(if (sum < 0) PadKey.NEXT else PadKey.PREV) }) { c, d -> c.consume(); sum += d } }, trailing = { BulbButton(current) { help = true }; IconCircleButton("search", "找東西", onSeek) })
+        // 住在一起的 App（日曆、天氣、提醒）只排它們自己；要換到別的，按最前面那顆回資料夾
+        if (mates.size > 1) androidx.compose.foundation.layout.Row(Modifier.foldUp(fold, "mates:$hubId").padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconCircleButton("grid", "回到「${hub.name}」", { openApp(hubId) }, size = 44.dp, background = p.surface); Spacer(Modifier.width(8.dp))
+            SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } }, Modifier.weight(1f))
+        }
+        else if (apps.size > 1) HubTabRow(
             modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { a -> AppRegistry.suites[a.id]?.let { (n, ic) -> TabItem(a.id, n, ic, AppRegistry.mates(a.id).sumOf { badges[it.id] ?: 0 }) } ?: TabItem(a.id, a.name, a.icon, badges[a.id] ?: 0) }, selected = lead, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
             menu = { id ->
                 listOf(
@@ -355,9 +373,6 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
                 )
             },
         )
-        if (mates.size > 1) androidx.compose.foundation.layout.Box(Modifier.foldUp(fold, "mates:$hubId").padding(horizontal = 14.dp, vertical = 2.dp)) {
-            SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } })
-        }
         val motion = LifaTheme.motion
         Box(Modifier.weight(1f)) {
         androidx.compose.animation.AnimatedContent(
@@ -381,7 +396,7 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
                 }
             }
         }
-        ThumbHost(Modifier.align(Alignment.BottomEnd))
+        ThumbHost(Modifier.align(Alignment.BottomEnd), small = fold.away)
         }
     }
 }

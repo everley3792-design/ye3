@@ -44,16 +44,16 @@ object Adopt {
         "fb_bid" -> "{競標標籤}\n\n🌠 【{物種}｜{名字}】\n\n$BIDS\n- 於留言區、DC貼文、私訊喊皆可。\n\n$LAST\n\n✦ 使用權\n\n$USE_BID\n\n✦ 其他事項\n\n- 為原繪師。\n$PAY\n$NO_BID\n- 我方$SHOW\n- 出價前請確認自身意願及經濟能力，出價即視為同意上述規則。\n- 更多詳細內容在DC群【{社群}】，歡迎於留言區加入噢～\n\n{物種標籤}"
         "dc_sale" -> "# **✦ {物種} 【{名字}】**\n\n- 直售：{價格}（含斷）\n- 開始時間：貼文發布後即可購買。\n\n$SMALL## **✦ 使用權**\n\n$USE\n\n## **✦ 其他事項**\n\n$PAY\n$NO_SALE\n- {我}$SHOW\n- 請務必詳閱 {規則}，並確認自身意願及經濟能力，購買即視為同意上述規則。\n- 物種設定請閱 {物種頻道}。\n- 圖鑑：{圖鑑}"
         "dc_bid" -> "# **✦ {物種} 【{名字}】**\n\n$BIDS\n\n$LAST\n\n$SMALL## **✦ 使用權**\n\n$USE_BID\n\n## **✦ 其他事項**\n\n$PAY\n$NO_BID\n- {我}$SHOW\n- 請務必詳閱 {規則}，並確認自身意願及經濟能力，出價即視為同意上述規則。\n- 物種設定請閱 {物種頻道}。\n- 圖鑑：{圖鑑}"
-        "floor" -> "【推推樓】\n\n【提問樓】\n\n【更多原創設計在DC群】\n\n【競標樓】\n🌠 【{物種}｜{名字}】{價格}\n[ 結束時間：{結標時刻} ]"
-        "win" -> "{問候}！感謝{買家}收編這個孩子！！🥺\n\n**✦ 收編資訊**\n{清單}\n\n總金額：[ {總額} ]（含斷）{商用}\n\n**✦ 匯款資訊**\n{匯款帳號}\n\n匯款後再麻煩告知哇，確認收到後，\n便會交付含背景圖檔+透明圖檔給您！🫶🏻"
-        "hand" -> "{問候}！收到{總額}了，謝謝{買家}！\n\n**✦ 交付內容**\n{清單}\n- 含背景圖檔\n- 透明圖檔\n\n**✦ 小提醒**\n- 授權：{授權}\n- 之後想轉讓的話，跟我說一聲就好，我會更新圖鑑上的宿主。\n\n謝謝你帶牠回家！🫶🏻"
+        "floor" -> "【推推樓】\n\n【提問樓】\n\n【更多原創設計在DC群】\n\n【{樓}】\n🌠 【{物種}｜{名字}】{價格}\n[ 結束時間：{結標時刻} ]"
+        "win" -> "{問候}！感謝{買家}收編這個孩子！！🥺\n\n**✦ 收編資訊**\n{清單}\n\n總金額：[ {總額} ]（含斷）{商用?}\n\n**✦ 匯款資訊**\n{匯款帳號}\n\n匯款後再麻煩告知哇，確認收到後，\n便會交付含背景圖檔+透明圖檔給您！🫶🏻"
+        "hand" -> "{問候}！收到 {總額} 了，謝謝{買家}！\n\n**✦ 交付內容**\n{清單}\n- 含背景圖檔\n- 透明圖檔\n\n**✦ 小提醒**\n- 授權：{授權}\n- 之後想轉讓的話，跟我說一聲就好，我會更新圖鑑上的宿主。\n\n謝謝你帶牠回家！🫶🏻"
         else -> "╭───  **{圖鑑標題}**  ───╮\n\n　**✦ 基本資料**\n　編號：{編號}\n　代號：{代號}\n　定價：{價格}（{授權}）\n　狀態：{收編}\n\n　**✦ 持有紀錄**\n　宿主：{宿主}\n\n　**✦ 個體紀錄**\n　意念：{意念}\n　筆記：{筆記}\n\n╰────────────────────────╯"
     }
 
-    /** 空著的那一行收起來；一整段只剩標題，標題也收起來 */
+    /** 空著的那一行收起來（寫成 {商用?} 的不收，只留空白）；一整段只剩標題，標題也收起來 */
     fun fill(t: String, m: Map<String, String>): String {
         val key = Regex("\\{([^{}]+)\\}")
-        val l = t.split("\n").filter { line -> key.findAll(line).none { m.containsKey(it.groupValues[1]) && m.getValue(it.groupValues[1]).isBlank() } }.map { line -> key.replace(line) { x -> m[x.groupValues[1]] ?: x.value } }
+        val l = t.split("\n").filter { line -> key.findAll(line).none { m[it.groupValues[1]]?.isBlank() == true } }.map { line -> key.replace(line) { x -> m[x.groupValues[1].removeSuffix("?")] ?: x.value } }
         val out = ArrayList<String>()
         l.forEachIndexed { i, s -> val next = l.drop(i + 1).firstOrNull { it.isNotBlank() }; val head = s.trim().let { it.startsWith("## **✦") }
             if (head && (next == null || next.trim().startsWith("## **✦"))) return@forEachIndexed; if (s.isBlank() && out.lastOrNull()?.isBlank() != false) return@forEachIndexed; out += s }
@@ -80,7 +80,7 @@ object Adopt {
             "底價" to if (d.d("way") == "bid") "成交價" else "售價", "角色" to k.word, "意念" to d.d("idea"), "筆記" to d.body.replace("\n", " "), "結標" to (end?.let { "${day(it)} 結標" } ?: "起標後 24 小時結標。"), "結標時刻" to if (d.d("way") == "bid") end?.let { day(it) } ?: "起標後 24 小時" else "",
             "直售標籤" to (listOf("直售", "售設") + k.tags + "多社同步").joinToString(" ") { "#$it" }, "競標標籤" to (listOf("競標", "售設") + k.tags + "多社競標").joinToString(" ") { "#$it" }, "物種標籤" to if (k.tail.isBlank()) "" else "#${k.tail}",
             "社群" to cfg(set, "club"), "我" to cfg(set, "me").let { if (it.isBlank()) "我方" else "$it " }, "規則" to cfg(set, if (k.key == "shell") "rule" else "rulesp").ifBlank { "置頂規則" }, "物種頻道" to if (k.key == "shell") "" else cfg(set, "spch"), "圖鑑" to d.d("dex"),
-            "圖鑑標題" to k.head, "收編" to if (sold) "已收編" else "待收編", "宿主" to if (sold) d.d("host").ifBlank { d.d("buyer") }.let { if (it.isBlank()) "＠" else if (it.startsWith("@") || it.startsWith("<")) it else "@$it" } else "＠",
+            "樓" to if (d.d("way") == "bid") "競標樓" else "喊單樓", "圖鑑標題" to k.head, "收編" to if (sold) "已收編" else "待收編", "宿主" to if (sold) d.d("host").ifBlank { d.d("buyer") }.let { if (it.isBlank()) "＠" else if (it.startsWith("@") || it.startsWith("<")) it else "@$it" } else "＠",
             "授權" to if (d.d("lic") == "biz") "商斷，可以商用" else if (sold) "買斷，非商用" else "買斷／商斷", "商用" to if (biz) "含商用授權 ×2" else "",
             "問候" to hello(hour), "買家" to d.d("buyer").ifBlank { "你" }, "清單" to group.joinToString("\n") { "${kind(it).zh} [ ${name(it)} ]" + if (group.size > 1) "　${nt(total(it))}" else "" }, "總額" to nt(sum), "匯款帳號" to set.d("bank").ifBlank { "（在「帳號與連結」填一次，之後會自己帶入）" },
         )

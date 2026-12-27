@@ -167,7 +167,7 @@ object Soundscape {
             rain && prefs.rainSound -> "rain"
             // 每一區的空氣不一樣
             quietPlace -> "haven"
-            hub == "market" -> "market"
+            page in setOf("shop", "gacha", "vault", "pockets", "bag", "craft") -> "market"
             hub == "workshop" -> "studio"
             h in 5..9 -> "birds"
             // 蟲鳴只在暖的月份

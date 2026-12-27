@@ -84,7 +84,7 @@ internal fun SellSheet(vm: LifaViewModel, id: String, start: String = "", onClos
             IconCircleButton("edit", "改作品資料", { edit = true }, size = 44.dp, background = p.surface2)
         }
         SegTabs(listOf(ChipOption("text", "文案"), ChipOption("bid", if (bids.isEmpty()) "競標" else "競標 ${bids.size}"), ChipOption("pay", if (sold) "收款" else "成交")), tab, { tab = it }, Modifier.padding(vertical = 12.dp))
-        when (tab) { "bid" -> BidPane(vm, d, launches, bids) { win = it }; "pay" -> PayPane(vm, d, all, set, tpls) { win = RecordEntity("", St.BID, d.d("buyer"), num = d.num2) }; else -> TextPane(vm, d, all, set, tpls, launches, bids) }
+        when (tab) { "bid" -> BidPane(vm, d, launches, bids) { win = it }; "pay" -> PayPane(vm, d, all, set, tpls) { win = bids.firstOrNull() ?: RecordEntity("", St.BID, d.d("buyer"), num = d.num2) }; else -> TextPane(vm, d, all, set, tpls, launches, bids) }
     } }
     if (edit) DesignSheet(vm, d, { tab = "pay" }) { edit = false }
     win?.let { w -> CrudSheet("成交", listOf(FieldSpec.Text("buyer", "誰帶走了", required = true), FieldSpec.Number("price", "多少錢", max = 9_999_999.0), FieldSpec.Pick("lic", "授權", listOf(Option("own", "買斷"), Option("biz", "商斷（價格 ×2）"))), FieldSpec.Pick("where", "在哪裡喊的", listOf("Facebook", "Discord", "私訊", "其他").map { Option(it, it) }), FieldSpec.Pick("pay", "怎麼付", PAYS.map { Option(it, it) })),

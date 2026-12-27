@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/today/NowCard.kt
 package app.everley.lifaos.ui.screens.today
 
+import app.everley.lifaos.ui.components.LifaMessenger
+import app.everley.lifaos.data.repository.dayOff
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -100,6 +102,8 @@ fun RhythmSheet(scope: AppScope, l: List<Rhythm.Block>, m: Int, onClose: () -> U
             SegTabs(Rhythm.stages.map { ChipOption("${it.n}", "${it.hours} 小時＋${it.load} 節") }, "$n", { put(it.toInt()) }, Modifier.padding(top = 12.dp))
             if (move > 0) Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(22.dp)).background(p.mix(p.leaf, 0.24f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Text("這兩週睡得穩，也沒有太累。想的話可以往上一階。", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f)); NookButton("往上", { put(n + 1) }, kind = ButtonKind.LEAF, small = true) }
             if (move < 0) Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(22.dp)).background(p.mix(p.ice, 0.3f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Text("最近比較累，先退一階也很好，之後隨時能回來。", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f)); NookButton("退一階", { put(n - 1) }, kind = ButtonKind.SOFT, small = true) }
+            val off = vm.recs("dayoff").any { it.id == "off_${app.everley.lifaos.util.TimeUtil.today()}" }
+            NookButton(if (off) "取消請假，照原本的來" else "今天請假", { SoundFx.play(if (off) Cue.UNDO else Cue.MOON); vm.exec { dayOff(!off) }; vm.reschedule(); if (!off) LifaMessenger.banner("課、工作和小事都順延了，今天好好休息", "請假", "bed") }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (off) ButtonKind.STAR else ButtonKind.SOFT, icon = if (off) "sun" else "bed")
             Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 l.forEach { x -> val on = m in x.from until x.to; val gone = x.to <= m
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (on) p.mix(p.star, 0.4f) else p.mix(tint(x.kind), if (gone) 0.06f else 0.16f)).clickable(role = Role.Button, enabled = x.route.isNotBlank()) { onClose(); scope.open(x.route) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {

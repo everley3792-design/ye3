@@ -1,6 +1,9 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/home/HomeTools.kt
 package app.everley.lifaos.ui.screens.home
 
+import app.everley.lifaos.data.repository.sayWorld
+import app.everley.lifaos.data.repository.dayOff
+import app.everley.lifaos.data.repository.stStart
 import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.semantics
@@ -118,10 +121,16 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(220); runCatching { fr.requestFocus() } }
     val k = q.trim().lowercase()
     val apps = remember(k) { if (k.isEmpty()) NavMemory.often(ctx, 8).mapNotNull { AppRegistry.get(it) }.ifEmpty { AppRegistry.apps.take(8) } else AppRegistry.apps.filter { a -> k in a.name.lowercase() || k in a.title.lowercase() || k in ALIAS[a.id].orEmpty().lowercase() || k in a.id.lowercase() || k in ALIAS_EN[a.id].orEmpty() || (app.everley.lifaos.ui.i18n.Lang.en && k in app.everley.lifaos.ui.i18n.Lang.t(a.title).lowercase()) || Hubs.get(a.hubId)?.name?.contains(k) == true } }
+    var world by remember { mutableStateOf(app.everley.lifaos.util.SayWorld()) }; LaunchedEffect(Unit) { world = vm.repo.sayWorld() }
+    val said = remember(q, world) { if (q.trim().length < 3) emptyList() else runCatching { app.everley.lifaos.util.SayMore.many(q.trim(), world) }.getOrDefault(emptyList()) }
     fun go(id: String) { onClose(); scope.open(id) }
     TeaSheet(onClose) {
         TeaField(q, { q = it }, "想找什麼？", Modifier.fillMaxWidth().focusRequester(fr), onSend = { apps.firstOrNull()?.let { go(it.id) } })
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
+            // 直接做：打「開工」「請假」就做，打一整句就幫你記
+            val acts = if (k.isEmpty()) emptyList() else quickActs(k, vm)
+            items(acts, key = { "act_" + it.title }) { a -> ListRow(a.title, subtitle = a.sub, icon = a.icon, iconTint = p.leaf, onClick = { a.run(); if (a.route.isBlank()) onClose() else go(a.route) }) }
+            if (k.length >= 3 && acts.isEmpty()) said.firstOrNull()?.let { s -> item(key = "say") { ListRow("記下來：${s.title.ifBlank { q.trim() }}", subtitle = lineOf(s), icon = "feather", iconTint = p.leaf, onClick = { vm.say(said); onClose() }) } }
             if (k.isEmpty()) item { Text("常用", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
             items(apps, key = { it.id }) { a -> ListRow(a.name, subtitle = Hubs.get(a.hubId)?.name.orEmpty(), icon = a.icon, iconTint = hexColor(a.colorHex), onClick = { go(a.id) }) }
             if (k.isNotEmpty()) {
@@ -268,4 +277,17 @@ fun OftenRow(scope: AppScope, onSearch: () -> Unit, onArrange: () -> Unit) {
         IconCircleButton("sliders", "設定", { scope.open("settings") }, size = 40.dp, background = androidx.compose.ui.graphics.Color.Transparent)
     }
     Spacer(Modifier.height(2.dp))
+}
+
+private class QuickAct(val title: String, val sub: String, val icon: String, val route: String = "", val run: () -> Unit = {})
+/** 搜尋框裡打得出來的動作 */
+private fun quickActs(k: String, vm: app.everley.lifaos.ui.LifaViewModel): List<QuickAct> {
+    val all = listOf(
+        "開工 上班 start" to QuickAct("開工", "工作室開始計時", "play", "atelier") { vm.exec { stStart(app.everley.lifaos.data.repository.St.mode(vm.prefs.value.energy).key) } },
+        "五分鐘 5分鐘 起步" to QuickAct("起步鐘，先五分鐘", "", "bolt", "timers") { vm.startStarter("", "") },
+        "請假 休息 今天不行" to QuickAct("今天請假", "課、工作和小事都順延，提醒收到最少", "bed") { vm.exec { dayOff(true) }; vm.reschedule() },
+        "睡覺 睡前 晚安" to QuickAct("睡前流程", "大約五分鐘", "moon", "sats"), "吃什麼 肚子餓 吃飯" to QuickAct("這一餐怎麼配", "", "rice", "food"),
+        "出價 得標 競標" to QuickAct("打開競標台", "", "flag", "atelier/sell"), "抽牌 塔羅" to QuickAct("抽一張牌", "", "cards", "tarot"), "備份" to QuickAct("備份", "", "folder", "settings/backup"),
+    )
+    return all.filter { (w, _) -> w.split(' ').any { it.startsWith(k) || k.startsWith(it) } }.map { it.second }
 }
