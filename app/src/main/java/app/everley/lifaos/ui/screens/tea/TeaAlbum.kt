@@ -92,7 +92,7 @@ internal fun TeaMap(d: TeaData) {
     spot?.let { x -> PlaceSheet(x, inSchool(now.act.place) && (now.act.place == x.zh || now.act.place in x.also), now, { spot = null }) { spot = null; d.openApp(x.route) } }
     Column(Modifier.fillMaxSize()) {
         TeaTop("地圖", d, icon = "compass")
-        SegTabs(listOf(ChipOption("isle", "島上", "leaf"), ChipOption("school", "學校", "school"), ChipOption("land", "仙境", "door")), layer, { layer = it }, Modifier.padding(horizontal = 14.dp))
+        SegTabs(listOf(ChipOption("isle", if (app.everley.lifaos.ui.i18n.Lang.en) "Island" else "島上", "leaf"), ChipOption("school", "學校", "school"), ChipOption("land", "仙境", "door")), layer, { layer = it }, Modifier.padding(horizontal = 14.dp))
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(14.dp).clip(RoundedCornerShape(36.dp)).background(Brush.verticalGradient(listOf(Color(0xFFBFE6E8), Color(0xFF9AD3DC))))) {
             val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); val den = LocalDensity.current
             val grass = when (layer) { "school" -> Color(0xFFA9D3A8); "land" -> Color(0xFFCBBFE6); else -> Color(0xFFB9DDA0) }; val sand = Color(0xFFF3E3B8); val path = Color(0xFFE2C896)

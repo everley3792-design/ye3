@@ -329,3 +329,91 @@ e:Gold glitters; yellow pays. “Her voice is full of money” joins love to cla
 ??“Her voice is full of money” 最重要的意思？|愛情和階級糾纏在一起|黛西很會賺錢|聲音很大|0|他愛的不只是人。
 ???把這本書說成「有錢人很膚淺」少了什麼？|對夢本身的同情與批評並存|派對的描寫|更多角色|0|尼克也被那個夢打動。
 &選一種顏色，用英文寫一段分析它在小說裡怎麼改變意思。|Yellow begins as the colour of celebration, in the “yellow cocktail music” that fills Gatsby’s lawn. Yet the same colour returns on the car that kills Myrtle and on the spectacles that stare over the ash heaps. By repeating yellow in places of waste, Fitzgerald turns glitter into evidence. The parties do not simply end in tragedy; they were the colour of it from the start.|至少兩個出現的地方;短引文;說出變化;結尾有洞察
+=最後一頁：往回划的船|The Last Page of Gatsby
+《大亨小傳》的結尾是英文小說裡最常被引用的一句：“So we beat on, boats against the current, borne back ceaselessly into the past.” 注意主詞從 Gatsby 變成 we。整本書在看別人，最後一句把讀者拉上船。
+句子也在做它說的事。三個 b 開頭的重音（beat、boats、borne back）像槳；ceaselessly 很長，把句子往後拖。
+美國夢常被說成向前，這裡的夢卻朝後：蓋茲比想要的未來，其實是五年前的一個晚上。所以他永遠到不了，因為那個地方已經過去了。
+平行結構讓論點站得直。練習：Gatsby wants not a woman but a moment, not a house but a proof, not a future but a second past.
+e:The pronoun shifts from Gatsby to “we”. The sentence rows forward while its last word drags it back.
+*平行結構|parallel structure
+*頭韻|alliteration
+*代名詞轉換|pronoun shift
+!用 not…but… 寫三個平行的句子，描述一個你認識的角色。
+?最後一句的主詞是？|we|Gatsby|Daisy|0|把讀者也算進去。
+?蓋茲比追求的其實是？|過去的一刻|更大的房子|政治地位|0|未來朝後。
+??beat、boats、borne back 的聲音效果？|像划槳的重音|很輕快|沒有效果|0|頭韻與節奏。
+???哪一句平行結構正確？|He wanted not money but proof, not praise but a witness.|He wanted not money but proving, and praise.|Not money he wanted but.|0|結構相同。
+=歷史的背景：誰在派對外面|Reading Against the Glitter
+1920 年代的美國：禁酒令、爵士樂、股票，也有 1924 年的移民限制法和重新壯大的三K黨。小說裡湯姆一開場就在推銷一本種族主義的書，這不是閒聊，是作者放的警訊。
+歷史化的讀法問：這本書知道自己時代的什麼？又沒看見什麼？非裔角色只在路上一閃而過，猶太商人沃夫山被寫得很刻板。我們可以同時欣賞句子、指出這些限制。
+寫作時避免兩個極端：只說「那個年代就是這樣」，或只說「作者很壞」。比較好的寫法：The novel exposes Tom’s racism, yet its own portrait of Wolfshiem relies on stereotype.
+這種「既……又……」的句子，就是成熟論點的樣子。
+e:Read the 1920s inside the book and the blind spots of the book itself. “Exposes…, yet relies on…” is a mature claim.
+*歷史脈絡|historical context
+*刻板印象|stereotype
+*盲點|blind spot
+!用「既……又……」寫一句評論你喜歡的老作品。
+?湯姆推銷的書說明他？|相信種族優越|喜歡歷史|很幽默|0|作者的警訊。
+?1924 年美國通過的法律限制？|移民|電影|汽車|0|排除亞洲等地移民。
+??歷史化的讀法會問？|作品知道什麼、沒看見什麼|作者喜歡吃什麼|書賣多少錢|0|兩面都看。
+???哪一句最成熟？|The novel exposes Tom’s racism, yet leans on stereotype elsewhere.|The author was bad.|That was just the period.|0|同時成立的兩件事。
+&用一段英文評論《大亨小傳》裡「誰沒有被邀請」。|Fitzgerald fills Gatsby’s lawn with hundreds of guests, yet the people who carry the trays and drive the trains remain nameless. The Wilsons live in the ash heaps that the parties leave behind, and Black characters appear only for a moment on the road. The novel therefore shows how a dream of openness depends on a closed gate. Its silence about these figures is a limit, but it is also evidence of who was thought worth describing.|具體人物或場景;指出限制與洞察;用讓步或對比;結論清楚
+##戲劇|Drama
+=對白底下：潛台詞|Subtext
+戲劇裡沒有旁白告訴你他在想什麼，所以要聽他沒說的。潛台詞是話底下的話：「你吃了嗎」可能是「我不知道怎麼道歉」。
+王爾德《不可兒戲》（1895）用禮貌的廢話攻擊禮貌：“To lose one parent may be regarded as a misfortune; to lose both looks like carelessness.” 笑點來自把悲劇當成禮儀問題。
+葛拉斯佩爾的獨幕劇《瑣事》（1916）更安靜。男人在樓上找證據，女人在廚房看見真正的證據：一隻死掉的金絲雀、縫亂的針腳。她們沒有大聲說，只是把盒子藏起來。
+讀劇本時注意三件事：舞台指示、停頓、誰換話題。換話題的人，通常怕那個話題。
+e:Listen for what is not said. In Trifles the kitchen holds the evidence the men overlook; the one who changes the subject fears it.
+*潛台詞|subtext
+*舞台指示|stage direction
+*獨幕劇|one-act play
+!寫六句對白：兩個人在談天氣，其實在吵架。
+?潛台詞是？|話底下真正的意思|字幕|旁白|0|沒有說出口的。
+?《瑣事》裡真正的證據在哪裡？|廚房|樓上|院子|0|被男人忽略的地方。
+??王爾德那句話好笑，因為？|把悲劇當成禮貌問題|用字很難|角色很笨|0|語氣與內容不合。
+???角色突然換話題，最合理的推測？|他害怕或想迴避原本的話題|作者忘了|他不餓|0|動作也是訊息。
+=悲劇的形狀：一個人怎麼走到那裡|The Shape of Tragedy
+亞里斯多德說悲劇主角不是壞人，是犯了錯的人。那個字 hamartia 比較接近「射偏」，不是「性格缺陷」。這個差別很重要：射偏的人，本來在瞄準某個好東西。
+結構有轉折（peripeteia，事情變成相反）和認出（anagnorisis，明白真相）。《伊底帕斯王》裡，兩件事同一刻發生，所以特別痛。
+馬克白也可以這樣讀。他有勇氣、有想像力、愛他的妻子，偏偏把「將會」聽成「必須」。女巫沒有叫他動手，她們只說了結果。
+看完悲劇為什麼還想看？一種答案是淨化（catharsis）：在安全的地方，把憐憫和恐懼走一遍，出來時輕一點。
+e:Hamartia is missing the mark, not being wicked. Reversal and recognition close together hurt most. Macbeth mishears “shall” as “must”.
+*射偏（悲劇過失）|hamartia
+*突轉|peripeteia
+*淨化|catharsis
+!找一個你喜歡的角色，寫他瞄準的好東西，和射偏的那一下。
+?hamartia 比較接近？|射偏|邪惡|倒楣|0|本來在瞄準。
+?角色突然明白真相叫？|認出|突轉|獨白|0|anagnorisis。
+??《伊底帕斯王》特別有力，因為？|突轉和認出同時發生|有很多角色|很長|0|結構緊密。
+???把馬克白說成「被女巫控制」的問題？|忽略他自己的選擇|女巫不存在|他沒有動手|0|預言不等於命令。
+##比較與出處|Comparison and sources
+=比較兩個文本：不要兩篇各寫各的|Comparing Two Texts
+比較文章最常見的失敗，是前半寫 A，後半寫 B，最後說「它們有同有異」。好的比較有一個共同的問題，兩個文本輪流回答。
+例如：「被造物有沒有權利說話？」《科學怪人》讓怪物說六章，但隔著兩層；《馬克白》的女巫說很多，卻沒有名字。問題相同，做法不同，差別就是論點。
+結構用交替法（point-by-point）：第一段談聲音，A 和 B 都有；第二段談結局，A 和 B 都有。連接詞要準：whereas、by contrast、similarly、while。
+論點句型：Although both texts …, X … whereas Y …, which suggests …. 這句寫好，文章就有骨架。
+e:Give both texts one question to answer. Alternate point by point, and let the difference become the claim.
+*交替法|point-by-point
+*對照|contrast
+*共同的問題|shared question
+!選兩個你喜歡的作品，寫一個兩邊都能回答的問題。
+?比較文章最需要？|一個共同的問題|兩個開頭|相同的作者|0|不然是兩篇短文。
+?哪個連接詞表示對比？|whereas|similarly|therefore|0|兩邊不同。
+??交替法的好處？|每一段都在比較|比較短|不用引文|0|點對點。
+???哪個論點最好？|Although both fear being unheard, Shelley’s creature seeks a listener whereas Macbeth silences his.|Both are famous.|They have similarities and differences.|0|具體而且有差別。
+=研究與出處：站在別人的肩膀上，說清楚是誰的|Research and Citation
+找資料從三圈往外走：文本本身、可靠的介紹（百科、出版社導讀）、研究文章。JSTOR 和很多大學的開放資料庫可以免費讀一部分。
+看來源問五題：誰寫的？什麼時候？為了誰寫？憑什麼這樣說？別人同不同意？搜尋排第一不等於最好。
+引用有三種：原文引用（加引號、頁碼）、改寫（換成自己的話，仍然要標）、摘要。只換幾個字算抄襲，要合上書再寫。
+MLA 的文中格式是（作者 頁碼），例如 (Shelley 95)，文末列 Works Cited。用 AI 幫忙找方向可以，但它給的書目常常不存在，每一筆都要自己找到原文；用了就照學校規定說明。
+e:Judge a source by author, date, audience, evidence and reception. Paraphrase with the book closed, and verify every reference yourself.
+*改寫|paraphrase
+*參考書目|Works Cited
+*抄襲|plagiarism
+!替你最近讀的一篇文章回答五個問題。
+?改寫別人的想法時？|仍然要標出處|不用標|只要改三個字|0|想法也有主人。
+?MLA 文中引用的格式？|（作者 頁碼）|［1］|（書名）|0|例如 (Shelley 95)。
+??避免不小心抄襲的方法？|合上書，用自己的話寫|複製後改幾個字|不引用|0|先理解再寫。
+???AI 給你一筆很完美的書目，下一步？|自己找到原文確認存在|直接用|改作者名字|0|可能是編的。
+%12|outline|比較論文大綱|Comparative Essay Outline|選《科學怪人》《大亨小傳》《馬克白》其中兩部（或一部加上你自己選的作品），寫出共同的問題、論點、三個交替比較的點、每點兩邊各一句引文。|問題兩邊都能回答;論點有差別;引文準確有頁碼;連接詞正確

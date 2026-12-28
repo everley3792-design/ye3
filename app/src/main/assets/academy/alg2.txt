@@ -340,3 +340,96 @@ e:Isolate the function, use the reference angle, choose quadrants by sign, then 
 ?cos x=1/2 的兩個解？|π/3、5π/3|π/6、5π/6|π/3、2π/3|0|第一、四象限。
 ??2sin x−√3=0 的解？|π/3、2π/3|π/6、5π/6|π/3、4π/3|0|sin x＝√3/2。
 ???cos²x−cos x=0 在 0 到 2π（不含）的解有幾個？|3|2|4|0|cos x＝0 兩個，cos x＝1 一個。
+=恆等式：換一件衣服，還是同一個|Trigonometric Identities
+恆等式對每個角都成立。最重要的一條來自單位圓：sin²θ+cos²θ=1，因為圓上的點 x²+y²=1。兩邊除以 cos²θ，得到 tan²θ+1=sec²θ。
+證明恆等式只能從一邊動到另一邊，不能兩邊同時搬，因為你還沒證明它相等。先把東西都換成 sin 和 cos，通常就通了。
+例：(1−cos²θ)/sinθ = sin²θ/sinθ = sinθ。
+已知一個值可以求另一個：sinθ=3/5，θ 在第二象限，cosθ=−4/5，因為 x 是負的。
+e:sin²θ + cos²θ = 1 comes from the unit circle. Prove from one side only, turning everything into sine and cosine.
+*恆等式|identity
+*畢氏恆等式|Pythagorean identity
+*倒數函數|reciprocal functions
+!證明 tanθ·cosθ=sinθ，並說明哪些角要排除。
+?sin²40°+cos²40°=？|1|0|80|0|對任何角成立。
+?secθ 是誰的倒數？|cosθ|sinθ|tanθ|0|1/cos。
+??cosθ=5/13，θ 在第四象限，sinθ=？|−12/13|12/13|−5/12|0|y 為負。
+??(1+tan²θ)cos²θ=？|1|tanθ|cosθ|0|sec²·cos²。
+???sin²θ−cos²θ 可以寫成？|1−2cos²θ|1|2sin²θ+1|0|sin²＝1−cos²。
+=和角與倍角|Sum and Double Angles
+sin(A+B)=sinA cosB+cosA sinB；cos(A+B)=cosA cosB−sinA sinB。注意 sin(A+B) 不等於 sinA+sinB，就像 (a+b)² 不等於 a²+b²。
+75°=45°+30°，sin75°=(√2/2)(√3/2)+(√2/2)(1/2)=(√6+√2)/4≈0.966。
+A=B 就得到倍角：sin2A=2sinA cosA；cos2A=cos²A−sin²A=2cos²A−1=1−2sin²A。
+用在哪裡？投擲距離是 v²sin2θ/g，所以 45° 最遠，而且 30° 和 60° 一樣遠。電腦轉圖也用和角公式。
+e:Sines do not add; use the sum formulas. Setting A = B gives double angles, which explain why 45° throws farthest.
+*和角公式|sum formula
+*倍角公式|double-angle formula
+*恆等變形|rewriting
+!用 cos(60°−45°) 算 cos15°。（(√6+√2)/4）
+?sin2A=？|2sinA cosA|2sinA|sin²A|0|倍角。
+?sin(30°+60°) 的值？|1|(1+√3)/2|0|0|就是 sin90°。
+??sinA=3/5、A 為銳角，sin2A=？|24/25|6/5|7/25|0|2·3/5·4/5。
+??cosA=1/3，cos2A=？|−7/9|2/3|7/9|0|2/9−1。
+???解 cos2x=cosx，0≤x<2π，有幾個解？|3|2|4|0|2c²−c−1＝0，c＝1 或 −1/2。
+&證明 (sinx+cosx)²=1+sin2x，並求它的最大值與發生的 x（0≤x<2π）。|左邊展開＝sin²x+2sinx cosx+cos²x＝1+sin2x。sin2x 最大是 1，所以最大值 2，發生在 2x＝π/2 或 5π/2，也就是 x＝π/4、5π/4。|展開正確;用畢氏恆等式;最大值 2;兩個 x 都寫
+=正弦定理：對邊配對角|Law of Sines
+任何三角形：a/sinA=b/sinB=c/sinC。知道一組「邊和它的對角」，再加一個，就能用。
+例：A=40°、B=75°、a=10。b=10·sin75°/sin40°≈15.0。
+要小心 SSA（兩邊和一個不夾的角）：可能有兩個三角形，叫模糊情形。計算機給你銳角，還要檢查 180° 減它是否也放得下。
+它常用來測到不了的距離：站在河岸兩點量角度，就能算對岸的樹有多遠，不用過河。
+e:Each side over the sine of its opposite angle is constant. With SSA, check whether a second triangle also fits.
+*正弦定理|Law of Sines
+*模糊情形|ambiguous case
+*測量|surveying
+!設計一個用正弦定理測量的問題，畫出三角形並標已知。
+?使用正弦定理最少需要？|一組邊和對角，再加一個|三個邊|三個角|0|成對的資料。
+?A=30°、a=5、B=90°，b=？|10|5|2.5|0|5/0.5。
+??SSA 可能有幾個三角形？|0、1 或 2 個|一定 1 個|一定 2 個|0|模糊情形。
+??A=30°、a=6、b=6，B=？|30°|60°|150°|0|等邊對等角，150° 放不下。
+???A=30°、a=7、b=10，B 有幾種可能？|2|1|0|0|sinB＝5/7，約 45.6° 和 134.4°，後者 +30<180。
+=餘弦定理與面積|Law of Cosines and Area
+沒有對角可以用時，用餘弦定理：c²=a²+b²−2ab cosC。C=90° 時最後一項是 0，就變成畢氏定理。
+SAS：a=7、b=9、C=60°，c²=49+81−63=67，c≈8.19。SSS：反過來求角，cosC=(a²+b²−c²)/(2ab)。
+三邊 5、7、8：最大角對 8，cos=(25+49−64)/70=1/7，約 81.8°，所以是銳角三角形。
+面積不必知道高：½ab sinC。海龍公式只用三邊：s=(a+b+c)/2，面積=√(s(s−a)(s−b)(s−c))。5、7、8：s=10，√(10·5·3·2)=√300≈17.3。
+e:Use the Law of Cosines for SAS and SSS; it is Pythagoras with a correction. Area is ½ab sin C or Heron’s formula.
+*餘弦定理|Law of Cosines
+*海龍公式|Heron’s formula
+*夾角|included angle
+!量一個三角形的三邊（書、紙都可以），算出最大的角。
+?C=90° 時餘弦定理變成？|畢氏定理|正弦定理|海龍公式|0|cos90°＝0。
+?a=4、b=6、C=30° 的面積？|6|12|24|0|½·4·6·½。
+??a=3、b=5、C=120°，c=？|7|√34|√19|0|9+25+15＝49。
+??三邊 6、8、11 是？|鈍角三角形|直角三角形|銳角三角形|0|36+64<121。
+???平行四邊形邊長 5 和 8，夾角 60°，短對角線？|7|√129|9|0|25+64−40＝49。
+=排列與組合：順序算不算|Permutations and Combinations
+乘法原理：三件上衣、四件褲子、兩雙鞋，3×4×2=24 種。
+排列在意順序：ₙPᵣ=n!/(n−r)!。十個人選主席、書記、總務：10×9×8=720。組合不在意順序：ₙCᵣ=n!/(r!(n−r)!)。十個人選三個當值日生：720/6=120。
+問自己：把選出來的人交換位置，算不算不同結果？算，用排列；不算，用組合。
+有重複的字母要除掉重複：BANANA 有 6!/(3!2!1!)=60 種排法。
+「至少一個」用全部減掉「一個都沒有」比較快。
+e:If swapping matters, permute; if not, combine. For “at least one”, subtract the case of none.
+*排列|permutation
+*組合|combination
+*階乘|factorial
+!從 12 位同學選 2 位辯論代表，和選正副社長，各有幾種？
+?5!=？|120|25|60|0|5·4·3·2·1。
+?₈C₂=？|28|56|16|0|56/2。
+??LEVEL 的排列數？|30|120|60|0|5!/(2!2!)。
+??從 5 男 4 女選 3 人，至少 1 女？|74|84|40|0|84−10。
+???6 個人圍圓桌坐，有幾種坐法？|120|720|60|0|(6−1)!。
+=二項式定理與帕斯卡三角形|The Binomial Theorem
+(a+b)ⁿ 展開後，aⁿ⁻ᵏbᵏ 的係數是 ₙCₖ。因為每個括號要選 a 或 b，選 k 個 b 的方法有 ₙCₖ 種。
+帕斯卡三角形每個數是上面兩個相加：1、4、6、4、1 就是四次的係數。中國的楊輝在十三世紀記下賈憲更早畫的圖，波斯的學者也有。
+(x+2)⁴=x⁴+8x³+24x²+32x+16。
+機率也藏在裡面：丟四次硬幣正好兩次正面，6/16。一般式 ₙCₖpᵏ(1−p)ⁿ⁻ᵏ，叫二項分布。每則貼文有 30% 機率被分享，五則裡剛好兩則：10×0.09×0.343≈0.309。
+e:Coefficients count choices. The same numbers give the binomial distribution for repeated independent trials.
+*二項式定理|binomial theorem
+*帕斯卡三角形|Pascal’s triangle
+*二項分布|binomial distribution
+!展開 (x−1)⁵，注意符號交替。
+?(a+b)³ 的係數？|1、3、3、1|1、2、1|1、4、6|0|第三列。
+?帕斯卡三角形每一列的和？|2 的 n 次方|n²|n!|0|代 a＝b＝1。
+??(x+3)⁵ 的 x³ 係數？|90|10|270|0|₅C₂·9。
+??丟 5 次硬幣正好 3 次正面？|10/32|3/5|5/32|0|₅C₃/2⁵。
+???p=0.2 的事做 4 次，至少成功一次？|約 0.590|0.8|0.2|0|1−0.8⁴。
+&一間工作室每封詢問信有 40% 會成為委託。這週收到 6 封，求剛好 3 封成交、和至少 1 封成交的機率，並說出模型的一個假設。|剛好 3 封：₆C₃×0.4³×0.6³＝20×0.064×0.216≈0.276。至少 1 封：1−0.6⁶≈0.953。假設每封信獨立而且機率都一樣；實際上老客戶介紹的可能比較高，所以是近似。|二項式用對;0.276;0.953;假設合理

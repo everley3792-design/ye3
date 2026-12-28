@@ -101,7 +101,7 @@ private fun Walked(d: TeaData, mail: List<MailLetterEntity>, onTab: (String) -> 
         dates.filter { it.state == "done" }.forEach { r -> l += "do" to Step(r.at, "leaf", "約會：${r.title}", r.body, pic = r.images.firstOrNull().orEmpty()) }
         calls.filter { it.state == "done" && it.num >= 20 }.forEach { r -> l += "do" to Step(r.at, "phone", "通話 ${TimeUtil.mmss((r.num * 1000).toLong())}", r.body) }
         alm.filter { it.state == "done" }.forEach { r -> l += "do" to Step(r.d("doneAt").ifBlank { r.updatedAt.ifBlank { r.at } }, "calendar", r.title, r.body, pic = r.images.firstOrNull().orEmpty()) }
-        mail.forEach { m -> l += "say" to Step(m.at, "mail", "一封信：${m.subject}", if (m.read) m.body.take(60) else "還沒拆", true, go = "mail") }
+        mail.forEach { m -> l += "say" to Step(m.at, "mail", m.subject, if (m.read) m.body.take(60) else "還沒拆", true, go = "mail") }
         l.filter { it.second.at.isNotBlank() }.sortedByDescending { it.second.at }
     }
     val l = all.filter { k == "all" || it.first == k }.map { it.second }
