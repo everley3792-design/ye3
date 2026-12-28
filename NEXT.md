@@ -69,3 +69,13 @@
 - 下雨換室內版：`data/content/Rain.kt`；下課後霖蘅問一句：`classAsk`。都可以在「連動」裡關。
 - 季節佈置：`ui/art/Dress.kt`，設定 → 外觀可以關。
 - 測試：`Next193Test`（data、screens、big、half 要分開跑）。`big` 會列出大字體下被擠到的字。
+
+## 20.0 改了什麼
+- 設計決定寫在 `DESIGN.md`，做新畫面之前先讀。App 裡面不再有頭像和錢包那一排，返回只在畫面下面（`LocalGuide`）。外層分頁是安靜的樣子（`ChoiceChipRow(quiet = true)`、`SegTabs(quiet = true)`）。
+- 場景：`assets/art/*.svg` ＋ `ui/art/Rooms.kt`（辦公室、教室、一到六月）。`$名字` 是會換的地方。
+- 半年曆：`assets/almanac.txt`（格式寫在檔頭）→ `content/Almanac.kt` → `RepoAlmanac.kt` → `life/AlmanacScreen.kt`。交作業的日子由 `Almanac.dues` 算：從範圍最後一天往前找比較空的一天。兩個生日存在 `alm_set`，畫面上可以改。意識伴侶、神秘學、節日、考試的作業只留在手機裡，不接教授。
+- 專注桌：`RepoDesk.kt`（`fo_line`、`fo_slip`）＋ `timers/FocusDesk.kt`；小籤筒 `content/Tiny.kt`、App `tiny`。
+- 合上課本、提問箱、我的題目：`academy/RecallPage.kt`（`recall`、`rq`、`stuck`）。間隔沿用 `Miss.step`。
+- 專案夾：`content/Brief.kt` ＋ `studio/CaseFile.kt`（`of_case`、`of_rev`），路徑 `atelier/job:<委託 id>`；工作手冊 `atelier/book`。
+- 新課：`study.txt` 八課，`money.txt`、`business.txt` 各加五課（只能加在最後面，課的 id 是順序）。
+- 稅的費率寫在 `Brief.slip`，每年看一次公告。測試：`Next200Test`。

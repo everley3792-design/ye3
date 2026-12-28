@@ -63,6 +63,7 @@ object AppRegistry {
 
     private fun coreApps(): List<AppDef> = listOf(
         AppDef("calendar", "日曆", "calendar", "#5EB9E8", "life", "日曆與行程", suite = "calendar") { CalendarScreen(it) },
+        AppDef("almanac", "年曆", "companion", "#7CCABB", "life", "和霖蘅的半年曆", suite = "calendar") { app.everley.lifaos.ui.screens.life.AlmanacScreen(it) },
         AppDef("weather", "天氣", "cloud", "#5CC6E4", "life", "天氣", suite = "calendar") { app.everley.lifaos.ui.screens.life.WeatherScreen(it) },
         AppDef("remind", "提醒", "bell", "#F2B23A", "life", "回診與吃藥提醒", suite = "calendar") { app.everley.lifaos.ui.screens.care.RemindScreen(it) },
         AppDef("notes", "筆記本", "feather", "#6FC3C0", "life", "筆記本") { app.everley.lifaos.ui.screens.notes.NotesScreen(it) },
@@ -117,6 +118,7 @@ object AppRegistry {
         AppDef("dreamhome", "夢想家", "hotel", "#F49AB5", "nest", "夢想家設計簿") { app.everley.lifaos.ui.screens.manifest.DreamHomeScreen(it) },
         AppDef("guild", "任務公會", "flag", "#3CC7B5", "growth", "任務公會") { GuildScreen(it) },
         AppDef("timers", "計時器", "timer", "#F5A44C", "growth", "番茄與計時") { TimersScreen(it) },
+        AppDef("tiny", "小籤筒", "jar", "#F2B23A", "growth", "小籤筒") { app.everley.lifaos.ui.screens.timers.TinyScreen(it) },
         AppDef("boss", "Boss 討伐", "sword", "#EF6F61", "growth", "Boss 討伐") { BossScreen(it) },
         AppDef("skills", "技能樹", "tree", "#5CC24E", "growth", "技能樹") { SkillsScreen(it) },
         AppDef("pass", "季節通行證", "crown", "#F2B23A", "growth", "季節通行證") { PassScreen(it) },

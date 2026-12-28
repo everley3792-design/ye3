@@ -4,6 +4,7 @@ package app.everley.lifaos.data.repository
 import app.everley.lifaos.data.content.Period
 import android.content.Context
 import androidx.room.withTransaction
+import app.everley.lifaos.data.content.Almanac
 import app.everley.lifaos.data.content.Campus
 import app.everley.lifaos.data.content.Rhythm
 import app.everley.lifaos.data.local.entity.BountyEntity
@@ -38,7 +39,7 @@ object Agenda {
     )
 
     /** 用到的紀錄種類，畫面要跟著這些一起更新 */
-    val KINDS = listOf(Ac.ME, Ac.SWAP, Ac.SICK, Ac.ATTEND, Ac.LESSON, St.LAUNCH, Rec.BILL, Rec.REMIND, Rec.PAPER, Rec.TODO, PLANPOST, Rec.DESIGN)
+    val KINDS = listOf(Alm.KIND, Ac.ME, Ac.SWAP, Ac.SICK, Ac.ATTEND, Ac.LESSON, St.LAUNCH, Rec.BILL, Rec.REMIND, Rec.PAPER, Rec.TODO, PLANPOST, Rec.DESIGN)
 
     fun build(from: LocalDate, to: LocalDate, recs: Map<String, List<RecordEntity>>, jobs: List<BountyEntity>): List<CalendarEventEntity> {
         fun k(s: String): List<RecordEntity> = recs[s].orEmpty()
@@ -60,6 +61,7 @@ object Agenda {
             while (m <= to) { val x = m.withDayOfMonth(BillMath.dayOf(b).coerceAtMost(m.lengthOfMonth())); if (x in from..to) out += ev("bill_${b.id}_$x", Layer.LIFE, "繳${b.title}", x, route = "wallet", color = "#E3B52E", note = if (b.num > 0) GameMath.formatNt(b.num.toLong()) else "", done = b.d("last") >= BillMath.ym(x)); m = m.plusMonths(1) }
         }
         k(Rec.REMIND).filter { it.tag == "visit" && it.state != "off" }.forEach { r -> runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.takeIf { it in from..to }?.let { d -> val m = runCatching { java.time.LocalTime.parse(r.d("times").substringBefore(',').trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }; out += ev("visit_${r.id}", Layer.LIFE, "回診：${r.title}", d, m, m?.plus(60), "remind", "#5EB9E8") } }
+        if (Joins.on("alm_today") && to.year >= Almanac.YEAR && from.year <= Almanac.YEAR) Almanac.all.filter { it.from <= to && it.to >= from }.forEach { e -> out += ev("alm_${e.key}", Layer.HER, e.zh, e.from, route = "almanac/${e.key}", color = e.cat.color, note = when (e.where) { 'W' -> "島上"; 'R' -> "現實"; else -> "島上和現實" }, end = e.to, done = k(Alm.KIND).any { it.id == Alm.id(e.key) && it.state == "done" }) }
         // 重要的東西放在鎖後面，日曆上不寫是哪一份
         k(Rec.PAPER).forEach { r -> runCatching { LocalDate.parse(r.d("until")) }.getOrNull()?.takeIf { it in from..to }?.let { out += ev("paper_${r.id}", Layer.LIFE, "有一份重要的東西到期", it, route = "papers", color = "#C98F4E") } }
         // 週六早上的選修館

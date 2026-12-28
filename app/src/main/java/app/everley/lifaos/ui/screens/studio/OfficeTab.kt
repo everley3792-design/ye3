@@ -44,36 +44,13 @@ import java.time.LocalDate
 
 private fun nt(v: Double): String = GameMath.formatNt(Math.round(v))
 
-/** 辦公室：窗外照真的時間，上班了燈會亮，桌上是做完案子得到的小東西。 */
+/** 辦公室：窗外和掛鐘照真的時間，上班了燈會亮；牆上釘的是手上的案子，下面一排是做完案子得到的小東西。 */
 @Composable
-internal fun OfficeRoom(on: Boolean, bits: List<Office.Bit>, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val p = LifaTheme.colors; val h = java.time.LocalTime.now().hour; val night = h < 6 || h >= 18; val lamp by animateFloatAsState(if (on) 1f else 0f, tween(700), label = "lamp")
-    val sky = when (h) { in 6..9 -> listOf(0xFFFFE3B8, 0xFFFFF4DC); in 10..15 -> listOf(0xFFA9DDF3, 0xFFE4F6FB); in 16..17 -> listOf(0xFFFFB98A, 0xFFFFE2B5); else -> listOf(0xFF3E4A78, 0xFF6C78A8) }.map { Color(it) }
-    val wall = if (p.isDark || night) Color(0xFF6B5B4B) else Color(0xFFF7E8CB); val wood = Color(0xFFC4935E); val dark = Color(0xFF9C6F42)
+internal fun OfficeRoom(on: Boolean, bits: List<Office.Bit>, cards: List<Pair<String, String>>, modifier: Modifier = Modifier, onWall: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    val p = LifaTheme.colors
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.surface)) {
-        Box(Modifier.fillMaxWidth().height(168.dp)) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                val w = size.width; val u = size.height / 168f; drawRect(wall)
-                // 窗
-                val x0 = 22 * u; val y0 = 18 * u; val ww = 118 * u; val wh = 84 * u; val r = androidx.compose.ui.geometry.CornerRadius(14 * u)
-                drawRoundRect(Color.White, androidx.compose.ui.geometry.Offset(x0 - 6 * u, y0 - 6 * u), androidx.compose.ui.geometry.Size(ww + 12 * u, wh + 12 * u), r)
-                drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(sky, y0, y0 + wh), androidx.compose.ui.geometry.Offset(x0, y0), androidx.compose.ui.geometry.Size(ww, wh), androidx.compose.ui.geometry.CornerRadius(9 * u))
-                if (night) { drawCircle(Color(0xFFFFF1C4), 9 * u, androidx.compose.ui.geometry.Offset(x0 + ww * 0.72f, y0 + 22 * u)); listOf(0.2f to 0.3f, 0.4f to 0.18f, 0.32f to 0.55f, 0.85f to 0.6f).forEach { (a, b) -> drawCircle(Color(0xCCFFFFFF), 1.6f * u, androidx.compose.ui.geometry.Offset(x0 + ww * a, y0 + wh * b)) } } else drawCircle(Color(0xFFFFD96B), 11 * u, androidx.compose.ui.geometry.Offset(x0 + ww * (h - 5) / 14f, y0 + (if (h in 10..15) 20 else 34) * u))
-                drawRect(Color.White, androidx.compose.ui.geometry.Offset(x0 + ww / 2 - 2 * u, y0), androidx.compose.ui.geometry.Size(4 * u, wh)); drawRect(Color.White, androidx.compose.ui.geometry.Offset(x0, y0 + wh / 2 - 2 * u), androidx.compose.ui.geometry.Size(ww, 4 * u))
-                // 層板
-                drawRoundRect(wood, androidx.compose.ui.geometry.Offset(w * 0.46f, 78 * u), androidx.compose.ui.geometry.Size(w * 0.48f, 9 * u), androidx.compose.ui.geometry.CornerRadius(4 * u)); drawRoundRect(dark, androidx.compose.ui.geometry.Offset(w * 0.46f, 85 * u), androidx.compose.ui.geometry.Size(w * 0.48f, 3 * u), androidx.compose.ui.geometry.CornerRadius(2 * u))
-                // 桌子
-                drawRoundRect(wood, androidx.compose.ui.geometry.Offset(-10 * u, 136 * u), androidx.compose.ui.geometry.Size(w + 20 * u, 40 * u), androidx.compose.ui.geometry.CornerRadius(8 * u)); drawRect(dark, androidx.compose.ui.geometry.Offset(0f, 146 * u), androidx.compose.ui.geometry.Size(w, 3 * u))
-                // 燈
-                val lx = w * 0.88f; if (lamp > 0f) { val cone = androidx.compose.ui.graphics.Path().apply { moveTo(lx - 20 * u, 112 * u); lineTo(lx + 16 * u, 112 * u); lineTo(lx + 44 * u, 138 * u); lineTo(lx - 74 * u, 138 * u); close() }; drawPath(cone, Color(0xFFFFE48A).copy(alpha = 0.55f * lamp)); androidx.compose.ui.geometry.Offset(lx - 8 * u, 112 * u).let { o -> drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFFFE9A8).copy(alpha = 0.5f * lamp), Color(0x00FFE9A8)), o, 74 * u), 74 * u, o) } }
-                drawRect(Color(0xFF5E4A38), androidx.compose.ui.geometry.Offset(lx + 18 * u, 102 * u), androidx.compose.ui.geometry.Size(4 * u, 35 * u)); drawRoundRect(Color(0xFF5E4A38), androidx.compose.ui.geometry.Offset(lx + 6 * u, 133 * u), androidx.compose.ui.geometry.Size(28 * u, 5 * u), androidx.compose.ui.geometry.CornerRadius(3 * u))
-                val hood = androidx.compose.ui.graphics.Path().apply { moveTo(lx - 10 * u, 96 * u); lineTo(lx + 14 * u, 96 * u); lineTo(lx + 22 * u, 113 * u); lineTo(lx - 22 * u, 113 * u); close() }; drawPath(hood, Color(0xFF3BB8A4))
-                // 畫板
-                drawRoundRect(Color(0xFF4A3D33), androidx.compose.ui.geometry.Offset(w * 0.40f, 108 * u), androidx.compose.ui.geometry.Size(w * 0.24f, 30 * u), androidx.compose.ui.geometry.CornerRadius(6 * u)); drawRoundRect(androidx.compose.ui.graphics.lerp(Color(0xFF6E6257), Color(0xFFCFF1EA), lamp), androidx.compose.ui.geometry.Offset(w * 0.40f + 4 * u, 112 * u), androidx.compose.ui.geometry.Size(w * 0.24f - 8 * u, 22 * u), androidx.compose.ui.geometry.CornerRadius(4 * u))
-            }
-            Row(Modifier.align(Alignment.TopEnd).padding(top = 42.dp, end = 26.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) { bits.take(4).forEach { LifaIcon(it.icon, it.zh, size = 34.dp) } }
-            Row(Modifier.align(Alignment.BottomStart).padding(start = 18.dp, bottom = 26.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { bits.drop(4).take(3).forEach { LifaIcon(it.icon, it.zh, size = 32.dp) } }
-        }
+        app.everley.lifaos.ui.art.OfficeArt(on, cards, Modifier.clickable(role = Role.Button, onClickLabel = "看牆上的案子") { SoundFx.play(Cue.OPEN); onWall() })
+        if (bits.isNotEmpty()) Row(Modifier.fillMaxWidth().background(p.mix(p.wood, 0.20f)).sideScroll().padding(horizontal = 16.dp, vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { bits.forEach { LifaIcon(it.icon, it.zh, size = 28.dp) } }
         Column(Modifier.padding(16.dp), content = content)
     }
 }
@@ -85,9 +62,10 @@ internal fun DayTab(scope: AppScope, tabs: @Composable () -> Unit) {
     var close by remember { mutableStateOf(false) }; var meet by remember { mutableStateOf(false) }; var leave by remember { mutableStateOf(false) }; val launches = vm.recs(St.LAUNCH).filter { it.state != "over" }; val off = vm.recs(Of.OFF).firstOrNull { it.id == "off_$d" }; val desk = Of.desk(vm.recs(Of.DESK)); val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }; val ds = vm.recs(Rec.DESIGN); val fin = Of.finished(jobs, ds); val bits = deskBits(desk, fin)
     val min = day.num + if (on) TimeUtil.parse(day.d("on"))?.let { (now - it.toEpochMilli()) / 60_000.0 }?.coerceAtLeast(0.0) ?: 0.0 else 0.0; val wk = Office.day(d)
     val touch = jobs.hashCode() + ds.hashCode() + vm.recs(PLANPOST).hashCode() + vm.recs(Of.STEP).hashCode() + vm.recs(Of.QUARTER).hashCode(); val dept by produceState<List<Desk1>>(emptyList(), touch) { value = vm.repo.deptToday(d) }
+    val extra = vm.recs(Rec.COMMX); val os = vm.recs(Of.STEP)
     ScreenList {
         item(key = "tabs") { tabs() }
-        item(key = "room") { OfficeRoom(on, bits) {
+        item(key = "room") { val wall = remember(touch) { Of.line(Cases.of(jobs, ds, extra, launches, d), os, Of.cycles(jobs, ds), d).doing.map { it.title to (if (it.job) "#BFE6EF" else "#F9C6CF") } }; OfficeRoom(on, bits, wall, onWall = { scope.open("atelier/make") }) {
             Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(when { off != null -> if (off.tag == "sick") "今天請病假" else "今天休假"; on -> "上班中"; min > 0 -> "已經下班"; wk == null -> "週末不上班"; else -> "早，${wk.zh}" }, style = MaterialTheme.typography.titleLarge, color = p.ink); Text(if (on || min > 0) "${(min / 60).toInt()} 小時 ${(min % 60).toInt()} 分" else wk?.say ?: if (launches.any { St.iso(it.at)?.toLocalDate()?.let { a -> a <= d } == true }) "有發售在跑，看 15 分鐘就好" else "想畫自己的東西就畫，不想就休息", style = MaterialTheme.typography.bodyMedium, color = p.ink2) }
                 if (off == null) NookButton(if (on) "打卡下班" else if (min > 0) "再上一下" else "打卡上班", { if (on) close = true else { vm.exec { stStart(mode.key) }; SoundFx.play(Cue.CLOCK); if (day.d("meet").isBlank() && wk != null && mode != St.Mode.LOW) meet = true } }, kind = if (on) ButtonKind.SAKURA else ButtonKind.LEAF, icon = if (on) "moon" else "play", big = true) else NookButton("銷假", { vm.delete(off) }, kind = ButtonKind.SOFT, icon = "refresh") }
             if (min >= 480) Text("已經滿八小時，今天的份做完了。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 8.dp))

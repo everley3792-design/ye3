@@ -150,6 +150,9 @@ fun JobTools(vm: LifaViewModel, b: BountyEntity, x: RecordEntity) {
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(1, 2, 3, 5).forEach { n -> Chip("說好 $n 次", max == n, { vm.save(x.with("revMax" to "$n")) }) } }
         if (rev >= max) { val say = if (rev == max) "這是說好的最後一次修改了，之後再改會另外計算費用，先跟你說一聲。這次想調整的地方可以一次列給我，我會一起處理。" else "這次的修改超過原本說好的 $max 次了，追加的部分會另外收費。我先整理好要改的地方和金額給你看，你確認之後我再開始。"; Text(say, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.surface2).padding(12.dp)); NookButton("複製這段", { ShareOut.copy(ctx, say, "修改次數") }, Modifier.padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "copy", small = true) }
     }
+    var file by remember { mutableStateOf(false) }
+    NookButton("專案夾：需求、修改、交件、結案", { file = true }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "folder")
     NookButton("報價單／收款單", { quote = true }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "scroll")
+    if (file) CaseFileDialog(vm, b.id) { file = false }
     if (quote) QuoteSheet(vm, b) { quote = false }
 }

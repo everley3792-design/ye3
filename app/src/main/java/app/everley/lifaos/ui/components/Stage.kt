@@ -46,7 +46,7 @@ import app.everley.lifaos.ui.theme.LifaTheme
 
 /** 等寬分頁（網頁版 .seg）：一整條淺色膠囊，選到的那格浮起來變黃。 */
 @Composable
-fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier, /** 外層的分頁：白色膠囊，不和裡面的搶 */ quiet: Boolean = false) {
     val p = LifaTheme.colors
     val feedback = rememberTapFeedback()
     val spots = remember { androidx.compose.runtime.mutableStateMapOf<String, Pair<Int, Int>>() }
@@ -54,20 +54,20 @@ fun SegTabs(options: List<ChipOption>, selected: String, onSelect: (String) -> U
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(LifaTheme.app, if (p.isDark) 0.24f else 0.14f)).padding(4.dp).drawBehind {
             val at = spots[selected]
-            if (at != null) { val l = if (pill.ready) pill.left.value else at.first.toFloat(); val r = if (pill.ready) pill.right.value else (at.first + at.second).toFloat(); drawRoundRect(p.sel, androidx.compose.ui.geometry.Offset(l, 0f), androidx.compose.ui.geometry.Size((r - l).coerceAtLeast(1f), size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }
+            if (at != null) { val l = if (pill.ready) pill.left.value else at.first.toFloat(); val r = if (pill.ready) pill.right.value else (at.first + at.second).toFloat(); drawRoundRect(if (quiet) p.surface else p.sel, androidx.compose.ui.geometry.Offset(l, 0f), androidx.compose.ui.geometry.Size((r - l).coerceAtLeast(1f), size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2)) }
         },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { o ->
             val on = o.value == selected
             val source = remember { MutableInteractionSource() }
-            val fg = if (on) Color(0xFF5A4520) else p.ink2
+            val fg = if (on) (if (quiet) p.ink else Color(0xFF5A4520)) else p.ink2
             Row(
                 Modifier.weight(1f).onPlaced { c -> val at = c.positionInParent().x.toInt() to c.size.width; if (spots[o.value] != at) spots[o.value] = at }.defaultMinSize(minHeight = 44.dp).squish(source, 0.94f)
                     .clickable(source, null, role = Role.Tab) { feedback(); onSelect(o.value) }.semantics { this.selected = on },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (o.icon != null) { LifaIcon(o.icon, null, size = 18.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
+                if (o.icon != null && !(options.size > 3 && app.everley.lifaos.ui.i18n.Lang.en)) { LifaIcon(o.icon, null, size = 18.dp, tint = fg); Spacer(Modifier.width(5.dp)) }
                 Text(o.label + if (o.count > 0) " ${o.count}" else "", style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 0.5.sp))
             }
         }

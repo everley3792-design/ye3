@@ -132,12 +132,15 @@ fun QuickFab(actions: List<QuickAction>, modifier: Modifier = Modifier) {
     }
 }
 
-/** 頁首（網頁版 .page-head）：46dp 白色返回圓鈕＋App 色膠囊標題（白圓底的彩色圖示）。 */
+/** 畫面底下有「返回」的時候是 true：標題就不再放第二顆。 */
+val LocalGuide = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** 頁首：App 色膠囊標題（白圓底的彩色圖示）。返回在下面拇指搆得到的地方，沒有下面那一排時才放在這裡。 */
 @Composable
 fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, accent: Color = LifaTheme.app, trailing: (@Composable () -> Unit)? = null) {
     val p = LifaTheme.colors
-    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) {
+    Row(modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null && !LocalGuide.current) {
             IconCircleButton("back", "返回", onBack, size = 46.dp, background = p.surface, tint = p.ink)
             Spacer(Modifier.width(10.dp))
         }
@@ -151,7 +154,7 @@ fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: M
             val big = MaterialTheme.typography.headlineMedium
             Text(title, style = big, color = p.ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 15.sp, maxFontSize = big.fontSize, stepSize = 1.sp))
         }
-        if (trailing != null) { Spacer(Modifier.width(8.dp)); trailing() }
+        if (trailing != null) { Spacer(Modifier.width(8.dp)); Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { trailing() } }
     }
 }
 
@@ -160,7 +163,7 @@ fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: M
 fun HubTabRow(tabs: List<TabItem>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier, menu: ((String) -> List<QuickItem>)? = null) {
     ChoiceChipRow(
         options = tabs.map { ChipOption(it.route, it.label, it.icon, it.badge) },
-        selected = selected, onSelect = onSelect, modifier = modifier, menu = menu,
+        selected = selected, onSelect = onSelect, modifier = modifier, menu = menu, quiet = true,
     )
 }
 

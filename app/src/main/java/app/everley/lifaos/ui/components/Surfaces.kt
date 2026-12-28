@@ -86,7 +86,7 @@ fun PaperBackground(modifier: Modifier = Modifier, motif: String = "growth", con
     val p = LifaTheme.colors
     val app = LifaTheme.app
     val bg = p.mix(app, if (p.isDark) 0.14f else 0.07f, p.appBase)
-    val pat = p.mix(app, if (p.isDark) 0.10f else 0.17f, bg)
+    val pat = p.mix(app, if (p.isDark) 0.06f else 0.095f, bg)
     val loop = rememberLoop(0f, 1f, 30_000, reverse = false, linear = true)
     // 底紋一秒只走幾個像素：位置沒有變就不重畫
     val cellPx = with(androidx.compose.ui.platform.LocalDensity.current) { 76.dp.toPx() }.toInt()
@@ -229,6 +229,8 @@ fun ChoiceChipRow(
     accent: Color = LifaTheme.colors.mint,
     /** 長按某一格要出現的選單 */
     menu: ((String) -> List<QuickItem>)? = null,
+    /** 外層的分頁用安靜的樣子：淡色的軌道、白色的膠囊。一個畫面只留一個搶眼的「選中」 */
+    quiet: Boolean = false,
 ) {
     val scroll = rememberScrollState()
     val spots = remember { androidx.compose.runtime.mutableStateMapOf<String, Pair<Int, Int>>() }
@@ -247,10 +249,10 @@ fun ChoiceChipRow(
     } }
     val pill = rememberPill(spot)
     val p = LifaTheme.colors
-    val pillColor = chipOnColor()
-    val idle = if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface
+    val pillColor = if (quiet) p.surface else chipOnColor()
+    val idle = if (quiet) Color.Transparent else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface
     Row(
-        modifier.fillMaxWidth().sideScroll(scroll).padding(top = 4.dp, bottom = 6.dp).drawWithContent {
+        (if (quiet) modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 6.dp).clip(RoundedCornerShape(50)).background(p.mix(LifaTheme.app, if (p.isDark) 0.22f else 0.17f, p.appBase)).sideScroll(scroll).padding(4.dp) else modifier.fillMaxWidth().sideScroll(scroll).padding(top = 4.dp, bottom = 6.dp)).drawWithContent {
             // 沒選中的底色先畫，再畫滑動的膠囊，最後才是文字
             spots.forEach { (k, v) -> if (k != selected) drawRoundRect(idle, Offset(v.first.toFloat(), 0f), Size(v.second.toFloat(), size.height), CornerRadius(size.height / 2)) }
             // 膠囊還沒就位的第一格，先直接畫在該在的地方，不會閃一下白的
@@ -265,7 +267,7 @@ fun ChoiceChipRow(
             Chip(
                 o.label, o.value == selected, { app.everley.lifaos.audio.SoundFx.step(options.indexOf(o)); onSelect(o.value) },
                 Modifier.onPlaced { c -> val at = c.positionInParent().x.toInt() to c.size.width; if (spots[o.value] != at) spots[o.value] = at },
-                icon = o.icon, count = o.count, bare = true, menu = menu?.invoke(o.value).orEmpty(),
+                icon = o.icon, count = o.count, bare = true, quiet = quiet, menu = menu?.invoke(o.value).orEmpty(),
             )
         }
         Spacer(Modifier.width(2.dp))

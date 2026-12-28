@@ -32,7 +32,7 @@ internal fun HubHome(vm: LifaViewModel, hub: HubDef, open: (String) -> Unit, onB
     LaunchedEffect(hub.id, day) { rows = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { vm.repo.peek(hub.id) }.getOrDefault(emptyList()) } }
     val color = hexColor(hub.colorHex); val hidden = AppRegistry.hubApps(hub.id).filter { !NavMemory.isHidden(ctx, it.id) }; val order = NavMemory.ordered(ctx, hub.id, true).map { it.id }; val apps = hidden.sortedBy { order.indexOf(it.id) }
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(hub.name, hub.icon, onBack, accent = color, trailing = { IconCircleButton("search", "找東西", onSeek) })
+        ScreenHeader(hub.name, hub.icon, onBack, accent = color, trailing = { IconCircleButton("search", "找東西", onSeek); if (!LocalWide.current) Umbrella { open("escape") } })
         ScreenList {
             if (rows.isNotEmpty()) item(key = "peek") {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.mix(color, if (p.isDark) 0.26f else 0.2f)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

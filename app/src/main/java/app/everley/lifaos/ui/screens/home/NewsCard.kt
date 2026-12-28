@@ -47,18 +47,16 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 193
+    const val EDITION = 200
     private val list = listOf(
-        New("calendar", "日曆會自己把一天排好", "工作、吃飯、兔子、上課都在同一條上。可以拖、可以減半，也看得到週表。", "calendar"),
-        New("school", "1 月 4 日開學", "晚上四節課，影片在課裡直接播。上完會在隔天、一週、三週、六週回來三題。", "academy"),
-        New("desk", "工作室像真的在上班", "打卡、晨會、收工、案件八步，月底有薪資單。", "atelier"),
-        New("book", "一整本離線字典", "英翻中 77 萬筆、中翻英 12 萬筆，沒網路也能查。書、課文、PDF 裡長按就好。", "vocab"),
-        New("leaf", "大百科 380 頁", "動物、植物、神話、巫術。真的和傳說分開寫，還有女巫的花園和季節桌。", "dex"),
-        New("trash", "刪掉的都找得回來", "刪除之後有十秒可以復原，之後三十天都在「最近刪除」。", "settings/trash"),
-        New("eye", "眼睛圖書館", "看到好看的先收著。畫圖卡住的時候抽三張，各拿一樣。", "kit/eye"),
-        New("scroll", "今日一頁", "睡前打開就排好了：上了什麼、做了什麼、吃了什麼、兔子怎麼樣。", "today/page"),
-        New("copy", "空白頁有範例", "還沒有東西的地方，按「先放一份範例來改」。表單也會記得你上次填的價格。", "papers"),
-        New("check", "請幫我試這幾個", "有些東西要在你的手機上摸過才知道。試完按好或怪怪的就行。", "settings/try"),
+        New("companion", "和霖蘅的半年曆", "一到六月五十九件事，島上和現實都有。3/9 她的生日、4/15 你的，還有期中和期末考。", "almanac"),
+        New("desk", "辦公室和教室換了新的", "窗外照真的時間，牆上釘著手上的案子，黑板寫著今天這一課。", "atelier"),
+        New("folder", "一件委託一個專案夾", "需求單、修改紀錄、交件前檢查、結案三行。少問的那幾句，按一下就能複製。", "atelier/case"),
+        New("feather", "合上課本", "先憑記憶寫，再打開對。漏掉的那一段點一下，就變成會回來問你的題目。", "academy/mine"),
+        New("timer", "做到哪裡算完成", "開始專注前說好一句，結束時留一句下次從哪裡接。分心的事先丟在分心紙。", "timers"),
+        New("jar", "小籤筒", "你記下來的小習慣都放進去了，抽一張來做。", "tiny"),
+        New("bulb", "十八堂新課", "八堂讀書的方法、五堂錢和心、五堂工作室的專業。", "academy/course"),
+        New("home", "畫面空出來了", "進到 App 裡只留標題那一排，返回在下面拇指按得到的地方。小傘一直都在右上角。", "settings"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

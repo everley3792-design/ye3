@@ -168,6 +168,10 @@ private fun SoundRound(vm: LifaViewModel, on: Boolean, onMore: () -> Unit) {
     }
 }
 
+/** App 標題旁邊的小傘：不管在哪一頁，按一下就能躲進去。 */
+@Composable
+internal fun Umbrella(onClick: () -> Unit) { val p = LifaTheme.colors; app.everley.lifaos.ui.components.IconCircleButton("umbrella", "逃離現實 3 分鐘", onClick, background = p.mix(p.ice, 0.30f), tint = p.inkOf(p.ice)) }
+
 @Composable
 private fun SmallRound(icon: String, label: String, bg: Color, tint: Color, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
     Box(

@@ -57,7 +57,7 @@ internal fun CaseTab(scope: AppScope, tabs: @Composable () -> Unit) {
         item(key = "sum") { LifaCard(accent = p.star) { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(if (mine == 0) "現在沒有人在等你" else "有 $mine 件輪到你", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("手上 ${l.count { it.lane != Lane.BACK && it.lane != Lane.SHELF }} 件，架上 ${l.count { it.lane == Lane.SHELF }} 隻，還會進來 ${nt(l.filter { it.lane in Lane.PAY1..Lane.SEND && it.lane != Lane.SHELF && it.who.isNotBlank() }.sumOf { it.sum })}") }; NookButton("看板", { scope.open("bounty") }, kind = ButtonKind.GHOST, icon = "pin", small = true) }
             SegTabs(listOf(ChipOption("all", "全部"), ChipOption("job", "委託"), ChipOption("own", "售設")), who, { who = it }, Modifier.padding(top = 10.dp)) } }
         if (l.isEmpty()) item(key = "no") { EmptyState("還沒有案子。有人來問的時候，先丟進來，之後照著按就好。", icon = "seal", action = { NookButton("記一則詢問", { ask = true }, icon = "chat") }) }
-        Lane.entries.forEach { ln -> val x = l.filter { it.lane == ln }; if (x.isNotEmpty()) { item(key = "h_${ln.name}") { SectionHeader("${ln.zh} ${x.size}") }; x.forEach { c -> item(key = "c_${c.id}") { CaseRow(c, { scope.open(c.route) }) { go(c) } } } } }
+        Lane.entries.forEach { ln -> val x = l.filter { it.lane == ln }; if (x.isNotEmpty()) { item(key = "h_${ln.name}") { SectionHeader("${ln.zh} ${x.size}") }; x.forEach { c -> item(key = "c_${c.id}") { CaseRow(c, { scope.open(c.route) }, { scope.open("atelier/job:${c.id}") }) { go(c) } } } } }
     }
     if (ask) CrudSheet("新的詢問", listOf(FieldSpec.Text("who", "誰", required = true, placeholder = "暱稱就好"), FieldSpec.Text("what", "想要什麼", multiline = true, placeholder = "可以直接貼對方的訊息"), FieldSpec.Text("where", "從哪裡來", placeholder = "Threads、Discord……"), FieldSpec.Number("sum", "大概多少（還不知道就空著）")), mapOf("who" to "", "what" to "", "where" to "", "sum" to 0.0), { ask = false },
         { v -> val who1 = v.str("who").trim(); val w = v.str("what").trim(); vm.save(BountyEntity(TimeUtil.newId("bt"), w.lineSequence().firstOrNull().orEmpty().take(24).ifBlank { "${who1}的委託" }, who1, platform = v.str("where").trim(), priceTwd = v.num("sum").toLong(), note = w, updatedAt = TimeUtil.nowIso())); SoundFx.play(Cue.SAVE); null }, icon = "chat", isNew = true)
@@ -66,13 +66,14 @@ internal fun CaseTab(scope: AppScope, tabs: @Composable () -> Unit) {
 private operator fun ClosedRange<Lane>.contains(x: Lane) = x.ordinal in start.ordinal..endInclusive.ordinal
 
 @Composable
-private fun CaseRow(c: Case, onOpen: () -> Unit, onGo: () -> Unit) {
+private fun CaseRow(c: Case, onOpen: () -> Unit, onFile: (() -> Unit)? = null, onGo: () -> Unit) {
     val p = LifaTheme.colors; val n = c.due?.let { TimeUtil.daysBetween(TimeUtil.today(), it).toInt() }
     LifaCard(onClick = onOpen) { Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(if (c.mine) p.mix(p.star, 0.4f) else p.surface2), contentAlignment = Alignment.Center) { if (c.pic.isNotBlank()) Pic(c.pic, Modifier.fillMaxSize(), edge = 200) else LifaIcon(c.lane.icon, null, size = 28.dp) }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(c.title, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(c.next, style = MaterialTheme.typography.bodyMedium, color = p.ink2); Hint(listOf(c.who, if (c.sum > 0) nt(c.sum) else "", when { n == null -> ""; n < 0 -> "原訂 ${c.due.monthValue}/${c.due.dayOfMonth}"; n == 0 -> "今天"; else -> "還有 $n 天" }).filter { it.isNotBlank() }.joinToString("・")) }
         if (c.act.isNotBlank()) NookButton(c.act, onGo, kind = ButtonKind.LEAF, small = true) else TagChip("等對方", icon = "hourglass")
-    } }
+    }
+        if (c.job && c.lane != Lane.BACK && onFile != null) Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(50)).background(p.surface2).clickable { SoundFx.play(Cue.OPEN); onFile() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("folder", null, size = 18.dp); Text("專案夾", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(start = 6.dp)) } }
 }
 
 /** 經營：離目標多遠、一週要幾隻、哪一種賣得好。 */

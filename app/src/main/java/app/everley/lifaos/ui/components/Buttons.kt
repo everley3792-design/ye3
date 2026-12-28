@@ -192,6 +192,8 @@ fun Chip(
     count: Int = 0,
     /** 底色由外面的滑動膠囊來畫 */
     bare: Boolean = false,
+    /** 選中時是白底深字 */
+    quiet: Boolean = false,
     /** 長按的選單；空的就沒有 */
     menu: List<QuickItem> = emptyList(),
 ) {
@@ -199,7 +201,7 @@ fun Chip(
     val source = remember { MutableInteractionSource() }
     val ctx = LocalContext.current
     val bg by animateColorAsState(if (bare) Color.Transparent else if (selected) chipOnColor() else if (LocalOnWhite.current) p.mix(LifaTheme.app, if (p.isDark) 0.20f else 0.13f) else p.surface, tween(LifaTheme.motion.ms(140)), label = "bg")
-    val fg = if (selected) (if (p.isDark) p.onStar else Color.White) else p.ink2
+    val fg = if (selected && quiet) p.ink else if (selected) (if (p.isDark) p.onStar else Color.White) else p.ink2
     val quick = if (menu.isEmpty()) null else rememberQuick(text, menu, common = false)
     Row(
         modifier = modifier
@@ -220,7 +222,7 @@ fun Chip(
         if (count > 0) {
             Spacer(Modifier.width(5.dp))
             Text(
-                count.toString(), color = fg, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                count.toString(), color = fg, style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (selected) p.surface.copy(alpha = 0.18f) else p.ink.copy(alpha = 0.10f)).padding(horizontal = 6.dp),
             )
         }

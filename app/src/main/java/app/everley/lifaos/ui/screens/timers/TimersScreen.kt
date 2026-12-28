@@ -57,6 +57,7 @@ import app.everley.lifaos.ui.components.Stepper
 import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.components.sideScroll
+import app.everley.lifaos.data.repository.deskStart
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.Opts
 import app.everley.lifaos.ui.screens.common.ScreenList
@@ -84,14 +85,16 @@ fun TimersScreen(scope: AppScope) {
     var rest by rememberSaveable { mutableIntStateOf(last?.rest ?: 5) }
     var rounds by rememberSaveable { mutableIntStateOf(last?.rounds ?: 2) }
     var bind by rememberSaveable(scope.sub) { mutableStateOf(scope.sub) }; var label by rememberSaveable(scope.sub) { mutableStateOf(app.everley.lifaos.data.repository.Subject.plain(scope.sub)?.zh.orEmpty()) }
+    var goal by rememberSaveable { mutableStateOf("") }
     val quests by vm.quests.collectAsStateWithLifecycle()
     val locks by vm.locks.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<TimerPresetEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
 
     ScreenList {
-        if (snap.active) item { ActiveTimerCard(vm, snap) }
+        if (snap.active) { item { ActiveTimerCard(vm, snap) }; if (snap.kind == TimerSnapshot.KIND_POMODORO || snap.kind == TimerSnapshot.KIND_STARTER) item(key = "paper") { if (snap.phase == TimerSnapshot.PHASE_BREAK) RestCard(snap.round) else DeskPaper(vm, snap.questId, snap.label) } }
         else {
+            item(key = "after") { AfterCard(vm) }
             last?.let { l ->
                 item(key = "again") {
                     // 上次那一組排第一顆；綁過的任務還沒做完的話一起接回去
@@ -137,13 +140,15 @@ fun TimersScreen(scope: AppScope) {
                     Stepper(rest, { rest = it }, Modifier.fillMaxWidth(), min = 0, max = 30, step = 1, label = "休息（分鐘）")
                     Spacer(Modifier.height(6.dp))
                     Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "循環數")
+                    GoalField(vm, bind, label, goal) { goal = it }
                     Text("這段時間要記到哪裡", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 14.dp))
                     SubjectPick(vm, bind) { x -> bind = x?.key.orEmpty(); label = x?.zh.orEmpty(); if (x != null) { work = x.focus.first; rest = x.focus.second } }
-                    NookButton("開始專注", { vm.startPomodoro(work, rest, rounds, bind, label) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
+                    NookButton("開始專注", { val g = goal; vm.exec { deskStart(bind, label, g) }; goal = ""; vm.startPomodoro(work, rest, rounds, bind, label) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
                 }
             }
         }
 
+        if (!snap.active) { item(key = "slip") { SlipTip(vm) }; item(key = "tiny") { ListRow("小籤筒", subtitle = "開工前抽一張暖身", icon = "jar", onClick = { scope.open("tiny/f") }) } }
         item { SectionHeader("常用計時") { NookButton("新增", { creating = true }, kind = ButtonKind.GHOST, icon = "plus") } }
         val lifeCards = presets.filter { it.kind != "pomodoro" }
         if (lifeCards.isNotEmpty()) item { LifeTimerGrid(vm, lifeCards) { editing = it } }

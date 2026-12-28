@@ -194,15 +194,15 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
         val wide = cfg.screenWidthDp >= 640 && cfg.screenWidthDp > cfg.screenHeightDp
         Box(Modifier.fillMaxSize()) {
             app.everley.lifaos.ui.components.IdleClock()
-            CompositionLocalProvider(LocalWide provides wide) {
+            CompositionLocalProvider(LocalWide provides wide, app.everley.lifaos.ui.components.LocalGuide provides !full) {
                 PaperBackground(Modifier.fillMaxSize(), motif = if (full) "tea" else currentHub ?: "growth") {
                     Row(Modifier.fillMaxSize().then(if (wide) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)) else Modifier)) {
                         if (wide) Box(Modifier.fillMaxHeight().statusBarsPadding().navigationBarsPadding()) {
                             SideDock(vm, currentHub, inApp, homeBadges["vault"] ?: 0, homeBadges, onHub = { go(Routes.hub(it)) }, open = openApp, onBack = back, onRing = { ring = true }, onHome = goHome, onSay = { app.everley.lifaos.ui.screens.home.SayBox.open() })
                         }
                         Column(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().navigationBarsPadding().nestedScroll(fold)) {
-                            // 上下分割的半個螢幕：錢包那一排先收起來，把位子讓給內容
-                            if (!full && !wide && !(inApp && cfg.screenHeightDp < 480)) LifaTopBar(vm, modifier = Modifier.foldUp(fold, "top"), onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onSound = { openApp("settings/sound") }, onEscape = { openApp("escape") }, slim = inApp)
+                            // 錢包和頭像只有首頁要看；進了 App 就只留標題那一排，位子讓給內容
+                            if (!full && !wide && !inApp) LifaTopBar(vm, modifier = Modifier.foldUp(fold, "top"), onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onSound = { openApp("settings/sound") }, onEscape = { openApp("escape") }, slim = inApp)
                             NavHost(
                                 nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f),
                                 enterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 0.94f) else EnterTransition.None },
@@ -358,11 +358,11 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     Column(Modifier.fillMaxSize()) {
         var help by remember { mutableStateOf(false) }; if (help) HelpSheet(app) { help = false }
         // 在標題上左右滑，就換到隔壁的分頁
-        ScreenHeader(app.header, app.icon, onBack = onBack, modifier = Modifier.pointerInput(hubId) { var sum = 0f; detectHorizontalDragGestures(onDragStart = { sum = 0f }, onDragEnd = { if (kotlin.math.abs(sum) > 60.dp.toPx()) PadBus.send(if (sum < 0) PadKey.NEXT else PadKey.PREV) }) { c, d -> c.consume(); sum += d } }, trailing = { BulbButton(current) { help = true }; IconCircleButton("search", "找東西", onSeek) })
+        ScreenHeader(app.header, app.icon, onBack = onBack, modifier = Modifier.pointerInput(hubId) { var sum = 0f; detectHorizontalDragGestures(onDragStart = { sum = 0f }, onDragEnd = { if (kotlin.math.abs(sum) > 60.dp.toPx()) PadBus.send(if (sum < 0) PadKey.NEXT else PadKey.PREV) }) { c, d -> c.consume(); sum += d } }, trailing = { BulbButton(current) { help = true }; IconCircleButton("search", "找東西", onSeek); if (!LocalWide.current && current != "escape") Umbrella { openApp("escape") } })
         // 住在一起的 App（日曆、天氣、提醒）只排它們自己；要換到別的，按最前面那顆回資料夾
         if (mates.size > 1) androidx.compose.foundation.layout.Row(Modifier.foldUp(fold, "mates:$hubId").padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconCircleButton("grid", "回到「${hub.name}」", { openApp(hubId) }, size = 44.dp, background = p.surface); Spacer(Modifier.width(8.dp))
-            SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } }, Modifier.weight(1f))
+            SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } }, Modifier.weight(1f), quiet = true)
         }
         else if (apps.size > 1) HubTabRow(
             modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { a -> AppRegistry.suites[a.id]?.let { (n, ic) -> TabItem(a.id, n, ic, AppRegistry.mates(a.id).sumOf { badges[it.id] ?: 0 }) } ?: TabItem(a.id, a.name, a.icon, badges[a.id] ?: 0) }, selected = lead, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },

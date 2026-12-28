@@ -50,6 +50,7 @@ internal fun LessonPage(scope: AppScope, l: Academy.Lesson, onBack: () -> Unit, 
     val only = Lang.en || Lang.campus; var zh by rememberSaveable(l.id) { mutableStateOf(!only) }; var pick by rememberSaveable(l.id) { mutableStateOf(List(l.asks.size) { -1 }) }; var hand by rememberSaveable(l.id) { mutableStateOf(false) }; var big by remember { mutableStateOf(false) }
     val seed = remember(l.id) { TimeUtil.today().dayOfYear }; val art = Academy.art(l.art); val at by Speak.at.collectAsStateWithLifecycle(); val works = vm.recs(Ac.WORK).filter { it.refId == l.id }
     DisposableEffect(l.id) { onDispose { Speak.stop() } }
+    var stuck by remember { mutableStateOf(false) }; var recall by remember { mutableStateOf(false) }; if (stuck) StuckSheet(vm, l.id, l.zh) { stuck = false }; if (recall) RecallSheet(vm, l.id, l.zh, l.text, l.terms.map { it.zh }) { recall = false }
     val right = l.asks.indices.count { i -> pick[i] >= 0 && Academy.mixed(l.asks[i], seed)[pick[i]].second }; val all = pick.none { it < 0 }; val share = if (l.asks.isEmpty()) 1f else right / l.asks.size.toFloat()
     ScreenList {
         item(key = "head") { Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "回上一頁", onBack, size = 46.dp); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(cz(course.zh, course.en) + "　${l.n}/${course.lessons.size}", style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(cz(l.zh, l.en), style = MaterialTheme.typography.headlineSmall, color = p.ink) } } }
@@ -68,6 +69,7 @@ internal fun LessonPage(scope: AppScope, l: Academy.Lesson, onBack: () -> Unit, 
                 if (works.isNotEmpty()) TagChip(cz("交過 ${works.size} 份", "${works.size} handed in"), icon = "check", accent = p.leaf, modifier = Modifier.padding(top = 8.dp))
             }
         }
+        item(key = "stk") { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton(cz("卡住了", "I'm stuck"), { stuck = true }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "pin"); NookButton(cz("合上課本", "Close the book"), { recall = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather") } }
         if (l.asks.isNotEmpty()) item(key = "qh") { SectionHeader(cz("小考", "Quick quiz")) }
         l.asks.forEachIndexed { i, a -> item(key = "q$i") { AskCard(a, seed, pick[i]) { k -> if (pick[i] < 0) pick = pick.toMutableList().also { it[i] = k } } } }
         item(key = "end") {

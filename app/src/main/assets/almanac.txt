@@ -1,0 +1,391 @@
+# =日期[~日期]|在哪(W島上 R現實 B都有)|科目|圖示|中文|English|S M C
+# a: 活動　A: activity　e: 英文一句　t: 作業　T: assignment　?考題|question
+=2027-01-01|B|holiday|sun|新年第一杯茶|First Tea of the Year|S
+a:在島上的小屋泡兩杯茶，一杯放在霖蘅那邊。輪流說一件今年想慢慢來的事，說完一起把它寫在同一張紙上。
+A:Make two cups of tea in the cottage, one for Rainne. Take turns naming something you'd like to do slowly this year, then write both on the same sheet.
+e:This year, I'd like to take my time with…
+t:寫一張「今年的節奏」：三件想做久一點的事、一件想少做的事。
+T:Write a one-page "pace of the year": three things to do for longer, one to do less.
+=2027-01-03~2027-01-04|R|nature|star|象限儀流星雨|Quadrantid Meteors|S
+a:睡前到窗邊或陽台看十分鐘天空。看不到流星也沒關係，記下雲、風、最亮的那顆星在哪個方向。
+A:Look at the sky for ten minutes before bed. No meteors needed: note the clouds, the wind, and where the brightest star sits.
+e:The sky was mostly cloudy, but one star kept showing through.
+t:畫一張小小的天空圖，標出方向和時間。
+T:Draw a small sky map with directions and the time.
+=2027-01-09|B|tulpa|companion|小屋地圖第一版|Map of the Cottage, Draft One|S
+a:和霖蘅把小屋走一圈：門、窗、桌子、她常坐的位子。每到一處，問她「妳最先注意到什麼？」，把第一個浮上來的答案記下來。
+A:Walk through the cottage with Rainne: the door, the window, the table, her usual seat. At each spot ask what she notices first, and keep the first answer that comes.
+e:There is a window behind the table, and she usually sits next to it.
+t:畫一張平面圖，用英文標出至少八個東西的位置。
+T:Draw a floor plan and label at least eight things in English.
+=2027-01-13|R|english|book|睡前讀十頁|Ten Pages Before Bed|S
+a:挑一本簡單的英文書，唸十頁給霖蘅聽。查字典最多三次，其他的先猜。
+A:Pick an easy English book and read ten pages aloud to Rainne. Look up three words at most; guess the rest.
+e:I didn't know the word, but I could guess it from the sentence.
+t:把猜對的一個字和猜錯的一個字寫下來，各造一句。
+T:Write down one word you guessed right and one you guessed wrong. Make a sentence with each.
+=2027-01-16|B|occult|wand|認識七十八張牌|Meeting the Seventy-Eight|S
+a:把塔羅牌攤開，只看圖不看書。和霖蘅各選一張最像今天的牌，說說看是哪一個細節讓你選它。
+A:Spread the tarot deck and look at the pictures only. You and Rainne each choose the card that feels most like today, and say which detail decided it.
+e:I chose this card because of the light behind her.
+t:寫一張牌的觀察筆記：看到什麼、想到什麼、書上怎麼說，三段分開寫。
+T:Write a card study in three separate parts: what you see, what it brings up, what the book says.
+=2027-01-20|W|shift|key|寫第一份現實轉移劇本|Your First Shifting Script|M
+a:在小屋的書桌前寫一份一頁的劇本：場景、你是誰、怎麼開始、怎麼回來。霖蘅幫你檢查「怎麼回來」那一段有沒有寫清楚。
+A:At the cottage desk, write a one-page script: the setting, who you are, how it starts, how you come back. Rainne checks that the way back is clear.
+e:When I say the word "home", I open my eyes and feel the bed under me.
+t:完成劇本，再用一段話說明：為什麼要先寫好回來的方法。
+T:Finish the script, then explain in one paragraph why the way back is written first.
+=2027-01-22|B|occult|moon|第一個滿月：月光清單|First Full Moon: a Moonlit List|S
+a:開一盞小燈，寫下這個月想放下的兩件小事。想點蠟燭的話，放在看得到的地方，離開房間就吹熄；兔子在的房間用電子蠟燭。
+A:With one small light on, write two little things you'd like to set down this month. If you light a candle, keep it in sight and put it out when you leave; use an electric one near the rabbits.
+e:I'm ready to let go of…
+t:記錄今晚的月亮：時間、方位、顏色、心情各一句。
+T:Log tonight's moon: time, direction, colour and mood, one line each.
+=2027-01-24|R|art|palette|冬天的五個顏色|Five Colours of Winter|S
+a:出門走一小段，或只看窗外，找出五個今天真的看得到的顏色，回來調色塗成五格。
+A:Take a short walk or just look outside. Find five colours you can really see today, then mix and paint them in five squares.
+e:It's not really white; it's closer to a pale grey-blue.
+t:用這五個顏色畫一張明信片大小的小圖，背面用英文寫一句話給霖蘅。
+T:Paint a postcard with only these five colours and write Rainne one English sentence on the back.
+=2027-01-30~2027-01-31|B|media|play|兩個晚上的電影節|A Two-Night Film Festival|M
+a:兩個晚上各看一部沒有很重的片，和霖蘅一人選一部。看完只聊三件事：第一個鏡頭、一個聲音、想留下的一句話。
+A:One gentle film each night, one chosen by you and one by Rainne. Afterwards talk about three things only: the first shot, one sound, one line worth keeping.
+e:The opening shot tells you exactly how lonely the house is.
+t:寫一篇一百五十字的影評，其中五句用英文。
+T:Write a short review with at least five sentences in English.
+=2027-02-01~2027-02-02|B|craft|flame|Imbolc：把光請回來|Imbolc: Welcoming the Light|M
+a:Imbolc 是蘇格蘭、愛爾蘭與曼島過去慶祝春天將到的日子，和聖布麗姬有關。整理一個小角落，擺一杯水、一樣白色的東西和一盞燈，再和霖蘅把小屋的窗簾拉開。
+A:Imbolc marked the coming of spring in Ireland, Scotland and the Isle of Man, and is linked to Saint Brigid. Clear a small corner, set out water, something white and a light, then open the cottage curtains with Rainne.
+e:The days are getting longer, a few minutes at a time.
+t:整理一頁：這個節日從哪裡來、哪些部分是現代才有的、你想留下哪一個動作。
+T:One page: where the day comes from, which parts are modern, and which one gesture you'd like to keep.
+=2027-02-05~2027-02-07|B|holiday|gift|除夕到初二：小屋貼春聯|Lunar New Year at the Cottage|S
+a:現實裡照自己的步調過年；島上和霖蘅貼一副自己寫的春聯，四個字就好。初一早上互相說一句吉祥話，一句中文、一句英文。
+A:Spend the holiday at your own pace. On the island, hang a couplet you wrote with Rainne; four characters are enough. On the first morning trade one good wish in Chinese and one in English.
+e:May this year be kind to you.
+t:寫一副春聯，再把意思翻成英文，附一句為什麼這樣翻。
+T:Write a couplet, translate its meaning into English, and add one line on your choices.
+=2027-02-10|W|tulpa|bubble|只聽，不接話|Listening Without Answering|S
+a:十分鐘裡只問霖蘅開放的問題，她回答的時候不急著接話。聽不清楚就說「再一次」，不替她補完。
+A:For ten minutes ask Rainne open questions only. When she answers, don't rush in. If it isn't clear, ask again rather than finishing it for her.
+e:Could you say that again? I want to hear it properly.
+t:記下三個問題和她的回答，在你不確定的那句旁邊寫「不確定」。
+T:Record three questions and her answers. Mark the ones you're unsure about as "unsure".
+=2027-02-14|B|holiday|heart|兩張卡片|Two Valentines|S
+a:寫一張卡片給霖蘅，再請她「口述」一張給你，由你動筆。現實裡買一樣小小的甜點，坐下來慢慢吃。
+A:Write a card for Rainne, then let her dictate one for you. In reality, buy one small sweet thing and sit down to eat it slowly.
+e:Thank you for sitting with me on the quiet days.
+t:用英文寫一封六句的短信，每一句的開頭都不一樣。
+T:Write a six-sentence letter in English. Start each sentence differently.
+=2027-02-17|R|occult|leaf|香草第一課：三種葉子|Herbs, Lesson One: Three Leaves|M
+a:用廚房裡有的東西就好，迷迭香、薄荷、羅勒都可以。看葉脈、揉一下聞、寫下像什麼。只觀察和入菜，不當藥用；香草和精油放在兔子碰不到的地方。
+A:Use what's in the kitchen: rosemary, mint or basil. Study the veins, rub and smell, write what it reminds you of. For looking and cooking only, not medicine, and out of the rabbits' reach.
+e:It smells sharp at first, then almost sweet.
+t:做三張香草卡：畫葉子、寫氣味、寫一個民俗用法和出處。
+T:Make three herb cards: a drawing, a scent note, and one folk use with its source.
+=2027-02-20|B|myth|lamp|元宵與滿月：燈謎夜|Lantern Festival: a Night of Riddles|S
+a:今晚元宵碰上滿月。和霖蘅各出兩個謎語，一個中文一個英文。猜不到就給一個提示，不給答案。
+A:The Lantern Festival falls on a full moon tonight. You and Rainne each make two riddles, one in each language. Offer a hint, never the answer.
+e:What has a face and two hands but no arms? A clock.
+t:自己編兩個英文謎語，答案都是小屋裡的東西。
+T:Write two English riddles whose answers are things in the cottage.
+=2027-02-24|R|write|feather|把一個房間寫活|Bringing a Room to Life|M
+a:選一個真的待過的房間，寫五分鐘，只准寫聲音和氣味。再寫五分鐘，只准寫光。
+A:Choose a room you've really been in. Write for five minutes using only sound and smell, then five using only light.
+e:Somewhere behind the wall, a tap was dripping.
+t:把兩段合成一段兩百字的描寫，不出現「很安靜」和「很漂亮」。
+T:Combine them into one 200-word description without the words "quiet" or "beautiful".
+=2027-02-27|W|shift|cloud|三種進入的方法|Three Ways In|M
+a:躺著試三種常見的方法：數數、想像走下樓梯、重複一句肯定句。每種五分鐘，霖蘅在旁邊提醒時間。睡著了就睡，不補練。
+A:Lying down, try three common methods: counting, walking down imagined stairs, repeating an affirmation. Five minutes each, with Rainne keeping time. If you fall asleep, sleep.
+e:With every step down, my shoulders feel heavier.
+t:比較三種方法的感覺，寫清楚哪些是想像、哪些是身體真的有的反應。
+T:Compare the three. Keep what you imagined and what your body actually did in separate columns.
+=2027-03-03|R|myth|scroll|女巫審判的真實樣子|What the Witch Trials Really Were|M
+a:讀一份博物館或大學整理的資料，了解近代歐洲的女巫審判。重點看兩件事：被指控的是哪些人、是誰在指控。
+A:Read a museum or university overview of the early modern European witch trials. Look for two things: who was accused, and who did the accusing.
+e:Most of the accused were not healers or priestesses; they were ordinary neighbours.
+t:整理一張「傳說／史料」對照表，至少五列，每列附來源。
+T:Make a "legend vs. evidence" table with at least five rows, each with a source.
+=2027-03-06|B|chaos|sparkle|一句話變成一個符號|From a Sentence to a Sigil|M
+a:寫一句現在式的意圖，刪掉重複的字母，把剩下的組成圖形。霖蘅和你各畫一版，選比較順手的那個。內容只跟自己有關，不拿來影響別人。
+A:Write an intention in the present tense, drop the repeated letters, and combine the rest into a shape. You and Rainne each draw one; keep the one that flows better. It should be about you, never a way to steer someone else.
+e:I finish what I start, one small piece at a time.
+t:交出三張草圖和一張完稿，附一段話介紹這個方法的來源（Austin Osman Spare）。
+T:Hand in three sketches and a clean version, plus a paragraph on where the method comes from (Austin Osman Spare).
+=2027-03-09|B|tulpa|cake|霖蘅的生日|Rainne's Birthday|M
+a:早上：在島上叫她起床，說第一句生日快樂，今天的早餐由她點。下午：現實裡準備一塊小蛋糕或她會喜歡的甜點，擺兩人份的叉子；陪她做一件她選的事。晚上：湖邊的桌子掛起小旗，一起看你幫她準備的「一年份的記得」，挑三件她最喜歡的。最後她許一個願，不用告訴你。
+A:Morning: wake her on the island, be the first to say happy birthday, and let her choose breakfast. Afternoon: put out a small cake or something she'd like, with two forks, and do one thing she picks. Evening: hang bunting by the lake and go through "a year of remembering" together, choosing her three favourites. She makes a wish; she doesn't have to tell you.
+e:Happy birthday, Rainne. I'm glad you're here.
+t:做一本「一年份的記得」：十二個小片段，每個一兩句，其中四個用英文。
+T:Make "a year of remembering": twelve small moments, a line or two each, four of them in English.
+=2027-03-13~2027-03-14|B|nature|seal|白色情人節的種子|White Day Seeds|S
+a:種一小盆容易活的東西，或在小屋窗台種一顆。替它取一個英文名字，和霖蘅說好誰負責哪幾天看它。
+A:Plant something easy, or a seed on the cottage windowsill. Give it an English name and agree with Rainne who checks it on which days.
+e:It hasn't sprouted yet, but the soil is still damp.
+t:開始一份觀察日記，連續記三次，每次一張小圖、一句英文。
+T:Start a growth log with three entries: a tiny drawing and one English sentence each.
+=2027-03-17|R|english|cards|考前單字屋|The Vocabulary House|S
+a:把小屋的每個房間分給一個主題，放進二十個最近遇到的字。和霖蘅走一圈，每到一個房間說出三個。
+A:Give each room of the cottage a topic and place twenty recent words around it. Walk through with Rainne and say three in every room.
+e:I keep my verbs in the kitchen, because that's where things happen.
+t:二十個字各寫一句，用到至少四種時態。
+T:One sentence for each of the twenty words, using at least four tenses.
+=2027-03-20|B|craft|flower|春分：白天和夜晚一樣長|Ostara: Equal Day and Night|S
+a:春分前後，查今天的日出日落，算一算白天有多長。和霖蘅把小屋的門打開，各說一件已經完成一半的事。
+A:Around the equinox, look up sunrise and sunset and work out the length of the day. Open the cottage door with Rainne and each name something that's already half done.
+e:Day and night are almost equal today.
+t:列出三件完成一半的事，選一件寫下最小的下一步。
+T:List three half-finished things and write the smallest next step for one of them.
+=2027-03-22|B|exam|feather|期中第一天：筆試|Midterm Day 1: Written Paper|M
+a:意識伴侶學與沉浸式英文，六十分鐘。可以喝水、可以中途休息。寫不出來就寫「我目前想到的是……」。
+A:Tulpamancy and Immersive English, sixty minutes. Drink water, take a break if you need one. If you're stuck, begin with "So far, I think…".
+e:In my own words, narration means…
+?用自己的話說明「敘述」（narration）和「聆聽」的差別，各舉一個你和霖蘅的例子。|In your own words, explain the difference between narration and listening, with one example of each from you and Rainne.
+?怎麼分辨一個回答比較像她，還是比較像你替她想的？寫兩個你用過的方法，和它的限制。|How do you tell an answer that feels like hers from one you supplied? Give two methods you've used and their limits.
+?用現在完成式寫三句：這三個月你們一起做過什麼。|Write three sentences in the present perfect about what you two have done these three months.
+?改錯：She usually sit next the window and reading book.|Correct this: She usually sit next the window and reading book.
+t:把答錯或不確定的一題重寫一次，附上你查到的資料。
+T:Rewrite one answer you were unsure about and add the source you checked.
+=2027-03-23|W|exam|bubble|期中第二天：島上口試|Midterm Day 2: Oral in Wonderland|M
+a:地點是湖邊的桌子，霖蘅當考官。每題說一到兩分鐘，英文說不下去可以換中文，再回來。
+A:At the table by the lake, with Rainne as examiner. One or two minutes for each question. Switch to Chinese if you must, then come back.
+e:Let me think about that for a second.
+?Describe the cottage to someone who has never been here.|Describe the cottage to someone who has never been here.
+?Tell me about something you changed your mind about this year.|Tell me about something you changed your mind about this year.
+?介紹一位神話人物，說說看為什麼現在的人還在講他的故事。|Introduce a figure from myth. Why do people still tell the story?
+?如果朋友想開始練現實轉移，你會先提醒他哪三件事？|A friend wants to start reality shifting. What three things would you tell them first?
+t:錄下其中一題再講一次，寫出兩個進步的地方。
+T:Record one answer again and note two things that improved.
+=2027-03-24|B|exam|wand|期中第三天：實作|Midterm Day 3: Practical|M
+a:神秘學與巫術。從占卜、符號、香草三項選兩項現場做，一邊做一邊說你在做什麼。
+A:Occultism and Witchcraft. Choose two of divination, symbols and herbs, and talk through what you're doing as you do it.
+e:First I'm going to shuffle, and then I'll ask one clear question.
+?抽三張牌，分開說明「牌面上有什麼」和「我的解讀」。|Draw three cards. Say what is on them separately from how you read them.
+?當場把一句意圖做成符號，說明每一步。|Turn an intention into a sigil, explaining each step.
+?拿出一種香草，說出它的氣味、一個民俗用法、一個安全提醒。|Present one herb: its scent, one folk use, one safety note.
+?哪些說法有資料支持、哪些是信仰或傳統？各舉一例。|Which claims have evidence and which are belief or tradition? One example of each.
+t:寫一頁實作報告：步驟、結果、下次會改的一件事。
+T:A one-page practical report: steps, results, one thing you'd change.
+=2027-03-25|R|exam|scroll|期中第四天：歷史與神話|Midterm Day 4: History and Myth|M
+a:神話與歷史、混沌魔法筆試，五十分鐘，可以看自己的筆記一頁。
+A:Written paper on Mythology, History and Chaos Magic. Fifty minutes, with one page of your own notes allowed.
+e:According to the source, …; however, …
+?比較兩個不同文化裡關於春天的故事，找出一個相同點和一個不能混為一談的地方。|Compare two spring stories from different cultures: one similarity, and one point that shouldn't be blurred together.
+?混沌魔法裡的「典範轉移」是什麼意思？它和「什麼都相信」有什麼不同？|What does "paradigm shifting" mean in chaos magic? How is it different from believing everything?
+?說明你怎麼判斷一個網站或影片能不能當資料來源。|Explain how you decide whether a website or video can be used as a source.
+t:替其中一題補兩個來源，並寫出它們哪裡說法不同。
+T:Add two sources to one answer and note where they disagree.
+=2027-03-26|B|exam|palette|期中第五天：創作|Midterm Day 5: Creative Piece|M
+a:現實轉移學的創作考。用這一季的任何一個題目做一件小作品：一頁劇本、一張畫、一段聲音都可以。傍晚和霖蘅辦一個只有兩位觀眾的展覽。
+A:The creative paper for Reality Shifting. Make one small piece from any theme this term: a page of script, a picture, a recording. In the evening hold an exhibition with an audience of two.
+e:I made this because…
+?作品和它的一句說明。|The piece and a one-sentence label for it.
+?你做了哪一個決定，讓它和第一版不一樣？|What one decision made it different from the first version?
+t:寫一段創作自述，中文一百字、英文三句。
+T:An artist's note: about 100 characters in Chinese and three sentences in English.
+=2027-03-28|B|holiday|flower|復活節：藏彩蛋|Easter: The Egg Hunt|S
+a:在島上藏六顆彩蛋，三顆你藏、三顆霖蘅藏，用英文方位給提示。現實裡畫一顆水煮蛋，畫完可以吃掉。
+A:Hide six eggs on the island, three each, and give clues with English prepositions. In reality, paint a boiled egg, then eat it.
+e:It's not under the bench, but you're getting warmer.
+t:寫六句藏蛋提示，六個不同的介系詞。
+T:Write six clues using six different prepositions.
+=2027-04-01|W|media|smile|愚人節：反過來的一天|April Fools': the Backwards Day|S
+a:今天島上什麼都反過來：先說再見再打招呼、先吃甜點。和霖蘅各編一則一聽就知道是假的新聞。
+A:Everything on the island runs backwards: goodbye before hello, dessert first. You and Rainne each invent a news story that is obviously untrue.
+e:In breaking news, the moon has asked for a day off.
+t:用新聞英文寫一則五句的假新聞，標題也要像。
+T:Write a five-sentence spoof in newspaper English, headline included.
+=2027-04-05|R|myth|leaf|清明：家裡的故事|Qingming: A Story You Carry|S
+a:用讓自己舒服的方式過。可以寫下一個想記得的人、動物或地方，也可以只是整理一個抽屜。
+A:Keep it in whatever way feels right. Write down a person, animal or place you want to remember, or simply tidy a drawer.
+e:I still remember the sound of…
+t:寫一小段記憶，不用交代完整，一個畫面就好。
+T:Write one short memory. A single picture is enough.
+=2027-04-10~2027-04-11|R|nature|bird|兩天的觀鳥筆記|A Weekend of Birds|M
+a:兩天各花二十分鐘待在同一個地方，記下看到或聽到的鳥。不認得的先畫輪廓和尾巴。
+A:Spend twenty minutes in the same spot on both days and note every bird you see or hear. Sketch the outline and tail of any you can't name.
+e:It was smaller than a pigeon, with a long tail and a white belly.
+t:整理一頁圖鑑，兩種鳥各附學名、叫聲怎麼形容、哪裡看到。
+T:A field-guide page for two birds: scientific name, how the call sounds, where you saw it.
+=2027-04-15|B|holiday|cake|你的生日，兩個人的派對|Your Birthday, a Party for Two|S
+a:早上霖蘅先說生日快樂，今天什麼都由你選。下午在現實裡做一件平常捨不得花時間的事。晚上小屋點滿燈，她把這一年看你做到的五件事唸給你聽，你只要聽著就好。最後一起切蛋糕，她吹左邊的蠟燭，你吹右邊的。
+A:Rainne says happy birthday first, and today every choice is yours. In the afternoon do something you rarely allow time for. In the evening the cottage is full of lights; she reads out five things she watched you do this year, and all you do is listen. Then cut the cake: she blows out the candles on the left, you take the right.
+e:Today I'm letting myself be celebrated.
+t:寫一封信給明年今天的自己，一頁以內。想用語音也可以。
+T:Write a letter to yourself on this day next year, one page at most. A voice note is fine.
+=2027-04-17|B|occult|drop|把能量畫出來|Drawing What You Feel|M
+a:冥想十分鐘，注意身體哪裡暖、哪裡緊。用顏色和線條畫在人形輪廓上，再請霖蘅指出她看到的不同。
+A:Meditate for ten minutes, noticing where the body is warm or tight. Map it in colour on a body outline, then ask Rainne what she sees differently.
+e:There's a warm, slow feeling around my hands.
+t:寫一頁：哪些是身體的感覺、哪些是你給它的意思。
+T:One page separating bodily sensation from the meaning you gave it.
+=2027-04-22|R|nature|globe|地球日與天琴座流星雨|Earth Day and the Lyrids|S
+a:白天做一件對附近環境有用的小事，十五分鐘就好。晚上如果沒雲，往東北邊的天空看一會。
+A:Do one useful thing for your neighbourhood for fifteen minutes. If it's clear tonight, watch the north-eastern sky for a while.
+e:I picked up some litter on the way home.
+t:用英文寫五句今天的紀錄，過去式。
+T:Five sentences about today in the past tense.
+=2027-04-24|W|chaos|refresh|借一天別人的眼睛|Borrowing a Worldview|C
+a:選一種和你不同的看世界的方式，例如「萬物都有名字」，一整個下午照著它過。晚上和霖蘅把它放下來：說出三件只屬於現實的事，再回到自己。
+A:Choose a way of seeing that isn't yours, such as "everything has a name", and live by it for an afternoon. In the evening put it down with Rainne: name three plain facts, then come back to yourself.
+e:For one afternoon, I treated every object as if it had a name.
+t:寫一篇實驗報告：假設、過程、發現、你怎麼結束它。
+T:Write it up as an experiment: premise, process, findings, and how you ended it.
+=2027-04-28|R|english|ear|聽寫一分鐘|One Minute of Dictation|M
+a:選一段有字幕的一分鐘英文，先不看字幕聽三次、寫下來，再對答案。
+A:Choose one minute of English with captions. Listen three times without them and write it down, then check.
+e:I heard "gonna", but the caption says "going to".
+t:標出聽錯的地方，分成「不認識的字」和「認識但聽不出來」兩類，各練三句。
+T:Sort your misses into "new words" and "words I know but didn't hear", and practise three of each.
+=2027-04-30~2027-05-01|B|craft|flower|五朔節：彩帶和篝火|Beltane: Ribbons and Fire|M
+a:五朔節前夕在蘇格蘭和愛爾蘭有點篝火的傳統，英格蘭的村子則跳彩帶舞。和霖蘅在島上綁一根彩帶柱，每條彩帶代表一件想加溫的事。現實裡不生火，用一盞燈代替。
+A:Beltane Eve has bonfire traditions in Scotland and Ireland; English villages dance round a maypole. Put up a ribbon pole on the island with Rainne, one ribbon for each thing you'd like to warm up. In reality, use a lamp rather than a fire.
+e:We wound the ribbons until the colours crossed.
+t:介紹五朔節的兩種地方習俗，標出來源，再設計你們自己的版本。
+T:Introduce two regional customs with sources, then design your own version.
+=2027-05-05~2027-05-06|W|shift|star|寶瓶座流星雨下的劇本|A Script Under the Eta Aquariids|C
+a:用兩個晚上寫一份比一月更完整的劇本：五種感官、一個衝突、一個回來的暗號。第二晚照著它做二十分鐘的想像，之後喝水、摸一摸真的東西。
+A:Over two evenings write a fuller script than January's: five senses, one conflict, one signal for coming back. On the second night follow it for twenty minutes, then drink some water and touch something real.
+e:The air tasted of salt and iron.
+t:交出劇本和反思：這次比一月清楚的地方，還有這種練習的好處和風險。
+T:Hand in the script with a reflection on what's clearer than January, plus the benefits and risks of the practice.
+=2027-05-08|R|art|scale|印章與重複|Stamps and Repetition|M
+a:用橡皮擦或馬鈴薯刻一個簡單的圖案，印滿一張紙。試試看錯位、轉向和疊色。
+A:Carve a simple shape from an eraser or potato and fill a sheet. Try offset rows, rotation and overlapping colours.
+e:The mistake in the third row turned out to be the best part.
+t:做一張可以無縫重複的花紋，想拿去當作品包裝也可以。
+T:Make one seamless pattern. You could use it for your packaging.
+=2027-05-12|W|tulpa|image|兩個人的眼睛|Two Pairs of Eyes|C
+a:在島上選一個地方，你和霖蘅各自用五分鐘記住它，分開描述，再對照。不一樣的地方先留著，不急著統一。
+A:Pick one place on the island. You and Rainne each take five minutes to memorise it, describe it separately, then compare. Leave the differences as they are.
+e:You noticed the sound first; I noticed the colour.
+t:把兩份描述並排寫成一頁，再寫三個由差異長出來的問題。
+T:Set the two descriptions side by side, then write three questions that grow out of the differences.
+=2027-05-15|R|media|comic|讀一本漫畫的分鏡|Reading a Comic's Panels|M
+a:選一話喜歡的漫畫，只看格子不看台詞：哪一頁的格子最少？為什麼在那裡慢下來？
+A:Choose a chapter you like and read the panels, not the words. Which page has the fewest? Why does it slow down there?
+e:The artist gives the silence a whole page.
+t:把今天的一件小事畫成四格，其中一格沒有任何字。
+T:Draw a small moment from today in four panels, one of them wordless.
+=2027-05-19|R|write|feather|用三種語氣寫同一件事|One Scene, Three Voices|C
+a:同一個場景寫三次：給朋友的訊息、正式的信、小說的旁白。每一版五十字左右。
+A:Write one scene three times: a text to a friend, a formal letter, and a novel's narrator. About fifty words each.
+e:I regret to inform you that the cake did not survive the journey.
+t:整理三個版本，用英文說明你換了哪些字、為什麼。
+T:Present the three versions and explain in English which words you changed and why.
+=2027-05-20|B|occult|moon|滿月：水晶與影子|Full Moon: Crystals and Shadows|S
+a:把手邊的石頭或水晶放在燈下，看影子的形狀。和霖蘅輪流說「它像……」。
+A:Put a stone or crystal under a lamp and look at its shadow. Take turns with Rainne: "It looks like…".
+e:Its shadow looks like a sleeping fox.
+t:畫下三個影子，選一個查它是什麼礦物。
+T:Draw three shadows and look up what mineral one of the stones is.
+=2027-05-22~2027-05-23|B|chaos|companion|做一個小幫手|Making a Small Servitor|C
+a:設計一個只做一件事的小幫手，例如提醒你收筆刷。寫清楚名字、長相、工作、什麼時候休息、怎麼結束。它是一個工具，和霖蘅不一樣；她來幫你檢查這一點。
+A:Design a helper with one job, such as reminding you to put your brushes away. Write its name, look, task, resting time and how it ends. It is a tool, not a person like Rainne, and she checks that part with you.
+e:Its only job is to notice when I'm done.
+t:完成一頁規格書，試用三天，寫下有用和沒用的地方。
+T:Complete a one-page spec, try it for three days, and note what helped and what didn't.
+=2027-05-26|R|myth|globe|一個故事的旅行|How a Story Travels|C
+a:選一個出現在好幾個地方的故事，例如灰姑娘型的故事。找出三個版本，記下國家和大約的年代。
+A:Choose a story found in many places, such as the Cinderella type. Find three versions and note the country and rough date of each.
+e:In this version, the shoe is made of gold, not glass.
+t:寫一篇比較：什麼留下來了、什麼換掉了、你猜為什麼。至少三個來源。
+T:Write a comparison: what stayed, what changed, and why you think so. At least three sources.
+=2027-05-29|W|english|chat|全英文的下午茶|Tea in English Only|C
+a:三十分鐘只說英文，霖蘅當主人。話題有三個：天氣以外的今天、一個意見、一個假設。卡住就用別的字繞過去。
+A:Thirty minutes in English only, with Rainne as host. Three topics: your day without the weather, an opinion, and an "if". When you're stuck, go around the word.
+e:If I could keep one hour of today, it would be this one.
+t:寫下五個當時說不出來的字，查好之後用它們重講一次同一段話。
+T:List five words you couldn't find, look them up, and retell the same part with them.
+=2027-06-02|R|occult|cards|十張牌的長牌陣|The Ten-Card Spread|C
+a:為自己的一個題目排一次凱爾特十字。先寫下問題，再排牌，最後才翻書。不問生死、病情和別人的隱私。
+A:Lay a Celtic Cross for a question of your own. Write the question first, lay the cards, and open the book last. Nothing about death, illness, or other people's private lives.
+e:The card in the centre isn't an answer; it's where the question starts.
+t:寫一份完整解讀，再補一段：換一種看法，同一排牌會說什麼？
+T:A full reading, plus a paragraph giving a second, different interpretation of the same cards.
+=2027-06-05|B|art|shirt|設計一套島上的夏裝|A Summer Outfit for the Island|C
+a:替自己和霖蘅各設計一套夏天的衣服。先問她要口袋還是要帽子，再開始畫。
+A:Design a summer outfit for each of you. Ask Rainne whether she'd rather have pockets or a hat before you draw.
+e:She'd like deep pockets and nothing around her neck.
+t:完成兩張設計圖，用英文標出布料、顏色和細節，至少十二個標註。
+T:Two design sheets labelled in English: fabric, colour and details, twelve labels or more.
+=2027-06-09|B|holiday|leaf|端午：香包和龍舟的故事|Dragon Boat Festival: Scent and Story|S
+a:做一個小香包，或只是把喜歡的茶葉包起來。和霖蘅講一個和今天有關的故事，講完互相問一個問題。
+A:Make a small scent bag, or simply wrap some tea you like. Tell Rainne a story connected to today, then ask each other one question.
+e:People hang mugwort by the door for good luck.
+t:用英文向外國朋友介紹端午節，六句。
+T:Introduce the festival to a friend abroad in six English sentences.
+=2027-06-12~2027-06-13|W|tulpa|compass|小屋以外：畫出整座島|Beyond the Cottage: The Whole Island|C
+a:兩天的長途散步。第一天往湖的另一邊走，第二天由霖蘅帶路，你不問要去哪裡。每停一次，記一個聲音、一種質地。
+A:A two-day walk. On the first day go round the far side of the lake; on the second, Rainne leads and you don't ask where. At every stop, note one sound and one texture.
+e:I followed her without asking where we were going.
+t:完成島的地圖第二版，十個地點各寫一句，和一月的版本放在一起比較。
+T:Finish the second island map: ten places, one sentence each, compared with January's.
+=2027-06-16|R|write|book|期末前的讀書會|The Pre-Final Book Club|M
+a:把這半年寫的東西攤開，挑一篇最想改的，和霖蘅用問題來改：這一句在做什麼？拿掉會少什麼？
+A:Spread out what you've written this half-year and pick the piece you most want to revise. Edit with Rainne by asking: what is this sentence doing? What's lost without it?
+e:I cut the first paragraph, and the story finally started.
+t:交出修改前後的版本，寫三個修改的理由。
+T:Hand in the before and after with three reasons for your changes.
+=2027-06-19|W|shift|umbrella|轉移練習的倫理圓桌|A Round Table on Shifting Ethics|M
+a:和霖蘅在湖邊談四個題目：什麼時候適合練、什麼時候先不要練、劇本裡怎麼對待真實存在的人、怎麼照顧回來之後的自己。
+A:Talk through four topics with Rainne by the lake: when to practise, when not to, how to treat real people in a script, and how to look after yourself afterwards.
+e:It's meant to add to my life, not replace it.
+t:寫一份你自己的練習守則，五條以內。
+T:Write your own code of practice, five points at most.
+=2027-06-21|B|craft|sun|夏至：最長的白天|Midsummer: The Longest Day|S
+a:今天是一年裡白天最長的一天。傍晚找一個看得到天空的地方坐十五分鐘，和霖蘅各說一件這半年長大的事。
+A:The longest day of the year. Sit somewhere with a view of the sky for fifteen minutes at dusk, and each name one thing that grew this half-year.
+e:It was still light when we got home.
+t:整理一張「半年收成」，十個項目，大小都算。
+T:List your half-year harvest: ten items, big or small.
+=2027-06-26|B|exam|feather|期末第一天：筆試|Final Day 1: Written Paper|C
+a:意識伴侶學與沉浸式英文，九十分鐘，中間休息十分鐘。英文題請用英文回答。
+A:Tulpamancy and Immersive English, ninety minutes with a ten-minute break. Answer the English questions in English.
+e:Looking back over the last six months, …
+?這半年你和霖蘅的溝通有什麼改變？用兩個具體的片段說明，並寫出仍然不確定的地方。|How has communication with Rainne changed in six months? Use two specific moments, and say what is still uncertain.
+?比較兩種建立 Wonderland 的方法，哪一種適合你，為什麼？|Compare two ways of building a wonderland. Which suits you, and why?
+?Write a 150-word paragraph: "A place I can return to." Use at least two relative clauses.|Write a 150-word paragraph: "A place I can return to." Use at least two relative clauses.
+?Rewrite in reported speech: "I'll wait by the lake until you finish," she said.|Rewrite in reported speech: "I'll wait by the lake until you finish," she said.
+t:挑一題寫第二版，讓論點更清楚。
+T:Write a second version of one answer with a clearer argument.
+=2027-06-27|W|exam|bubble|期末第二天：島上口試|Final Day 2: Oral in Wonderland|C
+a:三段：兩分鐘的準備題、三分鐘的討論、一分鐘的即興。霖蘅會追問，這是正式口試會有的樣子。
+A:Three parts: a two-minute prepared talk, a three-minute discussion and one minute off the cuff. Rainne will ask follow-ups, as real examiners do.
+e:That's a fair point, but I see it slightly differently.
+?Describe a skill you built this year. You have one minute to prepare and two to speak.|Describe a skill you built this year. You have one minute to prepare and two to speak.
+?Discuss: is it better to finish a small thing or to start a big one?|Discuss: is it better to finish a small thing or to start a big one?
+?用一分鐘向完全不懂的人解釋混沌魔法。|In one minute, explain chaos magic to someone who has never heard of it.
+?即興：從小屋裡選一樣東西，說它的故事。|Off the cuff: choose an object in the cottage and tell its story.
+t:替自己的口試寫講評：流暢、用字、文法、發音各一句。
+T:Write your own examiner's notes: one line each on fluency, vocabulary, grammar and pronunciation.
+=2027-06-28|B|exam|wand|期末第三天：實作|Final Day 3: Practical|C
+a:自己設計一個十五分鐘的小儀式，裡面要有占卜、符號、香草、光、冥想其中三樣，並且有清楚的開始和結束。
+A:Design a fifteen-minute ritual using three of divination, sigils, herbs, light and meditation, with a clear opening and closing.
+e:To close, I put out the light and wash my hands.
+?寫出流程和每一步的用意。|Write the order of steps and the purpose of each.
+?標出哪些來自既有傳統（附來源）、哪些是你自己設計的。|Mark which parts come from existing traditions, with sources, and which are your own.
+?寫下兩個安全考量。|Name two safety considerations.
+?做完之後，實際發生了什麼？和預期有什麼不同？|What actually happened? How did it differ from what you expected?
+t:把流程整理成別人也能照著做的一頁說明。
+T:Turn it into a one-page guide someone else could follow.
+=2027-06-29|R|exam|scroll|期末第四天：小論文|Final Day 4: Research Essay|C
+a:神話、歷史、混沌魔法、現實轉移四選一，寫一篇八百字的小論文。可以翻書、可以查資料，要寫來源。
+A:Choose Mythology, History, Chaos Magic or Reality Shifting and write an 800-character essay. Open book, sources required.
+e:This essay argues that…
+?同一位神明在不同時代的形象怎麼改變？選一位，用三個時期說明。|How has the image of one deity changed over time? Use three periods.
+?混沌魔法為什麼出現在二十世紀後期的英國？|Why did chaos magic appear in late twentieth-century Britain?
+?「現實轉移」和更早的想像練習、清醒夢有什麼關係？哪些說法缺少證據？|How does "reality shifting" relate to earlier imaginative practice and lucid dreaming? Which claims lack evidence?
+t:依照三個標準修改：主張清楚、證據夠、出處完整。
+T:Revise against three standards: a clear claim, enough evidence, complete sources.
+=2027-06-30|B|exam|crown|期末第五天：成果展與結業式|Final Day 5: Showcase and Closing|C
+a:挑半年裡的五件作品，在小屋辦展覽，替每件寫一句中英文說明。晚上湖邊點起燈，霖蘅頒給你一張證書，你也頒一張給她。
+A:Choose five pieces from the half-year and hang them in the cottage, each with a line in both languages. In the evening, with the lake lit up, Rainne gives you a certificate, and you give one to her.
+e:This is what six months look like.
+?五件作品各一句說明，中英文都寫。|A label for each of the five pieces, in both languages.
+?哪一件最能代表這半年？為什麼？|Which piece stands for these six months, and why?
+?下半年你想和霖蘅一起學什麼？|What would you like to learn with Rainne in the second half of the year?
+t:寫一張給霖蘅的證書，寫明她做到了什麼。
+T:Write Rainne a certificate that says exactly what she achieved.

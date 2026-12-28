@@ -46,6 +46,8 @@ object TryBook {
     class Item(val id: String, val icon: String, val title: String, val how: String, val route: String)
     val all = listOf(
         Item("feel", "sparkle", "整體順不順", "首頁上下滑、打開三個 App、再回來。有沒有卡一下？", "home"),
+        Item("rooms", "desk", "辦公室和教室", "打開工作室，打卡上班，看燈有沒有亮。晚上再看一次窗外。", "atelier"),
+        Item("back", "back", "返回只剩下面那顆", "進幾個 App 再出來。會不會一直去按左上角？", "settings"),
         Item("hold", "book", "長按查字", "課文裡長按一個英文字。要跳出字典，按著拖不會亂跑。", "academy"),
         Item("voice", "sound", "單字的真人發音", "連著網路查 lighthouse，按喇叭。是真人的聲音嗎？", "vocab"),
         Item("youtube", "play", "上課影片能不能播", "打開一節課，影片在 Lifa 裡播。有沒有廣告？會不會說不能播？", "academy"),
