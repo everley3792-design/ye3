@@ -417,3 +417,93 @@ e:Judge a source by author, date, audience, evidence and reception. Paraphrase w
 ??避免不小心抄襲的方法？|合上書，用自己的話寫|複製後改幾個字|不引用|0|先理解再寫。
 ???AI 給你一筆很完美的書目，下一步？|自己找到原文確認存在|直接用|改作者名字|0|可能是編的。
 %12|outline|比較論文大綱|Comparative Essay Outline|選《科學怪人》《大亨小傳》《馬克白》其中兩部（或一部加上你自己選的作品），寫出共同的問題、論點、三個交替比較的點、每點兩邊各一句引文。|問題兩邊都能回答;論點有差別;引文準確有頁碼;連接詞正確
+##修辭|Rhetoric
+=說服怎麼運作：人、理、情|Ethos, Logos, Pathos
+分析一篇演講，先畫出情境：誰、對誰、什麼時候、想讓他們做什麼。情境決定了所有選擇。
+亞里斯多德的三個工具：ethos 是說話的人值不值得信，logos 是理由和證據，pathos 是情感。不要只貼標籤，要說「怎麼做」：He uses pathos ✗；He names each child by age, so the statistic becomes a face ✓。
+梭傑娜・特魯斯 1851 年在俄亥俄的演講，用自己的手臂和勞動回答「女人太柔弱」的說法。要注意版本：現在最有名、反覆問 “Ain’t I a woman?” 的版本，是十二年後別人寫的，還替她加上南方口音，而她是紐約長大、說荷蘭語的人。最早的報紙紀錄裡沒有那句。
+所以修辭分析也包括問：這段話是誰記下來的？
+e:Map the situation, then show how each choice works on that audience. Truth’s famous refrain was added by another writer.
+*修辭情境|rhetorical situation
+*人格訴求|ethos
+*情感訴求|pathos
+!找一段三十秒的廣告，寫出誰、對誰、想讓他做什麼。
+?logos 是指？|理由和證據|音樂|外表|0|邏輯訴求。
+?修辭分析第一步？|弄清楚情境|數形容詞|查作者生日|0|誰對誰。
+??哪一句不是只貼標籤？|She lists her own labour, so the insult collapses.|She uses pathos.|It is persuasive.|0|說明怎麼運作。
+???特魯斯演講的版本問題提醒我們？|留意誰記錄、怎麼改寫|演講都是假的|不能引用演講|0|來源。
+=綜合題：讓資料互相說話|The Synthesis Essay
+綜合題給你六七份資料，要你寫自己的論點。常見的錯，是一段介紹一份資料，像在點名。資料是來幫你說話的，不是你去幫它們排隊。
+做法：先寫下自己的立場；把資料分成支持、反對、複雜化三堆；每段一個理由，用兩份資料互相對話。句型：While Source B counts the cost, Source E asks who pays it.
+圖表也是資料。看標題、單位、年份、誰做的，再說它顯示什麼，最後說它沒顯示什麼。
+引用時標（Source B）就好。至少三份，但比起數量，評分的人更在意你有沒有讓它們彼此碰面。
+e:Do not queue your sources; make them talk to each other. State what a chart shows, and what it leaves out.
+*綜合|synthesis
+*複雜化|complicate
+*資料對話|sources in conversation
+!拿兩則說法不同的新聞，寫一句讓它們對話的句子。
+?綜合題最常見的錯？|一段介紹一份資料|用太多自己的想法|太早寫完|0|變成點名。
+?看圖表先看？|標題、單位、年份|顏色|字型|0|基本資訊。
+??哪一句讓資料對話？|While Source B counts the cost, Source E asks who pays it.|Source B is about cost.|Source E is a chart.|0|兩份資料放進一個想法。
+???「複雜化」的資料最好用在？|讓論點變得更精確|刪掉|開頭第一句|0|承認限制後調整。
+&用一段英文，讓兩份虛構資料對話。題目：學校應不應該晚一點上課？A 說青少年睡眠增加 40 分鐘；C 說接送時間讓低收入家庭更難安排。|A later bell clearly helps students: Source A reports forty extra minutes of sleep. Yet Source C reminds us that a schedule is also a bus route and a parent’s shift, and that families with the least flexibility would carry the cost. The strongest plan, then, moves the bell and the buses together. A school that wakes up later should not leave anyone waiting at the stop.|兩份資料都用到;在同一個想法裡相遇;立場明確;處理限制
+##寫作考試|The exam essays
+=文學論點：自己選作品|The Literary Argument
+有一種題目不給文本，只給主題，例如「一個角色在兩個世界之間拉扯」，要你選一部作品來寫。準備的方法：熟讀三部，每部準備一張卡：三個場景、五個短引文、兩個主題、一個結尾的解釋。
+選作品不要選最偉大的，選你記得細節的。《大亨小傳》《科學怪人》《馬克白》這學期都讀過，夠用了。
+寫的時候不用交代全部劇情，讀者假設看過。直接說：In Frankenstein, the creature lives between language and rejection.
+高分的文章多一層：把作品放進更大的問題（歷史、倫理、自己時代），或看出作品裡互相拉扯的地方，再把它說清楚。
+e:Prepare three books as cards of scenes, lines and themes. Choose the one whose details you own, not the one with the grandest name.
+*文學論點|literary argument
+*細節記憶|command of detail
+*張力|tension
+!替一部作品做一張卡：三場景、五短引文、兩主題。
+?選作品最重要的是？|自己記得細節|最有名|最短|0|證據要具體。
+?需要交代全部劇情嗎？|不用|要|只要結局|0|讀者看過。
+??高分文章多的那一層？|放進更大的問題或處理張力|更多形容詞|更長的引文|0|思想的複雜度。
+???“The creature lives between language and rejection.” 適合當作？|論點的核心|劇情摘要|參考書目|0|指出張力。
+=四種題目，四種心跳|Pacing Four Tasks
+把一次完整的模擬當成四段心跳。選擇題 55 題 60 分鐘，一題大約一分鐘，不會的先圈，回頭看。三篇寫作共 120 分鐘，每篇 40 分鐘，第一篇寫太久，第三篇就沒了。
+（制度會調整，每年秋天看一次官方的考試說明。）
+每篇寫作的檢查點：第 10 分鐘有論點，第 35 分鐘開始收尾。用手錶，不用感覺。
+累的時候先寫主題句，再回去填。空白的段落比不漂亮的段落扣更多。
+考前一週不要讀新書。翻自己的卡、念自己的舊文章、睡飽。寫作是體力活。
+e:One minute a question, forty an essay, a thesis by minute ten. In the last week reread yourself, not new books.
+*時間分配|pacing
+*檢查點|checkpoint
+*模擬|mock exam
+!把 120 分鐘三篇寫作畫成時間軸，標出檢查點。
+?三篇各 40 分鐘，最怕？|第一篇寫太久|用藍筆|字太大|0|會壓縮後面。
+?每篇第幾分鐘前應該有論點？|10|30|40|0|早一點定方向。
+??時間不夠時先寫？|主題句|結論的名言|標題|0|保住骨架。
+???考前一週最有幫助的是？|重讀自己的卡和文章並睡飽|讀三本新書|熬夜寫五篇|0|整理勝過新增。
+##收尾|Closing the year
+=作品集：選，而不是全部|Building a Portfolio
+作品集不是資料夾。從這學期選四件：一件最強的、一件改最多的、一件冒險的、一件你想再改的。每件寫三句說明：想做到什麼、改了什麼、學到什麼。
+改稿紀錄很珍貴。把第一版和最後一版的同一段放在一起，圈出三個改變，說出理由。看得到思考，比看得到完美更有說服力。
+前面放一封信給讀者，一頁。不要道歉，不要自誇，說說你在意什麼問題，這四件怎麼繞著它走。
+這也可以直接拿去申請學校或給客戶看。選件的眼光，就是專業。
+e:Choose four: strongest, most revised, riskiest, unfinished. Show a paragraph changing, and introduce it without apology.
+*作品集|portfolio
+*選件|selection
+*反思|reflection
+!現在就選出你的四件，各寫一句。
+?作品集建議選幾件？|四件|全部|一件|0|選擇才有觀點。
+?改稿紀錄的價值？|看得到思考過程|證明第一版很差|湊頁數|0|過程。
+??給讀者的信應該避免？|道歉和自誇|說出在意的問題|介紹作品的關係|0|語氣。
+???放進「冒險的一件」的理由？|展現成長和嘗試的範圍|它最完美|它最短|0|不同面向。
+=總複習：一個學期的十句話|Ten Sentences to Keep
+一，論點要有人可以不同意。二，用現在式談文本。三，引一句，寫三句。四，動詞比形容詞有力。五，先讓步，再反駁。
+六，形式一定在幫忙說意義。七，敘述者不說的，也是證據。八，兩個文本要回答同一個問題。九，每筆出處自己確認過。十，念出來，跌倒的地方就改。
+期末考前，把每一句配一個自己寫過的例子。沒有例子的那一句，就是今天要複習的。
+最後選一句這學期讀過的英文，背起來。以後在不認識的地方，它會陪你走一段路。
+e:Match each of the ten sentences with an example of your own. Whichever has none is what you revise today. Then learn one line by heart.
+*總結|synthesis of skills
+*自我檢核|self-check
+*背誦|learning by heart
+!替十句話各找一個自己的例子，圈出缺的。
+?談文本用什麼時態？|現在式|過去式|未來式|0|文學現在式。
+?哪一個動詞最有力？|exposes|shows a lot|is|0|具體。
+??「形式在幫忙說意義」的例子是？|短行讓失去顯得很快|詩有八行|作者是男的|0|Frost。
+???複習時最有效率的是？|找出自己沒有例子的那一項|全部重讀|抄筆記|0|補缺口。
+%15|draft|限時寫作二：綜合或文學論點|Timed Essay 2|選「學校應不應該晚一點上課」綜合題（用課上兩份資料再找一份），或「一個角色在兩個世界之間」文學論點，計時四十分鐘。|第十分鐘前有論點;資料互相對話或細節準確;處理反方;在時間內收尾
