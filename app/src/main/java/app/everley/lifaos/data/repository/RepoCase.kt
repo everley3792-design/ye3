@@ -68,8 +68,8 @@ suspend fun LifaRepository.shop(d: LocalDate = TimeUtil.today()): Shop {
 }
 private fun LocalDate.lengthOfMonth(): Int = java.time.YearMonth.from(this).lengthOfMonth()
 
-/** 決算日：每個月最後一個星期五 */
-fun closeDay(d: LocalDate): Boolean = d.dayOfWeek.value == 5 && d.plusDays(7).monthValue != d.monthValue
+/** 月結日：每個月最後一個工作天 */
+fun closeDay(d: LocalDate): Boolean = Of.monthEnd(d) == d
 
 /** 內容行事曆（kind st_plan）：at 哪天幾點、title 主題、body 文案、tag 平台（逗號）、state 空白或 done、data：kind tags */
 const val PLANPOST = "st_plan"
@@ -96,6 +96,7 @@ internal suspend fun LifaRepository.workToday(d: LocalDate): List<DayItem> {
     dao.getKind(PLANPOST).filter { TimeUtil.dateOf(it.at) == d }.forEach { r -> out += DayItem("pp:${r.id}", DayKind.STUDIO, r.id, "feather", "發文：${r.title}", r.tag.replace(",", "、"), at = TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalTime(), done = r.state == "done", act = if (r.state == "done") "" else "看看", route = "atelier/plan") }
     val wait = dao.getKind(St.POST).filter { it.d("plan").isNotBlank() && it.num <= 0 && TimeUtil.dateOf(it.at)?.let { x -> ChronoUnit.DAYS.between(x, d) in 2..6 } == true }; if (wait.isNotEmpty()) out += DayItem("pd:$d", DayKind.STUDIO, "", "chart", "填 ${wait.size} 則貼文的數字", wait.first().title, act = "填", route = "atelier/post")
     if (closeDay(d)) { val ok = dao.getById("sr_m_${d.withDayOfMonth(1)}") != null; out += DayItem("cl:$d", DayKind.STUDIO, "", "scroll", "這個月的決算", "三題，寫一句就好", done = ok, act = if (ok) "" else "打開", route = "atelier/review:m") }
+    if (closeDay(d)) { val ok = dao.getById("pay_${d.toString().take(7)}") != null; out += DayItem("py:$d", DayKind.STUDIO, "", "wallet", "發這個月的薪資單", "公司留的、存的、你可以花的", done = ok, act = if (ok) "" else "打開", route = "atelier/pay") }
     val m = dao.getById(MAIN30); if (m != null && m.state == "on" && m.data.values.none { it == d.toString() } && d.dayOfWeek.value < 6) thirtyNext(m)?.let { s -> out += DayItem("m30:${s.n}", DayKind.STUDIO, "${s.n}", "flag", s.zh, "主線第 ${s.n} 件・約 ${s.min} 分", act = "看看", route = "guild/main30") }
     return out
 }

@@ -45,42 +45,15 @@ import kotlinx.coroutines.launch
 
 private fun nt(v: Double): String = "NT$" + "%,d".format(Math.round(v))
 
-/** 工作室：今天、發售、試算、數據、檢討。 */
+/** 工作室：今天、案件、製作、售設、發售、經營、貼文、公司。 */
 @Composable
 fun AtelierScreen(scope: AppScope) {
     val first = scope.sub.substringBefore(":"); val old = mapOf("calc" to ("shop" to "calc"), "review" to ("shop" to "review"), "post" to ("plan" to "post"), "reply" to ("plan" to "reply"))
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(old[first]?.first ?: first.takeIf { it in setOf("case", "sell", "launch", "shop", "plan") } ?: "day") }; var seg by rememberSaveable(scope.sub, tab) { mutableStateOf(old[first]?.takeIf { it.first == tab }?.second ?: "") }
-    val row: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("day", "今天", "sun"), ChipOption("case", "案件", "pin"), ChipOption("sell", "售設", "seal"), ChipOption("launch", "發售", "flag"), ChipOption("shop", "經營", "chart"), ChipOption("plan", "貼文", "feather")), tab, { tab = it }) }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(old[first]?.first ?: first.takeIf { it in setOf("case", "make", "office", "sell", "launch", "shop", "plan") } ?: if (first in setOf("doc", "asset", "file", "pay", "quarter", "card")) "office" else "day") }; var seg by rememberSaveable(scope.sub, tab) { mutableStateOf(old[first]?.takeIf { it.first == tab }?.second ?: "") }
+    val row: @Composable () -> Unit = { ChoiceChipRow(listOf(ChipOption("day", "今天", "sun"), ChipOption("case", "案件", "pin"), ChipOption("make", "製作", "brush"), ChipOption("sell", "售設", "seal"), ChipOption("launch", "發售", "flag"), ChipOption("shop", "經營", "chart"), ChipOption("plan", "貼文", "feather"), ChipOption("office", "公司", "home")), tab, { tab = it }) }
     val tabs: @Composable () -> Unit = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { row(); when (tab) { "shop" -> SegTabs(listOf(ChipOption("", "這個月"), ChipOption("calc", "試算"), ChipOption("review", "檢討")), seg, { seg = it }); "plan" -> SegTabs(listOf(ChipOption("", "行事曆"), ChipOption("post", "數據"), ChipOption("reply", "待回")), seg, { seg = it }) } } }
-    when (tab) { "case" -> CaseTab(scope, tabs); "sell" -> SellTab(scope, tabs); "launch" -> LaunchTab(scope, tabs); "shop" -> when (seg) { "calc" -> CalcTab(scope.vm, tabs); "review" -> ReviewTab(scope.vm, tabs, scope.sub.endsWith(":m")); else -> ShopTab(scope, tabs) }; "plan" -> if (seg == "reply") ReplyTab(scope, tabs) else if (seg == "post") PostTab(scope.vm, { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { tabs(); SocialTop(scope) } }) else PlanTab(scope, tabs); else -> DayTab(scope, tabs) }
-}
-
-@Composable
-private fun DayTab(scope: AppScope, tabs: @Composable () -> Unit) {
-    val vm = scope.vm; val p = LifaTheme.colors; val d = TimeUtil.today(); val prefs by vm.prefs.collectAsStateWithLifecycle(); val days = vm.recs(St.DAY); val day = days.firstOrNull { it.id == "std_$d" } ?: RecordEntity("std_$d", St.DAY, at = TimeUtil.nowIso()); val on = day.d("on").isNotBlank(); val now = rememberNow(on, 15_000); val mode = St.mode(prefs.energy)
-    val yest = days.filter { it.id != day.id && it.d("next").isNotBlank() }.maxByOrNull { it.at }; var close by remember { mutableStateOf(false) }; val launches = vm.recs(St.LAUNCH).filter { it.state != "over" }
-    val min = day.num + if (on) TimeUtil.parse(day.d("on"))?.let { (now - it.toEpochMilli()) / 60_000.0 }?.coerceAtLeast(0.0) ?: 0.0 else 0.0
-    ScreenList {
-        item(key = "tabs") { tabs() }
-        item(key = "mode") { LifaCard(accent = hexColor(mode.color)) { Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(mode.icon, null, size = 38.dp); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(mode.zh, style = MaterialTheme.typography.titleLarge, color = p.ink); Text(mode.say, style = MaterialTheme.typography.bodyMedium, color = p.ink2) } }
-            SegTabs(app.everley.lifaos.data.preferences.EnergyMode.entries.map { ChipOption(it.name, St.mode(it).zh, St.mode(it).icon) }, prefs.energy.name, { k -> vm.setEnergy(app.everley.lifaos.data.preferences.EnergyMode.valueOf(k)) }, Modifier.padding(top = 12.dp)) } }
-        item(key = "work") { LifaCard {
-            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(if (on) "開工中" else if (min > 0) "今天" else "還沒開工", style = MaterialTheme.typography.labelLarge, color = p.ink2); BigNumber("${(min / 60).toInt()} 小時 ${(min % 60).toInt()} 分") }
-                NookButton(if (on) "收工" else if (min > 0) "再開工" else "開工", { if (on) close = true else vm.exec { stStart(mode.key) }.also { SoundFx.play(Cue.CLOCK) } }, kind = if (on) ButtonKind.SAKURA else ButtonKind.LEAF, icon = if (on) "moon" else "play", big = true) }
-            if (min >= 360) Text("已經滿六小時，今天的份做完了，可以收工。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
-        } }
-        item(key = "three") { val f = St.focus(d); val n = if (mode == St.Mode.LOW) 1 else 3
-            LifaCard(accent = p.star) {
-                Text(f?.let { "今天的重心：${it.first}" } ?: "週末，不排工作", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint(f?.second ?: "想畫自己的東西就畫，不想就休息。"); if (yest != null && day.d("k1").isBlank()) NookButton("用上次收工寫的：${yest.d("next").take(16)}", { vm.save(day.with("k1" to yest.d("next"))) }, Modifier.padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "back", small = true)
-                (1..n).forEach { i -> val done = day.d("d$i") == "1"; var t by remember(day.d("k$i")) { mutableStateOf(day.d("k$i")) }
-                    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) { IconCircleButton(if (done) "check" else "plus", if (done) "取消完成" else "做完了", { if (t.isNotBlank()) { vm.save(day.with("k$i" to t.trim(), "d$i" to if (done) "" else "1")); if (!done) { vm.act(t.trim(), "check") { practiceSkill("sk_art", 10) } } } }, size = 44.dp, background = if (done) p.leaf else p.surface2, tint = if (done) Color.White else p.ink2); Spacer(Modifier.width(10.dp))
-                        TeaField(t, { t = it.take(60) }, listOf("最重要的一件", "第二件", "第三件")[i - 1], Modifier.weight(1f), background = p.surface2); if (t != day.d("k$i")) { Spacer(Modifier.width(6.dp)); IconCircleButton("check", "記下來", { vm.save(day.with("k$i" to t.trim())) }, size = 44.dp, background = p.mix(p.star, 0.5f)) } } }
-            } }
-        if (launches.isNotEmpty()) { item(key = "lh") { SectionHeader("正在準備的發售") }; launches.forEach { l -> item(key = l.id) { val st = steps(l); val nx = st.withIndex().firstOrNull { l.d("s${it.index}") != "1" }; ListRow(l.title, subtitle = nx?.value?.let { "${it.at.monthValue}/${it.at.dayOfMonth} ${it.zh}" } ?: "全部做完了", icon = "flag", onClick = { scope.open("atelier/launch") }) } } }
-        item(key = "links") { SectionHeader("工具") }
-        listOf(listOf("museum", "物種博物館", "每一隻現在住在誰家", "seal"), listOf("batch", "設計與委託批次", "商品庫：每一隻的狀態、價格、買家", "grid"), listOf("bounty", "委託單", "案件、訂金、工時", "pin"), listOf("desk", "定價、句庫、貼文", "中英文範本，競標規則也在句庫", "desk"), listOf("clients", "客戶", "往來和喜好", "person"), listOf("income", "收入報表", "每個月、每個平台", "chart")).filter { app.everley.lifaos.ui.navigation.AppRegistry.get(it[0]) != null }.forEach { x -> item(key = "a${x[0]}") { ListRow(x[1], subtitle = x[2], icon = x[3], onClick = { scope.open(x[0]) }) } }
-    }
-    if (close) { var next by rememberSaveable { mutableStateOf("") }; TeaSheet({ close = false }) { Text("收工", style = MaterialTheme.typography.headlineSmall, color = p.ink); Hint("明天開工第一件做什麼？寫一句就好，明天會直接帶進去。", Modifier.padding(vertical = 8.dp)); TeaField(next, { next = it.take(60) }, "例如：第三隻的線稿", Modifier.fillMaxWidth()); NookButton("收工", { close = false; SoundFx.play(Cue.DAY_END); vm.act("工作室收工", "moon") { val m = stStop(next.trim()); practiceSkill("sk_art", (m / 20).toInt().coerceIn(2, 18)) } }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "moon", big = true) } }
+    var page by rememberSaveable(scope.sub) { mutableStateOf(if (first in setOf("doc", "asset", "file", "pay", "quarter", "card")) scope.sub else "") }
+    when (tab) { "case" -> CaseTab(scope, tabs); "make" -> MakeTab(scope, tabs, scope.sub.substringAfter(":", "")); "office" -> OfficePage(scope, tabs, page) { page = it }; "sell" -> SellTab(scope, tabs); "launch" -> LaunchTab(scope, tabs); "shop" -> when (seg) { "calc" -> CalcTab(scope.vm, tabs); "review" -> ReviewTab(scope.vm, tabs, scope.sub.endsWith(":m")); else -> ShopTab(scope, tabs) }; "plan" -> if (seg == "reply") ReplyTab(scope, tabs) else if (seg == "post") PostTab(scope.vm, { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { tabs(); SocialTop(scope) } }) else PlanTab(scope, tabs); else -> DayTab(scope, tabs) }
 }
 
 private fun steps(l: RecordEntity): List<St.Step> { val a = St.iso(l.at) ?: return emptyList(); val b = St.iso(l.until) ?: return emptyList(); return St.steps(a, b) }
@@ -94,7 +67,7 @@ private fun LaunchTab(scope: AppScope, tabs: @Composable () -> Unit) {
     app.everley.lifaos.ui.components.Thumb("排發售", "flag") { edit = fresh() }
     ScreenList {
         item(key = "tabs") { tabs() }
-        if (l.isEmpty()) item(key = "no") { EmptyState("一次發售從八天前的剪影預告開始，週三下午三點開標，24 小時後結標。日期都會幫你倒推好，每一步會出現在「今天」。", icon = "flag") }
+        if (l.isEmpty()) item(key = "no") { EmptyState("一次發售從八天前的剪影預告開始，週四下午三點開標，24 小時後結標。日期都會幫你倒推好，每一步會出現在「今天」。", icon = "flag") }
         l.forEach { x -> val st = steps(x); val mine = designs.filter { it.refId == x.refId && x.refId.isNotBlank() }; val done = st.indices.count { x.d("s$it") == "1" }; val a = St.iso(x.at); val b = St.iso(x.until)
             item(key = x.id) { LifaCard(accent = if (x.state == "over") null else p.star, onClick = { open = if (open == x.id) "" else x.id }) {
                 Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(x.title, style = MaterialTheme.typography.titleLarge, color = p.ink); Hint((a?.let { "開標 ${hm(it)}" } ?: "") + (b?.let { "・結標 ${hm(it)}" } ?: "")) }; IconCircleButton("edit", "編輯", { edit = x }, size = 40.dp, background = p.surface2) }

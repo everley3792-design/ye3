@@ -18,6 +18,11 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 19.1：上班
+- 打卡、晨會、三件事、收工日報；六個部門，每個只露出今天要處理的一件。
+- 同時最多三件，其他候補；用自己的紀錄算交期；草稿確認後的追加費用寫好給你。
+- 請假會自動重算交件日。文件櫃、素材庫、檔案室、薪資單、工作證、季報 PDF。
+
 ## 19.0：開學
 - 四門新課：博物學、神話學、放映課、遊戲課；一週五天、一天四節，週六早上是選修館。
 - 每一課有影片課，直接在裡面播，邊看邊記，中間停兩次問剛剛講了什麼。也能貼自己的連結開一門課。
@@ -129,7 +134,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24（versionName 19.0.0，資料庫版本 7） |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 19.1.0，資料庫版本 7） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |

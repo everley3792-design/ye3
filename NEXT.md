@@ -40,3 +40,11 @@
 - 作業交兩次：`HandIn(old = …)`，第一次 `round` 是 1，改完 `state` 是 `final`，舊的留在 `body1`、`back1`。
 - `GedPage.kt`：完整長度模擬考，一次存一筆 `ac_ged`，寫到一半會留著。
 - 測試：`Next190Test`（data 和 screens 要分開跑，兩個一起跑第二個畫面會是空的）。
+
+## 19.1 改了什麼（上班）
+- `Office.kt`（內容：部門、一週節奏、六步、職稱、擺設、文件範本、說法）＋ `RepoOffice.kt`（紀錄 `Of.*`）。
+- 工作室「今天」在 `OfficeTab.kt`：辦公室畫面、打卡、晨會（`standup` 會寫成 `meet_日期_0..2` 的待辦）、收工日報、請假（`leaveTake` 會推交件日）。
+- 「製作」和「公司」在 `CompanyTab.kt`；季報 PDF 在 `QuarterBook.kt`（不放買家名字，收入預設不放）。
+- 同時最多三件：`Of.line`。候補的旗標是 `of_step` 的 `wait`：1 候補、0 先做、空白照順序。
+- 上架日改成週四，`St.nextOpen` 找週四 15:00。月結日是每個月最後一個工作天（`Of.monthEnd`）。
+- 測試：`Next191Test`。

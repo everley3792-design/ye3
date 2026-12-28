@@ -2,6 +2,7 @@
 package app.everley.lifaos.ui.screens.studio
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -107,10 +108,18 @@ internal fun PlanTab(scope: AppScope, tabs: @Composable () -> Unit) {
             (0..1).forEach { w -> Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) { (0..6).forEach { i -> val x = ws.plusDays(w * 7L + i); val a = of(x); val f = a.firstOrNull()
                 Column(Modifier.weight(1f).height(62.dp).clip(RoundedCornerShape(14.dp)).background(if (x == d) p.mix(p.star, 0.4f) else if (f?.state == "done") p.mix(p.leaf, 0.4f) else p.surface2).clickable(onClickLabel = "${x.monthValue}/${x.dayOfMonth}") { if (f != null) open = f.id else if (x >= d) fresh(x) }.padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text("${x.dayOfMonth}", style = MaterialTheme.typography.labelLarge, color = if (x < d) p.ink3 else p.ink); if (f != null) LifaIcon(if (f.state == "done") "check" else icon(f.d("kind")), null, size = 22.dp, modifier = Modifier.padding(top = 4.dp)) } } } }
             Hint("一週三則就夠。發售前後的貼文會自己排進來。", Modifier.padding(top = 10.dp)) } }
+        item(key = "four") { var pick by remember { mutableStateOf(false) }; ListRow("一張圖做成四種貼文", subtitle = "預告、過程、完成、回顧，排進接下來的空位", icon = "image", onClick = { pick = true }); if (pick) FourSheet(vm, d) { pick = false } }
         val next = l.filter { it.state != "done" && (TimeUtil.dateOf(it.at) ?: d) >= d }; if (next.isNotEmpty()) { item(key = "nh") { SectionHeader("接下來") }; next.take(8).forEach { r -> item(key = r.id) { ListRow(r.title.ifBlank { "還沒寫" }, subtitle = "${TimeUtil.dateOf(r.at)?.let { "${it.monthValue}/${it.dayOfMonth}" }}・${r.tag.replace(",", "、")}" + if (r.body.isNotBlank()) "・寫好了" else "", icon = icon(r.d("kind")), onClick = { open = r.id }) } } }
         val done = l.filter { it.state == "done" }.reversed(); if (done.isNotEmpty()) { item(key = "dh") { SectionHeader("發過的") }; done.take(12).forEach { r -> item(key = r.id) { ListRow(r.title, subtitle = "${TimeUtil.friendly(r.at)}・${r.tag.replace(",", "、")}", icon = "check", onClick = { open = r.id }) } } }
     }
     l.firstOrNull { it.id == open }?.let { r -> PostSheet(vm, r) { open = "" } }
+}
+/** 選一件作品，四則貼文一次排好 */
+@Composable
+private fun FourSheet(vm: LifaViewModel, d: java.time.LocalDate, onClose: () -> Unit) {
+    val p = LifaTheme.colors; val l = (vm.recs(Rec.DESIGN).filter { it.state != "賣出" }.map { it to Adopt.name(it).ifBlank { "還沒取名" } } + vm.recs(Rec.ARTWORK).map { it to it.title.ifBlank { "無題" } }).sortedByDescending { it.first.updatedAt.ifBlank { it.first.at } }.take(24); var name by rememberSaveable { mutableStateOf("") }
+    TeaSheet(onClose) { Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) { Text("哪一件？", style = MaterialTheme.typography.headlineSmall, color = p.ink); l.chunked(4).forEach { row -> Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { (r, n) -> Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (name == n) p.mix(p.star, 0.45f) else p.surface2).clickable { name = n; SoundFx.play(Cue.TAP) }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { if (r.images.isNotEmpty()) Pic(r.images.first(), Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)), edge = 200) else Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) { LifaIcon("image", null, size = 30.dp) }; Text(n, style = MaterialTheme.typography.labelSmall, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) } }; repeat(4 - row.size) { Spacer(Modifier.weight(1f)) } } }
+        TeaField(name, { name = it.take(30) }, "或直接打名字", Modifier.fillMaxWidth().padding(top = 12.dp), background = p.surface2); NookButton("排四則", { vm.exec { val n = fourPosts(name.trim(), d.plusDays(1)); LifaMessenger.banner("排好 $n 則，點開可以改", "行銷部", "feather") }; SoundFx.play(Cue.STAMP); onClose() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "check", big = true, enabled = name.isNotBlank()) } }
 }
 private fun icon(k: String) = when (k) { "過程" -> "brush"; "成品" -> "palette"; "日常" -> "sun"; "委託" -> "seal"; "競標" -> "flag"; else -> "image" }
 

@@ -50,7 +50,7 @@ object St {
     }
     fun mode(e: EnergyMode): Mode = when (e.name) { "LOW" -> Mode.LOW; "SURGE" -> Mode.HIGH; else -> Mode.OK }
     /** 週一到週五各有重心 */
-    val focus = listOf("企劃與草稿" to "週會、想主題、剪影、草稿", "線稿" to "線稿、發過程圖、回詢問", "上色與開標" to "上色；15:00 開標", "完稿與結標" to "完稿、透明圖檔；15:00 結標", "圖鑑與收尾" to "圖鑑、交檔、記帳、週結")
+    val focus = app.everley.lifaos.data.content.Office.week.map { it.zh to it.say }
     fun focus(d: LocalDate): Pair<String, String>? = focus.getOrNull(d.dayOfWeek.value - 1)
 
     class Step(val at: LocalDateTime, val zh: String, val icon: String)
@@ -62,8 +62,8 @@ object St {
     ).sortedBy { it.at }
 
     fun iso(s: String): LocalDateTime? = runCatching { LocalDateTime.parse(s) }.getOrNull() ?: TimeUtil.parse(s)?.atZone(TimeUtil.zone)?.toLocalDateTime()
-    /** 下一個適合開標的週三下午三點，至少留八天預告。你的規則是起標後 24 小時結標，剛好週四同一時間，都在營業時段裡 */
-    fun nextOpen(from: LocalDate): LocalDateTime { var d = from.plusDays(9); while (d.dayOfWeek.value != 3) d = d.plusDays(1); return d.atTime(15, 0) }
+    /** 下一個適合開標的週四下午三點（上架日），至少留八天預告。起標後 24 小時結標，剛好是週五收帳日 */
+    fun nextOpen(from: LocalDate): LocalDateTime { var d = from.plusDays(9); while (d.dayOfWeek.value != 4) d = d.plusDays(1); return d.atTime(15, 0) }
     const val HOURS = 24L
 }
 
