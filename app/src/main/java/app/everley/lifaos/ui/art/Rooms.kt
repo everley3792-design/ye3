@@ -37,8 +37,10 @@ object Rooms {
     private fun season(m: Int) = when (m) { 12, 1, 2 -> "#BFDDF0"; 3, 4 -> "#F9C6CF"; 5, 6 -> "#BFE3B4"; 7, 8 -> "#A9DFE6"; else -> "#F4C48A" }
 
     /** [cards]：釘在牆上的案子，名字和顏色，最多三張 */
+    /** 牆上的小卡一行五個字，寫兩行；英文一行放得下九個字母 */
+    private fun two(n: String): Pair<String, String> { val k = if (n.all { it.code < 0x250 }) 9 else 5; val t = n.trim(); if (t.length <= k) return t to ""; val sp = t.take(k + 1).lastIndexOf(' ').takeIf { it > 2 } ?: k; val rest = t.drop(sp).trim(); return t.take(sp).trim() to (if (rest.length <= k) rest else rest.take(k - 1) + "…") }
     fun office(c: Context, on: Boolean, cards: List<Pair<String, String>>, dark: Boolean, now: LocalTime, month: Int): String {
-        val t = HashMap(light(now.hour, dark)); (1..3).forEach { i -> val x = cards.getOrNull(i - 1); t["o$i"] = if (x == null) "0" else "1"; t["n$i"] = x?.let { safe(clip(it.first, 4)) }.orEmpty(); t["c$i"] = x?.second ?: "#FFFFFF" }
+        val t = HashMap(light(now.hour, dark)); (1..3).forEach { i -> val x = cards.getOrNull(i - 1); t["o$i"] = if (x == null) "0" else "1"; val nm = two(x?.first.orEmpty()); t["n$i"] = safe(nm.first); t["q$i"] = safe(nm.second); t["c$i"] = x?.second ?: "#FFFFFF" }
         t["oe"] = if (cards.isEmpty()) "1" else "0"; val m = now.minute / 5 * 5; t["hh"] = "${(now.hour % 12) * 30 + m / 2}"; t["mm"] = "${m * 6}"; t["cloth"] = season(month); t["chair"] = "#EF9F7F"
         t["lamp"] = if (on) "1" else "0"; t["scr"] = if (on) "#CFF1EA" else "#6E6257"; t["bulb"] = if (on) "#FFF6C8" else "#E8DCC8"
         val en = app.everley.lifaos.ui.i18n.Lang.en; t["e1"] = if (en) "No cases today" else "今天沒有案子"; t["e2"] = if (en) "Draw for yourself" else "畫自己的也很好"; return fill(load(c, "office"), t)
@@ -47,7 +49,7 @@ object Rooms {
         val t = HashMap(light(h, dark)); val n = clip(title, 99).let { s -> s.sumOf { if (it.code < 0x2E80) 0.56 else 1.0 } }
         t["fs"] = when { n <= 11 -> "15"; n <= 13 -> "13"; else -> "11.500" }; t["board"] = if (dark) "#2F5E4D" else "#3E7A63"; t["acc"] = color; t["tag"] = safe(clip(tag, 20)); t["title"] = safe(clip(title, 15)); t["g1"] = safe(clip(g1, 19)); t["g2"] = safe(clip(g2, 15)); return fill(load(c, "classroom"), t)
     }
-    fun month(c: Context, m: Int): String = load(c, "m${m.coerceIn(1, 6)}")
+    fun month(c: Context, m: Int): String = load(c, "m${m.coerceIn(1, 12)}")
 }
 
 @Composable

@@ -89,3 +89,16 @@
 - 減量只有一個入口：`lighter("half"|"one"|"off"|"")`。國定假日不排班，要排就把那天的作息換成「照常上班」。
 - 霖蘅：在哪裡一律問 `HerClock`（大日子、遠征、上課都在裡面）；距離一個數字 `oneBond()`；生日一律用 `setBirthday`。
 - 測試：`Next210Test`（data、screens）。
+
+## 21.1–21.7 改了什麼
+- 她的話：`assets/tea_dm4.txt`、同學 `assets/tea_class.txt`（`ClassBook`，作者前綴 `p:`）。學校的話題都在 `RepoOne.kt`：`schoolMood`、`schoolTalk`、`classTick`。她的信用 `isHerLetter` 分到茶話 `tea/ours/mail`，信箱不顯示。
+- 參加活動一律用 `joinDay(from, d, text)`，年曆、學院、島上三邊一起算。
+- 地圖的三層（島上、學校、仙境）在 `TeaAlbum.kt`；學校的地方是 `School.places`，加人要讓每個人至少有一個地方。
+- 複習只有一頁 `academy/review`；口試 `academy/oral-<課>`；退選、停修、未完成是 `Registrar`（學生證上的 `wd_`、`inc_`）。
+- 入口三十七變十五：`AppRegistry` 的 suite。路徑都沒變，舊捷徑照樣能開；換 suite 的時候看 `NavMemory.moveUp`。
+- 年曆是一整年（121 件），封面 `assets/art/m1`–`m12.svg`。明年要用的話，改 `Almanac.YEAR` 和 `almanac.txt` 的日期，節氣、滿月、流星雨要重查。
+- 帶路：`ui/screens/common/FirstSteps.kt`。每一步的 `done` 從真的資料看，不另外記；放進列表前先問 `walkOn`，不然會多一格空白。`WeekAhead` 只在星期日出現。
+- 學生證與年鑑：`academy/SchoolKeep.kt`（`academy/keep`），學期最後兩週才有簽名。
+- 新來的東西：改 `News.list` 之後 `EDITION` 加一；小燈泡的橘點改 `AppIntro.NEWS` 和 `VER`。
+- 還沒做：2027 年秋季的核心課和另外四門選修的課文（九月開學，暑假前補）。
+- 測試：`Next214Test`、`Next217Test`（data、screens、english 分開跑）。`LIFAD` 這個日期開關只在測試副本裡有，主程式沒有。

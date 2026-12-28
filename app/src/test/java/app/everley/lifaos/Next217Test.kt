@@ -41,9 +41,9 @@ class Next217Test {
 
     @Test fun screens() {
         System.setProperty("LIFAD", "2027-02-07"); p.start(); calm(22); val r = LifaApp.container(ctx0).repository; runBlocking { r.enroll() }
-        see("today", "a1"); down(1); p.shot("a2"); see("academy", "b1"); see("academy/keep", "b2"); p.tap("翻到背面", 1500); p.shot("b3"); p.tap("翻回正面", 1200); down(2); p.shot("b4"); see("bounty", "c1"); see("atelier/launch", "c2"); see("academy/exam", "c3"); p.tap("我會了", 1200); p.shot("c4")
+        see("today", "a1"); down(1); p.shot("a2"); see("academy", "b1"); see("academy/keep", "b2"); p.swipe(540f, 850f, 540f, 850f, 40); p.pass(1500); p.shot("b3"); p.swipe(540f, 850f, 540f, 850f, 40); p.pass(1200); down(2); p.shot("b4"); see("bounty", "c1"); see("atelier/launch", "c2"); see("academy/exam", "c3"); p.tap("我會了", 1200); p.shot("c4")
         System.setProperty("LIFAD", "2027-05-30"); see("academy/keep", "d1"); down(3); p.shot("d2"); down(3); p.shot("d3")
-        listOf("2027-07-20", "2027-09-15", "2027-10-26", "2027-12-31").forEachIndexed { i, s -> System.setProperty("LIFAD", s); see("almanac", "e$i"); down(2); p.shot("e${i}b") }; see("almanac/2027-10-27", "f1"); down(3); p.shot("f2"); see("home", "g1"); end()
+        listOf("2027-07-20", "2027-09-15", "2027-10-26", "2027-12-31").forEachIndexed { i, s -> System.setProperty("LIFAD", s); see("almanac", "e$i"); down(2); p.shot("e${i}b") }; see("almanac/2027-10-27", "f1"); down(3); p.shot("f2"); see("home", "g1"); runBlocking { val db = LifaApp.container(ctx0).database; listOf("狐耳旅人的全身設計", "Q 版頭像兩個", "書籤").forEachIndexed { i, n -> db.bountyDao().upsert(BountyEntity("tb$i", n, client = "客人", priceTwd = 2400, depositPaid = true, stage = BountyStage.DRAWING, due = "2027-12-3$i", updatedAt = TimeUtil.nowIso())) } }; see("atelier", "g2"); end()
     }
 
     @Test fun english() {

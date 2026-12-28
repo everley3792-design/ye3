@@ -104,11 +104,11 @@ fun TodayScreen(scope: AppScope) {
         val gone = open.filter { DayMath.past(it, now.toLocalTime()) }; val eve = now.hour < 18 && now.hour >= 5
         // 三層：現在這一件（上面那張）、今天要緊的三件、其他收成一行
         val big = day.rows.isNotEmpty().let { Big.of(TimeUtil.today()) }; if (big != null) item(key = "big") { BigDayCard(big) { scope.open(big.route) } }
-        if (ahead) item(key = "ahead") { app.everley.lifaos.ui.screens.common.WeekAhead(scope) }
         val vital = DayMath.vital(open.filter { it !in gone }, now.toLocalTime()); val rest = open.filter { it !in gone && it !in vital }
         item(key = "h_v") { SectionHeader(if (vital.isEmpty()) "今天" else "今天要緊的 ${vital.size} 件") { LighterButton(vm) } }
         if (vital.isNotEmpty()) item(key = "l_v") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { vital.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), i === vital.first(), { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } } } }
         if (rest.isNotEmpty()) item(key = "rest") { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.surface).padding(4.dp)) { ListRow("還有 ${rest.size} 件", subtitle = if (restOpen) "照時間排好了" else rest.groupBy { it.kind }.entries.sortedByDescending { it.value.size }.take(4).joinToString("、") { (k, l) -> "${zhOf(k)} ${l.size}" }, icon = "list", onClick = { restOpen = !restOpen; SoundFx.play(if (restOpen) Cue.FOLD_OPEN else Cue.FOLD_CLOSE) }, trailing = { LifaIcon(if (restOpen) "up" else "chev", null, size = 18.dp, tint = p.ink3) }) } }
+        if (ahead) item(key = "ahead") { app.everley.lifaos.ui.screens.common.WeekAhead(scope) }
         val sections = if (!restOpen) emptyList() else listOf("現在" to rest.filter { !late(it) }, (if (eve) "接下來" else "晚一點") to rest.filter { late(it) && !(eve && it.at!!.hour >= 18) }, "晚上" to if (eve) rest.filter { late(it) && it.at!!.hour >= 18 } else emptyList())
         sections.forEach { (title, list) ->
             if (list.isNotEmpty()) {

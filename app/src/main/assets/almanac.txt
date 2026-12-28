@@ -269,6 +269,12 @@ A:Choose a chapter you like and read the panels, not the words. Which page has t
 e:The artist gives the silence a whole page.
 t:把今天的一件小事畫成四格，其中一格沒有任何字。
 T:Draw a small moment from today in four panels, one of them wordless.
+=2027-05-17|R|myth|globe|一個故事的旅行|How a Story Travels|C
+a:選一個出現在好幾個地方的故事，例如灰姑娘型的故事。找出三個版本，記下國家和大約的年代。
+A:Choose a story found in many places, such as the Cinderella type. Find three versions and note the country and rough date of each.
+e:In this version, the shoe is made of gold, not glass.
+t:寫一篇比較：什麼留下來了、什麼換掉了、你猜為什麼。至少三個來源。
+T:Write a comparison: what stayed, what changed, and why you think so. At least three sources.
 =2027-05-19|R|write|feather|用三種語氣寫同一件事|One Scene, Three Voices|C
 a:同一個場景寫三次：給朋友的訊息、正式的信、小說的旁白。每一版五十字左右。
 A:Write one scene three times: a text to a friend, a formal letter, and a novel's narrator. About fifty words each.
@@ -287,12 +293,6 @@ A:Design a helper with one job, such as reminding you to put your brushes away. 
 e:Its only job is to notice when I'm done.
 t:完成一頁規格書，試用三天，寫下有用和沒用的地方。
 T:Complete a one-page spec, try it for three days, and note what helped and what didn't.
-=2027-05-26|R|myth|globe|一個故事的旅行|How a Story Travels|C
-a:選一個出現在好幾個地方的故事，例如灰姑娘型的故事。找出三個版本，記下國家和大約的年代。
-A:Choose a story found in many places, such as the Cinderella type. Find three versions and note the country and rough date of each.
-e:In this version, the shoe is made of gold, not glass.
-t:寫一篇比較：什麼留下來了、什麼換掉了、你猜為什麼。至少三個來源。
-T:Write a comparison: what stayed, what changed, and why you think so. At least three sources.
 =2027-05-29|W|english|chat|全英文的下午茶|Tea in English Only|C
 a:三十分鐘只說英文，霖蘅當主人。話題有三個：天氣以外的今天、一個意見、一個假設。卡住就用別的字繞過去。
 A:Thirty minutes in English only, with Rainne as host. Three topics: your day without the weather, an opinion, and an "if". When you're stuck, go around the word.

@@ -105,7 +105,7 @@ private fun CardFront(me: RecordEntity, modifier: Modifier) {
             Column(Modifier.weight(1f)) {
                 Text(me.title.ifBlank { "Everley" }, fontFamily = Fredoka, style = MaterialTheme.typography.headlineSmall, color = KEEP_INK)
                 Text("No. ${me.d("since").filter { it.isDigit() }.drop(2).ifBlank { "270104" }}-01", fontFamily = Fredoka, style = MaterialTheme.typography.bodyMedium, color = KEEP_SOFT)
-                Text(Campus.elective.toList().joinToString("、") { Campus.name(it).first }, style = MaterialTheme.typography.bodyMedium, color = KEEP_INK, modifier = Modifier.padding(top = 6.dp))
+                Text(Campus.elective.toList().joinToString(cz("、", ", ")) { Campus.name(it).let { n -> cz(n.first, n.second) } }, style = MaterialTheme.typography.bodyMedium, color = KEEP_INK, modifier = Modifier.padding(top = 6.dp))
                 if (clubs.isNotEmpty()) Text(clubs.joinToString("、") { it.zh }, style = MaterialTheme.typography.bodyMedium, color = KEEP_SOFT)
             }
         }

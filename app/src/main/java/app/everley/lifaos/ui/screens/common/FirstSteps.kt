@@ -129,7 +129,7 @@ fun WeekAhead(scope: AppScope) {
     val all = l ?: return
     fun has(e: CalendarEventEntity, s: String) = e.id.startsWith(Agenda.TAG + s)
     val classes = all.count { has(it, "class_") }; val hw = all.filter { has(it, "hw_") }; val off = generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.mapNotNull { x -> Campus.holiday(x)?.let { h -> x to h.zh } }.toList()
-    val big = all.filter { e -> has(e, "campus_") || has(e, "due_") || has(e, "launch_") || has(e, "bday_") || has(e, "visit") || has(e, "alm_") || !Agenda.mine(e) }.distinctBy { it.title }.sortedBy { e -> when { has(e, "due_") || has(e, "launch_") -> 0; has(e, "campus_") -> 1; !Agenda.mine(e) -> 2; else -> 3 } }.take(5).sortedBy { it.date + it.time }
+    val big = all.filter { e -> has(e, "campus_") || has(e, "due_") || has(e, "launch_") || has(e, "bday_") || has(e, "visit") || has(e, "alm_") || (!Agenda.mine(e) && e.repeatDays == 0) }.distinctBy { it.title }.sortedBy { e -> when { has(e, "due_") || has(e, "launch_") -> 0; has(e, "campus_") -> 1; !Agenda.mine(e) -> 2; else -> 3 } }.take(4).sortedBy { it.date + it.time }
     LifaCard(accent = p.ice) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LifaIcon("calendar", null, size = 36.dp); Spacer(Modifier.width(10.dp))
@@ -148,7 +148,7 @@ fun WeekAhead(scope: AppScope) {
                 Text(e.title, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 11.dp)); if (e.time.isNotBlank()) Text(e.time, fontFamily = Fredoka, style = MaterialTheme.typography.bodyMedium, color = p.ink2)
             }
         }
-        off.forEach { (x, h) -> Hint("星期${names[x.dayOfWeek.value - 1]}是$h，不用上課也不用上班。", Modifier.padding(top = 8.dp)) }
+        off.groupBy { it.second }.forEach { (h, l) -> val a = l.first().first; val b = l.last().first; val on = if (a == b) "${a.monthValue}/${a.dayOfMonth}" else "${a.monthValue}/${a.dayOfMonth}–${b.monthValue}/${b.dayOfMonth}"; Hint("$on $h，不用上課也不用上班。", Modifier.padding(top = 8.dp)) }
         if (big.isEmpty() && off.isEmpty()) Hint("下週很平常，照作息走就好。", Modifier.padding(top = 8.dp))
     }
 }
