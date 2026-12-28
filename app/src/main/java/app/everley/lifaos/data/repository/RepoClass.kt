@@ -29,7 +29,10 @@ object Syllabus {
         val t = Campus.term(d); val key = "${t.from}-$load"; memo?.takeIf { it.first == key }?.let { return it.second }
         val raw = ArrayList<Pair<LocalDate, Period>>(); var x = t.from; while (x <= t.to) { if (Campus.today(x)?.kind != "exam") Campus.day(x, load).forEach { raw += x to it }; x = x.plusDays(1) }
         val total = raw.groupingBy { it.second.course }.eachCount(); val seen = HashMap<String, Int>(); val last = HashMap<String, Int>()
-        return raw.map { (day, p) -> val c = Academy.course(p.course); val k = seen[p.course] ?: 0; seen[p.course] = k + 1; val i = if (c == null || c.lessons.isEmpty()) -1 else if (total.getValue(p.course) <= c.lessons.size) k else (k.toLong() * c.lessons.size / total.getValue(p.course)).toInt().coerceAtMost(c.lessons.size - 1); val fresh = last[p.course] != i; last[p.course] = i; Cell(day, p.slot, p.course, if (i < 0) null else c!!.lessons[i], fresh) }.also { memo = key to it }
+        return raw.map { (day, p) -> val c = Academy.course(p.course); val k = seen[p.course] ?: 0; seen[p.course] = k + 1; val n = total.getValue(p.course); val i = if (c == null || c.lessons.isEmpty()) -1
+            // 一週一節的選修走一整年：第一學期上半本，第二學期下半本；一課上兩次，先講、再動手
+            else if (n <= t.weeks && (t.en == "First Term" || t.en == "Second Term")) { val half = (c.lessons.size + 1) / 2; if (t.en == "First Term") k * half / n else half + k * (c.lessons.size - half) / n }
+            else if (total.getValue(p.course) <= c.lessons.size) k else (k.toLong() * c.lessons.size / total.getValue(p.course)).toInt().coerceAtMost(c.lessons.size - 1); val fresh = last[p.course] != i; last[p.course] = i; Cell(day, p.slot, p.course, if (i < 0) null else c!!.lessons[i], fresh) }.also { memo = key to it }
     }
     /** 今晚這一科上哪一課：落後就接著沒上過的；超前就把上過的再練一次 */
     fun tonight(course: String, d: LocalDate, load: Int, lessons: List<RecordEntity>): Pair<Academy.Lesson, Boolean>? {
@@ -74,6 +77,9 @@ suspend fun LifaRepository.report(d: LocalDate = TimeUtil.today()): Report {
 internal suspend fun LifaRepository.schoolToday(d: LocalDate, had: Boolean): List<DayItem> {
     val dao = db.recordDao(); val out = ArrayList<DayItem>(); if (!Joins.on("class_today")) return out; val due = Miss.due(dao.getKind(Miss.KIND), d).size
     if (due > 0) out += DayItem("mq:$d", DayKind.CLASS, "", "cards", "錯題 $due 題", "大約 ${(due + 1) / 2} 分鐘", act = "練", route = "academy/miss")
+    val rev = Rev.due(dao.getKind(Ac.LESSON), d); if (rev.isNotEmpty() && Joins.on("class_review")) out += DayItem("rv:$d", DayKind.CLASS, "", "refresh", "複習 ${rev.size} 課", rev.take(2).joinToString("、") { it.title } + "・一課三題", act = "複習", route = "academy/test-rev")
+    // 作業放一天再看一次：交過、老師回過、還沒改的
+    dao.getKind(Ac.WORK).filter { it.d("back").isNotBlank() && it.state != "final" && it.d("round") == "1" && (TimeUtil.dateOf(it.at) ?: d) < d && (TimeUtil.dateOf(it.at) ?: d) >= d.minusDays(7) }.maxByOrNull { it.at }?.let { w -> out += DayItem("aw2:${w.id}", DayKind.CLASS, "", "edit", "改第二次：${w.title}", "照回饋改一個地方就好", act = "改", route = "academy/works") }
     if (had) { val ok = dao.getById("ad_$d") != null; out += DayItem("ad:$d", DayKind.CLASS, "", "feather", "聯絡簿三行", "寫完就放學", LocalTime.of(22, 0), ok, act = if (ok) "" else "寫", route = "academy/daybook") }
     return out
 }

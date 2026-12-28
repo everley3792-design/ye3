@@ -64,6 +64,9 @@ object Online {
         } catch (_: Exception) { null } finally { c?.disconnect() }
     }
 
+    /** 影片的標題和作者：YouTube 官方的公開資訊 */
+    suspend fun oembed(url: String): Pair<String, String>? = get("https://www.youtube.com/oembed?format=json&url=" + java.net.URLEncoder.encode(url, "UTF-8"))?.let { r -> runCatching { org.json.JSONObject(r).let { it.optString("title") to it.optString("author_name") } }.getOrNull() }
+
     /** 交給手機上的瀏覽器或對應的 App */
     fun open(c: Context, url: String): Boolean = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true }.getOrDefault(false)
 }

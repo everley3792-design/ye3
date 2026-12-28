@@ -46,7 +46,7 @@ object Rhythm {
             val end = classes.last().to; o += Block(end, end + 10, "book", "放學：聯絡簿三行", "memo", "class", "academy")
         }
         o += Block(h(22, 10), h(22, 30), "bun_night", "兔子：葉菜和清理", "rabbit", "care", "pets/today")
-        o += Block(h(22, 30), h(23, 30), "bed", "睡前流程", "moon", "care", "sats", "睡前的藥、關大燈")
+        o += Block(h(22, 30), h(23, 30), "bed", "睡前流程", "moon", "care", "sats", "睡前的藥、關大燈、看 20 分鐘英文書")
         o += Block(h(23, 30), h(24), "sleep", "熄燈", "sleep", "rest", "sats")
         return o.sortedBy { it.from }
     }

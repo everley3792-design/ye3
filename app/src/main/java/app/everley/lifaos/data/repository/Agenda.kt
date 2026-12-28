@@ -62,6 +62,10 @@ object Agenda {
         k(Rec.REMIND).filter { it.tag == "visit" && it.state != "off" }.forEach { r -> runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.takeIf { it in from..to }?.let { d -> val m = runCatching { java.time.LocalTime.parse(r.d("times").substringBefore(',').trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }; out += ev("visit_${r.id}", Layer.LIFE, "回診：${r.title}", d, m, m?.plus(60), "remind", "#5EB9E8") } }
         // 重要的東西放在鎖後面，日曆上不寫是哪一份
         k(Rec.PAPER).forEach { r -> runCatching { LocalDate.parse(r.d("until")) }.getOrNull()?.takeIf { it in from..to }?.let { out += ev("paper_${r.id}", Layer.LIFE, "有一份重要的東西到期", it, route = "papers", color = "#C98F4E") } }
+        // 週六早上的選修館
+        if (Ac.joined(Ac.me(k(Ac.ME)))) { var e = from; while (e <= to) { Campus.elective(e)?.let { c -> out += ev("elect_$e", Layer.STUDY, if (c == "game") "選修館：遊戲課" else "選修館：戶外寫生", e, 600, 720, "academy/${Ac.next(c, k(Ac.LESSON))?.let { "lesson-${it.id}" } ?: "course"}", Campus.color(c), "想去才去，不記出席") }; e = e.plusDays(1) } }
+        // 自己加的課
+        k(Vi.COURSE).forEach { c -> val w = c.d("day").toIntOrNull() ?: return@forEach; val m = c.d("from").split(':').let { (it.getOrNull(0)?.toIntOrNull() ?: 10) * 60 + (it.getOrNull(1)?.toIntOrNull() ?: 0) }; var e = from; while (e <= to) { if (e.dayOfWeek.value == w) out += ev("own_${c.id}_$e", Layer.STUDY, c.title, e, m, m + 50, "academy/videos", "#D9694F", "自己加的課"); e = e.plusDays(1) } }
         // 答應自己的小事：沒做完的跟著你三天，再久就回到籃子裡，不留在過去
         val today = TimeUtil.today()
         k(Rec.TODO).forEach { r -> val d0 = DayMath.day(r) ?: return@forEach; val done = r.state == "done"; if (!done && (r.state.isNotBlank() || d0 < today.minusDays(DayMath.KEEP_DAYS))) return@forEach

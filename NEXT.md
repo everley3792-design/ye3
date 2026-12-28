@@ -26,3 +26,17 @@
 - 日曆：`Agenda.build` 多了待辦、貼文、結標、決算日；`Agenda.bands` 把作息墊在日、週底下（圖層 `DAILY`）。`Agenda.moved` 讓待辦和貼文可以直接拖。
 - `fullDay()`：第一次開 18.5 把作息排到第三階段，只做一次。第三階段 17:00 下班、17:00–17:30 留白。
 - 測試：`Next185Test`。
+
+## 18.6 改了什麼
+- `RepoRhythm.kt`：作息可以改（`Tweak`、`RyPlan`），一天可以套「減半／發售日／出門日」，也能另存一套。改動存在 `rhythm` 這筆紀錄的 `edits`，套在哪一天存在 `ryday`（id `ryd_日期`）。
+- `RhythmEdit.kt` 是編輯畫面；`Agenda.bands` 要傳 `RyPlan.In` 進去才會照改過的作息畫。
+- 三天檢視是 `WeekBoardGrid(span = 3)`。
+
+## 19.0 改了什麼（開學）
+- 新科目：`nature`、`myth`、`film`、`game`（assets/academy/*.txt）。一週課表在 `Campus.WEEK`，總複習那段換成 `REVIEW`，週六選修在 `Campus.elective`。
+- 2027 的學期寫死在 `Campus.Y27`，考試週跟著 `events(2027)`。學力鑑定的日期公告後改這兩個地方。
+- 影片：`assets/academy/videos.txt` → `Videos.kt`；`VideoPage.kt` 是播放器（YouTube iframe、Bilibili player）。播放器上不要蓋任何東西，不下載影片。打不開的會記成 `vid_dead` 自動跳過。
+- `RepoStudy.kt`：影片紀錄 `Vi`、複習 `Rev`（1、7、21、42 天）、會了／快會了 `know`、學分 `credits`、看片打遊戲 `Media`、學期專題 `Project`。
+- 作業交兩次：`HandIn(old = …)`，第一次 `round` 是 1，改完 `state` 是 `final`，舊的留在 `body1`、`back1`。
+- `GedPage.kt`：完整長度模擬考，一次存一筆 `ac_ged`，寫到一半會留著。
+- 測試：`Next190Test`（data 和 screens 要分開跑，兩個一起跑第二個畫面會是空的）。

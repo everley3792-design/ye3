@@ -36,7 +36,7 @@ object Ac {
     fun done(l: List<RecordEntity>): Set<String> = l.filter { it.state == "done" }.map { it.refId }.toSet()
     /** 這一門下一課上哪裡：還沒上過的第一課；都上完就從分數最低的開始複習 */
     fun next(course: String, l: List<RecordEntity>): Academy.Lesson? { val c = Academy.course(course) ?: return null; val d = done(l); return c.lessons.firstOrNull { it.id !in d } ?: c.lessons.minByOrNull { x -> l.firstOrNull { it.refId == x.id }?.num ?: 1.0 } }
-    fun skill(course: String): String = when (course) { "drawing", "design", "arthistory" -> "sk_art"; "occult" -> "sk_witch"; "money", "business", "math" -> "sk_caravan"; "lit", "speak", "exam", "gram", "read", "self" -> "sk_lang"; "write", "chinese" -> "sk_write"; "science" -> "sk_star"; "social" -> "sk_social"; else -> "sk_write" }
+    fun skill(course: String): String = when (course) { "drawing", "design", "arthistory", "film", "game" -> "sk_art"; "occult", "myth" -> "sk_witch"; "nature" -> "sk_star"; "money", "business", "math" -> "sk_caravan"; "lit", "speak", "exam", "gram", "read", "self" -> "sk_lang"; "write", "chinese" -> "sk_write"; "science" -> "sk_star"; "social" -> "sk_social"; else -> "sk_write" }
 }
 
 /** 上完一課：第一次有經驗值；重上會留下比較好的分數。每十課自動收進證據簿一次。 */

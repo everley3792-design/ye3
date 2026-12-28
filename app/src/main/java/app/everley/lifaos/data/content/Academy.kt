@@ -31,7 +31,7 @@ object Academy {
 
     /** 用到的時候才讀，開 App 不用等它 */
     @Volatile var source: ((String) -> String)? = null
-    private val FILES = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "drawing", "design", "arthistory", "occult", "money", "business")
+    private val FILES = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "drawing", "design", "arthistory", "occult", "money", "business", "nature", "myth", "film", "game")
     private fun raw(f: String): String = runCatching { source!!(f) }.getOrDefault("")
 
     val courses: List<Course> by lazy { FILES.mapNotNull { parse(raw(it)) } }
@@ -85,13 +85,21 @@ class Period(val slot: Int, val from: Int, val to: Int, val course: String, val 
 object Campus {
     /** 週一到週五的四節晚課：難的放前兩節，第四節不燒腦。有「/」的是每週輪流 */
     private val WEEK = listOf(
-        listOf("math", "lit", "social", "self"), listOf("write", "chinese", "business", "read"), listOf("math", "science", "speak", "drawing/design/arthistory"),
-        listOf("gram", "chinese", "money", "science"), listOf("math", "social", "money/business", "club/occult"),
+        listOf("math", "chinese", "lit", "nature"), listOf("science", "gram", "arthistory", "film"), listOf("math", "social", "write", "occult"),
+        listOf("science", "chinese", "speak", "design/drawing"), listOf("math", "social", "money/business", "myth"),
     )
+    /** 考前總複習：前三節都是考試科目，最後一節還是留給喜歡的 */
+    private val REVIEW = listOf(
+        listOf("math", "chinese", "social", "nature"), listOf("science", "lit", "math", "film"), listOf("chinese", "social", "gram", "occult"),
+        listOf("math", "science", "write", "design/drawing"), listOf("social", "chinese", "science", "myth"),
+    )
+    /** 週六早上的選修館：一週戶外寫生，一週遊戲課。想去才去 */
+    fun elective(d: LocalDate): String? = if (d.dayOfWeek != DayOfWeek.SATURDAY || holiday(d) != null || breakTime(d)) null else if (Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d).toInt(), 2) == 1) "drawing" else "game"
+    fun breakTime(d: LocalDate): Boolean = term(d).en.let { "Break" in it || "Between" in it }
     const val MAX = 4
     val SLOTS = listOf(18 * 60 to 18 * 60 + 50, 19 * 60 to 19 * 60 + 50, 20 * 60 + 10 to 21 * 60, 21 * 60 + 10 to 22 * 60)
     /** 換課的時候可以選的 */
-    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "money", "business", "exam", "self", "club")
+    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club")
 
     fun name(id: String): Pair<String, String> = when (id) {
         "exam" -> "托福與雅思" to "TOEFL & IELTS"; "read" -> "英文泛讀" to "Extensive Reading"; "pod" -> "Podcast 時間" to "Podcast Hour"; "game" -> "遊戲英文" to "Games in English"; "quiz" -> "小考與週回顧" to "Weekly Quiz"
@@ -103,7 +111,7 @@ object Campus {
 
     private fun period(slot: Int, id: String): Period { val s = SLOTS[slot]; val n = name(id); return Period(slot, s.first, s.second, id, n.first, n.second) }
     /** 課表上那一格原本是什麼課 */
-    fun cell(d: LocalDate, slot: Int): String { val w = d.dayOfWeek.value - 1; val week = Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d.minusDays(w.toLong())).toInt(), 12); return WEEK[w][slot].split('/').let { it[week % it.size] } }
+    fun cell(d: LocalDate, slot: Int): String { val w = d.dayOfWeek.value - 1; val week = Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d.minusDays(w.toLong())).toInt(), 12); return (if (term(d).en == "Final Review") REVIEW else WEEK)[w][slot].split('/').let { it[week % it.size] } }
 
     /**
      * 那一天的課。[load] 一天幾節（1～4），從第一節開始算；只上一節的時候，前兩節每週輪流。週末和放假沒有課。
@@ -117,7 +125,14 @@ object Campus {
 
     class Term(val zh: String, val en: String, val from: LocalDate, val to: LocalDate) { val weeks: Int get() = (ChronoUnit.DAYS.between(from, to) / 7 + 1).toInt() }
     /** 學年：八月底開學，中間分兩學期；暑假是學力衝刺班 */
+    /** 2027 照學力鑑定往回排：兩個十四週的學期，再加總複習 */
+    private val Y27 = listOf(
+        Term("第一學期", "First Term", LocalDate.of(2027, 1, 4), LocalDate.of(2027, 4, 11)), Term("春假", "Spring Break", LocalDate.of(2027, 4, 12), LocalDate.of(2027, 4, 18)),
+        Term("第二學期", "Second Term", LocalDate.of(2027, 4, 19), LocalDate.of(2027, 7, 25)), Term("暑假", "Summer Break", LocalDate.of(2027, 7, 26), LocalDate.of(2027, 8, 1)),
+        Term("總複習", "Final Review", LocalDate.of(2027, 8, 2), LocalDate.of(2027, 10, 10)), Term("秋季學期", "Fall Term", LocalDate.of(2027, 10, 11), LocalDate.of(2027, 12, 20)),
+    )
     fun term(d: LocalDate): Term {
+        Y27.firstOrNull { d in it.from..it.to }?.let { return it }
         val y = if (d.monthValue >= 8) d.year else d.year - 1
         val fall = Term("秋季學期", "Fall Term", monday(LocalDate.of(y, 9, 1)), LocalDate.of(y, 12, 20)); val spring = Term("春季學期", "Spring Term", LocalDate.of(y + 1, 1, 4), LocalDate.of(y + 1, 6, 12))
         return when { d < fall.from -> Term("暑期衝刺班", "Summer Session", LocalDate.of(d.year, 6, 28), fall.from.minusDays(1)); d <= fall.to -> fall; d < spring.from -> Term("寒假與新生週", "Winter Break & Orientation", fall.to.plusDays(1), spring.from.minusDays(1)); d <= spring.to -> spring; d < LocalDate.of(y + 1, 6, 28) -> Term("學期結束週", "Between Terms", spring.to.plusDays(1), LocalDate.of(y + 1, 6, 27)); else -> Term("暑期衝刺班", "Summer Session", LocalDate.of(y + 1, 6, 28), monday(LocalDate.of(y + 1, 9, 1)).minusDays(1)) }
@@ -131,7 +146,7 @@ object Campus {
         fun d(m: Int, x: Int) = LocalDate.of(year, m, x)
         fun e(a: LocalDate, b: LocalDate, k: String, zh: String, en: String, i: String, n: String, ne: String) = Event(a, b, k, zh, en, i, n, ne)
         val thanks = d(11, 1).let { it.plusDays(((11 - it.dayOfWeek.value) % 7).toLong() + 21) }
-        return listOf(
+        val all = listOf(
             e(d(1, 1), d(1, 1), "off", "元旦", "New Year's Day", "sparkle", "寫一句給今年的自己", "Write one line to this year's you"),
             e(d(1, 4), d(1, 8), "fest", "新生週", "Orientation Week", "school", "霖蘅帶你認識校園，分班測驗這週做", "Rainne shows you around; take the placement test"),
             e(d(2, 12), d(2, 14), "fest", "紙條週末", "Paper Heart Weekend", "heart", "寫一張匿名的稱讚，給誰都可以", "Leave someone an anonymous compliment"),
@@ -149,6 +164,25 @@ object Campus {
             e(d(12, 7), d(12, 11), "exam", "秋季期末考", "Fall Finals", "crown", "考完就是冬季舞會", "The Winter Ball is right after"),
             e(d(12, 18), d(12, 19), "fest", "冬季舞會", "Winter Ball", "sparkle", "禮堂掛滿燈，霖蘅會在門口等你", "Lights in the hall; Rainne will be waiting at the door"),
             e(d(12, 21), LocalDate.of(year + 1, 1, 3), "off", "寒假", "Winter Break", "cup", "沒有課。想提早開始的話，先逛校園和圖書館", "No classes. Wander the campus or the library if you like"),
+        )
+        if (year != 2027) return all
+        // 這一年照考試往回排，考試和放假換成自己的
+        return all.filter { !(it.kind == "exam" && it.from.monthValue < 9) && it.en !in setOf("Spring Break", "Commencement", "Arts & Science Fair", "Convocation Week") } + listOf(
+            e(d(2, 5), d(2, 10), "off", "農曆新年", "Lunar New Year", "flower", "不上課。看煙火、吃年糕，書可以等", "No classes. Fireworks first, books later"),
+            e(d(2, 15), d(2, 19), "exam", "第一學期期中考", "First Term Midterms", "crown", "一天一科，考過的可以重考", "One subject a day; retakes are always allowed"),
+            e(d(4, 5), d(4, 9), "exam", "第一學期期末考", "First Term Finals", "crown", "考完放一週春假", "Spring break follows"),
+            e(d(4, 12), d(4, 16), "off", "春假", "Spring Break", "leaf", "沒有課，去看一次展或一次海", "No classes. See an exhibition, or the sea"),
+            e(d(4, 19), d(4, 23), "fest", "開學典禮", "Convocation Week", "school", "第二學期開始，換一枚新的制服別針", "Second term begins, with a new pin"),
+            e(d(5, 17), d(5, 21), "fest", "藝術與科學展", "Arts & Science Fair", "palette", "把這學期的一件作品貼上展板", "Pin one piece from this term to the board"),
+            e(d(5, 31), d(6, 4), "exam", "第二學期期中考", "Second Term Midterms", "crown", "一天一科，考過的可以重考", "One subject a day; retakes are always allowed"),
+            e(d(7, 19), d(7, 23), "exam", "第二學期期末考", "Second Term Finals", "crown", "考完就是成果展", "The showcase comes right after"),
+            e(d(7, 24), d(7, 25), "fest", "成果展與結業典禮", "Showcase & Commencement", "crown", "選五件作品掛出來，領成績單", "Hang five pieces and collect your transcript"),
+            e(d(7, 26), d(7, 30), "off", "暑假", "Summer Break", "sun", "休息一週再進總複習", "One week off before the final review"),
+            e(d(8, 14), d(8, 14), "fest", "模擬考 第一次", "Mock Exam 1", "crown", "照真的時間考一天，早上八點開始", "A full day on the real timetable, from 8 a.m."),
+            e(d(8, 28), d(8, 28), "fest", "模擬考 第二次", "Mock Exam 2", "crown", "考完只看最弱的兩個單元", "Afterwards, look only at your two weakest units"),
+            e(d(9, 1), d(9, 5), "fest", "早起練習", "Earlier Mornings", "sun", "每三天提早十五分鐘起床，睡覺也跟著提早", "Fifteen minutes earlier every three days, bedtime too"),
+            e(d(9, 11), d(9, 11), "fest", "模擬考 第三次", "Mock Exam 3", "crown", "把鉛筆、水、外套都照正式的準備", "Pack exactly what you will take"),
+            e(d(9, 25), d(9, 25), "fest", "模擬考 第四次", "Mock Exam 4", "crown", "最後一次。之後只複習，不學新的", "The last one. Review only after this"),
         )
     }
     fun around(d: LocalDate): List<Event> = events(d.year - 1) + events(d.year) + events(d.year + 1)
@@ -192,6 +226,11 @@ object SelfTalk {
 object Senpai {
     class Line(val zh: String, val en: String)
     private fun l(z: String, e: String) = Line(z, e)
+    /** 說完三句，學姊追問一個還沒提到的地方 */
+    fun followUp(said: String, l: Academy.Lesson): String? {
+        val t = l.terms.firstOrNull { x -> x.zh.isNotBlank() && !said.contains(x.zh, true) && (x.en.isBlank() || !said.contains(x.en, true)) }
+        return when { "例如" !in said && "像是" !in said && "example" !in said.lowercase() -> "可以給我一個例子嗎？什麼都行，貓也可以。"; t != null -> "你還沒說到「${t.zh}」。它在這裡做什麼？"; "因為" !in said && "所以" !in said && "because" !in said.lowercase() -> "為什麼會這樣？猜的也算。"; else -> null }
+    }
     val hello = listOf(
         l("書包很重嗎？給我一邊的背帶。", "Is that bag heavy? Give me one strap."), l("你的位子我留好了，靠窗那個。", "I saved your seat, the one by the window."), l("今天不用全部聽懂。聽懂一句，抄下來給我看。", "You don't have to catch it all today. Catch one line and show me."),
         l("走廊好安靜，像還沒翻開的書。", "The corridor is quiet, like a book nobody has opened yet."), l("我第一年也常常走錯教室。走錯的那間後來變成我最喜歡的。", "I kept walking into the wrong room in my first year. It became my favourite."), l("遲到也沒關係，門沒有鎖。", "Late is fine. The door isn't locked."),
