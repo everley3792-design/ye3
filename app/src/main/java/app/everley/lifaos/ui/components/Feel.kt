@@ -126,16 +126,19 @@ fun rememberPill(target: Pair<Int, Int>?): PillMotion {
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 class StaggerScope(private val base: LazyListScope, private val born: Long, private val motion: Boolean) : LazyListScope by base {
     private var n = 0
+    /** 同一份清單出現兩個一樣的 key 會讓整個 App 關掉。真的撞到了就幫後面那個改名，畫面照常 */
+    private val used = HashSet<Any>()
+    private fun safe(k: Any): Any { if (used.add(k)) return k; var i = 2; while (!used.add("$k#$i")) i++; return "$k#$i" }
     override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
         val i = n++
         val at = born; val on = motion
-        base.item(key, contentType) { Entrance(i, at, on, key != null) { content() } }
+        base.item(key?.let(::safe), contentType) { Entrance(i, at, on, key != null) { content() } }
     }
 
     override fun items(count: Int, key: ((index: Int) -> Any)?, contentType: (index: Int) -> Any?, itemContent: @Composable LazyItemScope.(index: Int) -> Unit) {
         val from = n; n += count
         val at = born; val on = motion
-        base.items(count, key, contentType) { i -> Entrance(from + i, at, on, key != null) { itemContent(i) } }
+        val keys = key?.let { k -> List(count) { safe(k(it)) } }; base.items(count, keys?.let { l -> { i: Int -> l[i] } }, contentType) { i -> Entrance(from + i, at, on, key != null) { itemContent(i) } }
     }
 }
 

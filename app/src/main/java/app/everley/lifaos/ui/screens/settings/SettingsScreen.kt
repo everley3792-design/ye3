@@ -297,7 +297,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                     Hint("匯入會用檔案裡的資料取代目前的資料，先匯出一份比較安心。", Modifier.padding(top = 6.dp))
                 }
             }
-            item(key = "try") { var say by remember { mutableStateOf("") }
+            item(key = "trynum") { var say by remember { mutableStateOf("") }
                 LifaCard { Text("這份備份救得回來嗎", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(say.ifBlank { "把現在的資料還原到一個暫時的地方，一筆一筆數，確認備份真的能用。你的資料不會動。" }, Modifier.padding(top = 2.dp))
                     NookButton("試著還原", { scope.launch { busy = true; say = "檢查中……"; say = runCatching { vm.backup.tryRestore() }.fold({ t -> if (t.ok) "沒問題。${t.tables} 張表、${"%,d".format(t.rows)} 筆，全部救得回來，還有 ${t.pics} 個圖檔會一起帶走。" else "有些東西對不上：${t.want} 筆裡救回 ${t.rows} 筆。${t.bad.take(2).joinToString("；")}。用「哪裡怪怪的」回報一下。" }, { "沒有跑完：${it.message ?: "不知道原因"}。資料沒有受影響。" }); busy = false } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "shield", enabled = !busy) }
             }
