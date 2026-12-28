@@ -142,3 +142,95 @@ e:Use the present tense for events in a text. Find the true subject before choos
 ??Neither the sketches nor the painting ___ finished.|is|are|be|0|靠近動詞的是 painting。
 ??Each of the students ___ a locker.|has|have|are having|0|each 是單數。
 ???哪一句的代名詞最清楚？|This repetition slows the reader down.|This slows the reader down.|It shows that this is slow.|0|this 後面補上名詞。
+##結構|Structure
+=轉折：詩在哪裡改變主意|The Turn
+十四行詩有兩種常見的骨架。義大利式是八行加六行，轉折（volta）通常在第九行；英國式（莎士比亞）是三組四行加最後兩行，轉折可能在第九行，也可能忍到最後兩行。
+莎士比亞第十八首先問 “Shall I compare thee to a summer’s day?”，接著一路說夏天的缺點：太短、太熱、會謝。第九行 “But thy eternal summer shall not fade” 用一個 But 轉過去：你的夏天不會謝。最後兩行說出理由：“So long lives this, and this gives life to thee.” this 是這首詩。
+所以這首詩真正的主張不是「你很美」，是「寫下來的東西可以留住你」。找到轉折，才看得到主張。
+散文和小說也有轉折。讀完一頁問：第一段相信的事，到最後一段還相信嗎？如果不相信了，是哪一句開始變的？
+e:Find the volta and you find the argument. Sonnet 18 begins by praising a person and ends by praising the power of writing.
+*轉折|volta
+*十四行詩|sonnet
+*四行一組|quatrain
+!找一首歌，指出它在哪一句改變了態度，寫下那句之前和之後各相信什麼。
+?英國式十四行詩的結構？|三組四行加兩行|八行加六行|兩組七行|0|最後兩行常用來收束。
+?第十八首第九行的 But 有什麼作用？|從夏天的缺點轉到對方的永恆|說夏天很美|結束整首詩|0|典型的轉折詞。
+??“So long lives this” 的 this 指？|這首詩|夏天|太陽|0|文字讓人活下來。
+???第十八首最準確的主張是？|詩能讓被寫的人超越時間|夏天比春天好|愛人比太陽亮|0|讚美最後落在寫作的力量。
+&用英文寫一段：第十八首的轉折怎麼改變我們對開頭問題的理解？|At first the question “Shall I compare thee to a summer’s day?” sounds like simple praise, and the opening quatrains answer it by finding summer lacking. The turn at line nine, “But thy eternal summer shall not fade,” makes a stranger claim: the beloved will not fade at all. The couplet then explains how, since “this,” the poem itself, “gives life to thee.” By the end the question is less about beauty than about what writing can preserve. The comparison was never really about summer.|指出第九行;引用兩處原文;說明前後理解的差別;結尾有新的說法
+=段落的骨架：一段只證明一件事|Paragraph Anatomy
+一個英文論說段落大約五到八句，只證明一件事。第一句是主題句，說這一段要證明什麼；接著是證據（引文或細節）；再來兩三句分析；最後一句把它接回整篇論點，或推到下一段。
+主題句要是主張，不是劇情。Then the monster goes to the cottage 是劇情；The cottage teaches the monster to want what he cannot have 是主題句。
+分析要比引文長。粗略的比例是引一句，寫三句。如果引文很長而你的話很短，代表讓作者替你寫了。
+段落之間的銜接不靠 Firstly、Secondly，靠想法。下一段的開頭先碰一下上一段的結尾：If the cottage teaches desire, the mirror teaches shame。
+檢查法：把每段的第一句抽出來排在一起，讀得出整篇論證，結構就站住了。
+e:One paragraph proves one thing. Write a topic sentence that claims, quote briefly, analyse at length, and link by ideas.
+*主題句|topic sentence
+*分析|analysis
+*銜接|transition
+!把你論文大綱的三個證據，各寫成一句主題句，連起來讀一次。
+?哪一句是主題句？|The ice turns ambition into isolation.|Then Walton writes to his sister.|The book has twenty-four chapters.|0|它提出可以證明的主張。
+?引文和分析的比例大約？|引一句，寫三句|引三句，寫一句|各半|0|你的話要比引文多。
+??哪個銜接最好？|If the cottage teaches desire, the mirror teaches shame.|Secondly, the mirror.|In conclusion, mirrors.|0|用想法連接前後。
+???每段第一句連起來讀不通，最可能的問題？|論證的順序或主張不清楚|文法錯|引文太少|0|主題句是整篇的骨架。
+##聲音|Sound
+=格律：聽得見的心跳|Metre
+英文的節奏靠輕重音，不靠字數。一個單位叫音步。抑揚格（iamb）是輕重：to-DAY；揚抑格（trochee）是重輕：GAR-den；抑抑揚格（anapest）是輕輕重：in the DARK。
+五個抑揚格排在一起叫 iambic pentameter，一行大約十個音節，是莎士比亞最常用的格律，也很接近平常說話的起伏。
+真正有意思的是破格。“Shall I compare thee” 照格律重音在 I，可是很多人會自然重讀 Shall，因為它在問。Poe 的〈The Raven〉用揚抑格，一開口就重，“Once upon a midnight dreary”，讀起來像一直往下走的樓梯。
+分析時說三件事：基本格律是什麼、哪裡破了、破掉的地方是哪個字。通常那個字很重要。
+e:English verse counts stresses. Name the base metre, find where it breaks, and ask why the poet let that word disturb it.
+*抑揚格|iamb
+*揚抑格|trochee
+*五音步|pentameter
+!唸你的名字和三個喜歡的字，標出重音在哪裡。
+?iamb 的輕重順序？|輕重|重輕|重重|0|to-DAY。
+?“Once upon a midnight dreary” 是哪一種？|揚抑格|抑揚格|沒有節奏|0|開頭就是重音。
+??iambic pentameter 一行大約幾個音節？|十|十四|八|0|五個兩音節的音步。
+??破格的地方值得注意，因為？|那個字常常很重要|作者寫錯了|比較好背|0|節奏的意外會讓人停下。
+???哪個詞是揚抑格（重輕）？|garden|today|because|0|GAR-den。
+=跨行：句子不想停|Enjambment
+句子在行尾結束，叫行末停頓（end-stopped）；句子越過行尾繼續，叫跨行（enjambment）。跨行讓眼睛停一下，句子卻推你往下，兩股力量在拉扯。
+Robert Frost〈Nothing Gold Can Stay〉（1923）只有八行，每行很短。“Her early leaf’s a flower; / But only so an hour.” 剛說葉子是花，下一行就用 only 收走。行短，所以失去得很快；形式在示範內容。
+斷行也能製造雙關。讀者先讀完一行，得到一個意思；讀到下一行，意思改了。寫詩的時候，把最想讓人停的字放在行尾。
+聲音還有幾個工具：頭韻（同樣的開頭子音）、類韻（同樣的母音）、行中停頓（caesura，用標點在一行中間停住）。寫分析時，永遠連到效果：The caesura makes the reader pause exactly where the speaker hesitates。
+e:Enjambment sets the eye against the sentence. In Frost’s short lines, gold is given and taken back almost at once.
+*跨行|enjambment
+*行中停頓|caesura
+*頭韻|alliteration
+!把一句普通的話斷成三行，讓第二行改變第一行的意思。
+?句子越過行尾繼續叫？|跨行|頭韻|對句|0|enjambment。
+?caesura 是？|一行中間的停頓|一行結尾的韻|標題|0|常由標點造成。
+??Frost 那首詩行很短的效果？|讓失去顯得很快|讓詩變長|讓人開心|0|形式模仿內容。
+???哪一句分析最完整？|The line break isolates “alone,” so the reader waits in the same silence.|There is enjambment here.|The poem is short.|0|指出手法、位置、效果。
+&選〈Nothing Gold Can Stay〉的一個聲音特色，用三到四句英文分析它的效果。|Frost keeps the lines so short that each image is replaced almost as soon as it appears. In “Her early leaf’s a flower; / But only so an hour,” the rhyme arrives quickly and the word “only” cancels the promise of the line before. The reader feels the loss as a matter of timing, not of explanation. Because the poem is over in eight lines, it cannot stay either.|指出一個具體特色;引用原文;說明效果;連到主題
+##期中寫作|Midterm writing
+=四十分鐘寫一篇：分配時間|Forty Minutes, One Essay
+限時寫作不是平常寫作加快，是另一種技術。四十分鐘這樣分：讀題和標記 6 分鐘，論點和大綱 5 分鐘，寫 25 分鐘，檢查 4 分鐘。前面的 11 分鐘很難熬，但它決定後面會不會卡住。
+讀題先圈動詞。analyse 要拆開看怎麼運作；compare 要同時談相同和不同；argue 要選邊站；discuss 要呈現不只一面。題目問 how，就不能只回答 what。
+開頭兩到三句就好：不要從人類歷史寫起。第一句進到文本，第二句就是論點。中間兩段寫得好，勝過三段寫不完。
+時間剩五分鐘還沒寫完，就用一句完整的話收尾。閱卷看得到你要去哪裡。檢查只看三樣：每段有主題句、引文有分析、沒有逗號誤接。
+e:Plan for eleven minutes, write for twenty-five, check for four. Circle the command word: “how” is never answered by “what.”
+*限時寫作|timed writing
+*題目動詞|command word
+*大綱|outline
+!拿任何一題申論，計時 11 分鐘只做標記、論點和大綱，不寫正文。
+?四十分鐘裡建議幾分鐘在寫正文？|25|40|10|0|其他時間讀題、計畫、檢查。
+?compare 要求你？|同時談相同與不同|選邊站|列出日期|0|兩邊都要。
+??時間不夠時？|用一句完整的話收尾|空白|重寫開頭|0|讓人看見論證的方向。
+???題目問 “How does the poet create tension?”，哪個開頭離題？|The poet was born in 1874.|The poet creates tension by breaking the metre.|Tension grows as each line refuses to end.|0|生平沒有回答 how。
+=最後一次改稿：五個最常見的錯|The Last Pass
+交稿前只找五種錯，一次找一種，比從頭讀到尾有效。
+一，逗號誤接：看每個逗號，左右是不是都有主詞和動詞。二，懸垂修飾：Walking home, the rain started ✗，雨不會走路；改成 Walking home, I felt the rain start。三，代名詞沒有對象：圈出每個 this、it、they，問它指誰。
+四，時態跳動：談文本一律現在式。五，平行結構：She likes drawing, to read, and tea ✗；改成 drawing, reading and drinking tea。並列的東西要長得一樣。
+還有一個刪字練習：把 very、really、in order to、the fact that 都拿掉，看句子有沒有受傷。通常沒有，還站得比較直。
+e:Hunt one error at a time: splices, dangling modifiers, vague pronouns, tense shifts, broken parallelism. Then cut the filler.
+*懸垂修飾|dangling modifier
+*平行結構|parallelism
+*冗詞|filler
+!用這五項檢查你論文的一段，記下每種各有幾個。
+?哪一句的修飾語正確？|Walking home, I heard thunder.|Walking home, thunder was heard.|Walking home, the sky was dark.|0|走路的人是主詞。
+?哪一句平行？|She likes drawing, reading and baking.|She likes drawing, to read and baking.|She likes to draw, reading and bake.|0|三個都是 -ing。
+??“Having finished the sketch, the pen was put away.” 的錯是？|懸垂修飾|時態|拼字|0|筆沒有完成草圖。
+???“In order to show the fact that he is afraid, Poe uses dashes.” 最精簡的改法？|Poe uses dashes to show his fear.|In order to show fear, Poe uses the dashes.|The fact is dashes show fear.|0|刪掉 in order to 和 the fact that。
+%7|draft|限時寫作：四十分鐘|Timed Essay|選第十八首或〈Nothing Gold Can Stay〉，計時四十分鐘寫一篇：形式怎麼幫忙說出主題？寫完不改，附上你的大綱。|論點回答 how;兩段都有主題句;引文不超過兩行;留有檢查的痕跡
