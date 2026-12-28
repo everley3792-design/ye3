@@ -90,7 +90,7 @@ internal fun AskCard(a: Academy.Ask, seed: Int, got: Int, reveal: Boolean = true
         Text(a.q, style = MaterialTheme.typography.titleMedium, color = p.ink)
         l.forEachIndexed { k, (s, ok) ->
             val tone = when { show && ok -> p.mix(p.leaf, 0.45f); show && k == got -> p.mix(p.coral, 0.32f); !show && k == got -> p.mix(p.star, 0.5f); else -> p.surface2 }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp)).background(tone).clickable(role = Role.RadioButton) { if (!show) { SoundFx.play(if (!reveal) Cue.TAP else if (ok) Cue.CHECK else Cue.POP); onPick(k) } }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) { Text(s, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f)); if (show && ok) LifaIcon("check", "對的", size = 18.dp, tint = p.inkOf(p.leaf)) }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp)).background(tone).clickable(role = Role.RadioButton) { if (!show) { SoundFx.play(if (!reveal) Cue.TAP else if (ok) Cue.CHECK else Cue.POP); onPick(k) } }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) { Text(s, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f)); if (show && ok) LifaIcon("check", "對的", size = 18.dp, tint = p.inkOf(p.leaf)) else if (show && k == got) LifaIcon("x", "你選的", size = 15.dp, tint = p.inkOf(p.coral)) }
         }
         if (show && a.why.isNotBlank()) Text(a.why, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 10.dp))
     }
