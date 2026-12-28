@@ -12,6 +12,8 @@ import app.everley.lifaos.audio.Cue
 import app.everley.lifaos.audio.Soundscape
 import app.everley.lifaos.data.local.entity.TeaWho
 import app.everley.lifaos.data.repository.herAnswerLater
+import app.everley.lifaos.data.repository.Ac
+import app.everley.lifaos.data.repository.campusPeriods
 import app.everley.lifaos.data.repository.HerClock
 import app.everley.lifaos.data.repository.HerPing
 import app.everley.lifaos.data.repository.HerRec
@@ -51,6 +53,8 @@ object HerAlarm {
         if (pings.isEmpty()) return
         val k = LifaApp.container(c); val p = k.prefs.current()
         if (quiet(p.dndStartMin, p.dndEndMin)) return
+        // 上課的時候不響，下課打開茶話就看得到
+        if (runCatching { val me = k.database.recordDao().getById(Ac.ME); val m = LocalTime.now().let { it.hour * 60 + it.minute }; me != null && me.d("hush") != "0" && k.repository.campusPeriods(TimeUtil.today()).any { m in it.from until it.to } }.getOrDefault(false)) return
         Reminders.channels(c)
         val name = k.database.tulpaDao().getAll().firstOrNull { "霖蘅" in it.name }?.name?.substringBefore(' ') ?: "霖蘅"
         pings.lastOrNull { it.call }?.let { x ->

@@ -102,3 +102,5 @@
 - 新來的東西：改 `News.list` 之後 `EDITION` 加一；小燈泡的橘點改 `AppIntro.NEWS` 和 `VER`。
 - 還沒做：2027 年秋季的核心課和另外四門選修的課文（九月開學，暑假前補）。
 - 測試：`Next214Test`、`Next217Test`（data、screens、english 分開跑）。`LIFAD` 這個日期開關只在測試副本裡有，主程式沒有。
+- 走廊（宿舍、公布欄、鐘樓報、導師信、置物櫃）：`assets/academy/campus.txt` → `SchoolDaily.kt` → `academy/HallPage.kt`，路徑 `academy/hall`。秋季要再寫 16 期校刊和導師信，不然會重複春季的。
+- 上課時間茶話不響：`HerAlarm.tell`，學生證上的 `hush` 可以關。

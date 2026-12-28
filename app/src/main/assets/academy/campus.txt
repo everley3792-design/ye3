@@ -1,0 +1,83 @@
+# 校園日常。H 宿舍｜Q 分宿舍的問題（四個選項照 H 的順序）｜W 宿舍每週一起做的事｜N 校刊（週）｜L 導師信（週）｜P 每月談出國｜K 置物櫃裡的紙條
+H|lantern|提燈院|Lantern House|bulb|#E3B52E|飛蛾|the moth|晚睡的人會把走廊的燈留給下一個人。|The last one up leaves the corridor light on for the next.
+H|bramble|荊莓院|Bramble House|leaf|#6FAE6A|刺蝟|the hedgehog|門口永遠有一籃可以拿走的東西，和一張寫著「不用還」的紙。|There is always a basket by the door marked “no need to return”.
+H|evensail|晚帆院|Evensail House|globe|#5EA8D8|水獺|the otter|出門前會在黑板上寫下要去哪裡，回來的人把它擦掉。|You chalk up where you're going; whoever comes home wipes it clean.
+H|stonebell|石鈴院|Stonebell House|bell|#A58BE8|鷺鷥|the heron|吵架的時候可以搖鈴，搖了就先喝茶，喝完再說。|In an argument anyone may ring the bell. Then it's tea first, talk after.
+Q|半夜走廊有一點聲音，你會？|A small noise in the corridor at midnight. You…|開一盞小燈看看|Turn on a small lamp and look|問它需不需要毯子|Ask whether it needs a blanket|穿上外套跟過去|Put on a coat and follow it|坐著聽，聽出它在說什麼|Sit and listen until it makes sense
+Q|下雨的星期六，你比較想？|A rainy Saturday. You'd rather…|把沒看完的書看完|Finish the unfinished book|烤一點東西分給大家|Bake something to share|去沒去過的那條路|Take the road you've never taken|整理抽屜，順便找到舊東西|Sort a drawer and find old things
+Q|小組作業卡住了，你通常是那個？|The group is stuck. You are usually the one who…|找到新想法的人|finds a new idea|先問大家累不累的人|asks whether everyone is tired|說「那我們換一條路」的人|says “let's try another way”|把問題寫清楚的人|writes the problem down clearly
+Q|口袋裡最可能有什麼？|What's most likely in your pocket?|一支快沒水的筆|A pen that's nearly out|一顆糖或一張面紙|A sweet or a tissue|一張舊車票|An old ticket|一顆撿到的石頭|A stone you picked up
+Q|喜歡的道別方式是？|How do you like to say goodbye?|「到家跟我說。」|“Tell me when you're home.”|塞一點吃的給對方|By handing over something to eat|「下次換我去找你。」|“Next time I'll come to you.”|安靜地走一段路|By walking a little way in silence
+Q|想要房間裡多一樣東西，你選？|One more thing for your room. You choose…|一盞可以調亮度的燈|A lamp you can dim|一盆很好養的植物|A plant that forgives you|一張很大的地圖|A very large map|一個有蓋子的木盒|A wooden box with a lid
+W|一起讀完一百頁。誰讀的、讀什麼都算。|Read a hundred pages between us. Any book, any reader.
+W|把交誼廳的公布欄換成新的。|Redo the common-room board.
+W|寫二十張匿名的稱讚，貼在樓梯上。|Twenty anonymous compliments up the staircase.
+W|整理一次借書架，每個人放回一本。|Tidy the lending shelf; everyone returns one book.
+W|煮一鍋大家都能喝的湯。|One pot of soup that everyone can drink.
+W|把這週學到的一件事教給樓下的人。|Teach someone downstairs one thing you learnt this week.
+W|湊齊三十張今天的天空。|Collect thirty pictures of today's sky.
+W|把每一盆植物澆過一次，並且說聲晚安。|Water every plant once and say good night to it.
+W|一起安靜讀書兩小時，中間只准換茶。|Two quiet hours of study. Only tea may interrupt.
+W|幫走廊的每一扇門畫一個小標誌。|Draw a small sign for every door in the corridor.
+W|把失物盒裡的東西找到主人，至少三樣。|Return at least three things from the lost-property box.
+W|輪流說一個睡前故事，每人最多五句。|A shared bedtime story, five sentences each at most.
+W|把考試週的零食櫃裝滿。|Fill the snack cupboard for exam week.
+W|一起出門散步，走到第一張長椅就回來。|Walk together as far as the first bench and back.
+W|寫一首十二行的宿舍歌，每人一行。|A twelve-line house song, one line each.
+W|把這學期的照片貼成一面牆。|Turn the term's photos into a wall.
+N|1|開學第一天，三個人走錯教室，兩個人決定留下|First day: three wrong rooms, two people stayed|河邊教室多出兩張墊子。哈洛威老師說，走錯是認識一門課最誠實的方式。|The Riverside Room now has two extra cushions. Mx. Halloway calls it the most honest way to meet a subject.|theo|我本來要去數學。我現在還是不太懂數學，但很懂河。|I was looking for maths. I still don't understand maths, but I understand the river.|失物：一隻灰手套。它看起來很想念另一隻。|Lost property: one grey glove, visibly missing the other.
+N|2|圖書館三樓正式宣布：可以用氣音笑|Third floor ruling: whispered laughter permitted|經過兩週觀察，管理員認為氣音笑和翻頁聲差不多大。|After two weeks of study, the librarian finds it no louder than a page turning.|ivy|我試過了，更好笑。|I tried it. It makes things funnier.|本週推薦：把鉛筆削好放著，明天的你會覺得有人愛你。|This week: sharpen a pencil tonight. Tomorrow you'll feel looked after.
+N|3|溫室薄荷再次越獄，這次到了走廊|Mint escapes again, reaches corridor|芬恩博士在第二實驗中把它列為變因。米洛寫了一封道歉信給隔壁的羅勒。|Dr. Fenn has listed it as a variable. Milo wrote an apology to the basil next door.|milo|它不是叛逆，只是想看看別的房間。|It isn't rebellious. It wants to see other rooms.|數學角提醒：負號不是裝飾品。|From the Maths Corner: the minus sign is not decorative.
+N|4|寒流來了，禮堂借出四十二條毯子，回來四十三條|Cold snap: 42 blankets lent, 43 returned|多出來的那一條上面繡著一隻兔子，沒有人認領。它現在住在導師室。|The extra one has a rabbit embroidered on it. Unclaimed, it now lives in the adviser's office.|benji|不是我的。但我可以照顧它。|Not mine. I could look after it, though.|餐廳公告：熱可可續杯不問理由。|Dining hall: cocoa refills, no reason required.
+N|5|辯論社辯了兩小時「湯算不算飲料」|Debate Society: is soup a drink?|正方提出杯子，反方提出湯匙。評審投給麵包。|One side produced a mug, the other a spoon. The judges voted for the bread.|juno|我準備了三頁筆記，結果輸給一塊麵包。|Three pages of notes, beaten by a roll.|勘誤：上週的兔子毯子是手工繡的，不是印的。向兔子致歉。|Correction: last week's rabbit was hand-embroidered, not printed. Apologies to the rabbit.
+N|6|期中前一週，自習室的椅子突然很受歡迎|A week before midterms, chairs become popular|本報實測：最好的位子是靠窗第二張，因為第一張會想看窗外。|Our testing shows the second seat by the window is best. The first one makes you look out.|priya|錯題比對的題目有用。我說過很多次了，但我會再說一次。|Mistakes teach more than ticks. I've said it before and I'll say it again.|睡眠專欄：今天早睡半小時，等於多帶一支筆。|Sleep desk: thirty extra minutes tonight is worth an extra pen.
+N|7|期中考週特刊：只有一頁，因為大家都在睡覺|Midterm special: one page, because everyone is asleep|考完的人請把手舉起來，然後放下，然後去吃點東西。|If you've finished, raise your hand, lower it, and go and eat something.|arthur|本週採訪全部延後。受訪者打了呵欠，記者也是。|All interviews postponed. The subject yawned, and so did the reporter.|禮堂時鐘快兩分鐘。考官知道，請放心。|The hall clock is two minutes fast. The examiners know.
+N|8|春假回來，有人帶了海，有人帶了曬傷|Back from break with sea, and sunburn|物理角收到一罐據說有聲音的貝殼。實驗結果：聲音是真的，海是借的。|A jar of shells said to contain the sea was tested. The sound is real; the sea is borrowed.|kai|我帶回來一個新規則：假期不能結算分數。|I brought back a new rule: holidays can't be scored.|本週推薦：第一天只做一件事，做完就算回來了。|This week: do one thing on the first day back. That counts as being back.
+N|9|模擬聯合國通過決議：下午茶不得否決|Model UN resolution: tea may not be vetoed|十四國代表一致同意。表格由努爾整理，共九個分頁。|Fourteen delegations agreed. Noor kept the minutes across nine tabs.|noor|第七個分頁是餅乾。那是最複雜的一頁。|Tab seven is the biscuits. It's the complicated one.|畫室提醒：洗筆的水不是茶。這週已經第二次。|From the Studio: brush water is not tea. Second time this week.
+N|10|電影社暗房洗出一張沒有人記得拍過的照片|A photograph nobody remembers taking|照片裡是走廊、早上的光，和一隻不屬於學校的貓。貓很清楚。|It shows the corridor, morning light and a cat that isn't ours. The cat is in perfect focus.|emil|光圈和時間都對。只有人不對。|Aperture right, shutter right. Only the photographer is missing.|天文社：這週晴天兩晚，請先預約望遠鏡。|Astronomy: two clear nights this week. Please book the telescope.
+N|11|鐘樓貓頭鷹今天提早上班|Bell-tower owl clocks in early|羅博士的課只好改到戶外。他說這也是文獻。|Dr. Rowe moved class outside. He says that, too, is a primary source.|ivy|牠看了我抽的牌，然後閉上眼睛。我覺得是好的意思。|It looked at my card and closed its eyes. I take that as a good sign.|塔羅不預測考題，本報已經問過了。|The cards don't predict exam questions. We asked.
+N|12|創業社本週賣的是「不用說話券」|Venture Club sells “no-talking tickets”|一張五元，出示後全桌要讓你安靜吃完一餐。半小時售完。|Five dollars each. Show one and the whole table lets you eat in peace. Sold out in half an hour.|lucia|成本是紙，毛利是安靜。|The cost is paper. The margin is silence.|失物：一副牌，少了愚者。可能只是出門了。|Lost property: a deck missing its Fool, who may simply have gone out.
+N|13|先修考試週：走廊請用走的，連腳步也小聲|AP week: please walk, and walk softly|考試的人拿到一顆薄荷糖，沒考試的人負責不要說「加油」太多次。|Test-takers get a mint. Everyone else is asked not to say “good luck” more than twice.|vale|先代一個小數字進去。考試的時候也一樣。|Try a small number first. That works in exams too.|餐廳：考完請自己敲一下門口的小鐘。|Dining hall: when you finish, ring the little bell by the door.
+N|14|遊戲設計課原型日：有一個遊戲沒有輸家|Prototype day: one game has no losers|奧卡佛老師玩了三輪，問：「那怎麼結束？」設計者說：「想睡就結束。」|After three rounds Mr. Okafor asked how it ends. “When you're sleepy,” said the designer.|kai|我想做一個會叫你去喝水的遊戲。|I want to make a game that tells you to drink water.|勘誤：第九期的餅乾分頁其實有兩頁。|Correction: the biscuits in issue nine needed two tabs.
+N|15|最後一堂課之前，黑板上多了很多小字|Before the last class, small writing on every board|老師們決定這週不擦黑板。維爾老師的窗戶也不擦。|Teachers have agreed not to wipe the boards this week. Mr. Vale's windows too.|rosalind|我收到的退稿裡，最好的一句寫在黑板的角落。|The best line I read this year was in the corner of a blackboard.|宿舍公告：年鑑開始傳閱，請不要在別人那頁畫鬍子。|Dorms: the yearbook is going round. Please don't draw moustaches on other people's pages.
+N|16|本學期最後一期：謝謝你讀到這裡|Last issue of term: thank you for reading this far|這學期共十六期，更正六次，真相大致都在。暑假見，記得帶水。|Sixteen issues, six corrections, and most of the truth. See you after the summer. Bring water.|arthur|我寫過最喜歡的句子是：「沒有受傷，只有遲到。」|My favourite sentence I ever printed is “No one was hurt, only late.”|灰手套找到另一隻了。它們現在都很好。|The grey glove has found its pair. Both are well.
+L|1|第一週不用什麼都懂，先記得廁所、茶水間和我的辦公室在哪裡就好。|You needn't understand everything in week one. Learn where the bathroom, the kettle and my office are.
+L|2|挑一門課坐在前面，挑一門課可以坐後面。兩種你都需要。|Pick one class to sit at the front of and one to sit at the back of. You need both.
+L|3|如果有一科開始怕了，寫一句話告訴我是從哪一天開始的。通常不是整科，是那一天。|If a subject starts to scare you, write me one line about the day it began. It's usually the day, not the subject.
+L|4|假期回來之後，節奏會怪怪的。給自己三天，不用一天就跟上。|Coming back from a holiday feels odd. Give yourself three days, not one.
+L|5|延期券是拿來用的。我看過太多人留到學期末，然後只剩下漂亮的券。|Extension slips are for using. I've seen too many people save them until all they had left was pretty slips.
+L|6|考前這週，把一件課外的事拿掉就好。不要把喜歡的那件拿掉。|Before exams, drop one thing outside class. Not the one you love.
+L|7|考試週我只有一個要求：每天吃到兩餐。其他的考完再說。|One request for exam week: two proper meals a day. The rest can wait.
+L|8|成績單上的字是在說那幾天，不是在說你。想談的話，門開著。|Those letters describe a few days, not you. If you'd like to talk, the door is open.
+L|9|這時候大家都有點累，是正常的學期中段。做得到七成的日子，也是上學的日子。|Everyone is a little tired by now. A seventy-per-cent day is still a school day.
+L|10|想一想這學期有沒有一位同學，讓你做小組作業比較輕鬆。可以跟他說一聲。|Is there someone who made group work easier this term? You could tell them.
+L|11|退選的日子過了，但「改成通過或不通過」還可以談。先來喝茶，再決定。|The drop date has passed, but pass/no-pass is still possible. Tea first, then decide.
+L|12|開始有人問夏天要做什麼了。「休息」是一個完整的答案。|People will start asking about your summer. “Rest” is a complete answer.
+L|13|先修考試的同學，考完那天請不要讀書。沒有考的同學，請幫他們留一塊蛋糕。|If you sat an AP this week, no studying that night. If you didn't, save them some cake.
+L|14|把這學期做過的作品排在桌上看一次。你會發現有一件比你記得的好。|Lay out what you made this term. One piece will be better than you remember.
+L|15|最後一堂課那天，跟一位老師說一件他教過、你還記得的事。他們會記很久。|On the last day, tell a teacher one thing you still remember. They'll keep it for years.
+L|16|走之前來拿你的毯子。這學期辛苦了，謝謝你每一次都有回來。|Come and collect your blanket before you go. Thank you for coming back, every time.
+P|1|先決定「為什麼想去」|Decide why first|把國家和學校先放旁邊。寫三件你希望每天都能做的事，這三件會比排名更早告訴你答案。|Put countries and schools aside. Write three things you'd like to do every day. They'll answer sooner than any ranking.|寫下那三件事|Write the three things
+P|2|英文考試怎麼選|Choosing an English test|托福和雅思大多數學校都收。先各做一次模擬，看哪一種比較不累，再決定。想考的話，成績兩年內有效，不用太早考。|Most schools accept TOEFL and IELTS. Try one mock of each and see which tires you less. Scores last two years, so there's no rush.|在考試那一頁各做一科模擬|Try one section of each mock
+P|3|SAT 要不要考|Do you need the SAT|不是每間學校都要看，先查名單上的學校。2027 年上半年還有 5/1（4/16 報名截止）和 6/5（5/21 截止），秋天預計 8/28、9/18、10/9、11/6、12/4。|Not every school asks for it; check your list first. In 2027: 1 May (register by 16 April), 5 June (by 21 May), then expected dates of 28 Aug, 18 Sept, 9 Oct, 6 Nov and 4 Dec.|查三間學校的入學要求，看有沒有寫 test-optional|Check whether three schools are test-optional
+P|4|作品集不是全部的作品|A portfolio is not everything you've made|藝術科系常常要十到二十件。先挑五件，每件寫一句「我在這裡試了什麼」。寫不出來的那件，先放旁邊。|Art programmes often ask for ten to twenty pieces. Start with five and write one line on what each was trying. Set aside any you can't explain.|挑出五件，各寫一句|Choose five, one line each
+P|5|學歷和文件|Certificates and papers|高中同等學力證書可以翻譯、公證，拿去申請國外學校，但每一間的規定不同，要寫信問。早一點問比較安心。|An equivalency certificate can be translated and notarised for applications abroad, but every school has its own rule. Write and ask early.|寫一封英文信，問一間學校收不收|Email one school to ask
+P|6|錢的那一頁|The money page|學費、生活費、機票、簽證分開列。先查學校有沒有給國際學生的獎學金，再查截止日。看不懂的數字可以拿來一起看。|List tuition, living costs, flights and visas separately. Look for scholarships open to international students, then the deadlines. Bring me any number that makes no sense.|把一間學校的四個數字查齊|Find all four numbers for one school
+P|7|推薦信要找誰|Who writes your letters|找看過你改稿子的人，不一定要找最有名的人。提早兩個月問，附上你想申請的科系和三件他看過的事。|Ask someone who has seen you revise, not the most famous person you know. Ask two months ahead, with your course and three things they've seen you do.|列出兩個可以問的人|List two people to ask
+P|8|自我陳述的第一段|The first paragraph|不要從「我從小就喜歡」開始。從一個你在做事的畫面開始：手在哪裡、桌上有什麼、哪裡卡住了。|Don't begin with “ever since I was little”. Begin with you at work: where your hands are, what's on the table, what went wrong.|寫一段一百五十字的畫面|Write a 150-word scene
+P|9|把名單排成三層|Three layers|想去的、差不多的、一定會收你的，各兩間。三層都要是你真的願意去的地方。|Dream, likely and safe: two of each. Every one should be somewhere you'd really go.|排出六間|Make a list of six
+P|10|學力鑑定考完之後|After the equivalency exam|先休息兩天，再把證書需要的時間寫上日曆。冬天的截止日通常落在十一月到一月。|Rest for two days, then put the certificate dates in your calendar. Winter deadlines usually fall between November and January.|把兩個截止日放進日曆|Add two deadlines to the calendar
+P|11|面試不是考試|An interview isn't an exam|準備三個故事：做成的一件事、改變過的想法、一個想問他們的問題。其他的聊天就好。|Have three stories: something you finished, something you changed your mind about, and a question for them. The rest is conversation.|把三個故事各說一次，錄下來聽|Tell each story aloud and listen back
+P|12|如果答案是「不去」|If the answer is “not now”|留在這裡把工作室做好，也是一條完整的路。明年再決定一次，不會比較晚。|Staying to build your studio is a whole path too. Deciding again next year is not late.|寫一句現在的答案|Write today's answer in one line
+K|juno|筆記借你，第三頁有我畫的反方。|Borrow my notes. Page three has the other side, drawn.
+K|milo|這是一顆種子。不急。|This is a seed. No hurry.
+K|priya|你昨天那題，我想到另一種解法。放學說。|Found another way to solve yesterday's problem. After class?
+K|emil|膠卷剩一張，留給你。|One frame left on the roll. It's yours.
+K|noor|座位表我更新了，你旁邊是窗戶。|I've updated the seating chart. You have the window.
+K|theo|今天請用很誇張的語氣讀這張紙條。|Please read this note in a very dramatic voice.
+K|ivy|今天適合先做最小的那件。|A good day to start with the smallest thing.
+K|kai|新規則：看到這張的人可以少走一層樓梯。|New rule: whoever finds this may skip one flight of stairs.
+K|rosalind|你上次那句我抄在筆記本裡了。|I copied your last line into my notebook.
+K|benji|裡面的貓毛是免費的。|The cat hair is complimentary.
+K|lucia|餐廳今天的布丁比較大，我算過了。|The pudding is bigger today. I did the maths.
+K|arthur|你可以拒絕受訪。我還是會請你喝茶。|You can decline the interview. I'll still buy you tea.

@@ -46,6 +46,15 @@ class Next217Test {
         listOf("2027-07-20", "2027-09-15", "2027-10-26", "2027-12-31").forEachIndexed { i, s -> System.setProperty("LIFAD", s); see("almanac", "e$i"); down(2); p.shot("e${i}b") }; see("almanac/2027-10-27", "f1"); down(3); p.shot("f2"); see("home", "g1"); runBlocking { val db = LifaApp.container(ctx0).database; listOf("狐耳旅人的全身設計", "Q 版頭像兩個", "書籤").forEachIndexed { i, n -> db.bountyDao().upsert(BountyEntity("tb$i", n, client = "客人", priceTwd = 2400, depositPaid = true, stage = BountyStage.DRAWING, due = "2027-12-3$i", updatedAt = TimeUtil.nowIso())) } }; see("atelier", "g2"); end()
     }
 
+    /** 走廊：分宿舍、公布欄、校刊、導師信、置物櫃；寬字體和英文各看一次 */
+    @Test fun hall() {
+        System.setProperty("LIFAD", "2027-03-17"); p.start(); calm(22); val r = LifaApp.container(ctx0).repository; runBlocking { r.enroll() }
+        println("→ 走廊 ${SchoolDaily.houses.size} ${SchoolDaily.asks.map { it.picks.size }} ${SchoolDaily.papers.map { it.n }} ${SchoolDaily.letters.size} ${SchoolDaily.plans.map { it.month }} ${SchoolDaily.notes.size} 缺 ${(SchoolDaily.papers.map { it.who } + SchoolDaily.notes.map { it.first }).filter { w -> School.people.none { it.id == w } }}")
+        println("→ 週 ${listOf("2026-12-29", "2027-01-05", "2027-01-11", "2027-02-05", "2027-03-10", "2027-05-20", "2027-06-10", "2027-07-20", "2027-09-06").map { it + "=" + SchoolDaily.week(L(it)) }}")
+        see("academy/hall", "h1"); p.tap("去分宿舍", 1200); p.shot("h2"); repeat(6) { k -> val t = SchoolDaily.asks[k].picks[2].first; p.tap(t.take(12), 700) }; p.shot("h3"); p.tap("搬進去", 1500); p.shot("h4"); down(2); p.shot("h5"); p.tap("打開這一期", 1300); p.shot("h6"); p.back(); down(2); p.shot("h7"); down(3); p.shot("h8")
+        app.everley.lifaos.ui.i18n.Lang.set(ctx0, true); see("academy/hall", "h9"); down(3); p.shot("ha"); down(3); p.shot("hb"); app.everley.lifaos.ui.i18n.Lang.set(ctx0, false); end()
+    }
+
     @Test fun english() {
         System.setProperty("LIFAD", "2027-02-07"); p.start(); calm(20); app.everley.lifaos.ui.i18n.Lang.set(ctx0, true); runBlocking { LifaApp.container(ctx0).repository.enroll() }
         see("today", "z1"); down(1); p.shot("z2"); see("academy", "z3"); see("academy/keep", "z4"); see("bounty", "z5"); see("atelier/launch", "z6"); see("academy/exam", "z7"); see("almanac", "z8"); see("home", "z9"); app.everley.lifaos.ui.i18n.Lang.set(ctx0, false); end()

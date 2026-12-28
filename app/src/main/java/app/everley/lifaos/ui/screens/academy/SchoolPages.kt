@@ -210,6 +210,7 @@ internal fun LifePage(vm: LifaViewModel, me: RecordEntity, tabs: @Composable () 
     ScreenList {
         item(key = "tabs") { tabs() }
         item(key = "adv") { PersonRow(School.adviser, cs("導師・${School.adviser.hours}", "Adviser")) }
+        item(key = "hall") { ListRow(cs("走廊", "The hallway"), subtitle = cs("宿舍、公布欄、校刊、導師信和置物櫃", "Your house, notice board, school paper, adviser and locker"), icon = "door", onClick = { SoundFx.play(Cue.OPEN); onPage("hall") }) }
         item(key = "ch") { SectionHeader(cs("我的社團", "My clubs")) { NookButton(cs("全部社團", "All clubs"), { onPage("clubs") }, kind = ButtonKind.GHOST, small = true) } }
         if (mine.isEmpty()) item(key = "none") { EmptyState(cs("還沒有參加社團。", "No clubs yet."), icon = "flag") } else mine.forEach { c -> item(key = "m${c.id}") { ClubWeek(vm, c, d) } }
         item(key = "ph") { SegTabs(listOf(ChipOption("mates", cs("同學", "Classmates")), ChipOption("staff", cs("老師", "Teachers"))), who, { who = it }) }
