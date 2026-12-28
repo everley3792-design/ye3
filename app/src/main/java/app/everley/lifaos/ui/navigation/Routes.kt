@@ -32,12 +32,12 @@ data class AppDef(
 object Hubs {
     val all: List<HubDef> = listOf(
         HubDef("life", "生活", "calendar", "#5EB9E8", "日曆、筆記、清單、記帳和出門", "calendar"),
-        HubDef("haven", "照顧", "shield", "#5FBF8F", "身體、心情、吃飯和避難小島"),
+        HubDef("haven", "照顧", "shield", "#5FBF8F", "紀錄、身體、平安卡、安全屋和小島"),
         HubDef("campus", "學院", "school", "#6FAE9C", "上課、禮儀、英文和書架", "school"),
-        HubDef("workshop", "工作室", "hammer", "#D98F3E", "作品、設計、接案和收入"),
+        HubDef("workshop", "工作室", "hammer", "#D98F3E", "開工、接案、作品、物種和 OC"),
         HubDef("manifest", "顯化", "wand", "#A58BE8", "肯定語、覆寫、占卜和霖蘅"),
         HubDef("nest", "家園", "home", "#F28FA8", "小屋、花園、兔子和夢想家", "life"),
-        HubDef("growth", "成長", "tree", "#5CC24E", "任務、計時、技能和商城"),
+        HubDef("growth", "成長", "tree", "#5CC24E", "任務、計時、Boss、冒險手冊和商店街"),
         HubDef("letters", "信箱與遊樂", "mail", "#8C8AF0", "信、護照、骰桌和遠征"),
     )
     private val byId = all.associateBy { it.id }
@@ -69,6 +69,7 @@ object Routes {
         if (route.isBlank() || route == HOME) return HOME
         val app = route.substringBefore('/')
         if (app == "settings") return settings(route.substringAfter('/', ""))
+        if (app == "genesis") return settings("genesis")
         if (app == "tea") return tea(route.substringAfter('/', ""))
         Hubs.get(app)?.let { return hub(it.id) }
         val a = AppRegistry.get(app) ?: return HOME
@@ -101,9 +102,9 @@ object NavMemory {
         return all.filter { it.id !in hid && (it.suite.isBlank() || it.suite == it.id) }.ifEmpty { all.take(1) }
     }
     fun moveUp(c: Context, hubId: String, id: String) {
-        val l = ordered(c, hubId, true).map { it.id }.toMutableList()
-        val i = l.indexOf(id)
-        if (i > 0) { l[i] = l[i - 1]; l[i - 1] = id; prefs(c).edit().putString("order_$hubId", l.joinToString(",")).apply(); layoutTick.intValue++ }
+        // 住在一起的跟著帶頭的那一格一起搬
+        val all = ordered(c, hubId, true).map { it.id }; val l = all.map { AppRegistry.lead(it) }.distinct().toMutableList(); val i = l.indexOf(AppRegistry.lead(id))
+        if (i > 0) { val x = l[i]; l[i] = l[i - 1]; l[i - 1] = x; setOrder(c, hubId, l.flatMap { k -> listOf(k) + all.filter { it != k && AppRegistry.lead(it) == k } }) }
     }
     fun setOrder(c: Context, hubId: String, ids: List<String>) { prefs(c).edit().putString("order_$hubId", ids.joinToString(",")).apply(); layoutTick.intValue++ }
     fun resetLayout(c: Context) { val e = prefs(c).edit().remove("hidden"); Hubs.all.forEach { e.remove("order_${it.id}") }; e.apply(); layoutTick.intValue++ }

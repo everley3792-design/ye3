@@ -270,7 +270,7 @@ if (typing || comingSoon) item(key = "typing") { Typing() }
         }
     }
     if (more) TeaSheet({ more = false }) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ListRow("約她", subtitle = "現在，或選個時間", icon = "leaf", onClick = { more = false; invite = true }); ListRow("記憶本", subtitle = "她記得你說過什麼，都可以改", icon = "memo", onClick = { more = false; d.nav.go("memory") })
+        ListRow("約她", subtitle = "現在，或選個時間", icon = "leaf", onClick = { more = false; invite = true }); ListRow("記憶本", subtitle = "她記得你說過什麼，都可以改", icon = "memo", onClick = { more = false; d.nav.go("ours/memory") })
         ListRow("聊天室", subtitle = "摩爾國王、你的角色、大家一起", icon = "chat", onClick = { more = false; d.nav.go("rooms") }); ListRow("換信紙", icon = "palette", onClick = { more = false; tray = "paper" })
     } }
     menu?.let { m -> MessageMenu(m, d, onQuote = { quote = m; menu = null }) { menu = null } }

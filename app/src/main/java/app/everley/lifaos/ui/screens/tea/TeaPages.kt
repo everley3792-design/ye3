@@ -104,7 +104,7 @@ fun TeaExplore(d: TeaData) {
         TeaField(q, { q = it }, "找一句話、一個地方、一個名字", Modifier.fillMaxWidth().padding(horizontal = 14.dp))
         PostGrid(hit, d, Modifier.padding(top = 10.dp), header = {
             if (q.isBlank()) Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("地圖", { d.nav.go("map") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "compass"); NookButton("相簿", { d.nav.go("album") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("地圖", { d.nav.go("map") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "compass"); NookButton("相簿", { d.nav.go("ours/album") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image") }
                 if (places.isNotEmpty()) Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     places.forEach { c ->
                         val n = feed.count { it.place == c.title }
@@ -186,7 +186,7 @@ fun TeaProfile(d: TeaData, who: String, asId: String = "") {
             }
             if (moreHer) TeaSheet({ moreHer = false }) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListRow("替她貼", icon = "plus", onClick = { moreHer = false; d.nav.go("compose/her") }); ListRow("形象卡", icon = "feather", onClick = { moreHer = false; d.nav.go("forms") }); ListRow("角落", subtitle = "她的桌子、衣櫃和收藏", icon = "desk", onClick = { moreHer = false; d.nav.go("corner") })
-                ListRow("記憶本", subtitle = "她記得你說過什麼", icon = "memo", onClick = { moreHer = false; d.nav.go("memory") }); ListRow("編輯她的檔案", icon = "edit", onClick = { moreHer = false; herEdit = true }); ListRow("回到我的頁面", icon = "refresh", onClick = { moreHer = false; d.nav.go("me") })
+                ListRow("記憶本", subtitle = "她記得你說過什麼", icon = "memo", onClick = { moreHer = false; d.nav.go("ours/memory") }); ListRow("編輯她的檔案", icon = "edit", onClick = { moreHer = false; herEdit = true }); ListRow("回到我的頁面", icon = "refresh", onClick = { moreHer = false; d.nav.go("me") })
             } }
             if (!mine) d.vm.rows("rec_herwear") { it.recordDao().observeKind("herwear") }.firstOrNull { it.id == d.meta.r.d("wear") }?.let { w ->
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(f.color, 0.18f)).clickable { d.nav.go("corner/closet") }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -277,7 +277,7 @@ fun TeaForms(d: TeaData) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TeaBookPage(d: TeaData) {
+fun TeaBookPage(d: TeaData, bare: Boolean = false) {
     val p = LifaTheme.colors
     val cast = LocalCast.current
     val ctx = LocalContext.current
@@ -295,11 +295,12 @@ fun TeaBookPage(d: TeaData) {
     val tags = posts.flatMap { it.tags }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(5).map { it.key }
     val quote = (posts.filter { it.author == TeaWho.HER }.map { it.text } + msgs.filter { it.author == TeaWho.HER && it.text.isNotBlank() }.map { it.text }).filter { it.length in 6..60 }.let { l -> if (l.isEmpty()) "" else l[(month.toEpochDay() % l.size).toInt()] }
     Column(Modifier.fillMaxSize()) {
-        TeaTop("回憶月冊", d, icon = "book") { if (posts.isNotEmpty() || msgs.isNotEmpty()) NookButton("存成圖", { scope.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "茶話_${month.year}_${month.monthValue}"), "image/png", "回憶月冊") } } }, kind = ButtonKind.LEAF, icon = "send", small = true) }
+        val save: @Composable () -> Unit = { if (posts.isNotEmpty() || msgs.isNotEmpty()) NookButton("存成圖", { scope.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "茶話_${month.year}_${month.monthValue}"), "image/png", "回憶月冊") } } }, kind = ButtonKind.LEAF, icon = "send", small = true) }
+        if (!bare) TeaTop("回憶月冊", d, icon = "book", trailing = save)
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             TeaIcon("back", "上個月", mono = true) { back++ }
             Text("${month.year} 年 ${month.monthValue} 月", style = MaterialTheme.typography.titleLarge, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            if (back > 0) TeaIcon("chev", "下個月", mono = true) { back-- } else Spacer(Modifier.width(46.dp))
+            if (back > 0) TeaIcon("chev", "下個月", mono = true) { back-- } else Spacer(Modifier.width(46.dp)); if (bare) save()
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp)) {
             if (posts.isEmpty() && msgs.isEmpty() && mins == 0) { TeaEmpty("book", "這個月還是空白頁", "貼文、私訊、一起待著的時間，都會收進來。"); return@Column }
@@ -339,6 +340,7 @@ fun TeaSettings(d: TeaData) {
                     if (m.mode == k) LifaIcon("check", "目前的選擇", size = 26.dp)
                 }
             }
+            ToggleRow("同學也會貼文", m.r.d("mates") != "0", { v -> d.vm.exec { teaSet("mates" to if (v) "1" else "0") } }, subtitle = "學院的同學一天最多貼一則，偶爾在你的貼文下面留言", icon = "school")
             val hm = LocalFans.current
             if (hm != null && m.mode == "auto") {
                 Text("一天最多主動找你幾次", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 6.dp))

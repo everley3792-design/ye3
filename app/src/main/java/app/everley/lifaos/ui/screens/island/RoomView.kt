@@ -116,6 +116,15 @@ private fun DrawScope.view(weather: String, season: String, hr: Float, t: Float)
     val far = n(when (season) { "winter" -> Color(0xFFD5E2EA); "autumn" -> Color(0xFFD9B98A); "spring" -> Color(0xFFB9DDB0); else -> Color(0xFF9CCB88) })
     val near = n(when (season) { "winter" -> Color(0xFFF2F7F9); "autumn" -> Color(0xFFE3B565); "spring" -> Color(0xFFA5D68A); else -> Color(0xFF7FBF6C) })
     drawPath(Path().apply { moveTo(0f, hh * 0.66f); quadraticTo(w * 0.22f, hh * 0.46f, w * 0.48f, hh * 0.62f); quadraticTo(w * 0.74f, hh * 0.48f, w, hh * 0.6f); lineTo(w, hh); lineTo(0f, hh); close() }, far)
+    // 學校的鐘樓：在山坡上，時針分針照真的時間走，晚上鐘面和小窗會亮
+    val bx = w * 0.63f; val by = hh * 0.63f; val bw = w * 0.07f; val stone = n(if (season == "winter") Color(0xFFE4DED6) else Color(0xFFD9C3A5)); val roof = n(Color(0xFF6E8F86)); val lit = if (night) Color(0xFFFFE2A0) else Color(0xFFFFFBF0)
+    drawRect(stone, Offset(bx - bw * 2.4f, by - hh * 0.07f), Size(bw * 1.95f, hh * 0.09f)); drawPath(Path().apply { moveTo(bx - bw * 2.6f, by - hh * 0.068f); lineTo(bx - bw * 1.4f, by - hh * 0.115f); lineTo(bx - bw * 0.4f, by - hh * 0.068f); close() }, roof)
+    for (i in 0 until 3) drawRoundRect(if (night && i != 1) lit else n(Color(0xFF8AA0A6)), Offset(bx - bw * (2.15f - 0.55f * i), by - hh * 0.045f), Size(bw * 0.28f, hh * 0.035f), CornerRadius(bw * 0.14f))
+    drawRect(stone, Offset(bx - bw / 2, by - hh * 0.22f), Size(bw, hh * 0.24f)); drawPath(Path().apply { moveTo(bx - bw * 0.68f, by - hh * 0.217f); lineTo(bx, by - hh * 0.32f); lineTo(bx + bw * 0.68f, by - hh * 0.217f); close() }, roof)
+    val dial = Offset(bx, by - hh * 0.165f); val dr = bw * 0.36f; if (night) drawCircle(Color(0x44FFE2A0), dr * 1.9f, dial); drawCircle(n(Color(0xFF7A6248)), dr * 1.16f, dial); drawCircle(lit, dr, dial)
+    fun hand(turn: Float, len: Float, wide: Float) { val a = (turn * 2f - 0.5f) * PI.toFloat(); drawLine(Color(0xFF4A3B28), dial, Offset(dial.x + kotlin.math.cos(a) * dr * len, dial.y + sin(a) * dr * len), dr * wide, StrokeCap.Round) }
+    hand((hr % 12f) / 12f, 0.5f, 0.17f); hand(hr % 1f, 0.78f, 0.12f)
+    drawRoundRect(if (night) lit else n(Color(0xFF8AA0A6)), Offset(bx - bw * 0.14f, by - hh * 0.08f), Size(bw * 0.28f, hh * 0.05f), CornerRadius(bw * 0.14f))
     drawRect(n(if (season == "winter") Color(0xFFCFE3EE) else Color(0xFF8CCBDB)), Offset(0f, hh * 0.68f), Size(w, hh * 0.12f))
     for (i in 0 until 5) { val x = ((h(i, 11) + t * 0.012f) % 1f) * w; drawLine(Color.White.copy(alpha = 0.65f), Offset(x, hh * (0.70f + 0.02f * i)), Offset(x + w * 0.09f, hh * (0.70f + 0.02f * i)), hh * 0.007f, StrokeCap.Round) }
     // 湖邊那隻白的

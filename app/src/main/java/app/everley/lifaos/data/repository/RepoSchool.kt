@@ -111,7 +111,7 @@ suspend fun LifaRepository.creditsNow(): Int = db.recordDao().getKind("ac_credit
 /** 學期結束後打開成績單的第一次，把學分記下來 */
 suspend fun LifaRepository.closeTerm(d: LocalDate = TimeUtil.today()) = db.withTransaction {
     val dao = db.recordDao(); val now = TimeUtil.nowIso(); val terms = listOf(LocalDate.of(2027, 6, 1), LocalDate.of(2027, 12, 15)).map { Campus.term(it) }.filter { it.to < d }
-    terms.forEach { t -> gradebook(t.to).forEach { g -> val id = "cr_${t.from}_${g.course.id}"; val v = g.total; if (v != null && v >= 0.6 && dao.getById(id) == null) dao.upsert(RecordEntity(id, "ac_credit", g.course.zh, refId = g.course.id, tag = t.en, state = if (Gradebook.passOnly(t)) "P" else g.letter, num = v, num2 = g.points ?: 0.0, at = now, updatedAt = now)) } }
+    terms.forEach { t -> gradebook(t.to).forEach { g -> val id = "cr_${t.from}_${g.course.id}"; val v = g.total; val inc = dao.getById(Ac.ME)?.d("inc_${g.course.id}").orEmpty(); if (inc.isNotBlank() && d.toString() <= inc) return@forEach; if (v != null && v >= 0.6 && dao.getById(id) == null) dao.upsert(RecordEntity(id, "ac_credit", g.course.zh, refId = g.course.id, tag = t.en, state = if (Gradebook.passOnly(t)) "P" else g.letter, num = v, num2 = g.points ?: 0.0, at = now, updatedAt = now)) } }
 }
 
 /** 考卷：每週小考、單元考、期中、期末。同一份題目每次打開都一樣，重考換另一份。 */

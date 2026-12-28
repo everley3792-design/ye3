@@ -234,3 +234,98 @@ e:Hunt one error at a time: splices, dangling modifiers, vague pronouns, tense s
 ??“Having finished the sketch, the pen was put away.” 的錯是？|懸垂修飾|時態|拼字|0|筆沒有完成草圖。
 ???“In order to show the fact that he is afraid, Poe uses dashes.” 最精簡的改法？|Poe uses dashes to show his fear.|In order to show fear, Poe uses the dashes.|The fact is dashes show fear.|0|刪掉 in order to 和 the fact that。
 %7|draft|限時寫作：四十分鐘|Timed Essay|選第十八首或〈Nothing Gold Can Stay〉，計時四十分鐘寫一篇：形式怎麼幫忙說出主題？寫完不改，附上你的大綱。|論點回答 how;兩段都有主題句;引文不超過兩行;留有檢查的痕跡
+##敘事|Narrative
+=科學怪人：故事裡面還有故事|Frames Inside Frames
+這本書有三層。最外面是探險家華頓寫給姐姐的信；信裡是維克多說的故事；維克多的故事裡，又有怪物自己說的六章。最裡面那層，是全書最孤單的聲音。
+每一層都轉述下一層，所以沒有一句話是直接聽到的。讀怪物的話時，要記得它經過維克多、再經過華頓。這叫中介的敘事（mediated narration），它逼我們一直問：我該相信誰？
+三個說話的人很像：都想要偉大、都很孤單、都想要一個聽的人。框架不是裝飾，是在說「被聽見」這件事。
+怪物的學習也值得看。他從一家人的牆縫學會語言和愛，也學會自己不在裡面。“I was benevolent and good; misery made me a fiend.” 這句是他的辯護，也是他的證詞，兩種都要讀。
+e:Letters hold Victor’s tale, which holds the creature’s. Each layer filters the next, so every reader must weigh whom to believe.
+*框架敘事|frame narrative
+*中介的敘事|mediated narration
+*證詞|testimony
+!畫三個同心圓，寫上每一層是誰、說給誰聽、想得到什麼。
+?最外層的敘事者？|華頓|維克多|怪物|0|他寫信給姐姐。
+?怪物的語言主要從哪裡學來？|偷聽一家人說話|維克多教他|學校|0|從牆縫看見德拉西一家。
+??中介敘事造成的主要問題？|不知道轉述的人改了多少|篇幅太長|沒有主角|0|每層都有立場。
+??三位敘事者的共同點？|孤單而且需要聽眾|都是科學家|都是英國人|0|框架呼應主題。
+???“misery made me a fiend” 最精確的讀法？|同時是解釋和自我辯護|純粹的事實|作者的結論|0|說話的人有目的。
+&用一段英文說明框架結構怎麼支持《科學怪人》的一個主題。|Shelley wraps the creature’s voice inside Victor’s and Victor’s inside Walton’s letters, so that the most wronged speaker is also the hardest to reach. We hear “misery made me a fiend” only after two other men have carried the words to us. The structure therefore repeats the creature’s problem: he can speak, but no one lets him speak directly. A novel about being refused a hearing makes its reader work to give one.|說明三層;引用短句;形式連到主題;有最後的推進
+=責任：做出來以後呢|What Makers Owe
+維克多做出生命的那一刻就跑掉了。他後來一直說自己野心太大，可是小說比他更仔細：錯不只在做，也在丟下。讀的時候分開這兩件事：創造的野心，和照顧的失敗。
+1818 年的讀者知道電流能讓青蛙腿跳動（伽伐尼的實驗），也經歷工業機器改變工作。副標題「現代普羅米修斯」把維克多放進盜火者的傳統，可是普羅米修斯是為了人類受罰，維克多讓別人替他受罰。
+今天讀它，會想到人工智慧、基因編輯，也會想到父母。這本書問的是：你把一個會感覺的東西帶進世界，你欠它什麼？
+寫論文時避免一句話定罪。「維克多是壞人」不好寫；「維克多把責任說成命運，所以永遠不必道歉」就有得寫。
+e:Shelley separates the ambition to make from the duty to care. Victor calls his failure destiny, and so never apologises.
+*創造者的責任|a maker’s responsibility
+*野心|ambition
+*典故|allusion
+!列出你做過的一件作品，寫下交出去之後你還欠它什麼（說明、修改、保固）。
+?小說的副標題？|The Modern Prometheus|The Lost Paradise|The Iron Man|0|盜火的典故。
+?維克多在怪物睜眼後做了什麼？|逃走|餵他吃飯|替他取名|0|從一開始就拋下他。
+??維克多和普羅米修斯最大的不同？|讓別人承擔後果|也愛人類|沒有工具|0|典故在這裡有反諷。
+??哪個論點比較好寫？|維克多把責任說成命運，因此逃避道歉|維克多是壞人|書很好看|0|可以爭論、可以證明。
+???把這本書只讀成「不要做科學」會漏掉？|拋棄與照顧的主題|科學的年代|雪的描寫|0|問題也在丟下之後。
+##論證與修辭|Argument and rhetoric
+=讓步與反駁：先承認，再轉彎|Concession and Rebuttal
+強的論證會先替對方說話。讓步（concession）承認對方有道理的部分，反駁（rebuttal）說明為什麼你的主張還是站得住。
+句型：Although it is true that …, …. / Critics rightly point out that …; however, … / While X explains …, it cannot explain ….
+關鍵是公平。把對方寫得很笨，叫稻草人，讀者看得出來。寫反方時，挑它最強的版本。
+放在哪裡？可以放在倒數第二段，也可以在每段開頭用一句。讓步之後一定要回來，而且回來的那句要比讓步更具體。
+e.g.「有人說怪物犯了罪就該負責，這沒錯；但小說把每一次殺人都放在一次拒絕之後，要我們看見因果，而不是只看結果。」
+e:Concede the strongest version of the other side, then return with something more specific. Fairness is persuasive.
+*讓步|concession
+*反駁|rebuttal
+*反方論點|counterclaim
+!替你不同意的一個意見寫最強的版本，兩句，再寫你的回應，三句。
+?讓步的作用？|承認對方有道理的部分|認輸|改變題目|0|增加可信度。
+?哪個連接詞適合帶出讓步？|Although|Therefore|For example|0|雖然。
+??哪一句是公平的反方？|Critics rightly note that the creature chooses to kill.|Some silly people blame the creature.|Nobody blames the creature.|0|具體而且不貶低。
+???讓步之後的回應最需要？|比讓步更具體的證據|更大的形容詞|更長的句子|0|不然會被對方說服。
+&針對「怪物應該為他的罪完全負責」這個說法，用英文寫一句讓步加兩句反駁。|Critics rightly note that the creature knows murder is wrong and commits it anyway. Yet Shelley places each killing after a refusal: he is driven from the cottage, shot after saving a child, and denied a companion. The novel does not excuse him; it asks who taught him that he had nothing left to lose.|讓步具體;用轉折回來;有文本證據;沒有完全否認對方
+=修飾與節奏：長句短句怎麼排|Rhythm of Sentences
+一段全是中等長度的句子，讀起來像走路機。句子的長短要跟內容走：鋪陳用長句，重點用短句。
+鬆散句（loose sentence）主要意思在前面，後面慢慢補；掉尾句（periodic sentence）把主要意思留到最後，製造等待：After the storm, after the letters, after everyone had gone, she came home。
+三個並列（tricolon）很有力：I came, I saw, I conquered。四個就變成清單。
+開頭也要換。連續三句都用 The 開頭，讀者會睡著；用副詞、介詞片語、分詞換著來，但不要為了換而換。
+把你的段落念出來，在自然停頓的地方畫線。線都一樣長，就改兩句。
+e:Vary length to fit thought. A periodic sentence withholds its point; a short one lands it.
+*掉尾句|periodic sentence
+*三項並列|tricolon
+*句長變化|sentence variety
+!把一段三句中等長度的話改成「一長、一短、一中」。
+?主要意思留到最後的句子叫？|掉尾句|鬆散句|破碎句|0|periodic sentence。
+?“I came, I saw, I conquered.” 用了？|三項並列|明喻|讓步|0|tricolon。
+??重要的結論通常適合？|短句|最長的句子|問句|0|短句有重量。
+???哪一句是掉尾句？|Out of the fog, past the last pier, slowly, came the boat.|The boat came slowly out of the fog.|The boat was slow and it was foggy.|0|主詞在最後出現。
+##大亨小傳|The Great Gatsby
+=尼克：站在旁邊的人|Nick the Watcher
+《大亨小傳》（1925）不是蓋茲比說的，是鄰居尼克說的。他一開頭就告訴我們：“I’m inclined to reserve all judgments.” 然後用一整本書下判斷。
+旁觀的敘事者有兩個好處：他可以進出派對，也可以讓主角保持神祕。蓋茲比第一次出現時，只是黑暗裡一個伸出手的影子，朝對岸的一點綠光。
+尼克不可靠在哪裡？他替蓋茲比心動，他喝醉那晚的敘述有洞，他事後兩年才寫。但不可靠不等於說謊，而是有感情。
+分析敘事者時收集三種證據：他說自己是什麼樣的人、他實際做了什麼、他略過了什麼。三者不合的地方，就是論點。
+e:Nick claims to reserve judgement, then judges for nine chapters. His gaps and admiration are part of the story.
+*旁觀的敘事者|peripheral narrator
+*不可靠|unreliability
+*象徵|symbol
+!找一個你喜歡的故事，換成旁邊某個配角來說開頭三句。
+?《大亨小傳》的敘事者？|尼克|蓋茲比|黛西|0|蓋茲比的鄰居。
+?蓋茲比第一次出現時朝向？|對岸的綠光|月亮|派對|0|小說最有名的象徵。
+??用尼克來說故事的好處？|讓蓋茲比保持神祕|篇幅較短|沒有偏見|0|我們只看到他看到的。
+??「不可靠」最好理解成？|有感情和盲點|故意騙人|記性差|0|不等於說謊。
+???「我不輕易評斷別人」放在開頭的效果？|提醒讀者留意他之後的評斷|證明他公正|介紹劇情|0|自述和行為的落差。
+=金色與黃色：夢與價錢|Gold, Yellow and the Dream
+小說裡的顏色有分工。金色是夢，黃色是夢的價錢：黃色的車、黃色雞尾酒音樂、灰燼谷上那副黃框眼鏡的廣告眼睛。綠色是還沒到手的東西。
+美國夢說：努力就能重新成為任何人。蓋茲比真的做到了，改了名字、賺了錢，可是黛西那個世界認得出「新的錢」。小說問：如果終點不肯承認你，抵達算不算數？
+“Her voice is full of money.” 蓋茲比這樣形容黛西。這一句把他愛的人和他愛的階級黏在一起，他自己沒有發現，尼克發現了。
+灰燼谷是派對的背面。寫這本書時不能只寫派對，要寫誰在替它付錢。
+e:Gold glitters; yellow pays. “Her voice is full of money” joins love to class, and the valley of ashes shows who foots the bill.
+*美國夢|the American Dream
+*階級|social class
+*母題|motif
+!選一個顏色，在你今天看到的廣告裡找它在賣什麼。
+?灰燼谷代表？|繁榮的代價|蓋茲比的童年|黛西的家|0|派對的背面。
+?綠光比較接近？|還沒得到的東西|已經得到的錢|警告|0|伸手也搆不到。
+??“Her voice is full of money” 最重要的意思？|愛情和階級糾纏在一起|黛西很會賺錢|聲音很大|0|他愛的不只是人。
+???把這本書說成「有錢人很膚淺」少了什麼？|對夢本身的同情與批評並存|派對的描寫|更多角色|0|尼克也被那個夢打動。
+&選一種顏色，用英文寫一段分析它在小說裡怎麼改變意思。|Yellow begins as the colour of celebration, in the “yellow cocktail music” that fills Gatsby’s lawn. Yet the same colour returns on the car that kills Myrtle and on the spectacles that stare over the ash heaps. By repeating yellow in places of waste, Fitzgerald turns glitter into evidence. The parties do not simply end in tragedy; they were the colour of it from the start.|至少兩個出現的地方;短引文;說出變化;結尾有洞察

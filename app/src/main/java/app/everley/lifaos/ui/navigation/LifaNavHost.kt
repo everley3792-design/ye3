@@ -356,13 +356,16 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     }
     val p = LifaTheme.colors
     Column(Modifier.fillMaxSize()) {
-        var help by remember { mutableStateOf(false) }; if (help) HelpSheet(app) { help = false }
+        var help by remember { mutableStateOf(false) }; if (help) HelpSheet(app, { id -> if (has(id) && !id.contains('/')) jump(AppRegistry.get(id)!!.id) else openApp(id) }) { help = false }
         // 在標題上左右滑，就換到隔壁的分頁
         ScreenHeader(app.header, app.icon, onBack = onBack, modifier = Modifier.pointerInput(hubId) { var sum = 0f; detectHorizontalDragGestures(onDragStart = { sum = 0f }, onDragEnd = { if (kotlin.math.abs(sum) > 60.dp.toPx()) PadBus.send(if (sum < 0) PadKey.NEXT else PadKey.PREV) }) { c, d -> c.consume(); sum += d } }, trailing = { BulbButton(current) { help = true }; IconCircleButton("search", "找東西", onSeek); if (!LocalWide.current && current != "escape") Umbrella { openApp("escape") } })
         // 住在一起的 App（日曆、天氣、提醒）只排它們自己；要換到別的，按最前面那顆回資料夾
         if (mates.size > 1) androidx.compose.foundation.layout.Row(Modifier.foldUp(fold, "mates:$hubId").padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconCircleButton("grid", "回到「${hub.name}」", { openApp(hubId) }, size = 44.dp, background = p.surface); Spacer(Modifier.width(8.dp))
-            SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, { id -> if (id != current) { trail.clear(); current = id } }, Modifier.weight(1f), quiet = true)
+            IconCircleButton("grid", "回到「${hub.name}」", { SoundFx.play(Cue.BACK); openApp(hubId) }, size = 44.dp, background = p.surface); Spacer(Modifier.width(8.dp))
+            val pick: (String) -> Unit = { id -> if (id != current) { trail.clear(); current = id } }
+            // 四頁以上就改成可以往旁邊滑的，字才不會擠在一起
+            if (mates.size > 3) HubTabRow(mates.map { TabItem(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, pick, Modifier.weight(1f))
+            else SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, pick, Modifier.weight(1f), quiet = true)
         }
         else if (apps.size > 1) HubTabRow(
             modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { a -> AppRegistry.suites[a.id]?.let { (n, ic) -> TabItem(a.id, n, ic, AppRegistry.mates(a.id).sumOf { badges[it.id] ?: 0 }) } ?: TabItem(a.id, a.name, a.icon, badges[a.id] ?: 0) }, selected = lead, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },

@@ -23,10 +23,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  */
 internal fun badgeFlow(repo: LifaRepository, prefs: Flow<UserPrefs>): Flow<Map<String, Int>> {
     val db = repo.db
-    val a = combine(repo.player, repo.quests, db.mailLetterDao().observeAll(), db.expeditionRunDao().observeAll(), prefs) { p, q, letters, runs, pr ->
+    // 她的信算在茶話，信箱只算島上居民和未來的自己
+    val post = combine(db.mailLetterDao().observeAll(), db.mailNpcDao().observeAll()) { l, n -> val h = n.filter { app.everley.lifaos.data.repository.isHerNpc(it) }.map { it.id }.toSet(); val x = l.filter { !it.read }; val m = x.count { app.everley.lifaos.data.repository.isHerLetter(it, h) }; (x.size - m) to m }
+    val a = combine(repo.player, repo.quests, post, db.expeditionRunDao().observeAll(), prefs) { p, q, letters, runs, pr ->
         mapOf(
             "guild" to (if (p.chestState == "ready") 1 else 0) + (if (pr.energy == EnergyMode.LOW) q.count { it.tier == QuestTier.LOW && it.status == QuestStatus.OPEN } else 0),
-            "mailbox" to letters.count { !it.read },
+            "mailbox" to letters.first, "tea_mail" to letters.second,
             "expedition" to runs.count { it.state == RunState.READY || (it.state == RunState.AWAY && TimeUtil.isPast(it.endAt)) },
             "fortune" to if (p.omikujiDate != TimeUtil.todayKey()) 1 else 0,
             "passport" to p.unseenStamps,
@@ -51,5 +53,5 @@ internal fun badgeFlow(repo: LifaRepository, prefs: Flow<UserPrefs>): Flow<Map<S
         )
     }
     val tea = combine(db.socialPostDao().observeDrafts(), db.socialCommentDao().observeDrafts()) { x, y -> mapOf("tea" to (x + y).coerceAtMost(9)) }
-    return combine(a, b, c, tea) { x, y, z, t -> x + y + z + t }.distinctUntilChanged()
+    return combine(a, b, c, tea) { x, y, z, t -> (x + y + z + t).let { m -> m + ("tea" to ((m["tea"] ?: 0) + (m["tea_mail"] ?: 0)).coerceAtMost(9)) } }.distinctUntilChanged()
 }

@@ -132,7 +132,7 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
             items(acts, key = { "act_" + it.title }) { a -> ListRow(a.title, subtitle = a.sub, icon = a.icon, iconTint = p.leaf, onClick = { a.run(); if (a.route.isBlank()) onClose() else go(a.route) }) }
             if (k.length >= 3 && acts.isEmpty()) said.firstOrNull()?.let { s -> item(key = "say") { ListRow("記下來：${s.title.ifBlank { q.trim() }}", subtitle = lineOf(s), icon = "feather", iconTint = p.leaf, onClick = { vm.say(said); onClose() }) } }
             if (k.isEmpty()) item { Text("常用", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
-            items(apps, key = { it.id }) { a -> ListRow(a.name, subtitle = Hubs.get(a.hubId)?.name.orEmpty(), icon = a.icon, iconTint = hexColor(a.colorHex), onClick = { go(a.id) }) }
+            items(apps, key = { it.id }) { a -> ListRow(a.name, subtitle = Hubs.get(a.hubId)?.name ?: "設定", icon = a.icon, iconTint = hexColor(a.colorHex), onClick = { go(a.id) }) }
             if (k.isNotEmpty()) {
                 val qs = quests.filter { it.status == QuestStatus.OPEN && !it.hidden && k in it.title.lowercase() }.take(6)
                 if (qs.isNotEmpty()) item { Text("任務", style = MaterialTheme.typography.labelLarge, color = p.ink2) }

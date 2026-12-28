@@ -4,6 +4,7 @@ package app.everley.lifaos.ui.screens.tea
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.background
+import app.everley.lifaos.data.repository.teaSet
 import app.everley.lifaos.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -129,6 +130,12 @@ fun PostMenu(post: SocialPostEntity, d: TeaData, onClose: () -> Unit) {
     var hl by remember { mutableStateOf(false) }
     if (edit) { TextEditSheet("改一下內文", post.text, "收好", onClose, lines = 4) { t -> d.vm.exec { save(post.copy(text = t.trim())) }; onClose() }; return }
     if (hl) { HighlightPick(d, post, onClose); return }
+    // 同學的貼文：只能收藏、分享、不看；內文是他自己的
+    if (app.everley.lifaos.data.repository.ClassBook.isMate(post.author)) { TeaSheet(onClose) { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListRow(if (post.saved.isBlank()) "放進小籃子" else "從籃子拿出來", icon = "basket", onClick = { d.vm.exec { save(post.copy(saved = if (post.saved.isBlank()) "全部" else "")) }; onClose() })
+        ListRow("認識他", subtitle = "學院・同學", icon = "school", onClick = { onClose(); d.openApp("academy/life") })
+        ListRow("不看這則", icon = "eye", onClick = { d.vm.undoable("收走一則同學的貼文", "eye") { save(post.copy(state = TeaState.ARCHIVED)) }; onClose() })
+        ListRow("以後都不要同學的貼文", subtitle = "茶話設定裡可以再打開", icon = "x", onClick = { d.vm.exec { teaSet("mates" to "0") }; onClose() }) } }; return }
     TeaSheet(onClose) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ListRow(if (post.pinned) "取消置頂" else "放到個人頁最上面", icon = "pin", onClick = { d.vm.exec { save(post.copy(pinned = !post.pinned)) }; onClose() })

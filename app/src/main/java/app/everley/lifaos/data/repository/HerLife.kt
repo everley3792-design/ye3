@@ -164,7 +164,7 @@ suspend fun LifaRepository.herTick(): List<HerPing> {
                         // 幾天前你選過的答案，她記得
                         val old = if (near == null && b.kind == "dm" && b.pick % 3 == 0) db.recordDao().getKind(HerRec.PICK).firstOrNull { it.title.isNotBlank() && it.state.isBlank() && it.title !in m.never && (local(it.at)?.let { x -> ChronoUnit.HOURS.between(x, t) in 40..500 } ?: false) } else null
                         old?.let { db.recordDao().upsert(it.copy(state = "told", updatedAt = at)) }
-                        (near?.text ?: old?.title ?: (if (c == null && b.kind == "dm" && b.pick % 2 == 1) memTalk(t, m.never) else null) ?: fresh(pool, b.pick, said, m.never))?.let { s ->
+                        (near?.text ?: old?.title ?: (if (c == null && b.kind == "dm" && (b.pick % 2 == 0 || b.slot == "evening")) runCatching { schoolTalk(t, said, m.never) }.getOrNull() else null) ?: (if (c == null && b.kind == "dm" && b.pick % 2 == 1) memTalk(t, m.never) else null) ?: fresh(pool, b.pick, said, m.never))?.let { s ->
                             said += s; dm++; row++
                             db.socialMessageDao().upsert(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.HER, s, source = if (c != null) "chain:${c.id}" else "life", seen = false, at = at, updatedAt = at))
                             if (soon(t)) pings += HerPing(s, "tea/chat")

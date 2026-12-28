@@ -66,7 +66,8 @@ fun GardenScreen(scope: AppScope) {
 
     ScreenList {
         item {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(34.dp)).background(if (p.isDark) Color(0xFF3E5A4C) else Color(0xFFBFE3AE)).padding(14.dp)) {
+            app.everley.lifaos.ui.art.GardenField(Modifier.fillMaxWidth()) { Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Spacer(Modifier.height(150.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("小花園", style = MaterialTheme.typography.titleLarge, color = p.ink)
@@ -97,7 +98,7 @@ fun GardenScreen(scope: AppScope) {
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-            }
+            } }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {

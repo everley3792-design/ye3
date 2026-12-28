@@ -23,8 +23,8 @@ object HerTalk {
 
     private var load: (String) -> String = { "" }
     fun init(f: (String) -> String) { load = f }
-    private val FILES = listOf("tea_dm1.txt", "tea_dm2.txt", "tea_dm3.txt")
-    private val EN = FILES + "tea_king.txt"
+    private val FILES = listOf("tea_dm1.txt", "tea_dm2.txt", "tea_dm3.txt", "tea_dm4.txt")
+    private val EN = FILES + "tea_king.txt" + "tea_class.txt"
     private fun lines(): Sequence<String> = FILES.asSequence().flatMap { f -> runCatching { load(f) }.getOrDefault("").lineSequence() }
     val book: Map<String, Topic> by lazy {
         val m = LinkedHashMap<String, Topic>(); var at: Topic? = null

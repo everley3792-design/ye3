@@ -86,8 +86,9 @@ suspend fun LifaRepository.report(d: LocalDate = TimeUtil.today()): Report {
 /** 排進「今天」：到期的錯題、放學後的聯絡簿 */
 internal suspend fun LifaRepository.schoolToday(d: LocalDate, had: Boolean): List<DayItem> {
     val dao = db.recordDao(); val out = ArrayList<DayItem>(); if (!Joins.on("class_today")) return out; val due = Miss.due(dao.getKind(Miss.KIND), d).size
-    if (due > 0) out += DayItem("mq:$d", DayKind.CLASS, "", "cards", "錯題 $due 題", "大約 ${(due + 1) / 2} 分鐘", act = "練", route = "academy/miss")
-    val rev = Rev.due(dao.getKind(Ac.LESSON), d); if (rev.isNotEmpty() && Joins.on("class_review")) out += DayItem("rv:$d", DayKind.CLASS, "", "refresh", "複習 ${rev.size} 課", rev.take(2).joinToString("、") { it.title } + "・一課三題", act = "複習", route = "academy/test-rev")
+    val rev = if (Joins.on("class_review")) Rev.due(dao.getKind(Ac.LESSON), d).size.coerceAtMost(4) else 0; val own = if (Joins.on("ask_today")) Desk.due(dao.getKind(Desk.ASK), d).size.coerceAtMost(5) else 0; val n = due.coerceAtMost(6) + rev + own
+    // 錯題、舊課、自己問的，排成一輪就好，不用三行
+    if (n > 0) out += DayItem("rvw:$d", DayKind.CLASS, "", "cards", "今天的複習 $n 張", listOfNotNull("錯題 $due".takeIf { due > 0 }, "舊課 $rev".takeIf { rev > 0 }, "自己問的 $own".takeIf { own > 0 }).joinToString("・") + "・大約 ${(n + 1) / 2} 分鐘", act = "複習", route = "academy/review")
     // 作業放一天再看一次：交過、老師回過、還沒改的
     dao.getKind(Ac.WORK).filter { it.d("back").isNotBlank() && it.state != "final" && it.d("round") == "1" && (TimeUtil.dateOf(it.at) ?: d) < d && (TimeUtil.dateOf(it.at) ?: d) >= d.minusDays(7) }.maxByOrNull { it.at }?.let { w -> out += DayItem("aw2:${w.id}", DayKind.CLASS, "", "edit", "改第二次：${w.title}", "照回饋改一個地方就好", act = "改", route = "academy/works") }
     if (had) { val ok = dao.getById("ad_$d") != null; out += DayItem("ad:$d", DayKind.CLASS, "", "feather", "聯絡簿三行", "寫完就放學", LocalTime.of(22, 0), ok, act = if (ok) "" else "寫", route = "academy/daybook") }

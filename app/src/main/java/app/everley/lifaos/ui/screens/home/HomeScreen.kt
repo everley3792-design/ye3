@@ -381,7 +381,7 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
         }
         if (unread > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 10.dp)) {
             Box(
-                Modifier.size(34.dp).clip(CircleShape).background(p.surface.copy(alpha = 0.9f)).clickable(role = Role.Button) { scope.open("mailbox") },
+                Modifier.size(34.dp).clip(CircleShape).background(p.surface.copy(alpha = 0.9f)).clickable(role = Role.Button) { scope.open(if ((scope.vm.badges.value["mailbox"] ?: 0) > 0) "mailbox" else "tea/ours/mail") },
                 contentAlignment = Alignment.Center,
             ) { LifaIcon("mail", null, size = 18.dp, tint = p.ink) }
             CountBadge(unread, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-4).dp))

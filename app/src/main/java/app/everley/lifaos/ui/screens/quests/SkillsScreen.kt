@@ -81,8 +81,8 @@ fun SkillsScreen(scope: AppScope) {
                     app.everley.lifaos.ui.components.TagChip("總等級 ${skills.sumOf { it.level }}", accent = p.star)
                 }
                 val now = TimeUtil.todayKey()
-                SkillTree(skills, { GameMath.skillNeed(it.level, rules) }, remember(logs, now) { logs.filter { it.at.startsWith(now) }.map { it.skillId }.toSet() }, Modifier.padding(top = 4.dp)) { s -> app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.FOLD_OPEN); picked = s.id; expanded = s.id }
-                Text("做什麼事就長哪一根枝。升級會多長葉子，3、5、8、10 級各開一朵花，花開了就有一個新的被動。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                app.everley.lifaos.ui.art.SkillGrove(skills, { GameMath.skillNeed(it.level, rules) }, remember(logs, now) { logs.filter { it.at.startsWith(now) }.map { it.skillId }.toSet() }, Modifier.padding(top = 4.dp)) { s -> app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.FOLD_OPEN); picked = s.id; expanded = s.id }
+                Text("點一顆果子看它的被動。外圈是這一級走到哪裡；3、5、8、10 級各打開一個新的被動。", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
         item { SectionHeader("生活技能 ${skills.size}") { Text("點開看被動、記練習", style = MaterialTheme.typography.labelSmall, color = p.ink3) } }

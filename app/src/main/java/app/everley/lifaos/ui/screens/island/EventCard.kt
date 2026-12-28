@@ -91,7 +91,7 @@ private fun EventCard(scope: AppScope, r: RunningEvent, flags: Set<String>) {
                 QCheck(ok) {
                     if (!ok) vm.exec {
                         val (g, all) = doEventTask(r.key, i) ?: return@exec
-                        SoundFx.play(Cue.STAMP)
+                        joinDay("isle"); SoundFx.play(Cue.STAMP)
                         if (all) vm.popup(app.everley.lifaos.ui.RewardPopup("${gift?.name}搬進來了！", "已經放在你的小屋裡，隨時可以去看看。", ev.icon, ev.colorHex, g, ev.name))
                         else LifaMessenger.banner(g.lines().take(2).joinToString("、"), ev.name, "stamp")
                     }

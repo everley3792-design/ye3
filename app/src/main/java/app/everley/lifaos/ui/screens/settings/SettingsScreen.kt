@@ -74,6 +74,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
     if (sub == "storage") { StorageScreen(vm, onBack); return }
     if (sub == "trash") { TrashScreen(vm, onBack); return }
     if (sub == "try") { TryScreen(vm, open, onBack); return }
+    if (sub == "genesis") { Column(Modifier.fillMaxSize()) { ScreenHeader("創世調校", "sliders", onBack = onBack); GenesisScreen(app.everley.lifaos.ui.navigation.AppScope(vm, open, { open("home") })) }; return }
     if (sub == "links") { Column(Modifier.fillMaxSize()) { ScreenHeader("連接中心", "globe", onBack = onBack); LinksScreen(vm, open) }; return }
     var locks by remember { mutableStateOf(false) }; if (locks) app.everley.lifaos.ui.navigation.LockSheet(vm) { locks = false }
     var joins by remember { mutableStateOf(false) }; if (joins) JoinSheet { joins = false }
@@ -85,7 +86,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
     val rules by vm.rules.collectAsStateWithLifecycle()
     val foods = vm.rows("excludedFoods") { it.excludedFoodDao().observeAll() }
     var affSheet by remember { mutableStateOf(sub == "affirm") }
-    var genesis by remember { mutableStateOf(sub == "genesis") }
+    var genesis by remember { mutableStateOf(false) }
     var pinSheet by remember { mutableStateOf(false) }
     var editFood by remember { mutableStateOf<ExcludedFoodEntity?>(null) }
     var newFood by remember { mutableStateOf(false) }
@@ -348,6 +349,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
             }
 
             item { SectionHeader("創世調校") }
+            item { ListRow("創世調校", subtitle = "扭蛋機率、經驗曲線、貨幣，全部能調", icon = "sliders", onClick = { open("genesis") }) }
             item { ListRow("遊戲數值", subtitle = "倍率、每週額度、奇遇頻率、技能成長……", icon = "sliders", onClick = { genesis = true }) }
             item { ListRow("貨幣與獎勵命名", subtitle = "${rules.bellsName}・${rules.ticketsName}・${rules.sealsName}・每枚印章 ${rules.stampBells}", icon = "bells", onClick = { genesisNames = true }) }
             item { ListRow("寶箱獎池", subtitle = "每日三選一 ${chestRows.count { it.pool == "daily" }} 種・每週里程碑 ${chestRows.count { it.pool == "weekly" }} 個", icon = "chest", onClick = { chestsOpen = !chestsOpen }) }

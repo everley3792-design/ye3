@@ -31,6 +31,7 @@ class LifaApp : Application() {
         app.everley.lifaos.ui.components.Drafts.init(this); app.everley.lifaos.data.local.Trash.init(this); app.everley.lifaos.ui.components.FormMemory.init(this)
         app.everley.lifaos.data.repository.TeaBook.init(this)
         app.everley.lifaos.data.content.TeaMore.init { n -> assets.open(n).use { it.readBytes().toString(Charsets.UTF_8) } }
+        app.everley.lifaos.data.repository.ClassBook.init { assets.open("tea_class.txt").use { it.readBytes().toString(Charsets.UTF_8) } }
         app.everley.lifaos.data.content.HerTalk.init { n -> assets.open(n).use { it.readBytes().toString(Charsets.UTF_8) } }
         app.everley.lifaos.data.content.Rooms.init { n -> assets.open(n).use { it.readBytes().toString(Charsets.UTF_8) } }
         app.everley.lifaos.data.content.LifeBook.init(this)

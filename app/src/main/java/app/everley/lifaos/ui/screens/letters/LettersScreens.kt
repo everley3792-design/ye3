@@ -100,8 +100,10 @@ private fun npcKind(k: String) = when (k) { "future" -> "4D 未來的自己"; "t
 fun MailboxScreen(scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
-    val letters = vm.rows("letters") { it.mailLetterDao().observeAll() }
-    val npcs = vm.rows("npcs") { it.mailNpcDao().observeAll() }
+    // 霖蘅的信收在茶話「我們的書」，這裡是島上居民和未來的自己
+    val letters0 = vm.rows("letters") { it.mailLetterDao().observeAll() }; val npcs0 = vm.rows("npcs") { it.mailNpcDao().observeAll() }
+    val hers = remember(npcs0) { npcs0.filter { app.everley.lifaos.data.repository.isHerNpc(it) }.map { it.id }.toSet() }
+    val letters = remember(letters0, hers) { letters0.filter { !app.everley.lifaos.data.repository.isHerLetter(it, hers) } }; val npcs = remember(npcs0) { npcs0.filter { it.id !in hers } }; val herNew = letters0.count { !it.read && app.everley.lifaos.data.repository.isHerLetter(it, hers) }
     val lines = vm.rows("theaterLines") { it.theaterLineDao().observeAll() }
     val tulpas = vm.rows("tulpas") { it.tulpaDao().observeAll() }
     var tab by rememberSaveable { mutableStateOf("inbox") }
@@ -129,7 +131,7 @@ fun MailboxScreen(scope: AppScope) {
                 }
             }
         }
-        item { SegTabs(listOf(ChipOption("inbox", "信件", "mail", unread), ChipOption("npc", "好感度", "heart")), tab, { tab = it }) }
+        item { SegTabs(listOf(ChipOption("inbox", "信件", "mail", unread), ChipOption("npc", "居民", "heart")), tab, { tab = it }) }
         if (tab == "inbox") {
             val shown0 = letters.filter { !it.read }.sortedByDescending { it.at }
             if (unread > 0) item {
@@ -141,6 +143,7 @@ fun MailboxScreen(scope: AppScope) {
                     }
                 }
             }
+            if (hers.isNotEmpty()) item(key = "hers") { ListRow("霖蘅的信", subtitle = if (herNew > 0) "$herNew 封還沒拆，在茶話「我們的書」" else "收在茶話「我們的書」", icon = "fan", iconTint = p.mint, onClick = { scope.open("tea/ours/mail") }) }
             item(key = "capsule") { CapsuleCard(vm) }
             item { ChoiceChipRow(listOf(ChipOption("all", "全部"), ChipOption("letter", "信與明信片", "mail"), ChipOption("word", "單字卡", "book")), kind, { kind = it }) }
             val shown = letters.filter { kind == "all" || (it.kind == "word") == (kind == "word") }.sortedWith(compareBy<MailLetterEntity> { it.read }.thenByDescending { it.at })
@@ -192,6 +195,9 @@ fun MailboxScreen(scope: AppScope) {
                 }
             }
         }
+        // 島上和學校是同一群鄰居：同學、老師也住在這份名冊裡
+        if (tab == "npc") { item(key = "mates_h") { SectionHeader("學校的人") { NookButton("學校生活", { scope.open("academy/life") }, kind = ButtonKind.GHOST, small = true) } }
+            (listOf(app.everley.lifaos.data.content.School.adviser) + app.everley.lifaos.data.content.School.mates + app.everley.lifaos.data.content.School.teachers).forEach { x -> item(key = "sp_" + x.id) { app.everley.lifaos.ui.screens.academy.PersonRow(x, if (app.everley.lifaos.ui.i18n.Lang.en) x.aboutEn else x.about) } } }
     }
 
     val whys = vm.rows("rec_why") { it.recordDao().observeKind("why") }
@@ -269,7 +275,7 @@ private fun NpcAvatar(n: MailNpcEntity, on: Boolean, unread: Boolean, onClick: (
 /** 一張攤開的信紙：橫線、署名、三個快速回信，也能自己寫。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LetterPaper(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, onReply: (String) -> Unit) {
+private fun LetterPaper(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> Unit, onEdit: (() -> Unit)?, onDelete: () -> Unit, onReply: (String) -> Unit) {
     val p = LifaTheme.colors
     val c = n?.colorHex?.let { hexColor(it).calmer() } ?: p.sakura
     var text by app.everley.lifaos.ui.components.rememberDraft("mail:${l.id}")
@@ -301,7 +307,7 @@ private fun LetterPaper(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> U
                 }
             }
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                NookButton("編輯", onEdit, kind = ButtonKind.GHOST, icon = "edit", small = true)
+                if (onEdit != null) NookButton("編輯", onEdit, kind = ButtonKind.GHOST, icon = "edit", small = true)
                 NookButton("丟掉", onDelete, kind = ButtonKind.GHOST, icon = "trash", small = true)
                 Spacer(Modifier.weight(1f))
                 NookButton("收好", onClose, kind = ButtonKind.SOFT, icon = "check", small = true)
@@ -312,7 +318,7 @@ private fun LetterPaper(l: MailLetterEntity, n: MailNpcEntity?, onClose: () -> U
 
 /** 一封接一封讀：往上滑就是下一封，翻到哪封就算讀過哪封。順序在打開的那一刻排好，讀的時候不會跳來跳去。 */
 @Composable
-private fun LetterReader(ids: List<String>, start: String, letters: List<MailLetterEntity>, npcs: List<MailNpcEntity>, onSeen: (String) -> Unit, onClose: () -> Unit, onEdit: (MailLetterEntity) -> Unit, onDelete: (MailLetterEntity) -> Unit, onReply: (MailLetterEntity, String) -> Unit) {
+internal fun LetterReader(ids: List<String>, start: String, letters: List<MailLetterEntity>, npcs: List<MailNpcEntity>, onSeen: (String) -> Unit, onClose: () -> Unit, onEdit: ((MailLetterEntity) -> Unit)?, onDelete: (MailLetterEntity) -> Unit, onReply: (MailLetterEntity, String) -> Unit) {
     val p = LifaTheme.colors
     val co = androidx.compose.runtime.rememberCoroutineScope()
     val pager = androidx.compose.foundation.pager.rememberPagerState(ids.indexOf(start).coerceAtLeast(0)) { ids.size }
@@ -331,7 +337,7 @@ private fun LetterReader(ids: List<String>, start: String, letters: List<MailLet
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val l = letters.firstOrNull { it.id == ids[i] }
                     if (l == null) Hint("這封收走了。", Modifier.padding(40.dp))
-                    else LetterPaper(l, npcs.firstOrNull { it.id == l.npcId }, onClose, { onEdit(l) }, { onDelete(l) }) { r -> onReply(l, r) }
+                    else LetterPaper(l, npcs.firstOrNull { it.id == l.npcId }, onClose, onEdit?.let { f -> { f(l) } }, { onDelete(l) }) { r -> onReply(l, r) }
                 }
             }
             val rest = ids.size - 1 - pager.currentPage

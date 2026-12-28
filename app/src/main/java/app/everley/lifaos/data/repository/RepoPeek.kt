@@ -64,7 +64,7 @@ suspend fun LifaRepository.peek(hub: String, now: LocalDateTime = LocalDateTime.
             loadPlayer().let { o += Peek("bells", "${it.bells} 鈴錢・${it.tickets} 張券", "逛逛商城和扭蛋", "shop") }
         }
         "letters" -> {
-            val n = db.mailLetterDao().getAll().count { !it.read }; o += if (n > 0) Peek("mail", "有 $n 封信還沒拆", "", "mailbox") else Peek("mail", "信都看完了", "寫一封回信也可以", "mailbox")
+            val h = herLetterIds(); val n = db.mailLetterDao().getAll().count { !it.read && !isHerLetter(it, h) }; o += if (n > 0) Peek("mail", "有 $n 封信還沒拆", "", "mailbox") else Peek("mail", "信都看完了", "寫一封回信也可以", "mailbox")
             o += Peek("wheel", "骰桌開著", "擲一把，或繼續上次的故事", "dice"); o += Peek("compass", "心靈遠征", "", "expedition")
         }
     }

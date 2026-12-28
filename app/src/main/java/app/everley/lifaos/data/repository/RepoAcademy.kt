@@ -34,7 +34,7 @@ object Ac {
     fun joined(me: RecordEntity): Boolean = me.d("since").isNotBlank()
     fun swap(l: List<RecordEntity>, d: LocalDate): Map<Int, String> = l.firstOrNull { it.id == "acx_$d" }?.data.orEmpty().mapNotNull { (k, v) -> k.toIntOrNull()?.takeIf { v.isNotBlank() }?.let { it to v } }.toMap()
     /** 這一天真的要上的課：低電量只留第一節，請假就沒有 */
-    fun day(d: LocalDate, me: RecordEntity, swaps: List<RecordEntity>, sick: Boolean = false, low: Boolean = false): List<Period> = if (!joined(me) || sick) emptyList() else Campus.day(d, load(me), swap(swaps, d)).let { if (low) it.take(1) else it }
+    fun day(d: LocalDate, me: RecordEntity, swaps: List<RecordEntity>, sick: Boolean = false, low: Boolean = false): List<Period> = if (!joined(me) || sick) emptyList() else Campus.day(d, load(me), swap(swaps, d)).filter { me.d("wd_${it.course}") != "1" }.let { if (low) it.take(1) else it }
     /** 這一科上課要去哪裡 */
     fun route(course: String, lessons: List<RecordEntity>, slot: Int = -1): String = if (course.startsWith("exam-")) "academy/paper-${course.drop(5)}" else if (course == "club") "academy/clubs" else next(course, lessons)?.let { if (slot >= 0) "academy/class-$slot" else "academy/lesson-${it.id}" } ?: when (course) { "exam", "quiz" -> "academy/exam"; "read" -> "books"; "pod" -> "academy/library"; "gram" -> "vocab/use"; "self" -> "academy/miss"; else -> "academy" }
     /** 英文程度：自己選的優先，再來是最近一次程度小測；都沒有就從國中程度開始 */
@@ -72,7 +72,7 @@ suspend fun LifaRepository.attend(ref: String): Gain? {
 /** 那一天的課表，換過的課也算。[all] 四節都看，不管現在一天上幾節 */
 suspend fun LifaRepository.campusPeriods(d: LocalDate, all: Boolean = false): List<Period> {
     val dao = db.recordDao(); val me = dao.getById(Ac.ME) ?: return emptyList(); val swap = Ac.swap(listOfNotNull(dao.getById("acx_$d")), d)
-    return if (!Ac.joined(me) || !all && dao.getById("acs_$d") != null) emptyList() else Campus.day(d, if (all) Campus.MAX else if (saleWeek(d)) minOf(2, Ac.load(me)) else Ac.load(me), swap).let { if (!all && d == TimeUtil.today() && St.mode(prefs.current().energy) == St.Mode.LOW) it.take(1) else it }
+    return if (!Ac.joined(me) || !all && dao.getById("acs_$d") != null) emptyList() else Campus.day(d, if (all) Campus.MAX else if (saleWeek(d)) minOf(2, Ac.load(me)) else Ac.load(me), swap).filter { p -> me.d("wd_${p.course}") != "1" }.let { if (!all && d == TimeUtil.today() && St.mode(prefs.current().energy) == St.Mode.LOW) it.take(1) else it }
 }
 
 /** 開標或結標的那一天，課最多兩節，空出來的當商業實習 */

@@ -242,6 +242,7 @@ private fun SanctuaryContent(scope: AppScope) {
     val batColor = when { bat < 20 -> p.indigo; bat < 50 -> p.ice; else -> p.leaf }
 
     ScreenList {
+        item(key = "nook") { app.everley.lifaos.ui.art.HavenNook(remember { listOf("門關好了，這裡只有你。", "外面的事可以在外面等。", "毯子是暖的，先坐一下。", "不用說話，也不用好起來。").random() }) }
         item {
             LifaCard(accent = batColor) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -68,13 +68,13 @@ private const val SHOW = "tulpa_show"
 @Composable
 fun TulpaScreen(scope: AppScope) {
     val vm = scope.vm; val p = LifaTheme.colors; val tulpas = vm.rows("tulpas") { it.tulpaDao().observeAll() }; val sessions = vm.rows("forcing") { it.forcingSessionDao().observeAll() }; val duo = vm.rows("duo") { it.duoJournalDao().observeAll() }; val sealed = sealedNow(vm); val cards = vm.rows("wonderland") { it.wonderlandCardDao().observeAll() }; val said = vm.recs(REPLY).sortedByDescending { it.at }
-    var sel by rememberSaveable { mutableStateOf("") }; var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "her" }) }; var edit by remember { mutableStateOf<TulpaEntity?>(null) }; var card by remember { mutableStateOf<WonderlandCardEntity?>(null) }; var play by remember { mutableStateOf<Bond?>(null) }; var place by remember { mutableStateOf("") }
+    var sel by rememberSaveable { mutableStateOf("") }; var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "her" }.let { if (it == "past") "her" else it }) }; LaunchedEffect(Unit) { if (scope.sub == "past") scope.open("tea/ours") }; var edit by remember { mutableStateOf<TulpaEntity?>(null) }; var card by remember { mutableStateOf<WonderlandCardEntity?>(null) }; var play by remember { mutableStateOf<Bond?>(null) }; var place by remember { mutableStateOf("") }
     val t = tulpas.firstOrNull { it.id == sel } ?: tulpas.firstOrNull { RainneDay.isRainne(it.name) } ?: tulpas.firstOrNull()
     val b = play; if (b != null && t != null) { BondStage(vm, t, b, place) { play = null; place = "" }; }
     ScreenList {
         if (t == null) { item { EmptyState("還沒有夥伴。新增一位一起生活的朋友吧。", icon = "companion", action = { NookButton("新增夥伴", { edit = TulpaEntity(id = TimeUtil.newId("tp"), name = "", birthDate = TimeUtil.todayKey()) }, icon = "plus") }) }; return@ScreenList }
         if (tulpas.size > 1) item(key = "who") { ChoiceChipRow(tulpas.map { ChipOption(it.id, it.name, "companion") }, t.id, { sel = it }) }
-        item(key = "tabs") { SegTabs(listOf(ChipOption("her", if (t.call.length <= 4) t.call else "她", "fan"), ChipOption("do", "練習", "leaf"), ChipOption("land", "仙境", "door"), ChipOption("past", "回憶", "book")), tab, { tab = it }) }
+        item(key = "tabs") { SegTabs(listOf(ChipOption("her", if (t.call.length <= 4) t.call else "她", "fan"), ChipOption("do", "練習", "leaf"), ChipOption("land", "仙境", "door"), ChipOption("past", "我們的書", "book")), tab, { if (it == "past") scope.open("tea/ours") else tab = it }) }
         val c = hexColor(t.colorHex); val mine = sessions.filter { it.tulpaId == t.id }.sortedByDescending { it.at }
         when (tab) {
             "do" -> {
@@ -87,16 +87,6 @@ fun TulpaScreen(scope: AppScope) {
                 item(key = "lh") { AddHeader("仙境 ${cards.size}", { card = WonderlandCardEntity(id = TimeUtil.newId("wl"), title = "") }, "加一個地方") }
                 if (cards.isEmpty()) item(key = "ln") { EmptyState("你們會在哪裡見面？先寫一扇門就好。", icon = "door") }
                 cards.forEach { w -> item(key = w.id) { val pic = vm.recs("wl_pic").firstOrNull { it.refId == w.id }?.images?.firstOrNull(); LifaCard(accent = hexColor(w.colorHex), onClick = { card = w }) { pic?.let { Pic(it, Modifier.fillMaxWidth().aspectRatio(1.9f).clip(RoundedCornerShape(22.dp)), edge = 820, description = w.title); Spacer(Modifier.height(10.dp)) }; Text(w.title, style = MaterialTheme.typography.titleLarge, color = p.ink); if (w.description.isNotBlank()) Text(w.description, style = MaterialTheme.typography.bodyMedium, color = p.ink2); if (w.senses.isNotEmpty()) FlowTags(w.senses); NookButton("走進去", { place = w.id; play = BondBook.all.first { it.id == "room" }; SoundFx.play(Cue.DOOR) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "door") } } }
-            }
-            "past" -> {
-                if (sealed) { item(key = "seal") { SealedNote(vm, "回憶鎖著") }; return@ScreenList }
-                item(key = "say") { ReplyBox(vm, t) }
-                item(key = "duo") { DuoBox(vm, t, duo.filter { it.tulpaId == t.id }) }
-                // 時間軸：她說過的、一起練習的、雙人日記
-                class Ev(val at: String, val icon: String, val head: String, val body: String, val hers: Boolean, val rec: RecordEntity? = null)
-                val l = (said.map { Ev(it.at, "companion", BondBook.CLEAR.firstOrNull { x -> x.first == it.tag }?.second ?: "她說", it.body.ifBlank { it.title }, true, it) } + mine.map { s -> Ev(s.at, BondBook.all.firstOrNull { it.id == s.mode }?.icon ?: "timer", "${BondBook.all.firstOrNull { it.id == s.mode }?.name ?: "一起待著"}・${s.minutes} 分鐘", s.note, false) }).sortedByDescending { it.at }
-                if (l.isNotEmpty()) item(key = "lh") { SectionHeader("一起走過的") }
-                l.take(80).groupBy { it.at.take(10) }.forEach { (d, x) -> item(key = "d_$d") { LifaCard { Text(d.replace("-", "/"), style = MaterialTheme.typography.labelMedium, color = p.ink3); x.forEach { e -> Row(Modifier.fillMaxWidth().padding(top = 8.dp)) { LifaIcon(e.icon, null, size = 22.dp); Column(Modifier.padding(start = 10.dp).weight(1f).then(if (e.hers) Modifier.clip(RoundedCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 18.dp)).background(p.mix(c, 0.22f)).padding(horizontal = 12.dp, vertical = 8.dp) else Modifier)) { Text(e.head, style = MaterialTheme.typography.labelLarge, color = p.ink2); if (e.body.isNotBlank()) Text(e.body, style = MaterialTheme.typography.bodyLarge, color = p.ink) }; e.rec?.let { r -> LifaIcon("x", "拿掉這一則", Modifier.clip(CircleShape).clickable { vm.delete(r) }.padding(8.dp), size = 12.dp, tint = p.ink3) } } } } } }
             }
             else -> {
                 item(key = "face") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp)).background(Brush.verticalGradient(listOf(p.mix(c, 0.5f), p.mix(c, 0.14f)))).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -156,10 +146,10 @@ internal fun Heard(ask: String, onSkip: () -> Unit, onDone: (String, String) -> 
     TeaField(s, { s = it }, "一個字、一個畫面、一種心情，都可以", Modifier.fillMaxWidth().padding(top = 10.dp), lines = 2); Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("不記了", onSkip, Modifier.weight(1f), kind = ButtonKind.GHOST); NookButton("記下來", { onDone(k.ifBlank { "maybe" }, s.trim()); SoundFx.play(Cue.PENCIL) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check", enabled = k.isNotBlank() || s.isNotBlank()) }
 }
 @Composable
-private fun ReplyBox(vm: LifaViewModel, t: TulpaEntity) { val p = LifaTheme.colors; var n by remember { mutableIntStateOf(0) }; LifaCard(accent = hexColor(t.colorHex)) { key(n) { Heard("${t.call}剛剛說了什麼？", { n++ }) { k, s -> vm.save(RecordEntity(TimeUtil.newId("tu"), REPLY, "她說：${s.take(24)}", s, tag = k, at = TimeUtil.nowIso())); n++ } }; Text("茶話裡的台詞是 App 寫的；這裡只放你自己感覺到的。", style = MaterialTheme.typography.labelMedium, color = p.ink3, modifier = Modifier.padding(top = 8.dp)) } }
+internal fun ReplyBox(vm: LifaViewModel, t: TulpaEntity) { val p = LifaTheme.colors; var n by remember { mutableIntStateOf(0) }; LifaCard(accent = hexColor(t.colorHex)) { key(n) { Heard("${t.call}剛剛說了什麼？", { n++ }) { k, s -> vm.save(RecordEntity(TimeUtil.newId("tu"), REPLY, "她說：${s.take(24)}", s, tag = k, at = TimeUtil.nowIso())); n++ } }; Text("茶話裡的台詞是 App 寫的；這裡只放你自己感覺到的。", style = MaterialTheme.typography.labelMedium, color = p.ink3, modifier = Modifier.padding(top = 8.dp)) } }
 
 @Composable
-private fun DuoBox(vm: LifaViewModel, t: TulpaEntity, lines: List<DuoJournalEntity>) {
+internal fun DuoBox(vm: LifaViewModel, t: TulpaEntity, lines: List<DuoJournalEntity>) {
     val p = LifaTheme.colors; var text by rememberDraft("tulpa:duo"); var who by rememberSaveable { mutableStateOf("me") }; var all by rememberSaveable { mutableStateOf(false) }
     LifaCard { Text("兩個人的日記", style = MaterialTheme.typography.titleMedium, color = p.ink); val l = lines.sortedBy { it.at }.takeLast(if (all) 200 else 8); if (lines.size > 8) NookButton(if (all) "只看最近的" else "看全部 ${lines.size} 則", { all = !all }, kind = ButtonKind.GHOST, small = true)
         l.forEach { d -> val me = d.author == "me"; Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = if (me) Arrangement.End else Arrangement.Start) { Column(Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(topStart = if (me) 20.dp else 5.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = if (me) 5.dp else 20.dp)).background(if (me) p.mix(p.mint, 0.3f) else p.mix(hexColor(t.colorHex), 0.3f)).padding(horizontal = 13.dp, vertical = 9.dp)) { Text(d.text, style = MaterialTheme.typography.bodyLarge, color = p.ink); Text(TimeUtil.friendly(d.at), style = MaterialTheme.typography.labelSmall, color = p.ink3) } } }

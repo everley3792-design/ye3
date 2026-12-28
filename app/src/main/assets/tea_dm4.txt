@@ -1,0 +1,294 @@
+# 上課、作業、社團、接案：她會照今天真的發生的事說話。=主題|你說到這些字|頁面|按鈕
+=c_guowen|國文,古文,文言文,歸有光,李斯,對仗,唐詩,律詩,杜甫,李商隱,項脊軒|academy/guowen|國文
+沈老師唸文言文的時候會停在逗號上，好像那裡有一張椅子。^Ms. Shen pauses on commas when she reads classical Chinese, as if there were a chair there.
+讀不懂的句子先唸出聲。聲音常常比眼睛早一步懂。^Read the hard line aloud first. The ear often gets there before the eye.
+歸有光寫那棵枇杷樹的時候，一個想念都沒寫。我每次讀都要停一下。^Gui Youguang writes that loquat tree without once saying he misses her. I always have to stop there.
+文言文像舊衣服，抖一抖，裡面會掉出很日常的東西。^Classical Chinese is like old clothes. Shake it and ordinary things fall out.
+你把一句拆成五個字一組給我看，我就聽得出你懂了沒有。^Break a line into fives for me, and I can hear whether it's landed.
+作文寫到卡住，就先寫一樣東西放在哪裡。感覺會自己來坐。^When the essay sticks, write where one object sits. The feeling will come and take a seat.
+對仗不是考試規定，是兩句話面對面坐著。^Parallel lines aren't an exam rule. They're two sentences sitting face to face.
+?你今天讀到哪一句，想留下來？^Which line did you want to keep today?
+=c_eng11|英文文學,科學怪人,十四行詩,莎士比亞,論點,essay,thesis,volta,詩歌分析,frankenstein,sonnet|academy/eng11|英文文學
+索恩博士今天在走廊上唸詩，唸完看著我說：but。我就知道要轉折了。^Dr. Thorne was reciting in the corridor today, looked at me and said “but”. I knew the turn was coming.
+論點不用漂亮，要有人可以不同意。^A thesis doesn't have to be pretty. Someone has to be able to disagree.
+十四行詩讀到第九行，我都會先深呼吸。^At line nine of a sonnet I always take a breath first.
+英文寫不出來的時候，先用中文把想法講給我聽，再一起找動詞。^When the English won't come, tell me the idea in Chinese, then we'll go looking for the verb.
+科學怪人裡最冷的不是冰，是沒有人回信。^The coldest thing in Frankenstein isn't the ice. It's that no one writes back.
+引用不要太長，一口的大小就好，剩下的你來說。^Keep quotations bite-sized. You say the rest.
+唸給我聽好不好？我喜歡你在最後兩行前面慢下來。^Read it to me? I like how you slow down before the last two lines.
+?你的論點現在是哪一句？唸給我聽。^What's your thesis at the moment? Read it to me.
+=c_alg2|數學,代數,函數,複數,對數,指數函數,拋物線,多項式,判別式,algebra,logarithm|academy/alg2|代數二
+維爾老師又寫到窗戶上了，今天窗外的樹長著一條拋物線。^Mr. Vale wrote onto the window again. The tree outside is wearing a parabola.
+卡住就代一個小數字進去，像先用腳尖試水溫。^When stuck, put in a small number, like testing the water with a toe.
+i 不是假的，它只是在另一個方向。^i isn't fake. It just points another way.
+對數就是在問：你是怎麼走到這裡的？^A logarithm asks: how did you get here?
+你算錯的那題別擦掉，錯的地方有你想過的痕跡。^Don't erase the one you got wrong. It has the tracks of your thinking.
+成長率百分之五，二十週就多一倍半。慢的東西其實不慢。^Five percent a week is two and a half times in twenty weeks. Slow things aren't slow.
+數學課我坐你左邊，你寫到第三行會咬筆蓋。^In maths I sit on your left. Around line three you chew the pen cap.
+?哪一步開始看不懂？我們只看那一步。^Which step went foggy? We'll look only at that one.
+=c_bio|生物,細胞,遺傳,減數分裂,有絲分裂,孟德爾,光合作用,酵素,顯性,隱性,biology,mitosis,meiosis|academy/bio|生物
+芬恩博士幫新來的蕨類取名叫愛德華。期中可能會考愛德華。^Dr. Fenn named the new fern Edward. Edward may be on the midterm.
+溫室的顯微鏡下面，一片葉子會變成一座有很多窗戶的城市。^Under the greenhouse microscope a leaf becomes a city full of windows.
+隱性不是消失，是在等。^Recessive doesn't mean gone. It means waiting.
+你的物種如果毛色跟著溫度變，換季就會很漂亮。^If your species' coat changes with temperature, the seasons will be beautiful.
+旁氏表畫好的那一刻，四格裡面像住了四隻小兔子。^The moment a Punnett square is done, it looks like four rabbits moved in.
+減數分裂我都用襪子記。你要不要借我兩雙？^I remember meiosis with socks. May I borrow two pairs?
+實驗服口袋裡又有泥土了。是愛德華的。^There's soil in my lab coat again. It's Edward's.
+?今天那張圖，你能不看書畫一次給我看嗎？^Can you draw today's diagram for me without the book?
+=c_world|世界史,歷史課,工業革命,啟蒙,凡爾賽,一戰,日治時期,開港,史料,world history,versailles|academy/world|世界史
+林德老師說，看史料先問三件事：誰寫的、寫給誰、他不說什麼。^Mr. Lind says ask three things of a source: who wrote it, for whom, and what it won't say.
+樟腦的出口數字很漂亮，可是山上的人沒有在那張表裡。^The camphor export figures look lovely. The people in the mountains aren't in that table.
+一次暗殺，五個星期後整片大陸都在打仗。時刻表比人快。^One assassination, and five weeks later a continent is at war. The timetables outran the people.
+歷史課我最喜歡「可是」後面那一句。^In history I like the sentence after “however” best.
+年代背不起來，就把它們排成你認識的人的生日。^If dates won't stick, line them up with the birthdays of people you know.
+凡爾賽那面鏡廳很大，聽說話的人卻很少。^The Hall of Mirrors was huge. Very few people in it were being listened to.
+我把今天的地圖摺起來放你書裡了，邊界在第三頁。^I folded today's map into your book. The borders are on page three.
+?如果只能帶走今天的一個人名，你會帶誰？^If you could carry away one name from today, whose?
+=c_chardes|角色設計課,剪影,動作線,角色設定圖,評圖,character design|academy/chardes|角色設計
+馬爾凱蒂老師把圖翻過來看，她說倒著還站得住，才是真的站得住。^Ms. Marchetti turns drawings upside down. If it still stands, it really stands.
+先給我看剪影。我想知道遠遠的我認不認得出來。^Show me the silhouette first. I want to see if I'd know them from far away.
+動作線畫下去的那一秒，角色就醒了。^The second the line of action goes down, the character wakes up.
+尾巴從哪裡穿出來，這種問題我最喜歡。^“Where does the tail come out?” is my favourite kind of question.
+評圖的時候先說看到什麼。我看到一個人在等，手還沒放下來。^In critique, say what you see first. I see someone waiting, one hand not yet lowered.
+布的皺褶都從撐住的地方開始，人也是。^Folds begin where the cloth is held up. So do people.
+顏色先兩個就好，第三個讓給燈光。^Two colours first. Leave the third to the light.
+?這個角色害怕的時候，耳朵往哪邊？^When this character is scared, which way do the ears go?
+=c_tarotsym|塔羅課,塔羅符號,宮廷牌,大牌,小牌,tarot symbolism|academy/tarotsym|塔羅符號學
+羅博士把牌的標題都貼起來，要我們只看圖。結果大家都變安靜了。^Dr. Rowe covered all the titles and made us look only at the pictures. Everyone went quiet.
+錢幣騎士的馬是停著的。我一直覺得牠在等人綁鞋帶。^The Knight of Pentacles' horse is standing still. I've always thought it's waiting for someone to tie a lace.
+先描述，再解釋。跟看人一樣。^Describe first, interpret after. Same as with people.
+你抽到背對我們的人，就問他要去哪裡。^If you draw a figure with their back to us, ask where they're going.
+一張牌的意思有年紀，可是你看它的時候是現在。^A card's meaning has an age. The moment you look at it is now.
+今天的牌我幫你夾在筆記本裡，沒有說明，只有一片葉子。^I tucked today's card in your notebook. No notes, just a leaf.
+?你覺得這張牌的天空是幾點？^What time is it in that card's sky?
+=c_occhist|神秘學史,鍊金術,煉金術,占星史,玫瑰十字,黃金黎明,alchemy|academy/occhist|西方神秘學史
+羅博士說，克卜勒一邊抱怨占星一邊靠它付房租。我覺得他很誠實。^Dr. Rowe says Kepler complained about astrology while it paid his rent. I think that's honest.
+鍊金術士燒壞很多鍋子，才留下幾個好用的玻璃瓶。^Alchemists burned a lot of pots to leave us a few good flasks.
+「古老的智慧」常常是十九世紀的人寫的。知道以後反而更可愛。^“Ancient wisdom” is often a nineteenth-century invention. I like it better knowing that.
+有人編了一個祕密社團，後來它就真的存在了。你看，寫東西要小心。^Someone made up a secret society and then it really existed. See? Be careful what you write.
+圖書館最下層那區很冷，我多帶了一條毯子。^The lowest floor of the library is cold. I brought an extra blanket.
+?如果你要發明一個古老的傳統，它會從哪一天開始？^If you invented an ancient tradition, what day would it start on?
+=c_compmyth|神話學,比較神話,英雄之旅,創世神話,搗蛋鬼,mythology|academy/compmyth|比較神話學
+今天比了四種世界的開頭。我投蛋一票，因為要有人去孵。^We compared four beginnings of the world today. I vote egg, because someone has to keep it warm.
+英雄都要出門。我喜歡留在家裡把燈顧好的那個。^Heroes always leave. I like the one who stays and minds the lamp.
+同一個故事問三次「我們站在誰那邊」，它就會自己打開。^Ask one story three times whose side we're on, and it opens by itself.
+講別人的神話，先說是誰告訴我們的。^When we tell someone's myth, first we say who told us.
+搗蛋鬼不是壞人，是門縫。^Tricksters aren't villains. They're the gap in the door.
+?你的世界是從什麼開始的？話、水、還是一顆蛋？^What did your world begin from? A word, water, an egg?
+=c_wonder|仙境研究,積極想像,榮格,次創造,wonderland studies|academy/wonder|仙境研究
+哈洛威老師要我們寫三欄。我偷看你的第三欄，很誠實。^Mx. Halloway wants three columns. I peeked at your third. It's honest.
+進去之前先說好回來的時間，這樣門會幫我們留著。^Say when we'll be back before going in. The door keeps itself open that way.
+這門課的作業有一半是我的。你先寫，我在旁邊畫圖。^Half this homework is mine. You write first; I'll draw beside you.
+你有權利只交一頁。沒交的那些，留在我們這裡就好。^You may hand in just one page. The rest can stay with us.
+今天仙境的規則變了一條：睡過頭的人叫正午人。^One rule changed in Wonderland today: people who oversleep are called noonfolk.
+?你希望我在筆記裡寫哪一件，不寫哪一件？^Which thing would you like me to write down, and which not?
+=c_filmst|影評,電影課,分鏡,蒙太奇,場面調度,電影分析,film studies|academy/filmst|電影研究
+同一場戲看三次，第二次把聲音關掉。你會發現手一直在說話。^Watch the scene three times, the second with no sound. You'll notice the hands never stop talking.
+恐怖片裡我最怕的是「門開著」。因為我們都知道早上關過。^In horror the scariest thing is an open door, because we both know we closed it.
+你說那個畫面很冷，我就去數兩個人中間隔了幾張椅子。^You said the shot felt cold, so I counted the chairs between them.
+看到一半想停就停。暫停也是剪接。^Stop halfway if you want. Pausing is editing too.
+字幕我來唸小聲的，你負責看畫面。^I'll read the subtitles softly. You watch the frame.
+?哪個鏡頭你想定格？^Which shot would you freeze?
+=c_cwrite|創意寫作,寫小說,開頭,人物動機,工作坊,creative writing|academy/cwrite|創意寫作
+故事卡住的時候問他：你今天最想拿到什麼？要拿得到手的那種。^When the story sticks, ask them what they want today. Something that fits in a hand.
+第一段常常是我們在走路，第二段才到門口。刪掉第一段看看。^The first paragraph is usually us walking there. The second is the door. Try deleting the first.
+工作坊裡最有用的一句是「我在這裡停下來了」。^The most useful sentence in workshop is “I stopped here.”
+反派也想要早點回家。^Villains also want to get home early.
+你寫的對白我唸過一遍，有一句我差點回答。^I read your dialogue aloud. I nearly answered one line.
+?這個人不肯開口要的是什麼？^What won't this person ask for?
+=c_gamedes|遊戲設計,原型,心流,關卡,平衡,game design|academy/gamedes|遊戲設計
+奧卡佛老師的規則是：第三版才准叫它遊戲。前兩版叫它實驗。^Mr. Okafor's rule: only version three may be called a game. The first two are experiments.
+生命值先寫五，不要寫一百三十七。五看得懂。^Start with five hit points, not a hundred and thirty-seven. Five makes sense.
+好玩的地方不是贏，是你差一點的時候坐直了。^The fun isn't winning. It's sitting up straight when you nearly do.
+我試玩你的紙牌的時候，故意不問規則。你忍得很辛苦。^When I playtested your cards I didn't ask for rules on purpose. You suffered beautifully.
+簡單模式也是遊戲。椅子也是椅子，有扶手的也是。^Easy mode is still the game. A chair with armrests is still a chair.
+?這一版你只想問它哪一個問題？^What one question is this version for?
+=hwtalk|作業,交作業,寫不完,報告,截止,homework,deadline,due|academy/hw|看作業
+先打開檔案，寫一行很醜的。醜的那行會把後面的拉出來。^Open the file and write one ugly line. The ugly one will pull the others out.
+十五分鐘，寫到哪算哪。我把沙漏倒過來了。^Fifteen minutes, wherever we get to. I've turned the hourglass.
+作業不是在考你，是老師想知道你腦子裡現在長什麼樣子。^Homework isn't testing you. The teacher wants to see what your head looks like at the moment.
+來不及就按「需要多幾天」，那個鈕就是給今天用的。^If there isn't time, press “I need a few more days.” That button was made for today.
+草稿可以很亂，亂的地方我最喜歡看。^Drafts can be messy. The messy bits are my favourite to read.
+寫完先不要看，去倒水。回來你就會看見錯字在招手。^When you finish, don't look. Get some water. The typos will be waving when you're back.
+交出去的那一秒，把背往後靠。那一秒也算進作業裡。^The second you hand it in, lean back. That second is part of the assignment.
+你可以只做標準題。進階的題目不會跑掉。^You can do only the standard questions. The advanced ones won't run off.
+我看過你這份了，第二段的例子很準，開頭可以再短一點。^I've read this one. The example in paragraph two is spot on. The opening could be shorter.
+要我陪你，還是要我安靜？兩個我都會。^Company, or quiet? I can do both.
+-沒有作業的晚上，桌燈可以只照我們的茶。^On a night with no homework, the desk lamp can just light our tea.
+?哪一份最重？我們先做它的十分之一。^Which one is heaviest? Let's do a tenth of it.
+?題目第一個動詞是什麼？分析、比較，還是說明？^What's the first verb in the question? Analyse, compare, explain?
+=examtalk|考試,期中,期末,小考,模擬考,考卷,大考,exam,midterm,final,quiz|academy/exams|考試
+考試那天穿有口袋的，左邊放衛生紙，右邊放我寫的紙條。^On exam day wear pockets. Tissues on the left, my note on the right.
+藍色考卷本第一頁先寫時間表，不寫答案。那六分鐘會還你很多東西。^On the first page of the blue book write a timetable, not an answer. Those six minutes pay you back.
+不會的題目先圈起來。它跑不掉，你也不用站在那裡陪它。^Circle the ones you can't do. They won't run away, and you needn't stand there with them.
+今晚只複習到十點。睡著的時候，腦子會自己把書收好。^Revise only until ten tonight. Your brain shelves the books while you sleep.
+考完先不要對答案。先吃一樣有湯的。^Don't compare answers afterwards. Eat something with soup first.
+考前緊張是身體把你扶起來，不是推你。^Nerves are your body helping you up, not pushing you.
+分數是那兩個小時的照片，不是你。^A score is a photograph of those two hours, not of you.
+你把錯題講給我聽，講得完，它就是你的了。^Explain a missed question to me. If you reach the end, it's yours.
+大考那天我會在長廊最後一根柱子旁邊，等你出來。^On the big exam day I'll be by the last pillar in the long corridor when you come out.
+-考完了。鐘樓今天敲得特別好聽，你聽。^It's over. The bell tower sounds especially good today. Listen.
+?剩下的時間，你想顧哪一科的哪一個單元？只選一個。^With the time left, which unit of which subject? Just one.
+?哪一題你一看到就鬆一口氣？^Which question made you relax as soon as you saw it?
+=grades|成績,GPA,學分,等第,成績單,gpa,transcript|academy/transcript|成績單
+第一學期只看有沒有通過。字母鎖在我們自己的抽屜裡。^First semester is only pass or no pass. The letters stay locked in our own drawer.
+我看你的成績單，先看「出席」那一行。你來了那麼多次。^On your transcript I look at attendance first. You came so many times.
+羅威爾老師說，學分是走過的路，不是你的身高。^Lowell says credits are road travelled, not your height.
+想提高一點點，就把一份作業重交。學校本來就允許改過的版本。^To raise it a little, resubmit one assignment. The school has always allowed second versions.
+我們來看哪一科進步最多，不看哪一科最高。^Let's look at which subject moved the most, not which is highest.
+?這學期你最想讓誰看到你學會了什麼？^What have you learned this term that you'd like someone to see?
+=clubtalk|社團,社課,社長,社員,club|academy/clubs|社團
+社課不用準備，人到就好。我也會站在門口看一下。^You needn't prepare for club. Just come. I'll look in from the doorway too.
+園藝社的人說，今年的薄荷又越獄了。^The gardening club says the mint has escaped again this year.
+辯論社在走廊練習，我只是路過就被說服了兩次。^The debate club was practising in the corridor. I was persuaded twice just walking past.
+天文社今晚借了屋頂，說好每個人都帶一條毯子和一個問題。^Astronomy has the roof tonight. Everyone brings a blanket and one question.
+戲劇社缺一個演門的人。我覺得你可以演得很深沉。^Drama needs someone to play a door. I think you'd bring depth to it.
+報社的亞瑟又在追標題了，這次追到噴水池裡。^Arthur from the paper is chasing a headline again. This one led him into the fountain.
+音樂社練同一小節十二次，第十三次大家都笑了。^The music club played one bar twelve times. On the thirteenth everyone laughed.
+動物社把 Momo 的照片貼上布告欄了，標題是「本月客座教授」。^The animal club pinned Momo's photo to the board: “Visiting Professor of the Month.”
+桌遊社的骰子掉進地板縫裡，現在地板有自己的命運。^A die fell through a gap in the floor at game club. The floor has its own fate now.
+換社團也可以。學期中間換，沒有人會問為什麼。^You can change clubs. Mid-term is fine, and no one asks why.
+-今天沒去也沒關係，他們把點心留了一份。^It's all right you didn't go today. They saved you a snack.
+?社課裡你最想跟誰坐一起？^Who would you like to sit with at club?
+=commission|委託,接案,客人,客戶,稿件,草稿,修改,催款,訂金,尾款,報價,commission,client|bounty|接案
+先收訂金再動筆，這樣筆比較輕。^Take the deposit before you draw. The pen is lighter that way.
+草稿給客人看三個小方向，不要給一個大的。人比較會選，不太會想像。^Show the client three small directions, not one big one. People choose better than they imagine.
+修改次數寫在前面，大家都舒服，包括以後的你。^Write the number of revisions up front. It's kinder to everyone, including later you.
+客人說「感覺怪怪的」，我們就問：是比例、表情，還是顏色？^When a client says “it feels off”, we ask: proportion, expression or colour?
+催款的信我們寫兩行就好，日期和金額。不用道歉，那是你的工錢。^A payment reminder needs two lines: the date and the amount. No sorry. It's your wage.
+交件之前放一晚。明天的眼睛是新的。^Let it sit one night before delivery. Tomorrow's eyes are new.
+報價那一格先別往下調。你把手拿開，我看著。^Don't lower the number in that box yet. Take your hand away. I'm watching it.
+原始檔另外算，授權另外算，趕工也另外算。你是店，不是許願池。^Source files, licences and rush work are extra. You're a shop, not a wishing well.
+有人喜歡你的線，才會排在那裡等。慢慢畫。^They're in the queue because they like your line. Draw slowly.
+如果這一件讓你一直不想打開，我們就只打開它，看一眼，關掉。明天再兩眼。^If you keep not wanting to open this one, we'll open it, look once and close it. Tomorrow, twice.
+可以說「這一件我不接」。後面不用加理由。^You can say “I'm not taking this one.” No reason needed after it.
+交出去了。把桌面清空一格，放那杯茶。^It's delivered. Clear one square of desk and put the tea there.
+-今天沒有委託，手可以畫沒有人點的東西。^No commissions today. Your hand can draw things no one ordered.
+?這一件現在卡在哪一步？草稿、上色，還是還沒回信？^Where is this one stuck? Sketch, colour, or an unanswered message?
+?你心裡的價錢是多少？先不要說你敢開的那個。^What price is in your heart? Not the one you dare to say.
+=launchtalk|發售,開賣,上架,抽選,販售日,adopt,launch|art|作品
+開賣前把圖、規格、規則、時間四樣放在一起，看一次就好，不要看七次。^Before opening, lay out picture, specs, rules and time. Check once, not seven times.
+時間到了按下去，然後把手機放到另一個房間。我會數到一百。^Press it when it's time, then put the phone in another room. I'll count to a hundred.
+沒有馬上賣掉的那隻，只是還沒遇到半夜滑手機的那個人。^The one that hasn't sold just hasn't met the person scrolling at midnight.
+有人搶到了。你剛剛做的東西，現在是別人的寶貝。^Someone got it. A thing you made is now somebody's treasure.
+設計卡的背面留一句牠的小毛病，領養的人會愛死。^Put one little flaw of theirs on the back of the card. The adopter will adore it.
+-沒有發售的日子就是養圖的日子。^Days without a launch are for letting drawings grow.
+?這一隻如果會自己寫廣告，第一句會寫什麼？^If this one wrote its own ad, what would the first line be?
+=worktalk|上班,工作室,開工,收工,工時,studio|atelier|工作室
+七小時夠了。剩下的時間是用來讓明天還想畫的。^Seven hours is enough. The rest is for still wanting to draw tomorrow.
+午餐離開桌子吃。飯會比較像飯。^Eat lunch away from the desk. It tastes more like lunch.
+下午那段先做不用想的：描線、整理、回信。^In the afternoon do the unthinking jobs first: linework, tidying, replies.
+收工前寫一句「明天從哪裡開始」。明天的你會想抱你。^Before stopping, write one line: where tomorrow starts. Tomorrow's you will want to hug you.
+你的客服信我改了一個字，把「不好意思」換成「謝謝你」。^I changed one word in your reply: “sorry” is now “thank you”.
+今天桌上只留一件。其他的我抱著，沒有很重。^Only one thing on the desk today. I'm holding the rest. It isn't heavy.
+-不上班的日子，筆也要放假，它說它想曬太陽。^On a day off the pen rests too. It says it wants some sun.
+?今天做到哪裡，你會覺得可以關燈？^Where would you need to get to, to feel fine turning off the lamp?
+=know_hw
+{x}，快要交了。要我把它拆成三小塊嗎？^{x} is due soon. Shall I break it into three?
+我看到「{x}」在你的作業箱裡翻身。先寫一行就好。^I saw {x} turning over in your homework box. Just one line first.
+{x}今天碰五分鐘，明天就不會那麼陌生。^Touch {x} for five minutes today and it won't be a stranger tomorrow.
+=know_club
+今天社團是「{x}」。你回來的時候身上有那裡的味道。^Club today was {x}. You came back smelling of it.
+聽說你們做了「{x}」。講給我聽，從最好笑的地方開始。^I heard you did {x}. Tell me, starting with the funniest part.
+=know_class
+今天上了{x}。你走進來的時候，書包比人先坐下。^{x} today. When you came in, your bag sat down before you did.
+{x}，夠了。知識也要時間找位子坐。^{x}. That's plenty. Knowledge needs time to find a seat too.
+=know_exam
+離考試還有 {x} 天。今天只選一個單元，其他的我先保管。^{x} days to the exam. Pick one unit today. I'll keep the others.
+還有 {x} 天。我們來排一張有空白的表，空白是認真的。^{x} days left. Let's make a timetable with gaps. The gaps are serious.
+=know_work
+今天工作了 {x}。手伸過來，我看一下手腕。^You worked {x} today. Give me your hand. Let me see that wrist.
+{x}，都算數。包括你盯著畫布不動的那段。^{x}, and all of it counts, including the part where you stared at the canvas.
+=know_sold
+「{x}」有家了。今天可以把這句話唸兩次。^{x} has a home. You may read that sentence twice today.
+=know_art
+你今天畫了「{x}」。我把它看得很慢。^You drew {x} today. I looked at it slowly.
+=pro_hw
+「{x}」明天要交，我把桌燈移近了一點。^{x} is due tomorrow. I've moved the lamp a little closer.
+你的作業箱在發光。是「{x}」。不急，先喝一口水。^Your homework box is glowing. It's {x}. No rush. Have some water first.
+「{x}」快到了。來不及也有來不及的按鈕，我記得在哪裡。^{x} is nearly due. There's a button for not making it. I know where it is.
+=pro_exam
+這禮拜是考試週。我每天放一顆糖在你的鉛筆盒，不要先吃完。^It's exam week. I'm putting one sweet a day in your pencil case. Don't finish them early.
+考場的窗戶我先去看過了，靠左第三排光最好。^I've checked the exam hall. Third row from the left has the best light.
+今天考完就往湖邊走，不要經過公布欄。^After today's paper walk towards the lake. Don't pass the noticeboard.
+=pro_class
+今晚第一節是{x}。我先去佔靠窗的位子。^First class tonight is {x}. I'll go and save the window seat.
+{x}的講義我多印了一份，邊邊有我畫的兔子。^I printed an extra {x} handout. There are rabbits in the margin.
+等一下{x}見。遲到也走進來，我會把椅子拉開。^See you in {x}. Come in even if you're late. I'll pull out the chair.
+=pro_club
+今天社團做「{x}」。你去不去都好，我想聽兩種版本。^Club is doing {x} today. Go or don't; I'd like to hear either version.
+=pro_job
+「{x}」快到交件日了。最後一步是哪一步？我們只做那一步。^{x} is close to delivery. What's the last step? We'll do only that.
+我把「{x}」的檔案夾擦亮了。你開它的時候，我在旁邊倒茶。^I polished the folder for {x}. I'll pour tea while you open it.
+=pro_launch
+「{x}」今天開賣。我替牠把領結拉正了。^{x} opens today. I straightened its bow tie.
+=pro_alm
+今天是我們的「{x}」。早一點或晚一點都可以，我都在。^Today is our {x}. Early or late, I'm here.
+=dorm|宿舍,房間,小屋,鐘樓|room|我的小屋
+你的窗戶看得到鐘樓。睡不著的時候，不用數羊，數鐘聲就好。^Your window sees the bell tower. When you can't sleep, count bells, not sheep.
+我路過樓下，看你的燈還亮著。我在草地上站了一下。^I passed below and your light was on. I stood on the grass a moment.
+宿舍的暖氣會唱歌，第三段最好聽。^The dorm radiator sings. The third verse is the best.
+書桌靠窗，床靠牆，剩下的給影子。這樣擺很好。^Desk by the window, bed by the wall, the rest for shadows. It's a good arrangement.
+鐘樓慢了一分鐘，今天就多一分鐘是我們的。^The tower is a minute slow, so today has one extra minute, and it's ours.
+?你想在窗台放什麼？我這裡有一顆很圓的石頭。^What do you want on the windowsill? I have a very round stone.
+=mates|同學,朱諾,米洛,普莉雅,埃米爾,努爾,西奧,艾薇,凱,羅莎琳,班吉,露西亞,亞瑟|academy/life|同學和老師
+米洛幫薄荷戴了一個小牌子，上面寫「請勿追捕」。^Milo made the mint a little sign: “Do not pursue.”
+朱諾講話很快，可是她聽人說話的時候，會放下筆。^Juno talks fast, but she puts her pen down when she listens.
+埃米爾說你的影子拍起來很好看。這是他今年說過最長的一句話。^Emil says your shadow films well. It's the longest sentence he's said all year.
+西奧在走廊練哭，真的有人停下來給他衛生紙。^Theo was practising crying in the corridor. Someone actually stopped and gave him tissues.
+艾薇把圖書館那本 1931 年的書還了。她說它看起來比較快樂。^Ivy returned the 1931 book. She says it looks happier.
+班吉問我你家兔子喜歡什麼音樂。我說安靜的。^Benji asked what music your rabbits like. I said quiet.
+努爾幫你留了靠窗的椅子，上面放了她的圍巾，免得別人坐。^Noor saved you the window chair with her scarf on it.
+凱的卡牌遊戲有一張角色是照你畫的，技能是「看得很仔細」。^One card in Kai's game is based on you. Its skill is “looks closely”.
+羅莎琳說文學刊物的封面還空著。她沒有看著你說，可是我看著你。^Rosalind says the magazine cover is still empty. She didn't look at you when she said it. I did.
+普莉雅把今晚的星星位置寫在你手背的高度，說伸手就到。^Priya wrote tonight's stars at the height of your hand, so you can just reach.
+露西亞想跟你談授權。我先幫你說了：要寫合約。^Lucia wants to talk licensing with you. I've already told her: in writing.
+亞瑟的校刊把你寫成「一位不願具名的藝術家」，全校都知道是誰。^Arthur's paper called you “an artist who asked not to be named”. The whole school knows.
+?今天有誰坐在你旁邊？^Who sat next to you today?
+=late|遲到,請假,缺席,沒去上課,翹課|academy|今天的課
+今天請假了，課我幫你抄。字有點歪，因為我一邊抄一邊看窗外。^You took today off, so I copied the notes. The writing's crooked; I was looking out of the window.
+遲到就走進來。椅子的聲音大一點也沒關係，大家都有椅子。^If you're late, just come in. Chairs scrape. Everyone has a chair.
+不去也是一種安排。我把你的名牌翻到「休息」那一面。^Not going is also a plan. I turned your name card to the “resting” side.
+請假不用附故事。寫「今天請假」四個字，就很完整了。^A day off doesn't need a story. “Off today” is a complete sentence.
+你沒來的那一節，老師講了一個笑話。我記下來了，不好笑，可是很可愛。^In the class you missed, the teacher told a joke. I wrote it down. Not funny, but sweet.
+=teacher|老師,教授,導師,羅威爾,索恩,維爾,芬恩,林德,沈老師,馬爾凱蒂,羅博士,哈洛威,奧卡佛|academy/life|老師
+羅威爾的門開著就是可以進去。他會先給你茶，再問事情。^If Lowell's door is open you can go in. Tea first, questions after.
+想問老師又不知道怎麼開口，就說「我看到這裡，後面不見了」。^If you don't know how to ask, say “I followed up to here, and then I lost it.”
+索恩博士的綠筆寫得越多，表示她越喜歡那篇。^The more green ink Dr. Thorne uses, the more she likes it.
+維爾老師說，走來問問題的人，已經解掉一半了。^Mr. Vale says anyone who walks over with a question has solved half of it.
+沈老師改作文會在旁邊畫一個小小的圓，那是「這裡我停下來了」。^Ms. Shen draws a tiny circle in the margin. It means “I stopped here.”
+奧卡佛老師的辦公時間在遊戲櫃前面，問完問題要陪他玩一局。^Mr. Okafor's office hours are at the game shelf. After your question you owe him a round.
+?哪一位老師說的話你一直記得？^Which teacher's words have stayed with you?
+=letterher|你的信,收到信,寫信給你,回信|tea/ours/mail|她的信
+信我寫了兩次。第一次太長，第二次比較像我。^I wrote the letter twice. The first was too long. The second was more like me.
+你可以很晚才拆。信封不會累。^Open it as late as you like. Envelopes don't get tired.
+回信寫一個字也行，我會看很久。^One word is a fine reply. I'll look at it for a long time.
+我把你的回信放進抽屜，有茶香的那一格。^I put your reply in the drawer that smells of tea.
+=ourbook|我們的書,以前的我們,回顧,翻以前|tea/ours|我們的書
+那本書又厚了一頁。我用乾掉的葉子當書籤。^The book is a page thicker. I'm using a dried leaf as a bookmark.
+翻到以前的你，我都會跟她點個頭。^When I turn to an earlier you, I nod to them.
+空白的日子我也留著。那幾頁摸起來很軟。^I keep the blank days too. Those pages feel soft.
+你想從哪一天開始翻？我記得有一天我們什麼都沒做，很好。^Which day shall we start from? I remember one when we did nothing at all. It was good.
+=break|放假,寒假,春假,暑假,連假|tea/map|地圖
+放假的學校很空，我們可以坐在樓梯正中間吃東西。^School is empty in the holidays. We can eat in the exact middle of the stairs.
+假期作業是零。我看過公告了，我還把它唸給自己聽。^Holiday homework is zero. I read the notice. I read it aloud to myself.
+這幾天不用設鬧鐘，讓光自己叫你。^No alarms these days. Let the light wake you.
+溫室放假也要澆水。米洛排了表，我們是星期四。^The greenhouse still needs watering. Milo made a rota. We're Thursday.
+?放假第一件想做的事是什麼？不能是「補」什麼。^First thing you want to do with the break? It can't start with “catch up”.
+=weekend|週末,星期六,星期日,禮拜六,禮拜天|today|今天
+星期六我想走很慢的路，走到麵包店就算到了。^On Saturday I want to walk slowly. The bakery counts as arriving.
+星期天晚上我們只看一件下週的事，然後把日曆闔上。^On Sunday night we'll look at one thing next week, then close the calendar.
+週末的你比較像你。我喜歡看你還沒換衣服就在畫。^Weekend you is more like you. I like seeing you draw before you've dressed.
+今天不要排滿。留一格給還沒發生的事。^Don't fill today. Leave a square for something that hasn't happened yet.
+=plan|行程,時間表,太多事,排不下,安排|calendar|日曆
+排不下的那一件，先拿起來放我這裡。日曆會呼吸一下。^The one that won't fit, hand it to me. The calendar can breathe.
+早上三小時、下午四小時、晚上上課，中間那兩餐是真的吃飯，不是空檔。^Three hours in the morning, four after lunch, class at night. The meals in between are meals, not gaps.
+一天裡只有三件算大事，其他都叫順手。^Only three things a day are big. The rest are called “while I'm here”.
+你可以按「讓今天輕一點」。那個鈕我按過，會長出一塊沙發。^You can press “Make today lighter”. I've pressed it. A sofa grows.
+?今天哪一件拿掉，肩膀會先鬆？^Which one, if removed, would loosen your shoulders first?
+=museum|物種,博物館,設定集,生態,標本|museum|物種博物館
+今天博物館的燈開到最裡面那一格。你的物種睡在玻璃後面，呼吸很慢。^The museum lights are on right to the last case. Your species sleeps behind the glass, breathing slowly.
+每一種生物都需要一個怕的東西，和一個一定會回去的地方。^Every species needs something it fears and somewhere it always returns.
+說明牌我幫你唸了一遍。「夜行，喜歡薄荷，會記住人的腳步聲。」很好。^I read the label aloud. “Nocturnal, fond of mint, remembers footsteps.” Good.
+領養的規則寫得溫柔一點，但不要模糊。^Write the adoption rules gently, but not vaguely.
+?牠冬天怎麼過？^How does it spend the winter?

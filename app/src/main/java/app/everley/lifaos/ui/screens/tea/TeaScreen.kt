@@ -83,6 +83,7 @@ import app.everley.lifaos.data.repository.teaImportDuo
 import app.everley.lifaos.data.repository.teaMoreDrafts
 import app.everley.lifaos.data.repository.teaRerollComment
 import app.everley.lifaos.data.repository.teaSet
+import app.everley.lifaos.data.repository.mateReply
 import app.everley.lifaos.data.repository.teaTick
 import app.everley.lifaos.data.repository.herSet
 import app.everley.lifaos.ui.LifaViewModel
@@ -127,7 +128,10 @@ class TeaData(
     val act: PostActions, val openApp: (String) -> Unit, val exit: () -> Unit, val who: app.everley.lifaos.data.repository.Who,
 ) {
     val scope: kotlinx.coroutines.CoroutineScope get() = vm.viewModelScope
-    val feed: List<SocialPostEntity> get() = posts.filter { it.state == TeaState.LIVE && it.kind != "story" }
+    /** 牆上看得到的全部，包括同學貼的 */
+    val wall: List<SocialPostEntity> get() = posts.filter { it.state == TeaState.LIVE && it.kind != "story" }
+    /** 只有你和她的；相簿、月冊、探索、數字都用這個 */
+    val feed: List<SocialPostEntity> get() = wall.filter { !app.everley.lifaos.data.repository.ClassBook.isMate(it.author) }
     val drafts: List<SocialPostEntity> get() = posts.filter { it.state == TeaState.DRAFT }
     fun stories(who: String): List<SocialPostEntity> = posts.filter { it.kind == "story" && it.author == who && it.state == TeaState.LIVE && !TimeUtil.isPast(it.expireAt) }.sortedBy { it.at }
 }
@@ -171,7 +175,7 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
     val byPost = remember(comments) { comments.groupBy { it.postId } }
     val act = remember(nav) {
         PostActions(
-            open = { nav.go("post/$it") }, profile = { if (it.startsWith("me:")) { val w = vm.who.value; val i = w.of(it.drop(3)); nav.go(if (i.id == w.tea.id) "me" else "me/${i.id}") } else if (it == TeaWho.HER) nav.go("her") else LifaMessenger.banner("國王正在上朝。大臣都在花盆裡。", "茶話", "teacup") },
+            open = { nav.go("post/$it") }, profile = { if (it.startsWith("me:")) { val w = vm.who.value; val i = w.of(it.drop(3)); nav.go(if (i.id == w.tea.id) "me" else "me/${i.id}") } else if (it == TeaWho.HER) nav.go("her") else if (app.everley.lifaos.data.repository.ClassBook.isMate(it)) openApp("academy/life") else LifaMessenger.banner("國王正在上朝。大臣都在花盆裡。", "茶話", "teacup") },
             like = { vm.exec { save(it.copy(likedMe = !it.likedMe)) } },
             save = { vm.exec { save(it.copy(saved = if (it.saved.isBlank()) "全部" else "")) }; if (it.saved.isBlank()) LifaMessenger.banner("放進小籃子了", "茶話", "basket") },
             share = { post -> vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.ME, postId = post.id, at = TimeUtil.nowIso(), asId = vm.who.value.tea.id)) }; nav.go("chat") },
@@ -223,7 +227,8 @@ private fun TeaRoute(r: String, d: TeaData) {
         "chat" -> TeaChat(d)
         "rooms" -> TeaRooms(d)
         "room" -> RoomChat(d, arg)
-        "memory" -> MemoryPage(d)
+        "ours" -> TeaOurs(d, arg)
+        "memory" -> TeaOurs(d, "memory")
         "me" -> TeaProfile(d, TeaWho.ME, arg)
         "her" -> TeaProfile(d, TeaWho.HER)
         "post" -> TeaPostPage(d, arg)
@@ -235,13 +240,13 @@ private fun TeaRoute(r: String, d: TeaData) {
         "corner" -> TeaCorner(d, arg)
         "forms" -> TeaForms(d)
         "voices" -> TeaVoices(d)
-        "book" -> TeaBookPage(d)
+        "book" -> TeaOurs(d, "month")
         "set" -> TeaSettings(d)
         "import" -> TeaImport(d)
         "call", "ring" -> CallPick(d)
         "talk" -> TalkStage(d, arg)
         "pack" -> VoicePackPage(d)
-        "album" -> TeaAlbum(d)
+        "album" -> TeaOurs(d, "album")
         "map" -> TeaMap(d)
         "date" -> DatePage(d, arg)
         "day" -> HerDayPage(d)
@@ -323,7 +328,7 @@ fun teaNews(d: TeaData): Int {
 private fun TeaFeed(d: TeaData) {
     val p = LifaTheme.colors
     val cast = LocalCast.current
-    val feed = d.feed
+    val feed = d.feed; val mail = herLetters(d.vm).filter { !it.read }
     val state = rememberLazyListState()
     val waiting = d.drafts.size + d.comments.values.flatten().count { it.state == TeaState.DRAFT }
     Column(Modifier.fillMaxSize()) {
@@ -342,6 +347,11 @@ private fun TeaFeed(d: TeaData) {
             item(key = "stories") { StoryRow(d) }
             item(key = "hernow") { HerNowRow(d) }
             if (d.meta.mode == "review" && (d.drafts.isNotEmpty() || waiting > 0 && feed.isEmpty())) item(key = "drafts") { DraftInvite(d) }
+            if (mail.isNotEmpty()) item(key = "mail") {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.mix(cast.her.color, 0.22f)).clickable(role = Role.Button) { SoundFx.play(Cue.PAGE); d.nav.go("ours/mail") }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LifaIcon("mail", null, size = 38.dp); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text("${cast.her.name}寄了 ${mail.size} 封信", style = MaterialTheme.typography.titleMedium, color = p.ink); Text(mail.first().subject, style = MaterialTheme.typography.bodyMedium, color = p.ink2, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }; LifaIcon("chev", null, size = 16.dp, tint = p.ink3)
+                }
+            }
             memoryOf(d)?.let { m -> item(key = "memory") { MemoryCard(m, d) } }
             if (feed.isEmpty() && d.drafts.isEmpty()) item(key = "empty") {
                 Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -353,7 +363,7 @@ private fun TeaFeed(d: TeaData) {
             }
             // 她最新的幾則、你還沒回過的，下面直接放三句可以回的話
             val fresh = feed.asSequence().filter { it.author == TeaWho.HER && it.kind == "post" && d.comments[it.id].orEmpty().none { c -> c.author == TeaWho.ME } }.take(2).map { it.id }.toSet()
-            items(feed.take(120), key = { it.id }) { post -> PostCard(post, d.comments[post.id].orEmpty(), d.act, Modifier.animateItem()) { if (post.id in fresh) MineReplies(post, d, Modifier.padding(top = 12.dp)) } }
+            items(d.wall.take(120), key = { it.id }) { post -> PostCard(post, d.comments[post.id].orEmpty(), d.act, Modifier.animateItem()) { if (post.id in fresh) MineReplies(post, d, Modifier.padding(top = 12.dp)) } }
             if (feed.isNotEmpty()) item(key = "end") {
                 Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     LifaIcon("teacup", null, size = 46.dp)
@@ -391,7 +401,7 @@ private fun StoryRow(d: TeaData) {
         item { StoryDot("一起待著", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.star, 0.35f)), contentAlignment = Alignment.Center) { LifaIcon("two", null, size = 46.dp) } }) { d.nav.go("together") } }
         item { StoryDot("角落", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.leaf, 0.26f)), contentAlignment = Alignment.Center) { LifaIcon("desk", null, size = 44.dp) } }) { d.nav.go("corner") } }
         item { StoryDot("形象卡", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.indigo, 0.24f)), contentAlignment = Alignment.Center) { LifaIcon("feather", null, size = 44.dp) } }) { d.nav.go("forms") } }
-        item { StoryDot("回憶月冊", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.sakura, 0.28f)), contentAlignment = Alignment.Center) { LifaIcon("book", null, size = 44.dp) } }) { d.nav.go("book") } }
+        item { StoryDot("我們的書", { Box(Modifier.size(76.dp).clip(CircleShape).background(p.mix(p.sakura, 0.28f)), contentAlignment = Alignment.Center) { LifaIcon("book", null, size = 44.dp) } }) { d.nav.go("ours") } }
     }
 }
 
@@ -461,7 +471,7 @@ private fun TeaPostPage(d: TeaData, id: String) {
         val who = if (asHer) TeaWho.HER else TeaWho.ME
         d.vm.exec {
             save(SocialCommentEntity(TimeUtil.newId("sc"), id, who, t.trim(), sticker, source = if (asHer) "proxy" else "me", at = now, asId = if (asHer) "" else d.who.tea.id))
-            if (who == TeaWho.HER) teaCompany(1)
+            if (who == TeaWho.HER) teaCompany(1) else if (app.everley.lifaos.data.repository.ClassBook.isMate(post?.author.orEmpty())) mateReply(id)
         }
         text = ""; stickers = false
     }

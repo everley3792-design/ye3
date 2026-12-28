@@ -46,7 +46,6 @@ suspend fun LifaRepository.tinySeed() { val dao = db.recordDao(); if (dao.getByI
 internal suspend fun LifaRepository.deskToday(d: LocalDate): List<DayItem> {
     val dao = db.recordDao(); val out = ArrayList<DayItem>()
     if (Joins.on("tiny_today")) dao.getById(Desk.drawId("d", d))?.let { r -> out += DayItem("tiny:$d", DayKind.CLASS, "", r.d("icon").ifBlank { "jar" }, r.title, "小籤筒抽到的", done = r.state == "done", act = if (r.state == "done") "" else "看看", route = "tiny") }
-    if (Joins.on("ask_today")) { val n = Desk.due(dao.getKind(Desk.ASK), d).size; if (n > 0) out += DayItem("rq:$d", DayKind.CLASS, "", "bulb", "自己問的 $n 題", "先想一下，再翻答案", act = "想想看", route = "academy/mine")
-        val y = d.minusDays(1); val c = dao.getKind(CLASSLOG).filter { it.state == "done" && it.id == classId(y, it.id.substringAfterLast('_').toIntOrNull() ?: -1) && dao.getById("rc_${it.refId}") == null }.firstOrNull(); if (c != null) Academy.lesson(c.refId)?.let { l -> out += DayItem("rc:$d", DayKind.CLASS, "", "feather", "合上課本，寫下昨天的「${l.zh}」", "記得多少寫多少", act = "寫", route = "academy/recall-${l.id}") } }
+    if (Joins.on("ask_today")) { val y = d.minusDays(1); val c = dao.getKind(CLASSLOG).filter { it.state == "done" && it.id == classId(y, it.id.substringAfterLast('_').toIntOrNull() ?: -1) && dao.getById("rc_${it.refId}") == null }.firstOrNull(); if (c != null) Academy.lesson(c.refId)?.let { l -> out += DayItem("rc:$d", DayKind.CLASS, "", "feather", "合上課本，寫下昨天的「${l.zh}」", "記得多少寫多少", act = "寫", route = "academy/recall-${l.id}") } }
     return out
 }

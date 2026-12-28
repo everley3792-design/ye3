@@ -98,13 +98,16 @@ fun DreamHomeScreen(scope: AppScope) {
     val places = PLACES.map { (n, ic) -> all.firstOrNull { it.title == n } ?: RecordEntity("dh_" + n.hashCode().toUInt(), Rec.DREAMHOME, title = n, tag = ic) } + all.filter { r -> PLACES.none { it.first == r.title } }
     ScreenList {
         item(key = "lead") { LeadCard("home", "夢想家", "一次只想一個地方。照片、貼紙、一句話，貼上去再用手指搬到喜歡的位置。", p.sakura) { if (all.isNotEmpty()) TagChip("拼好 ${all.size} 個地方", Modifier.padding(top = 10.dp), icon = "check", accent = p.leaf) } }
-        places.chunked(2).forEach { row ->
+        item(key = "roof") { app.everley.lifaos.ui.art.HouseRoof(Modifier.padding(top = 6.dp)) }
+        places.sortedBy { r -> if (all.any { it.id == r.id }) 0 else 1 }.chunked(2).forEach { row ->
             item(key = "pl_" + row.first().id) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { r ->
                         val real = all.any { it.id == r.id }
                         Column(Modifier.weight(1f)) {
-                            BoardView(r, Modifier.fillMaxWidth().aspectRatio(0.75f).clickable(role = Role.Button, onClickLabel = "布置${r.title}") { SoundFx.play(Cue.DOOR); open = r })
+                            val room = Modifier.fillMaxWidth().aspectRatio(if (real) 0.75f else 1.02f).clip(RoundedCornerShape(28.dp))
+                            if (!real) app.everley.lifaos.ui.art.EmptyRoom(r.tag.ifBlank { "home" }, r.title.hashCode(), room.clickable(role = Role.Button, onClickLabel = "布置${r.title}") { SoundFx.play(Cue.DOOR); open = r })
+                            else BoardView(r, room.clickable(role = Role.Button, onClickLabel = "布置${r.title}") { SoundFx.play(Cue.DOOR); open = r })
                             Row(Modifier.padding(top = 6.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(r.body.lineSequence().firstOrNull()?.take(16).orEmpty().ifBlank { if (real) "" else "還是空的" }) }
                                 if (real) NookButton("走進去", { walk = r }, kind = ButtonKind.SOFT, small = true, cue = Cue.TAP)

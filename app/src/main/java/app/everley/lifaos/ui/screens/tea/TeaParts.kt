@@ -97,8 +97,12 @@ data class Face(val id: String, val name: String, val pic: String, val color: Co
 
 /** me 是我現在用的身份；以前用別的身份說的話，照當時的名字和頭像顯示。 */
 class TeaCast(val me: Face, val her: Face, val morel: Face, private val mine: (String) -> Face) {
-    fun of(id: String, asId: String? = null): Face = when (id) { TeaWho.HER -> her; TeaWho.MOREL -> morel; else -> if (asId == null) me else mine(asId) }
+    fun of(id: String, asId: String? = null): Face = when (id) { TeaWho.HER -> her; TeaWho.MOREL -> morel; else -> mate(id) ?: if (asId == null) me else mine(asId) }
 }
+
+/** 同學的臉：名字和顏色從學院的名冊來，頭像是畫的 */
+private val mates = HashMap<String, Face>()
+fun mate(id: String): Face? = app.everley.lifaos.data.repository.ClassBook.of(id)?.let { x -> mates.getOrPut(id + app.everley.lifaos.ui.i18n.Lang.en) { Face(id, if (app.everley.lifaos.ui.i18n.Lang.en) x.en.substringBefore(' ') else x.short, "", hexColor(x.color), x.icon, bio = x.about) } }
 
 val LocalCast = compositionLocalOf<TeaCast> { error("no cast") }
 
@@ -106,6 +110,7 @@ val LocalCast = compositionLocalOf<TeaCast> { error("no cast") }
 @Composable
 fun FaceDot(f: Face, size: Dp, modifier: Modifier = Modifier) {
     val p = LifaTheme.colors
+    if (app.everley.lifaos.data.repository.ClassBook.isMate(f.id)) { app.everley.lifaos.ui.art.Face(f.id.drop(2), f.color, modifier.size(size)); return }
     Portrait(f.pic, modifier, size, background = p.mix(f.color, 0.34f)) {
         if (f.letter.isNotEmpty()) Text(f.letter, color = p.inkOf(f.color), fontSize = (size.value * 0.44f).sp, fontWeight = FontWeight.Black) else LifaIcon(f.icon, null, size = size * 0.68f)
     }

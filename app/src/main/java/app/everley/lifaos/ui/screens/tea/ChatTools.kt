@@ -70,10 +70,10 @@ internal fun ChatSearch(d: TeaData, list: List<SocialMessageEntity>, onClose: ()
 
 /** 記憶本：她記得的每一件事都攤開來，能改、能劃掉。 */
 @Composable
-internal fun MemoryPage(d: TeaData) {
+internal fun MemoryPage(d: TeaData, bare: Boolean = false) {
     val p = LifaTheme.colors; val all = d.vm.recs(HerMem.KIND); val l = HerMem.of(all); val ask = all.filter { it.state == "ask" }; var tab by rememberSaveable { mutableStateOf("all") }; var edit by remember { mutableStateOf<RecordEntity?>(null) }; val her = LocalCast.current.her
     Column(Modifier.fillMaxSize()) {
-        TeaTop("記憶本", d, icon = "memo")
+        if (!bare) TeaTop("記憶本", d, icon = "memo")
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.mix(her.color, 0.16f)).padding(16.dp)) { Text("${her.name}記得 ${l.size} 件事", style = MaterialTheme.typography.titleLarge, color = p.ink); Text("你說過的打算、喜好和約定會自己寫進來，過幾天會提起一次。健康和家裡的事，要你點頭才記。全部只在這支手機裡。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 4.dp)); NookButton("自己寫一件", { edit = RecordEntity(TimeUtil.newId("hm"), HerMem.KIND, tag = "note", at = TimeUtil.nowIso()) }, Modifier.padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "plus", small = true) } }
             if (ask.isNotEmpty()) { item { SectionHeader("等你點頭") }; items(ask, key = { "a" + it.id }) { r -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.surface).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("「${r.body.take(30)}」") }; NookButton("不用", { d.vm.exec { memKeep(r.id, false) } }, kind = ButtonKind.GHOST, small = true); NookButton("記住", { SoundFx.play(Cue.STAMP); d.vm.exec { memKeep(r.id, true) } }, kind = ButtonKind.LEAF, small = true) } } }
