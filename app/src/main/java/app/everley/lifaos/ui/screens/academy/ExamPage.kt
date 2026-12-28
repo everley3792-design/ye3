@@ -47,10 +47,12 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ExamPage(vm: LifaViewModel, tabs: @Composable () -> Unit, go: (String) -> Unit) {
     val p = LifaTheme.colors; val l = vm.recs(Ac.EXAM).sortedByDescending { it.at }; val ev = Campus.today(TimeUtil.today()); val placed = l.any { it.tag == "place" }; val taught = vm.recs(Ac.LESSON).count { it.state == "done" }
+    val walk = walkOn(vm, FirstWalk.EXAM)
     ScreenList {
         item(key = "tabs") { tabs() }
         item(key = "s") { val s = Senpai.pick(Senpai.before, TimeUtil.today().toEpochDay()); Bubble(cz("學姊霖蘅", "Rainne"), s.zh, s.en) }
         item(key = "place") { LifaCard(accent = if (placed) null else p.star) { Text(cz("分班測驗", "Placement test"), style = MaterialTheme.typography.titleLarge, color = p.ink); Text(cz("26 題，五個領域各考一點。只用來決定從哪裡開始，沒有不及格。", "26 questions across every programme. It only decides where you start."), style = MaterialTheme.typography.bodyMedium, color = p.ink2); NookButton(if (placed) cz("三個月後再測一次就好", "Take it again") else cz("開始", "Start"), { go("test-place") }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = if (placed) ButtonKind.SOFT else ButtonKind.LEAF, icon = "flag") } }
+        if (walk) item(key = "walk") { FirstSteps(vm, FirstWalk.EXAM) { go(it.removePrefix("academy/")) } }
         // 這學期的考試：期中、期末各一週，一晚一科
         val d = TimeUtil.today(); val term = Campus.school(d); val weeks = Campus.around(d).filter { it.kind == "exam" && it.from in term.from..term.to }.sortedBy { it.from }; val on = weeks.firstOrNull { d in it.from..it.to }
         weeks.forEach { e -> item(key = "ex${e.from}") { val past = e.to < d; LifaCard(accent = if (e === on) p.indigo else null) { Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("crown", null, size = 38.dp); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(cz(e.zh, e.en), style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("${e.from.monthValue}/${e.from.dayOfMonth}–${e.to.monthValue}/${e.to.dayOfMonth}・" + if (e === on) cz("進行中", "on now") else if (past) cz("考完了，兩週內可以補考", "finished; make-ups for two weeks") else cz("還有 ${TimeUtil.daysBetween(d, e.from)} 天", "${TimeUtil.daysBetween(d, e.from)} days away")) } }

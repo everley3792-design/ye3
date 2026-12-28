@@ -50,6 +50,8 @@ import java.time.LocalDate
 private val MONTHS = listOf(
     Triple("一月", "January", "把燈點起來" to "Lighting the lamps"), Triple("二月", "February", "小屋貼上紅紙" to "Red paper on the door"), Triple("三月", "March", "她的生日，和第一次考試" to "Her birthday, and the first exams"),
     Triple("四月", "April", "下雨天也有彩蛋" to "Eggs in the rain"), Triple("五月", "May", "彩帶、流星、小幫手" to "Ribbons, meteors and a small helper"), Triple("六月", "June", "把半年掛起來展覽" to "Hanging up half a year"),
+    Triple("七月", "July", "風、蟬聲和冰的東西" to "Wind, cicadas and cold drinks"), Triple("八月", "August", "滿湖的燈，和流星" to "A lake of lamps, and meteors"), Triple("九月", "September", "分一半月亮" to "Half a moon each"),
+    Triple("十月", "October", "天黑得早一點" to "Dark a little earlier"), Triple("十一月", "November", "火旁邊的椅子" to "A chair by the fire"), Triple("十二月", "December", "把這一年放進盒子" to "Putting the year in a box"),
 )
 private val WD = listOf("一" to "Mon", "二" to "Tue", "三" to "Wed", "四" to "Thu", "五" to "Fri", "六" to "Sat", "日" to "Sun")
 @Composable private fun place(w: Char) = when (w) { 'W' -> cz("島上", "Wonderland"); 'R' -> cz("現實", "Reality"); else -> cz("島上和現實", "Both worlds") }
@@ -57,11 +59,11 @@ private val WD = listOf("一" to "Mon", "二" to "Tue", "三" to "Wed", "四" to
 private fun md(d: LocalDate) = "${d.monthValue}/${d.dayOfMonth}"
 @Composable private fun span(e: Almanac.Event) = md(e.from) + (if (e.to != e.from) "–" + (if (e.to.monthValue == e.from.monthValue) "${e.to.dayOfMonth}" else md(e.to)) else "") + "　" + cz("週${WD[e.from.dayOfWeek.value - 1].first}", WD[e.from.dayOfWeek.value - 1].second)
 
-/** 半年曆：和霖蘅一起過的一到六月。每個活動都有一份作業，交的日子會看那幾天忙不忙。 */
+/** 年曆：和霖蘅一起過的一整年。每個活動都有一份作業，交的日子會看那幾天忙不忙。 */
 @Composable
 fun AlmanacScreen(scope: AppScope) {
     val vm = scope.vm; val p = LifaTheme.colors; val d = TimeUtil.today(); val recs = vm.recs(Alm.KIND); val works = vm.recs(Ac.WORK); val set = recs.firstOrNull { it.id == Alm.SET }; Alm.apply(set)
-    var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub) }; var month by rememberSaveable { mutableIntStateOf(if (d.year == Almanac.YEAR) d.monthValue.coerceIn(1, 6) else 1) }; var bday by remember { mutableStateOf(false) }
+    var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub) }; var month by rememberSaveable { mutableIntStateOf(if (d.year == Almanac.YEAR) d.monthValue else 1) }; var bday by remember { mutableStateOf(false) }
     val own = vm.rows("calendar_events") { it.calendarEventDao().observeAll() }; val all = remember(Almanac.her, Almanac.mine) { Almanac.all }; val dues = remember(all, own) { Almanac.dues(all, Alm.load(own)) }; val refs = remember(works) { works.map { it.refId }.toSet() }
     fun rec(k: String) = recs.firstOrNull { it.id == Alm.id(k) }
     all.firstOrNull { it.key == page }?.let { e -> androidx.activity.compose.BackHandler { page = "" }; AlmanacDay(vm, e, rec(e.key), works.firstOrNull { it.refId == Alm.ref(e.key) }, dues[e.key]) { page = "" }; return }
@@ -72,7 +74,7 @@ fun AlmanacScreen(scope: AppScope) {
                 androidx.compose.animation.Crossfade(month, animationSpec = tween(LifaTheme.motion.ms(260)), label = "cover") { m -> app.everley.lifaos.ui.art.MonthArt(m) }
                 Row(Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(50)).background(p.surface).padding(start = 16.dp, end = 18.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) { Text(cz(z, e), style = MaterialTheme.typography.titleLarge, color = p.ink); Text(cz(t.first, t.second), style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(start = 10.dp)) }
                 if (month > 1) IconCircleButton("back", "上個月", { month--; SoundFx.play(Cue.PAGE) }, Modifier.align(Alignment.CenterStart).padding(8.dp), size = 44.dp, background = p.surface)
-                if (month < 6) IconCircleButton("chev", "下個月", { month++; SoundFx.play(Cue.PAGE) }, Modifier.align(Alignment.CenterEnd).padding(8.dp), size = 44.dp, background = p.surface)
+                if (month < 12) IconCircleButton("chev", "下個月", { month++; SoundFx.play(Cue.PAGE) }, Modifier.align(Alignment.CenterEnd).padding(8.dp), size = 44.dp, background = p.surface)
             }
         }
         val soon = all.filter { rec(it.key)?.state == "done" && !Alm.handed(it, rec(it.key), refs) }.sortedBy { dues[it.key]!!.day }.take(3)

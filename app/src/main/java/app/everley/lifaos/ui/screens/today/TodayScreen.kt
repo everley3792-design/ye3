@@ -96,6 +96,7 @@ fun TodayScreen(scope: AppScope) {
     val done = day.rows.filter { it.done }
     fun late(i: DayItem) = i.at != null && DayMath.isLater(i.at, now.toLocalTime())
     fun openItem(i: DayItem) { if (i.kind == DayKind.TODO && i.route.isBlank()) edit = i.ref else { app.everley.lifaos.ui.navigation.TodayTrip.go(open.count { !it.done }); scope.open(i.route) } }
+    val ahead = app.everley.lifaos.ui.screens.common.aheadOn(vm)
     app.everley.lifaos.ui.components.Thumb("放一件") { SayBox.open() }
     ScreenList {
         item(key = "now") { NowCard(scope) }
@@ -103,6 +104,7 @@ fun TodayScreen(scope: AppScope) {
         val gone = open.filter { DayMath.past(it, now.toLocalTime()) }; val eve = now.hour < 18 && now.hour >= 5
         // 三層：現在這一件（上面那張）、今天要緊的三件、其他收成一行
         val big = day.rows.isNotEmpty().let { Big.of(TimeUtil.today()) }; if (big != null) item(key = "big") { BigDayCard(big) { scope.open(big.route) } }
+        if (ahead) item(key = "ahead") { app.everley.lifaos.ui.screens.common.WeekAhead(scope) }
         val vital = DayMath.vital(open.filter { it !in gone }, now.toLocalTime()); val rest = open.filter { it !in gone && it !in vital }
         item(key = "h_v") { SectionHeader(if (vital.isEmpty()) "今天" else "今天要緊的 ${vital.size} 件") { LighterButton(vm) } }
         if (vital.isNotEmpty()) item(key = "l_v") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { vital.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), i === vital.first(), { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } } } }

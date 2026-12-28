@@ -47,16 +47,18 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 200
+    const val EDITION = 217
     private val list = listOf(
-        New("companion", "和霖蘅的半年曆", "一到六月五十九件事，島上和現實都有。3/9 她的生日、4/15 你的，還有期中和期末考。", "almanac"),
-        New("desk", "辦公室和教室換了新的", "窗外照真的時間，牆上釘著手上的案子，黑板寫著今天這一課。", "atelier"),
-        New("folder", "一件委託一個專案夾", "需求單、修改紀錄、交件前檢查、結案三行。少問的那幾句，按一下就能複製。", "atelier/case"),
-        New("feather", "合上課本", "先憑記憶寫，再打開對。漏掉的那一段點一下，就變成會回來問你的題目。", "academy/mine"),
-        New("timer", "做到哪裡算完成", "開始專注前說好一句，結束時留一句下次從哪裡接。分心的事先丟在分心紙。", "timers"),
-        New("jar", "小籤筒", "你記下來的小習慣都放進去了，抽一張來做。", "tiny"),
-        New("bulb", "十八堂新課", "八堂讀書的方法、五堂錢和心、五堂工作室的專業。", "academy/course"),
-        New("home", "畫面空出來了", "進到 App 裡只留標題那一排，返回在下面拇指按得到的地方。小傘一直都在右上角。", "settings"),
+        New("school", "學院換成真的高中", "五門核心、八門選修，整整十六週的課。作業、週小考、期中期末都有日期，第一學期只分過與不過。", "academy"),
+        New("calendar", "全部排在同一條時間線", "課、作業、考試、委託、發售、繳費和年曆，日曆、首頁和「今天」看到的是同一份。", "calendar"),
+        New("teacup", "茶話裡多了同學", "霖蘅會問你今天的課，同學也會貼文。信件、相簿和一起走過的紀錄都收進「我們的書」。", "tea/ours"),
+        New("compass", "島、學校和仙境變成同一張地圖", "霖蘅在哪裡、誰在旁邊，點一下就走過去。", "tea"),
+        New("sun", "今天先看三件", "現在這一件、要緊的三件，其他收成一行。星期日會多一張「下週先看這裡」。", "today"),
+        New("refresh", "複習只有一輪", "錯題、舊課、自己問的和單字排在一起，做完就沒有了。", "academy/review"),
+        New("companion", "年曆排到十二月", "一百二十一件事，十月和十二月各有一個仙境週。", "almanac"),
+        New("compass", "第一次會有人帶路", "選課、接案、考試週和發售，一次只講一步，做到了自己往下走。", "bounty"),
+        New("person", "學生證和年鑑", "換上照片，翻過來看背面。學期最後兩週，同學會來簽名。", "academy/keep"),
+        New("gear", "找得到的地方變少了", "每一區最多五個入口，其他收在裡面一層。用過的都還在，搜尋也找得到。", "settings"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

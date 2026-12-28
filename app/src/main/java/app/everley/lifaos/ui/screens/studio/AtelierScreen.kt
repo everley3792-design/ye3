@@ -64,9 +64,11 @@ private fun hm(d: java.time.LocalDateTime) = "${d.monthValue}/${d.dayOfMonth}（
 private fun LaunchTab(scope: AppScope, tabs: @Composable () -> Unit) {
     val vm = scope.vm; val p = LifaTheme.colors; val l = vm.recs(St.LAUNCH).sortedByDescending { it.at }; val batches = vm.recs(Rec.BATCH); val designs = vm.recs(Rec.DESIGN); val bids = vm.recs(St.BID); var edit by remember { mutableStateOf<RecordEntity?>(null) }; var open by rememberSaveable { mutableStateOf("") }; var bidOn by remember { mutableStateOf<RecordEntity?>(null) }
     val fresh = { val a = St.nextOpen(TimeUtil.today()); RecordEntity(TimeUtil.newId("sl"), St.LAUNCH, at = a.toString(), until = a.plusHours(St.HOURS).toString(), tag = "tw", state = "plan") }
+    val walk = app.everley.lifaos.ui.screens.common.walkOn(vm, app.everley.lifaos.ui.screens.common.FirstWalk.LAUNCH)
     app.everley.lifaos.ui.components.Thumb("排發售", "flag") { edit = fresh() }
     ScreenList {
         item(key = "tabs") { tabs() }
+        if (walk) item(key = "walk") { app.everley.lifaos.ui.screens.common.FirstSteps(vm, app.everley.lifaos.ui.screens.common.FirstWalk.LAUNCH, scope.open) }
         if (l.isEmpty()) item(key = "no") { EmptyState("一次發售從八天前的剪影預告開始，週四下午三點開標，24 小時後結標。日期都會幫你倒推好，每一步會出現在「今天」。", icon = "flag") }
         l.forEach { x -> val st = steps(x); val mine = designs.filter { it.refId == x.refId && x.refId.isNotBlank() }; val done = st.indices.count { x.d("s$it") == "1" }; val a = St.iso(x.at); val b = St.iso(x.until)
             item(key = x.id) { LifaCard(accent = if (x.state == "over") null else p.star, onClick = { open = if (open == x.id) "" else x.id }) {

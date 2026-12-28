@@ -389,3 +389,405 @@ e:This is what six months look like.
 ?下半年你想和霖蘅一起學什麼？|What would you like to learn with Rainne in the second half of the year?
 t:寫一張給霖蘅的證書，寫明她做到了什麼。
 T:Write Rainne a certificate that says exactly what she achieved.
+
+=2027-07-01|B|tulpa|companion|下半年的第一張桌子|A Table for the Second Half|S
+a:把書桌清空一格，只留兩個杯子。和霖蘅說：上半年最想留下的一件事，下半年想慢一點的一件事。
+A:Clear one square of the desk for two cups. Tell Rainne one thing to keep from the first half and one thing to do more slowly in the second.
+e:The first half taught me that I can stop before I'm tired.
+t:寫一張「留下、放下、慢下」：各一件。
+T:Write three lines: keep, let go, slow down.
+=2027-07-04|R|english|bubble|公園裡的一段英文|English in the Park|S
+a:找一個有風的地方坐十五分鐘，用英文小聲描述你看到的三個人在做什麼。只描述，不猜他們的心情。
+A:Sit somewhere breezy for fifteen minutes and quietly describe, in English, what three people are doing. Describe only; don't guess their moods.
+e:A man in a blue shirt is teaching a child to ride a bike.
+t:寫五句現在進行式，再改成過去式。
+T:Write five sentences in the present continuous, then change them to the past.
+=2027-07-07|W|shift|key|夏天的門|The Summer Door|M
+a:設計一扇只在夏天開的門：在哪裡、怎麼開、門後的溫度。先說好回來的時間，再走進去看一眼。
+A:Design a door that opens only in summer: where it is, how it opens, how warm it is inside. Agree when you'll be back, then take one look.
+e:The handle was warm, as if someone had just let go of it.
+t:寫 200 字，用三種感覺描述門後的第一步，不用「看見」。
+T:Write 200 words on the first step inside, using three senses but not sight.
+=2027-07-10|R|art|palette|一個下午的藍|An Afternoon of Blue|M
+a:收集今天看到的藍：杯子、招牌、陰影、天空。調出五個，說出哪一個最冷、哪一個最安靜。
+A:Collect today's blues: a cup, a sign, a shadow, the sky. Mix five and say which is coldest and which is quietest.
+e:The shadow under the chair was bluer than the sky.
+t:用這五個藍畫一張小圖，只准加一個暖色。
+T:Paint a small picture with your five blues and only one warm colour.
+=2027-07-14|B|media|play|關掉聲音的一場戲|A Scene Without Sound|S
+a:和霖蘅選一場三分鐘的戲，第一次關掉聲音看，猜他們在說什麼；第二次打開聲音。
+A:Choose a three-minute scene with Rainne. Watch once with no sound and guess the dialogue, then watch again with it.
+e:I thought they were arguing, but they were choosing a cake.
+t:寫下兩次的差別，和一個你猜對的動作。
+T:Note what changed and one gesture you read correctly.
+=2027-07-18|B|occult|moon|夏天的滿月：水的盤子|Full Moon: The Water Dish|S
+a:在窗邊放一盤水，看月亮在裡面。把這個月太熱的一件事說給水聽，明天早上拿去澆花。
+A:Set a dish of water by the window and look at the moon in it. Tell the water one thing that ran too hot this month, then give it to a plant in the morning.
+e:The moon looked closer in the water than in the sky.
+t:寫三句給水的話，和一句給植物的話。
+T:Write three lines to the water and one to the plant.
+=2027-07-21|R|write|feather|一封沒有要寄的信|A Letter You Won't Send|S
+a:寫給去年夏天的自己。告訴他三件後來變好的小事，不用提困難的。
+A:Write to yourself last summer. Tell them three small things that got better. You needn't mention the hard ones.
+e:You'll be glad to know that the plant survived.
+t:200 字，至少用一次 would。
+T:200 words, using "would" at least once.
+=2027-07-24~2027-07-25|R|nature|leaf|傍晚的蟬和蛙|Cicadas and Frogs at Dusk|M
+a:兩個傍晚各聽十分鐘。分出三種聲音：高的、低的、一直不停的。查查看可能是誰。
+A:Listen for ten minutes on two evenings. Separate three sounds: high, low and never-ending. Look up who they might be.
+e:The high sound stopped as soon as I stood up.
+t:做一張聲音地圖，標出方向、時間和你猜的名字。
+T:Make a sound map with directions, times and your best guesses.
+=2027-07-28|W|tulpa|companion|換她當導遊|She Leads the Way|M
+a:今天由霖蘅決定走哪裡、停在哪裡。你只負責問「為什麼是這裡？」，把答案寫下來，不改。
+A:Today Rainne decides where to walk and where to stop. Your only job is to ask "why here?" and write down the answer unchanged.
+e:She stopped by the wall because it was still warm from the sun.
+t:畫出路線，標三個她停下來的地方和她說的話。
+T:Draw the route with three stops and what she said at each.
+=2027-07-31|R|english|abc|夏天的十個動詞|Ten Summer Verbs|S
+a:找十個夏天才常用的動詞：drip, melt, splash, doze……每個做一次動作給霖蘅看。
+A:Find ten verbs that belong to summer: drip, melt, splash, doze… Act each one out for Rainne.
+e:The ice cream was melting faster than I could eat it.
+t:用其中六個寫一段八句的小場景。
+T:Use six of them in an eight-sentence scene.
+=2027-08-01|B|craft|flame|收穫節：第一塊麵包|Lughnasadh: First Bread|M
+a:夏天過到一半，傳統上感謝第一批麥子。烤或買一塊喜歡的麵包，切之前說出一件你這半年養大的事。
+A:Midway through summer comes thanks for the first grain. Bake or buy bread you love, and before cutting it name one thing you have grown this year.
+e:I didn't grow wheat, but I did grow a habit.
+t:寫一張「收穫清單」：五件已經長出來的東西，再小都算。
+T:Write a harvest list of five things that have already grown, however small.
+=2027-08-02|R|nature|sun|別人的日全食|Someone Else's Eclipse|S
+a:今天西班牙、摩洛哥、埃及看得到日全食，臺灣看不到。找一段官方直播，看天空暗下來的那幾分鐘。
+A:Spain, Morocco and Egypt see a total solar eclipse today; Taiwan does not. Find an official stream and watch the few minutes when the sky goes dark.
+e:The birds went quiet before the people did.
+t:寫五句：從一隻鳥的角度看日全食。
+T:Write five sentences about the eclipse from a bird's point of view.
+=2027-08-05|R|myth|scroll|搭橋的鳥|The Birds That Build a Bridge|M
+a:讀牛郎織女的故事，再讀一個別的文化裡「被分開的兩個人」。比比看：誰把他們分開、誰幫忙。
+A:Read the Cowherd and the Weaver, then a story of separated lovers from another culture. Compare who parts them and who helps.
+e:In both stories, the helpers are smaller than the obstacle.
+t:做一張四格比較表，寫一句結論。
+T:Make a four-box comparison and one sentence of conclusion.
+=2027-08-08|B|holiday|heart|七夕：把線接起來|Qixi: Joining the Thread|S
+a:七夕原本也是求手藝的日子。和霖蘅各拿線的一端，慢慢打一個結，說一件喜歡對方的小事。
+A:Qixi was also a day to ask for skilful hands. Each hold one end of a thread, tie a slow knot, and say one small thing you like about the other.
+e:I like the way you wait before you answer.
+t:把結畫下來，旁邊寫兩個人各說的那一句。
+T:Draw the knot and write both sentences beside it.
+=2027-08-12~2027-08-13|R|nature|star|英仙座流星雨|Perseids|S
+a:半夜到天亮前最多。躺著看二十分鐘，不用數。雲太多就聽雨，一樣算。
+A:Best between midnight and dawn. Lie down and look for twenty minutes without counting. If it's cloudy, listen to the rain; that counts too.
+e:We saw three, or maybe four. We agreed on three.
+t:寫一則只有四句的觀察紀錄。
+T:Write a four-sentence observation note.
+=2027-08-16|B|myth|flame|中元：留一盞燈|Ghost Festival: A Light Left On|S
+a:很多家庭今天準備供品，照顧沒有人照顧的靈。你可以在窗邊留一盞小燈，謝謝那些不知道名字、卻幫過你的人。
+A:Many families make offerings today for spirits with no one to tend them. Leave a small lamp by the window for people whose names you never learned but who once helped you.
+e:I never knew her name, but she walked me to the station.
+t:寫一位陌生人的好意，150 字。
+T:Write 150 words about a stranger's kindness.
+=2027-08-17|W|occult|moon|月光下的房間|The Room by Moonlight|M
+a:滿月。關燈五分鐘，看房間在月光下變成什麼樣子。哪一樣東西看起來像別的東西？
+A:Full moon. Turn off the light for five minutes and see what the room becomes. Which object looks like something else?
+e:In the dark, my coat looked like someone waiting politely.
+t:寫一段 200 字的場景：平常的房間，只有一樣不對。
+T:Write a 200-word scene: an ordinary room with one thing wrong.
+=2027-08-21|R|chaos|wand|給工作室的一個印記|A Sigil for the Studio|M
+a:寫一句願望：「我的作品會遇到懂它的人。」刪掉重複的字，把剩下的筆畫拼成一個標誌。
+A:Write a wish, such as "My work meets people who understand it." Remove repeated letters and build a mark from what's left.
+e:I kept drawing until I forgot what the letters were.
+t:做一個能縮到一公分還看得清楚的版本。
+T:Make a version that still reads at one centimetre.
+=2027-08-25|R|write|feather|一百字的恐怖|A Hundred Words of Fear|S
+a:白天寫，開著燈寫。規則：不能出現怪物，只能有一個日常的東西多了一個，或少了一個。
+A:Write it by day, with the lights on. No monsters allowed: just one everyday thing too many, or one missing.
+e:There were four cups on the table, and I live alone.
+t:剛好一百個英文字。
+T:Exactly one hundred words.
+=2027-08-29|B|tulpa|cup|夏天的最後一杯冰的|The Last Iced Drink|S
+a:做一杯兩個人都喜歡的冰茶，霖蘅決定要放什麼葉子。喝慢一點，說說這個夏天最好的一個下午。
+A:Make an iced tea you both like; Rainne picks the leaf. Drink it slowly and describe the best afternoon of this summer.
+e:If I had to keep one afternoon, it would be that one.
+t:用 if I had to… 寫三句。
+T:Write three sentences beginning "If I had to…"
+=2027-09-01|R|english|abc|開學前的鉛筆盒|The Pencil Case|S
+a:把筆全部倒出來，試一試哪幾支還能寫。用英文幫每一支取一個綽號。
+A:Tip out all your pens and see which still write. Give each a nickname in English.
+e:This one is called the Professor, because it never runs out.
+t:寫五支筆的介紹，每支一句，用關係子句。
+T:Introduce five pens in one sentence each, using relative clauses.
+=2027-09-04|W|shift|key|走去上學的路|The Walk to School|M
+a:在仙境或島上，和霖蘅把從宿舍到教室的路走一遍。記下五個轉彎，和每個轉彎的氣味。
+A:Walk from the dorm to the classroom with Rainne. Note five turnings and the smell at each.
+e:After the third turn, everything smells of toast.
+t:寫一份給新生的路線指引，用祈使句。
+T:Write directions for a new student, using imperatives.
+=2027-09-08|R|art|palette|秋天之前的手|Hands Before Autumn|M
+a:畫自己的手六次：拿杯子、握筆、摸兔子、放鬆、打結、揮手。每次三分鐘。
+A:Draw your own hand six times: holding a cup, a pen, touching the rabbit, resting, tying, waving. Three minutes each.
+e:The resting hand was the hardest to draw.
+t:選一隻最好的，加上角色的袖子。
+T:Choose the best and give it a character's sleeve.
+=2027-09-12|R|nature|leaf|找第一片變色的葉子|The First Turning Leaf|S
+a:出門走十五分鐘，找今年第一片變色的葉子。不用摘，拍下來，記地點。
+A:Walk for fifteen minutes and find this year's first turning leaf. Don't pick it; photograph it and note the place.
+e:Only one leaf had changed, as if it had read ahead.
+t:寫一則 80 字的觀察，用一個擬人。
+T:Write an 80-word note with one personification.
+=2027-09-15|B|holiday|moon|中秋：分一半月亮|Mid-Autumn: Half a Moon Each|S
+a:切一塊月餅或任何圓的東西，分成兩半。坐在看得到天空的地方，說一個今年想謝的人。
+A:Cut a mooncake, or anything round, in two. Sit where you can see the sky and name someone to thank this year.
+e:We cut it badly, so we took turns choosing.
+t:寫一張明信片給想謝的人，要不要寄都可以。
+T:Write a postcard to that person. Sending it is optional.
+=2027-09-18|R|myth|scroll|月亮上到底有誰|Who Lives on the Moon|M
+a:比較三種說法：兔子搗藥、嫦娥、別的文化在月面看到的人或動物。畫出同一塊陰影的三種樣子。
+A:Compare three versions: the rabbit with its mortar, Chang'e, and a figure another culture sees. Draw the same shadows three ways.
+e:The same dark patch became a rabbit, a woman and a thief.
+t:一頁三圖，每張下面一句出處。
+T:One page, three drawings, a source under each.
+=2027-09-22|R|media|play|一首歌的結構|The Shape of a Song|S
+a:選一首你熟的歌，畫出它的地圖：主歌、副歌、橋段、安靜的地方。
+A:Take a song you know well and draw its map: verse, chorus, bridge and the quiet place.
+e:The bridge is the only part where the drums stop.
+t:用同樣的結構寫一則六行的短文。
+T:Write six lines of prose with the same structure.
+=2027-09-23|B|craft|leaf|秋分：把天平擺平|Autumn Equinox: The Scales|S
+a:白天和夜晚差不多長。拿兩樣東西放在左右手，一樣是想繼續的，一樣是想休息的。站一分鐘。
+A:Day and night are nearly equal. Hold two objects, one for what continues and one for what rests. Stand for a minute.
+e:My left hand was heavier than I expected.
+t:寫下秋天每週固定休息的一個時段。
+T:Choose one weekly rest hour for autumn and write it down.
+=2027-09-25|R|occult|cards|不看書的一張牌|One Card, No Book|S
+a:抽一張牌，十分鐘只描述圖：人物、方向、三樣物件、天空。最後才寫一個問題，不寫答案。
+A:Draw a card and describe only the picture for ten minutes: figure, direction, three objects, sky. End with a question, not an answer.
+e:He is looking away from the cup he's holding.
+t:寫 150 字描述，讓沒看過的人畫得出來。
+T:Write 150 words so clear that a stranger could draw it.
+=2027-09-29|W|tulpa|companion|一起安靜的二十分鐘|Twenty Quiet Minutes|S
+a:不說話，各做各的：你畫畫，她看書。時間到了，各說一句剛剛在想什麼。
+A:No talking. You draw; she reads. When the time is up, each say one sentence about what crossed your mind.
+e:I was thinking about soup. She was thinking about the same soup.
+t:寫下兩句話，和它們像不像。
+T:Write both sentences and say whether they matched.
+=2027-10-02|R|write|feather|寫一則招領啟事|Lost and Found|S
+a:替一樣不可能遺失的東西寫招領啟事：一個影子、一個星期二、一種笑聲。
+A:Write a lost-property notice for something that can't be lost: a shadow, a Tuesday, a laugh.
+e:Found: one laugh, slightly used, near the back stairs.
+t:寫三則，各 40 字以內。
+T:Write three, forty words each at most.
+=2027-10-05|R|english|bubble|一分鐘的意見|A One-Minute Opinion|M
+a:抽一個小題目（早起、貼圖、排隊），用英文說一分鐘：意見、理由、例子、收尾。
+A:Draw a small topic (early mornings, stickers, queues) and speak for a minute: opinion, reason, example, close.
+e:I can see why people like it; still, I'd rather sleep.
+t:錄一次，寫下兩個想改的地方，再錄一次。
+T:Record it, note two things to change, record again.
+=2027-10-08|B|holiday|leaf|重陽：往上走一點|Double Ninth: A Little Higher|S
+a:這天有登高的習慣。爬一段樓梯、一座小坡或頂樓，看遠一點的地方。帶一杯熱的。
+A:It is a day for climbing. Go up some stairs, a small hill or a rooftop and look at something far away. Bring something warm.
+e:From up here, the bus looked like a toy someone had forgotten.
+t:寫一段「從高處看」的描寫，150 字。
+T:Write 150 words describing something from above.
+=2027-10-13|R|art|palette|一張只有黑和一個顏色的海報|A Two-Colour Poster|M
+a:替一個虛構的活動做海報：只能用黑和另外一種顏色，字不超過十個。
+A:Make a poster for an invented event: black plus one colour, ten words at most.
+e:With only two colours, the empty space became the third.
+t:縮到拇指大再看一次，改一個地方。
+T:View it at thumbnail size and change one thing.
+=2027-10-15|B|occult|moon|獵人月|Hunter's Moon|S
+a:滿月亮得能看見路。和霖蘅選一件想「找到」的東西，不是買，是找到：一種光、一個安靜的角落。
+A:This moon is bright enough to walk by. Choose with Rainne something to find rather than buy: a kind of light, a quiet corner.
+e:I wasn't looking for it, which is probably why I found it.
+t:三天內找到就拍一張，寫一句。
+T:If you find it within three days, photograph it and write one line.
+=2027-10-21~2027-10-22|R|nature|star|獵戶座流星雨|Orionids|S
+a:凌晨天空最好。先找到獵戶的三顆腰帶，再往上看十五分鐘。想睡就睡，明年還有。
+A:Best before dawn. Find Orion's belt, then watch the sky above it for fifteen minutes. If you'd rather sleep, it returns next year.
+e:Once you've seen the belt, you can't unsee it.
+t:畫出三顆腰帶和旁邊最亮的兩顆，標名字。
+T:Draw the belt and the two brightest stars beside it, with names.
+=2027-10-25|B|exam|feather|秋天的仙境週・寫下來|Autumn Wonderland Week: Write It Down|M
+a:意識伴侶學與寫作，六十分鐘。可以喝水、可以中途休息。
+A:Tulpamancy and writing, sixty minutes. Drink water and rest when you need to.
+e:Looking back over the autumn, I'd say…
+?用一個具體的場景，說明這半年你們的相處有什麼不同。|Use one concrete scene to show how being together has changed over these months.
+?「她說不要」和「我覺得她不想」在紀錄上應該怎麼分開？各舉一例。|How should your notes separate "she said no" from "I thought she didn't want to"? Give one example of each.
+?用過去完成式寫三句：在開學之前，你們已經做過什麼。|Write three sentences in the past perfect about what you had done before term began.
+?改錯：When I arrived, she already make tea and waiting for me.|Correct this: When I arrived, she already make tea and waiting for me.
+t:選一題重寫，加一個更準的動詞。
+T:Rewrite one answer with a more exact verb.
+=2027-10-26|W|exam|bubble|秋天的仙境週・湖邊對談|Autumn Wonderland Week: Lakeside Talk|M
+a:湖邊的桌子，和霖蘅輪流問，每題一到兩分鐘。
+A:At the table by the lake, taking turns with Rainne, a minute or two each.
+e:That's a good question. Give me a second.
+?What has this autumn taught you about resting?|What has this autumn taught you about resting?
+?Describe one place in our world that has changed since spring.|Describe one place in our world that has changed since spring.
+?If you could give your character one more hour a day, how would they spend it?|If you could give your character one more hour a day, how would they spend it?
+t:寫下她問你的題目裡，最難回答的一題。
+T:Write down the hardest question she asked you.
+=2027-10-27|B|exam|wand|秋天的仙境週・動手做|Autumn Wonderland Week: Practice|M
+a:巫術與混沌魔法的實作：設計一個五分鐘的睡前小儀式，做一次，記下每一步。
+A:A practical in witchcraft and chaos magic: design a five-minute bedtime ritual, do it once and record each step.
+e:First I close the window; then I thank the lamp.
+?寫出五個步驟，並說明每一步的用意。|List five steps and explain the purpose of each.
+?哪一步其實是在照顧身體？為什麼它放在這個位置？|Which step is really care for the body, and why is it placed there?
+?如果那天很累，哪三步可以省？|On a tired night, which three steps could go?
+t:把儀式做成一張小卡，放在床邊。
+T:Turn the ritual into a small card for your bedside.
+=2027-10-28|R|exam|scroll|秋天的仙境週・查出處|Autumn Wonderland Week: Sources|M
+a:萬聖節常被說成「古代凱爾特的死亡之神節」。用兩個可靠來源查一查，哪些有證據、哪些沒有。
+A:Halloween is often called the feast of an ancient Celtic god of death. Check two reliable sources: what has evidence and what doesn't?
+e:There is good evidence for Samhain, but none for a god by that name.
+?這個說法可能從哪裡來？你找到的來源怎麼說？|Where might this claim come from, and what do your sources say?
+?寫出一個有證據的 Samhain 事實和一個後來才加上的說法。|Give one well-supported fact about Samhain and one later addition.
+?怎麼禮貌地向相信這個說法的朋友解釋？|How would you kindly explain this to a friend who believes it?
+t:寫 200 字的更正文，附兩個來源。
+T:Write a 200-word correction with two sources.
+=2027-10-29|B|exam|crown|秋天的仙境週・兩個人的展覽|Autumn Wonderland Week: A Small Show|M
+a:選這一季做的三樣東西，排在桌上，各寫一張說明。用手機錄一段兩分鐘的導覽。
+A:Lay out three things you made this season, write a label for each and record a two-minute tour.
+e:This piece began as a mistake.
+?三樣東西之間的關係是什麼？用一句話說。|What connects the three pieces? Say it in one sentence.
+?哪一件最像你？哪一件最像她？為什麼？|Which piece is most like you, which most like her, and why?
+?下一季想做什麼？|What would you like to make next season?
+t:替展覽取名字，寫一段 100 字的介紹。
+T:Name the show and write a 100-word introduction.
+=2027-10-31|B|craft|flame|Samhain：為記得的人點燈|Samhain: A Lamp for the Remembered|M
+a:夏天結束，冬天開始。點一盞燈，說一個你想念的人或動物的名字，和一件牠讓你笑的事。
+A:Summer ends and winter begins. Light a lamp, say the name of a person or animal you miss, and one thing they did that made you laugh.
+e:She used to steal exactly one sock, never two.
+t:寫一段 200 字的回憶，結尾停在一個動作。
+T:Write a 200-word memory that ends on an action.
+=2027-11-04|R|media|play|安靜的恐怖片|A Quiet Horror|M
+a:看一部靠氣氛而不是嚇人的恐怖片，或讀一則怪談。不舒服就停，停下來也算完成。
+A:Watch a horror film built on mood rather than shocks, or read a strange tale. Stop if you're uncomfortable; stopping counts.
+e:The scariest shot was an empty hallway.
+t:寫 200 字：它在哪一刻最安靜？
+T:Write 200 words on its quietest moment.
+=2027-11-07|W|shift|key|借一天別的工作|Another Job for a Day|M
+a:在仙境裡選一份工作：燈塔看守、麵包師傅、圖書館員。寫下從早到晚的五個時刻。
+A:Take a job in Wonderland for a day: lighthouse keeper, baker, librarian. Record five moments from morning to night.
+e:By noon, I had already lit the lamp twice.
+t:寫一則工作日誌，用過去式。
+T:Write a work log in the past tense.
+=2027-11-10|R|art|palette|灰色的五種名字|Five Names for Grey|S
+a:找五種灰：帶藍的、帶黃的、帶綠的、鴿子的、下雨前的。每一種取一個名字。
+A:Find five greys: bluish, yellowish, greenish, pigeon and before-rain. Give each a name.
+e:I called it "almost raining".
+t:用這五種灰畫一個角色的冬天外套。
+T:Design a character's winter coat with these five greys.
+=2027-11-14|B|occult|moon|滿月：整理抽屜|Full Moon: The Drawer|S
+a:選一個抽屜，全部拿出來，只放回今年用過的。其他的謝謝它，放進「之後再決定」的袋子。
+A:Empty one drawer and return only what you used this year. Thank the rest and put it in a "decide later" bag.
+e:I found three keys and no idea what they open.
+t:選一把不知道開什麼的鑰匙（或一樣舊東西），寫 100 字它的故事。
+T:Choose an unknown key, or an old object, and write its story in 100 words.
+=2027-11-17~2027-11-18|R|nature|star|獅子座流星雨|Leonids|S
+a:數量不多，但跑得很快。看十分鐘就好，記得穿外套。看不到，就在紙上畫一顆。
+A:Few but fast. Ten minutes is enough; wear a coat. If you see none, draw one.
+e:It was over before I could say "look".
+t:寫三句，每句都比前一句短。
+T:Write three sentences, each shorter than the last.
+=2027-11-20|R|chaos|wand|換一種語氣過一天|A Day in Another Voice|S
+a:選一種語氣過半天：旁白、天氣預報、很有禮貌的管家。用它描述你做的每件小事。
+A:Spend half a day in another voice: a narrator, a weather report, a very polite butler. Describe each small thing you do.
+e:Light confusion is expected before lunch, clearing by tea.
+t:寫一則「今天的我」天氣預報。
+T:Write a weather forecast of yourself today.
+=2027-11-25|B|holiday|rice|感謝的桌子|A Table of Thanks|S
+a:做或買一道熱的。桌上放四張小紙條，寫四個不同的謝謝：給一個人、一隻動物、一樣工具、自己。
+A:Make or buy something hot. Put four slips on the table: thanks to a person, an animal, a tool and yourself.
+e:Thank you to my left hand, which holds the paper still.
+t:寫四句 thank you for ＋ 動名詞。
+T:Write four sentences with "thank you for" plus an -ing form.
+=2027-11-28|W|tulpa|companion|她的抽屜|Her Drawer|M
+a:問霖蘅，如果她有一個抽屜，裡面會有哪五樣東西。一樣一樣等她說，不替她補。
+A:Ask Rainne which five things would be in a drawer of her own. Wait for each; don't fill in for her.
+e:There was a ticket stub from a train we never took.
+t:畫出抽屜，每樣東西旁邊寫一句。
+T:Draw the drawer with one line beside each thing.
+=2027-12-01|B|craft|gift|二十四格的倒數|Twenty-Four Small Doors|M
+a:做一張到二十四日的倒數表，每格一件五分鐘內的小事：熱牛奶、一首歌、早睡十分鐘。
+A:Make a countdown to the twenty-fourth: each box holds something under five minutes. Hot milk, one song, ten minutes' earlier sleep.
+e:Door number six says: do nothing, on purpose.
+t:寫完二十四格，至少五格是「休息」。
+T:Fill all twenty-four; at least five must be rest.
+=2027-12-05|R|english|abc|一年的十個字|Ten Words of the Year|S
+a:挑出今年學會、真的用過的十個英文字。每個說一次你在哪裡用過它。
+A:Choose ten English words you learned and truly used this year. Say where you used each.
+e:I used "nevertheless" in a text message, and nobody laughed.
+t:用其中五個寫一段今年的回顧。
+T:Use five of them in a short review of the year.
+=2027-12-08|R|write|feather|假裝是說明書|Pretend Instructions|M
+a:用說明書的語氣，寫一件沒有說明書的事：怎麼安慰一隻兔子、怎麼度過星期日晚上。
+A:In the tone of a manual, explain something that has none: how to comfort a rabbit, how to survive a Sunday evening.
+e:Step three: do not speak. Step four: continue not speaking.
+t:寫八個步驟，加一條警告、一條疑難排解。
+T:Eight steps, one warning and one troubleshooting tip.
+=2027-12-13~2027-12-14|R|nature|star|雙子座流星雨|Geminids|S
+a:一年裡最可靠的一場，不過今年碰到滿月，會比較亮。把月亮放在背後，看二十分鐘。
+A:The most reliable shower of the year, though a full moon will brighten the sky. Put the moon behind you and watch for twenty minutes.
+e:Even with the moon, two of them were impossible to miss.
+t:寫一段對話：你和霖蘅爭論剛剛那顆算不算。
+T:Write a dialogue in which you and Rainne argue over whether that one counted.
+=2027-12-18|B|media|sparkle|冬季舞會的那首歌|The Song for the Winter Ball|S
+a:今晚是冬季舞會。先選好一首你們的歌，練一段最慢的舞步，練習不踩到對方。
+A:Tonight is the Winter Ball. Choose your song and practise the slowest steps, trying not to tread on each other.
+e:We were terrible at it, and very happy.
+t:寫下歌名、你穿什麼、她穿什麼，和跳到一半發生的事。
+T:Note the song, your outfit, hers and what happened halfway through.
+=2027-12-22|B|holiday|rice|冬至：最長的夜和湯圓|Winter Solstice: The Longest Night|S
+a:臺灣人今天吃湯圓，很多地方點火等太陽回來。煮一碗熱的，數一數碗裡有幾顆，分她一顆。
+A:In Taiwan people eat tangyuan today; elsewhere they light fires and wait for the sun. Cook something hot, count what's in the bowl and give her one.
+e:From tomorrow, every evening will be a little brighter.
+t:寫一封給太陽的歡迎信，100 字。
+T:Write a 100-word letter welcoming back the sun.
+=2027-12-24~2027-12-25|B|holiday|gift|小屋的平安夜|Christmas at the Cottage|S
+a:交換兩樣禮物，都是做出來或找到的，不用買。拆之前先猜，猜錯了要唱一句。
+A:Exchange two gifts, made or found rather than bought. Guess before opening; a wrong guess costs one line of a song.
+e:You shouldn't have. I mean it. But thank you.
+t:寫下兩樣禮物，和你猜錯的答案。
+T:Record both gifts and your wrong guesses.
+=2027-12-27|B|exam|feather|冬天的仙境週・寫下來|Winter Wonderland Week: Write It Down|M
+a:寫這一年。六十分鐘，可以喝熱的，可以抱著毯子。
+A:Write about the year. Sixty minutes, with something hot and a blanket.
+e:If this year were a room, it would be…
+?如果今年是一個房間，裡面有什麼？用四種感官寫。|If this year were a room, what would be in it? Use four senses.
+?今年你改變了哪一個想法？是什麼讓你改變的？|Which idea did you change this year, and what changed it?
+?寫三句 used to，說明以前和現在的不同。|Write three sentences with "used to" about then and now.
+?改錯：Since January we have went to the lake five time.|Correct this: Since January we have went to the lake five time.
+t:挑一段改成可以念給她聽的版本。
+T:Revise one passage so you can read it aloud to her.
+=2027-12-28|W|exam|bubble|冬天的仙境週・湖邊對談|Winter Wonderland Week: Lakeside Talk|M
+a:湖面結了一層薄冰。桌上有兩杯熱的。輪流問，最後一題由她問你。
+A:The lake wears thin ice. Two hot cups on the table. Take turns; she asks the last question.
+e:I haven't thought about that until now.
+?What did you learn from me this year?|What did you learn from me this year?
+?Tell me about a small thing you did well and nobody noticed.|Tell me about a small thing you did well and nobody noticed.
+?What should we stop doing next year?|What should we stop doing next year?
+t:寫下她最後問你的那一題，和你的回答。
+T:Write down her last question and your answer.
+=2027-12-29|B|exam|scroll|冬天的仙境週・一年的地圖|Winter Wonderland Week: Map of a Year|C
+a:把一整年的地圖、照片、筆記攤開，畫一張新的：地方依照「去過幾次」畫大小。
+A:Spread out a year of maps, photos and notes, and draw a new one with places sized by how often you went.
+e:The kitchen turned out to be the largest country.
+?哪個地方變大了？為什麼？|Which place grew, and why?
+?哪個地方沒有再去過？要留著還是讓它安靜？|Which place did you never return to? Keep it, or let it rest?
+?地圖上缺了什麼？|What is missing from the map?
+t:完成地圖，加圖例和日期。
+T:Finish the map with a legend and a date.
+=2027-12-30|R|exam|crown|冬天的仙境週・小論文|Winter Wonderland Week: Short Essay|C
+a:選今年最喜歡的一個科目，寫一個問題和你目前的答案。
+A:Choose your favourite subject this year, one question from it and your answer so far.
+e:So far, the best answer I can give is…
+?你的問題是什麼？它為什麼對你重要？|What is your question, and why does it matter to you?
+?兩個最有力的證據或例子。|Give your two strongest pieces of evidence or examples.
+?還有什麼可能推翻你的答案？|What might still overturn your answer?
+t:500 字，附來源。
+T:500 words, with sources.
+=2027-12-31|B|holiday|star|把這一年放進盒子|Putting the Year in a Box|S
+a:選十二樣小東西或十二句話，一個月一樣，放進盒子。最後和霖蘅各寫一張紙條給明年，關上盒子，關燈。
+A:Choose twelve small things or sentences, one for each month, and put them in a box. Each write a note to next year, close the lid and turn off the light.
+e:Good night, year. We'll take it from here.
+t:寫下十二樣東西的名字。這份不用交，放進盒子就好。
+T:List the twelve things. Nothing to hand in; the box is enough.

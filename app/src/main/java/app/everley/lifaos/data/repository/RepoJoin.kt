@@ -23,7 +23,7 @@ object Joins {
         Join("wiki_today", "大百科每天一頁、香草澆水排進「今天」", "大百科 → 今天", "leaf"),
         Join("class_tea", "下課後，霖蘅在茶話問你一個問題。一天最多一次", "學院 → 茶話", "fan"),
         Join("theme_week", "專題週的五天，每天排一小塊", "學院 → 今天", "leaf"),
-        Join("alm_today", "半年曆的活動和作業排進「今天」", "年曆 → 今天", "companion"),
+        Join("alm_today", "年曆的活動和作業排進「今天」", "年曆 → 今天", "companion"),
         Join("tiny_today", "抽到的小籤排進「今天」", "小籤筒 → 今天", "jar"),
         Join("ask_today", "昨天的課和自己問的題目，隔天回來一次", "學院 → 今天", "bulb"),
         Join("rain_plan", "下雨那天，要在外面做的事多一行室內版", "天氣 → 今天", "rain"),

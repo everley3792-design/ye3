@@ -4,7 +4,7 @@ package app.everley.lifaos.data.content
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** 半年曆：2027 年一到六月，和霖蘅在現實與島上一起過的五十九天。內容在 assets/almanac.txt。 */
+/** 年曆：2027 年，和霖蘅在現實與島上一起過的一百二十一件事。內容在 assets/almanac.txt。 */
 object Almanac {
     /** where：W 島上、R 現實、B 都有。level：S 一到三天、M 三到五天、C 五到七天交 */
     class Event(val key: String, val from: LocalDate, val to: LocalDate, val where: Char, val cat: Cat, val icon: String, val zh: String, val en: String, val level: Char, val act: String, val actEn: String, val say: String, val task: String, val taskEn: String, val asks: List<Pair<String, String>>) {

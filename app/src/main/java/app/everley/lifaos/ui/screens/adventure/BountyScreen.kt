@@ -66,12 +66,14 @@ fun BountyScreen(scope: AppScope) {
     var flow by rememberSaveable { mutableStateOf(scope.sub) }
     val sealed = list.filter { it.sealedAt.isNotBlank() }.sortedByDescending { it.sealedAt }
 
+    val walk = app.everley.lifaos.ui.screens.common.walkOn(vm, app.everley.lifaos.ui.screens.common.FirstWalk.JOB)
     app.everley.lifaos.ui.components.Thumb("新的案子") { creating = true }
     ScreenList {
         item(key = "view") { SegTabs(listOf(ChipOption("kanban", "真的案子", "grid"), ChipOption("due", "照截稿", "calendar"), ChipOption("wood", "公會委託", "pin")), view, { view = it; pr.edit().putString("view", it).apply() }) }
         if (view != "wood") {
             val live = list.filter { it.sealedAt.isBlank() }
             if (samples.isNotEmpty()) item(key = "kb_sample") { LifaCard(accent = p.star) { Text("有 ${samples.size} 件是一開始附的範例", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("範例不算進客戶和收入。看懂怎麼用之後，可以一次收掉。"); NookButton("收掉範例", { vm.undoable("收掉 ${samples.size} 件範例", "x") { samples.forEach { delete(it) } } }, Modifier.padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "x", small = true) } }
+            if (walk) item(key = "walk") { app.everley.lifaos.ui.screens.common.FirstSteps(vm, app.everley.lifaos.ui.screens.common.FirstWalk.JOB, scope.open) }
             if (live.isEmpty()) item(key = "kb_none") { EmptyState("手上沒有案子，可以休息，也可以去作品集整理一下。", icon = "seal") }
             else if (view == "kanban") item(key = "kb") { app.everley.lifaos.ui.screens.studio.JobKanban(vm, list, { flow = it.id }, { editing = it }, { sealing = it }) }
             else live.sortedBy { it.due.ifBlank { "9999" } }.forEach { b -> item(key = "du_" + b.id) { ListRow(b.title, subtitle = listOf(b.client, BountyStage.label(b.stage), if (b.due.isBlank()) "沒寫截稿" else b.due).filter { it.isNotBlank() }.joinToString("・"), icon = "seal", iconTint = p.wood, onClick = { flow = b.id }, trailing = { IconCircleButton("edit", "編輯", { editing = b }, size = 38.dp, background = p.surface2) }) } }

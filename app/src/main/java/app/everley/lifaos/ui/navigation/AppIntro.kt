@@ -36,7 +36,7 @@ import app.everley.lifaos.ui.theme.LifaTheme
 object AppIntro {
     val text = mapOf(
         "guild" to "所有任務都在這裡，從 1 分鐘的微任務到年度史詩。做不完的會留著，沒有任何懲罰。",
-        "almanac" to "一到六月，每週一兩件和霖蘅一起做的事，島上和現實都有。每件附一份作業，交的日子會避開忙的那幾天。",
+        "almanac" to "一整年，每週一兩件和霖蘅一起做的事，島上和現實都有。每件附一份作業，交的日子會避開忙的那幾天。",
         "tiny" to "你記下來的那些小習慣都在筒裡。抽一張來做，換一張也可以，沒做不會記。",
         "timers" to "番茄鐘、5 分鐘起步鐘和生活計時器。專注的每一分鐘都會打到 Boss。",
         "override" to "一天看一格就好：唸一次那句話，按住三秒寫進現實，再挑一件順手的小事帶走。",
@@ -67,12 +67,12 @@ object AppIntro {
         "genesis" to "你是這座島的創世主：倍率、機率、經驗曲線都能按加減直接調，隨時可以一鍵恢復。",
         "pets" to "每天的毛孩照護打卡。每組毛孩可以自己設定要打卡哪些照護。",
         "dex" to "大百科：動物、植物、神話生物、神祇、巫術與符號，每一頁都有真的、傳說、魔法、我的四面。五本手札收你看見的鳥、羽毛、葉子、茶和天氣，窗外的也算。貼紙簿、遊戲收藏和節日紀念屋也在這裡。",
-        "academy" to "國際部的一天：晚課、學姊、社團、考試週和圖書館。缺課可以補，考差可以重考，狀態不好就請假。",
+        "academy" to "一所完整的高中：選課、課綱、作業、考試、社團、成績單和年鑑。缺課可以補，考差可以重考，狀態不好就請假。",
         "atelier" to "把接案當成一間小工作室：今天做哪三件、發售排程、出價、試算、分帳和每週檢討。",
         "school" to "霖蘅的學堂等著修。你做的每件生活小事都會變成材料，一間一間放上去，沒有期限。",
         "expedition" to "派 OC 或夥伴出門旅行，回來會帶明信片和碎片。",
-        "mailbox" to "來自未來的自己、夥伴和島上居民的信。好感度越高，小劇場越多。",
-        "bounty" to "一張委託從詢價到收款，拖著卡片往下一欄走。客戶、報價單、收入都在上面那一排。",
+        "mailbox" to "島上居民和同學的信，還有寫給未來自己的膠囊。霖蘅的信都在茶話的「我們的書」裡。",
+        "bounty" to "一張委託從詢價到收款，拖著卡片往下一欄走。第一次接案會有人一步一步帶路。",
         "clients" to "誰找你畫過什麼、喜歡什麼、怎麼付款，下次不用翻對話。",
         "income" to "每個月收了多少、哪一種案子最划算、實際時薪大概是多少。",
         "desk" to "定價、開不了口的句子、貼文和作品集頁。",
@@ -107,7 +107,7 @@ object AppIntro {
     )
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("lifa_appintro", Context.MODE_PRIVATE)
     /** 這一版真的改過的頁面才亮小點，看過就熄 */
-    val NEWS = setOf("academy", "today", "calendar", "tea", "tulpa", "almanac"); const val VER = "@21"
+    val NEWS = setOf("academy", "today", "calendar", "tea", "mailbox", "almanac", "skills", "bounty", "atelier", "garden"); const val VER = "@217"
     fun seen(ctx: Context, id: String) = prefs(ctx).getBoolean(id, false)
     val tick = androidx.compose.runtime.mutableIntStateOf(0)
     fun markSeen(ctx: Context, id: String) { if (!seen(ctx, id)) { prefs(ctx).edit().putBoolean(id, true).apply(); tick.intValue++ } }
