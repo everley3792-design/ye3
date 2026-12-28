@@ -95,7 +95,8 @@ internal fun DayBoard(
     val p = LifaTheme.colors
     val ctx = LocalContext.current
     val slots = remember(list) { layout(list.filter { it.time.isNotBlank() && !it.allDay }) }
-    val allDay = list.filter { it.time.isBlank() || it.allDay }
+    // 整天的事太多，先露三件，免得時間表被擠到底下
+    val whole = list.filter { it.time.isBlank() || it.allDay }; var spread by rememberSaveable(day) { mutableStateOf(false) }; val allDay = if (spread || whole.size <= 4) whole else whole.take(3)
     val now = LocalTime.now().let { it.hour * 60 + it.minute }.takeIf { day == TimeUtil.today() }
     // 半夜沒有事的時候先收起來，點一下就看得到 0 點開始的整天
     var early by rememberSaveable { mutableStateOf(false) }
@@ -116,6 +117,7 @@ internal fun DayBoard(
                 Hint(listOf("整天", pets[e.petId].orEmpty(), e.note).filter { it.isNotBlank() }.joinToString("・"))
             }
         }
+        if (whole.size > 4) Text(if (spread) "收起來" else "還有 ${whole.size - 3} 件整天的事", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { spread = !spread }.padding(horizontal = 14.dp, vertical = 8.dp))
         if (from > 0 || early) Text(if (early) "收起半夜" else if (now != null && now < from * 60) "現在 ${hm(now)}，看 0 點到 $from 點" else "看 0 點到 $from 點", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(p.surface2).clickable(role = Role.Button) { early = !early }.padding(horizontal = 14.dp, vertical = 8.dp))
         BoxWithConstraints(
             Modifier.fillMaxWidth().padding(top = 8.dp).height(HOUR * (to - from) + 14.dp).pointerInput(from) {

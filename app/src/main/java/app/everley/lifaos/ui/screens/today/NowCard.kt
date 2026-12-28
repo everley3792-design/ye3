@@ -35,6 +35,8 @@ import app.everley.lifaos.data.content.Rhythm
 import app.everley.lifaos.data.repository.Ac
 import app.everley.lifaos.data.repository.Brain
 import app.everley.lifaos.data.repository.Ry
+import app.everley.lifaos.data.repository.RyPlan
+import app.everley.lifaos.data.repository.kitSet
 import app.everley.lifaos.data.repository.St
 import app.everley.lifaos.data.repository.Subject
 import app.everley.lifaos.data.repository.stageSet
@@ -62,8 +64,14 @@ private fun left(m: Int) = if (m >= 60) "${m / 60} 小時" + (if (m % 60 > 0) " 
 @Composable
 private fun blocks(vm: LifaViewModel): List<Rhythm.Block> {
     val prefs by vm.prefs.collectAsStateWithLifecycle(); val t = rememberMinute(); val d = t.toLocalDate(); val low = St.mode(prefs.energy) == St.Mode.LOW
-    val me = Ac.me(vm.recs(Ac.ME)); val swaps = vm.recs(Ac.SWAP); val sick = vm.recs(Ac.SICK).any { it.id == "acs_$d" }; val stage = Ry.stage(Ry.of(vm.recs("meta")))
-    return remember(d, low, me, swaps, sick, stage) { Rhythm.day(stage, d.dayOfWeek.value < 6, low, Ac.day(d, me, swaps, sick, low)) }
+    val ry = ryIn(vm); return remember(d, low, ry) { ry.blocks(d, low) }
+}
+
+/** 作息要看的紀錄，一次拿齊 */
+@Composable
+internal fun ryIn(vm: LifaViewModel): RyPlan.In {
+    val meta = Ry.of(vm.recs("meta")); val days = vm.recs(RyPlan.DAY); val sets = vm.recs(RyPlan.SET); val me = Ac.me(vm.recs(Ac.ME)); val swaps = vm.recs(Ac.SWAP); val sick = vm.recs(Ac.SICK); val offs = vm.recs("dayoff")
+    return remember(meta, days, sets, me, swaps, sick, offs) { RyPlan.In(meta, days, sets, me, swaps, (sick + offs).map { it.id }.toSet()) }
 }
 
 /** 現在做這一件：照作息看現在走到哪裡，一按就開始。空檔就說下一件是什麼、還有多久。 */
@@ -104,6 +112,11 @@ fun RhythmSheet(scope: AppScope, l: List<Rhythm.Block>, m: Int, onClose: () -> U
             if (move < 0) Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(22.dp)).background(p.mix(p.ice, 0.3f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) { Text("最近比較累，先退一階也很好，之後隨時能回來。", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f)); NookButton("退一階", { put(n - 1) }, kind = ButtonKind.SOFT, small = true) }
             val off = vm.recs("dayoff").any { it.id == "off_${app.everley.lifaos.util.TimeUtil.today()}" }
             NookButton(if (off) "取消請假，照原本的來" else "今天請假", { SoundFx.play(if (off) Cue.UNDO else Cue.MOON); vm.exec { dayOff(!off) }; vm.reschedule(); if (!off) LifaMessenger.banner("課、工作和小事都順延了，今天好好休息", "請假", "bed") }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (off) ButtonKind.STAR else ButtonKind.SOFT, icon = if (off) "sun" else "bed")
+            val today = app.everley.lifaos.util.TimeUtil.today(); val input = ryIn(vm); val half = input.kit(today) == "half"; var edit by remember { mutableStateOf(false) }; if (edit) app.everley.lifaos.ui.screens.life.RhythmEdit(vm, today, input) { edit = false }
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!off) NookButton(if (half) "恢復整天" else "今天減半", { SoundFx.play(if (half) Cue.UNDO else Cue.MOON); vm.exec { kitSet(today, if (half) "" else "half") }; vm.reschedule(); if (!half) LifaMessenger.banner("工作剩一半，課只上前兩節", "減半", "leaf") }, Modifier.weight(1f), kind = if (half) ButtonKind.STAR else ButtonKind.SOFT, icon = "leaf")
+                NookButton("改作息", { edit = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit")
+            }
             Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 l.forEach { x -> val on = m in x.from until x.to; val gone = x.to <= m
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (on) p.mix(p.star, 0.4f) else p.mix(tint(x.kind), if (gone) 0.06f else 0.16f)).clickable(role = Role.Button, enabled = x.route.isNotBlank()) { onClose(); scope.open(x.route) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {

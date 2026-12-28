@@ -77,8 +77,8 @@ object Agenda {
     private fun mins(s: String): Int? = runCatching { java.time.LocalTime.parse(s.trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }
 
     /** 一天的作息，墊在日曆底下：上班、吃飯、兔子、散步、睡前。課已經在行程裡了，這裡不重複。[low] 只看今天的電量 */
-    fun bands(d: LocalDate, stage: Int, me: RecordEntity, swaps: List<RecordEntity>, sick: Set<String>, low: Boolean, layers: Set<Layer>): List<Rhythm.Block> =
-        Rhythm.day(stage, d.dayOfWeek.value < 6 && "off_$d" !in sick, low, Ac.day(d, me, swaps, "acs_$d" in sick, low)).filter { b -> b.kind != "class" && (if (b.kind == "work") Layer.WORK else Layer.DAILY) in layers }
+    fun bands(d: LocalDate, ry: RyPlan.In, low: Boolean, layers: Set<Layer>): List<Rhythm.Block> =
+        ry.blocks(d, low).filter { b -> b.kind != "class" && (if (b.kind == "work") Layer.WORK else Layer.DAILY) in layers }
     fun tone(kind: String): String = when (kind) { "work" -> "#D98F3E"; "eat" -> "#F5A44C"; "care" -> "#4FCBD0"; else -> "#8B9DF2" }
 
     /** 在日曆裡直接改日期或時間：小事和貼文可以；其他的回傳 false，去原本的地方改 */
@@ -117,8 +117,7 @@ suspend fun LifaRepository.fullDay() { val dao = db.recordDao(); val r = dao.get
 /** 今天的作息 */
 suspend fun LifaRepository.rhythmToday(now: LocalDateTime = LocalDateTime.now()): List<Rhythm.Block> {
     val d = now.toLocalDate(); val dao = db.recordDao(); val low = St.mode(prefs.current().energy) == St.Mode.LOW; val me = dao.getById(Ac.ME) ?: RecordEntity(Ac.ME, Ac.ME)
-    val off = d.dayOfWeek.value >= 6
-    return Rhythm.day(Ry.stage(dao.getById(Ry.ID) ?: RecordEntity(Ry.ID, "meta")), !off, low, Ac.day(d, me, listOfNotNull(dao.getById("acx_$d")), dao.getById("acs_$d") != null, low))
+    return RyPlan.In(dao.getById(Ry.ID) ?: RecordEntity(Ry.ID, "meta"), listOfNotNull(dao.getById("ryd_$d")), dao.getKind(RyPlan.SET), me, listOfNotNull(dao.getById("acx_$d")), listOf("off_$d", "acs_$d").filter { dao.getById(it) != null }.toSet()).blocks(d, low)
 }
 
 /** 今天請假：一顆鈕把課、工作和小事收成最小版。沒做的放到明天，不記缺席；取消就全部回來。 */
