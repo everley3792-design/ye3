@@ -88,7 +88,7 @@ fun ClosetScreen(scope: AppScope) {
             "clothes" -> {
                 item { ChoiceChipRow(listOf(ChipOption("", "全部 ${clothes.size}")) + ClosetBook.types.map { t -> ChipOption(t, "$t ${clothes.count { it.d("type") == t }}") }, type, { type = it }) }
                 val list = clothes.filter { type.isBlank() || it.d("type") == type }
-                if (list.isEmpty()) item { EmptyState("拍一件最常穿的放進來就好，不用整個衣櫃。", icon = "shirt", action = { NookButton("放一件", { edit = RecordEntity(TimeUtil.newId("cl"), Rec.OUTFIT, tag = "item", data = mapOf("type" to type.ifBlank { "上衣" })) }, icon = "camera") }) }
+                if (list.isEmpty()) item { EmptyState("拍一件最常穿的放進來就好，不用整個衣櫃。", icon = "shirt", starter = "cloth", action = { NookButton("放一件", { edit = RecordEntity(TimeUtil.newId("cl"), Rec.OUTFIT, tag = "item", data = mapOf("type" to type.ifBlank { "上衣" })) }, icon = "camera") }) }
                 list.chunked(3).forEach { row -> item(key = row.first().id) { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { c -> ClothTile(c, Modifier.weight(1f)) { edit = c } }; repeat(3 - row.size) { Spacer(Modifier.weight(1f)) } } } }
                 item { AddTile("放一件衣服進來", { edit = RecordEntity(TimeUtil.newId("cl"), Rec.OUTFIT, tag = "item", data = mapOf("type" to type.ifBlank { "上衣" })) }) }
             }
@@ -216,7 +216,7 @@ private fun ClothEditor(vm: LifaViewModel, c: RecordEntity, isNew: Boolean, onCl
             FieldSpec.Chips("vibes", "氣質", ClosetBook.vibes.map { Option(it, it) }), FieldSpec.Chips("warm", "適合的溫度", ClosetBook.warm.map { Option(it, it) }), FieldSpec.Text("body", "想記的事", multiline = true),
         ),
         mapOf("pic" to c.images.firstOrNull().orEmpty(), "title" to c.title, "type" to c.d("type"), "vibes" to c.vibes(), "warm" to c.warms(), "body" to c.body),
-        onDismiss = onClose, icon = "shirt", isNew = isNew,
+        onDismiss = onClose, icon = "shirt", isNew = isNew, form = "cloth", recall = setOf("vibes", "warm"),
         onSave = { v -> vm.save(c.with("type" to v.str("type").ifBlank { "上衣" }, "vibes" to v.list("vibes").joinToString("、"), "warm" to v.list("warm").joinToString("、")).copy(title = v.str("title").trim(), body = v.str("body"), images = listOf(v.str("pic")).filter { it.isNotBlank() }, at = c.at.ifBlank { TimeUtil.nowIso() }), v.str("title").ifBlank { "衣服" }); null },
         onDelete = if (isNew) null else ({ vm.delete(c) }),
     )

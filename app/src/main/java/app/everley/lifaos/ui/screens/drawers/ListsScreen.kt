@@ -114,7 +114,7 @@ fun ListsScreen(scope: AppScope) {
             "stash" -> {
                 item(key = "sfind") { TeaField(find, { find = it }, "找什麼？例如「備用鑰匙」", Modifier.fillMaxWidth()) }
                 val hit = kept.filter { find.isBlank() || find.trim() in it.title || find.trim() in it.body }.sortedBy { it.title }
-                if (kept.isEmpty()) item { EmptyState("備用鑰匙、說明書、冬天的被子。放好的那一刻記一下，下次就不用翻全家。", icon = "box", action = { NookButton("記一樣", { stash = RecordEntity(TimeUtil.newId("sh"), Rec.STASH, at = TimeUtil.nowIso()) }, icon = "plus") }) }
+                if (kept.isEmpty()) item { EmptyState("備用鑰匙、說明書、冬天的被子。放好的那一刻記一下，下次就不用翻全家。", icon = "box", starter = "stash", action = { NookButton("記一樣", { stash = RecordEntity(TimeUtil.newId("sh"), Rec.STASH, at = TimeUtil.nowIso()) }, icon = "plus") }) }
                 else if (hit.isEmpty()) item { Hint("沒有找到「${find.trim()}」。", Modifier.padding(horizontal = 8.dp)) }
                 hit.forEach { s -> item(key = s.id) { app.everley.lifaos.ui.components.SlideRow(null, { vm.delete(s) }) { StashRow(s) { stash = s } } } }
                 if (kept.isNotEmpty()) item { AddTile("記一樣東西收在哪裡", { stash = RecordEntity(TimeUtil.newId("sh"), Rec.STASH, title = find.trim(), at = TimeUtil.nowIso()) }) }
@@ -129,7 +129,7 @@ fun ListsScreen(scope: AppScope) {
                 val rest = LISTS.filter { t -> lists.none { it.title == t.name } }
                 item(key = "tpl") {
                     Column {
-                        if (lists.isEmpty()) EmptyState("一份清單，用完按一下就清空，下次再用。", icon = "basket")
+                        if (lists.isEmpty()) EmptyState("一份清單，用完按一下就清空，下次再用。", icon = "basket", starter = "list")
                         if (rest.isNotEmpty()) { SectionHeader(if (lists.isEmpty()) "從這幾份開始" else "還可以加"); Chips(rest.map { it.name }) { n -> make(rest.first { it.name == n }) } }
                     }
                 }
@@ -215,7 +215,7 @@ private fun OneList(vm: LifaViewModel, l: RecordEntity, items: List<RecordEntity
 private fun ListEditor(vm: LifaViewModel, r: RecordEntity, new: Boolean, onClose: () -> Unit, onMade: () -> Unit) = CrudSheet(
     if (new) "新的清單" else "編輯清單", listOf(FieldSpec.Text("t", "叫什麼", required = true), FieldSpec.Pick("i", "圖示", listOf("list" to "清單", "basket" to "籃子", "bag" to "袋子", "box" to "箱子", "home" to "家", "brush" to "畫筆", "paw" to "毛孩", "train" to "出門").map { Option(it.first, it.second) })),
     mapOf("t" to r.title, "i" to r.tag), onDismiss = onClose, icon = "list", isNew = new, note = if (new) "" else "丟掉清單，裡面的東西也會一起收走。",
-    onSave = { v -> vm.save(r.copy(title = v.str("t").trim(), tag = v.str("i").ifBlank { "list" })); if (new) onMade(); null }, onDelete = if (new) null else ({ vm.undoable("丟掉了「${r.title}」", "x") { database.recordDao().getKind(Rec.LISTITEM).filter { it.refId == r.id }.forEach { delete(it) }; delete(r) } }),
+    onSave = { v -> vm.save(r.copy(title = v.str("t").trim(), tag = v.str("i").ifBlank { "list" })); if (new) onMade(); null }, onDelete = if (new) null else ({ vm.bin(r.title) { database.recordDao().getKind(Rec.LISTITEM).filter { it.refId == r.id }.forEach { delete(it) }; delete(r) } }),
 )
 
 // ───────────────────────────── 固定的事 ─────────────────────────────

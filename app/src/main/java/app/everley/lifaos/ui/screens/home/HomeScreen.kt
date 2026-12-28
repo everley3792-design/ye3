@@ -365,6 +365,7 @@ private fun HeroScene(scope: AppScope, dt: LocalDateTime, name: String, title: S
         )
         land?.let { SvgArt(it, Modifier.fillMaxWidth().height(126.dp * (1f + 0.42f * f)).align(Alignment.BottomCenter).graphicsLayer {}, animated = false, fill = true) }
         if (LifaTheme.motion.enabled) { if (energy == EnergyMode.LOW) RainFx(Modifier.fillMaxSize()) else SeasonFx(TimeUtil.seasonOf().id, ph == "night", Modifier.fillMaxSize()) }
+        if (app.everley.lifaos.ui.art.Dress.on(ctx)) app.everley.lifaos.ui.art.Garland(Modifier.fillMaxWidth().height(48.dp).align(Alignment.TopCenter), night = ph == "night")
         val chipBg = p.surface.copy(alpha = 0.88f)
         SkyChip(scope.open, Modifier.align(Alignment.TopStart).padding(top = 8.dp, start = 10.dp))
         // 天氣（點了選今天的電量）

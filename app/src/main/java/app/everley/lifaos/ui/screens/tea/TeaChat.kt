@@ -421,7 +421,7 @@ private fun MessageMenu(m: SocialMessageEntity, d: TeaData, onQuote: () -> Unit 
             if (m.audio.isNotBlank()) ListRow("收進聲音筆記", icon = "mic", onClick = {
                 d.vm.exec { save(RecordEntity(TimeUtil.newId("rc"), Rec.VOICE, title = if (m.author == TeaWho.HER) "她的聲音" else "我的聲音", refId = m.audio, tag = m.author, num = m.seconds.toDouble(), at = TimeUtil.nowIso())) }; onClose()
             })
-            ListRow(if (sure) "再按一次就拿掉" else "拿掉這句", icon = "x", iconTint = p.coral, onClick = { if (sure) { d.vm.exec { delete(m) }; onClose() } else sure = true })
+            ListRow(if (sure) "再按一次就拿掉" else "拿掉這句", icon = "x", iconTint = p.coral, onClick = { if (sure) { d.vm.bin("茶話的一句", "拿掉一句了") { delete(m) }; onClose() } else sure = true })
         }
     }
 }

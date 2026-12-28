@@ -177,7 +177,7 @@ private fun TeaInner(vm: LifaViewModel, sub: String, onExit: () -> Unit, openApp
             share = { post -> vm.exec { save(SocialMessageEntity(TimeUtil.newId("sm"), TeaWho.ME, postId = post.id, at = TimeUtil.nowIso(), asId = vm.who.value.tea.id)) }; nav.go("chat") },
             menu = { menuFor = it }, tag = { nav.go("tag/$it") }, place = { nav.go("place/$it") },
             approve = { c -> SoundFx.play(Cue.COMMENT); vm.exec { teaApproveComment(c.id) } }, reroll = { c -> SoundFx.play(Cue.TURN); vm.exec { teaRerollComment(c.id) } },
-            edit = { editC = it }, drop = { c -> vm.exec { delete(c) } },
+            edit = { editC = it }, drop = { c -> vm.bin("茶話的一句留言", "拿掉一句了") { delete(c) } },
             vote = { post, i -> SoundFx.play(Cue.PICK); vm.exec { save(if (post.author == TeaWho.HER || post.pollMine != i && post.pollMine < 0) post.copy(pollMine = i) else post.copy(pollHers = i)) } },
         )
     }
@@ -503,7 +503,7 @@ private fun CommentRow(c: SocialCommentEntity, d: TeaData, onReply: (String) -> 
                 Text(teaAgo(c.at), style = MaterialTheme.typography.labelSmall, color = p.ink3)
                 Text("回覆", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.clickable { onReply(f.name) })
                 Text(if (c.liked) "已喜歡" else "喜歡", style = MaterialTheme.typography.labelSmall, color = if (c.liked) p.inkOf(p.leaf) else p.ink2, modifier = Modifier.clickable { SoundFx.play(Cue.LIKE); d.vm.exec { save(c.copy(liked = !c.liked)) } })
-                Text(if (ask) "確定拿掉" else "拿掉", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.clickable { if (ask) d.vm.exec { delete(c) } else ask = true })
+                Text(if (ask) "確定拿掉" else "拿掉", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.clickable { if (ask) d.vm.bin("茶話的一句留言", "拿掉一句了") { delete(c) } else ask = true })
             }
         }
     }

@@ -138,7 +138,7 @@ fun PostMenu(post: SocialPostEntity, d: TeaData, onClose: () -> Unit) {
             ListRow("改內文", icon = "edit", onClick = { edit = true })
             if (post.author == TeaWho.HER && !post.likedHer || post.author == TeaWho.ME) ListRow(if (post.likedHer) "收回她的喜歡" else "她也喜歡這則", icon = "fan", onClick = { d.vm.exec { save(post.copy(likedHer = !post.likedHer)) }; onClose() })
             ListRow(if (sure) "再按一次就拿掉" else "拿掉這則", subtitle = "留言也會一起收走", icon = "x", iconTint = p.coral, onClick = {
-                if (sure) { d.vm.exec { database.socialCommentDao().deleteForPost(post.id); delete(post) }; if (d.nav.top == "post/${post.id}") d.nav.back(); onClose() } else sure = true
+                if (sure) { d.vm.bin("茶話的一則貼文", "拿掉一則了") { database.socialCommentDao().deleteForPost(post.id); delete(post) }; if (d.nav.top == "post/${post.id}") d.nav.back(); onClose() } else sure = true
             })
         }
     }

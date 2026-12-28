@@ -388,7 +388,7 @@ fun CrystalsScreen(scope: AppScope) {
                         vm.exec { logMoonRitual(i, r) }
                         intention = ""; ritual = ""
                     }
-                }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon")
+                }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "moon")
             }
         }
         if (crystals.isNotEmpty()) item {

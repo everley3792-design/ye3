@@ -85,6 +85,8 @@ fun TodayScreen(scope: AppScope) {
     val todos = vm.recs(Rec.TODO)
     val tomorrow = TimeUtil.nightDay().plusDays(1)
     val plan = vm.recs(Rec.PLAN).firstOrNull { it.id == planId(tomorrow) }
+    var page by rememberSaveable { mutableStateOf(if (scope.sub == "page") TimeUtil.nightDay().toString() else "") }
+    if (page.isNotBlank()) { DayPageScreen(vm, page) { page = "" }; return }
     if (edit.isNotBlank()) TodoEditor(vm, edit) { edit = "" }
     if (close) EveningSheet(scope, day.rows) { close = false }
 
@@ -124,6 +126,7 @@ fun TodayScreen(scope: AppScope) {
                 }
             }
         }
+        if (now.hour >= 17 || now.hour < 5) item(key = "page") { ListRow("今日一頁", subtitle = "今天上了什麼、做了什麼、吃了什麼，已經自己排好了", icon = "scroll", onClick = { page = TimeUtil.nightDay().toString() }) }
         item(key = "close") { NookButton("收尾今天", { SoundFx.play(Cue.MOON); close = true }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.INDIGO, icon = "moon", big = true) }
         // 明天：行程、先放好的三件、順手的小事
         val ids = plan?.d("q").orEmpty().split(',').filter { it.isNotBlank() }
@@ -184,7 +187,7 @@ fun EveningSheet(scope: AppScope, rows: List<DayItem>, onClose: () -> Unit) {
     TeaSheet(onClose) {
         Column(Modifier.heightIn(max = 470.dp).verticalScroll(rememberScrollState())) {
             Text(if (done.isEmpty()) "今天過完了" else "今天做了 ${done.size} 件", style = MaterialTheme.typography.headlineSmall, color = p.ink)
-            if (done.isEmpty()) Hint("有把今天過完，這樣就夠了。", Modifier.padding(top = 4.dp))
+            if (done.isEmpty()) Hint("有把今天過完，這樣就夠了。", Modifier.padding(top = 4.dp)); NookButton("看今日一頁", { onClose(); scope.open("today/page") }, Modifier.padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "scroll", small = true)
             Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 done.take(8).forEach { i ->
                     Row(verticalAlignment = Alignment.CenterVertically) {

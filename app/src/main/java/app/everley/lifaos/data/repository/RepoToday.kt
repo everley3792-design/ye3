@@ -154,8 +154,8 @@ suspend fun LifaRepository.dayItems(now: LocalDateTime = LocalDateTime.now()): L
     return DayMath.build(
         now, db.calendarEventDao().getAll(), rec.getKind(Rec.REMIND), cares.map { it.id }.toSet(), pets.mineChores(), db.questDao().getAll(), questLocks().keys, prefs.current().energy,
         rec.getById(planId(now.toLocalDate())), rec.getKind(Rec.TODO), db.bountyDao().getAll(), rec.getKind(Rec.FEED), tea, db.realityOverrideDao().getAll().associate { it.id to it.label },
-        rec.getKind(Rec.BILL), cares, listOf(Rec.ROUTINE, Rec.GOAL, Rec.PAPER, Rec.FRIEND).flatMap { rec.getKind(it) }, campusToday(now.toLocalDate()) + studioToday(now.toLocalDate()) + wikiToday(now.toLocalDate()),
-    )
+        rec.getKind(Rec.BILL), cares, listOf(Rec.ROUTINE, Rec.GOAL, Rec.PAPER, Rec.FRIEND).flatMap { rec.getKind(it) }, campusToday(now.toLocalDate()) + studioToday(now.toLocalDate()) + wikiToday(now.toLocalDate()) + themeToday(now.toLocalDate()),
+    ).let { wetNote(it, app.everley.lifaos.net.SkyStore.now.value, now.toLocalDate()) }
 }
 
 fun planId(d: LocalDate) = "plan_$d"

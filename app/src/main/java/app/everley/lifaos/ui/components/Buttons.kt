@@ -25,6 +25,9 @@ import androidx.compose.material3.MaterialTheme
 import app.everley.lifaos.ui.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,6 +106,8 @@ fun NookButton(
     val minH = if (big) LifaTheme.sizes.bigTouch else if (small) 36.dp else LifaTheme.sizes.minTouch
     val ctx = LocalContext.current
     val snd = if (cue == Cue.TAP) cueFor(icon) else cue
+    // 字太長放不下：縮邊、收圖示、字小一點，還是不行才用「…」
+    var fit by remember(text, icon, LocalDensity.current.fontScale, MaterialTheme.typography.labelLarge.fontSize) { mutableIntStateOf(0) }
     Row(
         modifier = modifier
             .semantics { contentDescription = text }
@@ -119,17 +124,18 @@ fun NookButton(
                 if (lip > 0f) drawRoundRect(Color.White.copy(alpha = 0.22f), topLeft = androidx.compose.ui.geometry.Offset(size.height * 0.36f, 4.dp.toPx()), size = androidx.compose.ui.geometry.Size((size.width - size.height * 0.72f).coerceAtLeast(0f), 3.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
             }
             .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button) { Haptics.tap(ctx); SoundFx.tap(snd) { onClick() } }
-            .padding(horizontal = if (big) 24.dp else if (small) 12.dp else 18.dp),
+            .padding(horizontal = if (fit > 0) 9.dp else if (big) 24.dp else if (small) 12.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        if (icon != null) {
+        if (icon != null && (fit == 0 || text.length < 4)) {
             LifaIcon(icon, null, size = if (big) 23.dp else if (small) 17.dp else 20.dp, tint = c.fg)
             if (text.isNotEmpty()) Spacer(Modifier.width(6.dp))
         }
+        val style = if (big) MaterialTheme.typography.titleMedium else if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge
         if (text.isNotEmpty()) Text(
-            text, color = c.fg, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = if (big) MaterialTheme.typography.titleMedium else if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge,
+            text, color = c.fg, maxLines = 1, overflow = TextOverflow.Ellipsis, onTextLayout = { if (fit == 0 && it.isLineEllipsized(0)) fit = 1 },
+            style = if (fit == 0) style else style.copy(fontSize = style.fontSize * 0.8f),
         )
     }
 }

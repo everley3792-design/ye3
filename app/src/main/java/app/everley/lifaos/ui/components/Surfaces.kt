@@ -327,7 +327,7 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, modi
 
 /** 空狀態：溫柔地說「這裡很適合休息」，而不是「你什麼都沒做」。 */
 @Composable
-fun EmptyState(text: String, modifier: Modifier = Modifier, icon: String = "leaf", action: (@Composable () -> Unit)? = null) {
+fun EmptyState(text: String, modifier: Modifier = Modifier, icon: String = "leaf", /** 可以先放哪一份範例（Starter） */ starter: String = "", action: (@Composable () -> Unit)? = null) {
     val p = LifaTheme.colors
     Column(
         modifier.fillMaxWidth().clip(LifaShape.card).background(p.surface.copy(alpha = 0.6f)).dashedBorder(p.line2, 26.dp)
@@ -338,6 +338,7 @@ fun EmptyState(text: String, modifier: Modifier = Modifier, icon: String = "leaf
         Spacer(Modifier.height(10.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = p.ink2, textAlign = TextAlign.Center)
         if (action != null) { Spacer(Modifier.height(12.dp)); action() }
+        val put = LocalStarter.current; if (starter.isNotBlank() && put != null) { Spacer(Modifier.height(8.dp)); NookButton("先放一份範例來改", { put(starter) }, kind = ButtonKind.GHOST, icon = "copy", small = true) }
     }
 }
 

@@ -70,12 +70,12 @@ fun GoalsScreen(scope: AppScope) {
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     fun fresh() = RecordEntity(TimeUtil.newId("gl"), Rec.GOAL, tag = "target", at = TimeUtil.nowIso())
     ScreenList {
-        if (live.isEmpty()) item { EmptyState("搬進新家、第一本作品集、養好身體。先寫一個就好，最多放三個。", icon = "target", action = { NookButton("寫一個", { edit = fresh() }, icon = "plus") }) }
+        if (live.isEmpty()) item { EmptyState("搬進新家、第一本作品集、養好身體。先寫一個就好，最多放三個。", icon = "target", starter = "goal", action = { NookButton("寫一個", { edit = fresh() }, icon = "plus") }) }
         live.forEach { g -> item(key = g.id) { GoalCard(vm, g, steps.filter { it.refId == g.id }) { edit = g } } }
         if (live.isNotEmpty() && live.size < Drawers.MAX_GOALS) item { AddTile("再放一個（最多三個）", { edit = fresh() }) }
         val rest = all.filter { it.state == "done" || it.state == "off" }
         if (rest.isNotEmpty()) { item { SectionHeader("走到了和先放著的") }; rest.forEach { g -> item(key = g.id) { ListRow(g.title, subtitle = if (g.state == "done") "走到了・${steps.count { it.refId == g.id }} 步" else "先放著", icon = if (g.state == "done") "stamp" else "moon", onClick = { edit = g }) } } }
-        item { NookButton("把它寫進現實", { scope.open("override") }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "wand") }
+        item { NookButton("把它寫進現實", { scope.open("override") }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "wand") }
     }
     edit?.let { g ->
         val new = all.none { it.id == g.id }

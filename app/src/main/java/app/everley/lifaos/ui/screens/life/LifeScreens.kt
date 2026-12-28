@@ -296,7 +296,7 @@ fun CalendarScreen(scope: AppScope) {
                 FieldSpec.Toggle("remind", "通知提醒", "有寫時間的：毛孩和照顧自己準時叫，其他提早一小時"), FieldSpec.ColorPick("colorHex", "顏色"), FieldSpec.Text("note", "備註", multiline = true),
             ),
             initial = mapOf("title" to base.title, "categoryId" to base.categoryId, "kind" to base.kind, "date" to base.date, "endDate" to base.endDate, "time" to base.time, "endTime" to base.endTime, "repeatMode" to when (base.repeatDays) { 0 -> "none"; 1 -> "daily"; 7 -> "weekly"; -1 -> "monthly"; else -> "n" }, "repeatDays" to base.repeatDays.coerceAtLeast(1), "repeatUntil" to base.repeatUntil, "petId" to base.petId, "remind" to base.remind, "colorHex" to base.colorHex, "note" to base.note),
-            onDismiss = { creating = false; editing = null; draft = null }, icon = "calendar", isNew = editing == null,
+            onDismiss = { creating = false; editing = null; draft = null }, icon = "calendar", isNew = editing == null, form = "event", recall = setOf("categoryId"),
             onSave = { v ->
                 if (v.str("date").isBlank()) return@CrudSheet "選一個日期"
                 if (v.str("endDate").isNotBlank() && v.str("endDate") < v.str("date")) return@CrudSheet "結束的日期在開始之前"

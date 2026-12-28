@@ -97,9 +97,9 @@ import kotlinx.coroutines.withContext
 fun KitScreen(scope: AppScope) {
     var tab by rememberSaveable(scope.sub) { mutableStateOf(scope.sub.ifBlank { "board" }) }
     val tabs: @Composable () -> Unit = {
-        ChoiceChipRow(listOf(ChipOption("board", "參考板", "pin"), ChipOption("check", "檢查", "eye"), ChipOption("color", "配色", "palette"), ChipOption("math", "換算", "calc"), ChipOption("comic", "四格", "comic"), ChipOption("novel", "小說", "train"), ChipOption("album", "畫冊", "book")), tab, { tab = it })
+        ChoiceChipRow(listOf(ChipOption("board", "參考板", "pin"), ChipOption("eye", "眼睛圖書館", "eye"), ChipOption("check", "檢查", "search"), ChipOption("color", "配色", "palette"), ChipOption("math", "換算", "calc"), ChipOption("comic", "四格", "comic"), ChipOption("novel", "小說", "train"), ChipOption("album", "畫冊", "book")), tab, { tab = it })
     }
-    when (tab) { "board" -> RefBoards(scope, tabs); "check" -> CheckTab(tabs); "math" -> MathTab(scope.vm, tabs); "comic" -> ComicTab(scope, tabs); "novel" -> NovelTab(scope, tabs); "album" -> AlbumTab(scope, tabs); else -> ColorTab(scope, tabs) }
+    when (tab) { "board" -> RefBoards(scope, tabs); "eye" -> EyeTab(scope, tabs); "check" -> CheckTab(tabs); "math" -> MathTab(scope.vm, tabs); "comic" -> ComicTab(scope, tabs); "novel" -> NovelTab(scope, tabs); "album" -> AlbumTab(scope, tabs); else -> ColorTab(scope, tabs) }
 }
 
 private fun inkOn(c: Color) = if (c.luminance() > 0.45f) Color(0xFF4A3A2C) else Color.White
@@ -346,7 +346,7 @@ private fun NovelTab(scope: AppScope, tabs: @Composable () -> Unit) {
     ScreenList {
         item { tabs() }
         item { AddHeader("寫作中", { edit = fresh() }, "開一篇") }
-        if (list.isEmpty()) item { EmptyState("不算字數，只算段。寫一段就前進一點，寫得好不好以後再說。", icon = "feather", action = { NookButton("開第一篇", { edit = fresh() }, icon = "plus") }) }
+        if (list.isEmpty()) item { EmptyState("不算字數，只算段。寫一段就前進一點，寫得好不好以後再說。", icon = "feather", starter = "novel", action = { NookButton("開第一篇", { edit = fresh() }, icon = "plus") }) }
         list.forEach { n ->
             item(key = n.id) {
                 val done = n.num.toInt(); val goal = n.num2.toInt()

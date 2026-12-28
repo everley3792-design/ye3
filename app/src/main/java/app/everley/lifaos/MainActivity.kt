@@ -49,7 +49,7 @@ class MainActivity : FragmentActivity() {
         app.everley.lifaos.ui.art.IconArt.warmUp(this)
         app.everley.lifaos.ui.art.HeroArt.warmUp(this)
         super.onCreate(savedInstanceState)
-        app.everley.lifaos.util.StartClock.watch(this)
+        app.everley.lifaos.util.StartClock.watch(this); app.everley.lifaos.util.Pace.watch(this)
         // 旁邊的音量鍵直接調媒體音量，App 的聲音都接在那裡
         volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         // 音效等第一個畫面出來之後再讀，不跟開啟動畫搶
@@ -88,7 +88,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private var leftAt = 0L
-    override fun onStop() { super.onStop(); leftAt = android.os.SystemClock.elapsedRealtime(); app.everley.lifaos.audio.Soundscape.front(false); app.everley.lifaos.ui.components.Drafts.flush() }
+    override fun onStop() { super.onStop(); leftAt = android.os.SystemClock.elapsedRealtime(); app.everley.lifaos.audio.Soundscape.front(false); app.everley.lifaos.ui.components.Drafts.flush(); app.everley.lifaos.util.Pace.save(this) }
     override fun onStart() {
         super.onStart()
         app.everley.lifaos.audio.Soundscape.front(true)

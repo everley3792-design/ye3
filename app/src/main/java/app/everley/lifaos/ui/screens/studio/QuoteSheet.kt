@@ -69,14 +69,14 @@ private val USES_EN = listOf("Personal use and icons", "Small commercial use (up
 @Composable
 fun QuoteSheet(vm: LifaViewModel, b: BountyEntity, onClose: () -> Unit) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val co = rememberCoroutineScope(); val snap = rememberSnapper(); val player by vm.player.collectAsStateWithLifecycle()
-    val r = vm.recs("quote").firstOrNull { it.refId == b.id } ?: RecordEntity("qt_${b.id}", "quote", b.title, if (b.priceTwd > 0) QLine(b.title, 1, b.priceTwd).raw() else "", refId = b.id, at = TimeUtil.nowIso())
+    val r = vm.recs("quote").firstOrNull { it.refId == b.id } ?: RecordEntity("qt_${b.id}", "quote", b.title, if (b.priceTwd > 0) QLine(b.title, 1, b.priceTwd).raw() else "", refId = b.id, at = TimeUtil.nowIso(), data = remember { FormMemory.get("quote").mapValues { "${it.value ?: ""}" } })
     val desk = vm.recs("meta").firstOrNull { it.id == "desk" } ?: RecordEntity("desk", "meta")
     var lines by remember(r.id) { mutableStateOf(qLines(r.body)) }; var cur by remember(r.id) { mutableStateOf(r.d("cur").ifBlank { "TWD" }) }; var bill by remember(r.id) { mutableStateOf(r.state == "bill") }; var use by remember(r.id) { mutableIntStateOf(r.d("use").toIntOrNull() ?: 0) }; var rev by remember(r.id) { mutableIntStateOf(r.d("rev").toIntOrNull() ?: 2) }; var half by remember(r.id) { mutableStateOf(r.d("half") != "0") }; var en by remember(r.id) { mutableStateOf(r.d("en") == "1") }; var off by remember(r.id) { mutableIntStateOf(r.d("off").toIntOrNull() ?: 0) }; var note by remember(r.id) { mutableStateOf(r.d("note")) }
     var name by remember { mutableStateOf("") }; var price by remember { mutableStateOf("") }; var pay by remember(desk.d("pay")) { mutableStateOf(desk.d("pay")) }
     val c = CURS.first { it.id == cur }; val rate = desk.d("rate_$cur").toDoubleOrNull() ?: if (cur == "USD") 32.0 else if (cur == "GBP") 42.0 else 1.0
     val sum = lines.sumOf { it.n * it.price }; val total = (sum - off).coerceAtLeast(0); val dep = if (half) (total / 2) else 0
     fun m(v: Long): String = if (c.id == "TWD") GameMath.formatNt(v) else c.sign + "%,.2f".format(v / rate)
-    fun keep() = vm.save(r.copy(body = lines.joinToString("\n") { it.raw() }, num = total.toDouble(), state = if (bill) "bill" else "", updatedAt = TimeUtil.nowIso()).with("cur" to cur, "use" to "$use", "rev" to "$rev", "half" to if (half) "1" else "0", "en" to if (en) "1" else "", "off" to "$off", "note" to note))
+    fun keep() { FormMemory.put("quote", mapOf("cur" to cur, "use" to "$use", "rev" to "$rev", "half" to if (half) "1" else "0", "en" to if (en) "1" else "0")); vm.save(r.copy(body = lines.joinToString("\n") { it.raw() }, num = total.toDouble(), state = if (bill) "bill" else "", updatedAt = TimeUtil.nowIso()).with("cur" to cur, "use" to "$use", "rev" to "$rev", "half" to if (half) "1" else "0", "en" to if (en) "1" else "", "off" to "$off", "note" to note)) }
     val ink = Color(0xFF4A3A2C); val soft = Color(0xFF86725E); fun t(zh: String, e: String) = if (en) e else zh
     Dialog({ keep(); onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BarsTone(p.isDark)

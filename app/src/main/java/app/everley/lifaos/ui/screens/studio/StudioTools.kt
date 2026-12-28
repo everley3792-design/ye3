@@ -73,7 +73,7 @@ fun RefBoards(scope: AppScope, tabs: @Composable () -> Unit) {
         item(key = "new") { NookButton("開一塊新的板子", { val b = RecordEntity(TimeUtil.newId("rb"), BOARD, "參考 ${boards.size + 1}", at = TimeUtil.nowIso()); vm.save(b); open = b.id }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "plus") }
         if (boards.isEmpty()) item(key = "none") { EmptyState("把姿勢、光線、布料、顏色的照片釘在同一塊板子上，畫的時候不用一直切相簿。", icon = "pin") }
         boards.chunked(2).forEach { r -> item(key = r.first().id) { Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { r.forEach { b -> val l = pics.filter { it.refId == b.id }
-            Column(Modifier.weight(1f).quickHold(b.title, listOf(QuickItem("改名字", "edit") { name = b }, QuickItem("丟掉", "trash") { vm.exec { l.forEach { delete(it) }; delete(b) } }), common = false).clip(RoundedCornerShape(24.dp)).background(p.surface).clickable { open = b.id; SoundFx.play(Cue.PAGE) }.padding(10.dp)) {
+            Column(Modifier.weight(1f).quickHold(b.title, listOf(QuickItem("改名字", "edit") { name = b }, QuickItem("丟掉", "trash") { vm.bin(b.title) { l.forEach { delete(it) }; delete(b) } }), common = false).clip(RoundedCornerShape(24.dp)).background(p.surface).clickable { open = b.id; SoundFx.play(Cue.PAGE) }.padding(10.dp)) {
                 Box(Modifier.fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(16.dp)).background(p.mix(p.wood, 0.3f))) { l.take(4).chunked(2).let { rows -> Column { rows.forEach { x -> Row(Modifier.weight(1f)) { x.forEach { Pic(it.images.first(), Modifier.weight(1f).fillMaxHeight(), edge = 220) } } } } }; if (l.isEmpty()) LifaIcon("image", null, Modifier.align(Alignment.Center), size = 32.dp) }
                 Text(b.title, style = MaterialTheme.typography.titleSmall, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp)); Hint("${l.size} 張")
             } }; if (r.size == 1) Spacer(Modifier.weight(1f)) } } }
@@ -165,7 +165,8 @@ private fun hexOf(c: Color) = "#%02X%02X%02X".format((c.red * 255).roundToInt(),
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MathTab(vm: LifaViewModel, tabs: @Composable () -> Unit) {
-    val p = LifaTheme.colors; val ctx = LocalContext.current; var i by rememberSaveable { mutableIntStateOf(0) }; var dpi by rememberSaveable { mutableIntStateOf(300) }; var bleed by rememberSaveable { mutableStateOf(true) }; var turn by rememberSaveable { mutableStateOf(false) }; var cw by rememberSaveable { mutableStateOf("") }; var ch by rememberSaveable { mutableStateOf("") }
+    val p = LifaTheme.colors; val ctx = LocalContext.current; val was = remember { FormMemory.get("canvas") }; var i by rememberSaveable { mutableIntStateOf((was["i"] as? Number)?.toInt() ?: 0) }; var dpi by rememberSaveable { mutableIntStateOf((was["dpi"] as? Number)?.toInt() ?: 300) }; var bleed by rememberSaveable { mutableStateOf(was["bleed"] as? Boolean ?: true) }; var turn by rememberSaveable { mutableStateOf(false) }; var cw by rememberSaveable { mutableStateOf("") }; var ch by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(i, dpi, bleed) { FormMemory.put("canvas", mapOf("i" to i, "dpi" to dpi, "bleed" to bleed)) }
     var a by rememberSaveable { mutableStateOf("#5B4636") }; var b by rememberSaveable { mutableStateOf("#FFF3DC") }
     ScreenList {
         item { tabs() }

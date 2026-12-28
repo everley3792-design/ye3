@@ -24,6 +24,12 @@ class UndoLog(private val db: LifaDatabase) {
         } finally { if (on) runCatching { s.execSQL("UPDATE $GATE SET v=0") } }
     }
 
+    /** 剛剛那一段刪掉了哪些：放進「最近刪除」用的，只在 [record] 之後馬上讀才準 */
+    suspend fun removed(): List<String> = db.withTransaction { val out = ArrayList<String>(); if (ready) db.openHelper.writableDatabase.query("SELECT sql FROM $LOG WHERE sql LIKE 'INSERT INTO%' ORDER BY seq").use { c -> while (c.moveToNext()) out += c.getString(0) }; out }
+
+    /** 從「最近刪除」放回來。 */
+    suspend fun restore(sql: List<String>): Boolean = db.withTransaction { val s = db.openHelper.writableDatabase; sql.filter { it.startsWith("INSERT OR IGNORE INTO `") }.also { l -> l.forEach { s.execSQL(it) } }.isNotEmpty() }
+
     /** 回到那個動作之前。中間又做了別的事（號碼不同）就不動，免得把新的也蓋掉。 */
     suspend fun revert(token: Int): Boolean = db.withTransaction {
         if (token == 0 || token != turn.get()) return@withTransaction false

@@ -253,7 +253,7 @@ class BackupManager(private val context: Context, private val repo: LifaReposito
 
     /** 清掉沒有任何資料或還原點在用、而且放超過 35 天的照片與錄音。 */
     suspend fun cleanMedia(): Int = withContext(Dispatchers.IO) {
-        val used = StringBuilder(exportJson()).append(app.everley.lifaos.ui.components.Drafts.raw())
+        val used = StringBuilder(exportJson()).append(app.everley.lifaos.ui.components.Drafts.raw()).append(app.everley.lifaos.data.local.Trash.raw())
         snapDir.listFiles()?.forEach { used.append(it.readText(Charsets.UTF_8)) }
         val old = System.currentTimeMillis() - 35L * 86_400_000L
         (picDir.listFiles().orEmpty().toList() + voiceDir.listFiles().orEmpty().toList()).filter { it.lastModified() < old && used.indexOf(it.name) < 0 }.count { it.delete() }

@@ -64,7 +64,8 @@ import app.everley.lifaos.util.TimeUtil
 import java.time.LocalDate
 import java.time.LocalTime
 
-private val HOUR = 64.dp
+/** 一小時多高：字放大的時候跟著長高，格子裡的字才不會被切掉 */
+private val HOUR: androidx.compose.ui.unit.Dp @Composable get() = with(LocalDensity.current) { (MaterialTheme.typography.labelSmall.fontSize.toDp() * 5).coerceIn(64.dp, 104.dp) }
 private fun mins(s: String): Int? = runCatching { LocalTime.parse(s.trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }
 internal fun hm(m: Int): String = "%02d:%02d".format((m / 60).coerceIn(0, 23), m % 60)
 
@@ -129,7 +130,7 @@ internal fun DayBoard(
             val left = 46.dp + strip
             val wide = maxWidth - left
             for (h in from..to) {
-                Text(if (h == 24 || now != null && kotlin.math.abs(now - h * 60) < 18) "" else "%02d:00".format(h), style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.offset(y = HOUR * (h - from)).width(46.dp))
+                Text(if (h == 24 || now != null && kotlin.math.abs(now - h * 60) < 18) "" else (if (HOUR > 72.dp) "%02d" else "%02d:00").format(h), style = MaterialTheme.typography.labelSmall, color = p.ink3, maxLines = 1, softWrap = false, modifier = Modifier.offset(y = HOUR * (h - from)).width(46.dp))
                 Box(Modifier.offset(46.dp, HOUR * (h - from) + 7.dp).width(wide + strip).height(1.5.dp).background(p.line2))
             }
             // 作息：現在這一段會亮起來，做過的淡掉

@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 /** 練習室：自言自語、教授辦公室、數學場、四項能力的入口。 */
 @Composable
 internal fun LabPage(vm: LifaViewModel, tabs: @Composable () -> Unit, go: (String) -> Unit) {
-    val p = LifaTheme.colors; val d = TimeUtil.today(); val talks = vm.recs(Ac.TALK); val c = LocalContext.current; val week = talks.filter { TimeUtil.dateOf(it.at)?.let { x -> x >= TimeUtil.weekStart() } == true }
+    val p = LifaTheme.colors; val d = TimeUtil.today(); val talks = vm.recs(Ac.TALK); val lines = vm.recs(app.everley.lifaos.data.repository.Vi.NOTE).filter(::hasLine); val c = LocalContext.current; val week = talks.filter { TimeUtil.dateOf(it.at)?.let { x -> x >= TimeUtil.weekStart() } == true }
     ScreenList {
         item(key = "tabs") { tabs() }
         item(key = "talk") {
@@ -60,6 +60,7 @@ internal fun LabPage(vm: LifaViewModel, tabs: @Composable () -> Unit, go: (Strin
         item(key = "h4") { SectionHeader(cz("四項能力", "Four skills")) }
         listOf(listOf("app:vocab/read", "閱讀", "Reading", "分級短文，點字查，放進單字卡", "Graded texts; tap a word to keep it", "book"), listOf("app:vocab/hear", "聽寫與跟讀", "Dictation & shadowing", "一句一句聽，看哪裡沒聽到", "Line by line, see what you missed", "ear"), listOf("app:vocab/speak", "口說與情境", "Speaking", "一分鐘限時說，和霖蘅演一段", "One-minute talks and scenes", "chat"), listOf("app:vocab/write", "寫作", "Writing", "每日題目、改寫、檢查", "Daily prompts and rewrites", "feather"), listOf("app:vocab/cards", "單字卡", "Word cards", "間隔重複，三個方向", "Spaced repetition, three ways", "cards"), listOf("app:vocab/rule", "文法", "Grammar", "先錯後講", "Try first, then learn why", "abc")).forEach { x -> item(key = x[0]) { ListRow(cz(x[1], x[2]), subtitle = cz(x[3], x[4]), icon = x[5], onClick = { go(x[0]) }) } }
         item(key = "gym") { ListRow(cz("數學練習場", "Maths gym"), subtitle = cz("十六種題型，現場出題，附過程", "Sixteen kinds, made fresh, with steps"), icon = "calc", onClick = { go("gym") }) }
+        if (lines.isNotEmpty()) item(key = "lines") { MovieLines(vm) }
         if (talks.isNotEmpty()) { item(key = "th") { SectionHeader(cz("說過的話", "Things you said")) }; talks.sortedByDescending { it.at }.take(8).forEach { t -> item(key = t.id) { TalkRow(vm, t) } } }
     }
 }

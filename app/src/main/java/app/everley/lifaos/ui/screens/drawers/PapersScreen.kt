@@ -76,17 +76,17 @@ private fun Papers(scope: AppScope) {
     var open by remember { mutableStateOf("") }
     var edit by remember { mutableStateOf<RecordEntity?>(null) }
     fun fresh() = RecordEntity(TimeUtil.newId("pa"), Rec.PAPER, tag = kind.ifBlank { "證件" }, at = TimeUtil.nowIso())
-    app.everley.lifaos.ui.components.Thumb("放一份", "camera") { edit = fresh() }
+    if (all.isNotEmpty()) app.everley.lifaos.ui.components.Thumb("放一份", "camera") { edit = fresh() }
     ScreenList {
         if (!prefs.lockEnabled || !prefs.hasPin) item(key = "lock") {
             LifaCard(accent = p.star) {
                 Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("lock", null, size = 34.dp); Column(Modifier.weight(1f).padding(start = 12.dp)) { Text("還沒有上鎖", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("設一組 PIN，這裡和安全屋就會一起鎖起來。") } }
-                NookButton("去設定 PIN", { scope.open("sanctuary") }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "lock")
+                NookButton("去設定 PIN", { scope.open("sanctuary") }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "lock")
             }
         }
         if (all.isNotEmpty()) item { ChoiceChipRow(listOf(ChipOption("", "全部 ${all.size}")) + KINDS.map { it.first }.filter { k -> all.any { it.tag == k } }.map { k -> ChipOption(k, k, iconOf(k)) }, kind, { kind = it }) }
         val list = all.filter { kind.isBlank() || it.tag == kind }.sortedWith(compareBy({ Drawers.left(it, today)?.takeIf { n -> n >= 0 } ?: 99_999L }, { it.title }))
-        if (list.isEmpty()) item { EmptyState("護照、租約、保固卡。拍一張放進來，寫上哪天到期，前三十天會先告訴你。", icon = "passport", action = { NookButton("放第一份", { edit = fresh() }, icon = "camera") }) }
+        if (list.isEmpty()) item { EmptyState("護照、租約、保固卡。拍一張放進來，寫上哪天到期，前三十天會先告訴你。", icon = "passport", starter = "paper", action = { NookButton("放第一份", { edit = fresh() }, icon = "camera") }) }
         list.chunked(2).forEach { row ->
             item(key = row.first().id) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -83,7 +83,7 @@ fun AllyRow(vm: LifaViewModel, b: BossEntity) {
             if (b.unit == BossUnit.MINUTES) vm.exec { setTargetBoss(b.id) }
             vm.startStarter()
             LifaMessenger.banner("五分鐘，站著就算數。要停隨時可以停。", "起步鐘", "bolt")
-        }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "shield", cue = Cue.ALLY)
+        }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "shield", cue = Cue.ALLY)
     }
 }
 

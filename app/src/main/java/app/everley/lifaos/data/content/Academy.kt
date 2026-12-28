@@ -165,7 +165,8 @@ object Campus {
             e(d(12, 18), d(12, 19), "fest", "冬季舞會", "Winter Ball", "sparkle", "禮堂掛滿燈，霖蘅會在門口等你", "Lights in the hall; Rainne will be waiting at the door"),
             e(d(12, 21), LocalDate.of(year + 1, 1, 3), "off", "寒假", "Winter Break", "cup", "沒有課。想提早開始的話，先逛校園和圖書館", "No classes. Wander the campus or the library if you like"),
         )
-        if (year != 2027) return all
+        val week = app.everley.lifaos.data.repository.ThemeWeek.mondays(year).map { m -> e(m, m.plusDays(4), "fest", "專題週", "Theme Week", "leaf", "五科都在做同一隻生物，一天一小塊", "Five subjects build one creature, a little each day") }
+        if (year != 2027) return all + week
         // 這一年照考試往回排，考試和放假換成自己的
         return all.filter { !(it.kind == "exam" && it.from.monthValue < 9) && it.en !in setOf("Spring Break", "Commencement", "Arts & Science Fair", "Convocation Week") } + listOf(
             e(d(2, 5), d(2, 10), "off", "農曆新年", "Lunar New Year", "flower", "不上課。看煙火、吃年糕，書可以等", "No classes. Fireworks first, books later"),
@@ -183,7 +184,7 @@ object Campus {
             e(d(9, 1), d(9, 5), "fest", "早起練習", "Earlier Mornings", "sun", "每三天提早十五分鐘起床，睡覺也跟著提早", "Fifteen minutes earlier every three days, bedtime too"),
             e(d(9, 11), d(9, 11), "fest", "模擬考 第三次", "Mock Exam 3", "crown", "把鉛筆、水、外套都照正式的準備", "Pack exactly what you will take"),
             e(d(9, 25), d(9, 25), "fest", "模擬考 第四次", "Mock Exam 4", "crown", "最後一次。之後只複習，不學新的", "The last one. Review only after this"),
-        )
+        ) + week
     }
     fun around(d: LocalDate): List<Event> = events(d.year - 1) + events(d.year) + events(d.year + 1)
     fun today(d: LocalDate): Event? = around(d).firstOrNull { it.on(d) }

@@ -42,6 +42,7 @@ import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.ui.theme.Fredoka
 import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
+import app.everley.lifaos.data.repository.wetPlans
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -80,6 +81,7 @@ fun WeatherScreen(scope: AppScope) {
     val on = Online.on(c, Wire.WEATHER)
     val clock = rememberMinute()
     if (pick) PlaceSheet { pick = false }
+    val wet by produceState(emptyList<app.everley.lifaos.data.repository.WetPlan>(), s?.at) { value = scope.vm.repo.wetPlans(s) }
     ScreenList {
         if (!on) item { EmptyState("天氣的連網關著。打開才會去問今天的雲在哪裡。", icon = "cloud", action = { NookButton("打開", { Online.set(c, Wire.WEATHER, true); co.launch { SkyStore.refresh(c, true) } }, icon = "check") }) }
         item(key = "now") {
@@ -137,6 +139,7 @@ fun WeatherScreen(scope: AppScope) {
                 }
             }
         }
+        if (wet.isNotEmpty()) item(key = "wet") { LifaCard(accent = p.ice) { Text("下雨那天換室內版", style = MaterialTheme.typography.titleMedium, color = p.ink); wet.take(6).forEach { w -> Row(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(20.dp)).background(p.surface).padding(12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("umbrella", null, size = 28.dp); Column(Modifier.weight(1f).padding(start = 12.dp)) { Hint(wk(w.day) + "・" + w.title + "・${w.rain}%"); Text(w.instead, style = MaterialTheme.typography.bodyLarge, color = p.ink) } } }; Hint("只是建議，行程不會自己改。", Modifier.padding(top = 8.dp)) } }
         item(key = "src") {
             Hint("${ago(s.at)}・天氣資料來自 Open-Meteo.com（CC BY 4.0）")
         }

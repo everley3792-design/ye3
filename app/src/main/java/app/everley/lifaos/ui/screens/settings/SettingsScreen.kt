@@ -72,6 +72,8 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBack: () -> Unit) {
     if (sub == "sound") { SoundScreen(vm, open, onBack); return }
     if (sub == "storage") { StorageScreen(vm, onBack); return }
+    if (sub == "trash") { TrashScreen(vm, onBack); return }
+    if (sub == "try") { TryScreen(vm, open, onBack); return }
     if (sub == "links") { Column(Modifier.fillMaxSize()) { ScreenHeader("連接中心", "globe", onBack = onBack); LinksScreen(vm, open) }; return }
     var locks by remember { mutableStateOf(false) }; if (locks) app.everley.lifaos.ui.navigation.LockSheet(vm) { locks = false }
     var joins by remember { mutableStateOf(false) }; if (joins) JoinSheet { joins = false }
@@ -163,6 +165,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                     }
                     Hint("你自己寫的字、作品名和暱稱會照原文顯示。只想讓校園用英文，到學院的學生證打開 English Only。", Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp))
                     ToggleRow("低刺激模式", prefs.lowStim, { vm.setLowStim(it) }, subtitle = "顏色變柔和、按鈕變大，動畫、音效、震動先一起關掉", icon = "leaf")
+                    ToggleRow("季節佈置", app.everley.lifaos.ui.art.Dress.on(context), { app.everley.lifaos.ui.art.Dress.set(context, it) }, subtitle = "首頁和小屋掛一條應景的，現在是${app.everley.lifaos.ui.art.Dress.of(TimeUtil.today()).label}", icon = "sparkle")
                     ToggleRow("晚上自己變暗", app.everley.lifaos.ui.navigation.NavMemory.dim(context), { app.everley.lifaos.ui.navigation.NavMemory.setDim(context, it) }, subtitle = "十點以後畫面暗一點、暖一點，早上五點恢復", icon = "moon")
                     Text("字級", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -277,7 +280,9 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
                 }
             }
 
+            item(key = "try") { ListRow("請幫我試這幾個", subtitle = "要在你的手機上摸過才知道的，試完按好或怪怪的", icon = "check", onClick = { open("settings/try") }) }
             item { SectionHeader("備份") }
+            item(key = "trash") { ListRow("最近刪除", subtitle = "刪掉的留三十天，可以放回去", icon = "trash", onClick = { open("settings/trash") }) }
             item(key = "storage") { ListRow("儲存空間", subtitle = "什麼佔了多少、清掉用不到的、備份要不要連書一起", icon = "folder", onClick = { open("settings/storage") }) }
             item {
                 LifaCard(accent = if (sub == "backup") p.star else null) {
@@ -547,7 +552,7 @@ fun SettingsScreen(vm: LifaViewModel, sub: String, open: (String) -> Unit, onBac
 }
 
 @Composable
-private fun ConfirmDialog(title: String, body: String, ok: String, onDismiss: () -> Unit, onOk: () -> Unit) {
+internal fun ConfirmDialog(title: String, body: String, ok: String, onDismiss: () -> Unit, onOk: () -> Unit) {
     val p = LifaTheme.colors
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss, containerColor = p.paper,

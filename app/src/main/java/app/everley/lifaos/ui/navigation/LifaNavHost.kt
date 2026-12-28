@@ -188,7 +188,8 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
         app.everley.lifaos.audio.Soundscape.at(if (full) "tea" else currentHub ?: if (route.startsWith("settings")) "settings" else "home", if (currentHub != null) currentApp else "")
     }
 
-    CompositionLocalProvider(LocalAppColor provides appColor) {
+    val starter = remember(vm) { { id: String -> vm.starter(id); Unit } }
+    CompositionLocalProvider(LocalAppColor provides appColor, app.everley.lifaos.ui.components.LocalStarter provides starter) {
         val cfg = androidx.compose.ui.platform.LocalConfiguration.current
         val wide = cfg.screenWidthDp >= 640 && cfg.screenWidthDp > cfg.screenHeightDp
         Box(Modifier.fillMaxSize()) {
@@ -200,7 +201,8 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                             SideDock(vm, currentHub, inApp, homeBadges["vault"] ?: 0, homeBadges, onHub = { go(Routes.hub(it)) }, open = openApp, onBack = back, onRing = { ring = true }, onHome = goHome, onSay = { app.everley.lifaos.ui.screens.home.SayBox.open() })
                         }
                         Column(Modifier.weight(1f).fillMaxHeight().statusBarsPadding().navigationBarsPadding().nestedScroll(fold)) {
-                            if (!full && !wide) LifaTopBar(vm, modifier = Modifier.foldUp(fold, "top"), onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onSound = { openApp("settings/sound") }, onEscape = { openApp("escape") }, slim = inApp)
+                            // 上下分割的半個螢幕：錢包那一排先收起來，把位子讓給內容
+                            if (!full && !wide && !(inApp && cfg.screenHeightDp < 480)) LifaTopBar(vm, modifier = Modifier.foldUp(fold, "top"), onMe = { openApp("passport") }, onMeLong = { openApp("passport/avatar") }, onSound = { openApp("settings/sound") }, onEscape = { openApp("escape") }, slim = inApp)
                             NavHost(
                                 nav, startDestination = Routes.HOME, modifier = Modifier.weight(1f),
                                 enterTransition = { if (motionOn) fadeIn(tween(130)) + scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 520f), initialScale = 0.94f) else EnterTransition.None },
@@ -241,6 +243,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
                                     HubScreen(vm, hubId, tab, openApp, fold, onHome = goHome, onBack = back, onSeek = { seek = true }, onShown = { currentApp = it })
                                 }
                             }
+                            app.everley.lifaos.ui.screens.settings.TryPill(vm)
                             if (!full) TodayPill(hidden = !inApp || currentApp == "today") { openApp("today") }
                             if (!full) TimerMiniPill(vm, hidden = currentHub != null && currentApp == "timers", onOpen = { openApp("timers") })
                             if (!full && !wide) GuideBar(
@@ -396,7 +399,7 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
                 }
             }
         }
-        ThumbHost(Modifier.align(Alignment.BottomEnd), small = fold.away)
+        ThumbHost(Modifier.align(Alignment.BottomEnd), small = fold.away || androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480)
         }
     }
 }

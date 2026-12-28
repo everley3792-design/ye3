@@ -47,7 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.everley.lifaos.ui.theme.LifaTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** 五秒內可以反悔：刪掉、蓋章、改天之後，下面停一條小紙條。一次只留最新的那一件。 */
+/** 十秒內可以反悔：刪掉、蓋章、改天之後，下面停一條小紙條。一次只留最新的那一件。 */
 object Undo {
     class Offer(val text: String, val icon: String, /** 記到哪裡了 */ val where: String = "", /** 點「看看」去哪一頁 */ val route: String = "", val back: (() -> Unit)? = null)
 
@@ -58,9 +58,9 @@ object Undo {
     fun close() { now.value = null }
 }
 
-private const val STAY = 5000
+private const val STAY = 10_000
 
-/** 那條小紙條：左邊寫做了什麼，右邊的圈圈倒數五秒，點了就回到剛剛。 */
+/** 那條小紙條：左邊寫做了什麼，右邊的圈圈倒數十秒，點了就回到剛剛。 */
 @Composable
 fun UndoHost(modifier: Modifier = Modifier, open: (String) -> Unit = {}) {
     val offer by Undo.now.collectAsStateWithLifecycle()
@@ -74,7 +74,7 @@ fun UndoHost(modifier: Modifier = Modifier, open: (String) -> Unit = {}) {
         val ms = if (android.os.Build.VERSION.SDK_INT >= 29) runCatching { (ctx.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as AccessibilityManager).getRecommendedTimeoutMillis(STAY, AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT) }.getOrDefault(STAY) else STAY
         val t = android.os.SystemClock.uptimeMillis()
         left.snapTo(1f)
-        // 動畫被關掉的手機也要停滿五秒，所以用時鐘數
+        // 動畫被關掉的手機也要停滿十秒，所以用時鐘數
         while (true) {
             val k = 1f - (android.os.SystemClock.uptimeMillis() - t) / ms.toFloat()
             if (k <= 0f) break
@@ -93,7 +93,7 @@ fun UndoHost(modifier: Modifier = Modifier, open: (String) -> Unit = {}) {
                 .semantics { liveRegion = LiveRegionMode.Polite }.padding(start = 14.dp, end = 5.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LifaIcon(o.icon, null, size = 24.dp, tint = if (o.icon == "check") p.star else p.ink)
+            LifaIcon(o.icon, null, size = 24.dp, tint = if (o.icon == "check") p.star else p.surface)
             Spacer(Modifier.width(9.dp))
             androidx.compose.foundation.layout.Column(Modifier.weight(1f, fill = false)) {
                 Text(o.text, style = MaterialTheme.typography.labelLarge, color = p.surface, maxLines = 1, overflow = TextOverflow.Ellipsis)

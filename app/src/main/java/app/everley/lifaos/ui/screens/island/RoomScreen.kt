@@ -240,6 +240,7 @@ private fun RoomStage(
             if (night) drawRect(Color(0xFF1B2050).copy(alpha = 0.30f))
         }
         if (window) BigWindow(weather, season, hexColor(wall.accent).let { androidx.compose.ui.graphics.lerp(it, Color.White, 0.25f) }, Modifier.offset { IntOffset((w * 0.25f).roundToInt(), (h * 0.07f).roundToInt()) }.size(with(density) { (w * 0.50f).toDp() }, with(density) { (h * 0.40f).toDp() }))
+        if (app.everley.lifaos.ui.art.Dress.on(androidx.compose.ui.platform.LocalContext.current)) app.everley.lifaos.ui.art.Garland(Modifier.fillMaxWidth().height(with(density) { (h * 0.13f).toDp() }), n = 11, night = night)
         stuck.sortedBy { it.z }.forEach { it0 -> key(it0.id) { Piece(it0, 0.15f, 1f, w, h, edit, sel == it0.id, onSelect, onMove) { StickerArt(it0.defId.removePrefix("stk:"), with(density) { (w * 0.15f).toDp() }) } } }
         // 牆上的先畫，地毯墊底，其餘越靠前面越後畫；晚上燈最後畫，看起來就在發光
         val order = placed.sortedWith(compareBy<RoomItemEntity> { i -> val d = RoomCatalog.item(i.defId); when { d?.id == "rm_rug" -> 0; d?.cat == "牆面" -> 1; else -> 2 } }.thenBy { it.y }.thenBy { it.z })

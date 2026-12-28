@@ -111,6 +111,12 @@ fun CrudSheet(
     onDelete: (() -> Unit)? = null,
     /** 滑掉的時候要不要留草稿；PIN 這種不該留在手機裡的就不留 */
     keep: Boolean = true,
+    /** 記得上次填的：哪幾格。新增的時候自動帶進來，可以一鍵不要 */
+    recall: Set<String> = emptySet(),
+    /** 這張表單叫什麼（記上次填的用）；不寫就用標題 */
+    form: String = title,
+    /** 要不要把上次填的帶進來；預設只有新增的時候 */
+    fill: Boolean = isNew,
 ) {
     val p = LifaTheme.colors
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -119,7 +125,10 @@ fun CrudSheet(
     val left = remember { if (!keep) emptyMap<String, Any?>() else Drafts.get(draft).filterKeys { k -> fields.any { it.key == k } } }
     var again by remember { mutableStateOf(left.isNotEmpty()) }
     var round by remember { mutableIntStateOf(0) }
-    val values = remember { mutableStateMapOf<String, Any?>().apply { putAll(initial); putAll(left) } }
+    // 上次填的：只補還沒有內容、或只是預設值的那幾格
+    val last = remember { if (!fill || recall.isEmpty()) emptyMap() else FormMemory.get(form).filter { (k, v) -> k in recall && !FormMemory.blank(v) && !Drafts.same(v, initial[k]) && fields.any { it.key == k } } }
+    var brought by remember { mutableStateOf(last.keys - left.keys) }
+    val values = remember { mutableStateMapOf<String, Any?>().apply { putAll(initial); putAll(last); putAll(left) } }
     var all by remember { mutableStateOf(fields.size <= 6) }
     var error by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -150,6 +159,11 @@ fun CrudSheet(
             }
             if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 10.dp))
             if (again) DraftNote(if (isNew) "重新寫" else "回到原本的", Modifier.padding(top = 12.dp)) { Drafts.clear(draft); values.clear(); values.putAll(initial); again = false; round++ }
+            if (brought.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(p.mix(p.leaf, 0.2f)).padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                LifaIcon("refresh", null, size = 20.dp)
+                Text("照上次的填好了：" + fields.filter { it.key in brought }.joinToString("、") { it.label.substringBefore('（').substringBefore('，') }, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+                NookButton("不要", { brought.forEach { values[it] = initial[it] }; brought = emptySet(); round++ }, kind = ButtonKind.GHOST, small = true)
+            }
             var hidden = 0
             // 紙片是白底：選項要有自己的底色，才看得出來可以點
             androidx.compose.runtime.CompositionLocalProvider(LocalOnWhite provides true) {
@@ -157,11 +171,11 @@ fun CrudSheet(
                     fields.forEachIndexed { i, f ->
                         // 欄位多的表單：先露前四個和必填、已經有內容的，其他按一下再打開
                         val has = when (val x = values[f.key]) { null, "", false -> false; is Number -> x.toDouble() != 0.0 && !isNew; is Collection<*> -> x.isNotEmpty(); is String -> !isNew && f !is FieldSpec.Pick && f !is FieldSpec.ColorPick; else -> !isNew }
-                        if (!all && i > 3 && (f as? FieldSpec.Text)?.required != true && !has) { hidden++; return@forEachIndexed }
+                        if (!all && i > 3 && f.key !in brought && (f as? FieldSpec.Text)?.required != true && !has) { hidden++; return@forEachIndexed }
                         Spacer(Modifier.size(14.dp))
                         FieldEditor(f, values[f.key]) { v ->
                             values[f.key] = v; error = null
-                            if (keep) Drafts.put(draft, values.filter { (k, x) -> !Drafts.same(x, initial[k]) })
+                            if (keep) Drafts.put(draft, values.filter { (k, x) -> !Drafts.same(x, if (k in brought) last[k] else initial[k]) })
                         }
                     }
                 }
@@ -179,7 +193,7 @@ fun CrudSheet(
                 val missing = fields.filterIsInstance<FieldSpec.Text>().firstOrNull { it.required && values.str(it.key).isBlank() }
                 if (missing != null) { SoundFx.play(Cue.NOPE); error = "「${missing.label}」還空著，填一點點就好。"; return@NookButton }
                 val msg = onSave(values.toMap())
-                if (msg == null) { Drafts.clear(draft); onDismiss() } else { SoundFx.play(Cue.NOPE); error = msg }
+                if (msg == null) { if (recall.isNotEmpty()) FormMemory.put(form, values.filterKeys { it in recall }); Drafts.clear(draft); onDismiss() } else { SoundFx.play(Cue.NOPE); error = msg }
             }, modifier = Modifier.fillMaxWidth(), icon = "check", big = true, cue = Cue.SAVE)
             if (onDelete != null) {
                 Spacer(Modifier.size(10.dp))

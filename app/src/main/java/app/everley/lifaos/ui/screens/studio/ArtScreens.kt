@@ -116,9 +116,9 @@ fun ArtScreen(scope: AppScope) {
     }
     var q by rememberSaveable { mutableStateOf("") }; val ocn = vm.rows("ocs") { it.ocDao().observeAll() }.associate { it.id to it.name }
     val shown = works.filter { (kind == "all" || kind == "fav" && it.fav || it.tag == kind) && (q.isBlank() || q.trim().lowercase() in (it.title + it.body + it.tag + it.d("labels") + ocn[it.d("oc")].orEmpty()).lowercase()) }.let { l -> if (kind == "fav") l.sortedWith(compareBy<RecordEntity> { it.d("ford").toIntOrNull() ?: 999 }.thenByDescending { it.at }) else l }
-    app.everley.lifaos.ui.components.Thumb("放作品", "image") { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    if (works.isNotEmpty()) app.everley.lifaos.ui.components.Thumb("放作品", "image") { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     ScreenList {
-        item { NookButton("放一張作品進來", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "image", big = true) }
+        if (works.isEmpty()) item { NookButton("放一張作品進來", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "image", big = true) }
         item { ChoiceChipRow(listOf(ChipOption("all", "全部", count = works.size), ChipOption("fav", "作品集", "star", works.count { it.fav })) + ART_KINDS.map { k -> ChipOption(k, k, count = works.count { it.tag == k }) }, kind, { kind = it }) }
         if (works.size > 6) item(key = "q") { app.everley.lifaos.ui.screens.tea.TeaField(q, { q = it }, "找名字、標籤、OC", Modifier.fillMaxWidth()) }
         if (kind == "fav" && shown.size > 1 && q.isBlank()) { item(key = "folio") { app.everley.lifaos.ui.components.DragGrid(shown, { it.id }, { l -> vm.exec { l.forEachIndexed { i, w -> save(w.with("ford" to "$i")) } } }, columns = 3, gap = 8.dp) { w, _ -> Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).clickable { open = w.id }) { Pic(w.images.firstOrNull().orEmpty(), Modifier.fillMaxSize(), edge = 480, description = w.title) } } }; item(key = "foliohint") { Hint("按住拖著排，作品集頁會照這個順序。") } } else

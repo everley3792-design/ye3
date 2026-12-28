@@ -115,7 +115,7 @@ private fun PlaceTab(scope: AppScope, tabs: @Composable () -> Unit) {
             }
         }
         if (tags.isNotEmpty()) item { ChoiceChipRow(listOf(ChipOption("", "全部")) + tags.map { ChipOption(it, it) }, tag, { tag = it }) }
-        if (list.isEmpty()) item { EmptyState("這裡還沒有地方。", icon = "pin") }
+        if (list.isEmpty()) item { EmptyState("這裡還沒有地方。", icon = "pin", starter = "place") }
         list.forEach { r ->
             item(key = r.id) {
                 val n = r.d("times").toIntOrNull() ?: 0
@@ -148,7 +148,7 @@ private fun PlaceTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 FieldSpec.Text("title", "叫什麼", required = true), FieldSpec.Text("addr", "在哪裡"), FieldSpec.Text("hours", "什麼時候開", hint = "寫到「週一休館」的話，週一會先提醒"), FieldSpec.Text("tel", "電話"),
                 FieldSpec.Text("tags", "有什麼", hint = "用頓號分開，例如：不用錢、有冷氣、人少"), FieldSpec.Text("body", "想記的事", multiline = true), FieldSpec.Picture("img", "照片", round = false), FieldSpec.Toggle("fav", "排在最前面"),
             ),
-            mapOf("title" to r.title, "addr" to r.d("addr"), "hours" to r.d("hours"), "tel" to r.d("tel"), "tags" to r.d("tags"), "body" to r.body, "img" to r.images.firstOrNull().orEmpty(), "fav" to r.fav), onDismiss = { edit = null }, icon = "pin", isNew = isNew,
+            mapOf("title" to r.title, "addr" to r.d("addr"), "hours" to r.d("hours"), "tel" to r.d("tel"), "tags" to r.d("tags"), "body" to r.body, "img" to r.images.firstOrNull().orEmpty(), "fav" to r.fav), onDismiss = { edit = null }, icon = "pin", isNew = isNew, form = "place", recall = setOf("tags"),
             onSave = { v ->
                 val same = v.str("hours") == r.d("hours")
                 vm.save(r.copy(title = v.str("title").trim(), body = v.str("body").trim(), images = listOf(v.str("img")).filter { it.isNotBlank() }, fav = v.bool("fav")).with("addr" to v.str("addr").trim(), "hours" to v.str("hours").trim(), "tel" to v.str("tel").trim(), "tags" to v.str("tags").trim(), "checked" to if (same) r.d("checked") else "")); null

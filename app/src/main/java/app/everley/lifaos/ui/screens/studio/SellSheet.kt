@@ -60,7 +60,7 @@ internal fun DesignSheet(vm: LifaViewModel, d: RecordEntity, onSold: (RecordEnti
             FieldSpec.Text("idea", "意念", placeholder = "幻絨才有，空著就不寫"), FieldSpec.Text("body", "筆記", multiline = true), FieldSpec.Text("dex", "圖鑑連結"), FieldSpec.Number("hours", "畫了幾小時", decimals = 1, max = 999.0), FieldSpec.Text("buyer", "買家"), FieldSpec.Pick("pay", "付款方式", PAYS.map { Option(it, it) }),
         ),
         mapOf("pic" to d.images.firstOrNull().orEmpty(), "sp" to k.key, "no" to d.d("no"), "title" to d.title, "state" to d.state, "way" to d.d("way").ifBlank { "sale" }, "price" to d.num2, "cap" to (d.d("cap").toDoubleOrNull() ?: 0.0), "idea" to d.d("idea"), "body" to d.body, "dex" to d.d("dex"), "hours" to d.num, "buyer" to d.d("buyer"), "pay" to d.d("pay").ifBlank { "轉帳" }),
-        onDismiss = onClose, icon = "palette", isNew = false, note = if (fresh) "先填種類、名字和價格就能用，其他想到再補。" else "",
+        onDismiss = onClose, icon = "palette", isNew = false, form = "design", fill = fresh, recall = setOf("sp", "way", "price", "cap", "pay"), note = if (fresh) "先填種類、名字和價格就能用，其他想到再補。" else "",
         onSave = { v ->
             val sold = v.str("state") == "賣出"; val was = d.state == "賣出"
             val x = d.copy(images = listOf(v.str("pic")).filter { it.isNotBlank() }, title = v.str("title").trim(), state = v.str("state").ifBlank { "想法" }.let { if (sold && !was) "上架" else it }, num2 = v.num("price"), num = v.num("hours"), body = v.str("body").trim())

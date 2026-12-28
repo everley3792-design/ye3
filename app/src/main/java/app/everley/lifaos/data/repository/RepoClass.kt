@@ -49,7 +49,7 @@ suspend fun LifaRepository.classStep(d: LocalDate, slot: Int, course: String, le
 /** 下課：出場券、筆記、出席、這一課的進度一次寫好 */
 suspend fun LifaRepository.classEnd(d: LocalDate, slot: Int, course: String, lesson: String, share: Float, note: String): Gain? {
     val dao = db.recordDao(); val now = TimeUtil.nowIso(); classStep(d, slot, course, lesson, "step" to "5"); dao.getById(classId(d, slot))?.let { dao.upsert(it.copy(state = "done", num = share.toDouble(), body = note.trim(), updatedAt = now)) }
-    val id = "aca_${d}_$slot"; if (slot < Campus.MAX && dao.getById(id) == null) dao.upsert(RecordEntity(id, Ac.ATTEND, Academy.lesson(lesson)?.zh.orEmpty(), refId = course, tag = course, state = "done", at = now, updatedAt = now)); return lessonDone(lesson, share, note)
+    val id = "aca_${d}_$slot"; if (slot < Campus.MAX && dao.getById(id) == null) dao.upsert(RecordEntity(id, Ac.ATTEND, Academy.lesson(lesson)?.zh.orEmpty(), refId = course, tag = course, state = "done", at = now, updatedAt = now)); classAsk(d, lesson); return lessonDone(lesson, share, note)
 }
 
 /** 聯絡簿：三行，學姊回一句。明天第一件會變成明天的小事。 */

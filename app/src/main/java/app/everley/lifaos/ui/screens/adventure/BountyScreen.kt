@@ -222,7 +222,7 @@ private fun BountyEditor(vm: LifaViewModel, b: BountyEntity?, board: Boolean, on
             "title" to base.title, "client" to base.client, "kind" to base.kind, "platform" to base.platform, "priceTwd" to base.priceTwd, "depositTwd" to base.depositTwd, "due" to base.due,
             "accountId" to base.accountId, "rewardBells" to base.rewardBells, "rewardTickets" to base.rewardTickets, "rewardSeals" to base.rewardSeals, "depositPaid" to base.depositPaid, "note" to base.note,
         ),
-        onDismiss = onClose, icon = "pin", isNew = b == null,
+        onDismiss = onClose, icon = "pin", isNew = b == null, form = if (board) "bounty_board" else "bounty", recall = setOf("kind", "platform", "priceTwd", "depositTwd", "accountId", "rewardBells", "rewardTickets", "rewardSeals"),
         onSave = { v ->
             vm.save(
                 base.copy(

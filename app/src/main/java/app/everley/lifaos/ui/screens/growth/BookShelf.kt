@@ -100,7 +100,7 @@ private fun Cover(b: BookEntity, modifier: Modifier = Modifier, x: RecordEntity?
         x?.images?.firstOrNull()?.let { app.everley.lifaos.ui.components.Pic(it, Modifier.fillMaxSize(), edge = 480, description = b.title) }
         if (x?.images.isNullOrEmpty()) Column(Modifier.padding(start = 18.dp, end = 9.dp, top = 12.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xE6FFFBEC)).padding(9.dp)) {
             Text(b.title, style = MaterialTheme.typography.titleSmall, color = INK, maxLines = 4, overflow = TextOverflow.Ellipsis)
-            if (b.author.isNotBlank()) Text(b.author, style = MaterialTheme.typography.labelSmall, color = INK.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+            if (b.author.isNotBlank() && !(b.title.length > 9 && with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelSmall.fontSize.toDp() } > 13.dp)) Text(b.author, style = MaterialTheme.typography.labelSmall, color = INK.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         }
         if (b.status == "done") SealArt(54.dp, Modifier.align(Alignment.BottomEnd).padding(6.dp).graphicsLayer { rotationZ = -12f })
     }
@@ -145,7 +145,7 @@ fun BooksScreen(scope: AppScope) {
                 }
             }
         }
-        item(key = "take") { NookButton("匯入書（EPUB、PDF、TXT、漫畫 CBZ）", { take() }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "download", big = true) }
+        item(key = "take") { NookButton("匯入書（EPUB、PDF、TXT、CBZ）", { take() }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "download") }
         item(key = "bh") { SectionHeader("書架 ${books.size}") { IconCircleButton(if (rowsOn) "grid" else "list", if (rowsOn) "用封面排" else "用清單排", { rowsOn = !rowsOn; bc.getSharedPreferences("lifa_cal", 0).edit().putBoolean("shelf_rows", rowsOn).apply() }, size = 42.dp) } }
         val tagAll = books.flatMap { tagsOf(it.id) }.groupingBy { it }.eachCount(); if (tagAll.isNotEmpty()) item(key = "tags") { app.everley.lifaos.ui.components.ChoiceChipRow(listOf(app.everley.lifaos.ui.components.ChipOption("", "不分標籤")) + tagAll.entries.sortedByDescending { it.value }.map { app.everley.lifaos.ui.components.ChipOption(it.key, it.key, "tag", it.value) }, tag, { tag = it }) }
         val shelves = xs.values.map { it.d("shelf") }.filter { it.isNotBlank() }.distinct().sorted(); if (shelves.isNotEmpty()) item(key = "shelves") { app.everley.lifaos.ui.components.ChoiceChipRow(listOf(app.everley.lifaos.ui.components.ChipOption("", "全部")) + shelves.map { app.everley.lifaos.ui.components.ChipOption(it, it, "folder") }, shelf, { shelf = it }) }

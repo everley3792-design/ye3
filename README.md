@@ -18,6 +18,12 @@
 **備用下載**：Actions 頁面每次執行也會附一個未壓縮的 `app-release.apk`（保留 30 天）。從 7.3.0 起發布的是 R8 縮減過的正式版，同一把金鑰簽章，可以直接覆蓋舊版。
 **SDK**：Compose BOM 2026.12 與 Navigation 2.10 需要 `compileSdk 37`，workflow 會自動安裝 `platforms;android-37.0`；`targetSdk` 維持 36。
 
+## 19.3：打磨
+- 刪掉的東西有十秒可以復原，之後三十天都在「最近刪除」。
+- 表單記得上次填的價格、尺寸和授權；空白頁可以先放一份範例來改。
+- 眼睛圖書館、今日一頁、專題週、看片台詞練口說、下雨天的室內版、跟著日子換的季節佈置。
+- 大字體、半螢幕和色弱都檢查過一輪；設定裡有「請幫我試這幾個」。
+
 ## 19.2：閱讀、字典、大百科
 - 完整離線字典：英翻中 77 萬筆、中翻英 12 萬筆，不用網路。
 - 讀書可以雙語對照、調朗讀速度、先看這章的生字、讀完做三題；PDF 能選字；漫畫能一格一格看。
@@ -139,7 +145,7 @@
 | Kotlin（KGP） | **2.4.10**（見下方說明） |
 | KSP | 2.3.4（Room 2.8.5） |
 | Compose BOM | 2026.12.00（Material 3 1.5.0） |
-| compileSdk／targetSdk／minSdk | 37／36／24（versionName 19.2.0，資料庫版本 7） |
+| compileSdk／targetSdk／minSdk | 37／36／24（versionName 19.3.0，資料庫版本 7） |
 | Navigation | 2.10.2（型別安全路由） |
 | DataStore／WorkManager／Biometric | 1.3.0／2.12.0／1.4.0 |
 | kotlinx-serialization-json | 1.13.0 |

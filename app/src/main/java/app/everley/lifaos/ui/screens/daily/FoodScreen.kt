@@ -302,7 +302,7 @@ private fun FridgeTab(scope: AppScope, tabs: @Composable () -> Unit, onDraw: () 
         val isNew = list.none { it.id == f.id }
         CrudSheet(
             if (isNew) "放一樣進冰箱" else "編輯${f.title}", listOf(FieldSpec.Text("title", "是什麼", required = true), FieldSpec.Date("until", "什麼時候到期"), FieldSpec.Pick("tag", "放在哪裡", listOf("冷藏", "冷凍", "常溫").map { Option(it, it) }), FieldSpec.Picture("img", "照片", round = false)),
-            mapOf("title" to f.title, "until" to f.until.take(10), "tag" to f.tag, "img" to f.images.firstOrNull().orEmpty()), onDismiss = { edit = null }, icon = "fridge", isNew = isNew,
+            mapOf("title" to f.title, "until" to f.until.take(10), "tag" to f.tag, "img" to f.images.firstOrNull().orEmpty()), onDismiss = { edit = null }, icon = "fridge", isNew = isNew, form = "fridge", recall = setOf("tag"),
             onSave = { v -> vm.save(f.copy(title = v.str("title").trim(), until = v.str("until"), tag = v.str("tag"), images = listOf(v.str("img")).filter { it.isNotBlank() }).with("guess" to "")); null }, onDelete = if (isNew) null else ({ vm.delete(f) }),
         )
     }
@@ -342,7 +342,7 @@ private fun MenuTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 FieldSpec.Pick("eff", "要多少力氣", listOf(Option("1", "不太用動"), Option("2", "動一下"), Option("3", "有力氣再做"))), FieldSpec.Text("need", "要用到的東西", hint = "用頓號分開，例如：泡麵、蛋"), FieldSpec.Text("body", "一句提醒"),
                 FieldSpec.Toggle("fav", "愛吃的，比較常抽到"), FieldSpec.Toggle("off", "先不要抽到"),
             ),
-            mapOf("title" to d.title, "tag" to d.tag, "num" to d.num, "eff" to "${d.num2.toInt().coerceIn(1, 3)}", "need" to d.d("need"), "body" to d.body, "fav" to d.fav, "off" to (d.state == "off")), onDismiss = { edit = null }, icon = "rice", isNew = isNew,
+            mapOf("title" to d.title, "tag" to d.tag, "num" to d.num, "eff" to "${d.num2.toInt().coerceIn(1, 3)}", "need" to d.d("need"), "body" to d.body, "fav" to d.fav, "off" to (d.state == "off")), onDismiss = { edit = null }, icon = "rice", isNew = isNew, form = "dish", recall = setOf("num", "eff"),
             onSave = { v -> vm.save(d.copy(title = v.str("title").trim(), tag = v.str("tag"), num = v.num("num"), num2 = v.str("eff").toDoubleOrNull() ?: 1.0, body = v.str("body").trim(), fav = v.bool("fav"), state = if (v.bool("off")) "off" else "").with("need" to v.str("need").trim())); null },
             onDelete = if (isNew) null else ({ vm.delete(d) }),
         )

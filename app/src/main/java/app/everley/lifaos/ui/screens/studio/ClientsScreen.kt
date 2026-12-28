@@ -61,7 +61,7 @@ fun ClientsScreen(scope: AppScope) {
     val l = all.filter { q.isBlank() || q.trim().lowercase() in (it.name + it.card?.body.orEmpty() + it.card?.d("where").orEmpty()).lowercase() }
     ScreenList {
         item(key = "q") { TeaField(q, { q = it }, "找客戶、喜好、平台", Modifier.fillMaxWidth()) }
-        if (l.isEmpty()) item(key = "none") { EmptyState(if (q.isBlank()) "委託寫上委託人，這裡就會自己長出名片。" else "沒有找到。", icon = "person", action = { NookButton("先寫一位", { edit = RecordEntity(TimeUtil.newId("cl"), "client", at = TimeUtil.nowIso()) }, kind = ButtonKind.SOFT, icon = "plus") }) }
+        if (l.isEmpty()) item(key = "none") { EmptyState(if (q.isBlank()) "委託寫上委託人，這裡就會自己長出名片。" else "沒有找到。", icon = "person", starter = "client", action = { NookButton("先寫一位", { edit = RecordEntity(TimeUtil.newId("cl"), "client", at = TimeUtil.nowIso()) }, kind = ButtonKind.SOFT, icon = "plus") }) }
         l.forEach { c ->
             item(key = "c_" + c.name) {
                 val on = open == c.name; val k = c.card
@@ -88,7 +88,7 @@ fun ClientsScreen(scope: AppScope) {
     edit?.let { c -> val new = cards.none { it.id == c.id }
         CrudSheet(if (new) "客戶名片" else "編輯名片", listOf(FieldSpec.Text("title", "怎麼稱呼", required = true), FieldSpec.Text("where", "從哪裡來", placeholder = "賣貨便、duidui、Instagram……"), FieldSpec.Text("contact", "聯絡方式"), FieldSpec.Text("pay", "怎麼付款"), FieldSpec.Text("body", "喜歡什麼", multiline = true, placeholder = "顏色、題材、之前說過的話"), FieldSpec.Text("care", "要注意的", multiline = true, placeholder = "例如：回覆比較慢、要先給草稿"), FieldSpec.Toggle("fav", "常合作")),
             mapOf("title" to c.title, "where" to c.d("where"), "contact" to c.d("contact"), "pay" to c.d("pay"), "body" to c.body, "care" to c.d("care"), "fav" to c.fav), { edit = null },
-            { v -> val n = v.str("title").trim(); if (cards.any { it.id != c.id && it.title.equals(n, true) }) "已經有這位了" else { if (!new && c.title != n) jobs.filter { it.client.trim().equals(c.title, true) }.forEach { b -> vm.save(b.copy(client = n)) }; vm.save(c.copy(title = n, body = v.str("body"), fav = v.bool("fav"), updatedAt = TimeUtil.nowIso()).with("where" to v.str("where"), "contact" to v.str("contact"), "pay" to v.str("pay"), "care" to v.str("care"))); null } }, icon = "person", isNew = new, onDelete = if (new) null else ({ vm.delete(c) })) }
+            { v -> val n = v.str("title").trim(); if (cards.any { it.id != c.id && it.title.equals(n, true) }) "已經有這位了" else { if (!new && c.title != n) jobs.filter { it.client.trim().equals(c.title, true) }.forEach { b -> vm.save(b.copy(client = n)) }; vm.save(c.copy(title = n, body = v.str("body"), fav = v.bool("fav"), updatedAt = TimeUtil.nowIso()).with("where" to v.str("where"), "contact" to v.str("contact"), "pay" to v.str("pay"), "care" to v.str("care"))); null } }, icon = "person", form = "client", recall = setOf("where", "pay"), isNew = new, onDelete = if (new) null else ({ vm.delete(c) })) }
 }
 
 /** 收入：從結案的委託和賣出的設計算，不用另外記。 */

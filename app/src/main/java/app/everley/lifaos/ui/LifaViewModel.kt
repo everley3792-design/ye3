@@ -400,7 +400,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun undoQuest(id: String) = launch { repo.undoQuest(id); SoundFx.play(Cue.UNDO) }
 
-    /** 在「今天」打勾，再點一次是取消；五秒內可以復原。任務走原本的蓋章。 */
+    /** 在「今天」打勾，再點一次是取消；十秒內可以復原。任務走原本的蓋章。 */
     fun tickDay(i: DayItem) {
         if (i.kind == DayKind.QUEST && !i.done) { completeQuest(i.ref); return }
         SoundFx.play(when { i.done -> Cue.UNCHECK; i.kind == DayKind.CHORES -> Cue.KIBBLE; i.kind == DayKind.MED -> Cue.PILL; else -> Cue.CHECK })
@@ -427,7 +427,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             LifaMessenger.ask("「${quest.title}」的小步驟都勾完了！要把整個任務蓋上完成章嗎？", listOf("蓋章！", "再等等"), who = "任務公會") { k -> if (k == 0) completeQuest(q) }
     }
     fun setEnergy(m: EnergyMode) = launch { repo.setEnergy(m); repo.logEnergy(m); SoundFx.play(Cue.BATTERY) }
-    /** 一句話放好：有聲音、五秒內可以復原；有時間的順便把鬧鈴排好。 */
+    /** 一句話放好：有聲音、十秒內可以復原；有時間的順便把鬧鈴排好。 */
     fun say(s: app.everley.lifaos.util.Said) = say(listOf(s))
     fun say(l: List<app.everley.lifaos.util.Said>) = launch {
         if (l.isEmpty()) return@launch
@@ -440,7 +440,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun samples(): Samples = repo.samples()
-    /** 範例問過了：不要的收走，五秒內可以拿回來。 */
+    /** 範例問過了：不要的收走，十秒內可以拿回來。 */
     fun samplesDone(drop: Set<String>, quiet: Boolean = false) = launch {
         val (_, t) = repo.undoable { this.samplesDone(drop) }
         if (!quiet && drop.isNotEmpty()) { SoundFx.play(Cue.BROOM); offerUndo("收走了 ${drop.size} 件範例", "basket", t) }
@@ -454,13 +454,24 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         refreshAfterChange()
     }
 
-    /** 做一件事，五秒內可以復原；聲音由呼叫的人先放。 */
+    /** 一次丟掉好幾筆（整塊板子、整間聊天室）：能復原，也會留在「最近刪除」。 */
+    fun bin(name: String, text: String = "丟掉了「${name.take(14)}」", block: suspend LifaRepository.() -> Unit) = launch { val t = repo.bin(name, block); SoundFx.play(Cue.DELETE); offerUndo(text, "x", t); refreshAfterChange() }
+    fun unbin(i: app.everley.lifaos.data.local.Trash.Item) = launch {
+        val ok = runCatching { repo.unbin(i) }.getOrDefault(false); if (ok) SoundFx.play(Cue.UNDO)
+        LifaMessenger.banner(if (ok) "放回原本的地方了" else "這一筆放不回去，它的格式和現在的版本不一樣", i.name.ifBlank { "最近刪除" }, if (ok) "check" else "x")
+        runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }; refreshAfterChange()
+    }
+
+    /** 做一件事，十秒內可以復原；聲音由呼叫的人先放。 */
     fun undoable(text: String, icon: String = "check", block: suspend LifaRepository.() -> Unit) = launch {
         val (_, t) = repo.undoable { block() }
         offerUndo(text, icon, t); refreshAfterChange()
     }
 
-    /** 放進一筆新的東西，五秒內可以拿回來。 */
+    /** 空白頁：放一份範例進來改 */
+    fun starter(id: String) = launch { val l = app.everley.lifaos.ui.components.Starter.of(id); if (l.isEmpty()) return@launch; val (_, t) = repo.undoable { l.forEach { save(it) } }; SoundFx.play(Cue.SAVE); offerUndo("放了一份範例，點它就能改成你的", "copy", t); refreshAfterChange() }
+
+    /** 放進一筆新的東西，十秒內可以拿回來。 */
     fun put(item: Any, text: String, icon: String = "check") = launch {
         val (_, t) = repo.undoable { save(item) }
         alarms(item); SoundFx.play(Cue.SAVE); offerUndo(text, icon, t)
@@ -602,20 +613,20 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(item: Any) {
         launch {
             val name = repo.nameOf(item)
-            val (_, t) = repo.undoable { delete(item) }
+            val t = repo.bin(name) { delete(item) }
             alarms(item); SoundFx.play(Cue.DELETE)
             offerUndo(if (name.isBlank()) "丟掉了" else "丟掉了「${name.take(14)}」", "x", t)
         }
     }
 
-    /** 在下面停五秒「復原」。號碼是 0 就代表這次不能反悔，什麼都不顯示。 */
+    /** 在下面停十秒「復原」。號碼是 0 就代表這次不能反悔，什麼都不顯示。 */
     fun offerUndo(text: String, icon: String, token: Int) { if (token != 0) Undo.offer(text, icon) { undoNow(token) } }
     private fun undoNow(token: Int) = launch {
         if (repo.undo(token)) { SoundFx.play(Cue.UNDO); runCatching { app.everley.lifaos.worker.Reminders.reschedule(ctx) }; LifaWidgets.refreshAll(ctx) }
         else LifaMessenger.banner("中間又做了別的事，這一件回不去了", "復原", "refresh")
     }
 
-    /** 跑一個會給獎勵、而且五秒內可以反悔的動作。 */
+    /** 跑一個會給獎勵、而且十秒內可以反悔的動作。 */
     fun actUndo(who: String, icon: String = "check", text: String = who, block: suspend LifaRepository.() -> Gain?) {
         launch {
             val (g, t) = repo.undoable { block() }

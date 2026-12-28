@@ -41,6 +41,12 @@ class Phone(val out: File) {
     private fun roots(v: View, o: MutableList<RootForTest>) { if (v is RootForTest) o += v; if (v is ViewGroup) for (i in 0 until v.childCount) roots(v.getChildAt(i), o) }
     private fun nodes(): List<SemanticsNode> { val o = ArrayList<RootForTest>(); windows().reversed().forEach { roots(it, o) }; val l = ArrayList<SemanticsNode>(); fun add(n: SemanticsNode) { l += n; n.children.forEach { add(it) } }; o.forEach { r -> runCatching { add(r.semanticsOwner.unmergedRootSemanticsNode) }.onFailure { println("nodes $it") } }; return l }
     fun texts(): List<String> = nodes().flatMap { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+    /** 字被切掉、變成一個字一行、或縮成「…」的地方：[字, 哪一種] */
+    fun tight(): List<Pair<String, String>> = nodes().mapNotNull { n ->
+        val a = n.config.getOrNull(SemanticsActions.GetTextLayoutResult) ?: return@mapNotNull null; val l = ArrayList<androidx.compose.ui.text.TextLayoutResult>(); runCatching { a.action?.invoke(l) }; val r = l.firstOrNull() ?: return@mapNotNull null; val t = r.layoutInput.text.text.trim(); if (t.isEmpty()) return@mapNotNull null
+        val dots = (0 until r.lineCount).any { r.isLineEllipsized(it) }
+        when { r.lineCount >= 3 && t.length <= r.lineCount * 2 -> t to "直的"; dots && t.length <= 12 -> t to "點點"; !dots && ((0 until r.lineCount).any { r.getLineRight(it) > r.size.width + 6 } || r.multiParagraph.height - r.size.height > r.multiParagraph.getLineHeight(0) * 0.4f) -> t to "切掉"; else -> null }
+    }
     fun at(t: String): String = nodes().filter { n -> (n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }).any { t in it } }.joinToString { "${it.positionInRoot}" }
     fun has(t: String) = texts().any { t in it }
     private fun find(t: String): SemanticsNode? = nodes().let { l -> l.firstOrNull { n -> (n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()).any { it.trim() == t } } ?: l.firstOrNull { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().any { t in it.text } } }

@@ -47,18 +47,18 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 170
+    const val EDITION = 193
     private val list = listOf(
-        New("school", "Lifa 學院開學了", "晚上一節課就好：九門學科、考試週、圖書館，霖蘅是你的學姊。缺課能補，考差能重考。", "academy"),
-        New("feather", "英文走到 C2", "閱讀、聽力、口說、寫作，加上雅思、托福和英檢的模擬考。", "academy/exam"),
-        New("scroll", "請 AI 當教授", "作文和口說交出去，會照評分面向一項一項回你。沒有金鑰也能複製題目去問。", "academy/lab"),
-        New("book", "圖書館下載中心", "公版書、有聲書、OpenStax 課本，按一下就存進手機。每一份都寫著出處。", "academy/library"),
-        New("star", "高中學力，從零開始", "國文、數學、社會、自然，先看例題、再跟著做、最後自己做。", "academy/course"),
-        New("desk", "工作室開張", "今天三件、發售日曆、營收試算、分帳和每週檢討，都在同一張桌上。", "atelier"),
-        New("chat", "整個 App 可以換成英文", "設定的外觀裡切換，隨時換回來。你自己寫的字會維持原樣。", "settings"),
-        New("check", "做完會告訴你記到哪裡", "讀完一章、上完一課、走完一團，下面會有一張小卡：可以去看，也可以復原。", "today"),
-        New("chart", "洞察多了下一步", "看得出來的事，一按就變成任務，或放進明天。", "insight"),
-        New("crown", "結團寫進角色的經歷", "戰役可以單獨打包帶走，讀書畫的線能變成影子書。", "dice/camp"),
+        New("calendar", "日曆會自己把一天排好", "工作、吃飯、兔子、上課都在同一條上。可以拖、可以減半，也看得到週表。", "calendar"),
+        New("school", "1 月 4 日開學", "晚上四節課，影片在課裡直接播。上完會在隔天、一週、三週、六週回來三題。", "academy"),
+        New("desk", "工作室像真的在上班", "打卡、晨會、收工、案件八步，月底有薪資單。", "atelier"),
+        New("book", "一整本離線字典", "英翻中 77 萬筆、中翻英 12 萬筆，沒網路也能查。書、課文、PDF 裡長按就好。", "vocab"),
+        New("leaf", "大百科 380 頁", "動物、植物、神話、巫術。真的和傳說分開寫，還有女巫的花園和季節桌。", "dex"),
+        New("trash", "刪掉的都找得回來", "刪除之後有十秒可以復原，之後三十天都在「最近刪除」。", "settings/trash"),
+        New("eye", "眼睛圖書館", "看到好看的先收著。畫圖卡住的時候抽三張，各拿一樣。", "kit/eye"),
+        New("scroll", "今日一頁", "睡前打開就排好了：上了什麼、做了什麼、吃了什麼、兔子怎麼樣。", "today/page"),
+        New("copy", "空白頁有範例", "還沒有東西的地方，按「先放一份範例來改」。表單也會記得你上次填的價格。", "papers"),
+        New("check", "請幫我試這幾個", "有些東西要在你的手機上摸過才知道。試完按好或怪怪的就行。", "settings/try"),
     )
     val size get() = list.size
     internal fun iconAt(i: Int) = list[i].icon

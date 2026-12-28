@@ -169,7 +169,7 @@ private fun InboxRow(r: RecordEntity, onDrop: () -> Unit) {
 
 private class Spot(val id: String, val name: String, val icon: String, val hint: String)
 private val SPOTS = listOf(
-    Spot("quest", "任務", "flag", "放進任務公會"), Spot("remind", "提醒", "bell", "到時候叫你"), Spot("idea", "靈感", "bulb", "圖會自動取色"), Spot("want", "想買", "hourglass", "先冷靜一下"),
+    Spot("quest", "任務", "flag", "放進任務公會"), Spot("remind", "提醒", "bell", "到時候叫你"), Spot("idea", "靈感", "bulb", "圖會自動取色"), Spot("eye", "眼睛圖書館", "eye", "好看的，畫圖時抽"), Spot("want", "想買", "hourglass", "先冷靜一下"),
     Spot("reply", "要回", "chat", "放到慢慢回"), Spot("tea", "茶話", "teacup", "貼給霖蘅看"), Spot("keep", "就放著", "folder", "留在這裡"), Spot("drop", "不用了", "x", "拿掉"),
 )
 
@@ -200,6 +200,7 @@ private fun Sorter(scope: AppScope, open: List<RecordEntity>, onClose: () -> Uni
                 else vm.exec { val b = withContext(Dispatchers.IO) { PicStore.decode(now.images.first(), 480) }; if (b != null) save(RecordEntity(TimeUtil.newId("pl"), KitRec.PALETTE, title = word.trim().ifBlank { "從截圖來的" }, body = fiveColors(b.asSoft()).mapIndexed { i, h -> "第 ${i + 1} 多的顏色|$h" }.joinToString("\n"), images = now.images, at = TimeUtil.nowIso())) }
                 close(if (now.images.isEmpty()) "放進靈感匣" else "放進配色")
             }
+            "eye" -> { val n = TimeUtil.nowIso(); if (now.images.isEmpty()) vm.save(OcIdeaEntity(TimeUtil.newId("oi"), title.take(40), source = "manual", at = n, updatedAt = n)) else vm.exec { now.images.forEach { save(RecordEntity(TimeUtil.newId("ey"), app.everley.lifaos.ui.screens.studio.Eye.KIND, word.trim(), images = listOf(it), at = n, updatedAt = n)) } }; close(if (now.images.isEmpty()) "放進靈感匣" else "放進眼睛圖書館") }
             "want" -> { vm.putSlow(word.trim().ifBlank { "想買的那個" }.take(30), 0, now.images.firstOrNull().orEmpty(), ""); close("放進冷靜箱") }
             "reply" -> { vm.save(RecordEntity(TimeUtil.newId("rl"), Rec.REPLYLATER, title = title.take(20), body = app.everley.lifaos.data.content.PeopleBook.openers.random(), images = now.images, at = TimeUtil.nowIso()).with("what" to if (title.length > 20) title else "")); close("放到慢慢回") }
             "tea" -> { close("貼到茶話"); TeaShare.put(word.trim(), now.images); scope.open("tea/compose/share") }
@@ -253,4 +254,4 @@ private fun times(): List<Pair<String, Int>> {
 }
 private fun remind(ctx: android.content.Context, vm: LifaViewModel, title: String, minutes: Int) { vm.save(Reminders.once(title, minutes)); app.everley.lifaos.ui.screens.care.remindSaid(ctx, title, "到時候叫你") }
 
-private fun androidx.compose.ui.graphics.ImageBitmap.asSoft(): android.graphics.Bitmap { val b = asAndroidBitmap(); return if (b.config == android.graphics.Bitmap.Config.ARGB_8888) b else b.copy(android.graphics.Bitmap.Config.ARGB_8888, false) }
+internal fun androidx.compose.ui.graphics.ImageBitmap.asSoft(): android.graphics.Bitmap { val b = asAndroidBitmap(); return if (b.config == android.graphics.Bitmap.Config.ARGB_8888) b else b.copy(android.graphics.Bitmap.Config.ARGB_8888, false) }

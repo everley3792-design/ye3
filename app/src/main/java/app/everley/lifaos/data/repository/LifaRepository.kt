@@ -36,7 +36,11 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
     private val undoLog = UndoLog(db)
     /** 做一件五秒內可以反悔的事：回傳結果和號碼，號碼給 [undo] 用（0 就是不能反悔）。 */
     suspend fun <T> undoable(block: suspend LifaRepository.() -> T): Pair<T, Int> = undoLog.record { block() }
-    suspend fun undo(token: Int): Boolean = undoLog.revert(token)
+    suspend fun undo(token: Int): Boolean = undoLog.revert(token).also { if (it) app.everley.lifaos.data.local.Trash.drop(binned.remove(token).orEmpty()) }
+    private val binned = java.util.concurrent.ConcurrentHashMap<Int, String>()
+    /** 刪東西：和 [undoable] 一樣能復原，另外留一份在「最近刪除」。@return 復原用的號碼 */
+    suspend fun bin(name: String, block: suspend LifaRepository.() -> Unit): Int { val (_, t) = undoable(block); if (t != 0) app.everley.lifaos.data.local.Trash.put(name, undoLog.removed()).let { if (it.isNotBlank()) binned[t] = it }; return t }
+    suspend fun unbin(i: app.everley.lifaos.data.local.Trash.Item): Boolean = undoLog.restore(i.sql).also { if (it) app.everley.lifaos.data.local.Trash.drop(i.id) }
     fun nameOf(item: Any): String = tables.firstOrNull { it.accepts(item) }?.titleOf(item).orEmpty()
 
     // ───────────────────────────── 觀察 ─────────────────────────────

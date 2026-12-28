@@ -57,3 +57,15 @@
 - PDF 選字：`ink/PdfWords.kt`，Android 15 或 Android 12 以上有 S 擴充 13 才有。漫畫模式和找格子：`PdfReader.ComicPages`、`ink/Panels.kt`。CBZ 由 `Docs` 直接讀。
 - 大百科：`assets/wiki/*.txt`（九欄，用 | 隔開）→ `Wiki.kt` → `WikiScreens.kt`，紀錄在 `RepoWiki.kt`。安全欄：P 對貓有毒、N 對貓沒有毒（都照 ASPCA 清單）、U 不確定、H 對人有毒。
 - 測試：`Next192Test`（dict、screens、reader 三個要分開跑）。
+
+## 19.3 改了什麼（打磨）
+- 最近刪除：`data/local/Trash.kt`。`repo.bin(名字) { … }` 刪東西會留一份「怎麼放回去」的 SQL 在 `files/trash/`，三十天後自己清；畫面在 `settings/trash`。刪東西一律用 `vm.delete` 或 `vm.bin`，不要用 `vm.exec { delete() }`。
+- 復原從五秒改成十秒（`Undo.STAY`）。
+- 表單記得上次填的：`CrudSheet(recall = setOf("price"…), form = "design")`，存在 `FormMemory`。
+- 空白頁範例：`EmptyState(starter = "paper")` → `Starter.of`。
+- 請幫我試這幾個：`TryScreen.kt`（`TryBook.all`），`TryPill` 是試的時候下面那條；每一頁順不順由 `util/Pace.kt` 記。
+- 眼睛圖書館：`studio/EyeTab.kt`（`kit/eye`）。看片台詞練口說：`academy/LinePractice.kt`。
+- 專題週：`RepoMore.kt` 的 `ThemeWeek`，畫面 `academy/WeekPage.kt`。今日一頁：`dayPage()` 和 `today/DayPageScreen.kt`，每次都從紀錄算出來。
+- 下雨換室內版：`data/content/Rain.kt`；下課後霖蘅問一句：`classAsk`。都可以在「連動」裡關。
+- 季節佈置：`ui/art/Dress.kt`，設定 → 外觀可以關。
+- 測試：`Next193Test`（data、screens、big、half 要分開跑）。`big` 會列出大字體下被擠到的字。
