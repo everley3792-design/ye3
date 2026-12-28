@@ -51,6 +51,15 @@ object DayBook {
             Rec.SLEEP -> put(x.at, DeedKind.SLEEP, "睡了 %.1f 小時".format(x.num), num = x.num)
             Rec.ACHE -> put(x.at, DeedKind.ACHE, x.title.ifBlank { x.d("where") }.ifBlank { "不太舒服" })
             "ac_lesson" -> if (x.state == "done") put(x.at, DeedKind.CLASS, "上完《${x.title}》", "academy/lesson-${x.refId}", x.refId)
+            "ac_class" -> if (x.state == "done" && r.records.none { it.id == "al_${x.refId}" && it.at.take(10) == x.at.take(10) }) put(x.at, DeedKind.CLASS, "又上了一次《${x.title}》", "academy/lesson-${x.refId}", x.refId)
+            Alm.KIND -> if (x.state == "done") put(x.d("doneAt").ifBlank { x.updatedAt.ifBlank { x.at } }, DeedKind.CLASS, "和霖蘅：${Almanac.of(x.id.removePrefix("alm_"))?.zh ?: "年曆的一天"}", "almanac/${x.id.removePrefix("alm_")}", x.id)
+            Desk.DRAW -> if (x.state == "done") put(x.at, DeedKind.QUEST, "小籤：${x.title}", "tiny")
+            Desk.RECALL -> put(x.at, DeedKind.CLASS, "合上課本，寫出「${x.title}」", "academy/mine", x.id)
+            ThemeWeek.KIND -> put(x.updatedAt.ifBlank { x.at }, DeedKind.CLASS, "專題週做了一小塊", "academy/week", x.id)
+            Media.KIND -> if (x.state == "done") put(x.d("doneAt").ifBlank { x.updatedAt.ifBlank { x.at } }, DeedKind.CLASS, "看完《${x.title}》", "academy/videos", x.id)
+            "of_rev" -> put(x.at, DeedKind.JOB, "改了一次：${x.title}", "bounty", x.refId)
+            "ac_credit" -> put(x.at, DeedKind.CLASS, "修完「${x.title}」，一學分", "academy/transcript", x.id)
+            DEED -> put(x.at, runCatching { DeedKind.valueOf(x.tag) }.getOrDefault(DeedKind.NOTE), x.title, x.refId.ifBlank { "today/page" }, x.id, x.num)
             "ac_exam" -> put(x.at, DeedKind.CLASS, "考完${x.title}", "academy/exam", x.id, x.num); "ac_talk" -> put(x.at, DeedKind.WORD, "用英文自言自語 ${x.num.toInt()} 秒", "academy/lab", x.id)
             "ac_work" -> put(x.at, DeedKind.CLASS, "交了作業「${x.title}」", "academy/works", x.id); "ac_club" -> put(x.at, DeedKind.CLASS, "社團：${x.title}", "academy")
             "st_day" -> if (x.d("stop").isNotBlank()) put(x.d("stop"), DeedKind.STUDIO, "工作室收工，做了 %.1f 小時".format(x.num / 60), "atelier", x.id, x.num)
@@ -76,6 +85,10 @@ object DayBook {
         return out.sortedBy { it.at }
     }
 }
+
+/** 沒有自己紀錄的小事（回信、和居民聊天、儀式、練錯題）留一筆在這裡，事件簿才看得到。[key] 相同的一天只留一筆 */
+const val DEED = "deed"
+suspend fun LifaRepository.deed(kind: DeedKind, title: String, route: String, key: String = "", num: Double = 0.0) { val now = TimeUtil.nowIso(); db.recordDao().upsert(RecordEntity(if (key.isBlank()) TimeUtil.newId("dd") else "dd_${TimeUtil.todayKey()}_$key", DEED, title, refId = route, tag = kind.name, num = num, at = now, updatedAt = now)) }
 
 /** 某一段日子發生過的事，早的在前面。 */
 suspend fun LifaRepository.dayBook(from: LocalDate, to: LocalDate = TimeUtil.today()): List<Deed> {

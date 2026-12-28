@@ -163,7 +163,7 @@ private fun ColorTab(scope: AppScope, tabs: @Composable () -> Unit) {
                     SoundFx.play(Cue.SHUFFLE); photo = ""
                     now = CreateBook.jars.mapIndexed { i, j -> if (i in lock && now.size > i) now[i] else j.inks.random().let { "${it.name}|${it.hex}" } }
                     topic = CreateBook.prompts.random()
-                }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "palette", big = true)
+                }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "palette", big = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton(if (busy) "看顏色中" else "拍一個東西", { runCatching { app.everley.lifaos.ui.screens.tea.shotUri(ctx).also { shot = it; camera.launch(it) } }.onFailure { LifaMessenger.banner("這台手機沒有可以用的相機", "靈感相機", "camera") } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "camera", enabled = !busy)
                     NookButton("從照片取色", { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image", enabled = !busy)
@@ -247,7 +247,7 @@ private fun ComicTab(scope: AppScope, tabs: @Composable () -> Unit) {
         item { tabs() }
         item(key = "lead") {
             LeadCard("comic", "四格漫畫框", "選好格子，把圖放進去就好", p.sakura) {
-                NookButton("開一張新的", { val r = RecordEntity(TimeUtil.newId("cm"), KitRec.COMIC, images = listOf("", "", "", ""), at = TimeUtil.nowIso()).with("layout" to "square"); vm.save(r); open = r.id }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "plus")
+                NookButton("開一張新的", { val r = RecordEntity(TimeUtil.newId("cm"), KitRec.COMIC, images = listOf("", "", "", ""), at = TimeUtil.nowIso()).with("layout" to "square"); vm.save(r); open = r.id }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "plus")
             }
         }
         if (list.isEmpty()) item { Pic("art:comic", Modifier.fillMaxWidth().aspectRatio(1.3f).clip(RoundedCornerShape(34.dp)), edge = 820) }

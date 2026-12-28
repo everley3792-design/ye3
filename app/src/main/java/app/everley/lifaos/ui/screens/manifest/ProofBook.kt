@@ -190,7 +190,7 @@ fun EvidenceScreen(scope: AppScope) {
         item(key = "lead") {
             LeadCard("sparkle", "證據簿", "成真的事不分大小。撿到十塊、有人回信、今天有冷氣，都收進來。", p.star) {
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NookButton("收一件", { edit = fresh() }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "plus")
+                    NookButton("收一件", { edit = fresh() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "plus")
                     if (room.proofs.isNotEmpty()) NookButton("翻一件給我看", { flip = room.proofs.filter { it.id != flip?.id }.randomOrNull() ?: room.proofs.first(); SoundFx.play(Cue.FLIP) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
                 }
             }

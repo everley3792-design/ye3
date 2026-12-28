@@ -170,6 +170,19 @@
 {x}快倒了，你昨天那幾下很有力。^{x} is about to fall. You landed some good ones yesterday.
 =know_exam||
 離考試還有{x}天，我們把它切成{x}片，今天只吃一片。^{x} days until the exam. Let's cut it into {x} slices and eat just one today.
+=know_hw||
+「{x}」這幾天要交對不對？先寫一句醜的，我們再讓它變好看。^“{x}” is due soon, isn't it? Write one ugly line first; we'll make it pretty later.
+我看到桌上有「{x}」。要不要我坐旁邊，你寫，我折紙。^I saw “{x}” on your desk. Shall I sit beside you and fold paper while you write?
+「{x}」寫三成就可以拿給老師看，真的。^You can show a teacher a third of “{x}”. Really.
+=know_alm||
+今天是「{x}」的日子，我把東西先準備好了。^Today is “{x}”. I've already laid everything out.
+我在年曆上把「{x}」圈起來了，圈得有一點歪。^I circled “{x}” on the almanac. The circle is a bit crooked.
+=know_club||
+{x}今天熱鬧嗎？我從樓下聽到有人在笑，有一個很像你。^Was {x} lively today? I heard laughing from downstairs, and one laugh sounded like you.
+你去了{x}。回來的時候口袋裡有沒有多什麼？^You went to {x}. Did you come back with something new in your pocket?
+=know_hers||
+今天是我的生日。我許的願裡有你，所以不能說。^It's my birthday today. You're in the wish, so I can't tell.
+蛋糕我切了兩塊，大的那塊有葉子，是你的。^I cut two slices. The bigger one has the leaf on it, and it's yours.
 =know_bday||
 你的生日快到了，我在想要把葉子折成什麼。^Your birthday's coming. I'm deciding what to fold the leaf into.
 =know_sleep_less||

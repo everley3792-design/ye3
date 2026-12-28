@@ -143,7 +143,7 @@ fun TimersScreen(scope: AppScope) {
                     GoalField(vm, bind, label, goal) { goal = it }
                     Text("這段時間要記到哪裡", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 14.dp))
                     SubjectPick(vm, bind) { x -> bind = x?.key.orEmpty(); label = x?.zh.orEmpty(); if (x != null) { work = x.focus.first; rest = x.focus.second } }
-                    NookButton("開始專注", { val g = goal; vm.exec { deskStart(bind, label, g) }; goal = ""; vm.startPomodoro(work, rest, rounds, bind, label) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "play", big = true)
+                    NookButton("開始專注", { val g = goal; vm.exec { deskStart(bind, label, g) }; goal = ""; vm.startPomodoro(work, rest, rounds, bind, label) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "play", big = true)
                 }
             }
         }
@@ -206,7 +206,7 @@ private fun ActiveTimerCard(vm: LifaViewModel, snap: TimerSnapshot) {
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (snap.running) NookButton("暫停", { vm.pauseTimer() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "pause")
-                else NookButton("繼續", { vm.resumeTimer() }, Modifier.weight(1f), kind = ButtonKind.PRIMARY, icon = "play")
+                else NookButton("繼續", { vm.resumeTimer() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "play")
                 NookButton(if (snap.kind == TimerSnapshot.KIND_STARTER) "我開始了！" else "完成", { vm.completeTimer() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
             }
             Spacer(Modifier.height(8.dp))

@@ -408,7 +408,7 @@ fun DialogueBubble(
         Spacer(Modifier.height(10.dp))
         if (last && choices.isNotEmpty() && shown >= line.length) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                choices.forEachIndexed { i, c -> NookButton(c, onClick = { onFinish(i) }, modifier = Modifier.fillMaxWidth(), kind = if (i == 0) ButtonKind.PRIMARY else ButtonKind.SOFT) }
+                choices.forEachIndexed { i, c -> NookButton(c, onClick = { onFinish(i) }, modifier = Modifier.fillMaxWidth(), kind = if (i == 0) ButtonKind.LEAF else ButtonKind.SOFT) }
             }
         } else {
             Text(if (last) "點一下關閉" else "點一下繼續", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.align(Alignment.End))

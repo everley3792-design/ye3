@@ -148,7 +148,7 @@ fun CropDialog(uri: Uri, aspect: Float, round: Boolean, onDone: (String) -> Unit
                             onDone(out)
                         }
                     }
-                }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "check")
+                }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
             }
         }
     }

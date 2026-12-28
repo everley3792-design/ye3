@@ -297,8 +297,8 @@ private fun FolioTool(scope: AppScope, favs: List<RecordEntity>) {
             NookButton("改名片", { scope.open("passport/card") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "cards")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NookButton("存成圖片", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "作品集_${player.nickname}"), "image/png", "作品集") } } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "image")
-            NookButton("存成 PDF", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, pdfOf(ctx, listOf(it), "作品集_${player.nickname}.pdf"), "application/pdf", "作品集") } } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "scroll")
+            NookButton("存成圖片", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "作品集_${player.nickname}"), "image/png", "作品集") } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "image")
+            NookButton("存成 PDF", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, pdfOf(ctx, listOf(it), "作品集_${player.nickname}.pdf"), "application/pdf", "作品集") } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "scroll")
         }
     }
     if (edit) CrudSheet(
@@ -419,7 +419,7 @@ fun CommissionFlow(vm: LifaViewModel, b: BountyEntity, onClose: () -> Unit) {
                             BountyStage.PAID -> { vm.act("蠟印交件：${b.title}", "seal", popup = true, title = "蠟印送達！") { sealBounty(b.id) }; onClose() }
                             else -> vm.exec { setBountyStage(b.id, flow[now + 1]) }
                         }
-                    }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = if (flow[now] == BountyStage.PAID) "seal" else "chev", big = true,
+                    }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = if (flow[now] == BountyStage.PAID) "seal" else "chev", big = true,
                 )
             }
         }

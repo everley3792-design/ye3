@@ -557,7 +557,7 @@ internal fun ConfirmDialog(title: String, body: String, ok: String, onDismiss: (
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss, containerColor = p.paper,
         title = { Text(title, color = p.ink) }, text = { Text(body, color = p.ink2) },
-        confirmButton = { NookButton(ok, onOk, kind = ButtonKind.PRIMARY) },
+        confirmButton = { NookButton(ok, onOk, kind = ButtonKind.LEAF) },
         dismissButton = { NookButton("先不要", onDismiss, kind = ButtonKind.GHOST) },
     )
 }

@@ -263,7 +263,7 @@ fun TalkStage(d: TeaData, id: String) {
                 }
             }
             if (call.id == "walk" && up) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("覺得不對勁，撥 110", { runCatching { c.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:110")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }, Modifier.weight(1.4f), kind = ButtonKind.STAR, icon = "phone")
+                NookButton("覺得不對勁，撥 110", { runCatching { c.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:110")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }, Modifier.weight(1.4f), kind = ButtonKind.LEAF, icon = "phone")
                 NookButton("平安卡", { d.openApp("safety") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "buoy")
             }
             Row(Modifier.fillMaxWidth().widthIn(max = 420.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

@@ -97,7 +97,7 @@ fun RoomScreen(scope: AppScope) {
                     Text("${face.nickname} 的小屋", style = MaterialTheme.typography.titleLarge, color = p.ink)
                     Hint(if (edit) "拖曳移動，點一下選起來" else "擺了 ${furniture.count { it.placed }} 件・收藏 ${furniture.map { it.defId }.distinct().size}/${RoomCatalog.items.size} 種")
                 }
-                NookButton(if (edit) "佈置好了" else "開始佈置", { edit = !edit; sel = "" }, kind = if (edit) ButtonKind.LEAF else ButtonKind.PRIMARY, icon = if (edit) "check" else "edit")
+                NookButton(if (edit) "佈置好了" else "開始佈置", { edit = !edit; sel = "" }, kind = if (edit) ButtonKind.LEAF else ButtonKind.LEAF, icon = if (edit) "check" else "edit")
             }
         }
         if (edit && chosen != null) item(key = "tools") {
@@ -108,7 +108,7 @@ fun RoomScreen(scope: AppScope) {
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     NookButton("翻面", { vm.save(chosen.copy(flip = !chosen.flip)) }, kind = ButtonKind.SOFT, icon = "refresh", small = true)
                     NookButton("收起來", { vm.save(chosen.copy(placed = false)); sel = "" }, kind = ButtonKind.SOFT, icon = "chest", small = true)
-                    NookButton("現實裡也想要", { wish = wishes.firstOrNull { it.refId == chosen.defId } ?: RecordEntity(TimeUtil.newId("wi"), Rec.WISH, title = def?.name.orEmpty(), refId = chosen.defId) }, kind = ButtonKind.SAKURA, icon = "heart", small = true)
+                    NookButton("現實裡也想要", { wish = wishes.firstOrNull { it.refId == chosen.defId } ?: RecordEntity(TimeUtil.newId("wi"), Rec.WISH, title = def?.name.orEmpty(), refId = chosen.defId) }, kind = ButtonKind.LEAF, icon = "heart", small = true)
                     if ((def?.price ?: 0) > 0 && chosen.id !in STARTER) NookButton("全額退回", { val id = chosen.id; sel = ""; vm.exec { val n = returnRoomItem(id); if (n > 0) LifaMessenger.banner("退回 $n ${Currency.bells}，沒有扣任何手續費", "家具店", "bells") } }, kind = ButtonKind.GHOST, icon = "back", small = true)
                 }
             }

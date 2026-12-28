@@ -147,7 +147,7 @@ private fun WeeklyBody(scope: AppScope) {
         item { SectionHeader("看診時想說的") { NookButton("寫一句", { write = RecordEntity(TimeUtil.newId("rc"), Rec.CAPTURE, tag = "doctor", at = TimeUtil.nowIso()) }, kind = ButtonKind.GHOST, icon = "plus", small = true) } }
         if (notes.isEmpty()) item { Hint("想到就先寫下來，看診那天直接給醫師看，不用當場回想。") }
         notes.forEach { n -> item(key = n.id) { ListRow(n.body, subtitle = TimeUtil.friendly(n.at), icon = "memo", onClick = { write = n }, trailing = { IconCircleButton("x", "拿掉", { vm.delete(n) }, size = 34.dp, background = Color.Transparent, tint = p.ink3) }) } }
-        item { NookButton("排成一頁給醫師", { export = true }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "scroll", big = true) }
+        item { NookButton("排成一頁給醫師", { export = true }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "scroll", big = true) }
         item { NookButton("回診與吃藥提醒", { scope.open("remind") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "bell") }
     }
     write?.let { n -> TextEditSheet("想跟醫師說", n.body, "收好", { write = null }) { t -> vm.save(n.copy(body = t.trim())); write = null } }
@@ -228,7 +228,7 @@ private fun DoctorPage(vm: LifaViewModel, f: List<DayFacts>, notes: List<RecordE
             }
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 NookButton("存成圖片", { scope.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "給醫師_${f.last().day}"), "image/png", "給醫師的一頁") } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image")
-                NookButton("存成 PDF", { scope.launch { val b = snapper.bitmap(); if (b == null) LifaMessenger.banner("這次沒有存成功，再試一次", "週報", "scroll") else ShareOut.send(ctx, pdfOf(ctx, listOf(b), "給醫師_${f.last().day}.pdf"), "application/pdf", "給醫師的一頁") } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "scroll")
+                NookButton("存成 PDF", { scope.launch { val b = snapper.bitmap(); if (b == null) LifaMessenger.banner("這次沒有存成功，再試一次", "週報", "scroll") else ShareOut.send(ctx, pdfOf(ctx, listOf(b), "給醫師_${f.last().day}.pdf"), "application/pdf", "給醫師的一頁") } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "scroll")
             }
         }
     }

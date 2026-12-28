@@ -70,7 +70,7 @@ fun RefBoards(scope: AppScope, tabs: @Composable () -> Unit) {
     boards.firstOrNull { it.id == open }?.let { b -> BoardPage(vm, b, pics.filter { it.refId == b.id }.sortedBy { it.sortOrder }) { open = "" }; return }
     ScreenList {
         item { tabs() }
-        item(key = "new") { NookButton("開一塊新的板子", { val b = RecordEntity(TimeUtil.newId("rb"), BOARD, "參考 ${boards.size + 1}", at = TimeUtil.nowIso()); vm.save(b); open = b.id }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "plus") }
+        item(key = "new") { NookButton("開一塊新的板子", { val b = RecordEntity(TimeUtil.newId("rb"), BOARD, "參考 ${boards.size + 1}", at = TimeUtil.nowIso()); vm.save(b); open = b.id }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "plus") }
         if (boards.isEmpty()) item(key = "none") { EmptyState("把姿勢、光線、布料、顏色的照片釘在同一塊板子上，畫的時候不用一直切相簿。", icon = "pin") }
         boards.chunked(2).forEach { r -> item(key = r.first().id) { Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { r.forEach { b -> val l = pics.filter { it.refId == b.id }
             Column(Modifier.weight(1f).quickHold(b.title, listOf(QuickItem("改名字", "edit") { name = b }, QuickItem("丟掉", "trash") { vm.bin(b.title) { l.forEach { delete(it) }; delete(b) } }), common = false).clip(RoundedCornerShape(24.dp)).background(p.surface).clickable { open = b.id; SoundFx.play(Cue.PAGE) }.padding(10.dp)) {

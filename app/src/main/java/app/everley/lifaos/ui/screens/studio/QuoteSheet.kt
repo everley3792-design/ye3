@@ -122,7 +122,7 @@ fun QuoteSheet(vm: LifaViewModel, b: BountyEntity, onClose: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val nm = "${if (bill) "收款單" else "報價單"}_${b.title}"
                 NookButton("圖片", { keep(); co.launch { snap.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, nm), "image/png", nm) } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image")
-                NookButton("PDF", { keep(); co.launch { snap.bitmap()?.let { ShareOut.send(ctx, pdfOf(ctx, listOf(it), "$nm.pdf"), "application/pdf", nm) } } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "scroll")
+                NookButton("PDF", { keep(); co.launch { snap.bitmap()?.let { ShareOut.send(ctx, pdfOf(ctx, listOf(it), "$nm.pdf"), "application/pdf", nm) } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "scroll")
             }
         }
     }

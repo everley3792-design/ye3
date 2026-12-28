@@ -264,7 +264,7 @@ fun TeaCompose(d: TeaData, arg: String) {
                 NookButton("插畫", { artOpen = true }, kind = ButtonKind.SOFT, icon = "palette", small = true)
                 NookButton("貼圖", { stickerOpen = !stickerOpen }, kind = ButtonKind.SOFT, icon = "sticker", small = true)
                 NookButton("手寫", { draw = -1 }, kind = ButtonKind.SOFT, icon = "feather", small = true)
-                if (pics.count { it.startsWith("pic:") } >= 2) NookButton("拼成一張", { collage = true }, kind = ButtonKind.STAR, icon = "grid", small = true)
+                if (pics.count { it.startsWith("pic:") } >= 2) NookButton("拼成一張", { collage = true }, kind = ButtonKind.LEAF, icon = "grid", small = true)
                 if (!asHer) NookButton("從生活裡拿", { bring = true }, kind = ButtonKind.SOFT, icon = "basket", small = true)
             }
             if (stickerOpen) StickerTray(d) { s -> stickers = (stickers + s).distinct().takeLast(3); stickerOpen = false }

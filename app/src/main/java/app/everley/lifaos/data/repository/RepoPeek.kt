@@ -18,9 +18,9 @@ suspend fun LifaRepository.peek(hub: String, now: LocalDateTime = LocalDateTime.
     fun hm(x: Int) = "%02d:%02d".format(x / 60, x % 60)
     when (hub) {
         "life" -> {
-            val ev = db.calendarEventDao().getAll().filter { GameMath.isDueOn(it, d) && it.lastDoneDate != "$d" && it.time.isNotBlank() }.filter { runCatching { java.time.LocalTime.parse(it.time) }.getOrNull()?.isAfter(now.toLocalTime()) == true }.sortedBy { it.time }
-            ev.take(2).forEach { o += Peek(DayMath.eventIcon(it), it.title, it.time, "calendar") }
-            if (ev.isEmpty()) o += Peek("calendar", "今天接下來沒有行程", "", "calendar")
+            val all = timeline(d).filter { it.lastDoneDate != "$d" }; val ev = all.filter { it.time.isNotBlank() }.filter { runCatching { java.time.LocalTime.parse(it.time) }.getOrNull()?.isAfter(now.toLocalTime()) == true }.sortedBy { it.time }
+            ev.take(2).forEach { o += Peek(if (Agenda.mine(it)) "calendar" else DayMath.eventIcon(it), it.title, it.time, if (Agenda.mine(it)) Agenda.route(it).ifBlank { "calendar" } else "calendar") }; if (ev.size < 2) all.firstOrNull { it.time.isBlank() }?.let { o += Peek("calendar", it.title, "今天", if (Agenda.mine(it)) Agenda.route(it).ifBlank { "calendar" } else "calendar") }
+            if (o.isEmpty()) o += Peek("calendar", "今天接下來沒有行程", "", "calendar")
             dao.getKind(Rec.BILL).filter { it.state != "off" }.minByOrNull { BillMath.days(it, d) }?.takeIf { BillMath.days(it, d) in 0..7 }?.let { o += Peek("mail", "${it.title}要繳了", "還有 ${BillMath.days(it, d)} 天", "wallet") }
         }
         "haven" -> {

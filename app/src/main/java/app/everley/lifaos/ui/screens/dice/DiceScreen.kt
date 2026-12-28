@@ -157,7 +157,7 @@ internal fun RollPad(desk: DiceDesk, meta: RecordEntity, modifier: Modifier = Mo
         }
         if (desk.expr != null) {
             Text(desk.out?.takeIf { !desk.secret }?.detail()?.take(90) ?: if (desk.st.kept.isNotEmpty()) "亮圈的留著，其他的重丟" else "甩一下、搖手機或按「擲」。抓一顆只丟那一顆，點一下留著它", style = MaterialTheme.typography.bodySmall, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-            NookButton(if (desk.st.rolling) "滾啊滾……" else if (desk.st.kept.isNotEmpty()) "擲剩下的 ${(desk.st.tray.dice.size - desk.st.kept.size).coerceAtLeast(0)} 顆" else "擲", { go() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.STAR, icon = "swirl", big = true, enabled = !desk.st.rolling)
+            NookButton(if (desk.st.rolling) "滾啊滾……" else if (desk.st.kept.isNotEmpty()) "擲剩下的 ${(desk.st.tray.dice.size - desk.st.kept.size).coerceAtLeast(0)} 顆" else "擲", { go() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "swirl", big = true, enabled = !desk.st.rolling)
         }
     }
 }

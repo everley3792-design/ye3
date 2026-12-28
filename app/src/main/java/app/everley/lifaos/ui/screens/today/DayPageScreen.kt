@@ -62,7 +62,7 @@ internal fun DayPageScreen(vm: LifaViewModel, start: String, onBack: () -> Unit)
             if (g.line.isNotBlank()) Text(g.line, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 18.dp))
         } }
         item(key = "say") { LifaCard { Text("想自己加一句嗎？", style = MaterialTheme.typography.titleMedium, color = p.ink); TeaField(t, { t = it.take(200) }, "不寫也可以", Modifier.fillMaxWidth().padding(top = 8.dp), lines = 2, background = p.surface2)
-            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("存成圖", { keep(); co.launch { snap.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "今日一頁_$day"), "image/png", "今日一頁") } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image"); NookButton("收好", { keep(); SoundFx.play(Cue.STAMP); onBack() }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "check") } } }
+            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("存成圖", { keep(); co.launch { snap.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "今日一頁_$day"), "image/png", "今日一頁") } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "image"); NookButton("收好", { keep(); SoundFx.play(Cue.STAMP); onBack() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check") } } }
         item(key = "n") { Hint("這一頁每次都從紀錄重新排出來。改了或刪了哪一筆，這裡也會跟著對。", Modifier.padding(horizontal = 8.dp)) }
     }
 }

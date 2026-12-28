@@ -29,6 +29,7 @@ data class DayItem(
     /** 右邊按鈕寫什麼；空白就是一個打勾的圈 */ val act: String = "",
     /** 點字會去哪一頁 */ val route: String = "",
     /** 要做好幾次的：1/3 */ val count: String = "",
+    /** 每天、每週都會來的那種 */ val often: Boolean = false,
 ) {
     /** 可以直接在這裡打勾的 */
     val tick: Boolean get() = act.isBlank() || kind == DayKind.CHORES
@@ -72,7 +73,7 @@ object DayMath {
         val night = if (now.hour < 5) now.toLocalDate().minusDays(1) else now.toLocalDate()
         val out = ArrayList<DayItem>()
         events.filter { GameMath.isDueOn(it, now.toLocalDate()) }.forEach { e ->
-            out += DayItem("ev:${e.id}", DayKind.EVENT, e.id, eventIcon(e), e.title, listOf(if (e.endTime.isNotBlank()) "到 ${e.endTime}" else "", e.note).filter { it.isNotBlank() }.joinToString("・"), if (e.allDay) null else time(e.time), e.lastDoneDate == now.toLocalDate().toString(), route = "calendar")
+            out += DayItem("ev:${e.id}", DayKind.EVENT, e.id, eventIcon(e), e.title, listOf(if (e.endTime.isNotBlank()) "到 ${e.endTime}" else "", e.note).filter { it.isNotBlank() }.joinToString("・"), if (e.allDay) null else time(e.time), e.lastDoneDate == now.toLocalDate().toString(), route = "calendar", often = e.repeatDays != 0)
         }
         // 毛孩的驅蟲、打針過了幾天還沒做：一直留在這裡，不會因為過了那天就不見
         events.filter { it.kind == "pet" && (it.repeatDays == 0 || it.repeatDays < 0 || it.repeatDays >= 7) && !GameMath.isDueOn(it, now.toLocalDate()) }.forEach { e ->
@@ -130,6 +131,18 @@ object DayMath {
     private fun place(t: LocalTime, now: LocalTime) = if (now.hour < 5 && t.hour >= 5) t.toSecondOfDay() - 86_400 else if (now.hour >= 5 && t.hour < 5) t.toSecondOfDay() + 86_400 else t.toSecondOfDay()
     fun isLater(t: LocalTime, now: LocalTime): Boolean = place(t, now) > now.toSecondOfDay()
 
+    /** 今天最要緊的三件。四節課算一件，兔子的事算一件；其他的都先收起來 */
+    fun vital(open: List<DayItem>, now: LocalTime): List<DayItem> {
+        val classes = open.filter { it.key.startsWith("ac:") }
+        fun score(i: DayItem): Int = when {
+            i.kind == DayKind.VISIT -> 100; i.kind == DayKind.MED && (i.at == null || !isLater(i.at, now.plusHours(1))) -> 96; i.key.startsWith("ac:") && i.title.startsWith("期") -> 95
+            i.kind == DayKind.DUE && Regex("今天|明天|晚了").containsMatchIn(i.sub) -> 92; i.kind == DayKind.STUDIO && Regex("開標|結標").containsMatchIn(i.title) -> 90; i.key.startsWith("hw:") && Regex("今天|明天").containsMatchIn(i.sub) -> 86
+            i.kind == DayKind.EVENT -> if (i.often) 30 else 82; i.kind == DayKind.BDAY -> 78; i.key.startsWith("alm:") && "生日" in i.title -> 78; i.key.startsWith("ac:") -> 74; i.kind == DayKind.TODO -> 66; i.kind == DayKind.CHORES -> 58; i.key.startsWith("alm:") -> 50; i.kind == DayKind.BILL && "今天" in i.sub -> 70; i.kind == DayKind.GOAL -> 40; i.kind == DayKind.QUEST -> 34; else -> 10
+        }
+        val one = open.filter { !it.key.startsWith("ac:") || it === classes.firstOrNull() }
+        return one.sortedWith(compareByDescending<DayItem> { score(it) }.thenBy { it.at ?: LocalTime.MAX }).take(3).sortedBy { it.at?.let { t -> place(t, now) } ?: 0 }.map { i -> if (classes.size > 1 && i.key.startsWith("ac:")) i.copy(sub = listOf(i.sub, "之後還有 ${classes.size - 1} 節").filter { it.isNotBlank() }.joinToString("・")) else i }
+    }
+
     /** 時間過了一個半小時以上的，收成一列；藥和回診不收 */
     fun past(i: DayItem, now: LocalTime): Boolean = !i.done && i.at != null && i.kind != DayKind.MED && i.kind != DayKind.VISIT && now.toSecondOfDay() - place(i.at, now) > 5400
     /** 做好的 → 現在可以做的（時間到了的先，再來是沒寫時間的）→ 晚一點的。 */
@@ -154,7 +167,7 @@ suspend fun LifaRepository.dayItems(now: LocalDateTime = LocalDateTime.now()): L
     return DayMath.build(
         now, db.calendarEventDao().getAll(), rec.getKind(Rec.REMIND), cares.map { it.id }.toSet(), pets.mineChores(), db.questDao().getAll(), questLocks().keys, prefs.current().energy,
         rec.getById(planId(now.toLocalDate())), rec.getKind(Rec.TODO), db.bountyDao().getAll(), rec.getKind(Rec.FEED), tea, db.realityOverrideDao().getAll().associate { it.id to it.label },
-        rec.getKind(Rec.BILL), cares, listOf(Rec.ROUTINE, Rec.GOAL, Rec.PAPER, Rec.FRIEND).flatMap { rec.getKind(it) }, campusToday(now.toLocalDate()) + studioToday(now.toLocalDate()) + wikiToday(now.toLocalDate()) + themeToday(now.toLocalDate()) + almanacToday(now.toLocalDate()) + deskToday(now.toLocalDate()),
+        rec.getKind(Rec.BILL), cares, listOf(Rec.ROUTINE, Rec.GOAL, Rec.PAPER, Rec.FRIEND).flatMap { rec.getKind(it) }, campusToday(now.toLocalDate()) + studioToday(now.toLocalDate()) + wikiToday(now.toLocalDate()) + themeToday(now.toLocalDate()) + homeworkToday(now.toLocalDate()) + almanacToday(now.toLocalDate()) + deskToday(now.toLocalDate()),
     ).let { wetNote(it, app.everley.lifaos.net.SkyStore.now.value, now.toLocalDate()) }
 }
 

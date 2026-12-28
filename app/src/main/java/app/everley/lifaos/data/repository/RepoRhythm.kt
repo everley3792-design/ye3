@@ -29,14 +29,14 @@ object RyPlan {
 
     /** 內建的套組。減半：工作只留上午和一段創作，課只上前兩節 */
     class Kit(val id: String, val zh: String, val icon: String, val say: String)
-    val KITS = listOf(Kit("", "平常", "sun", "照作息走"), Kit("half", "減半", "leaf", "工作剩一半，課只上前兩節"), Kit("sale", "發售日", "flag", "營業時段拉長，創作放輕"), Kit("out", "出門日", "compass", "不排工作，吃飯和兔子照舊"))
+    val KITS = listOf(Kit("", "平常", "sun", "照作息走"), Kit("half", "減半", "leaf", "工作剩一半，課只上前兩節"), Kit("sale", "發售日", "flag", "營業時段拉長，創作放輕"), Kit("out", "出門日", "compass", "不排工作，課只上前兩節，吃飯和兔子照舊"), Kit("work", "照常上班", "desk", "放假也想做的那天"))
 
     class In(val meta: RecordEntity, val days: List<RecordEntity>, val sets: List<RecordEntity>, val me: RecordEntity, val swaps: List<RecordEntity>, val rest: Set<String>) {
         fun kit(d: LocalDate): String = days.firstOrNull { it.id == "ryd_$d" }?.refId.orEmpty()
         fun blocks(d: LocalDate, low: Boolean): List<Block> {
-            val k = kit(d); val stage = Ry.stage(meta); val work = d.dayOfWeek.value < 6 && "off_$d" !in rest && k != "out"
+            val k = kit(d); val exam = app.everley.lifaos.data.content.Campus.around(d).any { it.kind == "exam" && it.on(d) }; val stage = Ry.stage(meta); val work = k == "work" || d.dayOfWeek.value < 6 && !app.everley.lifaos.data.content.Holidays.isOff(d) && "off_$d" !in rest && k != "out"
             val classes = Ac.day(d, me, swaps, "acs_$d" in rest, low)
-            var b = Rhythm.day(if (k == "half") 1 else stage, work, low, classes)
+            var b = Rhythm.day(if (k == "half" || exam && k.isBlank()) 1 else stage, work, low, classes)
             if (k == "sale" && work && !low) b = b.mapNotNull { x -> when (x.id) { "make2" -> Block(12 * 60 + 30, 13 * 60 + 30, x.id, x.zh, x.icon, x.kind, x.route, x.note, 25 to 5, x.key); "open" -> Block(13 * 60 + 30, 16 * 60, x.id, x.zh, x.icon, x.kind, x.route, x.note, x.focus, x.key); else -> x } }
             val set = sets.firstOrNull { it.id == k }
             return shape(b, read(if (set != null) set.body else if (k.isBlank()) meta.d("edits") else ""), d)
@@ -49,10 +49,10 @@ object RyPlan {
 suspend fun LifaRepository.kitSet(d: LocalDate, kit: String) = db.withTransaction {
     val dao = db.recordDao(); val now = TimeUtil.nowIso(); val id = "ryd_$d"; val old = dao.getById(id)
     if (old != null && old.refId == kit) return@withTransaction
-    if (old?.refId == "half") old.data.forEach { (k, v) -> if (k.startsWith("was")) classSwap(d, k.drop(3).toInt(), v) }
+    if (old?.refId == "half" || old?.refId == "out") old.data.forEach { (k, v) -> if (k.startsWith("was")) classSwap(d, k.drop(3).toInt(), v) }
     if (kit.isBlank()) { dao.deleteById(id); return@withTransaction }
-    val was = if (kit != "half") emptyMap() else { val s = dao.getById("acx_$d"); (2..3).associate { "was$it" to s?.d("$it").orEmpty() } }
-    if (kit == "half") (2..3).forEach { classSwap(d, it, "off") }
+    val was = if (kit != "half" && kit != "out") emptyMap() else { val s = dao.getById("acx_$d"); (2..3).associate { "was$it" to s?.d("$it").orEmpty() } }
+    if (kit == "half" || kit == "out") (2..3).forEach { classSwap(d, it, "off") }
     dao.upsert(RecordEntity(id, RyPlan.DAY, refId = kit, at = now, updatedAt = now, data = was))
 }
 
@@ -86,4 +86,11 @@ object DayFit {
         return Say(need, room, out, to)
     }
     private fun mins(r: RecordEntity) = r.d("mins").toIntOrNull() ?: 30
+}
+
+/** 今天輕一點，只有這一個開關：half 減半、one 只留一件、off 整天休息、空白是照平常 */
+suspend fun LifaRepository.lighter(k: String, d: LocalDate = TimeUtil.today()) {
+    val low = app.everley.lifaos.data.preferences.EnergyMode.LOW; val ok = app.everley.lifaos.data.preferences.EnergyMode.STEADY
+    if (k != "off" && db.recordDao().getById("off_$d")?.kind == "dayoff") dayOff(false, d)
+    kitSet(d, if (k == "half") "half" else ""); if (k == "off") dayOff(true, d) else if (k == "one") prefs.setEnergy(low) else if (prefs.current().energy == low) prefs.setEnergy(ok)
 }

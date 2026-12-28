@@ -30,7 +30,7 @@ object ThemeWeek {
         Step("美術：把牠畫出來", "Art: draw it", "palette", "design", "照前四天寫的，畫牠一張正面。", "一張就好。畫完可以當美術作業，也可以收進工坊的物種。"),
     )
     /** 這一年的專題週：避開考試和放假，都放在學期後半 */
-    fun mondays(y: Int): List<LocalDate> = (if (y == 2027) listOf(LocalDate.of(y, 3, 8), LocalDate.of(y, 6, 21), LocalDate.of(y, 11, 16)) else listOf(LocalDate.of(y, 3, 30), LocalDate.of(y, 5, 12), LocalDate.of(y, 11, 16))).map { it.with(DayOfWeek.MONDAY) }
+    fun mondays(y: Int): List<LocalDate> = (if (y == 2027) listOf(LocalDate.of(y, 4, 12), LocalDate.of(y, 11, 1)) else listOf(LocalDate.of(y, 3, 30), LocalDate.of(y, 5, 12), LocalDate.of(y, 11, 16))).map { it.with(DayOfWeek.MONDAY) }
     fun at(d: LocalDate): LocalDate? = mondays(d.year).firstOrNull { d in it..it.plusDays(4) }
     fun next(d: LocalDate): LocalDate = (mondays(d.year) + mondays(d.year + 1)).first { it.plusDays(4) >= d }
     fun id(monday: LocalDate) = "wk5_$monday"

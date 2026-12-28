@@ -64,7 +64,7 @@ internal fun LazyListScope.worldTab(scope: AppScope, worlds: List<RecordEntity>,
     item(key = "w_pick") { var edit by remember { mutableStateOf<RecordEntity?>(null) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (worlds.isNotEmpty()) ChoiceChipRow(worlds.map { ChipOption(it.id, it.title, "globe") }, w?.id.orEmpty(), onNow)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("新的世界", { edit = RecordEntity(TimeUtil.newId("ow"), OcRec.WORLD, sortOrder = worlds.size) }, Modifier.weight(1f), kind = if (worlds.isEmpty()) ButtonKind.PRIMARY else ButtonKind.SOFT, icon = "plus", small = worlds.isNotEmpty()); if (w != null) NookButton("改這個世界", { edit = w }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("新的世界", { edit = RecordEntity(TimeUtil.newId("ow"), OcRec.WORLD, sortOrder = worlds.size) }, Modifier.weight(1f), kind = if (worlds.isEmpty()) ButtonKind.LEAF else ButtonKind.SOFT, icon = "plus", small = worlds.isNotEmpty()); if (w != null) NookButton("改這個世界", { edit = w }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true) }
         }
         edit?.let { e -> CrudSheet("世界", listOf(FieldSpec.Text("title", "世界的名字", required = true), FieldSpec.Text("body", "一句話介紹", multiline = true)), mapOf("title" to e.title, "body" to e.body), { edit = null }, { v -> vm.save(e.copy(title = v.str("title").trim(), body = v.str("body"))); onNow(e.id); null }, icon = "globe", isNew = worlds.none { it.id == e.id }, onDelete = if (worlds.any { it.id == e.id }) ({ vm.delete(e) }) else null) }
     }

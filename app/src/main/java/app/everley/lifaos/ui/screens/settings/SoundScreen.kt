@@ -101,13 +101,13 @@ fun SoundScreen(vm: LifaViewModel, open: (String) -> Unit, onBack: () -> Unit) {
     fun speaker(on: Boolean) { if (on) { SoundFx.enabled = true; SoundFx.play(Cue.GLOW) }; vm.exec { store.setSound(on) } }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("聲音", "sound", onBack = onBack) { NookButton("聽不到？", { check = true }, kind = ButtonKind.STAR) }
+        ScreenHeader("聲音", "sound", onBack = onBack) { NookButton("聽不到？", { check = true }, kind = ButtonKind.LEAF) }
         ScreenList {
             if (!prefs.sound) item(key = "off") {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.mix(p.orange, 0.26f)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     LifaIcon("mute", null, size = 32.dp); Spacer(Modifier.width(12.dp))
                     Text("App 的喇叭關著", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
-                    NookButton("打開", { speaker(true) }, kind = ButtonKind.PRIMARY, icon = "sound")
+                    NookButton("打開", { speaker(true) }, kind = ButtonKind.LEAF, icon = "sound")
                 }
             }
             item(key = "volume") {
@@ -309,16 +309,16 @@ private fun SoundCheck(vm: LifaViewModel, prefs: UserPrefs, onSpeaker: () -> Uni
                         LifaIcon(r.icon, null, size = 28.dp); Spacer(Modifier.width(11.dp))
                         Column(Modifier.weight(1f)) { Text(r.title, style = MaterialTheme.typography.titleSmall, color = p.ink); Text(r.sub, style = MaterialTheme.typography.labelMedium, color = p.ink2) }
                         if (r.ok) Box(Modifier.size(30.dp).clip(CircleShape).background(p.leaf), contentAlignment = Alignment.Center) { LifaIcon("check", "沒問題", size = 17.dp, tint = Color.White) }
-                        else if (r.fix.isNotBlank()) NookButton(r.fix, { r.act() }, kind = ButtonKind.STAR, small = true)
+                        else if (r.fix.isNotBlank()) NookButton(r.fix, { r.act() }, kind = ButtonKind.LEAF, small = true)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     if (ask == 1 && bad.isEmpty()) {
                         NookButton("沒有", { SoundFx.reset(); ask = 2 }, Modifier.weight(1f), kind = ButtonKind.SOFT)
-                        NookButton("聽到了", onClose, Modifier.weight(1f), kind = ButtonKind.PRIMARY, icon = "check")
+                        NookButton("聽到了", onClose, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
                     } else {
                         NookButton("放一聲聽聽", { SoundFx.play(Cue.GLOW); ask = 1 }, Modifier.weight(1f), kind = ButtonKind.SOFT, cue = Cue.GLOW)
-                        NookButton("好了", onClose, Modifier.weight(1f), kind = ButtonKind.PRIMARY)
+                        NookButton("好了", onClose, Modifier.weight(1f), kind = ButtonKind.LEAF)
                     }
                 }
             }

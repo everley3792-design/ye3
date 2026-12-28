@@ -63,7 +63,7 @@ private data class ButtonColors(val bg: Color, val fg: Color)
 
 /** 網頁版 flat.css 的 .btn 色塊：飽和純色、白字；soft 是 App 色 18% 的淺底。 */
 private fun colorsFor(kind: ButtonKind, p: LifaPalette, app: Color): ButtonColors = when (kind) {
-    ButtonKind.PRIMARY -> ButtonColors(p.mint, p.onMint)
+    ButtonKind.PRIMARY -> ButtonColors(p.leaf, if (p.isDark) p.paper else Color.White)
     ButtonKind.SOFT -> ButtonColors(p.mix(app, if (p.isDark) 0.3f else 0.18f), p.ink)
     ButtonKind.GHOST -> ButtonColors(Color.Transparent, p.ink)
     ButtonKind.STAR -> ButtonColors(p.star, p.onStar)

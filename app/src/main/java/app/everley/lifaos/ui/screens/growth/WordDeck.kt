@@ -179,7 +179,7 @@ private fun CardStack(now: CardNow, c: VocabCardEntity, id: String, rest: List<P
         // 不想甩的話，用按的也一樣；下面是大概多久再見
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val m = rec?.let { Fsrs.Mem(it.num, it.num2) } ?: if (c.nextReview.isNotBlank() && c.box > 1) Fsrs.fromBox(c.box) else null; val w = 1600f
-            listOf(Triple(Fsrs.Grade.AGAIN, ButtonKind.SOFT, Offset(-w, 0f)), Triple(Fsrs.Grade.HARD, ButtonKind.SOFT, Offset(0f, w)), Triple(Fsrs.Grade.GOOD, ButtonKind.LEAF, Offset(w, 0f)), Triple(Fsrs.Grade.EASY, ButtonKind.STAR, Offset(0f, -w))).forEach { t -> val d = Fsrs.days(Fsrs.next(m, m?.s ?: 0.0, t.first), t.first); Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { NookButton(t.first.label, { off(t.third, t.first) }, Modifier.fillMaxWidth(), kind = t.second, small = true); Text(if (d == 0) "等一下" else "$d 天", style = MaterialTheme.typography.labelSmall, color = p.ink2) } }
+            listOf(Triple(Fsrs.Grade.AGAIN, ButtonKind.SOFT, Offset(-w, 0f)), Triple(Fsrs.Grade.HARD, ButtonKind.SOFT, Offset(0f, w)), Triple(Fsrs.Grade.GOOD, ButtonKind.LEAF, Offset(w, 0f)), Triple(Fsrs.Grade.EASY, ButtonKind.LEAF, Offset(0f, -w))).forEach { t -> val d = Fsrs.days(Fsrs.next(m, m?.s ?: 0.0, t.first), t.first); Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { NookButton(t.first.label, { off(t.third, t.first) }, Modifier.fillMaxWidth(), kind = t.second, small = true); Text(if (d == 0) "等一下" else "$d 天", style = MaterialTheme.typography.labelSmall, color = p.ink2) } }
         }
     }
 }

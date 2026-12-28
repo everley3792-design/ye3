@@ -67,7 +67,7 @@ internal fun SoloTab(scope: AppScope) {
             Text("問神諭", style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("沒有主持人的時候，用「是或不是」把故事往前推。問一個能回答是或不是的問題。")
             TeaField(ask, { ask = it }, "例如：門後面有人嗎？", Modifier.fillMaxWidth().padding(top = 10.dp))
             SegTabs(listOf("1" to "不太可能", "2" to "可能不會", "3" to "一半一半", "4" to "應該會", "5" to "幾乎會").map { ChipOption(it.first, it.second) }, "$odds", { odds = it.toInt() }, Modifier.padding(top = 10.dp))
-            NookButton("丟下去", { stage = true; ans = null }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.STAR, icon = "swirl")
+            NookButton("丟下去", { stage = true; ans = null }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "swirl")
             ans?.let { (a, b) -> Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(22.dp)).background(p.surface2).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(a, style = MaterialTheme.typography.headlineSmall, color = p.ink); Text(b, style = MaterialTheme.typography.bodyMedium, color = p.ink2) } }
         }
         LifaCard(accent = p.sakura) {
@@ -114,7 +114,7 @@ internal fun TaleTab(scope: AppScope) {
         if (sc != null) LifaCard {
             Text(sc.say, style = MaterialTheme.typography.bodyLarge, color = p.ink)
             if (after.isBlank()) sc.ways.forEachIndexed { i, w -> val m = pc?.let { TrpgBook.mod("d20", it.d("s_${w.stat}").toIntOrNull() ?: 10) } ?: 1
-                NookButton("${w.text}（${w.stat} ${signed(m)}）", { picked = i; roll = true }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = if (i == 0) ButtonKind.PRIMARY else ButtonKind.SOFT) }
+                NookButton("${w.text}（${w.stat} ${signed(m)}）", { picked = i; roll = true }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = if (i == 0) ButtonKind.LEAF else ButtonKind.SOFT) }
             else { Text(after, style = MaterialTheme.typography.bodyLarge, color = p.inkOf(p.leaf), modifier = Modifier.padding(top = 10.dp)); NookButton("然後呢？", { her(sc.say); her(after); after = ""; picked = -1; at++; SoundFx.play(Cue.PAGE); if (at >= tale.scenes.size) her(if (good >= tale.scenes.size) tale.end else tale.sad) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "play") }
         } else LifaCard(accent = p.star) {
             Text("故事說完了", style = MaterialTheme.typography.titleLarge, color = p.ink)

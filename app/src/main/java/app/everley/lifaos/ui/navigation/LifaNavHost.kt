@@ -451,7 +451,7 @@ private fun PopupHost(vm: LifaViewModel) {
             SvgArt("""<svg viewBox="0 0 160 150"><ellipse cx="80" cy="132" rx="56" ry="8" fill="#000" opacity=".12"/><g class="steam"><path d="M62 40q-8 -12 0 -22M80 36q-8 -12 0 -22M98 40q-8 -12 0 -22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g><path d="M126 66h8a16 16 0 0 1 0 32h-12" fill="none" stroke="#FF93B0" stroke-width="9" stroke-linecap="round"/><path d="M34 54h92v40a40 40 0 0 1-40 40h-12a40 40 0 0 1-40-40z" fill="#FF93B0"/><ellipse cx="80" cy="54" rx="46" ry="9" fill="#FFD9A8"/><circle cx="64" cy="92" r="5" fill="#fff" opacity=".5"/></svg>""", Modifier.size(220.dp, 206.dp))
             Text("歡迎回來", style = MaterialTheme.typography.displaySmall, color = Color.White)
             Text(top.subtitle, style = MaterialTheme.typography.bodyLarge, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
-            NookButton("喝一口茶", { if (queue.isNotEmpty()) queue.removeAt(0) }, Modifier.padding(top = 18.dp), kind = ButtonKind.STAR, big = true, icon = "cup")
+            NookButton("喝一口茶", { if (queue.isNotEmpty()) queue.removeAt(0) }, Modifier.padding(top = 18.dp), kind = ButtonKind.LEAF, big = true, icon = "cup")
         }
         return
     }

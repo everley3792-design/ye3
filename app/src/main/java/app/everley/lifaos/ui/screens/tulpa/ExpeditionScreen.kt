@@ -110,7 +110,7 @@ fun ExpeditionScreen(scope: AppScope) {
                                 Text("${run.unitName}${if (ready) " 回來了！" else " 旅行中…"}", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                                 if (!ready) Text(TimeUtil.mmss((end - now).coerceAtLeast(0)), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Fredoka), color = p.ink2)
                             }
-                            if (ready) NookButton("迎接歸來", { vm.claimExpedition(run.id) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.PRIMARY, icon = "gift", big = true)
+                            if (ready) NookButton("迎接歸來", { vm.claimExpedition(run.id) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "gift", big = true)
                             else {
                                 val start = TimeUtil.parse(run.startAt)?.toEpochMilli() ?: now
                                 LifaProgressBar(if (end <= start) 1f else ((now - start).toFloat() / (end - start)).coerceIn(0f, 1f), Modifier.padding(top = 8.dp), color = c, height = 8.dp)

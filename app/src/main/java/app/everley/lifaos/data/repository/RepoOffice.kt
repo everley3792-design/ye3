@@ -91,7 +91,7 @@ suspend fun LifaRepository.dayDone(d: LocalDate): List<String> {
 class Moved(val job: BountyEntity, val from: LocalDate, val to: LocalDate)
 suspend fun LifaRepository.leavePlan(from: LocalDate, days: Int): List<Moved> = db.bountyDao().getAll().filter { it.real && it.sealedAt.isBlank() }.mapNotNull { b -> val due = runCatching { LocalDate.parse(b.due.take(10)) }.getOrNull() ?: return@mapNotNull null; if (due < from) null else Moved(b, due, Of.shift(due, days)) }
 suspend fun LifaRepository.leaveTake(from: LocalDate, days: Int, kind: String, move: List<Moved>) = db.withTransaction {
-    val now = TimeUtil.nowIso(); var d = from; var n = days; while (n > 0) { if (d.dayOfWeek.value < 6) { db.recordDao().upsert(RecordEntity("off_$d", Of.OFF, if (kind == "sick") "病假" else "特休", tag = kind, at = now, updatedAt = now)); n-- }; d = d.plusDays(1) }
+    val now = TimeUtil.nowIso(); var d = from; var n = days; while (n > 0) { if (d.dayOfWeek.value < 6) { db.recordDao().upsert(RecordEntity("off_$d", Of.OFF, if (kind == "sick") "病假" else "特休", tag = kind, at = now, updatedAt = now)); if (db.recordDao().getById("acs_$d") == null) db.recordDao().upsert(RecordEntity("acs_$d", Ac.SICK, tag = "leave", at = now, updatedAt = now)); n-- }; d = d.plusDays(1) }
     move.forEach { m -> db.bountyDao().upsert(m.job.copy(due = m.to.toString(), updatedAt = now)) }
 }
 

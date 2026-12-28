@@ -137,7 +137,7 @@ fun ShiftingScreen(scope: AppScope) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(34.dp)).background(p.mix(p.indigo, 0.28f)).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("%02d:%02d".format(sec / 60, sec % 60), style = MaterialTheme.typography.displayLarge, color = p.ink)
                         Text("可以把手機蓋著，它會繼續算", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
-                        NookButton("我回來了", { minutes = ((sec + 30) / 60).toInt().coerceIn(1, 480); setStart(0L); app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.GLOW) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "check", big = true)
+                        NookButton("我回來了", { minutes = ((sec + 30) / 60).toInt().coerceIn(1, 480); setStart(0L); app.everley.lifaos.audio.SoundFx.play(app.everley.lifaos.audio.Cue.GLOW) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "check", big = true)
                         NookButton("這次不算", { setStart(0L) }, kind = ButtonKind.GHOST, small = true)
                     }
                     return@LifaCard
@@ -310,7 +310,7 @@ fun TelekinesisScreen(scope: AppScope) {
                     vm.act("念力 $tool $minutes 分鐘", "pinwheel") { logTk(log) }
                     if (cond.values.any { it.isNotBlank() }) vm.save(app.everley.lifaos.data.local.entity.RecordEntity("tkx_" + log.id, "tkx", refId = log.id, data = cond, at = TimeUtil.nowIso()))
                     note = ""; feeling = ""
-                }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "pinwheel")
+                }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "pinwheel")
             }
         }
         item(key = "tkstats") { TkStats(logs, conds) }

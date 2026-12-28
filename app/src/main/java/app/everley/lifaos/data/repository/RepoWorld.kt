@@ -29,7 +29,7 @@ suspend fun LifaRepository.sendExpedition(locationId: String, unitType: String, 
             TimeUtil.newId("er"), loc.id, unitType, unitId, unitName, now,
             TimeUtil.isoPlusMinutes(minutes), RunState.AWAY, emptyList(), now,
         )
-        db.expeditionRunDao().upsert(run)
+        db.expeditionRunDao().upsert(run); whereIsShe()
         ExpeditionOutcome.Sent(run)
     }
 
@@ -55,6 +55,7 @@ suspend fun LifaRepository.claimExpedition(runId: String): ExpeditionOutcome = d
     val loot = mutableListOf<String>()
     val now = TimeUtil.nowIso()
     val npc = if (run.unitType == "tulpa") db.mailNpcDao().getAll().firstOrNull { it.tulpaId == run.unitId } else null
+    if (loc != null) deed(if (run.unitType == "tulpa") app.everley.lifaos.data.content.DeedKind.TULPA else app.everley.lifaos.data.content.DeedKind.PET, "${run.unitName}從${loc.name}回來了", "expedition", "exp_$runId")
     if (loc != null) {
         if (loc.postcards.isNotEmpty()) {
             val text = loc.postcards.random(random)
@@ -116,7 +117,7 @@ suspend fun LifaRepository.readLetter(id: String) = db.withTransaction {
 suspend fun LifaRepository.replyLetter(id: String, reply: String) = db.withTransaction {
     val l = db.mailLetterDao().getById(id) ?: return@withTransaction
     if (reply.isBlank()) return@withTransaction
-    db.mailLetterDao().upsert(l.copy(reply = reply, read = true, updatedAt = TimeUtil.nowIso()))
+    db.mailLetterDao().upsert(l.copy(reply = reply, read = true, updatedAt = TimeUtil.nowIso())); deed(app.everley.lifaos.data.content.DeedKind.PEOPLE, "回了一封信", "mailbox", "mail_$id")
     db.mailNpcDao().getById(l.npcId)?.let { db.mailNpcDao().upsert(it.copy(affinity = min(100, it.affinity + 2), updatedAt = TimeUtil.nowIso())) }
 }
 
@@ -126,6 +127,7 @@ suspend fun LifaRepository.chatNpc(npcId: String): String = db.withTransaction {
     val today = TimeUtil.todayKey()
     var n = npc
     if (npc.lastChatDate != today) {
+        deed(app.everley.lifaos.data.content.DeedKind.PEOPLE, "和${npc.name.substringBefore(' ')}聊了幾句", "mailbox", "npc_$npcId")
         n = npc.copy(affinity = min(100, npc.affinity + 2), lastChatDate = today, updatedAt = TimeUtil.nowIso())
         db.mailNpcDao().upsert(n)
     }
@@ -187,7 +189,7 @@ suspend fun LifaRepository.logMoonRitual(intention: String, ritual: String, note
     val now = TimeUtil.nowIso()
     val e = MoonRitualEntity(TimeUtil.newId("mr"), today.toString(), TimeUtil.moonPhase(TimeUtil.moonAgeOn(today)).zh, intention, ritual, note, now)
     db.moonRitualDao().upsert(e)
-    skillGain("sk_witch", 15, "月相儀式", null)
+    skillGain("sk_witch", 15, "月相儀式", null); deed(app.everley.lifaos.data.content.DeedKind.SPELL, "做了月相儀式", "crystals", "moon")
     return e
 }
 

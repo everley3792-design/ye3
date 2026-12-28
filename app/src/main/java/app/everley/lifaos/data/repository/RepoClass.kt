@@ -4,6 +4,7 @@ package app.everley.lifaos.data.repository
 import app.everley.lifaos.data.content.Academy
 import app.everley.lifaos.data.content.Campus
 import app.everley.lifaos.data.content.Period
+import app.everley.lifaos.data.content.School
 import app.everley.lifaos.data.content.Senpai
 import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.util.TimeUtil
@@ -23,16 +24,25 @@ suspend fun LifaRepository.answered(lesson: String, a: Academy.Ask, ok: Boolean)
 
 /** 課綱：這學期每一節上哪一課。一門課的課平均分到整個學期，所以有的課會上兩三節：先新課，再練習。 */
 object Syllabus {
-    class Cell(val day: LocalDate, val slot: Int, val course: String, val lesson: Academy.Lesson?, val fresh: Boolean)
+    class Cell(val day: LocalDate, val slot: Int, val course: String, val lesson: Academy.Lesson?, val fresh: Boolean, /** 這一週的主題 */ val topic: School.Week? = null)
     private var memo: Pair<String, List<Cell>>? = null
+    /**
+     * 核心課一週三節：講一課、討論或實驗再一課、第三節練習加小考。選修一週兩節：先講、再動手。
+     * 課文還沒寫到的週次先複習，課綱上看得到那一週的主題。
+     */
     fun of(d: LocalDate, load: Int): List<Cell> {
-        val t = Campus.term(d); val key = "${t.from}-$load"; memo?.takeIf { it.first == key }?.let { return it.second }
-        val raw = ArrayList<Pair<LocalDate, Period>>(); var x = t.from; while (x <= t.to) { if (Campus.today(x)?.kind != "exam") Campus.day(x, load).forEach { raw += x to it }; x = x.plusDays(1) }
-        val total = raw.groupingBy { it.second.course }.eachCount(); val seen = HashMap<String, Int>(); val last = HashMap<String, Int>()
-        return raw.map { (day, p) -> val c = Academy.course(p.course); val k = seen[p.course] ?: 0; seen[p.course] = k + 1; val n = total.getValue(p.course); val i = if (c == null || c.lessons.isEmpty()) -1
-            // 一週一節的選修走一整年：第一學期上半本，第二學期下半本；一課上兩次，先講、再動手
-            else if (n <= t.weeks && (t.en == "First Term" || t.en == "Second Term")) { val half = (c.lessons.size + 1) / 2; if (t.en == "First Term") k * half / n else half + k * (c.lessons.size - half) / n }
-            else if (total.getValue(p.course) <= c.lessons.size) k else (k.toLong() * c.lessons.size / total.getValue(p.course)).toInt().coerceAtMost(c.lessons.size - 1); val fresh = last[p.course] != i; last[p.course] = i; Cell(day, p.slot, p.course, if (i < 0) null else c!!.lessons[i], fresh) }.also { memo = key to it }
+        val t = Campus.term(d); val key = "${t.from}-$load-${Campus.elective}"; memo?.takeIf { it.first == key }?.let { return it.second }
+        val raw = ArrayList<Pair<LocalDate, Period>>(); var x = t.from; while (x <= t.to) { Campus.day(x, load).filter { !it.course.startsWith("exam-") }.forEach { raw += x to it }; x = x.plusDays(1) }
+        val total = raw.groupingBy { it.second.course }.eachCount(); val seen = HashMap<String, Int>(); val last = HashMap<String, Int>(); val wk = Campus.weeks(t); val inWeek = HashMap<String, Int>()
+        return raw.map { (day, p) ->
+            val c = Academy.course(p.course)
+            if (School.hs(p.course) && c != null && c.lessons.isNotEmpty()) {
+                val w = wk.indexOfLast { it <= day }.coerceAtLeast(0); val j = inWeek["$w-${p.course}"] ?: 0; inWeek["$w-${p.course}"] = j + 1; val core = p.course in School.CORE; val i = if (core) w * 2 + minOf(j, 1) else w; val topic = School.extra(p.course).weeks.getOrNull(w)
+                return@map if (i < c.lessons.size) Cell(day, p.slot, p.course, c.lessons[i], if (core) j < 2 else j == 0, topic) else Cell(day, p.slot, p.course, c.lessons[i % c.lessons.size], false, topic)
+            }
+            val k = seen[p.course] ?: 0; seen[p.course] = k + 1; val n = total.getValue(p.course); val i = if (c == null || c.lessons.isEmpty()) -1 else if (n <= c.lessons.size) k else (k.toLong() * c.lessons.size / n).toInt().coerceAtMost(c.lessons.size - 1)
+            val fresh = last[p.course] != i; last[p.course] = i; Cell(day, p.slot, p.course, if (i < 0) null else c!!.lessons[i], fresh)
+        }.also { memo = key to it }
     }
     /** 今晚這一科上哪一課：落後就接著沒上過的；超前就把上過的再練一次 */
     fun tonight(course: String, d: LocalDate, load: Int, lessons: List<RecordEntity>): Pair<Academy.Lesson, Boolean>? {

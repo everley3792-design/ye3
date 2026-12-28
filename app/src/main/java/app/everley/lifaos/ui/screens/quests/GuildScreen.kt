@@ -545,7 +545,7 @@ private fun TierHeader(tier: String, scope: AppScope) {
                             "opened" -> LifaMessenger.banner("今天的寶箱收好了，明天再來", "每日寶箱", "chest")
                             else -> LifaMessenger.banner("先蓋一個章就會打開，哪個任務都算", "每日寶箱", "chest")
                         }
-                    }, kind = if (player.chestState == "ready") ButtonKind.STAR else ButtonKind.SOFT, icon = "chest", small = true,
+                    }, kind = if (player.chestState == "ready") ButtonKind.LEAF else ButtonKind.SOFT, icon = "chest", small = true,
                 )
             }
             Text("沒做完的日課會自動留到明天，不用補，也沒有期限。", style = MaterialTheme.typography.labelSmall, color = p.ink3, modifier = Modifier.padding(top = 6.dp))

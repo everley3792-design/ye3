@@ -85,7 +85,7 @@ internal fun KeepCard(vm: LifaViewModel, tool: String, title: String, said: Stri
         Text("你怎麼想", style = MaterialTheme.typography.titleMedium, color = p.ink); TeaField(say, { say = it }, "一句就好", Modifier.fillMaxWidth().padding(top = 6.dp), lines = 2)
         Text("換成今天的一件小事", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 12.dp)); TeaField(t, { t = it.take(40) }, "", Modifier.fillMaxWidth().padding(top = 6.dp))
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NookButton(if (put) "放好了" else "放進今天", { vm.exec { todoAdd(t.trim(), "sparkle") }; put = true; SoundFx.play(Cue.CHECK) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "sun", enabled = !put && t.isNotBlank())
+            NookButton(if (put) "放好了" else "放進今天", { vm.exec { todoAdd(t.trim(), "sparkle") }; put = true; SoundFx.play(Cue.CHECK) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "sun", enabled = !put && t.isNotBlank())
             NookButton("寫進影子書", { val q = Hut.q.trim(); vm.save(RecordEntity(TimeUtil.newId("sl"), "spelllog", title, listOf(q, said, say.trim()).filter { it.isNotBlank() }.joinToString("\n"), refId = tool, at = TimeUtil.nowIso())); Hut.q = ""; SoundFx.play(Cue.PENCIL); LifaMessenger.banner("寫進影子書了", title, "book"); onDone() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "book")
         }
     }

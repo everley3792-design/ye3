@@ -241,7 +241,7 @@ fun BoatScreen(scope: AppScope) {
                     NookButton("上船，坐十五分鐘", {
                         SoundFx.play(Cue.OPEN); NoisePlayer.play(NoiseKind.STREAM); bell()
                         vm.exec { save(RecordEntity(BOAT_ID, "meta", title = trigger, num = level.toDouble()).with("start" to TimeUtil.nowIso())) }
-                    }, Modifier.fillMaxWidth().padding(top = 16.dp), kind = ButtonKind.PRIMARY, icon = "boat", big = true)
+                    }, Modifier.fillMaxWidth().padding(top = 16.dp), kind = ButtonKind.LEAF, icon = "boat", big = true)
                 }
             }
         } else if (f < 1f && !early) {

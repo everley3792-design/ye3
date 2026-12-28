@@ -351,7 +351,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.commissionSection(vm:
                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (b.depositTwd > 0 && !b.depositPaid) NookButton("定金入帳", { vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("${GameMath.formatNt(n)} 入帳了！你的作品正在養活你和毛孩們。", "接案帳本", "wallet") } }, kind = ButtonKind.LEAF, icon = "download", small = true)
                     if (i < flow.size - 2) NookButton("推進到「${app.everley.lifaos.data.local.entity.BountyStage.label(flow[i + 1])}」", { val next = flow[i + 1]; vm.exec { if (i == 0) acceptBounty(b.id) else setBountyStage(b.id, next) } }, kind = ButtonKind.GHOST, icon = "chev", small = true)
-                    if (i >= 1) NookButton("尾款入帳", { vm.act("${b.title} 交件", "seal", popup = true, title = "入帳了！") { sealBounty(b.id) } }, kind = ButtonKind.STAR, icon = "seal", small = true)
+                    if (i >= 1) NookButton("尾款入帳", { vm.act("${b.title} 交件", "seal", popup = true, title = "入帳了！") { sealBounty(b.id) } }, kind = ButtonKind.LEAF, icon = "seal", small = true)
                 }
             }
         }

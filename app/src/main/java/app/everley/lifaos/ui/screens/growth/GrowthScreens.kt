@@ -244,7 +244,7 @@ fun StampsScreen(scope: AppScope) {
                                         else -> Unit
                                     }
                                 }
-                            }, kind = ButtonKind.STAR)
+                            }, kind = ButtonKind.LEAF)
                             else -> Text("還差 ${m.atDays - stamps.size} 天", style = MaterialTheme.typography.labelMedium, color = p.ink3)
                         }
                     },

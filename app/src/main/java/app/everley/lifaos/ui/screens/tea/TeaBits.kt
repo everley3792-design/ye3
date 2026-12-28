@@ -154,7 +154,7 @@ private fun HighlightPick(d: TeaData, post: SocialPostEntity, onClose: () -> Uni
         TeaField(name, { name = it }, "新的一組，例如：茶", Modifier.fillMaxWidth().padding(vertical = 12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (post.highlight.isNotBlank()) NookButton("拿出來", { d.vm.exec { save(post.copy(highlight = "")) }; onClose() }, Modifier.weight(1f), kind = ButtonKind.SOFT)
-            NookButton("收好", { if (name.isNotBlank()) { d.vm.exec { save(post.copy(highlight = name.trim())) }; onClose() } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "check")
+            NookButton("收好", { if (name.isNotBlank()) { d.vm.exec { save(post.copy(highlight = name.trim())) }; onClose() } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check")
         }
     }
 }

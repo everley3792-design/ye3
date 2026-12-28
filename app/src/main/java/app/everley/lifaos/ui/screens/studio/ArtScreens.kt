@@ -118,7 +118,7 @@ fun ArtScreen(scope: AppScope) {
     val shown = works.filter { (kind == "all" || kind == "fav" && it.fav || it.tag == kind) && (q.isBlank() || q.trim().lowercase() in (it.title + it.body + it.tag + it.d("labels") + ocn[it.d("oc")].orEmpty()).lowercase()) }.let { l -> if (kind == "fav") l.sortedWith(compareBy<RecordEntity> { it.d("ford").toIntOrNull() ?: 999 }.thenByDescending { it.at }) else l }
     if (works.isNotEmpty()) app.everley.lifaos.ui.components.Thumb("放作品", "image") { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     ScreenList {
-        if (works.isEmpty()) item { NookButton("放一張作品進來", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "image", big = true) }
+        if (works.isEmpty()) item { NookButton("放一張作品進來", { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "image", big = true) }
         item { ChoiceChipRow(listOf(ChipOption("all", "全部", count = works.size), ChipOption("fav", "作品集", "star", works.count { it.fav })) + ART_KINDS.map { k -> ChipOption(k, k, count = works.count { it.tag == k }) }, kind, { kind = it }) }
         if (works.size > 6) item(key = "q") { app.everley.lifaos.ui.screens.tea.TeaField(q, { q = it }, "找名字、標籤、OC", Modifier.fillMaxWidth()) }
         if (kind == "fav" && shown.size > 1 && q.isBlank()) { item(key = "folio") { app.everley.lifaos.ui.components.DragGrid(shown, { it.id }, { l -> vm.exec { l.forEachIndexed { i, w -> save(w.with("ford" to "$i")) } } }, columns = 3, gap = 8.dp) { w, _ -> Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).clickable { open = w.id }) { Pic(w.images.firstOrNull().orEmpty(), Modifier.fillMaxSize(), edge = 480, description = w.title) } } }; item(key = "foliohint") { Hint("按住拖著排，作品集頁會照這個順序。") } } else
@@ -183,7 +183,7 @@ private fun ArtDetail(scope: AppScope, w: RecordEntity, onClose: () -> Unit, onE
                     val x = SocialPostEntity(TimeUtil.newId("sp"), TeaWho.ME, text = w.body.ifBlank { w.title }, images = w.images, tags = listOf(w.tag), people = listOfNotNull(ocs.firstOrNull { it.id == w.d("oc") }?.name), card = "art|${w.title.ifBlank { "作品" }}|", state = TeaState.LIVE, at = TimeUtil.nowIso(), asId = vm.who.value.tea.id)
                     vm.exec { save(x); teaReact(x) }; onClose(); scope.open("tea")
                 }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "teacup")
-                NookButton("匯出（尺寸、浮水印）", { export = w.images.getOrElse(pager.currentPage) { "" } }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "send")
+                NookButton("匯出（尺寸、浮水印）", { export = w.images.getOrElse(pager.currentPage) { "" } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "send")
                 NookButton("幫這張寫貼文", { onClose(); scope.open("desk/post:${w.id}") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "feather")
             }
         }
@@ -258,7 +258,7 @@ fun BatchScreen(scope: AppScope) {
                                 Text(d.state + if (d.num2 > 0) "・${GameMath.formatNt(d.num2.toLong())}" else "", style = MaterialTheme.typography.labelSmall, color = if (d.state == "賣出") p.inkOf(p.leaf) else p.ink2, textAlign = TextAlign.Center)
                                 val i = D_STATES.indexOf(d.state); val q = Claim.list(d).size
                                 if (i >= 2) NookButton(if (d.state == "賣出") "收款與交件" else "文案", { sell = d.id }, kind = ButtonKind.LEAF, small = true)
-                                if (i >= 3) NookButton(if (d.state == "賣出") "歸屬" else if (q > 0) "排隊 $q" else "排隊", { line = d.id }, kind = if (q > 0 && d.state != "賣出") ButtonKind.STAR else ButtonKind.SOFT, small = true)
+                                if (i >= 3) NookButton(if (d.state == "賣出") "歸屬" else if (q > 0) "排隊 $q" else "排隊", { line = d.id }, kind = if (q > 0 && d.state != "賣出") ButtonKind.LEAF else ButtonKind.SOFT, small = true)
                                 if (i in 0..3) NookButton("→ ${D_STATES[if (i == 3) 5 else i + 1]}", { if (i == 3) sell = d.id else vm.save(d.copy(state = D_STATES[i + 1])) }, kind = ButtonKind.GHOST, small = true)
                             }
                         }

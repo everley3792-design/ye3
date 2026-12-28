@@ -87,7 +87,7 @@ fun FortuneScreen(scope: AppScope) {
                         Hint("每天一次免費。結果只有「好」和「更好」，抽到什麼都是祝福。")
                     }
                 }
-                NookButton(if (drewToday) "再抽（${rules.omikujiRetry} ${rules.bellsName}）" else "抽今日籤", { vm.omikuji() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (drewToday) ButtonKind.SOFT else ButtonKind.PRIMARY, icon = "sparkle", big = !drewToday)
+                NookButton(if (drewToday) "再抽（${rules.omikujiRetry} ${rules.bellsName}）" else "抽今日籤", { vm.omikuji() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (drewToday) ButtonKind.SOFT else ButtonKind.LEAF, icon = "sparkle", big = !drewToday)
                 if (slip != null) SlipPaper(slip, Modifier.padding(top = 12.dp))
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     NookButton("籤詩列表", { scope.open("slipList") }, kind = ButtonKind.GHOST, icon = "list", small = true)
@@ -187,7 +187,7 @@ private fun WheelCard(vm: LifaViewModel, w: WheelEntity, rules: GameRulesEntity,
             WheelDial(slices, { angle.value }, Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f).padding(top = 14.dp))
             Pointer(Modifier.width(28.dp).height(30.dp))
         }
-        NookButton(if (spinning) "轉動中…" else "轉！", { if (!spinning) vm.spin(w.id) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.PRIMARY, icon = "refresh", big = true, enabled = !spinning, cue = Cue.CLOCK)
+        NookButton(if (spinning) "轉動中…" else "轉！", { if (!spinning) vm.spin(w.id) }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "refresh", big = true, enabled = !spinning, cue = Cue.CLOCK)
         last?.takeIf { it.filteredOut.isNotEmpty() }?.let { Hint("已避開：${it.filteredOut.joinToString("、")}", Modifier.padding(top = 6.dp)) }
         Hint("選擇癱瘓的時候，交給轉盤決定。每次附贈 ${rules.wheelMin}～${rules.wheelMax} ${rules.bellsName}。轉過 ${w.spins} 次${if (w.filterFoods) "，會避開排除清單裡的食物" else ""}。", Modifier.padding(top = 8.dp))
         NookButton("編輯選項", onEdit, Modifier.align(Alignment.CenterHorizontally), kind = ButtonKind.GHOST, icon = "edit", small = true)

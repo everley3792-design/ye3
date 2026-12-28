@@ -117,7 +117,7 @@ internal fun CampPage(scope: AppScope, c: RecordEntity, pcs: List<RecordEntity>,
         if (k != null) {
             item(key = "add_${k.id}") { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NookButton("新的${k.name}", { bit = RecordEntity(TimeUtil.newId("tb"), DiceRec.BIT, refId = c.id, tag = k.id, sortOrder = bits.size, at = TimeUtil.nowIso()) }, Modifier.weight(1f), icon = "plus")
-                NookButton("丟一個出來", { val b = randomBit(k.id); vm.save(RecordEntity(TimeUtil.newId("tb"), DiceRec.BIT, b.first, b.second, refId = c.id, tag = k.id, sortOrder = bits.size, at = TimeUtil.nowIso())); SoundFx.play(Cue.SHUFFLE) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "swirl")
+                NookButton("丟一個出來", { val b = randomBit(k.id); vm.save(RecordEntity(TimeUtil.newId("tb"), DiceRec.BIT, b.first, b.second, refId = c.id, tag = k.id, sortOrder = bits.size, at = TimeUtil.nowIso())); SoundFx.play(Cue.SHUFFLE) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "swirl")
             } }
             val l = bits.filter { it.tag == k.id }.sortedBy { it.sortOrder }
             if (l.isEmpty()) item(key = "none_${k.id}") { EmptyState(k.empty, icon = k.icon) }
@@ -167,7 +167,7 @@ private fun TurnBoard(vm: LifaViewModel, c: RecordEntity, party: List<RecordEnti
                 val r = Random(System.nanoTime())
                 vm.exec { party.forEach { x -> database.recordDao().getKind(DiceRec.TURN).filter { it.refId == c.id && it.d("pc") == x.id }.forEach { delete(it) }; val m = if (x.tag == "d20") TrpgBook.mod("d20", x.d("s_敏捷").toIntOrNull() ?: 10) else (x.d("s_敏捷").toIntOrNull() ?: 0) / 10; save(seat(x.title, r.nextInt(20) + 1 + m, x.num.toInt(), x.num2.toInt(), x.d("color").ifBlank { "#8B9DF2" }, x.id)) } }
                 SoundFx.play(Cue.SHUFFLE); Haptics.stamp(ctx)
-            }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "swirl", enabled = party.isNotEmpty())
+            }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "swirl", enabled = party.isNotEmpty())
             NookButton("加一個對手", { foe = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus")
         }
         if (l.isEmpty()) EmptyState("還沒有人排隊。先讓隊伍擲先攻。", icon = "sword")

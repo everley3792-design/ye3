@@ -58,7 +58,7 @@ val LocalWhy = compositionLocalOf<Map<String, RecordEntity>> { emptyMap() }
 fun CapsuleCard(vm: LifaViewModel) {
     val p = LifaTheme.colors; var write by remember { mutableStateOf(false) }; val l = vm.recs("capsule").filter { it.state != "open" }.sortedBy { it.until }
     LifaCard(accent = p.indigo) {
-        Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("hourglass", null, size = 34.dp); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text("時間膠囊", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(if (l.isEmpty()) "寫幾句給以後的自己，選一天寄到。" else "有 ${l.size} 封在路上，最近的一封 ${l.first().until.take(10).replace('-', '/')} 到。") }; NookButton("埋一封", { write = true }, kind = ButtonKind.STAR, icon = "feather", small = true) }
+        Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("hourglass", null, size = 34.dp); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text("時間膠囊", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(if (l.isEmpty()) "寫幾句給以後的自己，選一天寄到。" else "有 ${l.size} 封在路上，最近的一封 ${l.first().until.take(10).replace('-', '/')} 到。") }; NookButton("埋一封", { write = true }, kind = ButtonKind.LEAF, icon = "feather", small = true) }
     }
     if (write) CapsuleSheet(vm, l) { write = false }
 }

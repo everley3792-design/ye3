@@ -175,7 +175,7 @@ internal fun DatePage(d: TeaData, id: String) {
                     LifaCard(accent = her.color, onClick = { k++; SoundFx.play(Cue.SOFT) }) { Crossfade(say[k % say.size], label = "say") { Text(it, style = MaterialTheme.typography.titleMedium.copy(lineHeight = 28.sp), color = p.ink) }; Hint("碰一下，聽她說下一句") }
                 }
                 item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("拍一張", pics, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "camera"); NookButton("今天到這裡", { d.vm.exec { endDate(id) } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check") } }
-                when (i.id) { "draw" -> "art" to "去畫畫"; "study" -> "vocab" to "開單字卡"; "tarot" -> "tarot" to "去抽牌"; "trpg" -> "dice" to "打開骰桌"; "tea" , "cook" -> "food" to "看看吃什麼"; "night" -> "sats" to "睡前流程"; "library" -> "books" to "打開書架"; else -> null }?.let { (app, t) -> item { NookButton(t, { d.openApp(app) }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = i.icon) } }
+                when (i.id) { "draw" -> "art" to "去畫畫"; "study" -> "vocab" to "開單字卡"; "tarot" -> "tarot" to "去抽牌"; "trpg" -> "dice" to "打開骰桌"; "tea" , "cook" -> "food" to "看看吃什麼"; "night" -> "sats" to "睡前流程"; "library" -> "books" to "打開書架"; else -> null }?.let { (app, t) -> item { NookButton(t, { d.openApp(app) }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = i.icon) } }
             } else {
                 if (r.images.isNotEmpty()) item { PhotoStrip(r.images, { l -> d.vm.save(r.copy(images = l)) }, size = 120.dp) }
                 item {

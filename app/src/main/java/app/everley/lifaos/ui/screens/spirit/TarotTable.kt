@@ -177,9 +177,9 @@ private fun ColumnScope.ShuffleStage(deck: Deck, tint: Color, auto: Boolean, pac
     if (!auto) SegTabs(listOf(ChipOption("smear", "抹牌"), ChipOption("riffle", "鴿尾"), ChipOption("over", "過手")), way, { if (!busy) way = it }, Modifier.padding(horizontal = 24.dp))
     Text(if (times == 0) "洗到你覺得可以了為止" else "洗了 $times 次", style = MaterialTheme.typography.labelLarge, color = CREAM.copy(alpha = 0.7f), modifier = Modifier.padding(top = 8.dp))
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (auto) NookButton(if (pace.stop) "好，停在這裡" else "喊停", { pace.stop = true; Haptics.stamp(ctx) }, Modifier.weight(1f), kind = ButtonKind.STAR, big = true, enabled = !pace.stop)
+        if (auto) NookButton(if (pace.stop) "好，停在這裡" else "喊停", { pace.stop = true; Haptics.stamp(ctx) }, Modifier.weight(1f), kind = ButtonKind.LEAF, big = true, enabled = !pace.stop)
         else { if (way != "smear") NookButton("洗一次", { co.launch { if (way == "riffle") riffle() else over() } }, Modifier.weight(1f), kind = ButtonKind.SOFT)
-            NookButton("洗好了", { if (!busy) co.launch { leave() } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "check") }
+            NookButton("洗好了", { if (!busy) co.launch { leave() } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check") }
     }
 }
 
@@ -268,7 +268,7 @@ private fun ColumnScope.PickStage(deck: Deck, spread: TarotBook.Spread, tint: Co
             fly?.let { (s, a) -> val t = prog.value; val to = slots[have.coerceAtMost(slots.size - 1)]; val end = if (spread.spots[have.coerceAtMost(need - 1)].turn) 90f else 0f; card(back, s.x + (to.x - s.x) * t, s.y + (to.y - s.y) * t - sin((t.coerceIn(0f, 1f)) * Math.PI).toFloat() * cpx * 0.3f, a + (end - a) * t + spin * sin(t.coerceIn(0f, 1f) * Math.PI).toFloat(), 1f + (sw / cpx - 1f) * t, lift = 2.4f * (1 - t.coerceIn(0f, 1f)) + 0.2f) }
         }
     }
-    if (auto) NookButton("就是這張", { call++; pace.tap(); Haptics.stamp(ctx) }, Modifier.padding(16.dp), kind = ButtonKind.STAR, big = true) else Text("左右滑動牌扇；點一張，或往上抽出來", style = MaterialTheme.typography.labelLarge, color = CREAM.copy(alpha = 0.7f), modifier = Modifier.padding(16.dp))
+    if (auto) NookButton("就是這張", { call++; pace.tap(); Haptics.stamp(ctx) }, Modifier.padding(16.dp), kind = ButtonKind.LEAF, big = true) else Text("左右滑動牌扇；點一張，或往上抽出來", style = MaterialTheme.typography.labelLarge, color = CREAM.copy(alpha = 0.7f), modifier = Modifier.padding(16.dp))
 }
 
 // ───────────── 翻牌 ─────────────
@@ -299,6 +299,6 @@ private fun ColumnScope.RevealStage(spread: TarotBook.Spread, got: List<Pulled>,
         }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp)) {
-        if (all) NookButton("看看它在說什麼", onDone, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "book", big = true) else if (!auto) NookButton(if (got.size == 1) "翻開" else "一張一張翻開", { co.launch { got.indices.forEach { if (!open[it]) { turn(it, if (it % 2 == 0) 1f else -1f); delay(if (live) 260 else 1) } } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "cards")
+        if (all) NookButton("看看它在說什麼", onDone, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "book", big = true) else if (!auto) NookButton(if (got.size == 1) "翻開" else "一張一張翻開", { co.launch { got.indices.forEach { if (!open[it]) { turn(it, if (it % 2 == 0) 1f else -1f); delay(if (live) 260 else 1) } } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "cards")
     }
 }

@@ -38,6 +38,7 @@ import app.everley.lifaos.audio.SoundFx
 import app.everley.lifaos.data.local.entity.QuestStatus
 import app.everley.lifaos.data.local.entity.QuestTier
 import app.everley.lifaos.data.local.entity.Rec
+import app.everley.lifaos.data.repository.lighter
 import app.everley.lifaos.data.repository.DayItem
 import app.everley.lifaos.data.repository.DayKind
 import app.everley.lifaos.data.repository.DayMath
@@ -78,6 +79,7 @@ fun TodayScreen(scope: AppScope) {
     val now = rememberMinute()
     var edit by remember { mutableStateOf("") }
     var close by rememberSaveable { mutableStateOf(scope.sub == "close") }
+    var restOpen by rememberSaveable { mutableStateOf(false) }
     var goneOpen by rememberSaveable { mutableStateOf(false) }
     var doneOpen by rememberSaveable { mutableStateOf(false) }
     val events = vm.rows("events") { it.calendarEventDao().observeAll() }
@@ -99,13 +101,19 @@ fun TodayScreen(scope: AppScope) {
         item(key = "now") { NowCard(scope) }
         item(key = "feel") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { FeelStrip(scope) } }
         val gone = open.filter { DayMath.past(it, now.toLocalTime()) }; val eve = now.hour < 18 && now.hour >= 5
-        val sections = listOf("現在" to open.filter { !late(it) && it !in gone }, (if (eve) "接下來" else "晚一點") to open.filter { late(it) && !(eve && it.at!!.hour >= 18) }, "晚上" to if (eve) open.filter { late(it) && it.at!!.hour >= 18 } else emptyList())
+        // 三層：現在這一件（上面那張）、今天要緊的三件、其他收成一行
+        val big = day.rows.isNotEmpty().let { Big.of(TimeUtil.today()) }; if (big != null) item(key = "big") { BigDayCard(big) { scope.open(big.route) } }
+        val vital = DayMath.vital(open.filter { it !in gone }, now.toLocalTime()); val rest = open.filter { it !in gone && it !in vital }
+        item(key = "h_v") { SectionHeader(if (vital.isEmpty()) "今天" else "今天要緊的 ${vital.size} 件") { LighterButton(vm) } }
+        if (vital.isNotEmpty()) item(key = "l_v") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { vital.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), i === vital.first(), { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } } } }
+        if (rest.isNotEmpty()) item(key = "rest") { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.surface).padding(4.dp)) { ListRow("還有 ${rest.size} 件", subtitle = if (restOpen) "照時間排好了" else rest.groupBy { it.kind }.entries.sortedByDescending { it.value.size }.take(4).joinToString("、") { (k, l) -> "${zhOf(k)} ${l.size}" }, icon = "list", onClick = { restOpen = !restOpen; SoundFx.play(if (restOpen) Cue.FOLD_OPEN else Cue.FOLD_CLOSE) }, trailing = { LifaIcon(if (restOpen) "up" else "chev", null, size = 18.dp, tint = p.ink3) }) } }
+        val sections = if (!restOpen) emptyList() else listOf("現在" to rest.filter { !late(it) }, (if (eve) "接下來" else "晚一點") to rest.filter { late(it) && !(eve && it.at!!.hour >= 18) }, "晚上" to if (eve) rest.filter { late(it) && it.at!!.hour >= 18 } else emptyList())
         sections.forEach { (title, list) ->
             if (list.isNotEmpty()) {
                 item(key = "h_$title") { SectionHeader("$title　${list.size}") }
                 item(key = "l_$title") {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) {
-                        list.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), i === open.firstOrNull(), { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } }
+                        list.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), false, { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } }
                     }
                 }
             }
@@ -219,3 +227,45 @@ fun EveningSheet(scope: AppScope, rows: List<DayItem>, onClose: () -> Unit) {
         NookButton("收好，晚安", { finish() }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.INDIGO, icon = "moon", big = true)
     }
 }
+
+/** 今天是不是大日子：生日、考試、Prom、發售。平常的日子沒有這張。 */
+internal class Big(val icon: String, val title: String, val sub: String, val route: String, val color: String) {
+    companion object {
+        fun of(d: java.time.LocalDate): Big? {
+            val c = app.everley.lifaos.data.content.Campus; val a = app.everley.lifaos.data.content.Almanac; val md = "%02d-%02d".format(d.monthValue, d.dayOfMonth); val ev = c.around(d).filter { it.on(d) }.minByOrNull { listOf("exam", "fest", "read", "orient", "off", "info").indexOf(it.kind) }
+            return when {
+                md == a.her -> Big("cake", "霖蘅的生日", "晚上在小屋切蛋糕，課和工作都可以先放著", "almanac/${a.all.firstOrNull { it.on(d) }?.key.orEmpty()}", "#F2A3BE")
+                md == a.mine -> Big("cake", "生日快樂", "今天只做喜歡的事就好", "tea", "#F2B23A")
+                !app.everley.lifaos.data.repository.HerClock.school -> null
+                ev?.kind == "exam" && d.dayOfWeek.value < 6 && c.holiday(d) == null -> Big("crown", c.day(d, 4).firstOrNull()?.zh ?: ev.zh, "18:00 開始，一晚只有這一科", "academy/exam", "#7F8CE0")
+                ev != null && ev.en in setOf("Prom Night", "Commencement", "Winter Ball", "Orientation Week") -> Big(ev.icon, ev.zh, ev.note, "academy", "#6FAE9C")
+                else -> null
+            }
+        }
+    }
+}
+
+@Composable
+private fun BigDayCard(b: Big, onClick: () -> Unit) {
+    val p = LifaTheme.colors; val c = app.everley.lifaos.ui.theme.hexColor(b.color)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(p.mix(c, 0.55f), p.mix(c, 0.25f)))).clickable(role = androidx.compose.ui.semantics.Role.Button) { SoundFx.play(Cue.OPEN); onClick() }.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        LifaIcon(b.icon, null, size = 54.dp); androidx.compose.foundation.layout.Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) { Text(b.title, style = MaterialTheme.typography.headlineSmall, color = p.ink); Text(b.sub, style = MaterialTheme.typography.bodyMedium, color = p.ink2) }
+    }
+}
+
+/** 今天輕一點：上班、晚課、任務一起減。選哪一個都能再改回來。 */
+@Composable
+private fun LighterButton(vm: LifaViewModel) {
+    val p = LifaTheme.colors; var open by remember { mutableStateOf(false) }; val d = TimeUtil.today(); val prefs by vm.prefs.collectAsStateWithLifecycle(); val kit = vm.recs(app.everley.lifaos.data.repository.RyPlan.DAY).firstOrNull { it.id == "ryd_$d" }?.refId.orEmpty(); val off = vm.recs("dayoff").any { it.id == "off_$d" }
+    val now = when { off -> "off"; prefs.energy.name == "LOW" -> "one"; kit == "half" -> "half"; else -> "" }
+    NookButton(when (now) { "off" -> "今天休息"; "one" -> "只留一件"; "half" -> "減半中"; else -> "輕一點" }, { open = true }, kind = if (now.isBlank()) ButtonKind.GHOST else ButtonKind.SOFT, icon = "leaf", small = true)
+    if (open) app.everley.lifaos.ui.screens.tea.TeaSheet({ open = false }) {
+        Text("今天輕一點", style = MaterialTheme.typography.headlineSmall, color = p.ink); Text("上班、晚課、任務和提醒一起減。沒做的留到之後，不記缺席。", style = MaterialTheme.typography.bodyLarge, color = p.ink2, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
+        listOf(listOf("half", "減半", "工作剩上半天，課只上前兩節", "leaf"), listOf("one", "只留一件", "工作一小時，課一節，任務收起來", "bed"), listOf("off", "整天休息", "都放著，只留兔子和吃藥", "cup"), listOf("", "照平常", "全部恢復", "sun")).forEach { (k, n, s, i) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(24.dp)).background(if (k == now) p.mix(p.leaf, 0.35f) else p.surface2).clickable(role = androidx.compose.ui.semantics.Role.Button) { SoundFx.play(if (k.isBlank()) Cue.UNDO else Cue.MOON); vm.exec { lighter(k) }; vm.reschedule(); open = false }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon(i, null, size = 32.dp); androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(n, style = MaterialTheme.typography.titleMedium, color = p.ink); Text(s, style = MaterialTheme.typography.bodyMedium, color = p.ink2) }; if (k == now) LifaIcon("check", null, size = 22.dp) }
+        }
+    }
+}
+
+private fun zhOf(k: DayKind): String = when (k) { DayKind.EVENT -> "行程"; DayKind.MED -> "藥"; DayKind.VISIT -> "回診"; DayKind.CHORES -> "毛孩"; DayKind.QUEST -> "任務"; DayKind.TODO -> "小事"; DayKind.DUE -> "交稿"; DayKind.BILL -> "繳費"; DayKind.STOCK -> "快用完"; DayKind.FEED -> "飼料"; DayKind.HER -> "霖蘅"; DayKind.ROUTINE -> "固定的事"; DayKind.GOAL -> "目標"; DayKind.PAPER -> "文件"; DayKind.BDAY -> "生日"; DayKind.CLASS -> "學校"; DayKind.STUDIO -> "工作室" }

@@ -194,7 +194,7 @@ fun OverrideScreen(scope: AppScope) {
                     val t = "我已經" + fresh.trim().removePrefix("我已經").trim()
                     SoundFx.play(Cue.PICK); val d = OverrideBook.guess(room.book, t); fresh = ""
                     vm.exec { overrideAdd(t, d) }; co.launch { listState.animateScrollToItem(0) }
-                }, kind = ButtonKind.INDIGO, icon = "plus", small = true, enabled = fresh.isNotBlank())
+                }, kind = ButtonKind.LEAF, icon = "plus", small = true, enabled = fresh.isNotBlank())
             }
         }
         item(key = "find") { TeaField(find, { find = it }, "找一格，例如「錢」「頭髮」", Modifier.fillMaxWidth()) }

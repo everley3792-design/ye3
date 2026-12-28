@@ -18,6 +18,7 @@ import app.everley.lifaos.data.repository.campusPeriods
 import app.everley.lifaos.data.repository.LifaRepository
 import app.everley.lifaos.data.repository.MedMath
 import app.everley.lifaos.data.repository.dueEvents
+import app.everley.lifaos.data.repository.timeline
 import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -35,7 +36,7 @@ object Reminders {
 
     class Due(val r: RecordEntity, val at: LocalDateTime)
     /** 不是自己設的、排好日子響一次的那幾種 */
-    private val PINGS = setOf("bill", "stock", "paper", "bday", "class", "sale", "digest")
+    private val PINGS = setOf("bill", "stock", "paper", "bday", "class", "sale", "digest", "exam", "hw", "big", "due")
 
     private fun times(r: RecordEntity): List<LocalTime> = r.d("times").split(',', '\n').mapNotNull { t -> runCatching { LocalTime.parse(t.trim().padStart(5, '0')) }.getOrNull() }.distinct().sorted()
 
@@ -65,13 +66,22 @@ object Reminders {
         // 重要的東西放在鎖後面，通知也不寫是哪一份
         val papers = dao.getKind(Rec.PAPER).mapNotNull { r -> runCatching { LocalDate.parse(r.d("until")) }.getOrNull()?.let { r to it } }.flatMap { (r, d) -> listOf(30L, 7L).map { n -> ping("paper-${r.id}-$n", "paper", "有一份重要的東西快到期", "還有 $n 天，點開看是哪一份", d.minusDays(n)) } }
         val bdays = dao.getKind(Rec.FRIEND).mapNotNull { f -> app.everley.lifaos.data.repository.Drawers.birthday(f.d("bday"), today)?.let { ping("bday-${f.id}", "bday", "今天是${f.title}的生日", "傳一句也很好", it) } }
+        // 考試前三天和前一天、作業和交稿前一天、大日子當天。只看接下來八天，和早上的那一則合在一起
+        val line = runCatching { LifaApp.container(c).repository.timeline(today, today.plusDays(8)) }.getOrDefault(emptyList()).filter { app.everley.lifaos.data.repository.Agenda.mine(it) && it.lastDoneDate.isBlank() }.distinctBy { it.id }
+        val big = line.mapNotNull { e -> val d = runCatching { LocalDate.parse(e.date) }.getOrNull() ?: return@mapNotNull null; val id = e.id.substringAfter(':'); when {
+            id.startsWith("campus_") && "考" in e.title -> listOf(3L, 1L).map { n -> ping("exam-$id-$n", "exam", if (n == 1L) "明天開始${e.title}" else "${e.title}還有三天", "一晚一科，今天看一課就好", d.minusDays(n)) }
+            id.startsWith("campus_") -> listOf(ping("big-$id", "big", e.title, e.note, d))
+            id.startsWith("hw_") -> listOf(ping("hw-$id", "hw", "明天要交「${e.title.removePrefix("交：")}」", "寫三成也可以交", d.minusDays(1)))
+            id.startsWith("due_") -> listOf(ping("due-$id", "due", "明天${e.title}", "先看一眼還差什麼", d.minusDays(1)))
+            id.startsWith("alm_") && (e.title.contains("生日") || app.everley.lifaos.data.repository.Agenda.route(e).endsWith(app.everley.lifaos.data.content.Almanac.her)) -> listOf(ping("big-$id", "big", e.title, "和霖蘅的一天", d))
+            else -> null } }.flatten().distinctBy { it.id }
         // 上課前十分鐘、開標和結標前十分鐘。只排這兩天，響完再排下一個
         val me = dao.getById(app.everley.lifaos.data.repository.Ac.ME); val low1 = LifaApp.container(c).prefs.current().energy.name == "LOW"
         fun at(id: String, tag: String, title: String, body: String, t: LocalDateTime) = ping(id, tag, title, body, t.toLocalDate()).with("date" to t.toLocalDate().toString(), "times" to "%02d:%02d".format(t.hour, t.minute))
         val classes = if (me == null || me.d("bell") == "0") emptyList() else (0L..3L).flatMap { i -> val d = today.plusDays(i); if (dao.getById("acs_$d") != null) emptyList() else LifaApp.container(c).repository.campusPeriods(d).let { if (low1 && i == 0L) it.take(1) else it }.map { p -> at("class-$d-${p.slot}", "class", "第 ${p.slot + 1} 節：${p.zh}", "十分鐘後上課，去裝杯水。", d.atTime(p.from / 60, p.from % 60).minusMinutes(10)) } }
         val sales = dao.getKind(app.everley.lifaos.data.repository.St.LAUNCH).filter { it.state != "over" }.flatMap { l -> listOf("開標" to l.at, "結標" to l.until).mapNotNull { (n, x) -> app.everley.lifaos.data.repository.St.iso(x)?.let { t -> at("sale-${l.id}-$n", "sale", "十分鐘後$n：${l.title}", if (n == "結標") "最後十分鐘有人出價就順延。" else "貼文和留言樓先準備好。", t.minusMinutes(10)) } } }
         val ends = dao.getKind(Rec.DESIGN).filter { it.state != "賣出" && it.d("end").isNotBlank() }.mapNotNull { g -> app.everley.lifaos.data.repository.St.iso(g.d("end"))?.let { t -> at("sale-${g.id}-${g.d("end")}", "sale", "十分鐘後結標：${app.everley.lifaos.data.content.Adopt.name(g)}", "最後十分鐘有人出價就順延。", t.minusMinutes(10)) } }
-        val soft = bills + low + papers + bdays; val am = app.everley.lifaos.data.repository.Joins.on("digest_am")
+        val soft = big + bills + low + papers + bdays; val am = app.everley.lifaos.data.repository.Joins.on("digest_am")
         return mine + (if (am) emptyList() else soft) + classes + sales + ends + digests(c, today, soft, am)
     }
 
@@ -81,7 +91,7 @@ object Reminders {
         fun one(id: String, title: String, body: String, d: LocalDate, t: String) = RecordEntity(id, Rec.REMIND, title = title, body = body, tag = "digest", at = "").with("date" to d.toString(), "times" to t)
         if (am) (0L..1L).forEach { i -> val d = today.plusDays(i); val l = runCatching { repo.dayItems(d.atTime(10, 0)) }.getOrDefault(emptyList()).filter { !it.done }; val s = soft.filter { it.d("date") == d.toString() }.map { it.title }
             val main = l.sortedBy { it.at ?: LocalTime.MAX }.take(3).joinToString("、") { x -> (x.at?.let { "%02d:%02d ".format(it.hour, it.minute) } ?: "") + x.title }
-            if (l.isNotEmpty() || s.isNotEmpty()) out += one("digest-am-$d", if (l.isEmpty()) "早安" else "早安，今天 ${l.size} 件", (s + main).filter { it.isNotBlank() }.joinToString("。"), d, "10:00") }
+            if (l.isNotEmpty() || s.isNotEmpty()) out += one("digest-am-$d", if (l.isEmpty()) "早安" else "早安，今天 ${l.size} 件", (s.take(3) + main).filter { it.isNotBlank() }.joinToString("。"), d, "10:00") }
         if (app.everley.lifaos.data.repository.Joins.on("digest_pm")) { val d = today.plusDays(1); val f = runCatching { repo.dayItems(d.atTime(6, 0)) }.getOrDefault(emptyList()).filter { it.at != null && !it.done }.minByOrNull { it.at!! }; if (f != null) out += one("digest-pm-$today", "今天到這裡就好", "明天第一件：%02d:%02d %s".format(f.at!!.hour, f.at.minute, f.title), today, "22:20") }
         return out
     }
@@ -182,7 +192,7 @@ object Reminders {
             .setContentTitle(app.everley.lifaos.ui.i18n.Lang.t(if (hide) "Lifa" else if (visit) "回診提醒" else r.title))
             .setContentText(app.everley.lifaos.ui.i18n.Lang.t(if (hide) "有一件小事要記得" else if (visit) "${if (r.d("date") == at.toLocalDate().toString()) "今天" else "明天"} ${r.d("times")}　${r.title}" else r.body.ifBlank { "時間到了" }))
             .setVisibility(if (hide) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
-            .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = when (r.tag) { "bill" -> "wallet"; "paper" -> "papers"; "bday" -> "people/friends"; "class" -> "academy"; "sale" -> "atelier/sell"; "digest" -> "today"; else -> "remind" }, requestCode = id))
+            .setContentIntent(LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = when (r.tag) { "exam" -> "academy/exam"; "hw" -> "academy/work"; "big" -> "calendar"; "due" -> "bounty"; "bill" -> "wallet"; "paper" -> "papers"; "bday" -> "people/friends"; "class" -> "academy"; "sale" -> "atelier/sell"; "digest" -> "today"; else -> "remind" }, requestCode = id))
         if (!quiet) {
             b.addAction(0, "記好了", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_DONE, id, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))
             b.addAction(0, "晚點再說", LifaNotifications.actionIntent(c, NotificationActionReceiver.ACTION_REMIND_LATER, id + 1000, mapOf(NotificationActionReceiver.EXTRA_ID to key), id))

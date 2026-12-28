@@ -86,7 +86,7 @@ fun ExportSheet(vm: LifaViewModel, ref: String, title: String, onClose: () -> Un
         if (cut > 0) { ToggleRow("填滿（會裁掉邊邊）", fill, { fill = it }, icon = "image"); if (!fill) Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) { listOf("#FFFDF4", "#FFFFFF", "#F4E9D3", "#CDEBE4", "#F7D9E0", "#2E2A40").forEach { h -> Box(Modifier.size(36.dp).clip(CircleShape).background(hexColor(h)).border(if (bg == h) 3.dp else 1.dp, if (bg == h) p.star else p.line2, CircleShape).clickable(onClickLabel = "底色") { bg = h }) } } }
         ToggleRow("浮水印", on, { on = it }, icon = "feather")
         if (on) { TeaField(mark, { mark = it; vm.save(desk.with("mark" to it)) }, "要寫什麼", Modifier.fillMaxWidth()); ToggleRow("鋪滿整張（草稿用）", tile, { tile = it }, icon = "grid"); LifaSlider(dark, { dark = it }, p.sakura, "浮水印深淺", Modifier.fillMaxWidth()) }
-        NookButton("匯出 PNG", { co.launch { val f = withContext(Dispatchers.IO) { runCatching { val b = android.graphics.BitmapFactory.decodeFile(PicStore.file(ref).path); bake(b, c.w, c.h, fill, android.graphics.Color.parseColor(bg), if (on) mark else "", tile, dark) }.getOrNull() }; if (f == null) LifaMessenger.banner("這張讀不到，換一張試試", "匯出", "image") else ShareOut.send(ctx, ShareOut.png(ctx, f, title.ifBlank { "作品" }), "image/png", title) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "send", big = true)
+        NookButton("匯出 PNG", { co.launch { val f = withContext(Dispatchers.IO) { runCatching { val b = android.graphics.BitmapFactory.decodeFile(PicStore.file(ref).path); bake(b, c.w, c.h, fill, android.graphics.Color.parseColor(bg), if (on) mark else "", tile, dark) }.getOrNull() }; if (f == null) LifaMessenger.banner("這張讀不到，換一張試試", "匯出", "image") else ShareOut.send(ctx, ShareOut.png(ctx, f, title.ifBlank { "作品" }), "image/png", title) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "send", big = true)
     }
 }
 
@@ -119,6 +119,6 @@ fun SaleSheet(vm: LifaViewModel, b: RecordEntity, l: List<RecordEntity>, onClose
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) { listOf("#F7D9E0", "#CDEBE4", "#F7E6B5", "#DCD7F5", "#CFE4F7", "#E3D3BC").forEach { h -> Box(Modifier.size(36.dp).clip(CircleShape).background(hexColor(h)).border(if (tone == h) 3.dp else 0.dp, p.ink, CircleShape).clickable(onClickLabel = "換底色") { tone = h }) } }
         Stepper(cols, { cols = it }, Modifier.fillMaxWidth(), min = 1, max = 4, label = "一排幾隻"); ToggleRow("英文", en, { en = it }, icon = "globe")
         TeaField(rules, { rules = it; vm.save(desk.with("saleRules" to it)) }, "規約，一行一條", Modifier.fillMaxWidth().padding(top = 6.dp), lines = 4)
-        NookButton("存成圖片", { co.launch { snap.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "販售圖_${b.title}"), "image/png", b.title) } } }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.STAR, icon = "send", big = true)
+        NookButton("存成圖片", { co.launch { snap.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "販售圖_${b.title}"), "image/png", b.title) } } }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "send", big = true)
     }
 }

@@ -141,7 +141,7 @@ fun JobTools(vm: LifaViewModel, b: BountyEntity, x: RecordEntity) {
     LifaCard(accent = if (run != null) p.orange else null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Text(if (run != null) TimeUtil.mmss(sec * 1000) else "%.1f 小時".format(x.num), style = MaterialTheme.typography.headlineSmall, fontFamily = Fredoka, color = p.ink); Hint(if (x.num > 0.2 && b.priceTwd > 0) "目前每小時約 ${money((b.priceTwd / (x.num + sec / 3600.0)).toLong())}" else "按開始，畫完再按一次，時間會自己加起來") }
-            NookButton(if (run != null) "停" else "開始畫", { vm.exec { val m = jobTimer(b); if (m >= 1) LifaMessenger.banner("記下 ${m.toInt()} 分鐘", b.title, "timer") }; SoundFx.play(if (run != null) Cue.OFF else Cue.ON) }, kind = if (run != null) ButtonKind.STAR else ButtonKind.LEAF, icon = if (run != null) "pause" else "play")
+            NookButton(if (run != null) "停" else "開始畫", { vm.exec { val m = jobTimer(b); if (m >= 1) LifaMessenger.banner("記下 ${m.toInt()} 分鐘", b.title, "timer") }; SoundFx.play(if (run != null) Cue.OFF else Cue.ON) }, kind = if (run != null) ButtonKind.LEAF else ButtonKind.LEAF, icon = if (run != null) "pause" else "play")
         }
         Stepper((x.num * 2).toInt(), { v -> vm.save(x.copy(num = v / 2.0)) }, Modifier.fillMaxWidth().padding(top = 8.dp), min = 0, max = 800, label = "手動改時數")
     }

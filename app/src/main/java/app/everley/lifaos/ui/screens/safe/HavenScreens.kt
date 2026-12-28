@@ -333,7 +333,7 @@ private fun SanctuaryContent(scope: AppScope) {
                         val ids = checked.filter { id -> list.any { it.id == id } }
                         vm.act("照顧自己", "drop", popup = true, title = "$label 完成") { logSelfCare(lv, ids) }
                         checked = checked - ids.toSet()
-                    }, Modifier.fillMaxWidth(), kind = if (lv == 1) ButtonKind.PRIMARY else ButtonKind.LEAF, icon = "check")
+                    }, Modifier.fillMaxWidth(), kind = if (lv == 1) ButtonKind.LEAF else ButtonKind.LEAF, icon = "check")
                     if (lv == 1) Hint("Lv.1 和 Lv.2 一樣算數、一樣有獎勵。", Modifier.padding(top = 4.dp))
                 }
             }
@@ -451,7 +451,7 @@ fun EscapeScreen(scope: AppScope) {
         if (left == 0L) Text("剛剛那 3 分鐘的安靜，也是你的現實。", style = MaterialTheme.typography.bodyMedium, color = p.inkOf(p.leaf))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
             NookButton("再待 3 分鐘", { start = System.currentTimeMillis(); rewarded = false }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
-            NookButton("回到島上", { scope.home() }, Modifier.weight(1f), kind = ButtonKind.PRIMARY, icon = "home")
+            NookButton("回到島上", { scope.home() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "home")
         }
         Spacer(Modifier.height(160.dp))
     }

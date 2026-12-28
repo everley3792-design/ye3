@@ -170,7 +170,7 @@ private fun LazyListScope.today(vm: LifaViewModel, clothes: List<RecordEntity>, 
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { look.take(4).forEach { c -> ClothTile(c, Modifier.weight(1f)) {} }; repeat((3 - look.size).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) } }
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NookButton("換一套", { seed++; SoundFx.play(Cue.HANGER) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
-                        NookButton("穿起來開心，記住它", { vm.save(RecordEntity(TimeUtil.newId("st"), Rec.OUTFIT, title = listOf(vibe, warm).filter { it.isNotBlank() }.joinToString("・"), tag = "set", num = 1.0, at = TimeUtil.nowIso(), data = mapOf("items" to look.joinToString(",") { it.id }, "vibes" to vibe, "warm" to warm)), "這一套") }, Modifier.weight(1.4f), kind = ButtonKind.SAKURA, icon = "heart")
+                        NookButton("穿起來開心，記住它", { vm.save(RecordEntity(TimeUtil.newId("st"), Rec.OUTFIT, title = listOf(vibe, warm).filter { it.isNotBlank() }.joinToString("・"), tag = "set", num = 1.0, at = TimeUtil.nowIso(), data = mapOf("items" to look.joinToString(",") { it.id }, "vibes" to vibe, "warm" to warm)), "這一套") }, Modifier.weight(1.4f), kind = ButtonKind.LEAF, icon = "heart")
                     }
                 }
             }

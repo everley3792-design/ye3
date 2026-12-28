@@ -148,7 +148,7 @@ private fun WrongSheet(s: Wrong.Shot, onClose: () -> Unit) {
             Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconCircleButton("x", "關掉", onClose)
                 Text(if (s.crash.isBlank()) "哪裡怪怪的" else "當掉的紙條", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f).padding(start = 12.dp))
-                NookButton(if (busy) "等一下" else "傳出去", { send() }, kind = ButtonKind.STAR, icon = "send")
+                NookButton(if (busy) "等一下" else "傳出去", { send() }, kind = ButtonKind.LEAF, icon = "send")
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 app.everley.lifaos.ui.screens.tea.TeaField(note, { note = it }, if (s.crash.isBlank()) "發生了什麼？也可以不寫，只傳圖。" else "關掉之前正在做什麼？（可以不寫）", Modifier.fillMaxWidth(), lines = 2)

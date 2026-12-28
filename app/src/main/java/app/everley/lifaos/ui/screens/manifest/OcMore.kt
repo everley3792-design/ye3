@@ -45,6 +45,7 @@ import app.everley.lifaos.ui.theme.hexColor
 import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import app.everley.lifaos.data.repository.setBirthday
 import app.everley.lifaos.data.repository.GameMath
 import app.everley.lifaos.ui.screens.tea.TeaSheet
 import java.time.LocalDate
@@ -71,7 +72,7 @@ internal fun ProfileCards(scope: AppScope, o: OcEntity, x: RecordEntity, ocs: Li
         val tall = ocs.mapNotNull { z -> val r = if (z.id == o.id) x else all.firstOrNull { it.refId == z.id }; Regex("\\d{2,3}").find(r?.d("pf_cm").orEmpty())?.value?.toIntOrNull()?.takeIf { it in 5..400 }?.let { z to it } }.sortedBy { it.second }
         if (tall.isNotEmpty()) LifaCard { Text("站在一起", style = MaterialTheme.typography.titleMedium, color = p.ink); HeightChart(tall, o.id, c) }
     }
-    edit?.let { i -> val (n, l) = PROFILE[i]; CrudSheet("${o.name}・$n", l.map { FieldSpec.Text(it.key, it.name, placeholder = it.hint, multiline = i in 1..3 && it.key !in setOf("food", "song", "lang")) }, l.associate { it.key to x.d("pf_" + it.key) }, { edit = null }, { v -> var r = x; l.forEach { r = r.with("pf_" + it.key to v.str(it.key).trim()) }; vm.save(r); null }, icon = "person", isNew = false) }
+    edit?.let { i -> val (n, l) = PROFILE[i]; CrudSheet("${o.name}・$n", l.map { FieldSpec.Text(it.key, it.name, placeholder = it.hint, multiline = i in 1..3 && it.key !in setOf("food", "song", "lang")) }, l.associate { it.key to x.d("pf_" + it.key) }, { edit = null }, { v -> var r = x; l.forEach { r = r.with("pf_" + it.key to v.str(it.key).trim()) }; vm.save(r); if (i == 0 && app.everley.lifaos.data.local.seed.RainneSetup.isRainne(o.name)) Regex("(\\d{1,2})\\s*[/月.-]\\s*(\\d{1,2})").find(r.d("pf_birth"))?.let { m -> vm.exec { setBirthday("her", m.groupValues[1].padStart(2, '0') + "-" + m.groupValues[2].padStart(2, '0')) } }; null }, icon = "person", isNew = false) }
 }
 
 /** 身高表：旁邊放一扇兩百公分的門當尺 */

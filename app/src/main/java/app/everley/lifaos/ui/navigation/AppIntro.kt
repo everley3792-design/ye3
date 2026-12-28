@@ -106,11 +106,13 @@ object AppIntro {
         "escape" to "永遠 23°C、乾淨又安靜的小房間。待 3 分鐘就好。",
     )
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("lifa_appintro", Context.MODE_PRIVATE)
+    /** 這一版真的改過的頁面才亮小點，看過就熄 */
+    val NEWS = setOf("academy", "today", "calendar", "tea", "tulpa", "almanac"); const val VER = "@21"
     fun seen(ctx: Context, id: String) = prefs(ctx).getBoolean(id, false)
     val tick = androidx.compose.runtime.mutableIntStateOf(0)
     fun markSeen(ctx: Context, id: String) { if (!seen(ctx, id)) { prefs(ctx).edit().putBoolean(id, true).apply(); tick.intValue++ } }
     /** 不想看到小點：全部當作看過 */
-    fun allSeen(ctx: Context) { prefs(ctx).edit().apply { text.keys.forEach { putBoolean(it, true) } }.apply(); tick.intValue++ }
+    fun allSeen(ctx: Context) { prefs(ctx).edit().apply { text.keys.forEach { putBoolean(it, true) }; NEWS.forEach { putBoolean(it + VER, true) } }.apply(); tick.intValue++ }
     fun reset(ctx: Context) { prefs(ctx).edit().clear().apply(); tick.intValue++ }
 }
 
@@ -118,9 +120,9 @@ object AppIntro {
 @Composable
 fun BulbButton(appId: String, onClick: () -> Unit) {
     val ctx = LocalContext.current; val p = LifaTheme.colors; val n = AppIntro.tick.intValue
-    val fresh = remember(appId, n) { AppIntro.text[appId] != null && !AppIntro.seen(ctx, appId) }
+    val fresh = remember(appId, n) { appId in AppIntro.NEWS && !AppIntro.seen(ctx, appId + AppIntro.VER) }
     Box {
-        app.everley.lifaos.ui.components.IconCircleButton("bulb", if (fresh) "這一頁能做什麼，還沒看過" else "這一頁能做什麼", { AppIntro.markSeen(ctx, appId); onClick() })
+        app.everley.lifaos.ui.components.IconCircleButton("bulb", if (fresh) "這一頁有新東西" else "這一頁能做什麼", { AppIntro.markSeen(ctx, appId); AppIntro.markSeen(ctx, appId + AppIntro.VER); onClick() })
         if (fresh) Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(11.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.orange))
     }
 }

@@ -120,7 +120,7 @@ fun SkillsScreen(scope: AppScope) {
                         val ov = overrides.firstOrNull { it.id == s.linkedOverrideId }
                         if (s.perk.isNotBlank() || ov != null) Text("升級加成：${s.perk.ifBlank { "推進綁定的現實覆寫參數" }}" + (ov?.let { "（連動：${it.label}）" } ?: ""), style = MaterialTheme.typography.bodySmall, color = p.ink, modifier = Modifier.padding(top = 6.dp))
                         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            NookButton("記一次練習 +10", { vm.act(s.name, s.icon) { practiceSkill(s.id, 10) } }, kind = ButtonKind.PRIMARY, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.STEP)
+                            NookButton("記一次練習 +10", { vm.act(s.name, s.icon) { practiceSkill(s.id, 10) } }, kind = ButtonKind.LEAF, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.STEP)
                             NookButton("長練習 +30", { vm.act(s.name, s.icon) { practiceSkill(s.id, 30) } }, kind = ButtonKind.SOFT, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.STEP)
                             NookButton("編輯", { editing = s }, kind = ButtonKind.GHOST, icon = "edit", small = true)
                         }

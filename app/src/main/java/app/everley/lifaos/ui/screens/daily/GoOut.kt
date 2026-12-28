@@ -105,7 +105,7 @@ fun GoOutTab(scope: AppScope, tabs: @Composable () -> Unit) {
     val trips = vm.recs("trip").sortedByDescending { it.at }.take(8)
     ScreenList {
         item { tabs() }
-        if (out) item(key = "out") { LifaCard(accent = p.leaf) { Text("路上小心", style = MaterialTheme.typography.headlineSmall, color = p.ink); Hint("${v("at")} 出門" + (place?.let { "，去${it.title}" } ?: "")); NookButton("我回來了", { back = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "home", big = true) } }
+        if (out) item(key = "out") { LifaCard(accent = p.leaf) { Text("路上小心", style = MaterialTheme.typography.headlineSmall, color = p.ink); Hint("${v("at")} 出門" + (place?.let { "，去${it.title}" } ?: "")); NookButton("我回來了", { back = true }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "home", big = true) } }
         if (soon.isNotEmpty() && !out) item(key = "ev") { Column { Text("日曆上的", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(start = 6.dp, bottom = 6.dp)); Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip("只是出去走走", ev == null, { set("ev" to "", "who" to "", "kit" to "") }); soon.forEach { (e, d) -> Chip((if (d == TimeUtil.today()) "" else "明天 ") + "${e.time} ${e.title}", ev?.first?.id == e.id, { SoundFx.play(Cue.PICK); set("ev" to e.id, "who" to "", "kit" to "", "place" to "") }) } } } }
         // 一張卡：幾點走、天氣、電量
         item(key = "card") { LifaCard(accent = if (bat - cost < 15) p.ice else p.leaf) {
@@ -168,6 +168,6 @@ fun GoOutTab(scope: AppScope, tabs: @Composable () -> Unit) {
             }
             set("out" to "", "in" to "", "place" to "", "ev" to "", "who" to "", "kit" to "", "last" to ""); back = false
             LifaMessenger.banner(if (k >= 4) "辛苦了。接下來什麼都不用做。" else "回來就好。", "霖蘅", "fan")
-        }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.STAR, icon = "home", big = true)
+        }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "home", big = true)
     }
 }

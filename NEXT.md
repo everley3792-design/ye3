@@ -79,3 +79,13 @@
 - 專案夾：`content/Brief.kt` ＋ `studio/CaseFile.kt`（`of_case`、`of_rev`），路徑 `atelier/job:<委託 id>`；工作手冊 `atelier/book`。
 - 新課：`study.txt` 八課，`money.txt`、`business.txt` 各加五課（只能加在最後面，課的 id 是順序）。
 - 稅的費率寫在 `Brief.slip`，每年看一次公告。測試：`Next200Test`。
+
+## 21.0 改了什麼（新學院、同一條時間線、同一個霖蘅）
+- 學校這一層是 `content/School.kt`：核心課 `School.CORE`、選修 `School.ELECT`、作業、申論、老師同學、社團。課文還是 `Academy.Course`，所以上課、複習、錯題本共用。課程檔多三種行：`@週|中|英` 每週主題、`%週|類型|中|英|說明|標準;標準` 作業、`&題目|範文|標準;標準` 申論（跟著上面那一課）。題目開頭 `?` 標準、`??` 榮譽、`???` 大學先修。課只能加在檔案最後面（id 是順序），選修一週一課、核心一週兩課。
+- 校曆在 `Campus`：`weeks(term)` 只算真的有上課的週；`holiday` 含溫書假、新生週、國定假日；考試週 `Campus.day` 只回傳一節 `exam-<課>`。`Campus.school(d)` 是放假時該看的學期。
+- 作業箱、延期券、成績簿、考卷：`RepoSchool.kt`。頁面 `academy/SchoolPages.kt`，路徑 `academy/enroll｜work｜hw-<id>｜paper-<課>｜wq-<課>-<週>｜ut-<課>-<單元>｜clubs｜life｜transcript`。
+- 時間線：要知道某天有什麼，一律用 `repo.timeline(from, to)`（`Agenda.kt`），不要直接讀 `calendarEventDao`。新的有日期的東西加在 `Agenda.build`，種類加進 `KINDS`。
+- 事件簿：沒有自己紀錄的小事用 `deed()` 留一筆。
+- 減量只有一個入口：`lighter("half"|"one"|"off"|"")`。國定假日不排班，要排就把那天的作息換成「照常上班」。
+- 霖蘅：在哪裡一律問 `HerClock`（大日子、遠征、上課都在裡面）；距離一個數字 `oneBond()`；生日一律用 `setBirthday`。
+- 測試：`Next210Test`（data、screens）。

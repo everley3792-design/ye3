@@ -18,7 +18,7 @@ object Almanac {
     val cats = listOf(
         Cat("tulpa", "意識伴侶學", "Tulpamancy", "#7CCABB", "companion"), Cat("shift", "現實轉移", "Reality Shifting", "#8B9DF2", "key"), Cat("occult", "神秘學", "Occultism", "#A58BE8", "moon"), Cat("craft", "巫術與節氣", "Witchcraft", "#C98F4E", "flame"), Cat("chaos", "混沌魔法", "Chaos Magic", "#EF7F8E", "sparkle"),
         Cat("myth", "神話與歷史", "Myth & History", "#D98F3E", "scroll", "lore"), Cat("nature", "自然", "Nature", "#77C35B", "leaf", "lore"), Cat("art", "創作", "Creative Arts", "#F2A3BE", "palette", "art"), Cat("write", "文學與寫作", "Literature & Writing", "#5FA9DE", "feather", "write"),
-        Cat("media", "影像", "Media", "#5EB9E8", "play", "art"), Cat("english", "沉浸式英文", "Immersive English", "#6FAE9C", "abc", "write"), Cat("holiday", "節日", "Celebrations", "#F2B23A", "gift"), Cat("exam", "考試", "Examinations", "#EF6F61", "crown"),
+        Cat("media", "影像", "Media", "#5EB9E8", "play", "art"), Cat("english", "沉浸式英文", "Immersive English", "#6FAE9C", "abc", "write"), Cat("holiday", "節日", "Celebrations", "#F2B23A", "gift"), Cat("exam", "仙境週", "Wonderland Week", "#EF6F61", "crown"),
     )
     @Volatile var source: () -> String = { "" }
     /** 換日子：兩個生日可以改，其他固定 */
@@ -28,7 +28,7 @@ object Almanac {
         val out = ArrayList<Event>(); var h: List<String>? = null; val f = HashMap<Char, String>(); val q = ArrayList<Pair<String, String>>()
         fun flush() { h?.let { a -> val d = a[0].split('~').map { LocalDate.parse(it) }; val c = cats.first { it.id == a[2] }; out += Event(a[0].take(10), d.first(), d.last(), a[1][0], c, a[3], a[4], a[5], a[6][0], f['a'].orEmpty(), f['A'].orEmpty(), f['e'].orEmpty(), f['t'].orEmpty(), f['T'].orEmpty(), q.toList()) }; h = null; f.clear(); q.clear() }
         source().lineSequence().forEach { l -> when { l.isBlank() || l.startsWith("#") -> Unit; l.startsWith("=") -> { flush(); h = l.drop(1).split('|') }; l.startsWith("?") -> q += l.drop(1).split('|').let { it[0] to it.getOrElse(1) { "" } }; l.length > 2 && l[1] == ':' -> f[l[0]] = l.drop(2).trim() } }
-        flush(); out
+        flush(); out.sortedBy { it.from }
     }
     fun bday(s: String): LocalDate? = runCatching { LocalDate.parse("$YEAR-$s") }.getOrNull()
     /** 照兩個生日排好的全部事件 */

@@ -150,11 +150,11 @@ private fun Notice(vm: LifaViewModel, b: BountyEntity, i: Int, onEdit: () -> Uni
         Spacer(Modifier.height(8.dp))
         when {
             done -> Row(verticalAlignment = Alignment.CenterVertically) { app.everley.lifaos.ui.art.SealArt(size = 34.dp); Spacer(Modifier.width(6.dp)); Hint("已送達\n${TimeUtil.friendly(b.sealedAt)}") }
-            b.stage == BountyStage.POSTED -> NookButton("揭榜", onTear, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "check", small = true, cue = Cue.TAP)
+            b.stage == BountyStage.POSTED -> NookButton("揭榜", onTear, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check", small = true, cue = Cue.TAP)
             else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (b.depositTwd > 0 && !b.depositPaid) NookButton("收到定金", { vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("定金 ${GameMath.formatNt(n)} 入帳", "公會木板", "wallet") } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "wallet", small = true)
                 NookButton("${BountyStage.label(b.stage)}・看下一步", onFlow, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "chat", small = true)
-                NookButton("交件・蓋蠟印", onSeal, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "seal", small = true)
+                NookButton("交件・蓋蠟印", onSeal, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "seal", small = true)
             }
         }
     }

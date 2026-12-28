@@ -68,14 +68,14 @@ fun SpellStage(vm: LifaViewModel, s: WitchBook.Spell, onClose: () -> Unit) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (k < 0) {
                     LifaIcon(s.icon, null, size = 84.dp); Text(s.name, style = MaterialTheme.typography.headlineMedium, color = her, modifier = Modifier.padding(top = 12.dp)); Text(s.mats.mapNotNull { WitchBook.byMat[it]?.name }.joinToString("、").ifBlank { s.need }, style = MaterialTheme.typography.bodyLarge, color = her, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-                    Text("東西拿齊了嗎？少一樣也可以開始。", style = MaterialTheme.typography.bodyMedium, color = Color(0xBBFFF0D0), modifier = Modifier.padding(vertical = 14.dp)); NookButton("開始", { next() }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, big = true)
+                    Text("東西拿齊了嗎？少一樣也可以開始。", style = MaterialTheme.typography.bodyMedium, color = Color(0xBBFFF0D0), modifier = Modifier.padding(vertical = 14.dp)); NookButton("開始", { next() }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, big = true)
                 } else if (k < n) {
                     val st = s.steps[k]; Text(st.text, style = MaterialTheme.typography.headlineSmall, color = her, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 6.dp)); Spacer(Modifier.height(14.dp))
                     StepPlay(st) { next() }
-                    NookButton(if (k == n - 1) "做好了" else "好了，下一步", { next() }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = if (st.go.isBlank()) ButtonKind.STAR else ButtonKind.SOFT, big = st.go.isBlank())
+                    NookButton(if (k == n - 1) "做好了" else "好了，下一步", { next() }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = if (st.go.isBlank()) ButtonKind.LEAF else ButtonKind.SOFT, big = st.go.isBlank())
                 } else {
                     Text(if (s.say.isBlank()) "完成了" else "說：「${s.say}」", style = MaterialTheme.typography.headlineMedium, color = her, textAlign = TextAlign.Center); Text("在心裡說也算。", style = MaterialTheme.typography.bodyMedium, color = Color(0xBBFFF0D0), modifier = Modifier.padding(vertical = 8.dp))
-                    TeaField(note, { note = it }, "想在影子書留一句嗎？可以不寫", Modifier.fillMaxWidth(), lines = 2); NookButton("收進影子書", { finish() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.STAR, icon = "book", big = true)
+                    TeaField(note, { note = it }, "想在影子書留一句嗎？可以不寫", Modifier.fillMaxWidth(), lines = 2); NookButton("收進影子書", { finish() }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "book", big = true)
                 }
             }
         }
@@ -173,7 +173,7 @@ fun SigilTab(vm: LifaViewModel) {
             Row(Modifier.padding(top = 12.dp).align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("wheel" to "一筆連成", "bare" to "不要外框", "word" to "疊字").forEach { (k, n) -> Chip(n, style == k, { style = k }) } }
             Row(Modifier.padding(top = 10.dp).align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(9.dp)) { listOf("#5B4B8A", "#4A3A2C", "#C2557A", "#2F7F73", "#C98A2B", "#2B4F8C").forEach { h -> Box(Modifier.size(34.dp).clip(CircleShape).background(hexColor(h)).border(if (col == h) 3.dp else 0.dp, p.star, CircleShape).clickable(onClickLabel = "換顏色") { col = h }) } }
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("收起來", { vm.save(RecordEntity(TimeUtil.newId("sg"), "sigil", t.trim(), at = TimeUtil.nowIso(), data = mapOf("style" to style, "color" to col))); vm.act("印記", "stamp") { practiceSkill("sk_witch", 8) }; t = ""; SoundFx.play(Cue.STAMP) }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "check", enabled = t.isNotBlank())
+                NookButton("收起來", { vm.save(RecordEntity(TimeUtil.newId("sg"), "sigil", t.trim(), at = TimeUtil.nowIso(), data = mapOf("style" to style, "color" to col))); vm.act("印記", "stamp") { practiceSkill("sk_witch", 8) }; t = ""; SoundFx.play(Cue.STAMP) }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check", enabled = t.isNotBlank())
                 NookButton("自己再畫", { co.launch { snap.bitmap()?.let { b -> draw = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PicStore.saveBitmap(b) } } } }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "brush", enabled = t.isNotBlank()); NookButton("傳出去", { co.launch { snap.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "印記"), "image/png", "印記") } } }, kind = ButtonKind.SOFT, icon = "send", enabled = t.isNotBlank())
             }
         }

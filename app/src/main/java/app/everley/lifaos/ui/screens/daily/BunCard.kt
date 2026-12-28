@@ -50,7 +50,7 @@ internal fun BunCard(vm: LifaViewModel, onVet: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("rabbit", null, size = 46.dp); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) {
             Text("Momo 和 Lingo", style = MaterialTheme.typography.titleLarge, color = p.ink)
             Text(when { hot == null -> "房間超過 27°C 牠們就容易中暑，悶熱的天多看幾次。"; hot >= 27 -> "今天最高 ${hot.toInt()}°C，房間會更熱。電風扇開著、放涼墊，水要滿。"; else -> "今天最高 ${hot.toInt()}°C，記得通風就好。" }, style = MaterialTheme.typography.bodyMedium, color = p.ink2) } }
-        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("牠怪怪的", { sick = true }, Modifier.weight(1f), kind = ButtonKind.SAKURA, icon = "heart"); NookButton("健檢與結紮", onVet, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "syringe") }
+        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("牠怪怪的", { sick = true }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "heart"); NookButton("健檢與結紮", onVet, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "syringe") }
         Hint("沒結紮的母兔，過了三四歲子宮的病會變多。兩隻都先問獸醫，錢可以開一個「兔子基金」。", Modifier.padding(top = 10.dp))
     }
     if (sick) TeaSheet({ sick = false }) {

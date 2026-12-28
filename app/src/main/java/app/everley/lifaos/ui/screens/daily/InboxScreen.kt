@@ -143,7 +143,7 @@ fun InboxScreen(scope: AppScope) {
             LifaCard(accent = p.star) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text("籃子裡有 ${open.size} 件", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("一次看一件。不想分的可以一直放著。") }
-                    NookButton("來分類", { SoundFx.play(Cue.PAGE); sorting = true }, kind = ButtonKind.STAR, icon = "box")
+                    NookButton("來分類", { SoundFx.play(Cue.PAGE); sorting = true }, kind = ButtonKind.LEAF, icon = "box")
                 }
             }
         } else item { EmptyState(if (done.isEmpty()) "想到什麼就丟進來，現在不用決定它是什麼。" else "籃子空了。", icon = "basket") }

@@ -247,8 +247,8 @@ private fun RepairSheet(vm: LifaViewModel, r: RecordEntity, onEdit: () -> Unit, 
                 NookButton("編輯", onEdit, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit")
             }
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("傳成圖片", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "修繕_${r.title}"), "image/png", r.title) } } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "image")
-                NookButton("存成 PDF", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, pdfOf(ctx, listOf(it), "修繕_${r.title}.pdf"), "application/pdf", r.title) } } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "scroll")
+                NookButton("傳成圖片", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "修繕_${r.title}"), "image/png", r.title) } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "image")
+                NookButton("存成 PDF", { co.launch { snapper.bitmap()?.let { ShareOut.send(ctx, pdfOf(ctx, listOf(it), "修繕_${r.title}.pdf"), "application/pdf", r.title) } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "scroll")
             }
             Hint("租屋的話，房東說好會修卻一直沒修，可以先寫清楚一個期限再通知。過了期限，自己找人修的錢可以跟房東請求或從房租扣。先把照片、日期和對話都留好。", Modifier.padding(top = 12.dp))
         }
@@ -365,7 +365,7 @@ private fun LetterSheet(vm: LifaViewModel, l: RecordEntity, isNew: Boolean, onCl
             ChoiceChipRow(listOf(ChipOption("兩個人", "給兩個人", "two"), ChipOption("媽媽", "給媽媽", "heart"), ChipOption("阿姨", "給阿姨", "flower")), to, { to = it }, Modifier.padding(top = 10.dp))
             TeaField(t, { t = it }, "今天吃了什麼、毛孩做了什麼、想跟她們說的一句話……", Modifier.fillMaxWidth().padding(top = 12.dp), lines = 6)
             PhotoStrip(pics, { pics = it }, Modifier.padding(top = 12.dp))
-            NookButton(if (isNew) "放進去" else "收好", { vm.save(l.copy(tag = to, body = t.trim(), images = pics, at = l.at.ifBlank { TimeUtil.nowIso() }), "盒子"); app.everley.lifaos.ui.components.Drafts.clear(dk); onClose() }, Modifier.fillMaxWidth().padding(top = 16.dp), kind = ButtonKind.SAKURA, icon = "box", big = true, enabled = t.isNotBlank() || pics.isNotEmpty())
+            NookButton(if (isNew) "放進去" else "收好", { vm.save(l.copy(tag = to, body = t.trim(), images = pics, at = l.at.ifBlank { TimeUtil.nowIso() }), "盒子"); app.everley.lifaos.ui.components.Drafts.clear(dk); onClose() }, Modifier.fillMaxWidth().padding(top = 16.dp), kind = ButtonKind.LEAF, icon = "box", big = true, enabled = t.isNotBlank() || pics.isNotEmpty())
             if (!isNew) NookButton("拿掉這一封", { vm.delete(l); onClose() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "x")
         }
     }

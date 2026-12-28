@@ -78,7 +78,7 @@ internal fun LazyListScope.fateSection(vm: LifaViewModel, fates: List<FateEntity
                 }
             }
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("現在放一顆氣球", { vm.spawnFate() }, Modifier.weight(1f), kind = ButtonKind.PRIMARY, icon = "balloon", small = true)
+                NookButton("現在放一顆氣球", { vm.spawnFate() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "balloon", small = true)
                 NookButton("新增奇遇", onNew, kind = ButtonKind.SOFT, icon = "plus", small = true)
             }
             if (active != null) {

@@ -222,7 +222,7 @@ fun GuideCard(scope: AppScope, step: Int) {
             onDismissRequest = { skipAsk = false }, containerColor = p.surface,
             title = { Text("略過導覽嗎？", color = p.ink) },
             text = { Text("之後在「設定」裡隨時可以重新開始。", color = p.ink2) },
-            confirmButton = { NookButton("略過", { skipAsk = false; vm.guideSkip() }, kind = ButtonKind.PRIMARY) },
+            confirmButton = { NookButton("略過", { skipAsk = false; vm.guideSkip() }, kind = ButtonKind.LEAF) },
             dismissButton = { NookButton("繼續導覽", { skipAsk = false }, kind = ButtonKind.GHOST) },
         )
     }

@@ -44,9 +44,9 @@ object St {
 
     /** 三種模式的今天：三件事就好 */
     enum class Mode(val key: String, val zh: String, val icon: String, val color: String, val say: String) {
-        LOW("low", "低能量", "bed", "#8B9DF2", "只留一件最小的事。晚課自動請假。"),
-        OK("ok", "正常", "sun", "#77C35B", "照原本的份量。"),
-        HIGH("high", "高能量", "bolt", "#F5A44C", "照原本的份量就停。點子先寫下來，明天再看。")
+        LOW("low", "低電量", "bed", "#8B9DF2", "只留一件最小的事，晚課剩一節。"),
+        OK("ok", "平常", "sun", "#77C35B", "照原本的份量。"),
+        HIGH("high", "電量很滿", "bolt", "#F5A44C", "照原本的份量就停。點子先寫下來，明天再看。")
     }
     fun mode(e: EnergyMode): Mode = when (e.name) { "LOW" -> Mode.LOW; "SURGE" -> Mode.HIGH; else -> Mode.OK }
     /** 週一到週五各有重心 */

@@ -138,7 +138,7 @@ fun CalendarScreen(scope: AppScope) {
     val cx = androidx.compose.ui.platform.LocalContext.current
     var layers by remember { mutableStateOf(Agenda.on(cx)) }
     val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }.filter { it.real }; val recs = Agenda.KINDS.map { vm.recs(it) }
-    val events = remember(own, jobs, recs, month, layers) { (own + Agenda.build(minOf(month, TimeUtil.today()).minusDays(8), maxOf(month.plusMonths(1), TimeUtil.today()).plusDays(16), Agenda.KINDS.zip(recs).toMap(), jobs)).filter { Agenda.layer(it) in layers } }
+    val events = remember(own, jobs, recs, month, layers) { (own + Agenda.build(minOf(month, TimeUtil.today()).minusDays(8), maxOf(month.plusMonths(1), TimeUtil.today()).plusDays(16), Agenda.KINDS.zip(recs).toMap(), jobs, if (St.mode(vm.prefs.value.energy) == St.Mode.LOW) TimeUtil.today() else null)).filter { Agenda.layer(it) in layers } }
     // 作息墊在底下：看哪一週就算哪一週，今天才看電量
     val prefs by vm.prefs.collectAsStateWithLifecycle(); val low = St.mode(prefs.energy) == St.Mode.LOW; val ry = app.everley.lifaos.ui.screens.today.ryIn(vm); var shape by remember { mutableStateOf(false) }
     if (shape) RhythmEdit(vm, day, ry) { shape = false }
@@ -433,7 +433,7 @@ internal fun AffirmList(scope: AppScope, tabs: @Composable () -> Unit) {
                 app.everley.lifaos.ui.components.ToggleRow("定時推送", prefs.affEnabled, { on -> vm.exec { vm.prefsStore.setAffirmationSchedule(on, prefs.affIntervalMin, prefs.wakeStartMin, prefs.wakeEndMin, prefs.dndStartMin, prefs.dndEndMin); vm.reschedule(); LifaMessenger.banner(if (on) "好的，我會照時段輕輕提醒你一次" else "定時推送暫停了", "肯定語", "bell") } }, subtitle = left, icon = "bell")
                 ChoiceChipRow(listOf(30, 60, 90, 120, 180, 240).map { ChipOption("$it", if (it % 60 == 0) "${it / 60} 小時" else "$it 分") }, "${prefs.affIntervalMin}", { v -> vm.exec { vm.prefsStore.setAffirmationSchedule(prefs.affEnabled, v.toInt(), prefs.wakeStartMin, prefs.wakeEndMin, prefs.dndStartMin, prefs.dndEndMin); vm.reschedule() } })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    NookButton("立即聽一則", { vm.pushAffirmationToSay() }, Modifier.weight(1f), kind = ButtonKind.PRIMARY, icon = "bubble", small = true)
+                    NookButton("立即聽一則", { vm.pushAffirmationToSay() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "bubble", small = true)
                     NookButton("排程設定", { scope.open("settings/affirm") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "sliders", small = true)
                 }
             }
@@ -464,7 +464,7 @@ internal fun AffirmList(scope: AppScope, tabs: @Composable () -> Unit) {
                     Hint("接收過 ${a.receivedCount} 次" + if (prefs.widgetAffirmationId == a.id) "・在桌面小工具上" else "", Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(8.dp))
                     val today = dayText == a.text
-                    NookButton(if (today) "今天用的就是這句" else "今天用這句", { val x = a; vm.exec { dayLine(if (today) null else x) }; if (!today) LifaMessenger.banner("首頁、白天的提醒和睡前都會用這句", "今天的一句", "sun") }, Modifier.fillMaxWidth().padding(bottom = 8.dp), kind = if (today) ButtonKind.STAR else ButtonKind.SOFT, icon = "sun", small = true)
+                    NookButton(if (today) "今天用的就是這句" else "今天用這句", { val x = a; vm.exec { dayLine(if (today) null else x) }; if (!today) LifaMessenger.banner("首頁、白天的提醒和睡前都會用這句", "今天的一句", "sun") }, Modifier.fillMaxWidth().padding(bottom = 8.dp), kind = if (today) ButtonKind.LEAF else ButtonKind.SOFT, icon = "sun", small = true)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         NookButton("接收", { val id = a.id; vm.act("接收肯定語", "sparkle") { receiveAffirmation(id) } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "sparkle")
                         IconCircleButton(if (a.fav) "heart" else "star", if (a.fav) "取消收藏" else "收藏", { vm.save(a.copy(fav = !a.fav)) }, size = 44.dp, background = p.surface)

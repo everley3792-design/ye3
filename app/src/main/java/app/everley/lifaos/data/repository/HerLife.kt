@@ -62,6 +62,22 @@ suspend fun LifaRepository.herSet(vararg kv: Pair<String, String>) { db.recordDa
 object HerClock {
     /** 你有沒有入學；入學了，她晚上也去學校 */
     @Volatile var school = false
+    /** 她出門遠征：去哪裡、到什麼時候。每次遠征出發、回來都會更新 */
+    @Volatile var away: Pair<String, LocalDateTime>? = null
+    /** 大日子她有自己的安排，不會照平常去上課 */
+    private fun special(t: LocalDateTime): HerNow? {
+        val d = t.toLocalDate(); fun now(id: String, name: String, icon: String, place: String, line: String, to: Int) = HerNow(HerAct(id, name, icon, "tea_cup", place), line, d.atTime(minOf(to, 23), if (to > 23) 59 else 0))
+        val c = app.everley.lifaos.data.content.Campus; val ev = c.today(d); val h = t.hour
+        if ("%02d-%02d".format(d.monthValue, d.dayOfMonth) == app.everley.lifaos.data.content.Almanac.her && h in 17..22) return now("bday", "過生日", "cake", "島上的小屋", "把桌子搬到窗邊，等你來切蛋糕", 23)
+        if (!school) return null
+        if (ev?.en == "Prom Night" && d.dayOfWeek.value == 5 && h in 17..22) return if (h < 19) now("prom", "換衣服", "shirt", "宿舍", "在挑別針，兩個都很好看", 19) else now("prom", "在 Prom", "star", "禮堂門口", "在門口等你，燈剛剛亮", 23)
+        if (ev?.en == "Winter Ball" && h in 18..22) return now("ball", "在冬季舞會", "sparkle", "禮堂", "把外套借給門口的雪人了", 23)
+        if (ev?.kind == "exam" && d.dayOfWeek.value < 6 && c.holiday(d) == null && h in 18..21) return if (h < 20) now("class", "考試", "crown", "大教室", "在隔壁教室寫考卷，寫到第三頁", 20) else now("exam", "考完了", "cup", "走廊", "考完了，在走廊幫你留了熱可可", 22)
+        if (ev?.kind == "read" && h in 14..21) return now("read", "溫書", "book", "圖書館三樓", "佔了兩個位子，一個是你的", 22)
+        return null
+    }
+    /** 現在能不能在別的畫面看到她：上課、出門、睡著的時候不會同時出現在房間 */
+    fun free(t: LocalDateTime = LocalDateTime.now()): Boolean = at(t).let { it.act.busy == 0 && !it.asleep && it.act.id !in setOf("class", "away", "prom", "ball", "read", "exam") }
     private fun wet(d: LocalDate): Boolean {
         val s = SkyStore.now.value ?: return false
         if (d == TimeUtil.today() && s.kind in setOf(SkyKind.RAIN, SkyKind.POUR, SkyKind.STORM)) return true
@@ -76,9 +92,11 @@ object HerClock {
             val i = pack.invites.firstOrNull { it.id == r.refId }; val a = pack.byId[i?.act.orEmpty()] ?: pack.acts.firstOrNull() ?: HerAct("read", "看書", "book", "tea_cup")
             return HerNow(a, "跟你一起，${r.title}", (TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalDateTime() ?: t).plusMinutes(r.num.toLong()), r)
         }
+        away?.let { (place, until) -> if (t < until) return HerNow(HerAct("away", "在外面", "compass", "tea_cup", place, 1), "去${place}了，會帶東西回來", until) }
+        special(t)?.let { return it }
         // 有課的晚上她也在學校，是你的學姊；下課才比較有空
         if (t.hour in 18..21 && school && app.everley.lifaos.data.content.Campus.holiday(t.toLocalDate()) == null && t.dayOfWeek.value < 6) { val k = t.hour * 60 + t.minute; val on = app.everley.lifaos.data.content.Campus.SLOTS.any { k in it.first until it.second }
-            return HerNow(HerAct("class", "上課", "school", "library", "圖書館三樓", if (on) 1 else 0), if (on) listOf("在三樓上課，靠鳥那邊的窗", "在圖書館念書，筆記寫到一半", "在幫一年級看作業")[Math.floorMod(t.dayOfYear + t.hour, 3)] else "下課了，在走廊", t.withMinute(0).plusHours(1)) }
+            return HerNow(HerAct("class", "上課", "school", "library", listOf("樓上的教室", "畫室", "舊鐘樓", "圖書館三樓", "地圖室")[Math.floorMod(t.dayOfYear * 4 + t.hour, 5)], if (on) 1 else 0), if (on) listOf("在畢業班上課，靠鳥那邊的窗", "上課，筆記寫到一半", "在幫低年級看作業", "在聽人報告，偷偷畫了一片葉子")[Math.floorMod(t.dayOfYear + t.hour, 4)] else "下課了，在走廊", t.withMinute(0).plusHours(1)) }
         val m = t.hour * 60 + t.minute; val s = LifePlan.at(spans(t.toLocalDate()), m)
         val a = pack.byId[s.act] ?: HerAct("read", "看書", "book", "tea_cup", say = listOf("在看書"))
         return HerNow(a, a.say.getOrElse(Math.floorMod(t.toLocalDate().toEpochDay().toInt() + s.from, a.say.size.coerceAtLeast(1))) { a.name }, t.toLocalDate().atStartOfDay().plusMinutes(s.to.toLong()))
@@ -341,4 +359,28 @@ suspend fun LifaRepository.herAnswer(msg: SocialMessageEntity): HerMind.Answer {
     val head = if (r.heard && r.kind != "vet" && !app.everley.lifaos.ui.i18n.Lang.en && call.isNotBlank() && main.length > 7 && !main.startsWith("…") && !main.startsWith("「") && !main.startsWith("（") && rnd.nextInt(6) == 0) "$call，$main" else main
     val lines = (if (r.kind == "vet") listOf(head) else HerMind.split(head, rnd)) + r.lines.drop(1)
     return HerMind.Answer(lines, if (r.kind == "vet") "" else HerMind.react(text, rnd), kind = r.kind, cards = out.cards)
+}
+
+/** 她和你的距離只有一個數字：Tulpa、茶話、信箱看到的都一樣 */
+suspend fun LifaRepository.oneBond() = db.withTransaction {
+    val her = db.tulpaDao().getAll().firstOrNull { RainneSetup.isRainne(it.name) } ?: return@withTransaction; val npc = db.mailNpcDao().getAll().firstOrNull { it.tulpaId == her.id } ?: return@withTransaction; val v = maxOf(her.intimacy, npc.affinity); val now = TimeUtil.nowIso()
+    if (her.intimacy != v) db.tulpaDao().upsert(her.copy(intimacy = v, updatedAt = now)); if (npc.affinity != v) db.mailNpcDao().upsert(npc.copy(affinity = v, updatedAt = now))
+}
+/** 她現在有沒有出門遠征 */
+suspend fun LifaRepository.whereIsShe() {
+    val her = db.tulpaDao().getAll().firstOrNull { RainneSetup.isRainne(it.name) }; val run = db.expeditionRunDao().getActive().firstOrNull { it.unitType == "tulpa" && it.unitId == her?.id }
+    HerClock.away = run?.let { r -> local(r.endAt)?.takeIf { it > LocalDateTime.now() }?.let { (db.expeditionLocationDao().getById(r.locationId)?.name ?: "遠一點的地方") to it } }
+}
+
+/** 兩個生日只有一份：年曆、茶話、OC 檔案改哪一個，其他都跟著變。[who] 是 her 或 me，[md] 是 03-09 這種 */
+suspend fun LifaRepository.setBirthday(who: String, md: String) = db.withTransaction {
+    if (!Regex("\\d{2}-\\d{2}").matches(md)) return@withTransaction; val dao = db.recordDao(); val now = TimeUtil.nowIso()
+    val s = dao.getById(Alm.SET) ?: RecordEntity(Alm.SET, Alm.KIND, state = "set", at = now); dao.upsert(s.with(who to md).copy(updatedAt = now)); Alm.apply(dao.getById(Alm.SET)); if (who == "me") teaSet("birthday" to md)
+    if (who == "her") db.ocDao().getAll().firstOrNull { RainneSetup.isRainne(it.name) }?.let { o -> dao.getKind("oc_more").firstOrNull { it.refId == o.id }?.let { r -> if (r.d("pf_birth").isNotBlank()) dao.upsert(r.with("pf_birth" to "${md.take(2).toInt()}/${md.drop(3).toInt()}").copy(updatedAt = now)) } }
+}
+
+/** 21.0 換新學校時做一次：兩份生日合成一份、距離合成一個數字、已經入學的人補上選修 */
+suspend fun LifaRepository.tidy21() {
+    val dao = db.recordDao(); whereIsShe(); val s = dao.getById(Alm.SET); val tea = dao.getById(TEA_META); if (s?.d("me").isNullOrBlank() && !tea?.d("birthday").isNullOrBlank()) setBirthday("me", tea!!.d("birthday")) else Alm.apply(s); oneBond()
+    dao.getById(Ac.ME)?.let { me -> Ac.sync(me); if (Ac.joined(me) && me.d("v21") != "1") dao.upsert(me.with("v21" to "1", "elA" to me.d("elA").ifBlank { "chardes" }, "elB" to me.d("elB").ifBlank { "tarotsym" }).copy(updatedAt = TimeUtil.nowIso())) }
 }

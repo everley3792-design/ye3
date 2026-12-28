@@ -1,0 +1,239 @@
+# =id|中文|English|圖示|顏色|社長|期末成果|End of term，下面十六週
+=film|電影社|Film Society|image|#8B9DF2|emil|放映夜：一人五分鐘|Screening night: five minutes each
+看一場戲，關字幕看 10 分鐘，猜三個人物的關係|Watch ten minutes without subtitles and guess who is what to whom
+選一個畫面，畫它的三個明度草圖|Thumbnail one shot in three values
+抄一句台詞，用三種情緒唸|Say one line in three moods
+只聽聲音 5 分鐘，寫下你看見什麼|Listen for five minutes with no picture
+比較一本書和它的電影少了什麼|Compare a scene in the book and the film
+找一個用影子說話的鏡頭|Find a shot that speaks in shadow
+替一部老電影重寫一句宣傳語|Write a new tagline for an old film
+用三張照片拍一個動作|Shoot one action in three photographs
+把一場戲重新剪成兩種順序，用文字寫就好|Re-cut a scene on paper, two ways
+看一支公版默片，替它配音|Dub a public-domain silent
+介紹一位很少被提起的女性或酷兒導演|Introduce an overlooked woman or queer director
+畫一場戲的六格分鏡|Storyboard a scene in six panels
+拍 30 秒的安靜|Film thirty seconds of quiet
+互看彼此的分鏡，各給一個建議|Swap storyboards; one note each
+把成果剪成一分鐘|Cut your piece to one minute
+布置放映夜，寫一張節目單|Set up the screening and write the programme
+=game|遊戲社|Game Club|gamepad|#77C35B|kai|遊戲日：讓別人玩你的規則|Game day: others play your rules
+把遊戲換成英文玩 20 分鐘，抄 5 個字|Switch a game to English for 20 minutes; keep five words
+畫出一款遊戲的核心循環|Draw one game’s core loop
+向新手解釋一條規則，錄音 1 分鐘|Explain one rule in one minute, recorded
+替剪刀石頭布加一個選項，讓它仍然公平|Add a fourth option to rock-paper-scissors and keep it fair
+設計一隻原創生物，寫圖鑑說明|Invent a creature and its field note
+玩一個從沒玩過的類型 15 分鐘|Try an unfamiliar genre for 15 minutes
+算兩顆骰子每個和的機率|Work out the odds of every two-dice total
+用十張紙卡做一個小遊戲|Make a game with ten cards
+請人試玩，只看不說話|Playtest in silence
+只改一條規則，再玩一次|Change one rule and replay
+找一個讓人停不下來的設計，寫它好不好|Find an addictive design and judge it
+畫一張三個房間的地圖|Map three rooms
+替遊戲寫三句 NPC 的話|Write three NPC lines
+做一個色弱也看得懂的介面|Design an interface that works without colour
+寫一頁規則說明書|Write a one-page rulebook
+遊戲日：擺桌、開玩、收感想|Game day: set tables, play, collect notes
+=occult|神秘學社|Occult Society|moon|#8E7BEF|ivy|夜間展覽：一人一件符號|Night exhibition: one symbol each
+全社一起抽一張牌，用英文說三句|One card for all; three sentences in English
+查一個符號最早的出處|Trace one symbol to its earliest source
+畫下今晚的月亮和方位|Draw tonight’s moon and where it stands
+比較兩個文化的月亮神話|Compare two moon myths
+寫一頁影子書，附圖|One illustrated page for your Book of Shadows
+替一種香草寫檔案：樣子、用途、注意|Write a herb profile: look, use, caution
+練習只描述一張牌，不解釋|Describe a card without interpreting it
+用煉金術三階段形容一件作品|Describe a work through three alchemical stages
+做一個沒有火的小儀式|Make a small ritual without fire
+查證一句網路名言|Fact-check an online quotation
+設計自己的符印並寫下意思|Design a sigil and note its meaning
+讀一段獵巫審判的史料|Read one witch-trial record
+交換解讀同一張牌|Trade readings of the same card
+替展覽選一件物品|Choose an object for the exhibition
+寫展品說明，五十字|Write a fifty-word label
+開夜間展覽，點小燈|Open the night exhibition with small lamps
+=art|美術社|Art Club|palette|#F08FA8|juno|學期牆：整面牆的作品|The wall: a term of work
+20 張 30 秒速寫|Twenty 30-second sketches
+臨摹一張名畫的構圖，只用色塊|Copy a master’s composition in flat shapes
+交換題目：用三種形狀設計角色|Swap prompts: a character from three shapes
+畫你的校園一角|Draw a corner of your campus
+同一個角色畫三種光|One character, three lights
+只用兩個顏色畫一餐|Paint a meal in two colours
+畫手，十隻|Ten hands
+撕紙拼貼一隻動物|A torn-paper animal
+畫一種聲音|Draw a sound
+用非慣用手畫自畫像|Self-portrait with the other hand
+替一首歌畫封面|Cover art for a song
+畫一張最喜歡的布的質感|Render the texture of a favourite cloth
+重畫一張一年前的圖|Redraw a piece from a year ago
+互評：說看到什麼、哪裡有力|Critique: what you see, what is strong
+選五張，排出順序|Choose five and order them
+把這學期的作品掛成一面牆|Hang the term’s work as one wall
+=book|讀書會|Reading Circle|book|#C48D3F|rosalind|一本小書：每人一頁|A small book, a page each
+讀一章，畫線三句|Read a chapter, mark three lines
+替一個角色寫一封信|Write a letter to a character
+找出一個你不同意的地方|Find one thing you disagree with
+用 60 秒英文說大意|Summarise it in 60 seconds
+選一句當這週的座右銘|Pick a line as this week’s motto
+推薦一本書給霖蘅|Recommend a book to Rainne
+畫出故事裡的一間房間|Draw a room from the story
+換一個角色說同一段|Retell a page from another view
+比較兩個譯本的一句|Compare one line in two translations
+唸一段給動物聽|Read aloud to an animal
+找出作者重複用的字|Find a word the author repeats
+改寫結局，一百字|Rewrite the ending in 100 words
+讀一首詩三次，每次記一個新發現|Read a poem three times; note something new each time
+寫一句不劇透的推薦|Recommend it without spoilers
+寫你的那一頁|Write your page
+裝訂成小書，互相簽名|Bind it and sign each other’s copies
+=debate|辯論社|Debate|bubble|#EF6F61|juno|公開辯論|A public debate
+選一個題目，正反各寫三個理由|Pick a motion; three reasons per side
+把一個理由寫成主張、理由、例子|Turn one reason into claim, warrant, example
+計時一分鐘開場|A one-minute opening
+替你不同意的一方說話|Argue the side you reject
+找出一篇社論的漏洞|Find the gap in an editorial
+練習「我同意這部分，但是」|Practise “I agree with this part, but…”
+記錄一場辯論的流程|Flow a debate
+查兩個數字的出處|Trace two statistics
+問三個不能用是或否回答的問題|Ask three questions that can’t be answered yes or no
+用英文辯兩分鐘|Two minutes in English
+練習優雅地認錯|Practise conceding gracefully
+結辯：用一個畫面收尾|Close with an image
+和校刊社合作寫一則正反專欄|Write a for-and-against column with the paper
+模擬賽|Practice round
+看回放，挑一個習慣改|Review and fix one habit
+公開辯論：「學校應該沒有作業」|Public debate: this house would abolish homework
+=mun|模擬聯合國|Model UN|globe|#C98F4E|noor|一天的會議與決議|A one-day conference and resolution
+抽一個國家，寫它的三個優先事項|Draw a country; list three priorities
+讀世界人權宣言前五條|Read the first five articles of the UDHR
+寫一段立場文件|Write a position paragraph
+練習正式開場：Honourable Chair|Practise a formal opening
+找出兩個會同意你的國家|Find two likely allies
+用一張表比較三國立場|Table three countries’ positions
+寫一條可以執行的條款|Draft one workable clause
+修正別人的條款，保留他的目的|Amend a clause but keep its purpose
+查一則正在發生的國際新聞，看兩種來源|Read one story from two sources
+練習用中立的字描述衝突|Describe a conflict in neutral words
+辯論：氣候難民該由誰照顧|Debate: who should care for climate refugees?
+寫一張外交便條|Write a diplomatic note
+協商：各讓一步|Negotiate: each side gives something
+把決議草案排好格式|Format the draft resolution
+預演發言順序|Rehearse the speakers’ list
+開會、表決、通過決議|Convene, vote, adopt
+=drama|戲劇社|Drama|ticket|#E27D60|theo|一幕戲|One act
+暖身：用身體表示三種天氣|Warm up: three kinds of weather with your body
+唸同一句話，改變停頓|One line, different pauses
+寫角色想要什麼、怕什麼|What does the character want and fear?
+把〈燭之武退秦師〉分角色讀|Read Zhu Zhiwu in parts
+不說話演出「找東西」|Perform “looking for something” in silence
+畫舞台平面圖|Draw the stage plan
+練習聽：只在對方說完才反應|Practise listening before reacting
+寫六句對白，不能說出真正的事|Six lines that avoid the real subject
+選一件道具，想它的歷史|Choose a prop and invent its past
+排走位|Block the scene
+設計一盞燈的變化|Design one light cue
+做一件服裝的小配件|Make a costume detail
+整場順一次，不停|Run it without stopping
+互相給一個具體的讚美|One specific compliment each
+彩排|Dress rehearsal
+演出一幕|Perform one act
+=paper|校刊社|The Bell (School Paper)|scroll|#6FAE9C|arthur|一份四版的校刊|A four-page issue
+取報名，畫報頭|Name the paper and draw the masthead
+寫一則五十字的新聞：誰、何時、何地、什麼|Fifty-word news: who, when, where, what
+採訪一位同學，先問能不能寫|Interview someone; ask permission first
+替一張照片寫圖說|Caption a photograph
+查證一個傳言|Check a rumour
+寫一篇學餐評論|Review the canteen
+學倒金字塔：重要的先寫|Inverted pyramid: most important first
+下三個標題，選一個|Three headlines, pick one
+寫一則社團報導|Report on another club
+畫一格漫畫|Draw a one-panel cartoon
+編輯別人的稿，只刪不加|Edit by cutting only
+寫社論：學校該改的一件事|An editorial: one change the school needs
+做一張資訊圖|Make an infographic
+排版第一版|Lay out the front page
+校對，找五個錯|Proofread; find five errors
+發行，留一份給圖書館|Publish, and leave a copy in the library
+=litmag|文學誌|The Lantern (Literary Magazine)|feather|#C98FD8|rosalind|一期文學誌|One issue
+投一篇一百字的東西|Submit a hundred words
+讀三篇來稿，各寫一句喜歡|Read three pieces; one line of praise each
+寫一首沒有「愛」「夢」「心」的詩|A poem without love, dream or heart
+從一張老照片寫起|Write from an old photograph
+翻譯一首公版短詩|Translate a public-domain poem
+寫一封不寄出的信|A letter you will not send
+只用對白寫一頁|A page of dialogue only
+寫一個地方的氣味|The smell of a place
+練習退稿信，要溫柔又具體|Write a kind, specific rejection
+把一篇刪到一半|Cut a piece by half
+替別人的文章取標題|Title someone else’s piece
+畫一張插圖|One illustration
+朗讀會：三分鐘|Reading: three minutes
+選稿會議|Selection meeting
+排目次：哪篇開頭、哪篇結尾|Order the contents: first and last
+出刊，互相簽名|Publish and sign
+=astro|天文社|Astronomy|star|#5B6FD6|priya|觀星夜|Star night
+找到北方，畫下今晚看到的三顆星|Find north; draw three stars you can see
+記錄月相三天|Track the moon for three nights
+算光從太陽到地球要多久|How long does sunlight take to reach us?
+認識獵戶座|Learn Orion
+比較兩個文化怎麼看同一群星|Two cultures, one group of stars
+做一個紙杯月相模型|Paper-cup model of moon phases
+查今晚國際太空站會不會經過|Check for a space station pass tonight
+寫一顆恆星的一生|The life story of a star
+估算一個光年有多少公里|Estimate a light-year in kilometres
+看一張韋伯望遠鏡的照片，描述再解釋|Describe, then explain, a Webb image
+記錄光害：數看得到的星|Measure light pollution by counting stars
+認識春天的星座|Learn a spring constellation
+讀一段伽利略的觀測紀錄|Read a page of Galileo’s notes
+設計一個原創星座和它的故事|Invent a constellation and its myth
+準備觀星夜的解說卡|Prepare cards for star night
+觀星夜，下雨就在室內放星空|Star night; indoors if it rains
+=garden|香草與園藝社|Herbs & Garden|flower|#6FBF73|milo|香草市集|Herb market
+替一盆植物寫健康檢查|Give a plant a health check
+學分辨薄荷、迷迭香、百里香|Tell mint, rosemary and thyme apart
+剪一枝薄荷插水|Root a mint cutting in water
+畫一片葉子的葉脈|Draw the veins of a leaf
+記錄土乾掉要幾天|Time how long soil takes to dry
+查哪些植物對貓狗兔子有毒|List plants toxic to cats, dogs and rabbits
+做一張澆水表|Make a watering chart
+泡一杯香草茶，記下味道|Brew a herb tea and note it
+觀察一種蟲，先不打|Watch an insect before judging it
+把一盆植物移到更適合的地方|Move a plant to a better spot
+做一片壓花|Press a flower
+寫一種香草在歷史裡的用途|A herb’s use in history
+替種子包畫封面|Design a seed packet
+繁殖三盆準備送人|Propagate three pots to give away
+寫照顧卡|Write care cards
+香草市集：交換植物|Herb market: swap plants
+=animals|動物之友|Animal Friends|paw|#F7B267|benji|一本照護手冊|A care handbook
+觀察一隻動物十分鐘，只寫行為|Watch an animal for ten minutes; behaviour only
+學三種兔子放鬆的樣子|Three signs of a relaxed rabbit
+做一個紙箱玩具|Make a cardboard toy
+查一種動物不能吃的五樣東西|Five foods one species must not eat
+寫一張寵物緊急聯絡卡|Write an emergency contact card
+替收容所動物寫五十字介紹|Write a fifty-word shelter bio
+學怎麼看貓的耳朵和尾巴|Read a cat’s ears and tail
+設計一個安靜角落|Design a quiet corner
+比較野兔和家兔|Compare hares and rabbits
+查一種臺灣特有種|Learn one species found only in Taiwan
+做一週的進食紀錄|Keep a week of feeding notes
+畫一張動物的骨架簡圖|Sketch a simple skeleton
+寫信謝謝一位獸醫或義工|Thank a vet or volunteer in writing
+設計照護手冊的目錄|Outline the handbook
+寫你的那一頁|Write your page
+完成照護手冊|Finish the handbook
+=venture|創業社|Venture Club|wallet|#D9A03F|lucia|一天的攤位|One-day stall
+列出工作室現在賣的東西和成本|List what the studio sells and its cost
+算一件商品的毛利|Work out the margin on one item
+訪問一位買過的人：為什麼買|Ask a buyer why they bought
+把商品說明刪到三句|Cut a product description to three sentences
+看三個同類攤位的價格|Compare three similar prices
+畫一張攤位草圖|Sketch the stall
+替一件商品拍三張照片|Shoot a product three ways
+寫一封合作邀請|Write a partnership note
+設計一個小包裝|Design small packaging
+練習 30 秒介紹|Practise a thirty-second pitch
+算賣幾件才回本|Find the break-even point
+寫退換貨說明，要清楚又客氣|Write a clear, kind returns policy
+試賣給社員|Test-sell to members
+備貨表和找零|Stock list and change
+彩排開攤|Rehearse opening
+開攤，記帳，收攤開會|Open the stall, record sales, review

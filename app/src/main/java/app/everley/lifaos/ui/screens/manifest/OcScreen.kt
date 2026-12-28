@@ -159,7 +159,7 @@ fun OcScreen(scope: AppScope) {
                         rolled.forEach { (k, v) -> Text("$k：$v", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp)) }
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            NookButton(if (rolled.isEmpty()) "抽一組" else "再抽一次", { vm.exec { rolled = rollOcTraits() } }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "sparkle")
+                            NookButton(if (rolled.isEmpty()) "抽一組" else "再抽一次", { vm.exec { rolled = rollOcTraits() } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "sparkle")
                             if (rolled.isNotEmpty()) NookButton("收進靈感匣", {
                                 val now = TimeUtil.nowIso()
                                 val title = listOfNotNull(rolled["場景"], rolled["髮型"], rolled["物種"]).joinToString("的").ifBlank { "隨機 OC" }

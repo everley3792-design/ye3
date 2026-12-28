@@ -313,7 +313,7 @@ internal fun ComboRun(room: OverrideRoom, c: RecordEntity, onClose: () -> Unit) 
                             SealArt(150.dp)
                             BigLine("這一組都在現實裡了。", Modifier.padding(top = 22.dp))
                             Text(list.joinToString("、") { it.label }, style = MaterialTheme.typography.bodyLarge, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp, start = 24.dp, end = 24.dp))
-                            NookButton("好", onClose, Modifier.padding(top = 26.dp).width(220.dp), kind = ButtonKind.INDIGO, icon = "check", big = true)
+                            NookButton("好", onClose, Modifier.padding(top = 26.dp).width(220.dp), kind = ButtonKind.LEAF, icon = "check", big = true)
                         } else {
                             LifaIcon(room.icon(o), null, size = 60.dp)
                             BigLine(OverrideMath.headline(o), Modifier.padding(top = 16.dp))

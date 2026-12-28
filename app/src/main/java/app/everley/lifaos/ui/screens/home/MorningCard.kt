@@ -46,6 +46,7 @@ import app.everley.lifaos.util.TimeUtil
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import app.everley.lifaos.data.content.LifeBook
+import app.everley.lifaos.data.repository.timeline
 import app.everley.lifaos.data.repository.Brain
 import app.everley.lifaos.data.repository.GameMath
 import app.everley.lifaos.net.SkyStore
@@ -57,17 +58,18 @@ import java.time.LocalTime
 internal fun MorningCard(scope: AppScope) {
     val vm = scope.vm; val p = LifaTheme.colors; val ctx = LocalContext.current; val today = TimeUtil.todayKey(); val box = remember { ctx.getSharedPreferences("lifa_nav", android.content.Context.MODE_PRIVATE) }; var seen by remember { mutableStateOf(box.getString("morning", "") == today) }; val h = LocalTime.now().hour
     if (seen || h !in 4..11) return
-    val brain by Brain.now.collectAsStateWithLifecycle(); val sky by SkyStore.now.collectAsStateWithLifecycle(); val d = TimeUtil.today(); val events = vm.rows("events_all") { it.calendarEventDao().observeAll() }; val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }; val drawn = vm.recs("tarot_read").any { it.tag == "one" && it.at.startsWith(today) }
-    val first = remember(events, today) { events.filter { it.time.isNotBlank() && GameMath.startsOn(it, d) }.minByOrNull { it.time } }; val due = remember(jobs, today) { jobs.filter { it.sealedAt.isBlank() }.mapNotNull { b -> TimeUtil.dateOf(b.due)?.let { b to TimeUtil.daysBetween(d, it) } }.filter { it.second in 0..3 }.minByOrNull { it.second } }
+    val brain by Brain.now.collectAsStateWithLifecycle(); val sky by SkyStore.now.collectAsStateWithLifecycle(); val d = TimeUtil.today(); val day by produceState<List<app.everley.lifaos.data.local.entity.CalendarEventEntity>>(emptyList(), today) { value = vm.repo.timeline(d) }; val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }; val drawn = vm.recs("tarot_read").any { it.tag == "one" && it.at.startsWith(today) }
+    val first = day.filter { it.time.isNotBlank() }.minByOrNull { it.time }; val big = day.firstOrNull { it.time.isBlank() && app.everley.lifaos.data.repository.Agenda.mine(it) }; val due = remember(jobs, today) { jobs.filter { it.sealedAt.isBlank() }.mapNotNull { b -> TimeUtil.dateOf(b.due)?.let { b to TimeUtil.daysBetween(d, it) } }.filter { it.second in 0..3 }.minByOrNull { it.second } }
     val hi = remember(today) { LifeBook.pack.talk["morning"].orEmpty().let { if (it.isEmpty()) "早安。" else it[Math.floorMod(d.toEpochDay().toInt(), it.size)] } }
     @Composable fun line(icon: String, t: String, s: String = "", to: String) = Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { SoundFx.play(Cue.TAP); scope.open(to) }.padding(vertical = 8.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon(icon, null, size = 26.dp); Column(Modifier.padding(start = 12.dp).weight(1f)) { Text(t, style = MaterialTheme.typography.titleMedium, color = p.ink); if (s.isNotBlank()) Text(s, style = MaterialTheme.typography.bodySmall, color = p.ink2) } }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(34.dp)).background(Brush.verticalGradient(listOf(p.mix(p.star, 0.42f), p.mix(p.sakura, 0.22f)))).padding(18.dp)) {
         Text("早安", style = MaterialTheme.typography.headlineMedium, color = p.ink); Text(hi, style = MaterialTheme.typography.bodyLarge, color = p.ink2, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
         sky?.let { s -> line(if (s.feels <= 14) "shirt" else "cloud", "外面體感 ${s.feels.toInt()}°C", when { s.feels <= 14 -> "多帶一件"; s.feels >= 32 -> "水多倒一杯"; else -> "穿平常的就好" }, "weather") }
         if (first != null) line("calendar", "${first.time}　${first.title}", "今天第一件有時間的事", "calendar") else line("leaf", "今天沒有排時間的事", "想到什麼再做什麼", "today")
+        if (big != null) line("star", big.title, "今天", app.everley.lifaos.data.repository.Agenda.route(big).ifBlank { "calendar" })
         due?.let { (b, n) -> line("hourglass", if (n == 0L) "「${b.title}」今天交" else "「${b.title}」還有 $n 天", "", "bounty") }
         if (brain.load > 0) line("cards", if (drawn) "今天的牌抽好了" else "抽一張今天的牌", "", "tarot")
         if (brain.on && brain.load == 0) Text("今天電量不多，做一件最小的就好。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 6.dp))
-        NookButton("開始今天", { box.edit().putString("morning", today).apply(); seen = true; SoundFx.play(Cue.GLOW); Haptics.tap(ctx) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.STAR, icon = "sun")
+        NookButton("開始今天", { box.edit().putString("morning", today).apply(); seen = true; SoundFx.play(Cue.GLOW); Haptics.tap(ctx) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "sun")
     }
 }

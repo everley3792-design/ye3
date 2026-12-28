@@ -122,7 +122,7 @@ fun PassScreen(scope: AppScope) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Hint(if (edit) "點任何一格就能改內容" else "點亮的獎勵可以領取；每一級都能自訂", Modifier.weight(1f))
-                        NookButton(if (edit) "編輯中" else "編輯獎勵", { edit = !edit }, kind = if (edit) ButtonKind.PRIMARY else ButtonKind.SOFT, icon = "edit", small = true)
+                        NookButton(if (edit) "編輯中" else "編輯獎勵", { edit = !edit }, kind = if (edit) ButtonKind.LEAF else ButtonKind.SOFT, icon = "edit", small = true)
                     }
                 }
                 val chapter = sorted.indexOfFirst { it.lv >= 31 }.let { if (it < 0) -1 else it / 5 }

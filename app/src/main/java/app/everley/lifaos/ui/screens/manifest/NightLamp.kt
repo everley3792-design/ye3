@@ -173,7 +173,7 @@ internal fun LampTab(scope: AppScope, tabs: @Composable () -> Unit) {
                 if (lamp == null) NookButton("開燈，去睡", { SoundFx.play(Cue.LAMP_ON); vm.exec { lampOn() }; stage = true }, Modifier.fillMaxWidth(), kind = ButtonKind.INDIGO, icon = "moon", big = true)
                 else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("回去睡", { stage = true }, Modifier.weight(1f), kind = ButtonKind.INDIGO, icon = "moon")
-                    NookButton(if (n > 0) "起床，收蘑菇" else "關燈", { vm.exec { val r = lampCollect(); if (r != null && r.kinds.isNotEmpty()) got = r } }, Modifier.weight(1.2f), kind = if (n > 0) ButtonKind.STAR else ButtonKind.NIGHT, icon = if (n > 0) "mushroom" else "lamp")
+                    NookButton(if (n > 0) "起床，收蘑菇" else "關燈", { vm.exec { val r = lampCollect(); if (r != null && r.kinds.isNotEmpty()) got = r } }, Modifier.weight(1.2f), kind = if (n > 0) ButtonKind.LEAF else ButtonKind.NIGHT, icon = if (n > 0) "mushroom" else "lamp")
                 }
             }
         }
@@ -208,7 +208,7 @@ internal fun LampTab(scope: AppScope, tabs: @Composable () -> Unit) {
             Text("昨晚長了 ${r.kinds.size} 朵", style = MaterialTheme.typography.headlineMedium, color = Color(0xFFFFE9B8))
             Row(Modifier.padding(vertical = 18.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { r.kinds.distinct().take(5).forEach { k -> Canvas(Modifier.size(66.dp)) { mush(LivingBook.mush(k), size.width / 2, size.height * 0.96f, size.height * 0.88f) } } }
             Text(if (r.fresh.isNotEmpty()) "第一次見到：${r.fresh.joinToString("、") { LivingBook.mush(it).name }}" else "都是老朋友。", style = MaterialTheme.typography.titleMedium, color = Color(0xFFF4F5FF), textAlign = TextAlign.Center)
-            NookButton("早安", { got = null }, Modifier.padding(top = 20.dp), kind = ButtonKind.STAR, icon = "sun", big = true)
+            NookButton("早安", { got = null }, Modifier.padding(top = 20.dp), kind = ButtonKind.LEAF, icon = "sun", big = true)
         }
     }
 }

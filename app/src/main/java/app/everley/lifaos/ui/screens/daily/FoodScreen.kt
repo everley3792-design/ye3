@@ -166,7 +166,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
                 Picks(listOf("home" to "在家就好", "100" to "100 以內", "250" to "250 以內", "all" to "都可以"), cost) { cost = it }
                 Text("現在的力氣", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
                 Picks(listOf("1" to "不太想動", "2" to "普通", "3" to "可以煮"), "$pw") { power = it.toInt() }
-                NookButton(if (ids.isEmpty()) "抽三個" else "再抽三個", { go() }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.STAR, icon = "gacha", big = true)
+                NookButton(if (ids.isEmpty()) "抽三個" else "再抽三個", { go() }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "gacha", big = true)
             }
         }
         val three = ids.mapNotNull { id -> dishes.firstOrNull { it.id == id } }

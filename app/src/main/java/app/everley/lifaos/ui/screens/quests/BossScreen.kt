@@ -150,7 +150,7 @@ fun BossScreen(scope: AppScope) {
                     } else {
                         Text("每次專注有 ${(rules.critChance * 100).toInt()}% 機率「靈感爆擊」（傷害 ×${fmtNum(rules.critMult)}）。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
                         Spacer(Modifier.height(8.dp))
-                        NookButton("5 分鐘起步鐘（5 傷害）", { vm.startStarter(links[b.id].orEmpty(), if (links[b.id] != null) b.name else ""); scope.open("timers") }, Modifier.fillMaxWidth(), kind = ButtonKind.PRIMARY, icon = "bolt")
+                        NookButton("5 分鐘起步鐘（5 傷害）", { vm.startStarter(links[b.id].orEmpty(), if (links[b.id] != null) b.name else ""); scope.open("timers") }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "bolt")
                         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             NookButton("番茄鐘（整輪專注）", { scope.open("timers" + links[b.id]?.let { "/$it" }.orEmpty()) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "timer", small = true)
                             NookButton("我專注過了", { manual = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true)

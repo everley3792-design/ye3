@@ -672,7 +672,7 @@ private fun InCall(d: TeaData, c: HerCornerBook.Call, her: Face, onEnd: () -> Un
                 }
             }
             if (c.id == "walk") Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NookButton("覺得不對勁，撥 110", { runCatching { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:110")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }, Modifier.weight(1.4f), kind = ButtonKind.STAR, icon = "phone")
+                NookButton("覺得不對勁，撥 110", { runCatching { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:110")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }, Modifier.weight(1.4f), kind = ButtonKind.LEAF, icon = "phone")
                 NookButton("平安卡", { d.openApp("safety") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "buoy")
             }
             val src = remember { MutableInteractionSource() }

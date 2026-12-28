@@ -348,7 +348,7 @@ private fun TeaFeed(d: TeaData) {
                     LifaIcon("two", null, size = 84.dp)
                     Text("牆上還空空的", style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(top = 12.dp))
                     Text("貼第一則，一個字也可以。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(4.dp))
-                    NookButton("貼文", { d.nav.go("compose/post") }, Modifier.padding(top = 10.dp), kind = ButtonKind.STAR, icon = "plus")
+                    NookButton("貼文", { d.nav.go("compose/post") }, Modifier.padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "plus")
                 }
             }
             // 她最新的幾則、你還沒回過的，下面直接放三句可以回的話

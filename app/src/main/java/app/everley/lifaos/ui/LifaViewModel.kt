@@ -306,6 +306,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
         }
         m.letters.forEach { (who, subject) -> LifaMessenger.banner("$who 寄來一封信：「$subject」", "神秘信箱", "mail") }
         guideAdvance()
+        runCatching { repo.tidy21() }
         runCatching { repo.teaScan() }
         runCatching { repo.think() }
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { LifaWidgets.refreshAll(ctx) }

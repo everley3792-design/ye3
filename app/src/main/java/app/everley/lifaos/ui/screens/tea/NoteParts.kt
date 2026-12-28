@@ -96,7 +96,7 @@ internal fun MyNoteSheet(d: TeaData, m: HerMeta, onClose: () -> Unit) {
                     // 她看到了：過一下回一句
                     if (x.isNotBlank() || s.isNotBlank()) HerTyping.answer(d.vm, d.scope, c, SocialMessageEntity("note_${System.nanoTime()}", TeaWho.ME, x.ifBlank { s }, at = TimeUtil.nowIso()))
                     onClose()
-                }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "pin", enabled = t.isNotBlank() || sub.isNotBlank())
+                }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "pin", enabled = t.isNotBlank() || sub.isNotBlank())
             }
         }
     }

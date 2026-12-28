@@ -45,6 +45,11 @@ suspend fun LifaRepository.talkFacts(d: LocalDate = TimeUtil.today()): Map<Strin
     if (n(DeedKind.OUT).isNotEmpty()) { put("out", "know_out"); sum += "出了門" }; if (n(DeedKind.WORD).isNotEmpty()) { put("english", "know_word"); sum += "翻了單字" }; if (n(DeedKind.READ).isNotEmpty()) { put("book", "know_book"); sum += "讀了書" }
     dao.getKind(MEAL).filter { TimeUtil.dateOf(it.at) == d }.maxByOrNull { it.at }?.let { put("food", "know_meal", it.title.take(12)) }
     (0L..30L).firstOrNull { i -> Campus.around(d.plusDays(i)).any { it.kind == "exam" && it.from == d.plusDays(i) } }?.takeIf { it > 0 && Ac.joined(Ac.me(dao.getKind(Ac.ME))) }?.let { put("exam", "know_exam", "$it") }
+    // 這三天要交的作業、今天和她一起的活動、社團、她的生日
+    homework(d).filter { it.task != null && !it.done && (it.left(d) ?: 99) in 0L..3L }.let { l -> l.firstOrNull()?.let { h -> listOf("class", "exam", "work").forEach { k -> if (out[k]?.keys?.any { it.startsWith("know_exam") } != true || k != "exam") put(k, "know_hw", h.zh.substringBefore('：')) } } }
+    db.recordDao().getById("alm_$d")?.takeIf { it.state == "done" }?.let { r -> sum += "一起做了${app.everley.lifaos.data.content.Almanac.of("$d")?.zh ?: "年曆的事"}" }; Alm.apply(dao.getById(Alm.SET)); app.everley.lifaos.data.content.Almanac.all.firstOrNull { it.on(d) }?.let { put("day", "know_alm", it.zh); put("good", "know_alm", it.zh) }
+    n(DeedKind.CLASS).firstOrNull { it.title.startsWith("社團") }?.let { put("class", "know_club", it.title.removePrefix("社團：")); sum += "去了社團" }
+    if ("%02d-%02d".format(d.monthValue, d.dayOfMonth) == app.everley.lifaos.data.content.Almanac.her) listOf("day", "good", "birthday", "love").forEach { put(it, "know_hers") }
     Brain.now.value.looks.lastOrNull { it.day == d || it.day == d.minusDays(1) }?.sleep?.let { s -> if (s < 5.5) listOf("tired", "morning", "high").forEach { put(it, "know_sleep_less") } else if (s >= 7.5) put("morning", "know_sleep_ok") }
     if (sum.isNotEmpty()) put("day", "x", sum.joinToString("、"))
     return out

@@ -165,7 +165,7 @@ fun BigWindow(weather: String, season: String, curtain: Color, modifier: Modifie
 }
 
 /** 霖蘅今天會不會坐在窗邊：一天分成幾段，大約四成的時間在。 */
-fun herHere(set: String): Boolean = when (set) { "0" -> false; "2" -> true; else -> { val k = TimeUtil.today().toEpochDay() * 8 + LocalTime.now().hour / 3; kotlin.random.Random(k).nextInt(100) < 42 } }
+fun herHere(set: String): Boolean = when (set) { "0" -> false; else -> if (!app.everley.lifaos.data.repository.HerClock.free()) false else if (set == "2") true else { val k = TimeUtil.today().toEpochDay() * 8 + LocalTime.now().hour / 3; kotlin.random.Random(k).nextInt(100) < 42 } }
 
 @Composable
 fun HerAtWindow(pic: String, weather: String, season: String, talk: Boolean, modifier: Modifier = Modifier) {

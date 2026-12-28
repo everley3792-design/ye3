@@ -226,7 +226,7 @@ private fun StayTab(scope: AppScope, tabs: @Composable () -> Unit) {
                     val r = RecordEntity(TimeUtil.newId("stay"), KitRec.STAY, title = LivingBook.rooms.random(), body = LivingBook.keepers.random(), state = "in", at = TimeUtil.nowIso()).with("did" to did.joinToString("、"))
                     vm.act("入住成功", "key", popup = true, title = "房卡給你") { save(r); kitDone("stay", 120, "sk_home", 12, "home", "在家住飯店") }
                     did = emptySet()
-                }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "hotel", big = true, enabled = did.size >= 3)
+                }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "hotel", big = true, enabled = did.size >= 3)
             }
         } else {
             item(key = "card") {

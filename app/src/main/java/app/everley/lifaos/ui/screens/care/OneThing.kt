@@ -262,7 +262,7 @@ fun LampCard(signs: List<String>, onLock: () -> Unit, onNo: () -> Unit) {
         }
         Text("要不要先把冷靜鎖打開？想買的東西會多等三天，隨時可以關。", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(vertical = 10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NookButton("打開冷靜鎖", onLock, Modifier.weight(1f), kind = ButtonKind.PRIMARY, icon = "lock")
+            NookButton("打開冷靜鎖", onLock, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "lock")
             NookButton("不用，我知道", onNo, Modifier.weight(1f), kind = ButtonKind.SOFT)
         }
     }

@@ -406,7 +406,7 @@ private fun EventHall(scope: AppScope, tabs: @Composable () -> Unit) {
                             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (own) TagChip("收藏了", icon = "check", accent = p.leaf)
                                 when {
-                                    now != null -> NookButton("進行中，回首頁", { scope.home() }, kind = ButtonKind.STAR, icon = e.icon, small = true)
+                                    now != null -> NookButton("進行中，回首頁", { scope.home() }, kind = ButtonKind.LEAF, icon = e.icon, small = true)
                                     e.id == "day30" || replayed -> if (!own) TagChip("還沒到")
                                     else -> NookButton(if (own) "再玩一次" else "現在玩", { val id = e.id; vm.exec { if (replayEvent(id)) LifaMessenger.banner("${e.name}搬到首頁了", "紀念屋", e.icon) } }, kind = ButtonKind.SOFT, icon = "play", small = true)
                                 }

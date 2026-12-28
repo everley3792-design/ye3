@@ -136,7 +136,7 @@ fun MailboxScreen(scope: AppScope) {
                 Column(Modifier.padding(horizontal = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) { app.everley.lifaos.ui.art.PigeonArt(size = 58.dp); Spacer(Modifier.width(10.dp)); Text("信鴿送來 $unread 封新信。", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f)) }
                     Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NookButton("連著讀", { queue = shown0.map { it.id }; open = shown0.first().id }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "mail", small = true)
+                        NookButton("連著讀", { queue = shown0.map { it.id }; open = shown0.first().id }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "mail", small = true)
                         NookButton("一鍵收好", { vm.exec { letters.filter { !it.read }.forEach { l -> readLetter(l.id) } } }, Modifier.weight(1f), kind = ButtonKind.GHOST, small = true)
                     }
                 }
@@ -176,7 +176,7 @@ fun MailboxScreen(scope: AppScope) {
                     NookButton(if (canChat) "聊聊天（今日 +2）" else "今天聊過了，再聽一段小劇場", {
                         val id = npc.id; val who = npc.name
                         vm.exec { val t = chatNpc(id); if (t.isNotBlank()) LifaMessenger.say(t, who = who) }
-                    }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = if (canChat) ButtonKind.PRIMARY else ButtonKind.SOFT, icon = "chat")
+                    }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = if (canChat) ButtonKind.LEAF else ButtonKind.SOFT, icon = "chat")
                 }
             }
             item { SectionHeader("小劇場語錄") { NookButton("新增", { newLineFor = npc.id }, kind = ButtonKind.SOFT, icon = "plus", small = true) } }
@@ -335,7 +335,7 @@ private fun LetterReader(ids: List<String>, start: String, letters: List<MailLet
                 }
             }
             val rest = ids.size - 1 - pager.currentPage
-            NookButton(if (rest > 0) "下一封（還有 $rest 封）" else "都讀完了", { if (rest > 0) co.launch { pager.animateScrollToPage(pager.currentPage + 1) } else onClose() }, Modifier.fillMaxWidth().padding(16.dp), kind = if (rest > 0) ButtonKind.STAR else ButtonKind.SOFT, icon = if (rest > 0) "down" else "check")
+            NookButton(if (rest > 0) "下一封（還有 $rest 封）" else "都讀完了", { if (rest > 0) co.launch { pager.animateScrollToPage(pager.currentPage + 1) } else onClose() }, Modifier.fillMaxWidth().padding(16.dp), kind = if (rest > 0) ButtonKind.LEAF else ButtonKind.SOFT, icon = if (rest > 0) "down" else "check")
         }
     }
 }

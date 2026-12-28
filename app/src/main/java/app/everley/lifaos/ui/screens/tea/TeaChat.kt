@@ -222,7 +222,7 @@ if (typing || comingSoon) item(key = "typing") { Typing() }
         if (boat && !care) Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(p.ice, 0.32f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             LifaIcon("boat", null, size = 40.dp); Spacer(Modifier.width(10.dp))
             Text("那股想喝的感覺會來，也會走。要不要坐十五分鐘的船？", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
-            NookButton("上船", { boat = false; d.openApp("boat") }, kind = ButtonKind.PRIMARY, small = true)
+            NookButton("上船", { boat = false; d.openApp("boat") }, kind = ButtonKind.LEAF, small = true)
             LifaIcon("x", "收起來", Modifier.clip(CircleShape).clickable { boat = false }.padding(8.dp), size = 16.dp, tint = p.ink3)
         }
         AnimatedVisibility(sug.isNotEmpty() && !recording) {
@@ -446,7 +446,7 @@ fun TeaVoices(d: TeaData) {
                     Text(if (asHer) "速度、停頓、尾音，用你的嗓子試著學一次。錄音只留在這支手機。" else "給她的，或給以後的自己。錄音只留在這支手機。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(4.dp))
                     if (recording) RecordBar { got ->
                         if (got != null) d.vm.exec { save(RecordEntity(TimeUtil.newId("rc"), Rec.VOICE, title = if (asHer) "她的聲音" else "我的聲音", refId = got.first, tag = if (asHer) TeaWho.HER else TeaWho.ME, num = got.second.toDouble(), at = TimeUtil.nowIso())); if (asHer) teaCompany(2) }
-                    } else NookButton("錄一段", { mic() }, Modifier.padding(top = 10.dp), kind = ButtonKind.STAR, icon = "mic", big = true)
+                    } else NookButton("錄一段", { mic() }, Modifier.padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "mic", big = true)
                 }
             }
             if (list.isEmpty()) item { TeaEmpty("mic", "還沒有聲音", "第一段可以只錄一句「早」。") }

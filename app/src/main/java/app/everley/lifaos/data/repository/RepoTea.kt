@@ -20,7 +20,7 @@ data class TeaMeta(val r: RecordEntity) {
     val name: String get() = r.d("name").ifBlank { "茶話" }
     val theme: String get() = r.d("theme").ifBlank { "paper" }
     /** 我的生日 */
-    val birthday: String get() = r.d("birthday").ifBlank { "04-15" }
+    val birthday: String get() = app.everley.lifaos.data.content.Almanac.mine
     /** 我們的紀念日；還沒寫就是空的 */
     val anniv: String get() = r.d("anniv")
     val quiet: Boolean get() = r.d("quiet") == "1"
@@ -119,7 +119,8 @@ private suspend fun LifaRepository.teaTick0() = db.withTransaction {
         teaSet("made" to (made + 1).toString())
     }
     val md = "%02d-%02d".format(LocalDate.now().monthValue, LocalDate.now().dayOfMonth)
-    if (md == meta.birthday) teaEventLocked("birthday")
+    Alm.apply(db.recordDao().getById(Alm.SET)); if (md == teaMeta().birthday) teaEventLocked("birthday")
+    bigDay(LocalDate.now())
     if (md == meta.anniv) teaEventLocked("anniv")
 }
 
@@ -166,7 +167,8 @@ suspend fun LifaRepository.teaScan() {
             Rec.DAYDONE -> ev += "rest"; Rec.SCHOOL -> if (r.state == "built") ev += "school"; Rec.DEX -> ev += "dex"
             // 點子庫：每天第一次做的那一下會留一筆 kitday
             "kitday" -> when (r.tag) { "comic" -> ev += "comic"; "novel" -> ev += "novel"; "palette" -> ev += "color"; "stay" -> ev += "stay"; "lamp" -> ev += "mush"; "place" -> ev += "outing"; "food" -> ev += "eat" }
-            Ac.LESSON, Ac.ATTEND -> if (r.state == "done") ev += "class"
+            Ac.LESSON, Ac.ATTEND, CLASSLOG -> if (r.state == "done") ev += "class"
+            Ac.WORK, Ac.EXAM, Homework.KIND -> ev += "study"; Ac.CLUB -> ev += "social"; Alm.KIND -> if (r.state == "done") ev += "rest"
             Rec.ARTWORK, Rec.PRACTICE -> ev += "art"; Rec.CORNER -> ev += "clean"; Rec.EVIDENCE -> ev += "affirm"; Rec.CARE -> ev += "care"
         }
     }
@@ -292,7 +294,7 @@ private suspend fun LifaRepository.teaCompanyLocked(minutes: Int) {
     val total = (old?.minutes ?: 0) + minutes
     db.forcingSessionDao().upsert((old ?: ForcingSessionEntity(id, t.id, "active", 0, "茶話", now, now)).copy(minutes = total, updatedAt = now))
     val up = total / 10 - (old?.minutes ?: 0) / 10 + if (old == null) 1 else 0
-    if (up > 0) db.tulpaDao().upsert(t.copy(intimacy = min(100, t.intimacy + up), updatedAt = now))
+    if (up > 0) { db.tulpaDao().upsert(t.copy(intimacy = min(100, t.intimacy + up), updatedAt = now)); oneBond() }
 }
 
 /** 舊的雙人日記搬進茶話，一篇都不少（只做一次）。 */
@@ -322,4 +324,19 @@ object TeaNotice {
         teaSet("said" to (said + pick.first).takeLast(12).joinToString(","))
         return pick.second
     }
+}
+
+/** 大日子她會先傳一則：她的生日、考試週、Prom、成績出來。一件只說一次。 */
+private suspend fun LifaRepository.bigDay(d: LocalDate) {
+    val c = app.everley.lifaos.data.content.Campus; val md = "%02d-%02d".format(d.monthValue, d.dayOfMonth); val ev = c.today(d); val school = Ac.joined(Ac.me(db.recordDao().getKind(Ac.ME)))
+    val say = when {
+        md == app.everley.lifaos.data.content.Almanac.her -> "今天是我的生日。不用準備東西，晚上來小屋就好，我會留一塊有葉子的蛋糕給你。"
+        !school -> null
+        ev?.kind == "exam" && ev.from == d -> "考試週開始了。一晚只有一科，考完我在走廊等你，熱可可我帶。"
+        ev?.en == "Orientation Week" && ev.from == d -> "這週不用上課，只要選課。選修你先挑，挑好給我看，我跟你說哪位老師的窗戶最大。"
+        ev?.en == "Prom Night" && ev.from == d -> "今天晚上。你穿什麼都可以，我會認得。門口右邊那盞燈下面，我在那裡。"
+        ev?.en == "Commencement" -> "這學期結束了。成績單先放著，跟我說你最喜歡的一堂課。"
+        else -> null
+    } ?: return
+    val dao = db.socialMessageDao(); val id = "big_$d"; if (dao.getById(id) != null) return; val now = TimeUtil.nowIso(); dao.upsert(app.everley.lifaos.data.local.entity.SocialMessageEntity(id, TeaWho.HER, say, source = "life", seen = false, at = now, updatedAt = now))
 }

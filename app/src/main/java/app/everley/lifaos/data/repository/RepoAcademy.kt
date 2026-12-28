@@ -5,6 +5,7 @@ import app.everley.lifaos.data.content.Period
 import androidx.room.withTransaction
 import app.everley.lifaos.data.content.Academy
 import app.everley.lifaos.data.content.Campus
+import app.everley.lifaos.data.content.School
 import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.util.TimeUtil
@@ -22,21 +23,27 @@ object Ac {
     const val CLUB = "ac_club"      // 社團活動
     const val SICK = "ac_sick"      // 請假
     const val SWAP = "ac_swap"      // 換課（id acx_日期，data：第幾節 → 哪一科，off 是不上）
-    fun me(l: List<RecordEntity>): RecordEntity = l.firstOrNull { it.id == ME } ?: RecordEntity(ME, ME)
-    fun load(me: RecordEntity): Int = me.d("load").toIntOrNull()?.coerceIn(1, Campus.MAX) ?: 2
+    fun me(l: List<RecordEntity>): RecordEntity = (l.firstOrNull { it.id == ME } ?: RecordEntity(ME, ME)).also(::sync)
+    fun load(me: RecordEntity): Int { sync(me); return me.d("load").toIntOrNull()?.coerceIn(1, Campus.MAX) ?: 2 }
+    /** 選修和難度寫在學生證上；讀到學生證就讓課表跟上 */
+    fun sync(me: RecordEntity) {
+        if (me.id != ME) return; val a = me.d("elA").ifBlank { "chardes" }; val b = me.d("elB").ifBlank { if (a == "tarotsym") "chardes" else "tarotsym" }
+        if (Campus.elective != a to b) Campus.elective = a to b
+        val lv = School.CORE.plus(School.ELECT).associateWith { me.d("lv_$it").toIntOrNull() ?: 0 }; if (School.levels != lv) School.levels = lv
+    }
     fun joined(me: RecordEntity): Boolean = me.d("since").isNotBlank()
     fun swap(l: List<RecordEntity>, d: LocalDate): Map<Int, String> = l.firstOrNull { it.id == "acx_$d" }?.data.orEmpty().mapNotNull { (k, v) -> k.toIntOrNull()?.takeIf { v.isNotBlank() }?.let { it to v } }.toMap()
     /** 這一天真的要上的課：低電量只留第一節，請假就沒有 */
     fun day(d: LocalDate, me: RecordEntity, swaps: List<RecordEntity>, sick: Boolean = false, low: Boolean = false): List<Period> = if (!joined(me) || sick) emptyList() else Campus.day(d, load(me), swap(swaps, d)).let { if (low) it.take(1) else it }
     /** 這一科上課要去哪裡 */
-    fun route(course: String, lessons: List<RecordEntity>, slot: Int = -1): String = next(course, lessons)?.let { if (slot >= 0) "academy/class-$slot" else "academy/lesson-${it.id}" } ?: when (course) { "exam", "quiz" -> "academy/exam"; "read" -> "books"; "pod" -> "academy/library"; "gram" -> "vocab/use"; "self" -> "academy/miss"; else -> "academy" }
+    fun route(course: String, lessons: List<RecordEntity>, slot: Int = -1): String = if (course.startsWith("exam-")) "academy/paper-${course.drop(5)}" else if (course == "club") "academy/clubs" else next(course, lessons)?.let { if (slot >= 0) "academy/class-$slot" else "academy/lesson-${it.id}" } ?: when (course) { "exam", "quiz" -> "academy/exam"; "read" -> "books"; "pod" -> "academy/library"; "gram" -> "vocab/use"; "self" -> "academy/miss"; else -> "academy" }
     /** 英文程度：自己選的優先，再來是最近一次程度小測；都沒有就從國中程度開始 */
     val LEVELS = listOf("A2" to "國中", "B1" to "高中", "B2" to "中高級", "C1" to "高級")
     fun level(me: RecordEntity, tests: List<RecordEntity>): String = me.d("en").ifBlank { tests.maxByOrNull { it.at }?.let { t -> ((t.num + t.num2) / 2).let { if (it < 0.4) "A2" else if (it < 0.65) "B1" else if (it < 0.88) "B2" else "C1" } } ?: "A2" }
     fun done(l: List<RecordEntity>): Set<String> = l.filter { it.state == "done" }.map { it.refId }.toSet()
     /** 這一門下一課上哪裡：還沒上過的第一課；都上完就從分數最低的開始複習 */
     fun next(course: String, l: List<RecordEntity>): Academy.Lesson? { val c = Academy.course(course) ?: return null; val d = done(l); return c.lessons.firstOrNull { it.id !in d } ?: c.lessons.minByOrNull { x -> l.firstOrNull { it.refId == x.id }?.num ?: 1.0 } }
-    fun skill(course: String): String = when (course) { "drawing", "design", "arthistory", "film", "game" -> "sk_art"; "occult", "myth" -> "sk_witch"; "nature" -> "sk_star"; "money", "business", "math" -> "sk_caravan"; "lit", "speak", "exam", "gram", "read", "self" -> "sk_lang"; "write", "chinese" -> "sk_write"; "science" -> "sk_star"; "social" -> "sk_social"; else -> "sk_write" }
+    fun skill(course: String): String = when (course) { "drawing", "design", "arthistory", "film", "game", "chardes", "filmst", "gamedes" -> "sk_art"; "occult", "myth", "tarotsym", "occhist", "compmyth" -> "sk_witch"; "wonder" -> "sk_shift"; "eng11" -> "sk_lang"; "alg2" -> "sk_caravan"; "bio" -> "sk_star"; "world", "club" -> "sk_social"; "nature" -> "sk_star"; "money", "business", "math" -> "sk_caravan"; "lit", "speak", "exam", "gram", "read", "self" -> "sk_lang"; "write", "chinese" -> "sk_write"; "science" -> "sk_star"; "social" -> "sk_social"; else -> "sk_write" }
 }
 
 /** 上完一課：第一次有經驗值；重上會留下比較好的分數。每十課自動收進證據簿一次。 */
@@ -65,7 +72,7 @@ suspend fun LifaRepository.attend(ref: String): Gain? {
 /** 那一天的課表，換過的課也算。[all] 四節都看，不管現在一天上幾節 */
 suspend fun LifaRepository.campusPeriods(d: LocalDate, all: Boolean = false): List<Period> {
     val dao = db.recordDao(); val me = dao.getById(Ac.ME) ?: return emptyList(); val swap = Ac.swap(listOfNotNull(dao.getById("acx_$d")), d)
-    return if (!Ac.joined(me)) emptyList() else Campus.day(d, if (all) Campus.MAX else if (saleWeek(d)) minOf(2, Ac.load(me)) else Ac.load(me), swap)
+    return if (!Ac.joined(me) || !all && dao.getById("acs_$d") != null) emptyList() else Campus.day(d, if (all) Campus.MAX else if (saleWeek(d)) minOf(2, Ac.load(me)) else Ac.load(me), swap).let { if (!all && d == TimeUtil.today() && St.mode(prefs.current().energy) == St.Mode.LOW) it.take(1) else it }
 }
 
 /** 開標或結標的那一天，課最多兩節，空出來的當商業實習 */
@@ -93,7 +100,7 @@ suspend fun LifaRepository.campusToday(d: LocalDate): List<DayItem> {
     val done = dao.getKind(Ac.ATTEND).filter { it.state == "done" }.map { it.id }.toSet(); val lessons = dao.getKind(Ac.LESSON)
     return campusPeriods(d).let { if (St.mode(prefs.current().energy) == St.Mode.LOW) it.take(1) else it }.map { p ->
         val k = "aca_${d}_${p.slot}"; val nx = Syllabus.tonight(p.course, d, Ac.load(me), lessons)?.first
-        DayItem("ac:$k", DayKind.CLASS, k, Campus.icon(p.course), "上課：${p.zh}", nx?.zh ?: "", LocalTime.of(p.from / 60, p.from % 60), k in done, route = Ac.route(p.course, lessons, p.slot))
+        DayItem("ac:$k", DayKind.CLASS, k, Campus.icon(p.course), if (p.course.startsWith("exam-")) p.zh else "上課：${p.zh}", nx?.zh ?: "", LocalTime.of(p.from / 60, p.from % 60), k in done, route = Ac.route(p.course, lessons, p.slot))
     }.let { l -> l + schoolToday(d, l.isNotEmpty()) }
 }
 

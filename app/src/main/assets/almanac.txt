@@ -102,7 +102,7 @@ A:Lying down, try three common methods: counting, walking down imagined stairs, 
 e:With every step down, my shoulders feel heavier.
 t:比較三種方法的感覺，寫清楚哪些是想像、哪些是身體真的有的反應。
 T:Compare the three. Keep what you imagined and what your body actually did in separate columns.
-=2027-03-03|R|myth|scroll|女巫審判的真實樣子|What the Witch Trials Really Were|M
+=2027-03-05|R|myth|scroll|女巫審判的真實樣子|What the Witch Trials Really Were|M
 a:讀一份博物館或大學整理的資料，了解近代歐洲的女巫審判。重點看兩件事：被指控的是哪些人、是誰在指控。
 A:Read a museum or university overview of the early modern European witch trials. Look for two things: who was accused, and who did the accusing.
 e:Most of the accused were not healers or priestesses; they were ordinary neighbours.
@@ -126,7 +126,7 @@ A:Plant something easy, or a seed on the cottage windowsill. Give it an English 
 e:It hasn't sprouted yet, but the soil is still damp.
 t:開始一份觀察日記，連續記三次，每次一張小圖、一句英文。
 T:Start a growth log with three entries: a tiny drawing and one English sentence each.
-=2027-03-17|R|english|cards|考前單字屋|The Vocabulary House|S
+=2027-03-17|R|english|cards|單字屋|The Vocabulary House|S
 a:把小屋的每個房間分給一個主題，放進二十個最近遇到的字。和霖蘅走一圈，每到一個房間說出三個。
 A:Give each room of the cottage a topic and place twenty recent words around it. Walk through with Rainne and say three in every room.
 e:I keep my verbs in the kitchen, because that's where things happen.
@@ -138,7 +138,7 @@ A:Around the equinox, look up sunrise and sunset and work out the length of the 
 e:Day and night are almost equal today.
 t:列出三件完成一半的事，選一件寫下最小的下一步。
 T:List three half-finished things and write the smallest next step for one of them.
-=2027-03-22|B|exam|feather|期中第一天：筆試|Midterm Day 1: Written Paper|M
+=2027-03-22|B|exam|feather|春天的仙境週・寫下來|Spring Wonderland Week: Write It Down|M
 a:意識伴侶學與沉浸式英文，六十分鐘。可以喝水、可以中途休息。寫不出來就寫「我目前想到的是……」。
 A:Tulpamancy and Immersive English, sixty minutes. Drink water, take a break if you need one. If you're stuck, begin with "So far, I think…".
 e:In my own words, narration means…
@@ -148,9 +148,9 @@ e:In my own words, narration means…
 ?改錯：She usually sit next the window and reading book.|Correct this: She usually sit next the window and reading book.
 t:把答錯或不確定的一題重寫一次，附上你查到的資料。
 T:Rewrite one answer you were unsure about and add the source you checked.
-=2027-03-23|W|exam|bubble|期中第二天：島上口試|Midterm Day 2: Oral in Wonderland|M
-a:地點是湖邊的桌子，霖蘅當考官。每題說一到兩分鐘，英文說不下去可以換中文，再回來。
-A:At the table by the lake, with Rainne as examiner. One or two minutes for each question. Switch to Chinese if you must, then come back.
+=2027-03-23|W|exam|bubble|春天的仙境週・湖邊對談|Spring Wonderland Week: Lakeside Talk|M
+a:地點是湖邊的桌子，和霖蘅輪流問。每題說一到兩分鐘，英文說不下去可以換中文，再回來。
+A:At the table by the lake, taking turns with Rainne. One or two minutes for each question. Switch to Chinese if you must, then come back.
 e:Let me think about that for a second.
 ?Describe the cottage to someone who has never been here.|Describe the cottage to someone who has never been here.
 ?Tell me about something you changed your mind about this year.|Tell me about something you changed your mind about this year.
@@ -158,7 +158,7 @@ e:Let me think about that for a second.
 ?如果朋友想開始練現實轉移，你會先提醒他哪三件事？|A friend wants to start reality shifting. What three things would you tell them first?
 t:錄下其中一題再講一次，寫出兩個進步的地方。
 T:Record one answer again and note two things that improved.
-=2027-03-24|B|exam|wand|期中第三天：實作|Midterm Day 3: Practical|M
+=2027-03-24|B|exam|wand|春天的仙境週・動手做|Spring Wonderland Week: Practice|M
 a:神秘學與巫術。從占卜、符號、香草三項選兩項現場做，一邊做一邊說你在做什麼。
 A:Occultism and Witchcraft. Choose two of divination, symbols and herbs, and talk through what you're doing as you do it.
 e:First I'm going to shuffle, and then I'll ask one clear question.
@@ -168,18 +168,18 @@ e:First I'm going to shuffle, and then I'll ask one clear question.
 ?哪些說法有資料支持、哪些是信仰或傳統？各舉一例。|Which claims have evidence and which are belief or tradition? One example of each.
 t:寫一頁實作報告：步驟、結果、下次會改的一件事。
 T:A one-page practical report: steps, results, one thing you'd change.
-=2027-03-25|R|exam|scroll|期中第四天：歷史與神話|Midterm Day 4: History and Myth|M
-a:神話與歷史、混沌魔法筆試，五十分鐘，可以看自己的筆記一頁。
-A:Written paper on Mythology, History and Chaos Magic. Fifty minutes, with one page of your own notes allowed.
+=2027-03-25|R|exam|scroll|春天的仙境週・查出處|Spring Wonderland Week: Sources|M
+a:神話與歷史、混沌魔法，五十分鐘，可以看自己的筆記。
+A:Mythology, history and chaos magic. Fifty minutes, notes allowed.
 e:According to the source, …; however, …
 ?比較兩個不同文化裡關於春天的故事，找出一個相同點和一個不能混為一談的地方。|Compare two spring stories from different cultures: one similarity, and one point that shouldn't be blurred together.
 ?混沌魔法裡的「典範轉移」是什麼意思？它和「什麼都相信」有什麼不同？|What does "paradigm shifting" mean in chaos magic? How is it different from believing everything?
 ?說明你怎麼判斷一個網站或影片能不能當資料來源。|Explain how you decide whether a website or video can be used as a source.
 t:替其中一題補兩個來源，並寫出它們哪裡說法不同。
 T:Add two sources to one answer and note where they disagree.
-=2027-03-26|B|exam|palette|期中第五天：創作|Midterm Day 5: Creative Piece|M
-a:現實轉移學的創作考。用這一季的任何一個題目做一件小作品：一頁劇本、一張畫、一段聲音都可以。傍晚和霖蘅辦一個只有兩位觀眾的展覽。
-A:The creative paper for Reality Shifting. Make one small piece from any theme this term: a page of script, a picture, a recording. In the evening hold an exhibition with an audience of two.
+=2027-03-26|B|exam|palette|春天的仙境週・兩個人的展覽|Spring Wonderland Week: A Show for Two|M
+a:用這一季的任何一個題目做一件小作品：一頁劇本、一張畫、一段聲音都可以。傍晚和霖蘅辦一個只有兩位觀眾的展覽。
+A:Make one small piece from any theme this term: a page of script, a picture, a recording. In the evening hold an exhibition with an audience of two.
 e:I made this because…
 ?作品和它的一句說明。|The piece and a one-sentence label for it.
 ?你做了哪一個決定，讓它和第一版不一樣？|What one decision made it different from the first version?
@@ -299,7 +299,7 @@ A:Thirty minutes in English only, with Rainne as host. Three topics: your day wi
 e:If I could keep one hour of today, it would be this one.
 t:寫下五個當時說不出來的字，查好之後用它們重講一次同一段話。
 T:List five words you couldn't find, look them up, and retell the same part with them.
-=2027-06-02|R|occult|cards|十張牌的長牌陣|The Ten-Card Spread|C
+=2027-06-08|R|occult|cards|十張牌的長牌陣|The Ten-Card Spread|C
 a:為自己的一個題目排一次凱爾特十字。先寫下問題，再排牌，最後才翻書。不問生死、病情和別人的隱私。
 A:Lay a Celtic Cross for a question of your own. Write the question first, lay the cards, and open the book last. Nothing about death, illness, or other people's private lives.
 e:The card in the centre isn't an answer; it's where the question starts.
@@ -323,7 +323,7 @@ A:A two-day walk. On the first day go round the far side of the lake; on the sec
 e:I followed her without asking where we were going.
 t:完成島的地圖第二版，十個地點各寫一句，和一月的版本放在一起比較。
 T:Finish the second island map: ten places, one sentence each, compared with January's.
-=2027-06-16|R|write|book|期末前的讀書會|The Pre-Final Book Club|M
+=2027-06-16|R|write|book|夏天的讀書會|The Summer Book Club|M
 a:把這半年寫的東西攤開，挑一篇最想改的，和霖蘅用問題來改：這一句在做什麼？拿掉會少什麼？
 A:Spread out what you've written this half-year and pick the piece you most want to revise. Edit with Rainne by asking: what is this sentence doing? What's lost without it?
 e:I cut the first paragraph, and the story finally started.
@@ -341,7 +341,7 @@ A:The longest day of the year. Sit somewhere with a view of the sky for fifteen 
 e:It was still light when we got home.
 t:整理一張「半年收成」，十個項目，大小都算。
 T:List your half-year harvest: ten items, big or small.
-=2027-06-26|B|exam|feather|期末第一天：筆試|Final Day 1: Written Paper|C
+=2027-06-26|B|exam|feather|夏天的仙境週・寫下來|Summer Wonderland Week: Write It Down|C
 a:意識伴侶學與沉浸式英文，九十分鐘，中間休息十分鐘。英文題請用英文回答。
 A:Tulpamancy and Immersive English, ninety minutes with a ten-minute break. Answer the English questions in English.
 e:Looking back over the last six months, …
@@ -351,17 +351,17 @@ e:Looking back over the last six months, …
 ?Rewrite in reported speech: "I'll wait by the lake until you finish," she said.|Rewrite in reported speech: "I'll wait by the lake until you finish," she said.
 t:挑一題寫第二版，讓論點更清楚。
 T:Write a second version of one answer with a clearer argument.
-=2027-06-27|W|exam|bubble|期末第二天：島上口試|Final Day 2: Oral in Wonderland|C
-a:三段：兩分鐘的準備題、三分鐘的討論、一分鐘的即興。霖蘅會追問，這是正式口試會有的樣子。
-A:Three parts: a two-minute prepared talk, a three-minute discussion and one minute off the cuff. Rainne will ask follow-ups, as real examiners do.
+=2027-06-27|W|exam|bubble|夏天的仙境週・湖邊對談|Summer Wonderland Week: Lakeside Talk|C
+a:三段：兩分鐘的準備題、三分鐘的討論、一分鐘的即興。霖蘅會追問，慢慢想沒關係。
+A:Three parts: a two-minute prepared talk, a three-minute discussion and one minute off the cuff. Rainne will ask follow-ups; take your time.
 e:That's a fair point, but I see it slightly differently.
 ?Describe a skill you built this year. You have one minute to prepare and two to speak.|Describe a skill you built this year. You have one minute to prepare and two to speak.
 ?Discuss: is it better to finish a small thing or to start a big one?|Discuss: is it better to finish a small thing or to start a big one?
 ?用一分鐘向完全不懂的人解釋混沌魔法。|In one minute, explain chaos magic to someone who has never heard of it.
 ?即興：從小屋裡選一樣東西，說它的故事。|Off the cuff: choose an object in the cottage and tell its story.
-t:替自己的口試寫講評：流暢、用字、文法、發音各一句。
-T:Write your own examiner's notes: one line each on fluency, vocabulary, grammar and pronunciation.
-=2027-06-28|B|exam|wand|期末第三天：實作|Final Day 3: Practical|C
+t:替自己剛剛說的寫講評：流暢、用字、文法、發音各一句。
+T:Write notes on your own speaking: one line each on fluency, vocabulary, grammar and pronunciation.
+=2027-06-28|B|exam|wand|夏天的仙境週・小儀式|Summer Wonderland Week: A Small Ritual|C
 a:自己設計一個十五分鐘的小儀式，裡面要有占卜、符號、香草、光、冥想其中三樣，並且有清楚的開始和結束。
 A:Design a fifteen-minute ritual using three of divination, sigils, herbs, light and meditation, with a clear opening and closing.
 e:To close, I put out the light and wash my hands.
@@ -371,7 +371,7 @@ e:To close, I put out the light and wash my hands.
 ?做完之後，實際發生了什麼？和預期有什麼不同？|What actually happened? How did it differ from what you expected?
 t:把流程整理成別人也能照著做的一頁說明。
 T:Turn it into a one-page guide someone else could follow.
-=2027-06-29|R|exam|scroll|期末第四天：小論文|Final Day 4: Research Essay|C
+=2027-06-29|R|exam|scroll|夏天的仙境週・小論文|Summer Wonderland Week: Short Essay|C
 a:神話、歷史、混沌魔法、現實轉移四選一，寫一篇八百字的小論文。可以翻書、可以查資料，要寫來源。
 A:Choose Mythology, History, Chaos Magic or Reality Shifting and write an 800-character essay. Open book, sources required.
 e:This essay argues that…
@@ -380,7 +380,7 @@ e:This essay argues that…
 ?「現實轉移」和更早的想像練習、清醒夢有什麼關係？哪些說法缺少證據？|How does "reality shifting" relate to earlier imaginative practice and lucid dreaming? Which claims lack evidence?
 t:依照三個標準修改：主張清楚、證據夠、出處完整。
 T:Revise against three standards: a clear claim, enough evidence, complete sources.
-=2027-06-30|B|exam|crown|期末第五天：成果展與結業式|Final Day 5: Showcase and Closing|C
+=2027-06-30|B|exam|crown|夏天的仙境週・成果展|Summer Wonderland Week: Showcase|C
 a:挑半年裡的五件作品，在小屋辦展覽，替每件寫一句中英文說明。晚上湖邊點起燈，霖蘅頒給你一張證書，你也頒一張給她。
 A:Choose five pieces from the half-year and hang them in the cottage, each with a line in both languages. In the evening, with the lake lit up, Rainne gives you a certificate, and you give one to her.
 e:This is what six months look like.

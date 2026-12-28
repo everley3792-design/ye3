@@ -56,7 +56,7 @@ internal fun AskBox(scope: AppScope) {
 /** 跟平常的你比、預測、一週實驗。 */
 internal fun androidx.compose.foundation.lazy.LazyListScope.aheadCards(scope: AppScope, a: Ahead, refresh: () -> Unit) {
     val vm = scope.vm
-    if (a.shift != null) item(key = "shift") { val p = LifaTheme.colors; LifaCard(accent = p.sakura) { Row { LifaIcon("heart", null, size = 30.dp); Text(a.shift, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(start = 12.dp)) }; NookButton("排成一頁給醫師", { scope.open("weekly") }, Modifier.padding(top = 10.dp), kind = ButtonKind.STAR, icon = "scroll", small = true) } }
+    if (a.shift != null) item(key = "shift") { val p = LifaTheme.colors; LifaCard(accent = p.sakura) { Row { LifaIcon("heart", null, size = 30.dp); Text(a.shift, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(start = 12.dp)) }; NookButton("排成一頁給醫師", { scope.open("weekly") }, Modifier.padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "scroll", small = true) } }
     if (a.guess.isNotEmpty()) { item(key = "gh") { SectionHeader("接下來大概會怎樣") }
         a.guess.forEach { g -> item(key = "g_" + g.title) { val p = LifaTheme.colors; var done by remember { mutableStateOf("") }
             LifaCard { Text(g.title, style = MaterialTheme.typography.labelLarge, color = p.ink2); Text(g.big, style = MaterialTheme.typography.headlineSmall, color = p.ink); Text(g.range, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 2.dp)); Hint("根據${g.base}。會猜錯，當參考就好。", Modifier.padding(top = 4.dp))
@@ -106,7 +106,7 @@ fun GemSheet(vm: LifaViewModel, kind: Gem.Kind, ask: String, body: String, onUse
         Text(if (out.isBlank()) "這些會送給 Gemini" else "Gemini 說", style = MaterialTheme.typography.titleLarge, color = p.ink)
         if (out.isBlank()) { Hint("$ask\n不想給的字可以直接刪掉。", Modifier.padding(vertical = 8.dp)); TeaField(text, { text = it }, "", Modifier.fillMaxWidth(), lines = 6); if (why.isNotBlank()) Hint(why, Modifier.padding(top = 8.dp))
             if (!ok) Hint("還沒打開：到洞察最下面的「Gemini 模式」，打開「${kind.zh}」。", Modifier.padding(top = 8.dp))
-            NookButton(if (busy) "等一下……" else "送出", { busy = true; vm.exec { val r = Gem.ask(ctx, kind, ask, text); busy = false; if (r.ok) { out = r.text; SoundFx.play(Cue.SAVE) } else why = r.why } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "send", enabled = ok && !busy && text.isNotBlank()) }
+            NookButton(if (busy) "等一下……" else "送出", { busy = true; vm.exec { val r = Gem.ask(ctx, kind, ask, text); busy = false; if (r.ok) { out = r.text; SoundFx.play(Cue.SAVE) } else why = r.why } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "send", enabled = ok && !busy && text.isNotBlank()) }
         else { TagChip("AI 寫的，數字以 App 為準", Modifier.padding(vertical = 8.dp), icon = "sparkle", accent = p.indigo); androidx.compose.foundation.text.selection.SelectionContainer { androidx.compose.material3.Text(out, style = MaterialTheme.typography.bodyLarge, color = p.ink) }
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("複製", { ShareOut.copy(ctx, out, "Gemini") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "copy", small = true); if (onUse != null) NookButton("用這個", { onUse(out); onClose() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "check", small = true) } }
     } }

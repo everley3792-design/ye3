@@ -217,9 +217,9 @@ private fun BookPage(scope: AppScope, vm: LifaViewModel, b: BookEntity, x: Recor
                 }
             }
         }
-        if (b.status == "done") item(key = "fin") { NookButton("做一張讀完的卡片", { fin = true }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "image") }
+        if (b.status == "done") item(key = "fin") { NookButton("做一張讀完的卡片", { fin = true }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "image") }
         val file = x?.d("file").orEmpty()
-        if (file.isNotBlank()) item(key = "ebook") { NookButton(if (x!!.d("pos").isBlank()) "翻開來讀" else "接著讀", { SoundFx.play(Cue.PAGE); if (now?.refId != b.id) vm.exec { readStart(b.id) }; reading = true }, Modifier.fillMaxWidth(), kind = ButtonKind.STAR, icon = "book", big = true) }
+        if (file.isNotBlank()) item(key = "ebook") { NookButton(if (x!!.d("pos").isBlank()) "翻開來讀" else "接著讀", { SoundFx.play(Cue.PAGE); if (now?.refId != b.id) vm.exec { readStart(b.id) }; reading = true }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "book", big = true) }
         item(key = "read") {
             if (mine) Reading(vm, now!!) { ask = "stop" }
             else NookButton(if (b.status == "done") "再讀一次" else "開始讀", { vm.exec { readStart(b.id) } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true, cue = Cue.PAGE)
@@ -237,12 +237,12 @@ private fun BookPage(scope: AppScope, vm: LifaViewModel, b: BookEntity, x: Recor
                     var at by remember(page) { mutableStateOf(page.toFloat()) }
                     RoundSlider(at, { at = it }, 0f..pages.toFloat(), p.leaf, "讀到第幾頁", Modifier.padding(top = 4.dp), step = 1f) { val v = at.toInt(); vm.exec { bookPage(b.id, v) } }
                 } else LifaProgressBar(b.progress / 100f, Modifier.padding(top = 10.dp), height = 10.dp)
-                if (b.status != "done") NookButton("讀完了，蓋章", { vm.did("讀完《${b.title}》", "stamp", "記在書架和事件簿", "books/${b.id}", popup = "讀完一本了") { bookDone(b.id) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (pages > 0 && page >= pages) ButtonKind.STAR else ButtonKind.GHOST, icon = "stamp", cue = Cue.STAMP_BIG)
+                if (b.status != "done") NookButton("讀完了，蓋章", { vm.did("讀完《${b.title}》", "stamp", "記在書架和事件簿", "books/${b.id}", popup = "讀完一本了") { bookDone(b.id) } }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = if (pages > 0 && page >= pages) ButtonKind.LEAF else ButtonKind.GHOST, icon = "stamp", cue = Cue.STAMP_BIG)
             }
         }
         item(key = "acts") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NookButton("抄一句", { copying = true }, Modifier.weight(1f), kind = ButtonKind.STAR, icon = "quote")
+                NookButton("抄一句", { copying = true }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "quote")
                 NookButton("記一個生字", { word = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather")
             }
         }

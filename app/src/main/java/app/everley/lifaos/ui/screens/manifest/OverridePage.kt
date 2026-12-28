@@ -145,7 +145,7 @@ internal fun OverridePage(room: OverrideRoom, o: RealityOverrideEntity, onEdit: 
                     recording -> RecordBar(Modifier.padding(top = 8.dp)) { got ->
                         if (got != null) { if (o.voiceRef.isNotBlank()) VoiceNotes.file(o.voiceRef).delete(); vm.save(o.copy(voice = "${got.first}#${got.second}", updatedAt = TimeUtil.nowIso())); SoundFx.play(Cue.SAVE) }
                     }
-                    o.voiceRef.isBlank() -> NookButton("錄這一句", mic, Modifier.padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "mic")
+                    o.voiceRef.isBlank() -> NookButton("錄這一句", mic, Modifier.padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "mic")
                     else -> Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         VoicePill(o.voiceRef, o.voiceSec, p.indigo, Modifier.clip(RoundedCornerShape(50)).background(p.surface2))
                         NookButton("重錄", mic, kind = ButtonKind.GHOST, icon = "refresh", small = true)
@@ -157,7 +157,7 @@ internal fun OverridePage(room: OverrideRoom, o: RealityOverrideEntity, onEdit: 
             LifaCard(accent = p.indigo) {
                 Text("走進去看得到什麼", style = MaterialTheme.typography.titleMedium, color = p.ink)
                 Text(o.story4d, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 28.sp), color = p.ink, modifier = Modifier.padding(top = 8.dp))
-                NookButton("今晚睡前走這裡", { vm.exec { overrideChoose(o.id) }; room.scope.open("sats") }, Modifier.padding(top = 12.dp), kind = ButtonKind.INDIGO, icon = "moon")
+                NookButton("今晚睡前走這裡", { vm.exec { overrideChoose(o.id) }; room.scope.open("sats") }, Modifier.padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "moon")
             }
         }
         item(key = "acts") { ActsCard(room, o) }
@@ -169,7 +169,7 @@ internal fun OverridePage(room: OverrideRoom, o: RealityOverrideEntity, onEdit: 
                 LifaIcon(if (old) "down" else "chev", null, size = 15.dp, tint = p.ink3)
             }
         }
-        item(key = "proofs") { SectionHeader("這一格收到的") { NookButton("收一件", { val r = freshProof(o); line = ProofLine(r.id, "", ProofKind.PROOF, "", rec = r) }, kind = ButtonKind.STAR, icon = "plus", small = true) } }
+        item(key = "proofs") { SectionHeader("這一格收到的") { NookButton("收一件", { val r = freshProof(o); line = ProofLine(r.id, "", ProofKind.PROOF, "", rec = r) }, kind = ButtonKind.LEAF, icon = "plus", small = true) } }
         if (book.isEmpty()) item(key = "none") { Hint("還沒有。一句剛好的話、一個剛好的折扣，都可以收進來。", Modifier.padding(horizontal = 6.dp)) }
         proofDays(room, book, limit = 14) { line = it }
         if (book.size > 14) item(key = "older") { NookButton("整本證據簿", { room.scope.open("evidence") }, kind = ButtonKind.GHOST, icon = "book", small = true) }

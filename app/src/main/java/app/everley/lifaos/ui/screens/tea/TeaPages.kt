@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaPages.kt
 package app.everley.lifaos.ui.screens.tea
 
+import app.everley.lifaos.data.repository.setBirthday
 import app.everley.lifaos.data.repository.herSet
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -172,7 +173,7 @@ fun TeaProfile(d: TeaData, who: String, asId: String = "") {
             }
             if (mine && ident.id == d.who.tea.id) IdentChip(d, Modifier.padding(top = 6.dp), big = true) { if (d.nav.top.startsWith("me/")) d.nav.tab("me") }
             else Text(f.name, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 10.dp, start = 6.dp))
-            if (mine && ident.id != d.who.tea.id) NookButton("在茶話裡換成${ident.name}", { SoundFx.play(Cue.STORY); d.vm.exec { become(ident.id, tea = true) }; d.nav.tab("me") }, Modifier.padding(start = 4.dp, top = 6.dp), kind = ButtonKind.STAR, icon = "refresh", small = true)
+            if (mine && ident.id != d.who.tea.id) NookButton("在茶話裡換成${ident.name}", { SoundFx.play(Cue.STORY); d.vm.exec { become(ident.id, tea = true) }; d.nav.tab("me") }, Modifier.padding(start = 4.dp, top = 6.dp), kind = ButtonKind.LEAF, icon = "refresh", small = true)
             if (mine && player.signature.isNotBlank() && player.signature != player.nickname) Text(player.signature, style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(start = 6.dp))
             if (mine && player.statusText.isNotBlank() && !TimeUtil.isPast(player.statusUntil.ifBlank { "9999-01-01T00:00:00+08:00" })) Row(Modifier.padding(6.dp).clip(RoundedCornerShape(50)).background(p.mix(p.star, 0.35f)).padding(horizontal = 12.dp, vertical = 6.dp)) { Text(player.statusText, style = MaterialTheme.typography.labelLarge, color = p.ink) }
             LocalFans.current?.let { fm -> Text("@" + if (mine) fm.myHandle else fm.handle, style = MaterialTheme.typography.labelLarge, color = p.ink3, modifier = Modifier.padding(start = 6.dp)) }
@@ -294,7 +295,7 @@ fun TeaBookPage(d: TeaData) {
     val tags = posts.flatMap { it.tags }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(5).map { it.key }
     val quote = (posts.filter { it.author == TeaWho.HER }.map { it.text } + msgs.filter { it.author == TeaWho.HER && it.text.isNotBlank() }.map { it.text }).filter { it.length in 6..60 }.let { l -> if (l.isEmpty()) "" else l[(month.toEpochDay() % l.size).toInt()] }
     Column(Modifier.fillMaxSize()) {
-        TeaTop("回憶月冊", d, icon = "book") { if (posts.isNotEmpty() || msgs.isNotEmpty()) NookButton("存成圖", { scope.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "茶話_${month.year}_${month.monthValue}"), "image/png", "回憶月冊") } } }, kind = ButtonKind.STAR, icon = "send", small = true) }
+        TeaTop("回憶月冊", d, icon = "book") { if (posts.isNotEmpty() || msgs.isNotEmpty()) NookButton("存成圖", { scope.launch { snapper.bitmap()?.let { ShareOut.send(ctx, ShareOut.png(ctx, it, "茶話_${month.year}_${month.monthValue}"), "image/png", "回憶月冊") } } }, kind = ButtonKind.LEAF, icon = "send", small = true) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             TeaIcon("back", "上個月", mono = true) { back++ }
             Text("${month.year} 年 ${month.monthValue} 月", style = MaterialTheme.typography.titleLarge, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
@@ -366,6 +367,6 @@ fun TeaSettings(d: TeaData) {
     if (name) TextEditSheet("這個社群叫什麼？", m.name, "收好", { name = false }, lines = 1) { t -> d.vm.exec { teaSet("name" to t.trim().take(8)) }; name = false }
     if (day.isNotBlank()) TextEditSheet(if (day == "birthday") "我的生日（月-日，例如 03-21）" else "我們的紀念日（月-日，例如 03-21）", if (day == "birthday") m.birthday else m.anniv, "收好", { day = "" }, lines = 1) { t ->
         val ok = runCatching { LocalDate.parse("2024-" + t.trim().replace('/', '-').split('-').joinToString("-") { it.padStart(2, '0') }) }.getOrNull()
-        if (ok == null) LifaMessenger.banner("日期看不懂，寫成 03-21 這樣就可以", m.name, "gift", Cue.NOPE) else { val k = day; d.vm.exec { teaSet(k to "%02d-%02d".format(ok.monthValue, ok.dayOfMonth)) }; day = "" }
+        if (ok == null) LifaMessenger.banner("日期看不懂，寫成 03-21 這樣就可以", m.name, "gift", Cue.NOPE) else { val k = day; d.vm.exec { val md = "%02d-%02d".format(ok.monthValue, ok.dayOfMonth); if (k == "birthday") setBirthday("me", md) else teaSet(k to md) }; day = "" }
     }
 }

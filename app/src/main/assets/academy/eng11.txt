@@ -1,0 +1,144 @@
+#eng11|英文 11|English 11|feather|#8E7BEF|hs|一節讀文學，一節寫論說文和修文法。讀的都是原文，旁邊有中文。|One period of literature, one of argument and grammar. Texts are read in the original.
+@1|細讀與論點|Close reading and the claim
+@2|不可靠的敘事者；句子的邊界|Unreliable narrators; sentence boundaries
+@3|象徵與母題；引用原文|Symbol and motif; integrating quotations
+@4|語氣與用字；時態與一致|Tone and diction; tense and agreement
+@5|結構與轉折；段落的骨架|Structure and the turn; paragraph anatomy
+@6|詩的聲音：格律與跨行|Sound in poetry: metre and enjambment
+@7|期中論文工作坊|Midterm essay workshop
+@8|《科學怪人》：框架敘事|Frankenstein: the frame narrative
+@9|責任與創造者；讓步與反駁|Makers and responsibility; concession and rebuttal
+@10|《大亨小傳》：旁觀的敘事者|The Great Gatsby: the watching narrator
+@11|美國夢與它的代價；平行結構|The dream and its cost; parallelism
+@12|戲劇：對白裡沒說的話|Drama: what dialogue leaves out
+@13|比較兩個文本；研究與出處|Comparing texts; research and sources
+@14|修辭分析：說服怎麼運作|Rhetorical analysis: how persuasion works
+@15|限時寫作|Timed writing
+@16|總複習與作品集|Review and portfolio
+%1|read|閱讀回應：挑一句|Reading response: one line|從這週讀的段落挑一句，用 120 到 180 個英文字說明：作者選了哪個字，換成別的字會少掉什麼。|挑的句子夠短，看得到字的層次;說出至少一個具體的用字選擇;比較換字之後的差別;句子完整，沒有連寫句
+%2|read|閱讀回應：他說的可以信嗎|Reading response: can we trust him?|寫 150 到 200 個英文字：《洩密的心》的敘事者哪一句讓你開始不相信他？為什麼是那一句？|引用一句原文;指出說法和事實的落差;解釋落差怎麼影響讀者;用現在式談文本
+%3|outline|論文一・大綱|Essay 1: Outline|題目：一個物件或顏色怎麼變成象徵。交出一句論點，加三個要用的證據，每個證據寫一句「它證明什麼」。|論點可以被反對;三個證據來自原文;每個證據都接回論點;順序有理由
+%4|draft|論文一・草稿|Essay 1: Draft|500 到 700 個英文字。每段一個主張，引文前後都要有自己的話。寫完放一晚再看。|開頭兩句內出現論點;每段有主題句;引文都有引導和解釋;結尾回答「所以呢」
+%5|final|論文一・互評與定稿|Essay 1: Peer review and final|先照評分標準看同學的一段，寫一個優點、一個問題；再改自己的稿子，交定稿，最後附三句「我改了什麼」。|至少改了一個論證，不只是錯字;文法錯誤不影響理解;引用格式一致;說明改動的理由
+##閱讀的方法|Ways of reading
+=細讀：慢下來看一個字|Close Reading: Slowing Down for One Word
+細讀不是「讀仔細一點」，是一套順序：先看字面發生了什麼，再看作者怎麼說，最後才問為什麼這樣說。跳過第二步直接講主題，是最常見的失分。
+看 Emily Dickinson 的開頭兩行：“‘Hope’ is the thing with feathers – / That perches in the soul –”。她沒有直接寫 bird，只說 the thing with feathers。讀者要自己把鳥拼出來，這個延遲就是效果。perches 是「停棲」，不是 lives 也不是 sits：停棲的東西隨時可能飛走，可是它選擇停著。
+標記的時候用三種記號就夠：圈起不尋常的字，底線畫重複出現的東西，旁邊寫一個問題。問題比感想有用，因為問題會變成論點。
+寫下來的時候用這個句型：The word ___ suggests ___, which matters because ___。三個空格都填得出來，才算讀完一個字。
+e:Close reading moves in order: what happens, how it is said, and only then why. A single verb such as “perches” can carry an argument.
+*細讀|close reading
+*用字|diction
+*暗示|connotation
+!挑一句今天看到的英文（歌名、包裝、訊息都可以），圈一個字，用上面的句型寫一句。
+?細讀的第二步是問什麼？|作者怎麼說|主題是什麼|作者的生平|0|先字面，再寫法，最後才是意義。
+?“That perches in the soul” 用 perches 而不用 lives，多了什麼意思？|停著，但隨時可能離開|住得很舒服|被關在裡面|0|perch 是鳥停在枝上，帶著暫時和自願的意思。
+??下面哪一句是「分析」而不是「摘要」？|The verb “perches” makes hope seem voluntary and light.|Hope is compared to a bird in the poem.|Dickinson wrote many short poems.|0|分析要說明寫法造成的效果；第二句只是說發生了什麼。
+???Dickinson 把 Hope 放在引號裡，最有說服力的解讀是？|她在檢查這個詞，像第一次替它下定義|她在引用別人的詩|她在諷刺相信希望的人|0|引號加上 “is the thing” 的定義句式，像在重新說明一個大家以為懂的詞。
+&用英文寫一段（5 到 7 句）：Dickinson 怎麼用「不說出鳥」來描寫希望？|Dickinson never names the bird; she offers only “the thing with feathers.” The vagueness of “thing” makes hope feel familiar yet hard to define, so the reader must assemble the image alone. The verb “perches” then gives the creature a will: it could leave, but it stays. By delaying recognition, the poem lets us experience hope as something we notice before we can name it. The definition stays open, which suits a feeling that survives without explanation.|第一句就回答題目;引用至少一個原文的字;解釋那個字的效果;最後一句說出這樣寫的意義
+=論點：一句可以被反對的話|The Thesis: A Sentence Someone Could Dispute
+論點不是題目，也不是事實。This essay is about Poe 是題目；Poe published the story in 1843 是事實。論點是一句合理的人可能不同意、而你準備用文本說服他的話。
+好的論點有三個零件：文本、作法、意義。套起來是：In [text], [author] uses [technique] to [effect], suggesting that [idea]。這個句型很樸素，但它會逼你把「所以呢」寫出來。
+檢查論點用三個問題。有人會反對嗎？沒有的話就太安全。文本裡找得到三個證據嗎？找不到就太大。拿掉作者名字還成立嗎？成立的話就太空泛，套在誰身上都可以。
+論點可以改。通常寫到第二段才知道自己真正想說什麼，那時候回去改開頭，不是失敗，是寫作本來的順序。
+e:A thesis is arguable, provable and specific. Text, technique, meaning: if one part is missing, the sentence is still a topic.
+*論點|thesis
+*可爭論的|arguable
+*證據|evidence
+!把「這首詩在講希望」改寫成一句有文本、作法、意義的英文論點。
+?哪一句是論點？|Shelley uses ice to show that ambition isolates.|Frankenstein was published in 1818.|This paper will discuss Frankenstein.|0|有作法、有意義、可以被反對。
+?論點「Many authors use symbols.」最大的問題是？|太空泛，誰都適用|太長|沒有引用|0|拿掉作者名字還成立，就太空泛。
+??要讓 “The narrator is crazy” 變成論點，最該補的是？|作者用什麼寫法、造成什麼意義|更多形容詞|作者的生日|0|判斷加上作法和意義，才有東西可以證明。
+???下面哪個論點最難用一篇短文證明？|Literature has always shaped society.|Poe’s repetition mimics a racing pulse.|The frame narrative makes blame hard to assign.|0|範圍太大，短文找不到足夠的證據。
+##敘事者與句子|Narrators and sentences
+=不可靠的敘事者|The Unreliable Narrator
+愛倫坡《洩密的心》（1843）的開頭是：“True! – nervous – very, very dreadfully nervous I had been and am; but why will you say that I am mad?” 他還沒說發生什麼事，就先替自己辯護。沒有人問，他卻急著回答，這就是第一個裂縫。
+判斷敘事者可不可靠，看三種落差：他說的和他做的、他說的和別人反應的、他說的語氣和事情的嚴重程度。這篇裡他說自己很冷靜，句子卻一直斷開、重複、加驚嘆號；形式在拆穿內容。
+注意：不可靠不等於說謊。有的敘事者是孩子，有的只看見一半，有的在騙自己。寫論文時要說明是哪一種，以及作者讓讀者多知道了什麼。
+讀者比敘事者知道得多，叫戲劇性反諷。Poe 讓我們一邊聽他說「我很清醒」，一邊數他重複了幾次 very。
+e:An unreliable narrator opens a gap between what is told and what we can infer. In Poe, broken syntax argues against the speaker’s claim of calm.
+*不可靠的敘事者|unreliable narrator
+*戲劇性反諷|dramatic irony
+*句法|syntax
+!想一個你看過的作品裡說話不能全信的角色，寫下他說的一句，和事實的落差。
+?“very, very dreadfully nervous” 的重複主要造成什麼？|讓讀者懷疑他的冷靜|讓句子更正式|說明時間很久|0|重複和斷句像停不下來的心跳。
+?戲劇性反諷是指？|讀者知道的比角色多|角色說了笑話|結局是悲劇|0|落差發生在讀者和角色之間。
+??哪一種不算「不可靠」？|敘事者用第一人稱而且觀察準確|敘事者是看不懂大人在做什麼的孩子|敘事者隱瞞了一件事|0|第一人稱不等於不可靠，要有落差。
+???Poe 讓敘事者先否認「瘋」，再說故事。這個順序最重要的作用是？|讓讀者帶著懷疑讀完整個故事|節省篇幅|說明醫學背景|0|辯護先於指控，讀者從第一句就開始審查他。
+&用英文寫一段：Poe 怎麼用句子的形狀拆穿敘事者？|Poe lets the syntax testify against the speaker. The narrator insists that he is calm, yet his first sentence shatters into dashes and exclamations: “True! – nervous – very, very dreadfully nervous.” The repeated “very” sounds less like emphasis than like a pulse he cannot slow. Because the form contradicts the claim, readers learn to trust rhythm over statement. The story teaches us to listen to how he speaks before we believe what he says.|點出說法和形式的矛盾;引用原文的標點或重複;解釋讀者因此怎麼讀;每句都接著上一句
+=句子的邊界：逗號不能黏兩個句子|Sentence Boundaries: Commas Can’t Glue
+英文句子要有主詞和動詞，而且能獨立。兩個獨立子句中間只放逗號，叫逗號誤接（comma splice）：The rain stopped, we went out. ✗。中文可以一路用逗號，英文不行，所以這是最值得先修的一個錯。
+有四種修法。句號：The rain stopped. We went out。分號：The rain stopped; we went out（兩句關係很近才用）。逗號加 FANBOYS（for, and, nor, but, or, yet, so）：The rain stopped, so we went out。把其中一句變成從屬：When the rain stopped, we went out。
+however、therefore、then 不是連接詞，是副詞，不能靠逗號接句子：It was late; however, she kept drawing。
+反過來的錯是殘句（fragment）：Because the rain stopped. 有 because 就表示還沒說完。檢查的方法是把句子單獨唸給人聽，對方會不會問「然後呢」。
+e:A comma cannot join two independent clauses on its own. Use a full stop, a semicolon, a comma with a coordinating conjunction, or subordination.
+*逗號誤接|comma splice
+*獨立子句|independent clause
+*殘句|sentence fragment
+!找一句你以前寫的英文，數一數有幾個主詞加動詞，看中間用什麼接。
+?哪一句正確？|I was tired, but I finished the sketch.|I was tired, I finished the sketch.|I was tired, however I finished the sketch.|0|逗號加 but 可以接兩個獨立子句。
+?“Although the shop was closed.” 是？|殘句|正確的句子|逗號誤接|0|although 開頭的子句不能獨立。
+??哪一句的分號用對了？|The lamp flickered; no one moved.|The lamp flickered; because of the wind.|The lamp; flickered twice.|0|分號兩邊都要能獨立。
+??“She sketched all night, therefore she slept late.” 最好的修法？|把 therefore 前面的逗號改成分號，後面加逗號|把 therefore 刪掉就好|改成 therefore, she 其他不動|0|therefore 是副詞，不能靠逗號接句子。
+???要強調「雨停」只是背景，最好的寫法是？|When the rain stopped, we went out.|The rain stopped, and we went out.|The rain stopped; we went out.|0|從屬子句把次要的事放到背景。
+##象徵與引用|Symbol and quotation
+=象徵與母題|Symbol and Motif
+象徵是一個具體的東西，同時代表比它更大的意思；母題是反覆出現的元素，靠重複累積意義。鏡子出現一次可能只是鏡子，每次有人說謊都出現，它就是母題。
+判斷象徵不靠「感覺很深」，靠三個線索：它出現在關鍵的位置、它重複、文本花了不必要的篇幅寫它。沒有這些線索，窗簾可以只是藍色的。
+瑪麗・雪萊《科學怪人》（1818）的故事從北極的冰開始，也在那裡結束。一個想把光帶到世界盡頭的人，和一個追著自己作品跑的人，都停在冰上。冰不等於「孤獨」這一個詞，它同時是美、危險、和人走不過去的界線。好的象徵不能翻譯成一個名詞。
+寫作的時候避免 The ice symbolizes loneliness 這種等式。改寫成動作：The ice turns ambition into isolation, since every character who chases greatness ends up surrounded by it。
+e:Symbols gather meaning through placement, repetition and emphasis. Write what a symbol does, not only what it equals.
+*象徵|symbol
+*母題|motif
+*框架敘事|frame narrative
+!你的角色裡有沒有一樣一直出現的東西？寫一句它每次出現時改變了什麼。
+?母題和象徵最大的差別是？|母題靠重複出現|母題一定是動物|象徵不能是物件|0|重複累積出意義的是母題。
+?哪一個最能支持「這是象徵」？|它在轉折的時候再次出現|它的顏色很漂亮|作者喜歡它|0|位置和重複是文本裡看得到的證據。
+??哪一句寫法比較好？|The locked door turns privacy into punishment.|The locked door symbolizes sadness.|The door is a symbol.|0|說明象徵「做了什麼」。
+???如果冰同時代表美和危險，論文該怎麼處理？|說明兩個意思怎麼互相拉扯|選一個比較好寫的|說作者自相矛盾|0|多義是象徵的力量，分析要把張力寫出來。
+=把引文縫進自己的句子|Weaving in Quotations
+引文前後都要有你的話：引導、引用、解釋。只放一句原文就走，叫空投引文，讀者不知道為什麼要看。
+最順的作法是只引需要的幾個字，縫進自己的句子：Poe’s narrator calls himself “dreadfully nervous,” yet insists he is sane。整句抄下來通常是因為還沒想清楚要用哪個字。
+美式標點：逗號和句號放在引號裡面。改動原文要標示：加字用方括號 [ ]，省略用三個點。引用的意思不能因為省略而改變。
+MLA 格式在句尾放作者姓和頁碼：(Shelley 42)，句號放在括號外面。詩用行數。最後列 Works Cited。引用不是形式，它讓別人找得到你看到的那一頁。
+e:Introduce, quote, explain. Quote the fewest words that carry the point, and never drop a quotation without your own sentence around it.
+*引用|quotation
+*改寫|paraphrase
+*出處|citation
+!把 “the thing with feathers” 縫進一句你自己寫的英文。
+?「空投引文」缺了什麼？|引文前後自己的話|頁碼|引號|0|沒有引導和解釋。
+?美式寫法裡，句子結尾的句號放哪裡（沒有頁碼時）？|引號裡面|引號外面|都可以|0|美式逗號句號放在引號內。
+??引文裡加了自己的字來讓文法通順，要用？|方括號 [ ]|圓括號 ( )|斜線 /|0|方括號表示這是我加的。
+???哪一種省略是不誠實的？|把 “not entirely wrong” 省成 “…wrong”|省掉不相關的地名|省掉重複的句子|0|省略之後意思相反了。
+&改寫這段，讓引文縫進去：「The narrator is nervous. “very, very dreadfully nervous.” This shows he is scared.」|The narrator admits to being “very, very dreadfully nervous,” but the doubled “very” reveals more than he intends: he cannot say the word once and stop. What he offers as honesty reads as loss of control.|引文成為句子的一部分;沒有空投;解釋具體到某個字;刪掉 This shows 這種空話
+##語氣與一致|Tone and agreement
+=語氣：同一件事，三種說法|Tone: One Event, Three Voices
+語氣是說話的人對事情的態度，靠用字、細節、句長組成。The house was old / The house had character / The house was falling apart 說的是同一間房子。
+形容語氣要準。sad 太粗，試試 wistful（帶點想念）、resigned（認了）、bitter（苦）、elegiac（像輓歌一樣溫柔地哀悼）。給語氣取名字之後，一定要指出是哪個字造成的。
+語氣常常會轉。找轉折的線索：but、yet、突然變短的句子、從過去式跳到現在式。詩的第九行、文章的最後三分之一，是最常轉的地方。
+正式和口語也是語氣。論文用學術語氣：不用 I think、不用 a lot of、不用 !，但不必用自己不懂的大字。清楚永遠比華麗像學者。
+e:Tone is attitude made audible through diction, detail and sentence length. Name it precisely, then point to the word that creates it.
+*語氣|tone
+*無奈接受的|resigned
+*帶著想念的|wistful
+!用三種語氣各寫一句：今天下午下雨了。
+?哪個詞是「無奈但接受了」？|resigned|furious|playful|0|resigned 是認了。
+?語氣和氣氛（mood）的差別？|語氣是敘述者的態度，氣氛是讀者的感受|兩個一樣|氣氛只有詩才有|0|一個在說話的人，一個在讀的人。
+??哪個線索最可能表示語氣轉折？|一串長句後突然一個短句|多了一個人名|換了一頁|0|句長改變常常伴隨態度改變。
+???要形容「溫柔地哀悼已經失去的東西」，最準的是？|elegiac|sarcastic|indifferent|0|elegiac 來自 elegy（輓歌）。
+=談文學用現在式，主詞和動詞要一致|Literary Present and Agreement
+談作品裡發生的事用現在式：Poe’s narrator insists，不是 insisted，因為每次有人翻開，事情就又發生一次。談作者的生平才用過去式：Poe published the story in 1843。
+主詞動詞一致的陷阱在中間插了東西：The box of old letters is on the table。主詞是 box，不是 letters。把介系詞片語遮起來再選動詞。
+each、every、either、neither、everyone 都是單數：Each of the poems uses rhyme。集合名詞美式多用單數：The committee has decided。
+or、nor 看靠近的那個：Neither the teacher nor the students were ready。there is／are 看後面的名詞：There are two reasons。
+代名詞要有清楚的對象。This shows 的 this 指什麼？改成 This contrast shows，句子立刻清楚。單數 they 現在在正式寫作裡也普遍接受。
+e:Use the present tense for events in a text. Find the true subject before choosing the verb, and give every “this” a noun.
+*現在式|present tense
+*主詞動詞一致|subject–verb agreement
+*先行詞|antecedent
+!找出你最近寫的一句 This shows…，在 this 後面補一個名詞。
+?The list of names ___ long.|is|are|were|0|主詞是 list。
+?談小說情節，哪一句對？|The monster learns to read.|The monster learned to read, as Shelley writes.|The monster had learning to read.|0|文學現在式。
+??Neither the sketches nor the painting ___ finished.|is|are|be|0|靠近動詞的是 painting。
+??Each of the students ___ a locker.|has|have|are having|0|each 是單數。
+???哪一句的代名詞最清楚？|This repetition slows the reader down.|This slows the reader down.|It shows that this is slow.|0|this 後面補上名詞。
