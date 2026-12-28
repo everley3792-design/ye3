@@ -73,7 +73,7 @@ fun HoldText(text: String, modifier: Modifier = Modifier, style: TextStyle = Mat
         awaitEachGesture {
             val d = awaitFirstDown(requireUnconsumed = false); val up = awaitLongPressOrCancellation(d.id) ?: return@awaitEachGesture; up.consume()
             val l = lay; val t = l?.layoutInput?.text?.text.orEmpty(); val r = if (l == null) null else WordLook.unit(t, l.getOffsetForPosition(up.position)); val w = r?.let { t.substring(it.first, it.last + 1) }.orEmpty()
-            if (r != null && WordLook.english(w)) { Haptics.stamp(ctx); WordLook.open(w, WordLook.sentence(t, r).takeIf { WordLook.english(it) }.orEmpty(), from) }
+            if (r != null && (WordLook.english(w) || app.everley.lifaos.ui.i18n.Lang.en)) { Haptics.stamp(ctx); WordLook.open(w, WordLook.sentence(t, r).takeIf { WordLook.english(it) }.orEmpty(), from) }
             while (true) { val e = awaitPointerEvent(); e.changes.forEach { it.consume() }; if (e.changes.none { it.pressed }) break }
         }
     })
@@ -83,15 +83,15 @@ fun HoldText(text: String, modifier: Modifier = Modifier, style: TextStyle = Mat
 @Composable
 internal fun QuickWord(word: String, onPhrase: String = "", onAsk: (String) -> Unit, onOpen: () -> Unit) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; var i by remember(word) { mutableStateOf<WordInfo?>(null) }; var busy by remember(word) { mutableStateOf(true) }
-    LaunchedEffect(word) { busy = true; i = Dict.look(ctx, word); busy = false }
+    LaunchedEffect(word) { busy = true; i = Dict.quick(ctx, word); if (i != null) busy = false; Dict.look(ctx, word)?.let { i = it }; busy = false }
     // 片語真的查得到才問，免得每個字後面都跳出來
-    var two by remember(word, onPhrase) { mutableStateOf(false) }; LaunchedEffect(word, onPhrase) { two = onPhrase.isNotBlank() && Dict.look(ctx, onPhrase)?.word?.contains(' ') == true }
+    var two by remember(word, onPhrase) { mutableStateOf(false) }; LaunchedEffect(word, onPhrase) { two = onPhrase.isNotBlank() && Dict.quick(ctx, onPhrase)?.word?.contains(' ') == true }
     val x = i
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).clickable(onClickLabel = "看完整的字典") { onOpen() }) {
             Row(verticalAlignment = Alignment.Bottom) { Text(x?.word ?: word, style = MaterialTheme.typography.titleLarge, color = p.ink); if (!x?.phon.isNullOrBlank()) Text(x!!.phon, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(start = 8.dp, bottom = 2.dp), maxLines = 1) }
             if (x != null && !x.word.equals(word, true)) Text("$word 是 ${x.word} 的變化形", style = MaterialTheme.typography.labelMedium, color = p.ink2)
-            Text(if (busy) "翻字典中……" else x?.zh?.ifBlank { x.senses.firstOrNull()?.def }.orEmpty().ifBlank { if (Online.on(ctx, Wire.DICT)) (if (Online.connected(ctx)) "字典裡沒有找到，點一下可以去劍橋看" else "現在沒有網路，連上之後再按一次就會有") else "字典的連網開關是關著的，到設定打開就能查" }, style = MaterialTheme.typography.titleMedium, color = if (x == null) p.ink2 else p.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(if (busy) "翻字典中……" else x?.zh?.ifBlank { x.senses.firstOrNull()?.def }.orEmpty().ifBlank { if (Online.on(ctx, Wire.DICT)) "字典裡沒有找到，點一下可以去劍橋看" else "離線字典裡沒有這個字" }, style = MaterialTheme.typography.titleMedium, color = if (x == null) p.ink2 else p.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val s = x?.senses?.firstOrNull(); if (s != null && x.zh.isNotBlank()) Text(s.def, style = MaterialTheme.typography.bodySmall, color = p.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         IconCircleButton("sound", "唸這個字", { Speak.say(ctx, x?.word ?: word, 0.85f, false, { LifaMessenger.banner("這支手機還沒有英文語音，到系統設定搜尋「文字轉語音」就能下載", "英文", "sound") }) }, size = 46.dp, background = p.surface2)

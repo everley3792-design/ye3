@@ -20,6 +20,7 @@ object Joins {
         Join("studio_today", "發售的每一步排進「今天」", "工作室 → 今天", "flag"),
         Join("sale_light", "開標和結標那天，晚課自動減成兩節", "工作室 → 學院", "flag"),
         Join("class_review", "上過的課隔天、一週、三週、六週回來三題", "學院 → 今天", "refresh"),
+        Join("wiki_today", "大百科每天一頁、香草澆水排進「今天」", "大百科 → 今天", "leaf"),
         Join("class_words", "上完一課，關鍵詞自動變成單字卡", "學院 → 單字卡", "abc"),
         Join("album_art", "作品收進回憶相簿", "作品 → 回憶相簿", "palette"),
         Join("album_date", "約會收進回憶相簿", "茶話 → 回憶相簿", "heart"),

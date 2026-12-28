@@ -145,7 +145,7 @@ fun BooksScreen(scope: AppScope) {
                 }
             }
         }
-        item(key = "take") { NookButton("匯入電子書（EPUB、PDF、TXT）", { take() }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "download", big = true) }
+        item(key = "take") { NookButton("匯入書（EPUB、PDF、TXT、漫畫 CBZ）", { take() }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "download", big = true) }
         item(key = "bh") { SectionHeader("書架 ${books.size}") { IconCircleButton(if (rowsOn) "grid" else "list", if (rowsOn) "用封面排" else "用清單排", { rowsOn = !rowsOn; bc.getSharedPreferences("lifa_cal", 0).edit().putBoolean("shelf_rows", rowsOn).apply() }, size = 42.dp) } }
         val tagAll = books.flatMap { tagsOf(it.id) }.groupingBy { it }.eachCount(); if (tagAll.isNotEmpty()) item(key = "tags") { app.everley.lifaos.ui.components.ChoiceChipRow(listOf(app.everley.lifaos.ui.components.ChipOption("", "不分標籤")) + tagAll.entries.sortedByDescending { it.value }.map { app.everley.lifaos.ui.components.ChipOption(it.key, it.key, "tag", it.value) }, tag, { tag = it }) }
         val shelves = xs.values.map { it.d("shelf") }.filter { it.isNotBlank() }.distinct().sorted(); if (shelves.isNotEmpty()) item(key = "shelves") { app.everley.lifaos.ui.components.ChoiceChipRow(listOf(app.everley.lifaos.ui.components.ChipOption("", "全部")) + shelves.map { app.everley.lifaos.ui.components.ChipOption(it, it, "folder") }, shelf, { shelf = it }) }
@@ -182,7 +182,7 @@ private fun BookPage(scope: AppScope, vm: LifaViewModel, b: BookEntity, x: Recor
     val mine = now?.refId == b.id
     var reading by rememberSaveable(b.id) { mutableStateOf(false) }
     // 合上電子書就等於「讀到這裡」：時間和進度自己記好
-    if (reading && x != null) { val shut = { reading = false; val at = ShelfMath.page(x); vm.act(b.title, "book") { readStop(at) } }; if (x.d("fmt") == "pdf") PdfScreen(scope, b, x) { shut() } else ReaderScreen(vm, b, x) { shut() } }
+    if (reading && x != null) { val shut = { reading = false; val at = ShelfMath.page(x); vm.act(b.title, "book") { readStop(at) } }; if (x.d("fmt") in setOf("pdf", "cbz")) PdfScreen(scope, b, x) { shut() } else ReaderScreen(vm, b, x) { shut() } }
     if (editing) BookEditor(vm, b, x) { editing = false }
     if (copying) CrudSheet(
         "抄一句", listOf(FieldSpec.Text("t", "哪一句", required = true, multiline = true), FieldSpec.Number("page", "第幾頁", max = 9999.0)), mapOf("t" to "", "page" to page), onDismiss = { copying = false }, icon = "quote", isNew = true,
@@ -246,6 +246,7 @@ private fun BookPage(scope: AppScope, vm: LifaViewModel, b: BookEntity, x: Recor
                 NookButton("記一個生字", { word = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather")
             }
         }
+        item(key = "digest") { var on by remember { mutableStateOf(false) }; app.everley.lifaos.ui.components.ListRow("我的筆記整理", subtitle = "畫線、生字、摘抄、心得放在一起，可以存成檔案", icon = "memo", onClick = { SoundFx.play(Cue.OPEN); on = true }); if (on) NotesPage(vm, b, quotes) { on = false } }
         if (b.note.isNotBlank()) item(key = "note") { LifaCard { Text("心得", style = MaterialTheme.typography.labelLarge, color = p.ink2); Text(b.note, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 4.dp)) } }
         if (quotes.isNotEmpty()) item { SectionHeader("抄下來的 ${quotes.size}") }
         quotes.forEach { q -> item(key = q.id) { QuoteStrip(vm, q, "") } }

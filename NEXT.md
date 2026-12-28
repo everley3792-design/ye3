@@ -48,3 +48,12 @@
 - 同時最多三件：`Of.line`。候補的旗標是 `of_step` 的 `wait`：1 候補、0 先做、空白照順序。
 - 上架日改成週四，`St.nextOpen` 找週四 15:00。月結日是每個月最後一個工作天（`Of.monthEnd`）。
 - 測試：`Next191Test`。
+
+## 19.2 改了什麼（閱讀、字典、大百科）
+- 離線字典：`net/OffDict.kt` 讀 `assets/dict/en.bin`（ECDICT，MIT，77 萬筆）和 `zh.bin`（CC-CEDICT，CC BY-SA 4.0）。檔案一塊一塊壓縮，`noCompress += "bin"` 讓它能直接跳著讀。重做字典的腳本在 `tools/mkdict.py`。
+- `Dict.quick` 只查離線，`Dict.look` 先離線再補網路。真人發音是 `audio/WordVoice.kt`（`audio/Ear.kt` 是語音辨識，別搞混）。
+- `WordSheet` 可以查中文、看查過的字（`wlook`）；`WordLook.open("")` 會直接打開打字查。
+- 閱讀器：雙語對照、朗讀速度、點句子從那裡唸、`ReadTools.kt`（這章的字、三題、筆記整理）。
+- PDF 選字：`ink/PdfWords.kt`，Android 15 或 Android 12 以上有 S 擴充 13 才有。漫畫模式和找格子：`PdfReader.ComicPages`、`ink/Panels.kt`。CBZ 由 `Docs` 直接讀。
+- 大百科：`assets/wiki/*.txt`（九欄，用 | 隔開）→ `Wiki.kt` → `WikiScreens.kt`，紀錄在 `RepoWiki.kt`。安全欄：P 對貓有毒、N 對貓沒有毒（都照 ASPCA 清單）、U 不確定、H 對人有毒。
+- 測試：`Next192Test`（dict、screens、reader 三個要分開跑）。

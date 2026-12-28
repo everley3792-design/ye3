@@ -14,8 +14,8 @@ android {
         applicationId = "app.everley.lifaos"
         minSdk = 24
         targetSdk = 36
-        versionCode = 40
-        versionName = "19.1.0"
+        versionCode = 41
+        versionName = "19.2.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -52,6 +52,9 @@ android {
         // minSdk 24 也能使用 java.time
         isCoreLibraryDesugaringEnabled = true
     }
+
+    // 離線字典要能直接跳到某一塊，不再壓一次
+    androidResources { noCompress += "bin" }
 
     buildFeatures {
         compose = true

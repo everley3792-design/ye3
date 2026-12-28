@@ -103,14 +103,15 @@ private val WINTER = setOf("s16", "s17", "l04", "l05", "l13")
 @Composable
 fun DexScreen(scope: AppScope) {
     val vm = scope.vm
-    val first = scope.sub.substringBefore('/')
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(if (first in setOf("stickers", "events", "items")) first else "field") }
+    val first = scope.sub.substringBefore('/'); val wiki = first.startsWith("w:") || first.startsWith("v:") || first in setOf("herbs", "walk", "game", "mix", "table", "notes")
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(if (first in setOf("stickers", "events", "items", "field")) first else if (FIELD_BOOKS.any { it.id == first }) "field" else "wiki") }
     var book by rememberSaveable(scope.sub) { mutableStateOf(if (FIELD_BOOKS.any { it.id == first }) first else "") }
     val all = vm.rows("rec_dex") { it.recordDao().observeKind(Rec.DEX) }
-    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("field", "手札", "feather"), ChipOption("stickers", "貼紙", "sticker"), ChipOption("items", "收藏", "gacha"), ChipOption("events", "紀念屋", "home")), tab, { tab = it }) }
+    val tabs: @Composable () -> Unit = { SegTabs(listOf(ChipOption("wiki", "百科", "book"), ChipOption("field", "手札", "feather"), ChipOption("stickers", "貼紙", "sticker"), ChipOption("items", "收藏", "gacha"), ChipOption("events", "紀念屋", "home")), tab, { tab = it }) }
     val b = FIELD_BOOKS.firstOrNull { it.id == book }
     when {
         b != null -> BookPage(scope, b, all.filter { it.refId == b.id }) { book = "" }
+        tab == "wiki" -> WikiPage(scope, tabs, if (wiki) scope.sub else "")
         tab == "stickers" -> StickerPage(scope, tabs)
         tab == "events" -> EventHall(scope, tabs)
         tab == "items" -> DexCollection(scope, tabs)

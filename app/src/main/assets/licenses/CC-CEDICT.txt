@@ -1,0 +1,7 @@
+CC-CEDICT, community maintained free Chinese-English dictionary, published by MDBG.
+https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes made for Lifa OS: only the traditional headwords are kept, numbered pinyin is shown with tone marks,
+and the entries are packed into compressed blocks (assets/dict/zh.bin). zh.bin is shared under the same license.
