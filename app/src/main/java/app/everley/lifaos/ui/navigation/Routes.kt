@@ -99,7 +99,7 @@ object NavMemory {
         if (includeHidden) return all
         val hid = hiddenSet(c)
         // 住在一起的只留帶頭的那一格
-        return all.filter { it.id !in hid && (it.suite.isBlank() || it.suite == it.id) }.ifEmpty { all.take(1) }
+        return NavigationPolicy.representatives(all.map{it.id},hid,all.associate{it.id to AppRegistry.lead(it.id)}).mapNotNull(AppRegistry::get)
     }
     fun moveUp(c: Context, hubId: String, id: String) {
         // 住在一起的跟著帶頭的那一格一起搬

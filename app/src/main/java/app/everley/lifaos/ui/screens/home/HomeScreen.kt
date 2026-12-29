@@ -112,7 +112,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     val fragments by vm.fragments.collectAsStateWithLifecycle()
     val items by vm.itemDefs.collectAsStateWithLifecycle()
     val unread by vm.unreadMail.collectAsStateWithLifecycle()
-    val badges by vm.badges.collectAsStateWithLifecycle()
+    val rawBadges by vm.badges.collectAsStateWithLifecycle();val sealed=app.everley.lifaos.ui.screens.safe.sealedNow(vm);val locked=app.everley.lifaos.ui.navigation.LockBook.all(context);val badges=rawBadges.filterKeys{app.everley.lifaos.ui.navigation.NavigationPolicy.previewAllowed(it,sealed,locked)&&!app.everley.lifaos.ui.navigation.NavMemory.isHidden(context,it)}
     val face by vm.face.collectAsStateWithLifecycle()
     val dt = rememberMinute()
     // 從通知或小工具跳去別頁再回來時，搜尋和整理的紙片不會又自己打開

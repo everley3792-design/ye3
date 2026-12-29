@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/navigation/LifaNavHost.kt
 package app.everley.lifaos.ui.navigation
 
+import app.everley.lifaos.ui.screens.safe.sealedNow
+
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import app.everley.lifaos.audio.Cue
@@ -158,7 +160,7 @@ fun LifaNavHost(vm: LifaViewModel, pendingRoute: String?, onRouteHandled: () -> 
     val appColor by androidx.compose.animation.animateColorAsState(target, androidx.compose.animation.core.tween(if (LifaTheme.motion.enabled) 500 else 0), label = "app")
     val p = LifaTheme.colors
     MotionFlag.on = LifaTheme.motion.enabled
-    val homeBadges by vm.badges.collectAsStateWithLifecycle()
+    val rawHomeBadges by vm.badges.collectAsStateWithLifecycle();val privacyContext=LocalContext.current;val privacySealed=sealedNow(vm);val privacyLocked=LockBook.all(privacyContext);val homeBadges=rawHomeBadges.filterKeys{NavigationPolicy.previewAllowed(it,privacySealed,privacyLocked)&&!NavMemory.isHidden(privacyContext,it)}
 
     // 手把：Y 工具輪、X 避難、Start 首頁、Select 搜尋；L／R 換分頁由收納區自己處理
     LaunchedEffect(Unit) {
@@ -321,15 +323,15 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     val context = LocalContext.current
     val hub = Hubs.get(hubId)
     if (hub != null && tabArg.isBlank() && hubId != "outer") { HubHome(vm, hub, openApp, onBack, onSeek); return }
-    val argId = AppRegistry.lead(tabArg.substringBefore('/'))
+    val argId = tabArg.substringBefore('/')
     // 收起來的 App 從搜尋打開時，還是照樣顯示
-    val apps = NavMemory.ordered(context, hubId).let { l -> if (argId.isNotBlank() && l.none { it.id == argId }) l + listOfNotNull(AppRegistry.get(argId)?.takeIf { it.hubId == hubId }) else l }
+    val apps = NavMemory.ordered(context, hubId).let { l -> if (argId.isNotBlank() && l.none { AppRegistry.lead(it.id)==AppRegistry.lead(argId) }) l + listOfNotNull(AppRegistry.get(argId)?.takeIf { it.hubId == hubId }) else l }
     // 這一區只剩全螢幕的 App（或全收起來了）：直接打開它，沒有就回首頁
     val first = apps.firstOrNull { !it.full }
     if (hub == null || first == null) { LaunchedEffect(hubId) { onHome(); apps.firstOrNull()?.let { openApp(it.id) } }; return }
     val argApp = tabArg.substringBefore('/')
     val argSub = if (tabArg.contains('/')) tabArg.substringAfter('/') else ""
-    fun has(a: String) = AppRegistry.get(a)?.let { d -> !d.full && d.hubId == hubId && apps.any { it.id == AppRegistry.lead(a) } } == true
+    fun has(a: String) = AppRegistry.get(a)?.let { d -> !d.full && d.hubId == hubId && apps.any { AppRegistry.lead(it.id)==AppRegistry.lead(a) } && (!NavMemory.isHidden(context,a)||a==argApp) } == true
     var current by rememberSaveable(hubId, tabArg) {
         mutableStateOf(argApp.takeIf { a -> has(a) } ?: NavMemory.hubLast(context, hubId).takeIf { a -> has(a) } ?: first.id)
     }
@@ -343,14 +345,14 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
     val keep = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var rang by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!rang) { rang = true; SoundFx.app(current) } }
-    val app = AppRegistry.get(current)?.takeIf { it.hubId == hubId } ?: first; val lead = AppRegistry.lead(current); val mates = remember(lead) { AppRegistry.mates(lead) }
-    val badges by vm.badges.collectAsStateWithLifecycle()
+    val app = AppRegistry.get(current)?.takeIf { it.hubId == hubId } ?: first; val lead = AppRegistry.lead(current); val mates = AppRegistry.mates(lead).filter{!NavMemory.isHidden(context,it.id)||it.id==current}
+    val rawBadges by vm.badges.collectAsStateWithLifecycle();val sealed=sealedNow(vm);val locked=LockBook.all(context);val badges=rawBadges.filterKeys{NavigationPolicy.previewAllowed(it,sealed,locked)&&!NavMemory.isHidden(context,it)}
     // 手把的 L／R：換到左右邊的分頁
     val tabs = apps.filter { !it.full }
-    LaunchedEffect(tabs.size, hubId) {
+    LaunchedEffect(tabs.map{it.id}, mates.map{it.id}, hubId) {
         PadBus.keys.collect { k ->
             val d = if (LifaMessenger.talking.value) 0 else when (k) { PadKey.PREV -> -1; PadKey.NEXT -> 1; else -> 0 }
-            val l = AppRegistry.mates(AppRegistry.lead(current)).takeIf { it.size > 1 } ?: tabs; val i = l.indexOfFirst { it.id == current }
+            val l = AppRegistry.mates(AppRegistry.lead(current)).filter{!NavMemory.isHidden(context,it.id)||it.id==current}.takeIf { it.size > 1 } ?: tabs; val i = l.indexOfFirst { it.id == current }
             if (d != 0 && i >= 0 && l.size > 1) { val j = (i + d + l.size) % l.size; SoundFx.step(j); trail.clear(); current = l[j].id }
         }
     }
@@ -368,13 +370,13 @@ private fun HubScreen(vm: LifaViewModel, hubId: String, tabArg: String, openApp:
             else SegTabs(mates.map { ChipOption(it.id, it.name, it.icon, badges[it.id] ?: 0) }, current, pick, Modifier.weight(1f), quiet = true)
         }
         else if (apps.size > 1) HubTabRow(
-            modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { a -> AppRegistry.suites[a.id]?.let { (n, ic) -> TabItem(a.id, n, ic, AppRegistry.mates(a.id).sumOf { badges[it.id] ?: 0 }) } ?: TabItem(a.id, a.name, a.icon, badges[a.id] ?: 0) }, selected = lead, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
+            modifier = Modifier.foldUp(fold, "tabs:$hubId"), tabs = apps.map { a -> AppRegistry.suites[AppRegistry.lead(a.id)]?.let { (n, ic) -> TabItem(a.id, n, ic, AppRegistry.mates(a.id).sumOf { badges[it.id] ?: 0 }) } ?: TabItem(a.id, a.name, a.icon, badges[a.id] ?: 0) }, selected = apps.firstOrNull{AppRegistry.lead(it.id)==lead}?.id?:current, onSelect = { id -> if (apps.any { it.id == id && it.full }) openApp(id) else { trail.clear(); current = id } },
             menu = { id ->
                 listOf(
                     QuickItem("放進首頁的資料夾", "folder", p.star) { FolderPick.app = id },
                     QuickItem("往前排一格", "list", p.leaf) { NavMemory.moveUp(context, hubId, id) },
                     QuickItem("收起來", "eye", p.ice) {
-                        if (tabs.size > 1) { NavMemory.setHidden(context, id, true); if (lead == id) tabs.firstOrNull { it.id != id }?.let { current = it.id }; LifaMessenger.banner("收起來了，搜尋還是找得到。要放回來，到首頁的「整理 App」", AppRegistry.get(id)?.name.orEmpty(), "leaf") }
+                        if (tabs.size > 1) { NavMemory.setHidden(context, id, true); if (current == id) NavMemory.ordered(context,hubId).firstOrNull{!it.full}?.let{current=it.id} ?: openApp(hubId); LifaMessenger.banner("收起來了，搜尋還是找得到。要放回來，到首頁的「整理 App」", AppRegistry.get(id)?.name.orEmpty(), "leaf") }
                     },
                 )
             },

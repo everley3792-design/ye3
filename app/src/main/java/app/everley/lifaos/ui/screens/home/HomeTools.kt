@@ -7,6 +7,8 @@ import app.everley.lifaos.data.repository.stStart
 import app.everley.lifaos.ui.screens.daily.recs
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import app.everley.lifaos.ui.i18n.contentDescription
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -122,7 +124,7 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
     val k = q.trim().lowercase()
     val apps = remember(k) { if (k.isEmpty()) NavMemory.often(ctx, 8).mapNotNull { AppRegistry.get(it) }.ifEmpty { AppRegistry.apps.take(8) } else AppRegistry.apps.filter { a -> k in a.name.lowercase() || k in a.title.lowercase() || k in ALIAS[a.id].orEmpty().lowercase() || k in a.id.lowercase() || k in ALIAS_EN[a.id].orEmpty() || (app.everley.lifaos.ui.i18n.Lang.en && k in app.everley.lifaos.ui.i18n.Lang.t(a.title).lowercase()) || Hubs.get(a.hubId)?.name?.contains(k) == true } }
     var world by remember { mutableStateOf(app.everley.lifaos.util.SayWorld()) }; LaunchedEffect(Unit) { world = vm.repo.sayWorld() }
-    val said = remember(q, world) { if (q.trim().length < 3) emptyList() else runCatching { app.everley.lifaos.util.SayMore.many(q.trim(), world) }.getOrDefault(emptyList()) }
+    val said = remember(q, world, sealed) { if (sealed||q.trim().length < 3) emptyList() else runCatching { app.everley.lifaos.util.SayMore.many(q.trim(), world) }.getOrDefault(emptyList()) }
     fun go(id: String) { onClose(); scope.open(id) }
     TeaSheet(onClose) {
         TeaField(q, { q = it }, "想找什麼？", Modifier.fillMaxWidth().focusRequester(fr), onSend = { apps.firstOrNull()?.let { go(it.id) } })
@@ -134,26 +136,26 @@ fun HomeSearch(scope: AppScope, onClose: () -> Unit) {
             if (k.isEmpty()) item { Text("常用", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
             items(apps, key = { it.id }) { a -> ListRow(a.name, subtitle = Hubs.get(a.hubId)?.name ?: "設定", icon = a.icon, iconTint = hexColor(a.colorHex), onClick = { go(a.id) }) }
             if (k.isNotEmpty()) {
-                val qs = quests.filter { it.status == QuestStatus.OPEN && !it.hidden && k in it.title.lowercase() }.take(6)
+                val qs = quests.filter { app.everley.lifaos.ui.navigation.NavigationPolicy.previewAllowed("guild",sealed,locked)&&it.status == QuestStatus.OPEN && !it.hidden && k in it.title.lowercase() }.take(6)
                 if (qs.isNotEmpty()) item { Text("任務", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
                 items(qs, key = { "q_" + it.id }) { x -> ListRow(x.title, icon = "flag", onClick = { go("guild") }) }
-                val ps = posts.filter { !sealed && it.state == TeaState.LIVE && k in it.text.lowercase() }.take(5)
+                val ps = posts.filter { app.everley.lifaos.ui.navigation.NavigationPolicy.previewAllowed("tea",sealed,locked) && it.state == TeaState.LIVE && k in it.text.lowercase() }.take(5)
                 if (ps.isNotEmpty()) item { Text("茶話", style = MaterialTheme.typography.labelLarge, color = p.ink2) }
                 items(ps, key = { "p_" + it.id }) { x -> ListRow(x.text, icon = "teacup", onClick = { go("tea/post/${x.id}") }) }
                 // 依類型分開：單字、書、角色、行程、筆記、巫術、紀錄……
-                fun shut(app: String) = sealed && app in locked
+                fun shut(route: String) = !app.everley.lifaos.ui.navigation.NavigationPolicy.previewAllowed(route,sealed,locked)
                 class Hit(val id: String, val title: String, val sub: String, val icon: String, val go: String)
                 val groups = LinkedHashMap<String, List<Hit>>()
-                if (!shut("notes")) groups["筆記"] = recs.filter { it.kind in setOf("nb_book", "nb_page", "bk_mark") && (k in it.title.lowercase() || k in it.body.lowercase() || k in it.tag.lowercase() || it.data.values.any { v -> v.length < 400 && k in v.lowercase() }) }.map { Hit(it.id, it.title.ifBlank { it.body }.ifBlank { "沒有名字的一頁" }, when (it.kind) { "nb_book" -> "筆記本"; "nb_page" -> "筆記頁"; else -> "書裡畫的線" }, if (it.kind == "bk_mark") "pencil" else "feather", when (it.kind) { "nb_book" -> "notes/b/${it.id}"; "nb_page" -> "notes/b/${it.refId}"; else -> "books" }) }
-                groups["單字"] = cards.filter { it.word.lowercase().startsWith(k) || k in it.zh }.map { Hit(it.id, it.word, it.zh, "cards", "vocab/cards") }
-                groups["書"] = books.filter { k in it.title.lowercase() || k in it.author.lowercase() }.map { Hit(it.id, it.title, it.author, "book", "books") }
+                if (!shut("notes")||!shut("books")) groups["筆記"] = recs.filter { it.kind in setOf("nb_book", "nb_page", "bk_mark")&&!shut(if(it.kind=="bk_mark")"books" else "notes") && (k in it.title.lowercase() || k in it.body.lowercase() || k in it.tag.lowercase() || it.data.values.any { v -> v.length < 400 && k in v.lowercase() }) }.map { Hit(it.id, it.title.ifBlank { it.body }.ifBlank { "沒有名字的一頁" }, when (it.kind) { "nb_book" -> "筆記本"; "nb_page" -> "筆記頁"; else -> "書裡畫的線" }, if (it.kind == "bk_mark") "pencil" else "feather", when (it.kind) { "nb_book" -> "notes/b/${it.id}"; "nb_page" -> "notes/b/${it.refId}"; else -> "books" }) }
+                if(!shut("vocab")) groups["單字"] = cards.filter { it.word.lowercase().startsWith(k) || k in it.zh }.map { Hit(it.id, it.word, it.zh, "cards", "vocab/cards") }
+                if(!shut("books")) groups["書"] = books.filter { k in it.title.lowercase() || k in it.author.lowercase() }.map { Hit(it.id, it.title, it.author, "book", "books") }
                 if (!shut("oc")) groups["角色"] = ocs.filter { k in it.name.lowercase() }.map { Hit(it.id, it.name, "OC", "bulb", "oc") }
-                groups["課和作業"] = app.everley.lifaos.data.content.Academy.courses.flatMap { c -> c.lessons.filter { k in it.zh.lowercase() || k in it.en.lowercase() }.map { Hit("l" + it.id, it.zh, c.zh, c.icon, "academy/lesson-${it.id}") } } + (app.everley.lifaos.data.content.School.CORE + app.everley.lifaos.data.content.School.ELECT).flatMap { app.everley.lifaos.data.content.School.extra(it).tasks }.filter { k in it.zh.lowercase() || k in it.en.lowercase() || k in "作業" }.map { Hit("h" + it.id, it.zh, "作業・" + app.everley.lifaos.data.content.Campus.name(it.course).first, "feather", "academy/hw-${it.id}") }
-                groups["年曆"] = app.everley.lifaos.data.content.Almanac.all.filter { k in it.zh.lowercase() || k in it.en.lowercase() }.map { Hit("a" + it.key, it.zh, "${it.from.monthValue}/${it.from.dayOfMonth}", it.icon, "almanac/${it.key}") }
-                groups["校曆"] = app.everley.lifaos.data.content.Campus.around(TimeUtil.today()).filter { it.to >= TimeUtil.today() && (k in it.zh.lowercase() || k in it.en.lowercase()) }.sortedBy { it.from }.map { Hit("c" + it.from + it.en, it.zh, "${it.from.toString().replace("-", "/")}", it.icon, "calendar") }
-                groups["行程"] = events.filter { k in it.title.lowercase() || k in it.note.lowercase() }.sortedByDescending { it.date }.map { Hit(it.id, it.title, it.date.replace("-", "/"), "calendar", "calendar") }
-                if (!sealed) groups["霖蘅"] = recs.filter { it.kind == "tulpa_reply" && k in it.body.lowercase() }.map { Hit(it.id, it.body, TimeUtil.friendly(it.at), "companion", "tulpa/past") }
-                groups["紀錄"] = recs.filter { it.kind in ROUTE_OF && it.kind !in setOf("nb_book", "bk_mark") && !(sealed && behindDoor(it.kind)) && !shut(ROUTE_OF.getValue(it.kind).substringBefore('/')) && (k in it.title.lowercase() || k in it.body.lowercase()) }.map { x -> Hit(x.id, x.title.ifBlank { x.body }, AppRegistry.get(ROUTE_OF.getValue(x.kind).substringBefore('/'))?.name.orEmpty(), "memo", when (x.kind) { "oc_wiki" -> "oc/w/${x.id}"; "trpg_pc" -> "dice/pc/${x.id}"; "trpg_camp" -> "dice/camp/${x.id}"; "tarot_read" -> "tarot/read/${x.id}"; else -> ROUTE_OF.getValue(x.kind) }) }
+                if(!shut("academy")) groups["課和作業"] = app.everley.lifaos.data.content.Academy.courses.flatMap { c -> c.lessons.filter { k in it.zh.lowercase() || k in it.en.lowercase() }.map { Hit("l" + it.id, it.zh, c.zh, c.icon, "academy/lesson-${it.id}") } } + (app.everley.lifaos.data.content.School.CORE + app.everley.lifaos.data.content.School.ELECT).flatMap { app.everley.lifaos.data.content.School.extra(it).tasks }.filter { k in it.zh.lowercase() || k in it.en.lowercase() || k in "作業" }.map { Hit("h" + it.id, it.zh, "作業・" + app.everley.lifaos.data.content.Campus.name(it.course).first, "feather", "academy/hw-${it.id}") }
+                if(!shut("almanac")) groups["年曆"] = app.everley.lifaos.data.content.Almanac.all.filter { k in it.zh.lowercase() || k in it.en.lowercase() }.map { Hit("a" + it.key, it.zh, "${it.from.monthValue}/${it.from.dayOfMonth}", it.icon, "almanac/${it.key}") }
+                if(!shut("calendar")) groups["校曆"] = app.everley.lifaos.data.content.Campus.around(TimeUtil.today()).filter { it.to >= TimeUtil.today() && (k in it.zh.lowercase() || k in it.en.lowercase()) }.sortedBy { it.from }.map { Hit("c" + it.from + it.en, it.zh, "${it.from.toString().replace("-", "/")}", it.icon, "calendar") }
+                if(!shut("calendar")) groups["行程"] = events.filter { k in it.title.lowercase() || k in it.note.lowercase() }.sortedByDescending { it.date }.map { Hit(it.id, it.title, it.date.replace("-", "/"), "calendar", "calendar") }
+                if (!shut("tulpa")&&!shut("tea")) groups["霖蘅"] = recs.filter { it.kind == "tulpa_reply" && k in it.body.lowercase() }.map { Hit(it.id, it.body, TimeUtil.friendly(it.at), "companion", "tulpa/past") }
+                groups["紀錄"] = recs.filter { it.kind in ROUTE_OF && it.kind !in setOf("nb_book", "bk_mark") && !(sealed && behindDoor(it.kind)) && !shut(ROUTE_OF.getValue(it.kind)) && (k in it.title.lowercase() || k in it.body.lowercase()) }.map { x -> Hit(x.id, x.title.ifBlank { x.body }, AppRegistry.get(ROUTE_OF.getValue(x.kind).substringBefore('/'))?.name.orEmpty(), "memo", when (x.kind) { "oc_wiki" -> "oc/w/${x.id}"; "trpg_pc" -> "dice/pc/${x.id}"; "trpg_camp" -> "dice/camp/${x.id}"; "tarot_read" -> "tarot/read/${x.id}"; else -> ROUTE_OF.getValue(x.kind) }) }
                 val some = groups.filterValues { it.isNotEmpty() }
                 if (some.size > 1) item(key = "kinds") { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Chip("全部", kind.isBlank(), { kind = "" }); some.forEach { (n, l) -> Chip(n, kind == n, { kind = if (kind == n) "" else n }, count = l.size) } } }
                 some.filter { kind.isBlank() || kind !in some || it.key == kind }.forEach { (n, l) -> item(key = "h_$n") { Text(n, style = MaterialTheme.typography.labelLarge, color = p.ink2) }; items(l.take(if (kind == n) 60 else 4), key = { "${n}_${it.id}" }) { x -> ListRow(x.title, subtitle = x.sub, icon = x.icon, onClick = { go(x.go) }) } }
@@ -188,6 +190,7 @@ fun ArrangeSheet(vm: app.everley.lifaos.ui.LifaViewModel, onClose: () -> Unit) {
         var drag by remember { mutableStateOf("") }
         var dy by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
         val rowPx = with(androidx.compose.ui.platform.LocalDensity.current) { 66.dp.toPx() }
+        fun moveBy(id:String,delta:Int):Boolean {val ids=NavMemory.ordered(ctx,hub,includeHidden=true).map{it.id}.toMutableList();val i=ids.indexOf(id);val j=i+delta;if(i<0||j !in ids.indices)return false;ids.removeAt(i);ids.add(j,id);NavMemory.setOrder(ctx,hub,ids);return true}
         Column(Modifier.heightIn(max = 430.dp).fillMaxHeight(0.62f)) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), userScrollEnabled = drag.isEmpty()) {
                 items(list, key = { it.id }) { a ->
@@ -213,7 +216,7 @@ fun ArrangeSheet(vm: app.everley.lifaos.ui.LifaViewModel, onClose: () -> Unit) {
                                     val to = if (dy > rowPx * 0.55f) i + 1 else if (dy < -rowPx * 0.55f) i - 1 else i
                                     if (to != i && to in ids.indices) { ids.removeAt(i); ids.add(to, a.id); NavMemory.setOrder(ctx, hub, ids); dy -= (to - i) * rowPx; app.everley.lifaos.audio.Haptics.tick(ctx); SoundFx.step(to) }
                                 }
-                            }.semantics { contentDescription = "拖動${a.name}換順序" },
+                            }.semantics { contentDescription = "調整${a.name}順序";customActions=listOf(CustomAccessibilityAction("向上移動"){moveBy(a.id,-1)},CustomAccessibilityAction("向下移動"){moveBy(a.id,1)}) },
                             contentAlignment = Alignment.Center,
                         ) { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { repeat(3) { Box(Modifier.size(20.dp, 3.dp).clip(RoundedCornerShape(2.dp)).background(p.ink3)) } } }
                     }

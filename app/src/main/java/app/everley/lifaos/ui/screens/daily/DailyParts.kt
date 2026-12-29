@@ -94,6 +94,8 @@ fun stayOver(r: app.everley.lifaos.data.local.entity.RecordEntity): Boolean {
 @Composable
 fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
     val vm = scope.vm
+    val ctx=androidx.compose.ui.platform.LocalContext.current;val sealed=app.everley.lifaos.ui.screens.safe.sealedNow(vm);val locked=app.everley.lifaos.ui.navigation.LockBook.all(ctx)
+    fun canPreview(id:String)=app.everley.lifaos.ui.navigation.NavigationPolicy.previewAllowed(id,sealed,locked)
     val today = TimeUtil.todayKey()
     val heat = vm.recs("meta").any { it.id == "heat" && it.d("day") == TimeUtil.nightDay().toString() }
     val low = vm.recs(app.everley.lifaos.data.local.entity.Rec.FEED).mapNotNull { f -> app.everley.lifaos.data.repository.feedDays(f)?.takeIf { it <= 5 }?.let { f to it } }
@@ -104,12 +106,12 @@ fun HomeNotes(scope: app.everley.lifaos.ui.navigation.AppScope) {
     val term = androidx.compose.runtime.remember(today) { app.everley.lifaos.data.content.SolarTerms.on(TimeUtil.today()) }
     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         BackupNote(scope)
-        if (heat) LyingCard(vm)
-        if (shrooms > 0) NoteRow("mushroom", "床邊長了 $shrooms 朵蘑菇", "起床的話來收") { scope.open("sats/lamp") }
-        soon?.let { f -> NoteRow("fridge", "${f.title}${if (f.d("guess") == "1") "大概" else ""}${if (daysLeft(f) == 0L) "今天" else "明天"}到期", "可以先吃它") { scope.open("food/fridge") } }
-        stay?.let { r -> NoteRow("key", r.title.substringBefore('，').let { "你住在" + (if (it.firstOrNull()?.isDigit() == true) " " else "") + it }, r.body) { scope.open("outing/stay") } }
+        if (heat&&!sealed&&canPreview("body")) LyingCard(vm)
+        if (shrooms > 0&&canPreview("sats")) NoteRow("mushroom", "床邊長了 $shrooms 朵蘑菇", "起床的話來收") { scope.open("sats/lamp") }
+        soon?.takeIf{canPreview("food")}?.let { f -> NoteRow("fridge", "${f.title}${if (f.d("guess") == "1") "大概" else ""}${if (daysLeft(f) == 0L) "今天" else "明天"}到期", "可以先吃它") { scope.open("food/fridge") } }
+        stay?.takeIf{canPreview("outing")}?.let { r -> NoteRow("key", r.title.substringBefore('，').let { "你住在" + (if (it.firstOrNull()?.isDigit() == true) " " else "") + it }, r.body) { scope.open("outing/stay") } }
         term?.let { t -> NoteRow("leaf", "今天是${t.name}", "${t.line}配一杯${t.tea}。") { scope.open("crystals") } }
-        low.forEach { (f, d) -> NoteRow("bag", "${f.title}還能吃 $d 天", "可以準備買了") { scope.open("pets/feed") } }
+        if(canPreview("pets"))low.forEach { (f, d) -> NoteRow("bag", "${f.title}還能吃 $d 天", "可以準備買了") { scope.open("pets/feed") } }
     }
 }
 

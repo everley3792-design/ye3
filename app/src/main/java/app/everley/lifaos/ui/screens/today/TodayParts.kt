@@ -105,7 +105,8 @@ fun TodayCard(scope: AppScope, low: Boolean = false) {
     val p = LifaTheme.colors
     val day = rememberDay(vm)
     var edit by remember { mutableStateOf("") }
-    val all = if (low) day.rows.filter { it.kind in MUST } else day.rows
+    val privacy=sealedNow(vm);val locked=app.everley.lifaos.ui.navigation.LockBook.all(LocalContext.current);if(!app.everley.lifaos.ui.navigation.NavigationPolicy.previewAllowed("today",privacy,locked)){app.everley.lifaos.ui.screens.safe.SealedNote(vm,"今日紀錄已上鎖。");return};val visible=day.rows.filter{app.everley.lifaos.ui.navigation.NavigationPolicy.previewAllowed(it.route.ifBlank{"today"},privacy,locked)}
+    val all=if(low)visible.filter{it.kind in MUST}else visible
     val open = all.filter { !it.done }
     val done = all.size - open.size
     if (low && open.isEmpty()) return
@@ -208,6 +209,7 @@ private class Ans(val icon: String, val label: String, val color: Color, val on:
 @Composable
 fun FeelStrip(scope: AppScope, modifier: Modifier = Modifier) {
     val vm = scope.vm
+    if(sealedNow(vm)){app.everley.lifaos.ui.screens.safe.SealedNote(vm,"心情與身體紀錄已上鎖。",modifier);return}
     val p = LifaTheme.colors
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val night = TimeUtil.nightDay()

@@ -260,7 +260,7 @@ fun SideDock(
             AppRegistry.availableHubs.chunked(4).forEach { row ->
                 Row(Modifier.fillMaxWidth()) {
                     row.forEachIndexed { i, h ->
-                        val n = AppRegistry.hubApps(h.id).sumOf { badges[it.id] ?: 0 }
+                        val n = AppRegistry.hubApps(h.id).filter{!NavMemory.isHidden(ctx,it.id)}.sumOf { badges[it.id] ?: 0 }
                         Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                             if (h.id == currentHub) Box(Modifier.padding(top = 1.dp).size(58.dp).border(3.5.dp, p.sel2, RoundedCornerShape(21.dp)))
                             app.everley.lifaos.ui.components.AppTile(h.name, h.icon, hexColor(h.colorHex), { onHub(h.id) }, badge = n, tileSize = 48.dp, description = "${h.name}：${h.desc}", phase = i, art = h.art, menu = hubMenu(ctx, h.id, open))
