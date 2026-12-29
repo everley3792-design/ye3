@@ -137,7 +137,7 @@ object DayMath {
         fun score(i: DayItem): Int = when {
             i.kind == DayKind.VISIT -> 100; i.kind == DayKind.MED && (i.at == null || !isLater(i.at, now.plusHours(1))) -> 96; i.key.startsWith("ac:") && i.title.startsWith("期") -> 95
             i.kind == DayKind.DUE && Regex("今天|明天|晚了").containsMatchIn(i.sub) -> 92; i.kind == DayKind.STUDIO && Regex("開標|結標").containsMatchIn(i.title) -> 90; i.key.startsWith("hw:") && Regex("今天|明天").containsMatchIn(i.sub) -> 86
-            i.kind == DayKind.EVENT -> if (i.often) 30 else 82; i.kind == DayKind.BDAY -> 78; i.key.startsWith("alm:") && "生日" in i.title -> 78; i.key.startsWith("ac:") -> 74; i.kind == DayKind.TODO -> 66; i.kind == DayKind.CHORES -> 58; i.key.startsWith("alm:") -> 50; i.kind == DayKind.BILL && "今天" in i.sub -> 70; i.kind == DayKind.GOAL -> 40; i.kind == DayKind.QUEST -> 34; else -> 10
+            i.kind == DayKind.EVENT -> if (i.often) 30 else 82; i.kind == DayKind.BDAY -> 78; i.key.startsWith("alm:") && "生日" in i.title -> 50; i.key.startsWith("ac:") -> 74; i.kind == DayKind.TODO -> 66; i.kind == DayKind.CHORES -> 58; i.key.startsWith("alm:") -> 12; i.kind == DayKind.BILL && "今天" in i.sub -> 70; i.kind == DayKind.GOAL -> 40; i.kind == DayKind.QUEST -> 34; else -> 10
         }
         val one = open.filter { !it.key.startsWith("ac:") || it === classes.firstOrNull() }
         return one.sortedWith(compareByDescending<DayItem> { score(it) }.thenBy { it.at ?: LocalTime.MAX }).take(3).sortedBy { it.at?.let { t -> place(t, now) } ?: 0 }.map { i -> if (classes.size > 1 && i.key.startsWith("ac:")) i.copy(sub = listOf(i.sub, "之後還有 ${classes.size - 1} 節").filter { it.isNotBlank() }.joinToString("・")) else i }

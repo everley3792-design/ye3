@@ -90,3 +90,9 @@ Local build: install a JDK and the Android SDK platform 37.0, then run `tools/bu
 - Calendar, exam start time, class attendance, studio time/leave, and schedule editor use the selected clock and rest plan. Separate saved editing keys preserve earlier custom routine edits.
 - Resume class question selections with a matching question signature; transactional answer recording and optional real commission next step.
 - 228 new direct scheduler/resume assertions and 731 cumulative earlier checks passed (959 total). Device-level UI, Room integration and user upgrade test still pending. Static QA ledger generated for eight launch folders.
+
+### 26.10.0 — full-year activity integration and repeatable QA
+- Corrected an August–December suppression bug in the daily Almanac. All 121 annual activities, seasonal pass windows, island event ranges and academy project steps are available through shared date calculations. Event routes point to the relevant collection screen; optional activities have a separate Today section rather than filling the mandatory task list.
+- Project weeks map to the selected working weekdays; suggested voluntary practice dates prioritize non-rest days. School, calendar and Almanac views use the same mode and actual calendar events.
+- A generic optional profile importer can set a requested schedule once, while preserving explicit user selections; personal JSON remains excluded from the public repository. Sleep blocks now include both date portions of the 8.5-hour planned sleep interval.
+- Preserved synthetic direct test harnesses under scripts/smoke and a reproducible scripts/test-compiled.sh runner. 1254 direct checks passed, including 281 full-year activity and calendar checks, plus 77 registry route checks. Real device/instrumented end-to-end coverage remains pending.

@@ -36,9 +36,9 @@ object Homework {
 suspend fun LifaRepository.homework(d: LocalDate = TimeUtil.today()): List<Homework.Item> {
     val dao = db.recordDao(); val me = dao.getById(Ac.ME) ?: RecordEntity(Ac.ME, Ac.ME); val works = dao.getKind(Ac.WORK); val out = ArrayList(Homework.school(d, me, dao.getKind(Homework.KIND), works))
     // 年曆的作業
-    if (Joins.on("alm_today") && d.year == app.everley.lifaos.data.content.Almanac.YEAR) { val A = app.everley.lifaos.data.content.Almanac; Alm.apply(dao.getById(Alm.SET)); val l = A.all; val due = A.dues(l, Alm.load(db.calendarEventDao().getAll())); val refs = works.map { it.refId }.toSet(); l.filter { it.from <= d.plusDays(10) && (due[it.key]?.day ?: it.to) >= d.minusDays(14) }.forEach { e -> out += Homework.Item("alm-${e.key}", "", e.zh, e.en, due[e.key]?.day, e.icon, e.cat.color, "almanac/${e.key}", Alm.handed(e, dao.getById(Alm.id(e.key)), refs), from = "年曆") } }
+    if (Joins.on("alm_today") && d.year == app.everley.lifaos.data.content.Almanac.YEAR) { val A = app.everley.lifaos.data.content.Almanac; Alm.apply(dao.getById(Alm.SET)); val l = A.all; val due = A.dues(l, Alm.load(db.calendarEventDao().getAll(),me.d("rhythmMode"))); val refs = works.map { it.refId }.toSet(); l.filter { it.from <= d.plusDays(10) && (due[it.key]?.day ?: it.to) >= d.minusDays(14) }.forEach { e -> out += Homework.Item("alm-${e.key}", "", e.zh, e.en, due[e.key]?.day, e.icon, e.cat.color, "almanac/${e.key}", Alm.handed(e, dao.getById(Alm.id(e.key)), refs), from = "年曆・自主") } }
     // 專題週：整週做完算一份
-    val m = ThemeWeek.next(d); if (m <= d.plusDays(10) || ThemeWeek.at(d) != null) out += Homework.Item("wk-$m", "", "專題週：五科一隻生物", "Theme Week: one creature", m.plusDays(6), "leaf", "#5FA85B", "academy/week", ThemeWeek.done(dao.getById(ThemeWeek.id(m))) >= 5, from = "專題週")
+    val mode=me.d("rhythmMode");val m = ThemeWeek.next(d,mode); if (m <= d.plusDays(10) || ThemeWeek.at(d,mode) != null) out += Homework.Item("wk-$m", "", "專題週：五科一隻生物", "Theme Week: one creature", ThemeWeek.dates(m,mode).last(), "leaf", "#5FA85B", "academy/week", ThemeWeek.done(dao.getById(ThemeWeek.id(m))) >= 5, from = "專題週")
     return out.sortedBy { it.due ?: LocalDate.MAX }
 }
 
@@ -53,7 +53,7 @@ suspend fun LifaRepository.selfGrade(t: School.Task, ticks: List<Int>) { val dao
 /** 三天內要交的、過了還沒交的，排進「今天」 */
 internal suspend fun LifaRepository.homeworkToday(d: LocalDate): List<DayItem> {
     if (!Joins.on("class_today")) return emptyList()
-    return homework(d).filter { it.task != null && !it.done && (it.left(d) ?: 99) in -7L..2L }.map { h -> val n = h.left(d)!!; DayItem("hw:${h.id}", DayKind.CLASS, "", h.icon, h.zh, Campus.name(h.course).first + "・" + when { n > 1 -> "還有 $n 天"; n == 1L -> "明天交"; n == 0L -> "今天交"; else -> "過了，還是可以交" }, act = "寫", route = h.route) }
+    return homework(d).filter { !it.from.startsWith("年曆") && it.task != null && !it.done && (it.left(d) ?: 99) in -7L..2L }.map { h -> val n = h.left(d)!!; DayItem("hw:${h.id}", DayKind.CLASS, "", h.icon, h.zh, Campus.name(h.course).first + "・" + when { n > 1 -> "還有 $n 天"; n == 1L -> "明天交"; n == 0L -> "今天交"; else -> "過了，還是可以交" }, act = "寫", route = h.route) }
 }
 
 /** 成績簿：每一科自己的比重。沒有的那一格先不算，不會當成零分。不到六成記 NC（這次沒拿到學分），不進平均，沒有 F。 */
@@ -124,7 +124,7 @@ class Paper(val course: Academy.Course, val kind: String, val part: String, val 
 object Papers {
     private fun lessonsUpTo(c: Academy.Course, from: Int, to: Int): List<Academy.Lesson> { val core = c.id in School.CORES; val a = if (core) (from - 1) * 2 else from - 1; val b = if (core) to * 2 else to; return c.lessons.filterIndexed { i, _ -> i in a until b }.ifEmpty { c.lessons } }
     /** 期中在哪一週之後：考前上完的週數 */
-    fun half(t: Campus.Term): Int { val e = Campus.around(t.from.plusDays(40)).filter { it.kind == "exam" && it.from in t.from..t.to }.minByOrNull { it.from } ?: return 8; return Campus.step(t, Campus.weeks(t).count { it.plusDays(4) < e.from }).coerceAtLeast(1) }
+    fun half(t: Campus.Term): Int { val e = Campus.around(t.from.plusDays(40)).filter { (it.en=="Midterm Review"||it.kind=="exam"&&("期中" in it.zh||"Midterm" in it.en)) && it.from in t.from..t.to }.minByOrNull { it.from } ?: return 8; return Campus.step(t, Campus.weeks(t).count { it.plusDays(4) < e.from }).coerceAtLeast(1) }
     fun units(t: Campus.Term): List<IntRange> = listOf(1..4, 5..8, 9..12, 13..16)
     fun make(id: String, d: LocalDate, round: Int = 0): Paper? {
         val a = id.split('-'); val c = Academy.course(a.getOrElse(1) { "" }) ?: return null; val t = Campus.term(d); val wk = Campus.week(d); val n = a.getOrNull(2)?.toIntOrNull() ?: 0; val name = Campus.name(c.id); val r = kotlin.random.Random(id.hashCode() * 31 + t.from.hashCode() + round * 7919)

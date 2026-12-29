@@ -48,17 +48,17 @@ import app.everley.lifaos.ui.screens.home.QCheck
 
 /** 首頁的節日活動卡：三件小事、限定家具。做完會自己收起來，錯過明年還會再來。 */
 @Composable
-fun EventCards(scope: AppScope) {
+fun EventCards(scope: AppScope,compact:Boolean=false) {
     val vm = scope.vm
     val player by vm.player.collectAsStateWithLifecycle()
     val flags = remember(player.eventFlags) { player.flags() }
     val running = remember(player.dayKey, player.loginTotal, flags) { IslandEvents.running(TimeUtil.today(), player.loginTotal, flags).filter { "${it.key}:done" !in flags } }
     if (running.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { running.sortedByDescending { it.key.endsWith("-replay") }.take(2).forEach { r -> key(r.key) { EventCard(scope, r, flags) } } }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { (if(compact)running else running.sortedByDescending { it.key.endsWith("-replay") }.take(2)).forEach { r -> key(r.key) { EventCard(scope, r, flags,compact) } } }
 }
 
 @Composable
-private fun EventCard(scope: AppScope, r: RunningEvent, flags: Set<String>) {
+private fun EventCard(scope: AppScope, r: RunningEvent, flags: Set<String>,compact:Boolean=false) {
     val vm = scope.vm
     val p = LifaTheme.colors
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -66,9 +66,10 @@ private fun EventCard(scope: AppScope, r: RunningEvent, flags: Set<String>) {
     val c = hexColor(ev.colorHex)
     val done = ev.tasks.indices.count { "${r.key}:$it" in flags }
     val gift = RoomCatalog.item(ev.giftId)
-    var open by rememberSaveable(r.key) { mutableStateOf(true) }
+    var open by rememberSaveable(r.key,compact) { mutableStateOf(!compact) }
     // 第一次遇到這個活動，Lifa 會先說一次
-    LaunchedEffect(r.key) {
+    LaunchedEffect(r.key,compact) {
+        if(compact)return@LaunchedEffect
         val sp = ctx.getSharedPreferences("lifa_events", android.content.Context.MODE_PRIVATE)
         if (!sp.getBoolean(r.key, false)) {
             kotlinx.coroutines.delay(1600)
@@ -81,7 +82,7 @@ private fun EventCard(scope: AppScope, r: RunningEvent, flags: Set<String>) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(ev.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
-                Hint("做完三件小事，「${gift?.name}」就搬進你的小屋" + (r.until?.let { "・到 ${it.monthValue}/${it.dayOfMonth}" } ?: ""))
+                Hint("自由參加，完成活動後，「${gift?.name}」就搬進你的小屋" + (r.until?.let { "・到 ${it.monthValue}/${it.dayOfMonth}" } ?: ""))
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) { ev.tasks.indices.forEach { i -> Box(Modifier.size(28.dp, 7.dp).clip(RoundedCornerShape(4.dp)).background(if (i < done) c else p.line2)) } }
             }
         }

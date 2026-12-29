@@ -51,6 +51,7 @@ import app.everley.lifaos.ui.components.CrudSheet
 import app.everley.lifaos.ui.components.EmptyState
 import app.everley.lifaos.ui.components.FieldSpec
 import app.everley.lifaos.ui.components.LifaIcon
+import app.everley.lifaos.ui.components.LifaCard
 import app.everley.lifaos.ui.components.ListRow
 import app.everley.lifaos.ui.components.NookButton
 import app.everley.lifaos.ui.components.SectionHeader
@@ -92,7 +93,7 @@ fun TodayScreen(scope: AppScope) {
     if (edit.isNotBlank()) TodoEditor(vm, edit) { edit = "" }
     if (close) EveningSheet(scope, day.rows) { close = false }
 
-    val open = day.rows.filter { !it.done }
+    val optional=day.rows.filter{it.key.startsWith("alm:")||it.key.startsWith("almw:")};val open = day.rows.filter { !it.done && it !in optional }
     val done = day.rows.filter { it.done }
     fun late(i: DayItem) = i.at != null && DayMath.isLater(i.at, now.toLocalTime())
     fun openItem(i: DayItem) { if (i.kind == DayKind.TODO && i.route.isBlank()) edit = i.ref else { app.everley.lifaos.ui.navigation.TodayTrip.go(open.count { !it.done }); scope.open(i.route) } }
@@ -109,6 +110,17 @@ fun TodayScreen(scope: AppScope) {
         item(key = "h_v") { SectionHeader(if (vital.isEmpty()) "今天" else "今天要緊的 ${vital.size} 件") { LighterButton(vm) } }
         if (vital.isNotEmpty()) item(key = "l_v") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { vital.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), i === vital.first(), { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } } } }
         if (rest.isNotEmpty()) item(key = "rest") { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.surface).padding(4.dp)) { ListRow("還有 ${rest.size} 件", subtitle = if (restOpen) "照時間排好了" else rest.groupBy { it.kind }.entries.sortedByDescending { it.value.size }.take(4).joinToString("、") { (k, l) -> "${zhOf(k)} ${l.size}" }, icon = "list", onClick = { restOpen = !restOpen; SoundFx.play(if (restOpen) Cue.FOLD_OPEN else Cue.FOLD_CLOSE) }, trailing = { LifaIcon(if (restOpen) "up" else "chev", null, size = 18.dp, tint = p.ink3) }) } }
+        item(key="optional_events"){LifaCard(accent=p.mint){
+            Text("今日活動｜自由參加",style=MaterialTheme.typography.titleMedium,color=p.ink)
+            Hint("節慶、年曆與季節收藏，挑喜歡的玩就好。")
+            optional.take(4).forEach{i->ListRow(i.title,subtitle=i.sub,icon=i.icon,onClick={scope.open(i.route)})}
+            Row(Modifier.fillMaxWidth().padding(top=8.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                NookButton("年曆",{scope.open("almanac")},Modifier.weight(1f),kind=ButtonKind.SOFT,icon="calendar",small=true)
+                NookButton("紀念屋",{scope.open("dex/events")},Modifier.weight(1f),kind=ButtonKind.SOFT,icon="gift",small=true)
+                NookButton("通行證",{scope.open("pass")},Modifier.weight(1f),kind=ButtonKind.SOFT,icon="crown",small=true)
+            }
+        }}
+        item(key="festival_cards"){app.everley.lifaos.ui.screens.island.EventCards(scope,true)}
         if (ahead) item(key = "ahead") { app.everley.lifaos.ui.screens.common.WeekAhead(scope) }
         val sections = if (!restOpen) emptyList() else listOf("現在" to rest.filter { !late(it) }, (if (eve) "接下來" else "晚一點") to rest.filter { late(it) && !(eve && it.at!!.hour >= 18) }, "晚上" to if (eve) rest.filter { late(it) && it.at!!.hour >= 18 } else emptyList())
         sections.forEach { (title, list) ->

@@ -6,6 +6,9 @@ import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.Subtask
 import app.everley.lifaos.data.repository.LifaRepository
+import app.everley.lifaos.data.repository.setRhythmMode
+import app.everley.lifaos.data.repository.Ac
+import app.everley.lifaos.data.content.DawnPlan
 import app.everley.lifaos.util.TimeUtil
 import org.json.JSONObject
 
@@ -31,6 +34,11 @@ object KumoProfile {
                 dao.upsert(RecordEntity("kumo_english_suggestion_v2", "meta", at = now))
             }
 
+            if(dao.getById("kumo_rhythm_suggestion_v1")==null&&DawnPlan.active(j.optString("rhythmMode"))){
+                val student=dao.getById(Ac.ME)
+                if(student==null||"rhythmMode" !in student.data)repo.setRhythmMode(j.optString("rhythmMode"))
+                dao.upsert(RecordEntity("kumo_rhythm_suggestion_v1","meta",at=now))
+            }
             if (dao.getById("kumo_personal_profile_v1") != null) return@withTransaction
             val pets = j.optJSONArray("pets")
             val roster = db.petDao().getAll()

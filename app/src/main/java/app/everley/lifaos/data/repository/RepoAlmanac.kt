@@ -18,16 +18,16 @@ object Alm {
     fun handed(e: Almanac.Event, r: RecordEntity?, works: Set<String>) = r?.d("work").orEmpty().isNotBlank() || r?.images.orEmpty().isNotEmpty() || ref(e.key) in works
     fun apply(r: RecordEntity?) { Almanac.her = r?.d("her").orEmpty().ifBlank { "03-09" }; Almanac.mine = r?.d("me").orEmpty().ifBlank { "04-15" } }
     /** 那天本來就有的事：學校考試最重，自己的行程一件算一 */
-    fun load(own: List<CalendarEventEntity>): (LocalDate) -> Int {
+    fun load(own: List<CalendarEventEntity>,mode:String=""): (LocalDate) -> Int {
         val seen = HashMap<LocalDate, Int>()
-        return { d -> seen.getOrPut(d) { (if (Campus.around(d).any { it.kind == "exam" && it.on(d) }) 5 else 0) + (if (ThemeWeek.at(d) != null) 1 else 0) + own.count { it.repeatDays == 0 && GameMath.isDueOn(it, d) }.coerceAtMost(3) } }
+        return { d -> seen.getOrPut(d) { (if (Campus.around(d).any { it.kind == "exam" && it.on(d) }) 5 else 0) + (if (ThemeWeek.at(d,mode) != null) 1 else 0) + own.count { it.repeatDays == 0 && GameMath.isDueOn(it, d) }.coerceAtMost(3)+(if(app.everley.lifaos.data.content.DawnPlan.workday(d,mode)&&!app.everley.lifaos.data.content.DawnPlan.holiday(d,mode))0 else 10000) } }
     }
 }
 
 /** 今天的那一件，和今天要交的作業，排進「今天」 */
 internal suspend fun LifaRepository.almanacToday(d: LocalDate): List<DayItem> {
-    if (!Joins.on("alm_today") || d.year != Almanac.YEAR || d.monthValue > 7) return emptyList(); val dao = db.recordDao(); Alm.apply(dao.getById(Alm.SET)); val l = Almanac.all; val due = Almanac.dues(l, Alm.load(db.calendarEventDao().getAll())); val works = dao.getKind(Ac.WORK).map { it.refId }.toSet(); val out = ArrayList<DayItem>()
-    l.filter { it.on(d) }.forEach { e -> val r = dao.getById(Alm.id(e.key)); val ok = r?.state == "done"; out += DayItem("alm:${e.key}", DayKind.CLASS, "", e.icon, e.zh, when (e.where) { 'W' -> "島上"; 'R' -> "現實"; else -> "島上和現實" } + "・和霖蘅", done = ok, act = if (ok) "" else "看看", route = "almanac/${e.key}") }
-    l.filter { due[it.key]?.day == d }.forEach { e -> val ok = Alm.handed(e, dao.getById(Alm.id(e.key)), works); out += DayItem("almw:${e.key}", DayKind.CLASS, "", "feather", "交「${e.zh}」的作業", "想晚一點也可以", done = ok, act = if (ok) "" else "寫", route = "almanac/${e.key}") }
+    if (!Joins.on("alm_today") || d.year != Almanac.YEAR) return emptyList(); val dao = db.recordDao(); Alm.apply(dao.getById(Alm.SET)); val l = Almanac.all;val mode=dao.getById(Ac.ME)?.d("rhythmMode").orEmpty();val rest=!app.everley.lifaos.data.content.DawnPlan.workday(d,mode)||app.everley.lifaos.data.content.DawnPlan.holiday(d,mode); val due = Almanac.dues(l, Alm.load(db.calendarEventDao().getAll(),mode)); val works = dao.getKind(Ac.WORK).map { it.refId }.toSet(); val out = ArrayList<DayItem>()
+    l.filter { it.on(d) }.forEach { e -> val r = dao.getById(Alm.id(e.key)); val ok = r?.state == "done"; out += DayItem("alm:${e.key}", DayKind.HER, "", e.icon, e.zh, when (e.where) { 'W' -> "島上"; 'R' -> "現實"; else -> "島上和現實" } + "・自由參加", done = ok, act = if (ok) "" else "看看", route = "almanac/${e.key}") }
+    l.filter { due[it.key]?.day == d && !rest }.forEach { e -> val ok = Alm.handed(e, dao.getById(Alm.id(e.key)), works); out += DayItem("almw:${e.key}", DayKind.HER, "", "feather", "「${e.zh}」的自主練習", "今天有空再做，日期僅供參考", done = ok, act = if (ok) "" else "寫", route = "almanac/${e.key}") }
     return out
 }

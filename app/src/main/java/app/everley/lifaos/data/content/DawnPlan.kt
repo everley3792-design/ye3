@@ -28,6 +28,7 @@ object DawnPlan {
         fun b(a:Int,z:Int,id:String,title:String,icon:String,kind:String,route:String="",note:String="",focus:Pair<Int,Int>?=null,key:String=""){
             if(z>a)o+=Rhythm.Block(a,z,id,title,icon,kind,route,note,focus,key)
         }
+        b(0,300,"sleep_am","睡眠時段","sleep","rest","sats")
         b(300,315,"wake","起床、喝水、盥洗","sun","care","body")
         b(315,330,"bun_am","兔子：水、牧草、便盆","rabbit","care","pets/today")
         classes.forEach{c->b(c.from,c.to,"c${c.slot}",c.zh,Campus.icon(c.course),"class","academy",if(c.note.isNotBlank())c.note else "第 ${c.slot+1} 節",50 to 10,"class:${c.course}")}

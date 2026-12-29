@@ -41,10 +41,10 @@ object Agenda {
     /** 用到的紀錄種類，畫面要跟著這些一起更新 */
     val KINDS = listOf(Ac.WORK, Homework.KIND, ThemeWeek.KIND, Rec.FRIEND, HerRec.DATE, Alm.KIND, Ac.ME, Ac.SWAP, Ac.SICK, Ac.ATTEND, Ac.LESSON, St.LAUNCH, Rec.BILL, Rec.REMIND, Rec.PAPER, Rec.TODO, PLANPOST, Rec.DESIGN)
 
-    fun build(from: LocalDate, to: LocalDate, recs: Map<String, List<RecordEntity>>, jobs: List<BountyEntity>, /** 今天是低電量的話，課只剩第一節 */ lowOn: LocalDate? = null): List<CalendarEventEntity> {
+    fun build(from: LocalDate, to: LocalDate, recs: Map<String, List<RecordEntity>>, jobs: List<BountyEntity>, /** 今天是低電量的話，課只剩第一節 */ lowOn: LocalDate? = null,own:List<CalendarEventEntity> = emptyList()): List<CalendarEventEntity> {
         fun k(s: String): List<RecordEntity> = recs[s].orEmpty()
         val out = ArrayList<CalendarEventEntity>()
-        val me = Ac.me(k(Ac.ME)); val sick = k(Ac.SICK).map { it.id }.toSet(); val att = k(Ac.ATTEND).filter { it.state == "done" }.map { it.id }.toSet(); val swaps = k(Ac.SWAP); val lessons = k(Ac.LESSON)
+        val me = Ac.me(k(Ac.ME));val mode=me.d("rhythmMode");Alm.apply(k(Alm.KIND).firstOrNull{it.id==Alm.SET}); val sick = k(Ac.SICK).map { it.id }.toSet(); val att = k(Ac.ATTEND).filter { it.state == "done" }.map { it.id }.toSet(); val swaps = k(Ac.SWAP); val lessons = k(Ac.LESSON)
         val since = runCatching { LocalDate.parse(me.d("since")) }.getOrNull()
         if (since != null) {
             var d = maxOf(from, since)
@@ -53,10 +53,21 @@ object Agenda {
         }
         // 作業、專題週、年曆作業的交件日
         if (since != null) Homework.school(from, me, k(Homework.KIND), k(Ac.WORK)).ifEmpty { Homework.school(to, me, k(Homework.KIND), k(Ac.WORK)) }.forEach { h -> h.due?.takeIf { it in from..to }?.let { out += ev("hw_${h.id}", Layer.STUDY, "交：${h.zh}", it, route = h.route, color = h.color, note = Campus.name(h.course).first, done = h.done) } }
-        if (Joins.on("theme_week")) (ThemeWeek.mondays(from.year) + ThemeWeek.mondays(to.year)).distinct().forEach { m -> val r = k(ThemeWeek.KIND).firstOrNull { it.id == ThemeWeek.id(m) }; ThemeWeek.steps.forEachIndexed { i, s -> val x = m.plusDays(i.toLong()); if (x in from..to) out += ev("tw_$x", Layer.STUDY, "專題週・${s.zh}", x, route = "academy/week", color = "#5FA85B", done = r?.d("d$i").orEmpty().isNotBlank()) } }
+        if (Joins.on("theme_week")) (ThemeWeek.mondays(from.year) + ThemeWeek.mondays(to.year)).distinct().forEach { m -> val r = k(ThemeWeek.KIND).firstOrNull { it.id == ThemeWeek.id(m) }; ThemeWeek.steps.forEachIndexed { i, s -> val x = ThemeWeek.dates(m,mode)[i]; if (x in from..to) out += ev("tw_$x", Layer.STUDY, "專題週・${s.zh}", x, route = "academy/week", color = "#5FA85B", done = r?.d("d$i").orEmpty().isNotBlank()) } }
         // 島上的活動
         var fd = from; val fest = LinkedHashMap<String, Triple<app.everley.lifaos.data.content.IslandEvent, LocalDate, LocalDate>>(); while (fd <= to) { app.everley.lifaos.data.content.IslandEvents.running(fd, 0, emptySet()).forEach { r -> val old = fest[r.key]; fest[r.key] = Triple(r.event, old?.second ?: fd, fd) }; fd = fd.plusDays(1) }
-        fest.forEach { (key, e) -> out += ev("isle_$key", Layer.HER, "島上：${e.first.name}", e.second, route = "", color = e.first.colorHex, note = "慢慢來，三件小事", end = e.third) }
+        fest.forEach { (key, e) -> out += ev("isle_$key", Layer.HER, "島上：${e.first.name}", e.second, route = "dex/events", color = e.first.colorHex, note = "自由參加，活動限定收藏", end = e.third) }
+        // Seasonal pass uses the same computed season key seen in the pass screen.
+        var seasonDate=from
+        val seenSeasons=HashSet<String>()
+        while(seasonDate<=to){
+            val s=TimeUtil.seasonOf(seasonDate)
+            if(seenSeasons.add(s.key)){
+                val end=generateSequence(seasonDate){it.plusDays(1)}.takeWhile{TimeUtil.seasonOf(it).key==s.key}.last()
+                out+=ev("pass_${s.key}",Layer.HER,"季節通行證",seasonDate,route="pass",note="累積進度，選用活動",end=end)
+            }
+            seasonDate=seasonDate.plusDays(1)
+        }
         // 朋友的生日
         k(Rec.FRIEND).forEach { f -> Drawers.birthday(f.d("bday"), from)?.takeIf { it in from..to }?.let { out += ev("bday_${f.id}", Layer.LIFE, "${f.title}的生日", it, route = "people/friends", color = "#F2A3BE") } }
         k(St.LAUNCH).forEach { l ->
@@ -69,7 +80,7 @@ object Agenda {
             while (m <= to) { val x = m.withDayOfMonth(BillMath.dayOf(b).coerceAtMost(m.lengthOfMonth())); if (x in from..to) out += ev("bill_${b.id}_$x", Layer.LIFE, "繳${b.title}", x, route = "wallet", color = "#E3B52E", note = if (b.num > 0) GameMath.formatNt(b.num.toLong()) else "", done = b.d("last") >= BillMath.ym(x)); m = m.plusMonths(1) }
         }
         k(Rec.REMIND).filter { it.tag == "visit" && it.state != "off" }.forEach { r -> runCatching { LocalDate.parse(r.d("date")) }.getOrNull()?.takeIf { it in from..to }?.let { d -> val m = runCatching { java.time.LocalTime.parse(r.d("times").substringBefore(',').trim().padStart(5, '0')) }.getOrNull()?.let { it.hour * 60 + it.minute }; out += ev("visit_${r.id}", Layer.LIFE, "回診：${r.title}", d, m, m?.plus(60), "remind", "#5EB9E8") } }
-        if (Joins.on("alm_today") && to.year >= Almanac.YEAR && from.year <= Almanac.YEAR) Almanac.all.filter { it.from <= to && it.to >= from }.forEach { e -> out += ev("alm_${e.key}", Layer.HER, e.zh, e.from, route = "almanac/${e.key}", color = e.cat.color, note = when (e.where) { 'W' -> "島上"; 'R' -> "現實"; else -> "島上和現實" }, end = e.to, done = k(Alm.KIND).any { it.id == Alm.id(e.key) && it.state == "done" }) }.also { val l = Almanac.all; val got = k(Ac.WORK).map { it.refId }.toSet(); val due = Almanac.dues(l, Alm.load(emptyList())); l.forEach { e -> due[e.key]?.day?.takeIf { it in from..to }?.let { x -> out += ev("almw_${e.key}", Layer.HER, "交：${e.zh}", x, route = "almanac/${e.key}", color = e.cat.color, note = "想晚一點也可以", done = Alm.handed(e, k(Alm.KIND).firstOrNull { it.id == Alm.id(e.key) }, got)) } } }
+        if (Joins.on("alm_today") && to.year >= Almanac.YEAR && from.year <= Almanac.YEAR) Almanac.all.filter { it.from <= to && it.to >= from }.forEach { e -> out += ev("alm_${e.key}", Layer.HER, e.zh, e.from, route = "almanac/${e.key}", color = e.cat.color, note = when (e.where) { 'W' -> "島上"; 'R' -> "現實"; else -> "島上和現實" }, end = e.to, done = k(Alm.KIND).any { it.id == Alm.id(e.key) && it.state == "done" }) }.also { val l = Almanac.all; val got = k(Ac.WORK).map { it.refId }.toSet(); val due = Almanac.dues(l, Alm.load(own,mode)); l.forEach { e -> due[e.key]?.day?.takeIf { it in from..to }?.let { x -> out += ev("almw_${e.key}", Layer.HER, "自主練習：${e.zh}", x, route = "almanac/${e.key}", color = e.cat.color, note = "想晚一點也可以", done = Alm.handed(e, k(Alm.KIND).firstOrNull { it.id == Alm.id(e.key) }, got)) } } }
         // 重要的東西放在鎖後面，日曆上不寫是哪一份
         k(Rec.PAPER).forEach { r -> runCatching { LocalDate.parse(r.d("until")) }.getOrNull()?.takeIf { it in from..to }?.let { out += ev("paper_${r.id}", Layer.LIFE, "有一份重要的東西到期", it, route = "papers", color = "#C98F4E") } }
         // 週六早上的選修館
@@ -152,5 +163,5 @@ suspend fun LifaRepository.dayOff(on: Boolean, d: LocalDate = TimeUtil.today()):
 /** 某一段日子的全部：自己寫的行程，加上課、作業、考試、年曆、委託、發售、繳費、生日。首頁、摘要、搜尋、匯出都從這裡讀。 */
 suspend fun LifaRepository.timeline(from: LocalDate, to: LocalDate = from): List<CalendarEventEntity> {
     val dao = db.recordDao(); val low = if (St.mode(prefs.current().energy) == St.Mode.LOW) TimeUtil.today() else null; val own = db.calendarEventDao().getAll().flatMap { e -> generateSequence(from) { it.plusDays(1) }.takeWhile { it <= to }.filter { GameMath.isDueOn(e, it) }.map { d -> if (e.date == d.toString()) e else e.copy(date = d.toString()) }.toList() }
-    return (own + Agenda.build(from, to, Agenda.KINDS.associateWith { dao.getKind(it) }, db.bountyDao().getAll(), low)).sortedWith(compareBy({ it.date }, { it.time.ifBlank { "00:00" } }))
+    return (own + Agenda.build(from, to, Agenda.KINDS.associateWith { dao.getKind(it) }, db.bountyDao().getAll(), low,own)).sortedWith(compareBy({ it.date }, { it.time.ifBlank { "00:00" } }))
 }

@@ -138,7 +138,7 @@ fun CalendarScreen(scope: AppScope) {
     val cx = androidx.compose.ui.platform.LocalContext.current
     var layers by remember { mutableStateOf(Agenda.on(cx)) }
     val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }.filter { it.real }; val recs = Agenda.KINDS.map { vm.recs(it) }
-    val events = remember(own, jobs, recs, month, layers) { (own + Agenda.build(minOf(month, TimeUtil.today()).minusDays(8), maxOf(month.plusMonths(1), TimeUtil.today()).plusDays(16), Agenda.KINDS.zip(recs).toMap(), jobs, if (St.mode(vm.prefs.value.energy) == St.Mode.LOW) TimeUtil.today() else null)).filter { Agenda.layer(it) in layers } }
+    val events = remember(own, jobs, recs, month, layers) { (own + Agenda.build(minOf(month, TimeUtil.today()).minusDays(8), maxOf(month.plusMonths(1), TimeUtil.today()).plusDays(16), Agenda.KINDS.zip(recs).toMap(), jobs, if (St.mode(vm.prefs.value.energy) == St.Mode.LOW) TimeUtil.today() else null,own=own)).filter { Agenda.layer(it) in layers } }
     // 作息墊在底下：看哪一週就算哪一週，今天才看電量
     val prefs by vm.prefs.collectAsStateWithLifecycle(); val low = St.mode(prefs.energy) == St.Mode.LOW; val ry = app.everley.lifaos.ui.screens.today.ryIn(vm); var shape by remember { mutableStateOf(false) }
     if (shape) RhythmEdit(vm, day, ry) { shape = false }

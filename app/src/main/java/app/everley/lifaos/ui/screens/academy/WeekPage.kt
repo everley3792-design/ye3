@@ -44,9 +44,9 @@ import app.everley.lifaos.util.TimeUtil
 /** 專題週：五天，五科，同一隻生物。每天寫一小塊，最後收成一個物種。 */
 @Composable
 internal fun WeekPage(vm: LifaViewModel, onBack: () -> Unit) {
-    val p = LifaTheme.colors; val d = TimeUtil.today(); val live = ThemeWeek.at(d); val m = live ?: ThemeWeek.next(d); val id = ThemeWeek.id(m); val all = vm.recs(ThemeWeek.KIND)
+    val p = LifaTheme.colors; val d = TimeUtil.today(); val mode=Ac.me(vm.recs(Ac.ME)).d("rhythmMode");val live = ThemeWeek.at(d,mode); val m = live ?: ThemeWeek.next(d,mode);val plannedDays=ThemeWeek.dates(m,mode); val id = ThemeWeek.id(m); val all = vm.recs(ThemeWeek.KIND)
     val seeds = remember(m) { Wiki.pages.filter { it.vol.id == "animal" }.shuffled(kotlin.random.Random(m.toEpochDay())).take(3).map { it.name } }
-    val r = all.firstOrNull { it.id == id } ?: RecordEntity(id, ThemeWeek.KIND, tag = seeds.firstOrNull().orEmpty(), at = TimeUtil.nowIso()); val n = ThemeWeek.done(r); var name by rememberDraft("tw:$id", r.title); val today = if (live != null) d.dayOfWeek.value - 1 else -1
+    val r = all.firstOrNull { it.id == id } ?: RecordEntity(id, ThemeWeek.KIND, tag = seeds.firstOrNull().orEmpty(), at = TimeUtil.nowIso()); val n = ThemeWeek.done(r); var name by rememberDraft("tw:$id", r.title); val today = if (live != null) ThemeWeek.index(d,mode) else -1
     var open by rememberSaveable { mutableIntStateOf(if (today >= 0) today else (0..4).firstOrNull { r.d("d$it").isBlank() } ?: 0) }; var hand by remember { mutableStateOf(false) }
     fun keep(x: RecordEntity) = vm.save(x.copy(title = name.trim(), updatedAt = TimeUtil.nowIso()))
     val pic = rememberPhotoPick(1f) { keep(r.copy(images = listOf(it))) }
@@ -54,14 +54,14 @@ internal fun WeekPage(vm: LifaViewModel, onBack: () -> Unit) {
     ScreenList {
         item(key = "h") { BackHead(cz("專題週", "Theme Week"), onBack) }
         item(key = "top") { LifaCard(accent = p.star) {
-            Hint("${m.monthValue}/${m.dayOfMonth} – ${m.plusDays(4).monthValue}/${m.plusDays(4).dayOfMonth}" + if (live == null) cz("　還有 ${TimeUtil.daysBetween(d, m)} 天，可以先想", "  ${TimeUtil.daysBetween(d, m)} days to go") else ""); Text(cz("五科一起，做一隻完整的生物", "Five subjects, one creature"), style = MaterialTheme.typography.titleLarge, color = p.ink)
+            Hint("${m.monthValue}/${m.dayOfMonth} – ${plannedDays.last().monthValue}/${plannedDays.last().dayOfMonth}" + if (live == null) cz("　還有 ${TimeUtil.daysBetween(d, m)} 天，可以先想", "  ${TimeUtil.daysBetween(d, m)} days to go") else ""); Text(cz("五科一起，做一隻完整的生物", "Five subjects, one creature"), style = MaterialTheme.typography.titleLarge, color = p.ink)
             TeaField(name, { name = it.take(20) }, cz("牠叫什麼？還沒想到也可以", "Its name, if you have one"), Modifier.fillMaxWidth().padding(top = 10.dp), background = p.surface)
             Hint(cz("從哪一種真的動物開始？", "Which real animal does it start from?"), Modifier.padding(top = 10.dp, bottom = 6.dp)); Row(Modifier.sideScroll(edge = 16.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) { (seeds + r.tag).filter { it.isNotBlank() }.distinct().forEach { s -> Chip(s, s == r.tag, { SoundFx.play(Cue.PICK); keep(r.copy(tag = s)) }) }; Chip(cz("抽別的", "Draw another"), false, { SoundFx.play(Cue.PAGE); keep(r.copy(tag = Wiki.pages.filter { it.vol.id == "animal" }.random().name)) }, icon = "refresh") }
             Wiki.page(r.tag)?.let { w -> Text(w.real, style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(top = 8.dp)) }
             LifaProgressBar(n / 5f, Modifier.padding(top = 12.dp), color = p.star) } }
         ThemeWeek.steps.forEachIndexed { i, s -> item(key = "s$i") { val mine = r.d("d$i"); val on = open == i; var t by rememberDraft("tw:$id:$i", mine)
             LifaCard(accent = if (i == today) p.leaf else null, onClick = { open = if (on) -1 else i; SoundFx.play(if (on) Cue.FOLD_CLOSE else Cue.FOLD_OPEN) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(if (mine.isNotBlank()) "check" else s.icon, null, size = 32.dp); Column(Modifier.weight(1f).padding(start = 12.dp)) { Hint(cz("週${"一二三四五"[i]}", listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")[i]) + if (i == today) cz("・今天", " · today") else ""); Text(cz(s.zh, s.en), style = MaterialTheme.typography.titleMedium, color = p.ink) } }
+                Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(if (mine.isNotBlank()) "check" else s.icon, null, size = 32.dp); Column(Modifier.weight(1f).padding(start = 12.dp)) { Hint(cz("週${"一二三四五六日"[plannedDays[i].dayOfWeek.value-1]}", listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday","Saturday","Sunday")[plannedDays[i].dayOfWeek.value-1]) + if (i == today) cz("・今天", " · today") else ""); Text(cz(s.zh, s.en), style = MaterialTheme.typography.titleMedium, color = p.ink) } }
                 if (!on && mine.isNotBlank()) Text(mine, style = MaterialTheme.typography.bodyMedium, color = p.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                 if (on) { Text(s.ask, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 12.dp)); Hint(s.hint, Modifier.padding(top = 2.dp))
                     if (i == 4 && r.images.isNotEmpty()) Pic(r.images.first(), Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(max = 300.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button) { Viewer.show(r.images, 0) }, edge = 900, contentScale = ContentScale.Fit)

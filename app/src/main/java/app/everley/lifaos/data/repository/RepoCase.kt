@@ -94,11 +94,12 @@ fun thirtyNext(r: RecordEntity?): Thirty.Step? = Thirty.STEPS.firstOrNull { r?.d
 
 /** 今天的：要發的貼文、兩天前那則的數字、決算日、主線那一件 */
 internal suspend fun LifaRepository.workToday(d: LocalDate): List<DayItem> {
-    val dao = db.recordDao(); val out = ArrayList<DayItem>()
+    val dao = db.recordDao(); val out = ArrayList<DayItem>();val mode=dao.getById(Ac.ME)?.d("rhythmMode").orEmpty();val rest=app.everley.lifaos.data.content.DawnPlan.active(mode)&&(!app.everley.lifaos.data.content.DawnPlan.workday(d,mode)||app.everley.lifaos.data.content.DawnPlan.holiday(d,mode))
     dao.getKind(PLANPOST).filter { TimeUtil.dateOf(it.at) == d }.forEach { r -> out += DayItem("pp:${r.id}", DayKind.STUDIO, r.id, "feather", "發文：${r.title}", r.tag.replace(",", "、"), at = TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalTime(), done = r.state == "done", act = if (r.state == "done") "" else "看看", route = "atelier/plan") }
+    if(rest)return out
     val wait = dao.getKind(St.POST).filter { it.d("plan").isNotBlank() && it.num <= 0 && TimeUtil.dateOf(it.at)?.let { x -> ChronoUnit.DAYS.between(x, d) in 2..6 } == true }; if (wait.isNotEmpty()) out += DayItem("pd:$d", DayKind.STUDIO, "", "chart", "填 ${wait.size} 則貼文的數字", wait.first().title, act = "填", route = "atelier/post")
     if (closeDay(d)) { val ok = dao.getById("sr_m_${d.withDayOfMonth(1)}") != null; out += DayItem("cl:$d", DayKind.STUDIO, "", "scroll", "這個月的決算", "三題，寫一句就好", done = ok, act = if (ok) "" else "打開", route = "atelier/review:m") }
     if (closeDay(d)) { val ok = dao.getById("pay_${d.toString().take(7)}") != null; out += DayItem("py:$d", DayKind.STUDIO, "", "wallet", "發這個月的薪資單", "公司留的、存的、你可以花的", done = ok, act = if (ok) "" else "打開", route = "atelier/pay") }
-    val m = dao.getById(MAIN30); if (m != null && m.state == "on" && m.data.values.none { it == d.toString() } && d.dayOfWeek.value < 6) thirtyNext(m)?.let { s -> out += DayItem("m30:${s.n}", DayKind.STUDIO, "${s.n}", "flag", s.zh, "主線第 ${s.n} 件・約 ${s.min} 分", act = "看看", route = "guild/main30") }
+    val m = dao.getById(MAIN30); if (m != null && m.state == "on" && m.data.values.none { it == d.toString() } && app.everley.lifaos.data.content.DawnPlan.workday(d,mode)) thirtyNext(m)?.let { s -> out += DayItem("m30:${s.n}", DayKind.STUDIO, "${s.n}", "flag", s.zh, "主線第 ${s.n} 件・約 ${s.min} 分", act = "看看", route = "guild/main30") }
     return out
 }

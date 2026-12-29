@@ -31,14 +31,16 @@ object ThemeWeek {
     )
     /** 這一年的專題週：避開考試和放假，都放在學期後半 */
     fun mondays(y: Int): List<LocalDate> = (if (y == 2027) listOf(LocalDate.of(y, 4, 12), LocalDate.of(y, 11, 1)) else listOf(LocalDate.of(y, 3, 30), LocalDate.of(y, 5, 12), LocalDate.of(y, 11, 16))).map { it.with(DayOfWeek.MONDAY) }
-    fun at(d: LocalDate): LocalDate? = mondays(d.year).firstOrNull { d in it..it.plusDays(4) }
-    fun next(d: LocalDate): LocalDate = (mondays(d.year) + mondays(d.year + 1)).first { it.plusDays(4) >= d }
+    fun dates(m:LocalDate,mode:String="")=app.everley.lifaos.data.content.DawnPlan.displayDays(mode).map{m.plusDays(it.toLong())}
+    fun at(d: LocalDate,mode:String=""): LocalDate? = mondays(d.year).firstOrNull { d in it..dates(it,mode).last() }
+    fun index(d:LocalDate,mode:String=""):Int=at(d,mode)?.let{dates(it,mode).indexOf(d)}?:-1
+    fun next(d: LocalDate,mode:String=""): LocalDate = (mondays(d.year) + mondays(d.year + 1)).first { dates(it,mode).last() >= d }
     fun id(monday: LocalDate) = "wk5_$monday"
     fun done(r: RecordEntity?): Int = steps.indices.count { r?.d("d$it").orEmpty().isNotBlank() }
 }
 /** 專題週的那五天，排一件在「今天」 */
 internal suspend fun LifaRepository.themeToday(d: LocalDate): List<DayItem> {
-    if (!Joins.on("theme_week")) return emptyList(); val m = ThemeWeek.at(d) ?: return emptyList(); val i = d.dayOfWeek.value - 1; val s = ThemeWeek.steps[i]; val r = db.recordDao().getById(ThemeWeek.id(m)); val ok = r?.d("d$i").orEmpty().isNotBlank()
+    if (!Joins.on("theme_week")) return emptyList(); val mode=db.recordDao().getById(Ac.ME)?.d("rhythmMode").orEmpty();val m = ThemeWeek.at(d,mode) ?: return emptyList(); val i=ThemeWeek.index(d,mode);if(i<0||app.everley.lifaos.data.content.DawnPlan.holiday(d,mode))return emptyList(); val s = ThemeWeek.steps[i]; val r = db.recordDao().getById(ThemeWeek.id(m)); val ok = r?.d("d$i").orEmpty().isNotBlank()
     return listOf(DayItem("tw:$d", DayKind.CLASS, "", s.icon, "專題週・${s.zh}", s.ask, done = ok, act = if (ok) "" else "寫", route = "academy/week"))
 }
 
