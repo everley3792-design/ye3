@@ -122,7 +122,7 @@ internal fun TeaMap(d: TeaData) {
                 }
             } }
         }
-        Hint(if (now.act.place.isNotBlank()) "${cast.her.name}現在在${now.act.place}。" + if (layer == "school") "" else "按住地點可以搬家。" else if (layer == "school") "點一個地方，看誰在那裡。" else "按住地點可以搬家，點一下看那裡的回憶。", Modifier.padding(horizontal = 22.dp).padding(bottom = 18.dp))
+        Hint(if (now.act.place.isNotBlank()) "${cast.her.name}現在在${if (layer == "school" && campus.none { it.zh == now.act.place }) "學校裡" else now.act.place}。" + if (layer == "school") "" else "按住地點可以搬家。" else if (layer == "school") "點一個地方，看誰在那裡。" else "按住地點可以搬家，點一下看那裡的回憶。", Modifier.padding(horizontal = 22.dp).padding(bottom = 18.dp))
     }
 }
 

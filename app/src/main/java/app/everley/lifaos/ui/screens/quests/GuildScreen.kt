@@ -205,7 +205,6 @@ fun GuildScreen(scope: AppScope) {
                     if (rest.isNotEmpty()) item(key = "more") {
                         app.everley.lifaos.ui.components.ListRow(if (more) "收回去，只看三件" else "還想看（${rest.size} 件）", subtitle = if (more) "" else "沒看也沒關係，它們不會過期", icon = "basket", onClick = { more = !more })
                     }
-                    item { app.everley.lifaos.ui.components.AddTile("新增${QuestTier.label(tab)}", { ask() }) }
                     // 電量、共鳴、寶箱排在今天要做的下面
                     item(key = "energy") { EnergyCard(vm, prefs.energy) }
                     if (player.resonanceToday() == null) item(key = "resonance") { ResonancePicker(vm) }
@@ -320,6 +319,7 @@ fun QuestCard(
         add(app.everley.lifaos.ui.components.QuickItem("改天再試", "leaf", p.ice, onLater))
         if (onEdit != null) add(app.everley.lifaos.ui.components.QuickItem("編輯", "edit", p.orange, onEdit))
     }
+    var more by androidx.compose.runtime.saveable.rememberSaveable(q.id) { androidx.compose.runtime.mutableStateOf(false) }
     Box(Modifier.fillMaxWidth().quickHold(q.title, menu).then(if (recommended != null) Modifier.border(3.dp, p.sel, shape) else Modifier).clip(shape).background(if (res != null && res in plan.tags) p.mix(p.star, 0.14f) else p.surface)) {
         Box(Modifier.padding(top = 14.dp).width(6.dp).height(48.dp).clip(RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)).background(strip.copy(alpha = 0.9f)))
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Top) {
@@ -335,17 +335,17 @@ fun QuestCard(
                 FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (q.durationMin > 0) TagChip("${q.durationMin} 分", icon = "timer")
                     TagChip("+${q.rewardBells}", icon = "bells", accent = p.star)
-                    if (q.rewardTickets > 0) TagChip("+${q.rewardTickets}", icon = "ticket", accent = p.indigo)
-                    if (q.rewardSeals > 0) TagChip("+${q.rewardSeals}", icon = "star", accent = p.orange)
-                    if (q.category.isNotBlank()) TagChip(q.category)
+                    if (more && q.rewardTickets > 0) TagChip("+${q.rewardTickets}", icon = "ticket", accent = p.indigo)
+                    if (more && q.rewardSeals > 0) TagChip("+${q.rewardSeals}", icon = "star", accent = p.orange)
+                    if (more && q.category.isNotBlank()) TagChip(q.category)
                     if (q.tier == QuestTier.SEASONAL && q.season.isNotBlank()) TagChip(seasonName(q.season), icon = seasonIcon(q.season), accent = hexColor(seasonHex(q.season)))
                     if (q.moon != "any" && q.moon.isNotBlank()) TagChip((if (q.moon == "new") "新月" else "滿月") + if (moonMatches(q.moon)) "・現在就是！" else "", icon = "moon", accent = p.indigo)
                     if (q.rolling) TagChip("滾動" + if (q.rollDays > 0) " 第 ${q.rollDays + 1} 天" else "", icon = "refresh")
                     if (q.carried > 0) TagChip("已繼承 ${q.carried} 個月", icon = "leaf", accent = p.leaf)
                     if (res != null && res in plan.tags) TagChip("共鳴", icon = "sparkle", accent = p.leaf)
-                    if (dropName != null) TagChip("可能掉落$dropName", icon = "gem", accent = p.sakura)
-                    plan.tags.forEach { TagPill(it, glow = it == res) }
-                    if (skill != null) TagChip("${skill.name} Lv.${skill.level}", icon = "tree", accent = p.leaf)
+                    if (more && dropName != null) TagChip("可能掉落$dropName", icon = "gem", accent = p.sakura)
+                    if (more) plan.tags.forEach { TagPill(it, glow = it == res) }
+                    if (more && skill != null) TagChip("${skill.name} Lv.${skill.level}", icon = "tree", accent = p.leaf)
                 }
                 if (q.target > 1) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
@@ -363,7 +363,8 @@ fun QuestCard(
                     if (onStarter != null) NookButton("5 分鐘起步", onStarter, kind = ButtonKind.SOFT, icon = "bolt", small = true)
                     if (q.target > 1) NookButton("+1 進度", onStamp, kind = ButtonKind.SOFT, icon = "plus", small = true, cue = app.everley.lifaos.audio.Cue.TAP)
                     NookButton("改天再試", onLater, kind = ButtonKind.GHOST, icon = "leaf", small = true)
-                    if (onEdit != null) NookButton("編輯", onEdit, kind = ButtonKind.GHOST, icon = "edit", small = true)
+                    if (more && onEdit != null) NookButton("編輯", onEdit, kind = ButtonKind.GHOST, icon = "edit", small = true)
+                    if (!more) NookButton("更多", { more = true }, kind = ButtonKind.GHOST, icon = "chev", small = true)
                 }
             }
         }

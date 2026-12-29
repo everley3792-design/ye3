@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -129,13 +130,24 @@ var androidx.compose.ui.semantics.SemanticsPropertyReceiver.contentDescription: 
 /** 桌面小工具的文字 */
 fun android.widget.RemoteViews.putText(id: Int, s: CharSequence?) = setTextViewText(id, s?.let { Lang.t(it.toString()) })
 
+/** 短句換行時兩行差不多長，標點不會自己掉到下一行，也不會剩一個字 */
+private val EVEN = androidx.compose.ui.text.style.LineBreak(androidx.compose.ui.text.style.LineBreak.Strategy.Balanced, androidx.compose.ui.text.style.LineBreak.Strictness.Strict, androidx.compose.ui.text.style.LineBreak.WordBreak.Default)
+
 /** 全 App 的文字都從這裡出去：英文模式時自動翻。用法和 material3 的 Text 一樣。 */
 @Composable
 fun Text(
     text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, autoSize: TextAutoSize? = null, fontSize: TextUnit = TextUnit.Unspecified, fontStyle: FontStyle? = null, fontWeight: FontWeight? = null, fontFamily: FontFamily? = null,
     letterSpacing: TextUnit = TextUnit.Unspecified, textDecoration: TextDecoration? = null, textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip, softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE, minLines: Int = 1, onTextLayout: ((TextLayoutResult) -> Unit)? = null, style: TextStyle = LocalTextStyle.current,
-) = androidx.compose.material3.Text(Lang.t(text), modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style)
+) {
+    val say = Lang.t(text)
+    // 只有一行的字不用多做事；會換行的先照平常排，最後只剩一兩個字才改成兩行差不多長
+    if (maxLines == 1 || say.length !in 9..120) androidx.compose.material3.Text(say, modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style)
+    else {
+        var even by remember(say) { mutableStateOf(false) }
+        androidx.compose.material3.Text(say, modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, { r -> if (!even && r.lineCount > 1 && r.getLineEnd(r.lineCount - 1, true) - r.getLineStart(r.lineCount - 1) <= 2) even = true; onTextLayout?.invoke(r) }, if (even) style.copy(lineBreak = EVEN) else style)
+    }
+}
 
 @Composable
 fun Text(

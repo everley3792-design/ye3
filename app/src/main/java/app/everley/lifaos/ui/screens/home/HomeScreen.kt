@@ -577,7 +577,7 @@ private fun AffCard(scope: AppScope, name: String, hour: Int) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(text, style = MaterialTheme.typography.titleMedium.copy(lineHeight = 24.sp), color = p.ink)
-                Text("${when { hour < 5 -> "夜深了"; hour < 11 -> "早安"; hour < 18 -> "午安"; else -> "晚安" }}，$name。" + (if (!onCell) "點一下換一句，長按接收" else if (cell!!.second) "今天寫進現實了" else "點一下換一句，長按去寫進現實"), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
+                Text("${when { hour < 5 -> "夜深了"; hour < 12 -> "早安"; hour < 18 -> "午安"; else -> "晚安" }}，$name。" + (if (!onCell) "點一下換一句，長按接收" else if (cell!!.second) "今天寫進現實了" else "點一下換一句，長按去寫進現實"), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium), color = p.ink2, modifier = Modifier.padding(top = 2.dp))
             }
         }
         Text(

@@ -82,6 +82,9 @@ import app.everley.lifaos.ui.theme.TabularNumbers
  * 圖案先烤成一小塊、整片只錄一次，之後只移動圖層，所以一直在飄也不吃效能。低刺激模式靜止。
  */
 @Composable
+fun paperColor(): Color { val p = LifaTheme.colors; return p.mix(LifaTheme.app, if (p.isDark) 0.14f else 0.07f, p.appBase) }
+
+@Composable
 fun PaperBackground(modifier: Modifier = Modifier, motif: String = "growth", content: @Composable BoxScope.() -> Unit) {
     val p = LifaTheme.colors
     val app = LifaTheme.app
@@ -170,7 +173,7 @@ val LocalOnWhite = compositionLocalOf { false }
 fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
     val p = LifaTheme.colors
     val app = LifaTheme.app
-    Row(modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(13.dp).rotate(-20f).clip(RoundedCornerShape(topStartPercent = 50, bottomEndPercent = 50)).background(app))
         Spacer(Modifier.width(8.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f))
@@ -338,10 +341,22 @@ fun EmptyState(text: String, modifier: Modifier = Modifier, icon: String = "leaf
     ) {
         EmptyScene(icon)
         Spacer(Modifier.height(10.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = p.ink2, textAlign = TextAlign.Center)
+        val say = app.everley.lifaos.ui.i18n.Lang.t(text); val style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val room = with(androidx.compose.ui.platform.LocalDensity.current) { (maxWidth.toPx() / style.fontSize.toPx()).toInt() }
+            Text(remember(say, room) { phrases(say, room) }, style = style, color = p.ink2, textAlign = TextAlign.Center)
+        }
         if (action != null) { Spacer(Modifier.height(12.dp)); action() }
         val put = LocalStarter.current; if (starter.isNotBlank() && put != null) { Spacer(Modifier.height(8.dp)); NookButton("先放一份範例來改", { put(starter) }, kind = ButtonKind.GHOST, icon = "copy", small = true) }
     }
+}
+
+/** 一行放得下 [room] 個字；放不下就在標點後面換行，不把一個詞拆成兩半。英文照平常換 */
+internal fun phrases(t: String, room: Int): String {
+    if (t.length <= room || '\n' in t || t.count { it.code > 0x2E7F } < t.length / 2) return t
+    val parts = Regex("[^，。；！？、]*[，。；！？、]+[」』）]*|[^，。；！？、]+$").findAll(t).map { it.value }.toList(); if (parts.any { it.length > room }) return t
+    val lines = ArrayList<String>(); parts.forEach { x -> if (lines.isNotEmpty() && lines.last().length + x.length <= room && (lines.last().last() == '、' || lines.last().length + x.length <= room * 0.86f)) lines[lines.lastIndex] = lines.last() + x else lines += x }
+    return lines.joinToString("\n")
 }
 
 /** 空頁面的小圖：那一頁的東西坐在一塊小草地上，後面有雲，旁邊長兩片葉子。每一頁的顏色跟著那一區。 */

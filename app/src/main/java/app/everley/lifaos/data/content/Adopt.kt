@@ -66,7 +66,7 @@ object Adopt {
 
     fun nt(v: Double): String = "NT$" + "%,d".format(Math.round(v))
     fun day(t: LocalDateTime): String = "%d/%02d/%02d（%s）%02d:%02d".format(t.year, t.monthValue, t.dayOfMonth, "一二三四五六日"[t.dayOfWeek.value - 1], t.hour, t.minute)
-    fun hello(h: Int): String = when (h) { in 5..10 -> "早安"; in 11..17 -> "午安"; else -> "晚安" }
+    fun hello(h: Int): String = when (h) { in 5..11 -> "早安"; in 12..17 -> "午安"; else -> "晚安" }
     fun name(d: RecordEntity): String = listOf(d.d("no").trim(), d.title.trim()).filter { it.isNotBlank() }.joinToString(". ").ifBlank { "未命名" }
     /** 商用授權是兩倍 */
     fun total(d: RecordEntity): Double = d.num2 * if (d.d("lic") == "biz") 2 else 1

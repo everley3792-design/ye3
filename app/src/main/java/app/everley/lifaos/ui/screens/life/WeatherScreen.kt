@@ -98,7 +98,7 @@ fun WeatherScreen(scope: AppScope) {
                 IconCircleButton("refresh", "更新天氣", { co.launch { SkyStore.refresh(c, true); if (!Online.connected(c)) LifaMessenger.banner("現在沒有網路，先看上次的", "天氣", "cloud") } }, Modifier.align(Alignment.TopEnd).padding(12.dp), background = Color.White.copy(alpha = 0.9f))
             }
         }
-        if (s == null) { item { Hint(if (busy) "正在抬頭看……" else if (on) "還沒拿到天氣，等有網路再試一次。" else "") }; return@ScreenList }
+        if (s == null) { if (busy || on) item { EmptyState(if (busy) "正在抬頭看……" else "還沒拿到天氣，等有網路再試一次。", icon = "cloud", action = if (busy) null else ({ NookButton("再看一次", { co.launch { SkyStore.refresh(c, true) } }, kind = ButtonKind.SOFT, icon = "refresh") })) }; return@ScreenList }
         val tips = Sky.tips(s, s.local())
         if (tips.isNotEmpty()) item(key = "tips") {
             LifaCard(accent = p.star) { tips.forEach { (ic, t) -> Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon(ic, null, size = 24.dp); Spacer(Modifier.width(10.dp)); Text(t, style = MaterialTheme.typography.bodyLarge, color = p.ink) } } }

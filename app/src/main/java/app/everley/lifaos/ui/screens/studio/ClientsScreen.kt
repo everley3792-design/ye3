@@ -83,7 +83,7 @@ fun ClientsScreen(scope: AppScope) {
                 }
             }
         }
-        item(key = "add") { AddTile("加一位客戶", { edit = RecordEntity(TimeUtil.newId("cl"), "client", at = TimeUtil.nowIso()) }) }
+        if (l.isNotEmpty()) item(key = "add") { AddTile("加一位客戶", { edit = RecordEntity(TimeUtil.newId("cl"), "client", at = TimeUtil.nowIso()) }) }
     }
     edit?.let { c -> val new = cards.none { it.id == c.id }
         CrudSheet(if (new) "客戶名片" else "編輯名片", listOf(FieldSpec.Text("title", "怎麼稱呼", required = true), FieldSpec.Text("where", "從哪裡來", placeholder = "賣貨便、duidui、Instagram……"), FieldSpec.Text("contact", "聯絡方式"), FieldSpec.Text("pay", "怎麼付款"), FieldSpec.Text("body", "喜歡什麼", multiline = true, placeholder = "顏色、題材、之前說過的話"), FieldSpec.Text("care", "要注意的", multiline = true, placeholder = "例如：回覆比較慢、要先給草稿"), FieldSpec.Toggle("fav", "常合作")),

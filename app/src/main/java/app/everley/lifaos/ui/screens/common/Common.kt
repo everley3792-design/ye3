@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -56,13 +57,21 @@ import androidx.lifecycle.repeatOnLifecycle
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
+/** 上下兩邊慢慢淡進紙裡，卡片不會被一刀切平。到底、到頂就不蓋。只多畫兩塊漸層，不多開圖層 */
+fun Modifier.softEdges(state: androidx.compose.foundation.lazy.LazyListState, paper: androidx.compose.ui.graphics.Color): Modifier = this.drawWithContent {
+    drawContent(); val h = 26.dp.toPx(); val t = 12.dp.toPx(); val none = paper.copy(alpha = 0f)
+    if (state.canScrollForward) drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(none, paper), size.height - h, size.height), androidx.compose.ui.geometry.Offset(0f, size.height - h), androidx.compose.ui.geometry.Size(size.width, h))
+    if (state.canScrollBackward) drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(paper, none), 0f, t), androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Size(size.width, t))
+}
+
 /** 每個 App 共用的捲動容器：左右留白、底部讓出膠囊列與快捷鈕。 */
 @Composable
 fun ScreenList(modifier: Modifier = Modifier, state: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(), content: LazyListScope.() -> Unit) {
     val born = remember { android.os.SystemClock.uptimeMillis() }
     val motion = LifaTheme.motion.enabled
+    val paper = app.everley.lifaos.ui.components.paperColor()
     LazyColumn(
-        modifier.fillMaxSize(), state = state,
+        modifier.fillMaxSize().softEdges(state, paper), state = state,
         contentPadding = PaddingValues(start = LifaTheme.sizes.gutter, end = LifaTheme.sizes.gutter, top = 6.dp, bottom = if (app.everley.lifaos.ui.components.ThumbSpot.now != null) 92.dp else 48.dp),
         verticalArrangement = Arrangement.spacedBy(LifaTheme.sizes.gap),
         content = { app.everley.lifaos.ui.components.StaggerScope(this, born, motion).content() },

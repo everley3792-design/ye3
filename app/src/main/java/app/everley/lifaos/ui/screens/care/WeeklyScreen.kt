@@ -134,7 +134,7 @@ private fun WeeklyBody(scope: AppScope) {
             }
         }
         item { SegTabs(listOf(ChipOption("7", "7 天"), ChipOption("14", "14 天"), ChipOption("30", "30 天")), days, { days = it }) }
-        item { LifaCard { FactChart(f, ink = p.ink, soft = p.ink3, line = p.line) } }
+        if (f.any { it.sleep != null || it.spent > 0 || it.moodName.isNotBlank() }) item { LifaCard { FactChart(f, ink = p.ink, soft = p.ink3, line = p.line) } } else item { app.everley.lifaos.ui.components.EmptyState("記一格睡眠或心情，明天這裡就會有線。", icon = "chart") }
         item {
             LifaCard {
                 Text("看到的事", style = MaterialTheme.typography.titleMedium, color = p.ink)

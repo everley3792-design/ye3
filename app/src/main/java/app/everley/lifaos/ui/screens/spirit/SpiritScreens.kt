@@ -145,7 +145,7 @@ fun ShiftingScreen(scope: AppScope) {
                 NookButton("開始", { setStart(System.currentTimeMillis()) }, Modifier.fillMaxWidth().padding(vertical = 10.dp), kind = ButtonKind.INDIGO, icon = "play", big = true, cue = app.everley.lifaos.audio.Cue.MOON)
                 Hint("已經練完了也可以直接記：")
                 Stepper(minutes, { minutes = it }, Modifier.fillMaxWidth(), min = 1, max = 480, step = 5, label = "分鐘")
-                Stepper(depth, { depth = it }, Modifier.fillMaxWidth(), min = 0, max = 10, label = "放鬆深度（0–10）")
+                Stepper(depth, { depth = it }, Modifier.fillMaxWidth().padding(vertical = 8.dp), min = 0, max = 10, label = "放鬆深度（0–10）")
                 Text("感覺到的徵兆", style = MaterialTheme.typography.labelLarge, color = p.ink2)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SHIFT_SIGNS.forEach { s -> PillToggle(s, s in signs, { signs = if (s in signs) signs - s else signs + s }) }
@@ -367,7 +367,7 @@ fun CrystalsScreen(scope: AppScope) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("今天是${phase.zh}", style = MaterialTheme.typography.titleLarge, color = p.ink)
-                        Text("下一個新月 ${TimeUtil.nextPhaseDate(false)}・滿月 ${TimeUtil.nextPhaseDate(true)}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                        Text("下一個新月 ${TimeUtil.nextPhaseDate(false).let { "${it.monthValue}/${it.dayOfMonth}" }}・滿月 ${TimeUtil.nextPhaseDate(true).let { "${it.monthValue}/${it.dayOfMonth}" }}", style = MaterialTheme.typography.bodySmall, color = p.ink2)
                     }
                 }
                 when {

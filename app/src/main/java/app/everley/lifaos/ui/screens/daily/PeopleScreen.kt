@@ -93,7 +93,7 @@ fun PeopleScreen(scope: AppScope) {
                 item(key = "flead") { LeadCard("heart", "朋友小卡", "他們喜歡什麼、上次聊到哪裡。下次開口就不用從頭想。", LifaTheme.colors.sakura) }
                 if (friends.isEmpty()) item { EmptyState("先寫一個最近有聊天的人。", icon = "heart", starter = "friend", action = { NookButton("寫一個人", { friend = RecordEntity(TimeUtil.newId("fd"), Rec.FRIEND) }, icon = "plus") }) }
                 friends.sortedWith(compareByDescending<RecordEntity> { it.fav }.thenBy { it.title }).forEach { f -> item(key = f.id) { FriendRow(f, meets[f.id].orEmpty()) { SoundFx.play(Cue.PAGE); one = f.id } } }
-                item { AddTile("加一張朋友小卡", { friend = RecordEntity(TimeUtil.newId("fd"), Rec.FRIEND) }) }
+                if (friends.isNotEmpty()) item { AddTile("加一張朋友小卡", { friend = RecordEntity(TimeUtil.newId("fd"), Rec.FRIEND) }) }
             }
             else -> battery(vm, costs)
         }

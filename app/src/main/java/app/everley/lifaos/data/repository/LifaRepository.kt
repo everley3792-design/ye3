@@ -275,14 +275,14 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
             // 先看最近發生了什麼；沒有合適的才用平常的話
             val w = runCatching { museLetter(npc, away) }.getOrNull()
             if (w != null) {
-                db.mailLetterDao().upsert(MailLetterEntity(TimeUtil.newId("ml"), npc.id, npc.name, "letter", "${npc.name} 的小紙條", w.text, TimeUtil.nowIso(), false, "", TimeUtil.nowIso()))
+                db.mailLetterDao().upsert(MailLetterEntity(TimeUtil.newId("ml"), npc.id, npc.name, "letter", noteTitle(npc.name), w.text, TimeUtil.nowIso(), false, "", TimeUtil.nowIso()))
                 db.recordDao().upsert(RecordEntity("why_" + w.text.hashCode(), "why", body = w.why, tag = w.topic, at = TimeUtil.nowIso())); museSaid(w)
                 db.mailNpcDao().upsert(npc.copy(lastLetterDate = today, updatedAt = TimeUtil.nowIso())); n++; continue
             }
             val said = letters.filter { it.npcId == npc.id }.takeLast(npc.pool.size / 2).map { it.body }.toSet()
             db.mailLetterDao().upsert(
                 MailLetterEntity(
-                    TimeUtil.newId("ml"), npc.id, npc.name, "letter", "${npc.name} 的小紙條",
+                    TimeUtil.newId("ml"), npc.id, npc.name, "letter", noteTitle(npc.name),
                     npc.pool.filter { it !in said }.ifEmpty { npc.pool }.random(random), TimeUtil.nowIso(), false, "", TimeUtil.nowIso(),
                 ),
             )
@@ -805,3 +805,6 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
 
     private fun fmtMult(m: Double): String = if (m % 1.0 == 0.0) m.toInt().toString() else "%.1f".format(m)
 }
+
+/** 英文字母後面才空一格 */
+fun noteTitle(n: String): String = n + (if (n.last().code < 0x250) " " else "") + "的小紙條"

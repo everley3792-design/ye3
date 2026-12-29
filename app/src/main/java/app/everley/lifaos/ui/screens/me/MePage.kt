@@ -172,7 +172,7 @@ fun MePage(scope: AppScope, tabs: @Composable () -> Unit) {
                 }
                 if (ident.id != who.app.id || ident.id != who.tea.id) Row(Modifier.fillMaxWidth().offset(y = (-28).dp).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (ident.id != who.app.id) NookButton("平常也用${ident.name}", { SoundFx.play(Cue.GLOW); vm.exec { become(ident.id, tea = false) }; LifaMessenger.banner("之後 App 叫你${ident.name}", "身份", "leaf") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "home", small = true)
-                    if (ident.id != who.tea.id) NookButton("茶話用${ident.name}", { SoundFx.play(Cue.GLOW); vm.exec { become(ident.id, tea = true) }; LifaMessenger.banner("在茶話裡，霖蘅會叫你${ident.call.ifBlank { ident.name }}", "身份", "teacup") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "teacup", small = true)
+                    if (ident.id != who.tea.id) NookButton("茶話用 ${ident.name}", { SoundFx.play(Cue.GLOW); vm.exec { become(ident.id, tea = true) }; LifaMessenger.banner("在茶話裡，霖蘅會叫你${ident.call.ifBlank { ident.name }}", "身份", "teacup") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "teacup", small = true)
                 }
                 Row(Modifier.fillMaxWidth().offset(y = (-24).dp).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("名字與介紹", { names = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "edit", small = true)
@@ -330,7 +330,7 @@ fun VoicePick(vm: LifaViewModel, i: Ident) {
     LifaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             app.everley.lifaos.ui.screens.tea.FaceDot(app.everley.lifaos.ui.screens.tea.faceOf(i), 36.dp)
-            Text("${i.name}的聲音", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(start = 10.dp).weight(1f))
+            Text("${i.name} 的聲音", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(start = 10.dp).weight(1f))
             Text("點一下就會說話", style = MaterialTheme.typography.labelSmall, color = p.ink3)
         }
         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

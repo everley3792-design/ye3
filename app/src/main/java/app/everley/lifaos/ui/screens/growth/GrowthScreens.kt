@@ -326,10 +326,11 @@ fun TitlesScreen(scope: AppScope) {
             item { AddHeader("$label ${list.count { !it.locked }}/${list.size}", { newKind = kind; creating = true }) }
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    list.forEach { t ->
-                        if (t.locked) PillToggle("？？？", false, { LifaMessenger.banner(t.hint.ifBlank { "繼續冒險就會解鎖" }, "稱號", "lock") }, icon = "lock")
-                        else PillToggle(t.text, t.id == selected, { vm.exec { selectTitlePart(kind, t.id) } }, icon = t.icon, accent = p.star)
+                    val shut = list.filter { it.locked }
+                    list.filter { !it.locked }.forEach { t ->
+                        PillToggle(t.text, t.id == selected, { vm.exec { selectTitlePart(kind, t.id) } }, icon = t.icon, accent = p.star)
                     }
+                    if (shut.isNotEmpty()) { var tip by remember { mutableStateOf(0) }; PillToggle("還有 ${shut.size} 個鎖著", false, { LifaMessenger.banner(shut[tip % shut.size].hint.ifBlank { "繼續冒險就會解鎖" }, "下一個稱號", "lock"); tip++ }, icon = "lock") }
                 }
             }
         }

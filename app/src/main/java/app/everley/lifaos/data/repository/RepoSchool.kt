@@ -28,7 +28,7 @@ object Homework {
     /** 這學期自己有選的課的作業 */
     fun school(d: LocalDate, me: RecordEntity, hs: List<RecordEntity>, works: List<RecordEntity>): List<Item> {
         if (!Ac.joined(me)) return emptyList(); Ac.sync(me); val term = Campus.school(d); if (!term.en.startsWith("Spring")) return emptyList(); val by = hs.associateBy { it.id }; val got = works.map { it.refId }.toSet()
-        return (School.CORE + Campus.elective.toList()).filter { me.d("wd_$it") != "1" }.flatMap { c -> School.extra(c).tasks }.map { t -> val h = by[key(t.id)]; Item(t.id, t.course, t.zh, t.en, due(t, term, h), t.icon, Campus.color(t.course), "academy/hw-${t.id}", t.id in got || h?.d("done") == "1", h?.d("ext")?.toIntOrNull() ?: 0, t) }.sortedBy { it.due }
+        return (School.CORE + Campus.elective.toList()).filter { me.d("wd_$it") != "1" }.flatMap { c -> School.extra(c).tasks }.map { t -> val h = by[key(t.id)]; Item(t.id, t.course, t.zh, t.en, due(t, term, h), Campus.icon(t.course), Campus.color(t.course), "academy/hw-${t.id}", t.id in got || h?.d("done") == "1", h?.d("ext")?.toIntOrNull() ?: 0, t) }.sortedBy { it.due }
     }
 }
 

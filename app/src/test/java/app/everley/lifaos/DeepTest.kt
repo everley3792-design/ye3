@@ -33,8 +33,12 @@ class DeepTest {
         val more = listOf("academy/course", "academy/work", "academy/exam", "academy/life", "academy/library", "academy/lab", "academy/hall", "academy/keep", "academy/transcript", "academy/syllabus", "academy/daybook", "academy/videos", "academy/ged", "academy/week", "academy/mine", "academy/stuck", "academy/review", "academy/clubs", "academy/miss", "academy/enroll", "academy/oral-eng11", "academy/paper-bio", "academy/wq-alg2-1", "academy/lesson-guowen-1", "academy/class-x-bio",
             "atelier/case", "atelier/make", "atelier/office", "atelier/sell", "atelier/launch", "atelier/shop", "atelier/plan", "atelier/job:tb1", "atelier/book", "tea/ours", "tea/ours/duo", "tea/ours/month", "tea/ours/memory", "tea/map", "tea/set", "settings/try", "settings/trash", "settings?sub=genesis", "almanac/2027-10-27", "today/page", "kit/eye")
         (app.everley.lifaos.ui.navigation.AppRegistry.apps.map { it.id } + more).forEach { a ->
-            val n = p.errors.size; p.go(a, 1100); var k = 0; while (p.has("收下") && k++ < 3) p.tap("收下", 500); repeat(9) { p.swipe(200f, 1700f, 200f, 420f, 90) }; p.pass(250); if (p.errors.size > n) { println("!! $a ${p.errors.last().take(500)}"); p.shot(a.replace('/', '_').replace(':', '_').replace('?', '_')) }
+            val n = p.errors.size; p.go(a, 1100); var k = 0; while (p.has("收下") && k++ < 3) p.tap("收下", 500); val nm = a.replace(Regex("[/:?=]"), "_"); p.shot("${nm}_1"); repeat(9) { i -> p.swipe(200f, 1700f, 200f, 420f, 90); if (i == 0) { p.pass(400); p.shot("${nm}_2") } }; p.pass(400); p.shot("${nm}_3"); if (p.errors.size > n) { println("!! $a ${p.errors.last().take(500)}"); p.shot(a.replace('/', '_').replace(':', '_').replace('?', '_')) }
         }
+        // 夜晚的配色再看一輪主要的頁
+        runBlocking { c.prefs.setTheme(app.everley.lifaos.data.preferences.ThemeMode.TWILIGHT) }
+        listOf("home", "today", "academy", "academy/hall", "academy/keep", "academy/course", "atelier", "guild", "bounty", "expedition", "affirm", "weather", "books", "shop", "tea", "tea/map", "calendar", "witch", "lists", "almanac").forEach { p.go(it, 1100); p.shot("n_" + it.replace('/', '_')) }
+        p.go("guild", 900); p.tap("更多", 700); p.shot("n_guild_more"); p.go("affirm", 900); p.tap("更多 ", 700); p.shot("n_affirm_more")
         println("→ 頁 ${app.everley.lifaos.ui.navigation.AppRegistry.apps.size + more.size} errors ${p.errors.size}")
     }
 }

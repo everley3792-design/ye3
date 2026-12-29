@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -95,7 +96,7 @@ fun ExpeditionScreen(scope: AppScope) {
                 val ready = run != null && (run.state == RunState.READY || now >= end)
                 LifaCard(padding = PaddingValues(0.dp)) {
                     Row(Modifier.fillMaxWidth().background(if (ready) p.leaf else p.mix(c, if (p.isDark) 0.5f else 0.75f)).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val ink = if (p.isDark) p.ink else Color(0xFF3B3560)
+                        val head = if (ready) p.leaf else p.mix(c, if (p.isDark) 0.5f else 0.75f); val ink = if (head.luminance() < 0.34f) Color(0xFFFFFDF4) else Color(0xFF3B3022)
                         LifaIcon("compass", null, size = 26.dp, tint = ink)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
