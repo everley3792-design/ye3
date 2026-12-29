@@ -96,3 +96,8 @@ Local build: install a JDK and the Android SDK platform 37.0, then run `tools/bu
 - Project weeks map to the selected working weekdays; suggested voluntary practice dates prioritize non-rest days. School, calendar and Almanac views use the same mode and actual calendar events.
 - A generic optional profile importer can set a requested schedule once, while preserving explicit user selections; personal JSON remains excluded from the public repository. Sleep blocks now include both date portions of the 8.5-hour planned sleep interval.
 - Preserved synthetic direct test harnesses under scripts/smoke and a reproducible scripts/test-compiled.sh runner. 1254 direct checks passed, including 281 full-year activity and calendar checks, plus 77 registry route checks. Real device/instrumented end-to-end coverage remains pending.
+
+### 26.11.0 — tactile rune casting
+- Fixed-step 240 Hz stone simulation, soft wall impacts, roll and flip damping, deterministic collisions, bounded settle state and explicit retry if unsettled. Display only the simulated faces rather than inventing results.
+- Optional device shake, accessible button and swipe inputs, reduced-motion immediate simulation, and the bag draw reveals the stone face; in-plane reversal no longer means a blank face.
+- Compiled successfully. New direct physics checks: 100 seeds, 100 settled, 428/900 face up, 4102 checks including frame-rate independence and finite terminal behavior. These are simulation tests, not physical/device UI verification.

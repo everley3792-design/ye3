@@ -134,17 +134,17 @@ internal fun RuneBag(vm: LifaViewModel) {
 
 @Composable
 private fun Feel(vm: LifaViewModel) {
-    val p = LifaTheme.colors; val ctx = LocalContext.current; var round by remember { mutableIntStateOf(0) }; val st = remember(round) { WitchBook.RUNES.shuffled(Random(System.nanoTime())).map { r -> val a = Random.nextFloat() * 6.28f; val q = sqrt(Random.nextFloat()) * .34f; Stone(r, .5f + cos(a) * q, .56f + sin(a) * q * .8f, .07f).apply { f = if (Random.nextInt(3) == 0) PI.toFloat() else 0f } } }
+    val p = LifaTheme.colors; val ctx = LocalContext.current; val motionEnabled=LifaTheme.motion.enabled; var round by remember { mutableIntStateOf(0) }; val st = remember(round) { WitchBook.RUNES.shuffled(Random(System.nanoTime())).map { r -> val a = Random.nextFloat() * 6.28f; val q = sqrt(Random.nextFloat()) * .34f; Stone(r, .5f + cos(a) * q, .56f + sin(a) * q * .8f, .07f).apply { f = if (Random.nextInt(3) == 0) PI.toFloat() else 0f } } }
     var finger by remember { mutableStateOf<Offset?>(null) }; var held by remember(round) { mutableStateOf<Stone?>(null) }; var got by remember(round) { mutableStateOf<Stone?>(null) }; var tick by remember { mutableIntStateOf(0) }; val rise = remember(round) { Animatable(0f) }
-    LaunchedEffect(round, finger != null, got != null) { if (finger == null || got != null) return@LaunchedEffect; while (finger != null && got == null) withFrameNanos { finger?.let { o -> val n = st.minByOrNull { (it.x - o.x) * (it.x - o.x) + (it.y - o.y) * (it.y - o.y) }; if (n != null && n !== held && hypot(n.x - o.x, n.y - o.y) < .11f) { held = n; Haptics.tick(ctx) }
+    LaunchedEffect(round, finger != null, got != null,motionEnabled) { if (!motionEnabled || finger == null || got != null) return@LaunchedEffect; while (finger != null && got == null) withFrameNanos { finger?.let { o -> val n = st.minByOrNull { (it.x - o.x) * (it.x - o.x) + (it.y - o.y) * (it.y - o.y) }; if (n != null && n !== held && hypot(n.x - o.x, n.y - o.y) < .11f) { held = n; Haptics.tick(ctx) }
             // 手指把旁邊的撥開，手上這顆跟著手
             st.forEach { s -> val dx = s.x - o.x; val dy = s.y - o.y; val q = hypot(dx, dy).coerceAtLeast(.001f); if (s === held) { s.x += (o.x - s.x) * .22f; s.y += (o.y - s.y) * .22f } else if (q < .12f) { s.x += dx / q * (.12f - q) * .3f; s.y += dy / q * (.12f - q) * .3f; s.a += .05f } } }
         for (i in st.indices) for (j in i + 1 until st.size) { val a = st[i]; val b = st[j]; val dx = b.x - a.x; val dy = b.y - a.y; val q = hypot(dx, dy).coerceAtLeast(.001f); if (q < .105f) { val o = (.105f - q) / q * .2f; a.x -= dx * o; a.y -= dy * o; b.x += dx * o; b.y += dy * o } }
         st.forEach { s -> val dx = s.x - .5f; val dy = (s.y - .58f) / .84f; val q = hypot(dx, dy); if (q > .38f && !(s === held && finger != null)) { s.x -= dx * (1 - .38f / q) * .3f; s.y -= dy * (1 - .38f / q) * .3f } }; tick++ } }
-    fun draw() { val h = held ?: return; got = h; finger = null; SoundFx.play(Cue.DROP); Haptics.stamp(ctx) }
-    LaunchedEffect(got) { if (got != null) rise.animateTo(1f, spring(.6f, 180f)) }
+    fun draw() { if(got!=null)return;val h = held ?: return; h.f=0f;got = h; finger = null; SoundFx.play(Cue.DROP); Haptics.stamp(ctx) }
+    LaunchedEffect(got) { if (got != null) { if(motionEnabled)rise.animateTo(1f, spring(.6f, 180f)) else rise.snapTo(1f) } }
     LifaCard(accent = p.ice) {
-        Canvas(Modifier.fillMaxWidth().aspectRatio(1.1f).clip(RoundedCornerShape(28.dp)).semantics { contentDescription = "布袋，手指伸進去摸" }.pointerInput(round) { detectDragGestures(onDragStart = { o -> if (got == null) finger = Offset(o.x / size.width, o.y / size.width) }, onDragEnd = { if ((finger?.y ?: 1f) < .16f && held != null) draw(); finger = null }, onDragCancel = { finger = null }) { c, _ -> c.consume(); if (got == null) { finger = Offset(c.position.x / size.width, c.position.y / size.width); if (finger!!.y < .06f && held != null) draw() } } }) {
+        Canvas(Modifier.fillMaxWidth().aspectRatio(1.1f).clip(RoundedCornerShape(28.dp)).semantics { contentDescription = "布袋，手指伸進去摸" }.pointerInput(round,motionEnabled) { detectDragGestures(onDragStart = { o -> if (got == null) {finger = Offset(o.x / size.width, o.y / size.width); if(!motionEnabled)held=st.minByOrNull{s->hypot(s.x-finger!!.x,s.y-finger!!.y)}} }, onDragEnd = { if ((finger?.y ?: 1f) < .16f && held != null) draw(); finger = null }, onDragCancel = { finger = null }) { c, _ -> c.consume(); if (got == null) { finger = Offset(c.position.x / size.width, c.position.y / size.width); if (finger!!.y < .06f && held != null) draw() } } }) {
             tick; val w = size.width; drawRect(Brush.verticalGradient(listOf(Color(0xFF6B58C9), Color(0xFF3E3478)))); drawOval(Color(0xFF241D4A), Offset(w * .06f, w * .1f), Size(w * .88f, w * .86f)); drawOval(Color(0xFF332B60), Offset(w * .1f, w * .16f), Size(w * .8f, w * .76f))
             st.forEach { s -> if (s !== got) { val near = finger?.let { hypot(s.x - it.x, s.y - it.y) } ?: 1f; stone(s, Offset(s.x * w, s.y * w), w * s.s, dark = if (s === held) .15f else (.62f + near * .4f).coerceAtMost(.95f), blank = true) } }
             repeat(9) { i -> val x = w * (.06f + i * .11f); drawPath(Path().apply { moveTo(x, 0f); cubicTo(x + w * .02f, w * .05f, x + w * .04f, w * .08f, x + w * .055f, w * .1f) }, Color(0x55A596F5), style = Stroke(5f)) }
@@ -153,7 +153,7 @@ private fun Feel(vm: LifaViewModel) {
         Text(if (got != null) "" else if (held == null) "手指伸進去，慢慢摸" else "這一顆？往上拉出袋口，或按下面", style = MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
         if (got == null) NookButton(if (held == null) "隨手抽一顆" else "就這一顆", { if (held == null) held = st.randomOrNull(); draw() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.INDIGO) else NookButton("放回去", { round++ }, Modifier.fillMaxWidth().padding(top = 4.dp), kind = ButtonKind.GHOST, icon = "refresh")
     }
-    got?.let { s -> val down = !s.up && s.r.down.isNotBlank(); RuneLine(s.r, down, ""); KeepCard(vm, "rune", "盧恩：${s.r.word}", if (down) s.r.down else s.r.up, HutBook.runeTask(s.r)) { round++ } }
+    got?.let { s -> val down = cos(s.a)<-.35f && s.r.down.isNotBlank(); RuneLine(s.r, down, ""); KeepCard(vm, "rune", "盧恩：${s.r.word}", if (down) s.r.down else s.r.up, HutBook.runeTask(s.r)) { round++ } }
 }
 private fun lerp1(a: Float, b: Float, t: Float) = a + (b - a) * t
 
@@ -162,29 +162,62 @@ private fun RuneLine(r: WitchBook.Rune, down: Boolean, where: String) { val p = 
 
 /** 撒石頭：九顆一起丟出去，會彈、會翻面、會互相撞。停下來之後，只讀字朝上的，離你近的是現在，遠的是之後。 */
 @Composable
-private fun Cast(vm: LifaViewModel) {
-    val p = LifaTheme.colors; val ctx = LocalContext.current; var round by remember { mutableIntStateOf(0) }; var tick by remember { mutableIntStateOf(0) }; val st = remember { mutableStateListOf<Stone>() }; var rest by remember { mutableStateOf(false) }; var live by remember { mutableStateOf(false) }
-    fun toss(px: Float, py: Float) { val r = Random(System.nanoTime()); st.clear(); WitchBook.RUNES.shuffled(r).take(9).forEach { x -> st += Stone(x, .5f + (r.nextFloat() - .5f) * .16f, 1.02f, .062f).apply { z = .12f + r.nextFloat() * .18f; vx = px * .5f + (r.nextFloat() - .5f) * 1.1f; vy = -(.75f + r.nextFloat() * .75f) * py; vz = .9f + r.nextFloat() * .8f; vf = (r.nextFloat() - .5f) * 26f; va = (r.nextFloat() - .5f) * 9f; f = r.nextFloat() * 6.28f } }; rest = false; live = true; round++; SoundFx.play(Cue.SHUFFLE) }
-    rememberTilt(onShake = { if (!live) toss(0f, 1f) })
-    LaunchedEffect(round) { if (round == 0) return@LaunchedEffect; var last = 0L; var calm = 0; var heard = 0L; var go = true
-        while (go) withFrameNanos { t -> val dt = if (last == 0L) 0f else ((t - last) / 1e9f).coerceAtMost(.022f); last = t
-            repeat(2) { val h = dt / 2; st.forEach { s -> if (s.z > 0f || s.vz > 0f) { s.vz -= 5.2f * h; s.z += s.vz * h; if (s.z <= 0f) { s.z = 0f; val hit = -s.vz; if (hit > .34f) { s.vz = hit * .42f; s.vf = s.vf * .6f + (Random.nextFloat() - .5f) * hit * 9f; s.vx *= .74f; s.vy *= .74f; if (t - heard > 45_000_000) { heard = t; SoundFx.play(Cue.DROP); Haptics.tick(ctx) } } else s.vz = 0f } }
-                else { val k = (1 - 4.6f * h).coerceAtLeast(0f); s.vx *= k; s.vy *= k; s.va *= k
-                    // 躺回比較近的那一面
-                    val n = Math.round(s.f / PI.toFloat()) * PI.toFloat(); s.vf += (n - s.f) * 190f * h; s.vf *= (1 - 13f * h).coerceAtLeast(0f) }
-                s.x += s.vx * h; s.y += s.vy * h; s.f += s.vf * h; s.a += s.va * h; if (s.x < .08f) { s.x = .08f; s.vx = abs(s.vx) * .5f }; if (s.x > .92f) { s.x = .92f; s.vx = -abs(s.vx) * .5f }; if (s.y < .1f) { s.y = .1f; s.vy = abs(s.vy) * .5f }; if (s.y > .93f && s.vy > 0) { s.y = .93f; s.vy = -s.vy * .4f } }
-                for (i in st.indices) for (j in i + 1 until st.size) { val a = st[i]; val b = st[j]; if (abs(a.z - b.z) > .07f) continue; val dx = b.x - a.x; val dy = b.y - a.y; val q = hypot(dx, dy).coerceAtLeast(.001f); if (q < .135f) { val nx = dx / q; val ny = dy / q; val o = (.135f - q) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; val rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0) { val im = -rv * .72f; a.vx -= nx * im; a.vy -= ny * im; b.vx += nx * im; b.vy += ny * im; a.va -= im * 3; b.va += im * 3; if (im > .22f && t - heard > 60_000_000) { heard = t; SoundFx.play(Cue.POP) } } } } }
-            calm = if (st.all { it.still }) calm + 1 else 0; if (calm > 14) { live = false; rest = true; go = false; Haptics.stamp(ctx) }; tick++ } }
-    LifaCard(accent = p.sakura) {
-        Canvas(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(28.dp)).semantics { contentDescription = "布，往上滑把石頭撒出去" }.pointerInput(Unit) { var v = Offset.Zero; detectDragGestures(onDragStart = { v = Offset.Zero }, onDragEnd = { if (!live && v.y < -8f) toss((v.x / 60f).coerceIn(-1f, 1f), (-v.y / 34f).coerceIn(.7f, 1.35f)) }) { c, o -> c.consume(); v = v * .7f + o * .3f } }) {
-            tick; val w = size.width; drawRect(Color(0xFF7C4B63)); drawRoundRect(Color(0xFF945D78), Offset(w * .03f, w * .03f), Size(w * .94f, w * .94f), CornerRadius(40f)); drawRoundRect(Color(0xFFE4C58A), Offset(w * .055f, w * .055f), Size(w * .89f, w * .89f), CornerRadius(34f), style = Stroke(4f)); drawCircle(Color(0x33FFE3A8), w * .3f, Offset(w / 2, w * .5f), style = Stroke(3f)); drawCircle(Color(0x33FFE3A8), w * .15f, Offset(w / 2, w * .5f), style = Stroke(3f))
-            st.sortedBy { it.y + it.z }.forEach { s -> stone(s, Offset(s.x * w, s.y * w), w * s.s) }
-        }
-        Text(if (live) "……" else if (!rest) "往上一滑，把石頭撒出去。搖手機也可以" else "字朝上的有 ${st.count { it.up }} 顆", style = MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)); if (!live) NookButton(if (rest) "收起來再撒一次" else "幫我撒", { toss((Random.nextFloat() - .5f) * .6f, 1f) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = if (rest) ButtonKind.GHOST else ButtonKind.INDIGO)
+private fun Cast(vm:LifaViewModel){
+    val p=LifaTheme.colors;val ctx=LocalContext.current;val motionEnabled=LifaTheme.motion.enabled
+    var round by remember{mutableIntStateOf(0)};var tick by remember{mutableIntStateOf(0)}
+    val st=remember{mutableStateListOf<Stone>()};var rest by remember{mutableStateOf(false)};var live by remember{mutableStateOf(false)}
+    var timedOut by remember{mutableStateOf(false)};var shake by rememberSaveable{mutableStateOf(false)}
+    var engine by remember{mutableStateOf<app.everley.lifaos.physics.RuneCastMotion?>(null)}
+    fun sync(m:app.everley.lifaos.physics.RuneCastMotion){
+        m.stones.forEachIndexed{i,q->st.getOrNull(i)?.let{s->s.x=q.x.toFloat();s.y=q.y.toFloat();s.z=q.z.toFloat();s.f=q.flip.toFloat();s.a=q.angle.toFloat()}}
+        tick++
     }
-    if (rest) { val l = st.filter { it.up }.sortedByDescending { it.y }.take(3); if (l.isEmpty()) LifaCard { Text("全部朝下。今天先不用回答，喝口水。", style = MaterialTheme.typography.titleMedium, color = p.ink) }
-        l.forEach { s -> val turn = cos(s.a) < -.35f; val down = turn && s.r.down.isNotBlank(); RuneLine(s.r, down, if (s.y > .62f) "離你最近：現在" else if (s.y > .38f) "中間：正在變的" else "最遠：之後") }
-        if (l.isNotEmpty()) KeepCard(vm, "rune", "撒石頭：" + l.joinToString("、") { it.r.word }, l.joinToString("\n") { s -> if (cos(s.a) < -.35f && s.r.down.isNotBlank()) s.r.down else s.r.up }, HutBook.runeTask(l.first().r)) { rest = false; st.clear(); tick++ } }
+    fun finish(m:app.everley.lifaos.physics.RuneCastMotion){
+        live=false;rest=m.settled;timedOut=m.expired&&!m.settled
+        if(rest)Haptics.stamp(ctx)
+    }
+    fun toss(px:Float,py:Float){
+        if(live)return
+        val seed=System.nanoTime();val r=Random(seed);val m=app.everley.lifaos.physics.RuneCastMotion(seed,9,px.toDouble(),py.toDouble());engine=m
+        st.clear();WitchBook.RUNES.shuffled(r).take(9).forEach{x->st+=Stone(x,.5f,.8f,.062f)}
+        rest=false;timedOut=false;live=true;round++;SoundFx.play(Cue.SHUFFLE);sync(m)
+        if(!motionEnabled){repeat(45){if(!m.settled&&!m.expired)m.advance(.24)};sync(m);finish(m)}
+    }
+    rememberTilt(on=motionEnabled&&shake,onShake={if(!live&&shake)toss(0f,1f)})
+    LaunchedEffect(round,motionEnabled){
+        val m=engine?:return@LaunchedEffect;if(!live)return@LaunchedEffect
+        if(!motionEnabled){repeat(45){if(!m.settled&&!m.expired)m.advance(.24)};sync(m);finish(m);return@LaunchedEffect}
+        var last=0L;var heard=0L;var before=m.impacts
+        while(!m.settled&&!m.expired)withFrameNanos{t->
+            val dt=if(last==0L)0.0 else ((t-last)/1e9).coerceIn(0.0,.08);last=t;m.advance(dt);sync(m)
+            if(m.impacts>before&&t-heard>70_000_000){SoundFx.play(Cue.DROP);Haptics.tick(ctx);heard=t};before=m.impacts
+        }
+        finish(m)
+    }
+    LifaCard(accent=p.sakura){
+        ToggleRow("搖手機撒石頭",shake,{shake=it},subtitle="也可以用手指向上滑，或按下方按鈕。",icon="sliders")
+        Canvas(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(28.dp)).semantics{contentDescription="盧恩石布桌；可向上滑或使用按鈕"}.pointerInput(motionEnabled){
+            var v=Offset.Zero;detectDragGestures(onDragStart={v=Offset.Zero},onDragEnd={if(!live&&v.y< -8f)toss((v.x/60f).coerceIn(-1f,1f),(-v.y/34f).coerceIn(.7f,1.35f))}){c,o->c.consume();v=v*.7f+o*.3f}
+        }){
+            tick;val w=size.width
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF523D54),Color(0xFF79516B))))
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF976A81),Color(0xFF744E67))),Offset(w*.03f,w*.03f),Size(w*.94f,w*.94f),CornerRadius(40f))
+            drawRoundRect(Color(0xFFE4C58A),Offset(w*.055f,w*.055f),Size(w*.89f,w*.89f),CornerRadius(34f),style=Stroke(3f))
+            drawCircle(Color(0x50FFE3A8),w*.3f,Offset(w/2,w*.5f),style=Stroke(2f))
+            drawCircle(Color(0x33FFE3A8),w*.15f,Offset(w/2,w*.5f),style=Stroke(2f))
+            repeat(8){i->val a=i*PI.toFloat()/4;val c=Offset(w*.5f+cos(a)*w*.36f,w*.5f+sin(a)*w*.36f);drawCircle(Color(0x60FFE3A8),w*.008f,c)}
+            st.sortedBy{it.y+it.z}.forEach{s->stone(s,Offset(s.x*w,s.y*w),w*s.s)}
+        }
+        Text(when{live->"等石頭落穩";timedOut->"石頭沒有穩定落下，可以重撒";rest->"看看字朝上的石頭";else->"輕輕向上滑，或直接撒一把"},style=MaterialTheme.typography.titleMedium,color=p.ink,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(top=10.dp))
+        if(!live)NookButton(if(rest||timedOut)"再撒一次" else "撒一把",{toss((Random.nextFloat()-.5f)*.6f,1f)},Modifier.fillMaxWidth().padding(top=8.dp),kind=if(rest)ButtonKind.SOFT else ButtonKind.INDIGO)
+        Hint("落點與翻面來自物理模擬。可以用符號做反思，不用把它當作預測。",Modifier.padding(top=7.dp))
+    }
+    if(rest){
+        val l=st.filter{it.up}.sortedByDescending{it.y}.take(3)
+        if(l.isEmpty())LifaCard{Text("這次沒有字朝上的石頭，可以保留空白或重撒。",style=MaterialTheme.typography.titleMedium,color=p.ink)}
+        l.forEach{s->val down=cos(s.a)<-.35f&&s.r.down.isNotBlank();RuneLine(s.r,down,if(s.y>.62f)"靠近自己：觀察" else if(s.y>.38f)"中央：可能的視角" else "遠處：想探索的方向")}
+        if(l.isNotEmpty())KeepCard(vm,"rune","撒石頭："+l.joinToString("、"){it.r.word},l.joinToString("\n"){s->if(cos(s.a)<-.35f&&s.r.down.isNotBlank())s.r.down else s.r.up},HutBook.runeTask(l.first().r)){rest=false;st.clear();tick++}
+    }
 }
 
 // ───────────────────────────── 安全線 ─────────────────────────────
