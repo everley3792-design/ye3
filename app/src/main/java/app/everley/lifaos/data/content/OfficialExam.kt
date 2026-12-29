@@ -20,8 +20,8 @@ object OfficialExam {
             Topic("數與式、方程、絕對值",ids("math",1,2,3,4,5,6,7,9,25)),
             Topic("直線與圓、函數及區間",ids("math",10,11,26)),
             Topic("指數、對數、數列",ids("math",12,13,23)),
-            Topic("排列組合、機率、統計",ids("math",14,15,21)),
-            Topic("三角、週期、平面向量與空間座標",ids("math",8,16,17,18,19,22))
+            Topic("排列組合、機率、統計",ids("math",14,15,21,29,30)),
+            Topic("三角、週期、平面向量與空間座標",ids("math",8,16,17,18,19,22,27,28))
         )),
         Subject("english","英文",listOf(Section("vocab","20 題字彙：答對幾題",20,3.0),Section("mixed","20 題綜合：答對幾題",20,2.0)),listOf(
             Topic("語彙與搭配詞",ids("speak",1,9,10)+ids("eng11plus",1,2)),
@@ -29,7 +29,7 @@ object OfficialExam {
             Topic("進階英文另修：真實交流、IELTS、TOEFL",ids("eng11plus",1,2,3,4))
         )),
         Subject("science","自然",listOf(Section("mc","40 題選擇：答對幾題",40,2.5)),listOf(
-            Topic("物理（力、運動、能量、光電波）",ids("science",1,2,3,4,15,20,21)),
+            Topic("物理（力、運動、能量、光電波）",ids("science",1,2,3,4,15,20,21,28,29,30)),
             Topic("化學（粒子、化學鍵、莫耳、溶液與反應）",ids("science",5,6,7,8,16,25,26,27)),
             Topic("生物（細胞、遺傳、演化、生理與生態）",ids("science",9,10,11)),
             Topic("生活科技（製圖、材料、結構、機構、電路）",ids("science",17,18,19,22,23,24))

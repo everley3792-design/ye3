@@ -143,7 +143,7 @@ fun ShopScreen(scope: AppScope) {
     val room = if (budget.limit < 0) Int.MAX_VALUE else (budget.limit - used).coerceAtLeast(0)
     fun willCool(x: ShopItemEntity) = x.realMoneyTwd > 0 && (x.needsCooling || coolAll)
     fun inVault(x: ShopItemEntity) = vault.any { v -> v.itemId == x.id && v.status == VaultStatus.COOLING }
-    fun ready(x: ShopItemEntity) = x.enabled && player.bells >= x.costBells && player.starSeals >= x.costSeals && (x.requiresDepositTwd <= 0 || ledger.total >= x.requiresDepositTwd) && x.realMoneyTwd <= room && !inVault(x)
+    fun ready(x: ShopItemEntity) = x.enabled && player.bells >= x.costBells && player.starSeals >= x.costSeals && (x.requiresDepositTwd <= 0 || ledger.total >= x.requiresDepositTwd) && x.realMoneyTwd <= room && (x.realMoneyTwd <= 0 || ledger.available >= x.realMoneyTwd) && !inVault(x)
     fun buy(x: ShopItemEntity, at: Offset) {
         if (ready(x) && MotionFlag.on) flies = flies + Fly(artOf(x), at)
         vm.buy(x)
@@ -351,7 +351,7 @@ private fun ItemSheet(
                     if (limit > 0) Box(Modifier.padding(top = 8.dp)) {
                         LifaProgressBar((used + x.realMoneyTwd).toFloat() / limit, color = p.mix(p.wood, 0.45f), height = 12.dp); LifaProgressBar(used.toFloat() / limit, color = p.leaf, height = 12.dp)
                     }
-                    if (cool) Hint("會先放進冷靜箱 ${x.coolingHours} 小時。明天還想要，就是真的想要。", Modifier.padding(top = 6.dp))
+                    if (cool) Hint("暫存 ${x.coolingHours} 小時，屆時再檢查預算和想不想買。", Modifier.padding(top = 6.dp))
                 }
             }
             if (x.requiresDepositTwd > 0) {

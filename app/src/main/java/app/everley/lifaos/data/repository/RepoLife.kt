@@ -20,14 +20,14 @@ import kotlin.math.roundToInt
 /** 每週獎勵額度。limit = -1 代表不限制；0 代表這週只有免費獎勵。 */
 data class RewardBudget(val limit: Int = 500, val income30: Long = 0, val byIncome: Boolean = false) {
     val freeOnly: Boolean get() = limit == 0
-    fun over(used: Int, cost: Int = 0): Boolean = limit >= 0 && (limit == 0 || used >= limit || used > 0 && used + cost > limit)
+    fun over(used: Int, cost: Int = 0): Boolean = limit >= 0 && (if (cost <= 0) used.coerceAtLeast(0) >= limit else used.coerceAtLeast(0).toLong() + cost.toLong() > limit.toLong())
     fun near(used: Int, ratio: Double): Boolean = limit in 1..Int.MAX_VALUE && used >= limit * ratio
 }
 
 object MoneyMath {
     private val SKIP = setOf("校正", "期初餘額", "轉帳")
 
-    fun income30(txs: List<TransactionEntity>, today: LocalDate = TimeUtil.today()): Long = txs.filter { it.type == TxType.INCOME && it.scope != "home" && it.category !in SKIP }.filter { t -> TimeUtil.dateOf(t.at)?.let { !it.isBefore(today.minusDays(29)) } == true }.sumOf { it.amount }
+    fun income30(txs: List<TransactionEntity>, today: LocalDate = TimeUtil.today()): Long = txs.filter { it.type == TxType.INCOME && it.scope != "home" && it.category !in SKIP }.filter { t -> TimeUtil.dateOf(t.at)?.let { !it.isBefore(today.minusDays(29)) && !it.isAfter(today) } == true }.sumOf { it.amount }
 
     fun budget(r: GameRulesEntity, txs: List<TransactionEntity>): RewardBudget {
         val inc = income30(txs)

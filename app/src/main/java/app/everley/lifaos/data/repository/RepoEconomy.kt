@@ -80,7 +80,7 @@ suspend fun LifaRepository.transfer(fromId: String, toId: String, amount: Long, 
  * 兌換流程：鈴錢 → 星輝印章 → 存款門檻 → 記帳本可用餘額 → 冷靜鎖判斷 → 兌換。
  * 台幣獎勵在「商品要求、手動冷靜鎖、躁期導流、本週支出接近預算」任一成立時，先進 24 小時冷靜箱。
  */
-/** 這週的獎勵額度夠不夠再兌換 cost 元。單一大獎比額度還大時，只要這週還沒兌換別的就可以。 */
+/** 檢查本週可兌換的實際金額；單項超過上限也不再例外。 */
 internal suspend fun LifaRepository.rewardOver(cost: Int, r: GameRulesEntity): Boolean {
     return MoneyMath.budget(r, db.transactionDao().getAll()).over(rewardWeekTwd(), cost)
 }
@@ -102,6 +102,8 @@ suspend fun LifaRepository.buyItem(itemId: String): BuyOutcome = db.withTransact
         return@withTransaction BuyOutcome.LedgerShort(item.realMoneyTwd.toLong(), led.available)
     }
     if (item.realMoneyTwd > 0) {
+        val cap=rewardBudget().limit
+        if(cap>=0&&item.realMoneyTwd>cap)return@withTransaction BuyOutcome.AboveWeeklyCap(cap,item.realMoneyTwd)
         val reason = when {
             // 額度用完的優先：不管品項本身要不要冷靜，都等到下週一
             rewardOver(item.realMoneyTwd, r) -> "budget"
@@ -151,6 +153,8 @@ suspend fun LifaRepository.redeemVault(vaultId: String): BuyOutcome = db.withTra
     if (p.starSeals < v.costSeals) return@withTransaction BuyOutcome.NeedSeals(v.costSeals - p.starSeals)
     val led = ledgerNow()
     if (v.realMoneyTwd > 0 && led.available < v.realMoneyTwd) return@withTransaction BuyOutcome.LedgerShort(v.realMoneyTwd.toLong(), led.available)
+    val cap=rewardBudget().limit
+    if(v.realMoneyTwd>0&&cap>=0&&v.realMoneyTwd>cap)return@withTransaction BuyOutcome.AboveWeeklyCap(cap,v.realMoneyTwd)
     if (v.realMoneyTwd > 0 && rewardOver(v.realMoneyTwd, loadRules())) {
         val until = nextMondayIso()
         db.coolingVaultDao().upsert(v.copy(unlockAt = until, reason = "budget", updatedAt = TimeUtil.nowIso()))

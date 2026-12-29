@@ -190,24 +190,77 @@ internal fun DrawScope.rune(r: WitchBook.Rune, flip: Boolean, c: Color, w: Float
 /** 靈擺：拿著手機，它就跟著你的手擺。是真的單擺，不會偷偷決定答案。 */
 @Composable
 internal fun SwingPlay(vm: LifaViewModel) {
-    val p = LifaTheme.colors; var sensor by rememberSaveable { mutableStateOf(false) }; val tilt = rememberTilt(on = sensor); var x by remember { mutableFloatStateOf(0f) }; var y by remember { mutableFloatStateOf(0f) }; var vx by remember { mutableFloatStateOf(0f) }; var vy by remember { mutableFloatStateOf(0f) }; var keep by remember { mutableStateOf("") }; var ax by remember { mutableFloatStateOf(0f) }; var ay by remember { mutableFloatStateOf(0f) }; val trail = remember { ArrayDeque<Offset>() }; var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(sensor, abs(vx) + abs(vy) + abs(x) + abs(y) > .02f) { var last = 0L; var bx = tilt.x; var by = tilt.y; while (sensor || abs(vx) + abs(vy) + abs(x) + abs(y) > .02f) withFrameNanos { t -> val dt = if (last == 0L) 0f else ((t - last) / 1e9f).coerceAtMost(0.03f); last = t; val g = 9.81f; val l = 1.05f
-        // 慢慢記住你平常拿著的角度，只跟著「手的動作」擺
-        bx += (tilt.x - bx) * dt * 0.6f; by += (tilt.y - by) * dt * 0.6f; val fx = if (sensor) (tilt.x - bx) * 5.2f else 0f; val fy = if (sensor) (tilt.y - by) * 5.2f else 0f
-        vx += (-g / l * sin(x) + fx - vx * .22f) * dt; vy += (-g / l * sin(y) + fy - vy * .22f) * dt; x = (x + vx * dt).coerceIn(-.9f, .9f); y = (y + vy * dt).coerceIn(-.9f, .9f)
-        ax = max(ax * (1 - .35f * dt), abs(x)); ay = max(ay * (1 - .35f * dt), abs(y)); trail.addLast(Offset(x, y)); if (trail.size > 46) trail.removeFirst(); tick++ } }
-    val said = when { max(ax, ay) < .07f -> "先讓它靜下來，再想你的問題"; ay > ax * 1.6f -> "前後擺動（感受與反思）"; ax > ay * 1.6f -> "左右擺動（感受與反思）"; else -> "繞圈：觀察形狀變化" }
-    LifaCard(accent = p.sakura) {
-        ToggleRow("手機動作感應", sensor, { sensor = it; vx = 0f; vy = 0f; x = 0f; y = 0f; ax = 0f; ay = 0f; trail.clear(); tick++ }, subtitle = "關閉時只跟著手指拖曳，隨時可切換。", icon = "sliders")
-        Canvas(Modifier.fillMaxWidth().height(300.dp).pointerInput(Unit) { detectDragGestures { c, d -> c.consume(); vx += d.x / size.width * 5f; vy += d.y / size.height * 5f } }) {
-            tick; val c = Offset(size.width / 2, size.height * .54f); val r = min(size.width, size.height) * .4f; val line = Color(0x557F6BC9); drawCircle(line, r, c, style = Stroke(3f)); drawLine(line, c - Offset(0f, r), c + Offset(0f, r), 3f); drawLine(line, c - Offset(r, 0f), c + Offset(r, 0f), 3f)
-            var pr: Offset? = null; trail.forEachIndexed { i, o -> val n = c + Offset(sin(o.x), sin(o.y)) * r * 1.35f; pr?.let { drawLine(Color(0xFFB39CE6), it, n, 5f, StrokeCap.Round, alpha = i / 60f) }; pr = n }
-            val b = c + Offset(sin(x), sin(y)) * r * 1.35f; val top = Offset(size.width / 2, -40f); drawOval(Color.Black, Offset(b.x - 26f, b.y + 24f), Size(52f, 18f), alpha = .16f); drawLine(Color(0xFFC9B27A), top, b, 3f); drawPath(Path().apply { moveTo(b.x, b.y - 26f); lineTo(b.x + 20f, b.y - 6f); lineTo(b.x, b.y + 36f); lineTo(b.x - 20f, b.y - 6f); close() }, Color(0xFF9D84E8)); drawPath(Path().apply { moveTo(b.x, b.y - 26f); lineTo(b.x + 6f, b.y - 4f); lineTo(b.x, b.y + 36f); lineTo(b.x - 20f, b.y - 6f); close() }, Color.White, alpha = .3f)
-        }
-        Text(said, style = MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()); Hint("擺動由手機感應或手指拖曳產生，是物理模擬與反思練習，不會預測未來。重要決定請以現實資訊為準。", Modifier.padding(top = 6.dp))
-        NookButton("就看到這裡", { keep = said; SoundFx.play(Cue.SAVE) }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "check", enabled = max(ax, ay) >= .07f)
+    val p = LifaTheme.colors
+    val live = LifaTheme.motion.enabled
+    var sensor by rememberSaveable { mutableStateOf(false) }
+    val tilt = rememberTilt(on = sensor && live)
+    val motion = remember { app.everley.lifaos.physics.PendulumMotion() }
+    var pose by remember { mutableStateOf(motion.pose()) }
+    var moving by remember { mutableStateOf(false) }
+    var keep by rememberSaveable { mutableStateOf("") }
+    var ax by remember { mutableFloatStateOf(0f) }
+    var ay by remember { mutableFloatStateOf(0f) }
+    val trail = remember { ArrayDeque<Offset>() }
+    var tick by remember { mutableIntStateOf(0) }
+    fun reset() { motion.reset(); pose=motion.pose(); moving=false; ax=0f; ay=0f; trail.clear(); tick++; keep="" }
+    fun nudge(dx:Double,dy:Double) {
+        motion.impulse(dx,dy)
+        if(live) moving=true
+        else { repeat(48){motion.update(1.0/240)};pose=motion.pose();ax=max(ax,abs(pose.x.toFloat()));ay=max(ay,abs(pose.y.toFloat()));tick++ }
     }
-    if (keep.isNotBlank()) KeepCard(vm, "swing", "靈擺：${keep.substringBefore("：")}", keep, when { "可以" in keep -> "先做最小的那一步"; "不要" in keep -> "今天先放著，明天再看一次"; else -> "把問題改寫得短一點" }) { keep = "" }
+    LaunchedEffect(moving, sensor, live) {
+        if(!live || !moving && !sensor)return@LaunchedEffect
+        var last=0L;var bx=tilt.x;var by=tilt.y;var quiet=0f
+        while(moving || sensor)withFrameNanos{t->
+            val dt=if(last==0L)0.0 else ((t-last)/1e9).coerceIn(0.0,0.05);last=t
+            bx+=(tilt.x-bx)*dt.toFloat()*.6f;by+=(tilt.y-by)*dt.toFloat()*.6f
+            motion.update(dt,if(sensor)(tilt.x-bx)*4.2 else 0.0,if(sensor)(tilt.y-by)*4.2 else 0.0)
+            pose=motion.pose()
+            val x=pose.x.toFloat();val y=pose.y.toFloat()
+            ax=max(ax,abs(x));ay=max(ay,abs(y))
+            if(pose.speed<.015&&abs(x)+abs(y)<.015)quiet+=dt.toFloat() else quiet=0f
+            if(quiet>.6f&&!sensor){moving=false}
+            if(trail.isEmpty()||(trail.last()-Offset(x,y)).getDistance()>.005f){trail.addLast(Offset(x,y));if(trail.size>48)trail.removeFirst()}
+            tick++
+        }
+    }
+    val said=when { max(ax,ay)<.04f->"讓它輕輕擺動，再觀察方向"; ay>ax*1.6f->"前後擺動"; ax>ay*1.6f->"左右擺動"; else->"斜向或繞圈" }
+    LifaCard(accent=p.sakura){
+        ToggleRow("動作感應",sensor,{reset();sensor=it},subtitle="開啟後可傾斜手機；也可以用手指或按鈕。",icon="sliders")
+        Canvas(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(28.dp)).semantics { contentDescription="靈擺，拖曳或使用下方按鈕" }.pointerInput(Unit){detectDragGestures{c,d->c.consume();nudge(d.x/size.width*7.0,d.y/size.height*7.0)}}){
+            tick
+            val c=Offset(size.width/2,size.height*.55f);val r=min(size.width,size.height)*.40f
+            drawRect(Brush.verticalGradient(listOf(Color(0xFFF9F4E7),Color(0xFFECE2D3))))
+            drawCircle(Color(0xFFCEB98D),r,c,style=Stroke(2f))
+            drawCircle(Color(0x556C8273),r*.70f,c,style=Stroke(1.5f))
+            drawLine(Color(0x556C8273),c-Offset(0f,r),c+Offset(0f,r),2f)
+            drawLine(Color(0x556C8273),c-Offset(r,0f),c+Offset(r,0f),2f)
+            repeat(12){i->val a=i*PI.toFloat()/6;val u=Offset(cos(a),sin(a));drawLine(Color(0x997F745B),c+u*r*.89f,c+u*r,3f)}
+            var prev:Offset?=null
+            trail.forEachIndexed{i,o->val pt=c+Offset(o.x,o.y*.72f)*r;prev?.let{drawLine(Color(0xFF9C83B4),it,pt,3f,StrokeCap.Round,alpha=i/64f)};prev=pt}
+            val px=pose.x.toFloat();val py=pose.y.toFloat();val depth=pose.z.toFloat()
+            val bob=c+Offset(px*r,py*r*.65f+(depth-1f)*r*.44f)
+            val top=Offset(c.x,size.height*.05f)
+            val w=r*.15f
+            drawOval(Color(0x553B342B),Offset(bob.x-w,bob.y+w),Size(2*w,w*.62f),alpha=(.35f+.2f*depth).coerceIn(.1f,.6f))
+            val chainMid=top+(bob-top)*.52f
+            drawLine(Color(0xFF967B4F),top,chainMid,3.5f,StrokeCap.Round)
+            drawLine(Color(0xFFD6C297),chainMid,bob,3.5f,StrokeCap.Round)
+            drawCircle(Color(0xFFC0A06F),w*.22f,top)
+            val gem=Path().apply{moveTo(bob.x,bob.y-w);lineTo(bob.x+w*.72f,bob.y-w*.23f);lineTo(bob.x,bob.y+w*1.12f);lineTo(bob.x-w*.72f,bob.y-w*.23f);close()}
+            drawPath(gem,Brush.linearGradient(listOf(Color(0xFFE1D5F0),Color(0xFF9B82C5),Color(0xFF69538C)),start=bob-Offset(w,w),end=bob+Offset(w,w)))
+            drawLine(Color(0x99FFFFFF),bob-Offset(0f,w*.78f),bob+Offset(0f,w*.84f),2f)
+        }
+        Row(Modifier.fillMaxWidth().padding(top=6.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+            NookButton("左右",{nudge(2.0,0.0)},Modifier.weight(1f),kind=ButtonKind.SOFT)
+            NookButton("前後",{nudge(0.0,2.0)},Modifier.weight(1f),kind=ButtonKind.SOFT)
+            NookButton("復位",{reset()},Modifier.weight(1f),kind=ButtonKind.GHOST,icon="refresh")
+        }
+        Text(said,style=MaterialTheme.typography.titleMedium,color=p.ink,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(top=12.dp))
+        Hint("擺動由你操作的物理模擬產生。可以用它來整理想法，不用把方向當成預言。",Modifier.padding(top=8.dp))
+        NookButton("記下這次觀察",{keep=said;SoundFx.play(Cue.SAVE)},Modifier.fillMaxWidth().padding(top=8.dp),kind=ButtonKind.LEAF,icon="check",enabled=max(ax,ay)>=.04f)
+    }
+    if(keep.isNotBlank())KeepCard(vm,"swing","靈擺：$keep",keep,"寫下現在真正想了解的問題"){keep=""}
 }
 
 private class Leaf1(var x: Float, var y: Float, var vx: Float, var vy: Float, val r: Float, var a: Float)

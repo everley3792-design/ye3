@@ -82,6 +82,7 @@ sealed interface BuyOutcome {
     data class NeedSeals(val missing: Int) : BuyOutcome
     data class NeedDeposit(val goal: Long, val have: Long) : BuyOutcome
     data class LedgerShort(val need: Long, val available: Long) : BuyOutcome
+    data class AboveWeeklyCap(val limit:Int, val cost:Int):BuyOutcome
     data class Cooling(val unlockAt: String, val reason: String) : BuyOutcome
     data object AlreadyCooling : BuyOutcome
     data class StillCooling(val unlockAt: String) : BuyOutcome

@@ -56,3 +56,10 @@ Local build: install a JDK and the Android SDK platform 37.0, then run `tools/bu
 - Dice motion sensor is now opt-in; touch and button rolls remain available. Bound the tarot automated wait instead of allowing a failed animation to wait forever.
 - Tea/chat indicates locally simulated character responses. Manifestation journal, imagery and simulated attention activity have clearer language; no assertion that an animation is paranormal evidence. Simpler, neutral labels.
 - The previous signed 26.3 artifact is preserved separately.
+
+## 26.5 — English hub, original practice, pendulum and spending guard
+- One English landing route links formal English 11/12, advanced IELTS/TOEFL/real-world study, high-school equivalency and existing independent vocab/reading/listening/speaking/writing/OC modules. Existing route and lesson records stay intact.
+- Added seven original math/physics lessons with 21 validated MC questions and a topic crosswalk.
+- Replaced independently damped pendulum axes with a constrained spherical pendulum, tangent-plane velocity and bounded 240 Hz substeps. Original vector dial and crystal, touch and optional motion input, buttons/reset and reduced motion support. Observations are not supernatural proof or predictions.
+- Strict configurable weekly reward cap, including first purchase above cap, explicit "above cap" vs cooling next week; check available ledger balance. Future-dated income excluded from 30-day estimate.
+- 132 new direct compiled assertions for pendulum constraint, frame steps, damping, budget boundaries, income window, lessons. Expanded previous exam test to 131 linked-section assertions. Total regression pass count 472. No emulator/device connected.

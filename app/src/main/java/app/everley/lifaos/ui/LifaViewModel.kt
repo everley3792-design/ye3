@@ -537,6 +537,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             is BuyOutcome.LedgerShort -> LifaMessenger.banner("帳本可用餘額 ${GameMath.formatNt(o.available)}，先不急", "商城", "wallet")
             BuyOutcome.AlreadyCooling -> LifaMessenger.banner("它已經在冷靜箱裡等你了", "冷靜箱", "lock")
             is BuyOutcome.StillCooling -> LifaMessenger.banner("還在冷靜中，${app.everley.lifaos.util.TimeUtil.friendly(o.unlockAt)}可以兌換", "冷靜箱", "lock")
+            is BuyOutcome.AboveWeeklyCap -> LifaMessenger.banner("這項需 NT$ ${o.cost}，高於每週額度 NT$ ${o.limit}。可先收藏，不必兌換。", "每週預算", "wallet")
             BuyOutcome.NotFound -> Unit
         }
     }
@@ -545,6 +546,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
             is BuyOutcome.Redeemed -> { SoundFx.play(Cue.COIN_OUT); _popup.tryEmit(RewardPopup(o.title, "等過了還是想要，那就安心兌換", "gift", "#FDC0C7", null, "冷靜箱", Cue.GIFT)) }
             is BuyOutcome.StillCooling -> LifaMessenger.banner("還在冷靜中，${app.everley.lifaos.util.TimeUtil.friendly(o.unlockAt)}可以兌換", "冷靜箱", "lock")
             is BuyOutcome.NeedBells -> LifaMessenger.banner("鈴錢還差 ${o.missing}", "冷靜箱", "bells")
+            is BuyOutcome.AboveWeeklyCap -> LifaMessenger.banner("仍高於每週額度 NT$ ${o.limit}，保留願望即可。", "每週預算", "wallet")
             else -> LifaMessenger.banner("現在還不能兌換這一項", "冷靜箱", "lock")
         }
     }
