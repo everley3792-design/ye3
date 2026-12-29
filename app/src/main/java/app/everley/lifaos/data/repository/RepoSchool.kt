@@ -2,6 +2,7 @@
 package app.everley.lifaos.data.repository
 
 import androidx.room.withTransaction
+import app.everley.lifaos.data.content.AssessmentMath
 import app.everley.lifaos.data.content.Academy
 import app.everley.lifaos.data.content.Campus
 import app.everley.lifaos.data.content.School
@@ -47,7 +48,7 @@ suspend fun LifaRepository.extend(t: School.Task): Boolean = db.withTransaction 
     dao.upsert(r.with("ext" to "${(r.d("ext").toIntOrNull() ?: 0) + 1}").copy(updatedAt = now)); true
 }
 /** 照評分標準看自己做到幾項：四項裡的幾項就是分數，做了就有底分 */
-suspend fun LifaRepository.selfGrade(t: School.Task, ticks: List<Int>) { val dao = db.recordDao(); val now = TimeUtil.nowIso(); val k = Homework.key(t.id); val r = dao.getById(k) ?: RecordEntity(k, Homework.KIND, t.zh, refId = t.id, tag = t.course, at = now); dao.upsert(r.with("rub" to ticks.sorted().joinToString(",")).copy(num = Gradebook.rubric(ticks.size, t.rubric.size), updatedAt = now)) }
+suspend fun LifaRepository.selfGrade(t: School.Task, ticks: List<Int>) { val dao = db.recordDao(); val now = TimeUtil.nowIso(); val k = Homework.key(t.id); val r = dao.getById(k) ?: RecordEntity(k, Homework.KIND, t.zh, refId = t.id, tag = t.course, at = now); dao.upsert(r.with("rub" to ticks.filter{it in t.rubric.indices}.distinct().sorted().joinToString(","),"graded" to if(t.rubric.isEmpty())"0" else "1").copy(num = Gradebook.rubric(ticks.filter{it in t.rubric.indices}.distinct().size, t.rubric.size), updatedAt = now)) }
 
 /** 三天內要交的、過了還沒交的，排進「今天」 */
 internal suspend fun LifaRepository.homeworkToday(d: LocalDate): List<DayItem> {
@@ -59,11 +60,12 @@ internal suspend fun LifaRepository.homeworkToday(d: LocalDate): List<DayItem> {
 object Gradebook {
     class Line(val zh: String, val en: String, val weight: Int, val score: Double?, val note: String, val noteEn: String)
     class Grade(val course: Academy.Course, val lines: List<Line>, val came: Int, val held: Int, val missing: Int) {
-        val total: Double? get() = lines.filter { it.score != null }.let { l -> if (l.isEmpty()) null else l.sumOf { it.score!! * it.weight } / l.sumOf { it.weight } }
+        val total: Double? get() = AssessmentMath.weighted(lines.map{it.score to it.weight})
+        val sufficient:Boolean get()=AssessmentMath.sufficient(lines.map{it.score to it.weight})
         val letter: String get() = total?.let(::letter) ?: "—"
-        val points: Double? get() = total?.takeIf { it >= 0.6 }?.let { points(it) + listOf(0.0, 0.5, 1.0)[School.level(course.id).coerceIn(0, 2)] }
+        val points: Double? get() = total?.takeIf { it >= 0.6 && sufficient }?.let { points(it) + listOf(0.0, 0.5, 1.0)[School.level(course.id).coerceIn(0, 2)] }
     }
-    fun rubric(got: Int, of: Int): Double = if (of == 0) 0.85 else 0.6 + 0.4 * got / of
+    fun rubric(got: Int, of: Int): Double = AssessmentMath.fraction(got,of)?:0.0
     fun letter(v: Double): String = when { v >= 0.93 -> "A"; v >= 0.90 -> "A−"; v >= 0.87 -> "B+"; v >= 0.83 -> "B"; v >= 0.80 -> "B−"; v >= 0.77 -> "C+"; v >= 0.73 -> "C"; v >= 0.70 -> "C−"; v >= 0.60 -> "D"; else -> "NC" }
     fun points(v: Double): Double = when (letter(v)) { "A" -> 4.0; "A−" -> 3.7; "B+" -> 3.3; "B" -> 3.0; "B−" -> 2.7; "C+" -> 2.3; "C" -> 2.0; "C−" -> 1.7; "D" -> 1.0; else -> 0.0 }
     /** 春季先記通過或不通過；字母只有自己看得到 */
@@ -80,10 +82,10 @@ suspend fun LifaRepository.gradebook(d: LocalDate = TimeUtil.today()): List<Grad
     return (School.core(d) + Campus.electives(d).toList()).filter { me.d("wd_$it") != "1" }.mapNotNull { id ->
         val c = Academy.course(id) ?: return@mapNotNull null; val core = id in School.CORES; val mine = exams.filter { it.refId == id }; val h = hw.filter { it.course == id }; val done = h.filter { it.done }
         fun best(tag: String) = mine.filter { it.tag == tag }.maxOfOrNull { it.num }
-        fun avg(l: List<Homework.Item>): Double? = if (l.isEmpty()) null else l.map { hs[Homework.key(it.id)]?.num?.takeIf { v -> v > 0 } ?: 0.85 }.average()
+        fun avg(l: List<Homework.Item>): Double? = l.mapNotNull { hs[Homework.key(it.id)]?.let{r->if(r.d("rub").isNotBlank()||r.d("graded")=="1") AssessmentMath.valid(r.num) else null} }.takeIf{it.isNotEmpty()}?.average()
         val came = att.count { it.refId == id || it.tag == id }; val n = maxOf(held[id] ?: 0, came); val part = if (n == 0 || came == 0) null else minOf(1.0, came / n.toDouble() + 0.05)
         // 每週小考去掉最低的兩次；還沒考過就看出場券
-        val quiz = mine.filter { it.tag == "wq" }.groupBy { it.d("part") }.map { (_, v) -> v.maxOf { it.num } }.sorted().let { if (it.size >= 5) it.drop(2) else it }; val ticket = logs.filter { it.tag == id }.map { it.num }; val q = if (quiz.isNotEmpty()) quiz.average() else if (ticket.isNotEmpty()) ticket.average() else null
+        val quiz = mine.filter { it.tag == "wq" }.groupBy { it.d("part") }.map { (_, v) -> v.maxOf { it.num } }.sorted().let { if (it.size >= 5) it.drop(2) else it }; val ticket = logs.filter { it.tag == id }.mapNotNull { AssessmentMath.recorded(it.num,it.d("assessed")) }; val q = if (quiz.isNotEmpty()) quiz.average() else if (ticket.isNotEmpty()) ticket.average() else null
         val unit = mine.filter { it.tag == "ut" }.groupBy { it.d("part") }.map { (_, v) -> v.maxOf { it.num } }; val mid = best("mid"); val tests = unit + listOfNotNull(mid, mid); val small = done.filter { it.task?.big != true }; val big = done.filter { it.task?.big == true }
         val lines = if (core) listOf(
             Gradebook.Line("作業", "Homework", 15, avg(small), "交了 ${small.size}／${h.count { it.task?.big != true }} 份", "${small.size} of ${h.count { it.task?.big != true }} handed in"), Gradebook.Line("課堂參與", "Participation", 10, part, "來了 $came／$n 節", "$came of $n classes"),
@@ -111,7 +113,7 @@ suspend fun LifaRepository.creditsNow(): Int = db.recordDao().getKind("ac_credit
 /** 學期結束後打開成績單的第一次，把學分記下來 */
 suspend fun LifaRepository.closeTerm(d: LocalDate = TimeUtil.today()) = db.withTransaction {
     val dao = db.recordDao(); val now = TimeUtil.nowIso(); val terms = listOf(LocalDate.of(2027, 6, 1), LocalDate.of(2027, 12, 15)).map { Campus.term(it) }.filter { it.to < d }
-    terms.forEach { t -> gradebook(t.to).forEach { g -> val id = "cr_${t.from}_${g.course.id}"; val v = g.total; val inc = dao.getById(Ac.ME)?.d("inc_${g.course.id}").orEmpty(); if (inc.isNotBlank() && d.toString() <= inc) return@forEach; if (v != null && v >= 0.6 && dao.getById(id) == null) dao.upsert(RecordEntity(id, "ac_credit", g.course.zh, refId = g.course.id, tag = t.en, state = if (Gradebook.passOnly(t)) "P" else g.letter, num = v, num2 = g.points ?: 0.0, at = now, updatedAt = now)) } }
+    terms.forEach { t -> gradebook(t.to).forEach { g -> val id = "cr_${t.from}_${g.course.id}"; val v = g.total; val inc = dao.getById(Ac.ME)?.d("inc_${g.course.id}").orEmpty(); if (inc.isNotBlank() && d.toString() <= inc) return@forEach; if (v != null && v >= 0.6 && g.sufficient && dao.getById(id) == null) dao.upsert(RecordEntity(id, "ac_credit", g.course.zh, refId = g.course.id, tag = t.en, state = if (Gradebook.passOnly(t)) "P" else g.letter, num = v, num2 = g.points ?: 0.0, at = now, updatedAt = now)) } }
 }
 
 /** 考卷：每週小考、單元考、期中、期末。同一份題目每次打開都一樣，重考換另一份。 */

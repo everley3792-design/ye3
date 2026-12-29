@@ -63,3 +63,11 @@ Local build: install a JDK and the Android SDK platform 37.0, then run `tools/bu
 - Replaced independently damped pendulum axes with a constrained spherical pendulum, tangent-plane velocity and bounded 240 Hz substeps. Original vector dial and crystal, touch and optional motion input, buttons/reset and reduced motion support. Observations are not supernatural proof or predictions.
 - Strict configurable weekly reward cap, including first purchase above cap, explicit "above cap" vs cooling next week; check available ledger balance. Future-dated income excluded from 30-day estimate.
 - 132 new direct compiled assertions for pendulum constraint, frame steps, damping, budget boundaries, income window, lessons. Expanded previous exam test to 131 linked-section assertions. Total regression pass count 472. No emulator/device connected.
+
+## 26.6 — immersive campus/studio and reliable rituals
+- New original vector campus entrance, actual next class or rest status; existing classroom/studio rooms remain, classroom light/colour refreshes with the local hour. Keep normal navigation and low-motion options.
+- Prevent repeated class-finish reward writes; separate attendance/completion from measured performance. Ungraded lessons and unchecked assignments don't manufacture marks, older scores retained, grade labels provisional and personal GPA/credit only with sufficient evidence. Real self-check rubric fraction.
+- Studio start/stop idempotent, bounded duration and explicit previous-day session recovery, no guessed hours.
+- Stable ritual logging and one optional linked action; tea cup cannot launch overlapping pour sequences, accessible stir and finite trace.
+- Physical dice simulation uses bounded settle/retry time and frame-batched fast mode, no result when unsettled, accessible retry. 24/24 seeded single rolls settled with valid faces in direct compiled physics test; not a statistical fairness certification.
+- 71 new direct compiled checks; all 543 regression assertions passed. No linked physical Android device.

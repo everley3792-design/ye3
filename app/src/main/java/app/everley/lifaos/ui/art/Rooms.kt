@@ -63,8 +63,8 @@ fun OfficeArt(on: Boolean, cards: List<Pair<String, String>>, modifier: Modifier
 
 @Composable
 fun ClassArt(tag: String, title: String, g1: String, g2: String, color: String, modifier: Modifier = Modifier) {
-    val c = LocalContext.current; val dark = LifaTheme.colors.isDark; val h = LocalTime.now().hour
-    val svg = remember(tag, title, g1, g2, dark, h) { Rooms.classroom(c, tag, title, g1, g2, color, dark, h) }
+    val c = LocalContext.current; val dark = LifaTheme.colors.isDark; val h = app.everley.lifaos.ui.screens.common.rememberMinute().hour
+    val svg = remember(tag, title, g1, g2, color, dark, h) { Rooms.classroom(c, tag, title, g1, g2, color, dark, h) }
     SvgArt(svg, modifier.fillMaxWidth().aspectRatio(360f / 184f), description = "$title　$g1", periodMs = 8000, fill = true)
 }
 

@@ -48,10 +48,10 @@ object Ac {
 }
 
 /** 上完一課：第一次有經驗值；重上會留下比較好的分數。每十課自動收進證據簿一次。 */
-suspend fun LifaRepository.lessonDone(id: String, share: Float, note: String = ""): Gain? = db.withTransaction {
+suspend fun LifaRepository.lessonDone(id: String, share: Float, note: String = "", assessed: Boolean = true): Gain? = db.withTransaction {
     val x = Academy.lesson(id) ?: return@withTransaction null; val dao = db.recordDao(); val now = TimeUtil.nowIso()
-    val old = dao.getById("al_$id"); val first = old?.state != "done"
-    dao.upsert((old ?: RecordEntity("al_$id", Ac.LESSON, refId = id)).copy(title = x.zh, tag = x.course, state = "done", num = maxOf(old?.num ?: 0.0, share.toDouble()), num2 = (old?.num2 ?: 0.0) + 1, at = if (first) now else old!!.at, updatedAt = now, body = note.ifBlank { old?.body.orEmpty() }).with("last" to now))
+    val old = dao.getById("al_$id"); val first = old?.state != "done"; val prior = old?.let { app.everley.lifaos.data.content.AssessmentMath.recorded(it.num,it.d("assessed")) }; val current = if(assessed) app.everley.lifaos.data.content.AssessmentMath.valid(share.toDouble()) else null; val best = listOfNotNull(prior,current).maxOrNull()
+    dao.upsert((old ?: RecordEntity("al_$id", Ac.LESSON, refId = id)).copy(title = x.zh, tag = x.course, state = "done", num = best ?: 0.0, num2 = (old?.num2 ?: 0.0) + 1, at = if (first) now else old!!.at, updatedAt = now, body = note.ifBlank { old?.body.orEmpty() }).with("last" to now,"assessed" to if(best==null)"0" else "1"))
     // 考前的 Boss：這個單元複習到了就少一格
     val hit = examHit(x); fun Gain.tell() = also { g -> hit?.let { g.notes += if (it.defeated) "擊敗了「${it.bossName}」！" else "「${it.bossName}」少了一格" } }
     if (!first) return@withTransaction practiceSkill(Ac.skill(x.course), 6, "學院：${x.zh}", "lesson").tell()

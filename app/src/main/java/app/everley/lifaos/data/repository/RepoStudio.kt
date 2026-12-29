@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/RepoStudio.kt
 package app.everley.lifaos.data.repository
 
+import androidx.room.withTransaction
+import app.everley.lifaos.data.content.StudioClock
 import app.everley.lifaos.data.preferences.EnergyMode
 import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.RecordEntity
@@ -83,12 +85,14 @@ suspend fun LifaRepository.stSet(vararg p: Pair<String, String>) { val dao = db.
 
 /** 開工、收工。收工時算出今天多久；忘了按的，最多算十小時。 */
 suspend fun LifaRepository.stDay(d: LocalDate = TimeUtil.today()): RecordEntity = db.recordDao().getById("std_$d") ?: RecordEntity("std_$d", St.DAY, at = TimeUtil.nowIso())
-suspend fun LifaRepository.stStart(mode: String) { val now = TimeUtil.nowIso(); val r = stDay(); db.recordDao().upsert(r.with("mode" to mode, "start" to r.d("start").ifBlank { now }, "on" to now, "stop" to "").copy(updatedAt = now)) }
-suspend fun LifaRepository.stStop(next: String): Double {
-    val now = java.time.Instant.now(); val r = stDay(); val min = r.num + (TimeUtil.parse(r.d("on"))?.let { java.time.Duration.between(it, now).toMinutes().toDouble() } ?: 0.0).coerceIn(0.0, 600.0)
+suspend fun LifaRepository.stStart(mode: String):Boolean = db.withTransaction { val dao=db.recordDao(); val r=stDay(); if(dao.getKind(St.DAY).any{it.d("on").isNotBlank()}) return@withTransaction false; val now=TimeUtil.nowIso(); dao.upsert(r.with("mode" to mode, "start" to r.d("start").ifBlank { now }, "on" to now, "stop" to "").copy(updatedAt = now)); true }
+suspend fun LifaRepository.stStop(next: String): Double = db.withTransaction {
+    val now = java.time.Instant.now(); val r = stDay(); if(r.d("on").isBlank())return@withTransaction r.num; val min = r.num + (TimeUtil.parse(r.d("on"))?.let { StudioClock.elapsedMillis(it.toEpochMilli(),now.toEpochMilli()) } ?: 0.0)
     val draw = db.recordDao().getKind("worklog").filter { it.at.startsWith(TimeUtil.todayKey()) }.sumOf { it.num }
-    db.recordDao().upsert(r.with("on" to "", "stop" to TimeUtil.nowIso(), "next" to next).copy(num = min, num2 = draw, updatedAt = TimeUtil.nowIso())); return min
+    db.recordDao().upsert(r.with("on" to "", "stop" to TimeUtil.nowIso(), "next" to next).copy(num = min, num2 = draw, updatedAt = TimeUtil.nowIso())); min
 }
+/** Close a previous-day clock with user-confirmed duration, never elapsed wall-clock guess. */
+suspend fun LifaRepository.stRecover(id:String, minutes:Int):Boolean = db.withTransaction { val dao=db.recordDao();val r=dao.getById(id)?:return@withTransaction false; if(r.kind!=St.DAY||r.id=="std_${TimeUtil.today()}"||r.d("on").isBlank())return@withTransaction false; val now=TimeUtil.nowIso();dao.upsert(r.with("on" to "", "stop" to now,"recovered" to "1").copy(num=StudioClock.addConfirmed(r.num,minutes),updatedAt=now));true }
 
 /** 這段時間的數字，給檢討用 */
 class StSum(val hours: Double, val draw: Double, val made: Int, val sold: Int, val listed: Int, val income: Double, val posts: Int, val asks: Int, val bidders: Int, val lessons: Int, val days: Int, val byPlace: Map<String, Double>)

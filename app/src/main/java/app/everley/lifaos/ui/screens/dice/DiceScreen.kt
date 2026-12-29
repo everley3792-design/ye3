@@ -70,13 +70,15 @@ class DiceDesk {
     var expr by mutableStateOf<DiceExpr?>(null); var label by mutableStateOf("")
     var out by mutableStateOf<RollOut?>(null)
     var secret by mutableStateOf(false)
+    var failed by mutableStateOf(false)
+    private var rerolls=0
     private var slots = ArrayList<Pair<DiceTerm, ArrayList<List<Die>>>>()
     private var fresh: List<Pair<ArrayList<List<Die>>, DiceTerm>> = emptyList()
 
     fun canPhys(e: DiceExpr) = e.terms.all { it.sides in PHYS } && e.terms.sumOf { it.count * if (it.sides == 100) 2 else 1 } <= 40
 
     fun set(e: DiceExpr, name: String) {
-        expr = e; label = name; out = null; st.tray.dice.clear(); st.kept.clear(); slots.clear()
+        expr = e; label = name; out = null; failed=false;rerolls=0;st.rolling=false; st.tray.dice.clear(); st.kept.clear(); slots.clear()
         if (!canPhys(e)) { st.frame++; return }
         var tone = 0
         e.terms.forEach { t -> repeat(t.count) { slots.add(t to arrayListOf(make(t, tone))) }; tone++ }
@@ -93,15 +95,15 @@ class DiceDesk {
     /** 擲：留著的不動，其他的丟出去 */
     fun roll(dx: Float = 0f, dy: Float = 0f, power: Float = 1f, instant: Boolean = false, onOut: (RollOut) -> Unit) {
         val e = expr ?: return; if (st.rolling) return
-        out = null
+        out = null;failed=false;rerolls=0;st.fast=instant;st.onTimeout={abort()}
         if (!canPhys(e)) { val r = Random(System.nanoTime()); val o = e.eval { r.nextInt(it.sides) + 1 }; out = o; SoundFx.play(Cue.SHUFFLE); onOut(o); return }
         tidy(); val go = st.tray.dice.filter { it !in st.kept }; if (go.isEmpty()) { st.kept.clear(); return roll(dx, dy, power, instant, onOut) }
         fresh = slots.filter { (_, l) -> l.last().any { it in go } }.map { it.second to it.first }; st.onDone = { land(instant, onOut) }
-        st.tray.throwAll(go, dx, dy, power); if (instant) quick() else st.go()
+        st.tray.throwAll(go, dx, dy, power); st.go()
     }
     /** 從手上放開幾顆：只有這幾顆重丟，其他的照樣算 */
     fun toss(l: List<Die>, vx: Float, vy: Float, onOut: (RollOut) -> Unit) {
-        out = null; if (l.size > 1) tidy(); st.kept.removeAll(l.toSet()); val go = l.filter { it in st.tray.dice }
+        out = null;failed=false;rerolls=0;st.fast=false;st.onTimeout={abort()}; if (l.size > 1) tidy(); st.kept.removeAll(l.toSet()); val go = l.filter { it in st.tray.dice };if(go.isEmpty())return
         fresh = slots.filter { (_, x) -> x.last().any { it in go } }.map { it.second to it.first }; st.onDone = { land(false, onOut) }; st.tray.toss(go, vx, vy); st.go()
     }
     /** 上一次爆出來的加骰先收走 */
@@ -112,20 +114,20 @@ class DiceDesk {
         val l = e.terms.mapIndexedNotNull { i, x -> if (i != k) x else if (x.count > 1) x.copy(count = x.count - 1) else null }; if (l.isEmpty()) return null
         return l.withIndex().joinToString("") { (i, x) -> (if (x.sign < 0) "-" else if (i > 0) "+" else "") + x.text } + (if (e.mod > 0) "+${e.mod}" else if (e.mod < 0) "${e.mod}" else "")
     }
-    private fun quick() { var n = 0; while (!st.tray.rest && n++ < 1800) st.tray.step(1 / 60f); st.tray.hits.clear(); st.frame++; st.onDone?.invoke() }
+    private fun abort(){val e=expr?:return;val name=label;set(e,name);failed=true;lean=false;st.onDone=null;st.onTimeout=null}
     private fun read(l: List<Die>): Int = if (l.size == 2) (l[0].value + l[1].value).let { if (it == 0) 100 else it } else if (l[0].shape.sides == 10) l[0].value.let { if (it == 0) 10 else it } else l[0].value
     var lean by mutableStateOf(false)
     private fun land(instant: Boolean, onOut: (RollOut) -> Unit) {
         // 靠在盤邊看不清楚的：跟真的跑團一樣，那一顆重丟
         val bad = st.tray.dice.filter { it.cocked }
-        if (bad.isNotEmpty()) { lean = true; st.tray.throwAll(bad, power = 0.8f); if (instant) quick() else st.go(); return }
+        if (bad.isNotEmpty()) { if(++rerolls>5){abort();return};lean = true;st.tray.throwAll(bad,power=.8f);st.go();return }
         lean = false
         // 爆骰：丟到最大就再丟一顆，真的丟
         val more = fresh.filter { (l, t) -> t.boom && l.size <= 10 && read(l.last()) == t.sides }
         if (more.isNotEmpty() && st.tray.dice.size < 48) {
             val add = more.map { (l, t) -> val d = make(t, 2); l += d; l to t }; fresh = add
             st.tray.throwAll(add.flatMap { it.first.last() }); SoundFx.play(Cue.GLOW)
-            if (instant) quick() else st.go(); return
+            st.go(); return
         }
         val e = expr ?: return
         val line = ArrayDeque(slots.flatMap { (_, l) -> l.map { read(it) } }); val r = Random(System.nanoTime())
@@ -156,6 +158,7 @@ internal fun RollPad(desk: DiceDesk, meta: RecordEntity, modifier: Modifier = Mo
             }
         }
         if (desk.expr != null) {
+            if(desk.failed) Hint("骰子沒有穩定停下，這次不計結果。可以再擲。",Modifier.padding(top=8.dp))
             Text(desk.out?.takeIf { !desk.secret }?.detail()?.take(90) ?: if (desk.st.kept.isNotEmpty()) "亮圈的留著，其他的重丟" else if (meta.d("shake") == "1") "滑動、搖手機或按「擲」。點一下保留骰子。" else "滑動或按「擲」。點一下保留骰子。", style = MaterialTheme.typography.bodySmall, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             NookButton(if (desk.st.rolling) "滾啊滾……" else if (desk.st.kept.isNotEmpty()) "擲剩下的 ${(desk.st.tray.dice.size - desk.st.kept.size).coerceAtLeast(0)} 顆" else "擲", { go() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "swirl", big = true, enabled = !desk.st.rolling)
         }

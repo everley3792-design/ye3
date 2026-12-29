@@ -74,6 +74,8 @@ class TrayState {
     var round by mutableIntStateOf(0)
     fun go() { rolling = true; round++ }
     var onDone: (() -> Unit)? = null
+    var onTimeout: (() -> Unit)? = null
+    var fast = false
 }
 
 /**
@@ -89,16 +91,22 @@ fun DiceTrayView(st: TrayState, look: (Die) -> DiceSkin, felt: Color, modifier: 
     /** 一格一格算，直到全部停穩；拿在手上的時候也要算，才推得開別的 */
     LaunchedEffect(st.round, grabbing) {
         if (!grabbing && (st.round == 0 || !st.rolling)) return@LaunchedEffect
-        if (!live && !grabbing) { var n = 0; while (!st.tray.rest && n++ < 1800) st.tray.step(1 / 60f); st.tray.hits.clear(); st.frame++; st.rolling = false; st.onDone?.invoke(); return@LaunchedEffect }
-        var last = 0L; var heard = 0L; var settled = 0
-        while (grabbing || settled < 10) withFrameNanos { t ->
-            val dt = if (last == 0L) 1 / 60f else ((t - last) / 1e9f).coerceIn(0.001f, 0.034f); last = t
-            st.tray.gx = tilt.x.coerceIn(-0.6f, 0.6f) * 0.3f; st.tray.gy = 0f; st.tray.step(dt)
+        if ((!live || st.fast) && !grabbing) {
+            var n=0;st.tray.gx=0f;st.tray.gy=0f
+            while(!st.tray.rest&&n<1500){withFrameNanos{};repeat(12){if(!st.tray.rest&&n<1500){st.tray.step(1/60f);n++}};st.tray.hits.clear()}
+            st.frame++;st.rolling=false
+            if(st.tray.rest)st.onDone?.invoke() else st.onTimeout?.invoke()
+            return@LaunchedEffect
+        }
+        var last = 0L; var heard = 0L; var settled = 0; var simulation=0f
+        while (grabbing || settled < 10 && simulation < 25f) withFrameNanos { t ->
+            val dt = if (last == 0L) 1 / 60f else ((t - last) / 1e9f).coerceIn(0.001f, 0.034f); last = t; if(!grabbing)simulation+=dt
+            st.tray.gx = if(shakeEnabled)tilt.x.coerceIn(-0.6f,0.6f)*.3f else 0f; st.tray.gy = 0f; st.tray.step(dt)
             // 每一下碰撞都有聲音：越大力越響；互撞比撞桌布脆，材質不同音高不同
             st.tray.hits.maxByOrNull { it.power }?.let { h -> if (t - heard > 30_000_000L) { heard = t; val pitch = st.tray.dice.firstOrNull()?.let { skin(it).stuff.pitch } ?: 1.2f; SoundFx.play(Cue.DROP, rate = (pitch * (if (h.dice) 1.4f else 1f) + (h.power % 1f) * 0.16f).coerceIn(0.6f, 2f), gain = (h.power / 18f).coerceIn(0.06f, 1f)); if (h.power > 7f) Haptics.tick(ctx) } }
             st.tray.hits.clear(); if (st.tray.rest) settled++ else settled = 0; st.frame++
         }
-        if (!grabbing) { st.rolling = false; Haptics.stamp(ctx); st.onDone?.invoke() }
+        if (!grabbing) { st.rolling = false; if(settled>=10&&st.tray.rest){Haptics.stamp(ctx);st.onDone?.invoke()}else st.onTimeout?.invoke() }
     }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) } }
     BoxWithConstraints(modifier) {

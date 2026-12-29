@@ -118,6 +118,12 @@ private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -
     val hwRec = vm.recs(Homework.KIND); val workRec = vm.recs(Ac.WORK); val hwAll = remember(me, hwRec, workRec) { Homework.school(d, me, hwRec, workRec) }
     ScreenList {
         item(key = "tabs") { tabs() }
+        item(key="arrival"){
+            val todayPlan=Ac.day(d,me,swaps,sick=sick,low=mode==St.Mode.LOW)
+            val next=todayPlan.firstOrNull{x->att.none{it.id=="aca_${d}_${x.slot}"&&it.state=="done"}}
+            val info=when{next!=null->"${minToHm(next.from)}・${next.zh}";sick->"今天可以休息，不必補進度。";todayPlan.isNotEmpty()->"今天安排的課已記錄完成。";else->"今天沒有安排課程，可以自由自習。"}
+            RoomBanner("campus","學院・${term.zh}",info)
+        }
         item(key = "id") {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.mix(hexColor("#6FAE9C"), if (p.isDark) 0.4f else 0.34f)).clickable(role = Role.Button) { card = true }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(p.surface), contentAlignment = Alignment.Center) { LifaIcon("school", null, size = 38.dp) }; Spacer(Modifier.width(14.dp))

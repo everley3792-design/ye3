@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/RepoClass.kt
 package app.everley.lifaos.data.repository
 
+import androidx.room.withTransaction
+import app.everley.lifaos.data.content.AssessmentMath
 import app.everley.lifaos.data.content.Academy
 import app.everley.lifaos.data.content.Campus
 import app.everley.lifaos.data.content.Period
@@ -62,9 +64,9 @@ const val DAYBOOK = "ac_book"
 fun classId(d: LocalDate, slot: Int) = "ak_${d}_$slot"
 suspend fun LifaRepository.classStep(d: LocalDate, slot: Int, course: String, lesson: String, vararg kv: Pair<String, String>) { val dao = db.recordDao(); val now = TimeUtil.nowIso(); val r = dao.getById(classId(d, slot)) ?: RecordEntity(classId(d, slot), CLASSLOG, Academy.lesson(lesson)?.zh ?: course, refId = lesson, tag = course, at = now); dao.upsert(r.with(*kv).copy(updatedAt = now)) }
 /** 下課：出場券、筆記、出席、這一課的進度一次寫好 */
-suspend fun LifaRepository.classEnd(d: LocalDate, slot: Int, course: String, lesson: String, share: Float, note: String): Gain? {
-    val dao = db.recordDao(); val now = TimeUtil.nowIso(); classStep(d, slot, course, lesson, "step" to "5"); dao.getById(classId(d, slot))?.let { dao.upsert(it.copy(state = "done", num = share.toDouble(), body = note.trim(), updatedAt = now)) }
-    val id = "aca_${d}_$slot"; if (slot < Campus.MAX && dao.getById(id) == null) dao.upsert(RecordEntity(id, Ac.ATTEND, Academy.lesson(lesson)?.zh.orEmpty(), refId = course, tag = course, state = "done", at = now, updatedAt = now)); classAsk(d, lesson); return lessonDone(lesson, share, note)
+suspend fun LifaRepository.classEnd(d: LocalDate, slot: Int, course: String, lesson: String, share: Float, note: String, assessed:Boolean=true): Gain? = db.withTransaction {
+    val dao = db.recordDao(); if(dao.getById(classId(d,slot))?.state=="done")return@withTransaction null; val now = TimeUtil.nowIso(); val score=if(assessed) AssessmentMath.valid(share.toDouble()) else null; classStep(d, slot, course, lesson, "step" to "5", "assessed" to if(score==null)"0" else "1"); dao.getById(classId(d, slot))?.let { dao.upsert(it.copy(state = "done", num = score?:0.0, body = note.trim(), updatedAt = now)) }
+    val id = "aca_${d}_$slot"; if (slot < Campus.MAX && dao.getById(id) == null) dao.upsert(RecordEntity(id, Ac.ATTEND, Academy.lesson(lesson)?.zh.orEmpty(), refId = course, tag = course, state = "done", at = now, updatedAt = now)); classAsk(d, lesson); lessonDone(lesson, share, note, score!=null)
 }
 
 /** 聯絡簿：三行，學姊回一句。明天第一件會變成明天的小事。 */
@@ -83,8 +85,8 @@ suspend fun LifaRepository.report(d: LocalDate = TimeUtil.today()): Report {
     val t = Campus.term(d); val dao = db.recordDao(); fun inn(s: String): Boolean { return TimeUtil.dateOf(s)?.let { it in t.from..t.to } == true }
     val me = dao.getById(Ac.ME) ?: RecordEntity(Ac.ME, Ac.ME); val since = maxOf(t.from, runCatching { LocalDate.parse(me.d("since").take(10)) }.getOrDefault(t.from)); val held = Syllabus.of(d, Ac.load(me)).filter { it.day in since..d }.groupingBy { it.course }.eachCount(); val att = dao.getKind(Ac.ATTEND).filter { it.state == "done" && inn(it.id.split('_').getOrElse(1) { "" }) }; val logs = dao.getKind(CLASSLOG).filter { it.state == "done" && inn(it.at) }; val ls = dao.getKind(Ac.LESSON).filter { it.state == "done" }; val works = dao.getKind(Ac.WORK).filter { inn(it.at) }; val exams = dao.getKind(Ac.EXAM).filter { it.tag == "term" && inn(it.at) }; val miss = dao.getKind(Miss.KIND)
     fun best(part: String, zh: String): Double? { return exams.filter { it.d("part").ifBlank { TimeUtil.dateOf(it.at)?.let(::examPart) ?: "" } == part }.mapNotNull { it.d("p_$zh").toDoubleOrNull() }.maxOrNull() }
-    val marks = Academy.courses.mapNotNull { c -> val came = att.count { it.refId == c.id || it.tag == c.id }; val h = maxOf(held[c.id] ?: 0, came); val q = (logs.filter { it.tag == c.id }.map { it.num } + ls.filter { it.tag == c.id && inn(it.d("last").ifBlank { it.at }) }.map { it.num }); val w = works.count { it.refId.startsWith(c.id + "-") }
-        val daily = if (q.isEmpty() && came == 0) null else { val a = if (h == 0) 1.0 else came / h.toDouble(); val e = if (q.isEmpty()) 0.8 else q.average(); (a * 0.35 + e * 0.5 + minOf(1.0, w / 2.0) * 0.15).coerceIn(0.0, 1.0) }; val m = Mark(c, daily, best("mid", c.zh), best("fin", c.zh), came, h, ls.count { it.tag == c.id }); if (m.total == null) null else m }
+    val marks = Academy.courses.mapNotNull { c -> val came = att.count { it.refId == c.id || it.tag == c.id }; val h = maxOf(held[c.id] ?: 0, came); val q = (logs.filter { it.tag == c.id }.mapNotNull { AssessmentMath.recorded(it.num,it.d("assessed")) } + ls.filter { it.tag == c.id && inn(it.d("last").ifBlank { it.at }) && logs.none { log -> log.refId == it.refId } }.mapNotNull { AssessmentMath.recorded(it.num,it.d("assessed")) }); val w = works.count { it.refId.startsWith(c.id + "-") }
+        val daily = AssessmentMath.weighted(listOf((if(h>0&&came>0)came/h.toDouble() else null) to 35,(if(q.isEmpty())null else q.average()) to 50,(if(w>0)minOf(1.0,w/2.0) else null) to 15)); val m = Mark(c, daily, best("mid", c.zh), best("fin", c.zh), came, h, ls.count { it.tag == c.id }); if (m.total == null) null else m }
     val hours = dao.getKind(St.DAY).filter { inn(it.at) }.sumOf { it.num } / 60; return Report(t, marks, hours, (hours / 36).toInt(), works.size, miss.count { it.state != "ok" }, miss.count { it.state == "ok" })
 }
 
