@@ -122,16 +122,35 @@ private val PLACES = listOf("Threads", "Instagram", "X", "Facebook", "Bluesky", 
 private val KINDS = listOf("預告", "過程", "成品", "競標", "委託", "日常")
 /** 貼文數據：哪個平台、哪一種貼文帶來詢問。 */
 @Composable
-private fun PostTab(vm: LifaViewModel, tabs: @Composable () -> Unit) {
-    val p = LifaTheme.colors; val l = vm.recs(St.POST).sortedByDescending { it.at }; var edit by remember { mutableStateOf<RecordEntity?>(null) }
-    app.everley.lifaos.ui.components.Thumb("記貼文") { edit = RecordEntity(TimeUtil.newId("sp"), St.POST, tag = "Threads", at = TimeUtil.nowIso()) }
-    ScreenList {
-        item(key = "tabs") { tabs() }
-        if (l.size < 3) item(key = "no") { EmptyState("記滿三則就會開始比較。發完一兩天後再填，數字比較準。", icon = "chart") }
-        l.take(40).forEach { x -> item(key = x.id) { ListRow(x.title.ifBlank { x.d("kind") }, subtitle = "${x.tag}・${TimeUtil.friendly(x.at)}・觸及 ${x.num.toInt()}・詢問 ${x.num2.toInt()}", icon = "feather", onClick = { edit = x }) } }
+private fun PostTab(vm:LifaViewModel,tabs:@Composable ()->Unit){
+    val p=LifaTheme.colors;val l=vm.recs(St.POST).sortedByDescending{it.at};val evidence=app.everley.lifaos.data.content.SocialEvidence
+    var edit by remember{mutableStateOf<Pair<RecordEntity,String>?>(null)}
+    app.everley.lifaos.ui.components.Thumb("記貼文"){edit=RecordEntity(TimeUtil.newId("sp"),St.POST,tag="Facebook",at=TimeUtil.nowIso()) to "24h"}
+    ScreenList{
+        item(key="tabs"){tabs()}
+        if(l.isEmpty())item(key="no"){EmptyState("還沒記錄貼文成效。需要回顧時再填就好。",icon="chart")}
+        l.take(40).forEach{x->item(key=x.id){LifaCard{
+            Text(x.title.ifBlank{x.d("kind").ifBlank{"未命名貼文"}},style=MaterialTheme.typography.titleMedium,color=p.ink);Hint("${x.tag}・${TimeUtil.friendly(x.at)}")
+            val due=TimeUtil.dateOf(x.at)?.let{evidence.due(x,it,TimeUtil.today())}
+            evidence.windows.forEach{window->
+                val reach=evidence.metric(x,window,"reach");val saved=evidence.metric(x,window,"saved");val share=evidence.metric(x,window,"share");val ask=evidence.metric(x,window,"asks")
+                val label=if(window=="24h")"24 小時" else "7 天";val known=evidence.rate(saved,reach)?.let{"%.1f%%".format(it)}?:"未取得"
+                val detail=if(x.d("${window}_recorded").isBlank())"還沒記錄" else "觸及／瀏覽 ${reach?:"未取得"}・詢問 ${ask?:"未記錄"}・收藏率 $known・分享 ${share?:"未記錄"}"
+                ListRow(label+(if(window==due)"・可以回顧" else ""),subtitle=detail,icon="chart",onClick={edit=x to window})
+            }
+            evidence.actualReach(x)?.let{Hint("最近有數據：${it.toLong()} ${if(x.tag=="Threads"||x.d("reachType")=="views")"瀏覽" else "觸及"}")}
+            if(x.num2>0)Hint("已連結至詢問：${x.num2.toInt()} 筆")
+        }}}
     }
-    edit?.let { x -> CrudSheet("貼文數據", listOf(FieldSpec.Text("title", "哪一則", placeholder = "一句話，自己認得就好"), FieldSpec.Pick("tag", "平台", PLACES.map { Option(it, it) }), FieldSpec.Pick("kind", "種類", KINDS.map { Option(it, it) }), FieldSpec.Number("reach", "觸及"), FieldSpec.Number("likes", "按讚"), FieldSpec.Number("asks", "帶來幾個詢問")), mapOf("title" to x.title, "tag" to x.tag, "kind" to x.d("kind").ifBlank { "成品" }, "reach" to x.num, "likes" to (x.d("likes").toDoubleOrNull() ?: 0.0), "asks" to x.num2), onDismiss = { edit = null }, icon = "chart", isNew = x.data.isEmpty(),
-        onSave = { v -> vm.save(x.copy(title = v.str("title").trim(), tag = v.str("tag"), num = v.num("reach"), num2 = v.num("asks"), updatedAt = TimeUtil.nowIso()).with("kind" to v.str("kind"), "likes" to "${v.int("likes")}")); null }, onDelete = if (x.data.isEmpty()) null else ({ vm.delete(x) })) }
+    edit?.let{(x,window)->
+        val labels=listOf("reach" to "觸及／瀏覽","likes" to "按讚","saved" to "收藏","share" to "分享","asks" to "合格詢問")
+        val fields=listOf(FieldSpec.Text("title","貼文名稱",required=true),FieldSpec.Pick("tag","平台",PLACES.map{Option(it,it)}),FieldSpec.Pick("kind","種類",KINDS.map{Option(it,it)}))+labels.map{(key,label)->FieldSpec.Text(key,label,hint="未取得就留空，確定沒有才填 0")}
+        val initial=mapOf("title" to x.title,"tag" to x.tag,"kind" to x.d("kind").ifBlank{"成品"})+labels.associate{(key,_)->key to x.d("${window}_$key")}
+        CrudSheet(if(window=="24h")"24 小時成效" else "7 天成效",fields,initial,onDismiss={edit=null},icon="chart",isNew=x.title.isBlank(),onSave={v->
+            val bad=labels.firstOrNull{(key,_)->v.str(key).isNotBlank()&&evidence.number(v.str(key))==null}
+            if(bad!=null)"${bad.second}請填非負整數或留空" else {val now=TimeUtil.nowIso();var row=x.copy(title=v.str("title").trim(),tag=v.str("tag"),updatedAt=now).with("kind" to v.str("kind"),"${window}_recorded" to now);labels.forEach{(key,_)->row=row.with("${window}_$key" to (evidence.number(v.str(key))?.toString()?:""))};vm.save(row);null}
+        },onDelete=if(x.title.isBlank())null else ({vm.delete(x)}))
+    }
 }
 
 /** 每週、每月檢討：數字自己算好，只要回答三題。 */

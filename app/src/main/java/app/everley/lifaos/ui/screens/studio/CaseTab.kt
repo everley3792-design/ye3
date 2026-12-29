@@ -128,8 +128,8 @@ private fun icon(k: String) = when (k) { "過程" -> "brush"; "成品" -> "palet
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PostSheet(vm: LifaViewModel, r: RecordEntity, onClose: () -> Unit) {
-    val p = LifaTheme.colors; val ctx = LocalContext.current; var t by remember(r.id) { mutableStateOf(r.title) }; var b by remember(r.id) { mutableStateOf(r.body) }; var g by remember(r.id) { mutableStateOf(r.d("tags")) }; var on by remember(r.id) { mutableStateOf(r.tag.split(',').filter { it.isNotBlank() }) }; var kind by remember(r.id) { mutableStateOf(r.d("kind").ifBlank { "過程" }) }; var day by remember(r.id) { mutableStateOf(TimeUtil.dateOf(r.at) ?: TimeUtil.today()) }; var gem by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }
-    fun now() = r.copy(title = t.trim(), body = b, tag = on.joinToString(","), at = day.atTime(TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalTime() ?: java.time.LocalTime.of(12, 30)).atZone(TimeUtil.zone).toOffsetDateTime().toString(), updatedAt = TimeUtil.nowIso()).with("tags" to g.trim(), "kind" to kind)
+    val p = LifaTheme.colors; val ctx = LocalContext.current; var t by remember(r.id) { mutableStateOf(r.title) }; var b by remember(r.id) { mutableStateOf(r.body) }; var g by remember(r.id) { mutableStateOf(r.d("tags")) }; var on by remember(r.id) { mutableStateOf(r.tag.split(',').filter { it.isNotBlank() }) }; var kind by remember(r.id) { mutableStateOf(r.d("kind").ifBlank { "過程" }) }; var day by remember(r.id) { mutableStateOf(TimeUtil.dateOf(r.at) ?: TimeUtil.today()) }; var gem by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) };var approved by remember(r.id){mutableStateOf(r.d("approvedFingerprint"))}
+    fun now() = r.copy(title = t.trim(), body = b, tag = on.joinToString(","), at = day.atTime(TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalTime() ?: java.time.LocalTime.of(12, 30)).atZone(TimeUtil.zone).toOffsetDateTime().toString(), updatedAt = TimeUtil.nowIso()).with("tags" to g.trim(), "kind" to kind,"approvedFingerprint" to approved)
     fun shut() { if (t.isBlank() && b.isBlank()) vm.delete(r) else vm.save(now()); onClose() }
     TeaSheet(::shut) {
         Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "前一天", { day = day.minusDays(1) }, size = 40.dp); Text("${day.monthValue}/${day.dayOfMonth}（${"一二三四五六日"[day.dayOfWeek.value - 1]}）", style = MaterialTheme.typography.titleLarge, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)); IconCircleButton("chev", "後一天", { day = day.plusDays(1) }, size = 40.dp) }
@@ -138,9 +138,38 @@ private fun PostSheet(vm: LifaViewModel, r: RecordEntity, onClose: () -> Unit) {
         TeaField(b, { b = it }, "文案寫一次就好", Modifier.fillMaxWidth().padding(top = 10.dp), lines = 5); TeaField(g, { g = it }, "標籤，用空白分開", Modifier.fillMaxWidth().padding(top = 8.dp))
         if (app.everley.lifaos.net.Gem.on(ctx) && b.length > 8) NookButton("請 Gemini 順一順", { gem = "把這段社群貼文順一順，保留原本的語氣、資訊和長度，不要加形容詞堆疊，也不要加標籤。只給改好的文字。" }, Modifier.padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "sparkle", small = true)
         Text("發到哪裡", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp)); FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) { PLACES1.forEach { x -> Chip(x, x in on, { on = if (x in on) on - x else on + x }) } }
-        if (b.isNotBlank()) on.forEach { x -> val s = Posting.fit(b, g.split(' ', '　', ',', '，', '#'), x); Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface2).padding(14.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Text(x, style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.weight(1f)); Hint("${s.length} / ${Posting.LIMIT[x]}") }; Text(s, style = MaterialTheme.typography.bodyMedium, color = p.ink, maxLines = 5, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp)); Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("複製", { ShareOut.copy(ctx, s, x) }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "copy", small = true); if (x == "Threads" && r.state != "done" && app.everley.lifaos.net.Meta.ready(ctx, app.everley.lifaos.net.Meta.Place.THREADS)) NookButton(if (busy) "發送中……" else "直接發", { LifaMessenger.ask("現在把這 ${s.length} 個字發到 Threads？發出去就是公開的。", listOf("發出去", "先不要"), who = "貼文") { i -> if (i == 0 && !busy) { busy = true; vm.exec { val o = app.everley.lifaos.net.Meta.publish(ctx, s); busy = false; if (o.v != null) { save(now().with("mid" to o.v)); planDone(r.id); database.recordDao().getById("sp_${r.id}_Threads")?.let { save(it.with("mid" to o.v)) }; LifaMessenger.banner("發到 Threads 了", t, "check"); onClose() } else LifaMessenger.banner(o.why, "Threads", "x") } } } }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "send", small = true, enabled = !busy) else NookButton("分享出去", { ShareOut.text(ctx, s, x) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "send", small = true) } } }
-        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("刪掉", { vm.delete(r); onClose() }, Modifier.weight(1f), kind = ButtonKind.GHOST, small = true); if (r.state != "done") NookButton("發出去了", { vm.act("發了一則", "feather") { save(now()); planDone(r.id) }; onClose() }, Modifier.weight(1.6f), kind = ButtonKind.LEAF, icon = "check") else NookButton("收好", ::shut, Modifier.weight(1.6f), kind = ButtonKind.SOFT) }
-        if (r.state != "done") Hint("按「發出去了」，兩天後會問你數字。", Modifier.padding(top = 6.dp))
+        val proof=app.everley.lifaos.data.content.SocialEvidence;val confirmed=proof.confirmedPlatforms(r);val checked=proof.approved(now())
+        if(r.state!="done"&&b.isNotBlank()&&on.isNotEmpty()){
+            Hint(if(checked)"這一版已確認。修改內容會需要重新確認。" else "先檢查文案、價格和授權，再確認這一版。")
+            NookButton(if(checked)"已確認" else "確認目前草稿",{approved=proof.approvalFingerprint(now());vm.save(now())},Modifier.fillMaxWidth().padding(top=8.dp),kind=ButtonKind.SOFT,icon="check",enabled=!checked)
+        }
+        if(b.isNotBlank())on.forEach{x->
+            val s=Posting.fit(b,g.split(' ','　',',','，','#'),x);val finished=r.state=="done"||x in confirmed
+            Column(Modifier.padding(top=10.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface2).padding(14.dp)){
+                Row(verticalAlignment=Alignment.CenterVertically){Text(x,style=MaterialTheme.typography.titleSmall,color=p.ink,modifier=Modifier.weight(1f));Hint(if(finished)"已確認發佈" else "${s.length} / ${Posting.LIMIT[x]}")}
+                Hint(when(x){"Facebook"->"完整價格、競標與授權規則可放在正文。";"Instagram"->"可試試輪播設定表或短影片過程，先檢查封面。";"Threads"->"用簡短近況、過程或上架提醒。";else->"依平台選擇清楚的預覽。"},Modifier.padding(top=4.dp))
+                Text(s,style=MaterialTheme.typography.bodyMedium,color=p.ink,modifier=Modifier.padding(top=4.dp))
+                Row(Modifier.padding(top=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    NookButton("複製",{ShareOut.copy(ctx,s,x)},Modifier.weight(1f),kind=ButtonKind.GHOST,icon="copy",small=true)
+                    NookButton("開啟分享",{vm.save(now());ShareOut.text(ctx,s,x)},Modifier.weight(1f),kind=ButtonKind.SOFT,icon="send",small=true)
+                }
+                if(!finished){
+                    if(x=="Threads"&&app.everley.lifaos.net.Meta.ready(ctx,app.everley.lifaos.net.Meta.Place.THREADS)){
+                        NookButton(if(busy)"發佈中……" else "直接發到 Threads",{
+                            LifaMessenger.ask("要把這版公開發到 Threads？",listOf("公開發佈","先不要"),who="貼文"){i->if(i==0&&!busy){busy=true;vm.exec{
+                                val o=app.everley.lifaos.net.Meta.publish(ctx,s);busy=false
+                                if(o.v!=null){save(now());planDone(r.id,x,o.v);LifaMessenger.banner("已發到 Threads",t,"check");onClose()}else LifaMessenger.banner(o.why,"Threads","x")
+                            }}}
+                        },Modifier.fillMaxWidth().padding(top=6.dp),kind=ButtonKind.SOFT,icon="send",small=true,enabled=checked&&!busy)
+                    }
+                    Hint("分享不等於發佈；貼文真的出現在平台上，再記錄。",Modifier.padding(top=8.dp))
+                    NookButton("已發到 $x",{LifaMessenger.ask("確認已在 $x 發佈？",listOf("確認","先不要"),who="貼文"){i->if(i==0){vm.act("已記錄 $x 貼文","feather"){save(now());planDone(r.id,x)};onClose()}}},Modifier.fillMaxWidth().padding(top=6.dp),kind=ButtonKind.LEAF,icon="check",small=true,enabled=checked)
+                }
+            }
+        }
+        Row(Modifier.padding(top=14.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){NookButton("刪掉",{vm.delete(r);onClose()},Modifier.weight(1f),kind=ButtonKind.GHOST,small=true);NookButton("儲存草稿並返回",::shut,Modifier.weight(1.6f),kind=ButtonKind.SOFT)}
+        Hint("發佈後可以分別記錄 24 小時與 7 天的數字，沒有資料的欄位留空。")
+
     }
     if (gem.isNotBlank()) app.everley.lifaos.ui.screens.care.GemSheet(vm, app.everley.lifaos.net.Gem.Kind.PUBLIC, gem, b, { b = it }) { gem = "" }
 }

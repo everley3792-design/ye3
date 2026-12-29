@@ -85,7 +85,16 @@ suspend fun LifaRepository.planFill(from: LocalDate = TimeUtil.today()): Int {
     return n
 }
 /** 發出去了：記成一則貼文，兩天後問數字 */
-suspend fun LifaRepository.planDone(id: String): Gain? = db.withTransaction { val dao = db.recordDao(); val r = dao.getById(id) ?: return@withTransaction null; if (r.state == "done") return@withTransaction null; val now = TimeUtil.nowIso(); dao.upsert(r.copy(state = "done", updatedAt = now)); r.tag.split(',').filter { it.isNotBlank() }.forEach { p -> dao.upsert(RecordEntity("sp_${r.id}_$p", St.POST, r.title, tag = p, at = now, updatedAt = now).with("kind" to r.d("kind"), "plan" to r.id)) }; practiceSkill("sk_caravan", 8, "宣傳：${r.title}", "post") }
+suspend fun LifaRepository.planDone(id:String,platform:String,remoteId:String=""):Gain?=db.withTransaction{
+ val dao=db.recordDao();val r=dao.getById(id)?:return@withTransaction null;val proof=app.everley.lifaos.data.content.SocialEvidence
+ val targets=r.tag.split(',').filter{it.isNotBlank()}.toSet();val before=proof.confirmedPlatforms(r)
+ if(r.kind!=PLANPOST||r.state=="done"||platform !in targets||platform in before)return@withTransaction null
+ val now=TimeUtil.nowIso();val all=before+platform;val key="sp_${r.id}_$platform"
+ val post=dao.getById(key)?:RecordEntity(key,St.POST,r.title,tag=platform,at=now,updatedAt=now).with("kind" to r.d("kind"),"plan" to r.id)
+ dao.upsert(if(remoteId.isNotBlank())post.with("mid" to remoteId) else post)
+ dao.upsert(r.copy(state=if(proof.completePlatforms(r,all))"done" else "",updatedAt=now).with("publishedPlatforms" to all.sorted().joinToString(",")))
+ if(before.isEmpty())practiceSkill("sk_caravan",8,"宣傳：${r.title}","post") else null
+}
 
 /** 三十天主線（kind main30，一筆） */
 const val MAIN30 = "main30"
@@ -97,7 +106,7 @@ internal suspend fun LifaRepository.workToday(d: LocalDate): List<DayItem> {
     val dao = db.recordDao(); val out = ArrayList<DayItem>();val mode=dao.getById(Ac.ME)?.d("rhythmMode").orEmpty();val rest=app.everley.lifaos.data.content.DawnPlan.active(mode)&&(!app.everley.lifaos.data.content.DawnPlan.workday(d,mode)||app.everley.lifaos.data.content.DawnPlan.holiday(d,mode))
     dao.getKind(PLANPOST).filter { TimeUtil.dateOf(it.at) == d }.forEach { r -> out += DayItem("pp:${r.id}", DayKind.STUDIO, r.id, "feather", "發文：${r.title}", r.tag.replace(",", "、"), at = TimeUtil.parse(r.at)?.atZone(TimeUtil.zone)?.toLocalTime(), done = r.state == "done", act = if (r.state == "done") "" else "看看", route = "atelier/plan") }
     if(rest)return out
-    val wait = dao.getKind(St.POST).filter { it.d("plan").isNotBlank() && it.num <= 0 && TimeUtil.dateOf(it.at)?.let { x -> ChronoUnit.DAYS.between(x, d) in 2..6 } == true }; if (wait.isNotEmpty()) out += DayItem("pd:$d", DayKind.STUDIO, "", "chart", "填 ${wait.size} 則貼文的數字", wait.first().title, act = "填", route = "atelier/post")
+    val wait=dao.getKind(St.POST).filter{r->r.d("plan").isNotBlank()&&TimeUtil.dateOf(r.at)?.let{app.everley.lifaos.data.content.SocialEvidence.due(r,it,d)!=null}==true};if(wait.isNotEmpty())out+=DayItem("pd:$d",DayKind.STUDIO,"","chart","可記錄 ${wait.size} 則貼文成效",wait.first().title,act="看看",route="atelier/post")
     if (closeDay(d)) { val ok = dao.getById("sr_m_${d.withDayOfMonth(1)}") != null; out += DayItem("cl:$d", DayKind.STUDIO, "", "scroll", "這個月的決算", "三題，寫一句就好", done = ok, act = if (ok) "" else "打開", route = "atelier/review:m") }
     if (closeDay(d)) { val ok = dao.getById("pay_${d.toString().take(7)}") != null; out += DayItem("py:$d", DayKind.STUDIO, "", "wallet", "發這個月的薪資單", "公司留的、存的、你可以花的", done = ok, act = if (ok) "" else "打開", route = "atelier/pay") }
     val m = dao.getById(MAIN30); if (m != null && m.state == "on" && m.data.values.none { it == d.toString() } && app.everley.lifaos.data.content.DawnPlan.workday(d,mode)) thirtyNext(m)?.let { s -> out += DayItem("m30:${s.n}", DayKind.STUDIO, "${s.n}", "flag", s.zh, "主線第 ${s.n} 件・約 ${s.min} 分", act = "看看", route = "guild/main30") }

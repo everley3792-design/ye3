@@ -15,6 +15,14 @@
 @14|保育的工具|Tools of conservation
 @15|臺灣的動物|Animals of Taiwan
 @16|人和動物；總複習|Living together; review
+@17|分類：從名字到共同特徵|Classification and body plans
+@18|親緣樹：讀節點而不是排名|Reading phylogenetic trees
+@19|演化：族群的改變|Evolution in populations
+@20|觀察：讓紀錄可以比較|Observation and sampling
+@21|解剖方向：畫圖的共同座標|Anatomical orientation
+@22|比較骨骼：同源的不同用法|Comparative skeletons
+@23|運動：從關節到步態|Movement and gait
+@24|兔科消化：建立日常基準|Rabbit digestion and care
 %2|log|三十分鐘觀察|Thirty Minutes of Watching|觀察一隻動物三十分鐘，每分鐘記一次行為。先列行為名單，再開始。|名單在前;只寫看到的;時間固定;圖或表
 %8|paper|行為報告|Behaviour Report|整理三次觀察，寫 500 字：你的問題、方法、結果、可能的解釋。|問題具體;結果和解釋分開;有圖;限制誠實
 %12|design|改造一個角落|Redesign a Corner|替一種動物改一個角落，讓牠多一個選擇。畫前後圖。|符合物種需求;安全;有躲藏與選擇;說明怎麼知道有效
@@ -61,17 +69,17 @@ e:Most behaviour is instinct shaped by experience. Fear teaches fear, not manner
 ???路燈讓小海龜往馬路爬，因為？|本能被人造光誤導|牠們想逛街|沒有媽媽|0|演化陷阱。
 =兔子的語言|The Language of Rabbits
 兔子是獵物，習慣把不舒服藏起來，所以要看小地方。放鬆：側躺、下巴貼地、輕輕磨牙。高興：跳起來扭一下（binky）。警戒：站直、耳朵轉、後腳跺地。害怕：身體壓平、眼睛睜大。
-用力大聲磨牙、縮成一團、不吃，常是痛。兔子超過十二小時不吃或沒有便便，是急症，要馬上找看兔子的獸醫，不要等。
+用力大聲磨牙、縮成一團、不吃，常是痛。異常拒食、糞便明顯減少或消失時，立即聯絡熟悉兔科的獸醫，不要等滿固定時數。
 互相理毛是感情好；追咬、騎乘多半在談誰是老大，結紮能減少很多，也能預防母兔的子宮腫瘤。抱起來離地對牠像被老鷹抓，坐在地上等牠來比較好。
-吃的八成是乾草，牙齒才磨得到，腸子才會動。
-e:Rabbits hide pain. No food or droppings for twelve hours is an emergency; call a vet who treats rabbits.
+健康成兔需要適合的大量高纖乾草與清潔飲水；個別需求請向熟悉兔科的獸醫確認。
+e:Rabbits hide pain. Reduced appetite or droppings warrants immediate contact with a rabbit-savvy vet.
 *獵物|prey animal
 *腸胃停滯|gastrointestinal stasis
 *理毛|allogrooming
 !坐在地上十分鐘不伸手，記下兔子做的五件事。
 ?兔子跳起來扭身是？|高興|抽筋|生氣|0|binky。
 ?主食應該是？|乾草|胡蘿蔔|麵包|0|磨牙和腸胃。
-??超過十二小時不吃，應？|立刻聯絡獸醫|再等兩天|餵糖|0|急症。
+??異常拒食或糞便減少，應？|立刻聯絡獸醫|再等兩天|餵糖|0|急症。
 ???兔子被抱就掙扎，最合理的解釋？|離地像被掠食者抓|不愛你|太胖|0|從牠的演化看。
 =貓與狗|Cats and Dogs
 狗和人一起生活超過一萬五千年，會看我們指的方向，也會跟我們對看。搖尾巴不一定是開心，要看整個身體：僵硬、高舉、快速小幅度，可能是緊張。舔嘴、打呵欠、別開頭，常是「我有點壓力」。
@@ -240,3 +248,100 @@ e:See first, name second, explain last. It works on people too.
 ?「可以養，但要好好對待」屬於？|動物福利|動物權|工具論|0|兩種立場不同。
 ??觀察的順序？|看、命名、解釋|解釋、看、命名|命名、解釋、看|0|別先下結論。
 ???兩個文化對同一種動物做法不同，討論最好從？|各自的理由和動物的處境|誰比較文明|吵大聲|0|公平。
+##動物學基礎與比較解剖|Zoology and comparative anatomy
+=分類：從名字到共同特徵|Classification and body plans
+分類是用多種證據整理共同祖先與生命的分支，而不是看外形是否相似。常用的階層從域、界、門、綱、目、科、屬到種。家兔屬於兔形目、兔科，不是齧齒目。學名的屬名首字母大寫、種小名小寫，例如 Oryctolagus cuniculus，通常以斜體呈現。
+外部特徵可以作為線索：水母部分構造呈輻射對稱；魚、兔、蛇則有兩側對稱的基本藍圖，即使蛇把身體盤成一圈也一樣。體腔、胚胎發育與分子證據須查閱可靠資料，不能只靠外觀下結論。
+先根據照片寫下假說再查證。遇到不確定的動物，把觀察與推論分開，保留問號也是有效的學習。
+e:Classification tests relationships using multiple lines of evidence rather than appearance alone.
+*雙名法|binomial nomenclature
+*兩側對稱|bilateral symmetry
+*體腔|body cavity
+!選三種動物的照片。標出頭尾方向、可能的對稱軸，以及無法從照片判斷的特徵。
+?哪個學名寫法正確？|Oryctolagus cuniculus|oryctolagus Cuniculus|ORYCTOLAGUS CUNICULUS|0|屬名首字大寫、種小名小寫。
+?蛇盤成圓形後的基本對稱性？|輻射對稱|兩側對稱|完全不對稱|1|姿勢不改變身體藍圖。
+?只看未知動物照片最難確認什麼？|外部附肢數|輪廓|胚胎發育方式|2|需要額外證據。
+=親緣樹：讀節點而不是排名|Reading phylogenetic trees
+親緣樹的分叉點代表推定的共同祖先。比較物種時沿枝找最近的共同節點，而不是看末端擺得多近。把同一節點兩枝左右交換不改變親緣；沒有明確尺度時也不能把枝條長度直接當成時間。
+鯨和蝙蝠的前肢骨骼延續共同祖先的結構，是同源；蝙蝠翼與昆蟲翅功能相似但起源不同。蝙蝠與鳥的前肢骨可比較為同源，作為飛行適應的翅則需區分其獨立演化。因此要先說明正在比較哪一層構造。
+現存的黑猩猩並不是現存人類的祖先，兩者共享已滅絕的祖先，各自的分支也都在演化。親緣樹不是從低等走向高等的排行榜。
+e:Compare recent common ancestors, not tip order. Homology is shared ancestry; analogy is similar function from different origins.
+*共同祖先|common ancestor
+*共衍徵|shared derived character
+*同源性|homology
+!畫 ((貓,狗),兔) 的簡化親緣樹；交換貓狗位置，再指出最近共同節點。
+?旋轉同一個分叉點會改變親緣嗎？|會|不會|一定變遠|1|連接方式沒有變。
+?區分哺乳動物和鳥，較有用的特徵？|有腿|在陸地上生活|乳腺|2|乳腺是哺乳動物的重要共有衍徵。
+?比較鳥翼和蝙蝠翼要注意什麼？|區分飛行適應與前肢骨同源|一律相同|外觀像就最近親|0|比較的層級不同。
+=演化：族群的改變|Evolution in populations
+同一物種的個體有差異，其中部分可遺傳。某些差異會影響環境中的繁殖成功率，於是遺傳特徵可能在後代族群中變得更常見。自然選擇發生於跨世代的族群，個體不是因為想要改變就能改變自己的基因。
+小族群也可能因隨機事件發生遺傳漂變；遷入遷出可造成基因流動；突變則提供新變異。並不是所有變化都由自然選擇造成。
+特徵會有權衡：醒目的羽色可能幫助求偶，也可能更容易被發現。適應取決於環境和繁殖結果，不是誰先進化得比較高級。
+e:Heritable variation, differential reproduction, drift and gene flow can change populations over generations.
+*自然選擇|natural selection
+*遺傳漂變|genetic drift
+*基因流動|gene flow
+!用兩色紙點代表同一族群的不同特徵，模擬隨機取樣與偏向某色的取樣各三代，記錄變化。
+?與毛色無關的隨機災害後比例改變，最直接原因？|遺傳漂變|主動進化|練習染色|0|隨機倖存不等於選擇。
+?自然選擇需要什麼？|個體有意願|可遺傳差異與繁殖成功差異|完全相同|1|選擇改變跨代族群的頻率。
+?哪個例子有演化權衡？|越快一定越好|每個環境一樣|厚甲可能增加防禦而限制活動|2|特徵的好處有條件。
+=觀察：讓紀錄可以比較|Observation and sampling
+先訂一個小問題，例如「五分鐘內有多少次理毛？」再定義行為：理毛指舔自己的毛髮，不直接寫「覺得無聊」。動作是觀察，情緒與動機屬於待查的解釋。
+若想計算短促動作的次數，用連續事件記錄；若想估計時間分配，每三十秒或一分鐘記當下行為可降低紀錄量，但可能漏掉短事件。一段短時間不能代表全天，多個時段更有代表性。
+觀察應不干擾、不追趕、不刻意引發；交代時間、天氣、距離和看不清楚的片段，再提出不同解釋。沒看到不代表不存在。
+e:Define observable behaviour before collecting data, choose an appropriate sampling method, and report its limitations.
+*焦點取樣|focal sampling
+*瞬間取樣|instantaneous sampling
+*操作型定義|operational definition
+!安靜觀察動物五分鐘，每三十秒記一次當下行為。沒看清楚就標記未知。
+?哪個是客觀動作？|不喜歡我|右耳轉向門口|想報復|1|耳朵方向可描述。
+?計算快速甩頭次數應用？|只記第一秒|猜測|連續事件記錄|2|瞬間取樣會漏掉短動作。
+?一個時段沒看到某種鳥能否確定不存在？|不能，有偵測限制|可以|表示滅絕|0|先報告取樣範圍。
+=解剖方向：畫圖的共同座標|Anatomical orientation
+動物方位以牠自身為準：靠頭是頭側，靠尾是尾側；靠背為背側，靠腹部為腹側；靠身體中線為內側，離開中線為外側。四肢的近端是靠肢體附著點的方向，遠端相反。
+正中矢狀面把身體分成左右兩半；橫斷面垂直於頭尾長軸。圖片上下不是解剖方向：翻身的魚，背鰭仍在背側。
+速寫先標方向和關節，後畫輪廓。對不清楚的構造使用問號，而不是猜成自己熟悉的動物。
+e:Use the animal's own axes. Proximal and distal locate structures relative to their attachment.
+*頭側／尾側|cranial / caudal
+*背側／腹側|dorsal / ventral
+*近端／遠端|proximal / distal
+!畫側面的魚和兔，各標頭尾及背腹，再比較兔腕相對肘的位置。
+?腕相對肘的位置？|頭側|遠端|正中|1|腕較遠離附著點。
+?魚翻身後背鰭變成腹側嗎？|不會|會|看顏色|0|方位不取決於鏡頭。
+?把身體切成頭側與尾側兩段的面？|正中矢狀面|縱面|橫斷面|2|垂直長軸。
+=比較骨骼：同源的不同用法|Comparative skeletons
+四足脊椎動物前肢共享構造藍圖：肱骨、橈骨和尺骨、腕骨、掌骨、指骨。人抓取、蝙蝠飛行、鯨游泳；同源構造可以在不同分支演化為不同形態及功能。
+鳥類或馬側面常見的向後彎部位多是踝部關節，真正膝關節更靠近身體。畫動物時先辨認肩髖、肘膝、腕踝，再標腳趾，比例更清楚。
+短粗骨、寬大的爪可能支持挖掘功能的假說，但功能還需其他證據。不能單靠碎片就確定其行為。
+e:Forelimb bones share ancestry even when functions differ. Locate joints before drawing the silhouette.
+*肱骨|humerus
+*橈骨與尺骨|radius and ulna
+*踝關節|ankle
+!觀察兩種動物前肢的可靠解剖圖，用三色標上臂、前臂與手部。
+?鯨胸鰭與人的手臂可追溯到什麼？|毫無關係|只因外觀像|同源構造|2|共同祖先的前肢。
+?常見鳥後腿向後彎的部位多半是？|踝部|真正的膝|肩|0|膝較靠身體。
+?粗短前肢與寬爪能提示？|必定會飛|可能適合挖掘，需其他證據|一定肉食|1|功能是可驗證推論。
+=運動：從關節到步態|Movement and gait
+肌肉收縮主要提供拉力；另一組肌肉常負責相反動作。骨頭像槓桿，關節是支點，作用力至支點的垂直距離是力臂。相同拉力時，力臂較大，力矩也較大，但力量、速度、運動範圍之間有權衡。
+人通常以較完整的腳掌著地，犬貓多以趾著地，馬的趾端高度特化。接地方式影響穩定性、腿長與速度，不是「越長越高級」。同種動物也可隨速度改變步態。
+肌腱可儲存並釋放部分彈性能量，協助奔跑與跳躍。判斷動物運動時，要同時考慮肌肉、質量分配、摩擦和平衡。
+e:Muscles pull; lever arms influence torque. Movement balances support, speed, stability and energy.
+*力矩|torque
+*步態|gait
+*肌腱|tendon
+!選公開的動物慢動作影片，逐格畫四種足部接地順序，不追趕或促使動物活動。
+?相同拉力，力臂增大時力矩？|增大|零|減小|0|力矩為力乘垂直距離。
+?步態差異與什麼有關？|演化等級|速度、支撐和能量需求|只看體重|1|多種力學條件。
+?肌腱在部分跑跳動作的作用？|完全不能變形|無限提供能量|儲存並釋放部分彈性能量|2|不是憑空造能。
+=兔科消化：建立日常基準|Rabbit digestion and care
+兔子是後腸發酵的草食動物，盲腸微生物可分解部分纖維。兔子通常直接吃回盲腸便以回收營養；另外排出的圓形乾硬糞則是日常最常見的排泄物。兔子牙齒終生生長，健康成兔需要適合的高纖草料及清潔飲水。
+比較每隻兔子自己的進食、飲水、硬糞大小與數量、活動和姿勢。保持簡短觀察，可以把最後一次正常進食時間提供給獸醫。
+異常拒食、硬糞明顯減少或消失、疼痛姿勢或精神變差時，立即聯絡熟悉兔科的獸醫，不等固定時數，也不自行餵藥、揉腹或灌食。學習不能取代診斷。
+e:Know each rabbit's baseline. Unusual loss of appetite or reduced droppings warrants immediate contact with a rabbit-savvy vet.
+*盲腸|caecum
+*盲腸便|cecotropes
+*後腸發酵|hindgut fermentation
+!做兩分鐘照護卡：日期、食慾、飲水、硬糞、活動。提前存好兔科獸醫與急診聯絡方式。
+?兔子通常正常吃回哪一種排泄物？|所有墊料|盲腸便|一定代表腹瀉|1|正常營養回收。
+?異常拒食且糞便減少時應？|立刻聯絡熟悉兔科的獸醫|等隔天|自行餵藥|0|不要等待固定時數。
+?最有幫助的日常紀錄？|猜心情|只看可愛程度|食量、便量、行為及時間|2|客觀紀錄可協助評估。

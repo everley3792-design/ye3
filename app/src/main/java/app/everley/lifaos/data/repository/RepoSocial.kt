@@ -21,9 +21,14 @@ suspend fun LifaRepository.socialSync(c: Context): String {
     Meta.Place.entries.filter { Meta.ready(c, it) }.forEach { w ->
         val got = Meta.posts(c, w); if (got.v == null) { bad = "${w.zh}：${got.why}"; return@forEach }; val all = dao.getKind(St.POST)
         got.v.filter { (TimeUtil.dateOf(it.at) ?: cut) >= cut }.forEachIndexed { i, x ->
-            val day = TimeUtil.dateOf(x.at); val old = all.firstOrNull { it.d("mid") == x.id } ?: all.firstOrNull { it.tag == w.zh && it.d("mid").isBlank() && TimeUtil.dateOf(it.at)?.let { d -> day != null && kotlin.math.abs(TimeUtil.daysBetween(d, day)) <= 1 } == true }
+            val old=all.firstOrNull{it.tag==w.zh&&it.d("mid")==x.id}?:all.firstOrNull{it.tag==w.zh&&x.link.isNotBlank()&&it.d("link")==x.link}
             val m = Meta.numbers(c, w, x.id).v; val base = old ?: RecordEntity("mt_${w.key}_${x.id}", St.POST, x.text.lineSequence().firstOrNull().orEmpty().take(40).ifBlank { "圖片貼文" }, tag = w.zh, at = x.at, updatedAt = now)
-            val reach = m?.let { if (w == Meta.Place.THREADS) it["views"] else it["reach"] }; dao.upsert(base.copy(at = x.at.ifBlank { base.at }, num = reach?.toDouble() ?: base.num, updatedAt = now).with("mid" to x.id, "link" to x.link, "auto" to "1", "likes" to "${m?.get("likes") ?: base.d("likes").ifBlank { "0" }}", "back" to "${m?.get("replies") ?: m?.get("comments") ?: 0}", "share" to "${(m?.get("shares") ?: 0) + (m?.get("reposts") ?: 0)}", "saved" to "${m?.get("saved") ?: 0}")); n++
+            val reach=m?.let{if(w==Meta.Place.THREADS)it["views"]else it["reach"]}
+            var row=base.copy(at=x.at.ifBlank{base.at},num=reach?.toDouble()?:base.num,updatedAt=now).with("mid" to x.id,"link" to x.link,"auto" to "1")
+            if(reach!=null)row=row.with("reachKnown" to "1","reachType" to if(w==Meta.Place.THREADS)"views" else "reach")
+            m?.get("likes")?.let{row=row.with("likes" to "$it")};(m?.get("replies")?:m?.get("comments"))?.let{row=row.with("back" to "$it")}
+            if(m?.containsKey("shares")==true||m?.containsKey("reposts")==true)row=row.with("share" to "${(m?.get("shares")?:0)+(m?.get("reposts")?:0)}")
+            m?.get("saved")?.let{row=row.with("saved" to "$it")};dao.upsert(row);n++
             if (i < 12) Meta.replies(c, w, x.id).v.orEmpty().forEach { y -> val id = "mr_${w.key}_${y.id}"; if (dao.getById(id) == null) { r++; dao.upsert(RecordEntity(id, REPLY, y.who, y.text, refId = y.id, tag = w.key, at = y.at, updatedAt = now).with("post" to base.id)) } }
         }
     }
@@ -41,8 +46,8 @@ suspend fun LifaRepository.replyToCase(id: String) {
 class Works(val name: String, val n: Int, val reach: Double, val asks: Double, val money: Double)
 suspend fun LifaRepository.whatWorks(by: String): List<Works> = db.recordDao().let { d -> whatWorks(by, d.getKind(St.POST), db.bountyDao().getAll(), d.getKind(Rec.COMMX)) }
 fun whatWorks(by: String, all: List<RecordEntity>, bounties: List<BountyEntity>, extra: List<RecordEntity>): List<Works> {
-    val posts = all.filter { it.num > 0 || it.num2 > 0 }; val jobs = bounties.associateBy { it.id }; val paid = extra.filter { it.d("post").isNotBlank() }.groupBy({ it.d("post") }, { x -> jobs[x.id.removePrefix("cx_")]?.takeIf { it.stage != BountyStage.POSTED && it.stage != BountyStage.ACCEPTED }?.priceTwd ?: 0L }).mapValues { it.value.sum() }
-    return posts.groupBy { p -> when (by) { "place" -> p.tag; "hour" -> when (TimeUtil.parse(p.at)?.atZone(TimeUtil.zone)?.hour ?: 12) { in 5..10 -> "早上"; in 11..13 -> "中午"; in 14..17 -> "下午"; in 18..21 -> "晚上"; else -> "深夜" }; else -> p.d("kind").ifBlank { "沒分類" } } }.map { (k, l) -> Works(k, l.size, l.map { it.num }.average(), l.map { it.num2 }.average(), l.sumOf { paid[it.id] ?: 0L }.toDouble()) }.sortedWith(compareByDescending<Works> { it.money }.thenByDescending { it.asks }.thenByDescending { it.reach })
+    val posts=all.filter{app.everley.lifaos.data.content.SocialEvidence.actualRecorded(it)||it.num2>0}; val jobs = bounties.associateBy { it.id }; val paid = extra.filter { it.d("post").isNotBlank() }.groupBy({ it.d("post") }, { x -> jobs[x.id.removePrefix("cx_")]?.takeIf { it.stage == BountyStage.PAID || it.stage == BountyStage.DELIVERED }?.priceTwd ?: 0L }).mapValues { it.value.sum() }
+    return posts.groupBy { p -> when (by) { "place" -> p.tag; "hour" -> when (TimeUtil.parse(p.at)?.atZone(TimeUtil.zone)?.hour ?: 12) { in 5..10 -> "早上"; in 11..13 -> "中午"; in 14..17 -> "下午"; in 18..21 -> "晚上"; else -> "深夜" }; else -> p.d("kind").ifBlank { "沒分類" } } }.map { (k, l) -> Works(k, l.size, l.mapNotNull { app.everley.lifaos.data.content.SocialEvidence.actualReach(it) }.average(), l.map { it.num2 }.average(), l.sumOf { paid[it.id] ?: 0L }.toDouble()) }.sortedWith(compareByDescending<Works> { it.money }.thenByDescending { it.asks }.thenByDescending { if(it.reach.isFinite())it.reach else -1.0 })
 }
 
 /** 交接包：給 Muse 或任何助理看的一頁。只有這幾種，日記、身體、心情、安全屋和茶話沒有選項。 */
