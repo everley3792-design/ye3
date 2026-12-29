@@ -151,7 +151,7 @@ class StaggerScope(private val base: LazyListScope, private val born: Long, priv
 private fun LazyItemScope.Entrance(i: Int, born: Long, motion: Boolean, keyed: Boolean, content: @Composable () -> Unit) {
     val a = remember { Animatable(if (motion && SystemClock.uptimeMillis() - born < 420) 0f else 1f) }
     LaunchedEffect(Unit) { if (a.value < 1f) { delay(minOf(i, 10) * 24L); a.animateTo(1f, spring(dampingRatio = 0.74f, stiffness = 340f)) } }
-    val move = if (keyed && motion) Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = spring(dampingRatio = 0.82f, stiffness = 420f, visibilityThreshold = IntOffset.VisibilityThreshold)) else Modifier
+    val move = if (keyed && motion) Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = spring(dampingRatio = 1f, stiffness = 2200f, visibilityThreshold = IntOffset.VisibilityThreshold)) else Modifier
     Column(move.fillMaxWidth().graphicsLayer { val v = a.value; alpha = v.coerceIn(0f, 1f); translationY = (1 - v) * 30.dp.toPx(); val s = 0.96f + 0.04f * v; scaleX = s; scaleY = s }) { content() }
 }
 
