@@ -108,7 +108,7 @@ fun FirstSteps(vm: LifaViewModel, id: String, open: (String) -> Unit) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             l.forEachIndexed { i, x ->
                 Box(Modifier.size(if (i == at) 34.dp else 26.dp).clip(CircleShape).background(if (x.done) p.leaf else if (i == at) p.star else p.surface2), contentAlignment = Alignment.Center) {
-                    if (x.done) LifaIcon("check", say("做到了", "Done"), size = 12.dp, tint = Color.White) else Text("${i + 1}", fontFamily = Fredoka, style = MaterialTheme.typography.titleSmall, color = p.ink)
+                    if (x.done) LifaIcon("check", say("做到了", "Done"), size = 12.dp, tint = Color.White) else Text("${i + 1}", fontFamily = Fredoka, style = MaterialTheme.typography.titleSmall, color = if (i == at) Color(0xFF5A4520) else p.ink)
                 }
                 if (i < l.lastIndex) Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(if (x.done) p.leaf else p.surface2))
             }

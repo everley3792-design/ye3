@@ -99,7 +99,7 @@ private fun Cover(b: BookEntity, modifier: Modifier = Modifier, x: RecordEntity?
         Box(Modifier.fillMaxHeight().width(9.dp).background(lerp(c, Color.Black, 0.16f)))
         x?.images?.firstOrNull()?.let { app.everley.lifaos.ui.components.Pic(it, Modifier.fillMaxSize(), edge = 480, description = b.title) }
         if (x?.images.isNullOrEmpty()) Column(Modifier.padding(start = 18.dp, end = 9.dp, top = 12.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xE6FFFBEC)).padding(9.dp)) {
-            Text(b.title, style = MaterialTheme.typography.titleSmall, color = INK, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(b.title.replace("：", "：\n"), style = MaterialTheme.typography.titleSmall, color = INK, maxLines = 4, overflow = TextOverflow.Ellipsis)
             if (b.author.isNotBlank() && !(b.title.length > 9 && with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.labelSmall.fontSize.toDp() } > 13.dp)) Text(b.author, style = MaterialTheme.typography.labelSmall, color = INK.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         }
         if (b.status == "done") SealArt(54.dp, Modifier.align(Alignment.BottomEnd).padding(6.dp).graphicsLayer { rotationZ = -12f })

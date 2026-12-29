@@ -1,6 +1,7 @@
 package app.everley.lifaos.ui.components
 
 import android.os.SystemClock
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -121,6 +122,10 @@ fun rememberPill(target: Pair<Int, Int>?): PillMotion {
     }
     return m
 }
+
+/** 內容變多、變少時，卡片慢慢長大或收起來，下面的東西跟著讓位。動畫關掉就直接到定位 */
+@Composable
+fun Modifier.growSoft(): Modifier = if (LifaTheme.motion.enabled) this.animateContentSize(spring(dampingRatio = 0.86f, stiffness = 480f)) else this
 
 /** 清單進場：包住 LazyListScope，前幾格依序浮上來；有 key 的項目換位置時會滑過去。 */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)

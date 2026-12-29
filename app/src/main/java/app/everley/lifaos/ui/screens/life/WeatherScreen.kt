@@ -95,7 +95,7 @@ fun WeatherScreen(scope: AppScope) {
                     Text("${s.temp.roundToInt()}°", style = MaterialTheme.typography.displayLarge.copy(fontFamily = Fredoka, fontSize = 68.sp, shadow = Shadow(Color(0x55304050), Offset(0f, 4f), 10f)), color = Color.White)
                     Text("${s.kind.label}・體感 ${s.feels.roundToInt()}°", style = MaterialTheme.typography.titleMedium.copy(shadow = Shadow(Color(0x66304050), Offset(0f, 2f), 8f)), color = Color.White)
                 }
-                IconCircleButton("refresh", "更新天氣", { co.launch { SkyStore.refresh(c, true); if (!Online.connected(c)) LifaMessenger.banner("現在沒有網路，先看上次的", "天氣", "cloud") } }, Modifier.align(Alignment.TopEnd).padding(12.dp), background = Color.White.copy(alpha = 0.9f))
+                IconCircleButton("refresh", "更新天氣", { co.launch { SkyStore.refresh(c, true); if (!Online.connected(c)) LifaMessenger.banner("現在沒有網路，先看上次的", "天氣", "cloud") } }, Modifier.align(Alignment.TopEnd).padding(12.dp), background = Color.White.copy(alpha = 0.9f), tint = Color(0xFF5B4636))
             }
         }
         if (s == null) { if (busy || on) item { EmptyState(if (busy) "正在抬頭看……" else "還沒拿到天氣，等有網路再試一次。", icon = "cloud", action = if (busy) null else ({ NookButton("再看一次", { co.launch { SkyStore.refresh(c, true) } }, kind = ButtonKind.SOFT, icon = "refresh") })) }; return@ScreenList }

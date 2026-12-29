@@ -148,6 +148,7 @@ fun LifaCard(
             .fillMaxWidth()
             .quickDraw(quick)
             .then(if (onClick != null) Modifier.squish(source, 0.965f).focusRing(source, 26.dp, 1.dp) else Modifier)
+            .growSoft()
             .clip(LifaShape.card)
             .background(bg)
             .drawBehind {

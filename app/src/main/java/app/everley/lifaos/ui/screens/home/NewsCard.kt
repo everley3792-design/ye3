@@ -47,8 +47,9 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 217
+    const val EDITION = 218
     private val list = listOf(
+        New("sparkle", "整個 App 打磨過一次", "卡片會慢慢長大，清單上下柔柔淡出，文字換行不再剩一個字。任務只留時間和獎勵，其他按「更多」。", "guild"),
         New("school", "學院換成真的高中", "五門核心、八門選修，整整十六週的課。作業、週小考、期中期末都有日期，第一學期只分過與不過。", "academy"),
         New("calendar", "全部排在同一條時間線", "課、作業、考試、委託、發售、繳費和年曆，日曆、首頁和「今天」看到的是同一份。", "calendar"),
         New("teacup", "茶話裡多了同學", "霖蘅會問你今天的課，同學也會貼文。信件、相簿和一起走過的紀錄都收進「我們的書」。", "tea/ours"),

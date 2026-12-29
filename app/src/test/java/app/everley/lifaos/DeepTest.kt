@@ -38,7 +38,7 @@ class DeepTest {
         // 夜晚的配色再看一輪主要的頁
         runBlocking { c.prefs.setTheme(app.everley.lifaos.data.preferences.ThemeMode.TWILIGHT) }
         listOf("home", "today", "academy", "academy/hall", "academy/keep", "academy/course", "atelier", "guild", "bounty", "expedition", "affirm", "weather", "books", "shop", "tea", "tea/map", "calendar", "witch", "lists", "almanac").forEach { p.go(it, 1100); p.shot("n_" + it.replace('/', '_')) }
-        p.go("guild", 900); p.tap("更多", 700); p.shot("n_guild_more"); p.go("affirm", 900); p.tap("更多 ", 700); p.shot("n_affirm_more")
+        p.go("affirm", 900); p.tap("更多 17", 900); p.shot("n_affirm_more"); p.go("guild", 900); p.swipe(845f, 865f, 845f, 865f, 40); p.pass(900); p.shot("n_guild_more")
         println("→ 頁 ${app.everley.lifaos.ui.navigation.AppRegistry.apps.size + more.size} errors ${p.errors.size}")
     }
 }

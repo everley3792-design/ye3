@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/quests/GuildScreen.kt
 package app.everley.lifaos.ui.screens.quests
 
+import app.everley.lifaos.ui.components.growSoft
 import app.everley.lifaos.ui.components.TagChip
 import app.everley.lifaos.data.repository.DayMath
 import app.everley.lifaos.data.repository.GameMath
@@ -320,7 +321,7 @@ fun QuestCard(
         if (onEdit != null) add(app.everley.lifaos.ui.components.QuickItem("編輯", "edit", p.orange, onEdit))
     }
     var more by androidx.compose.runtime.saveable.rememberSaveable(q.id) { androidx.compose.runtime.mutableStateOf(false) }
-    Box(Modifier.fillMaxWidth().quickHold(q.title, menu).then(if (recommended != null) Modifier.border(3.dp, p.sel, shape) else Modifier).clip(shape).background(if (res != null && res in plan.tags) p.mix(p.star, 0.14f) else p.surface)) {
+    Box(Modifier.fillMaxWidth().growSoft().quickHold(q.title, menu).then(if (recommended != null) Modifier.border(3.dp, p.sel, shape) else Modifier).clip(shape).background(if (res != null && res in plan.tags) p.mix(p.star, 0.14f) else p.surface)) {
         Box(Modifier.padding(top = 14.dp).width(6.dp).height(48.dp).clip(RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp)).background(strip.copy(alpha = 0.9f)))
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Top) {
             if (lockReason == null) app.everley.lifaos.ui.screens.home.QCheck(false, if (q.target > 1) "${q.progress}" else "", onStamp)
