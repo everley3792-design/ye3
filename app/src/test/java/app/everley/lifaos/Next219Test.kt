@@ -82,4 +82,13 @@ class Next219Test {
 
     /** 換一張大卡：下面的有沒有跟上 */
     @Test fun grow() { p.start(); calm(20); see("tiny/m", "g0"); p.tap("辦一次有話題卡的聚餐", 300); (1..9).forEach { p.shot("g$it") }; see("tiny/f", "h0"); p.tap("把手機放到別的房間", 1500); p.shot("h1"); p.pass(3000); p.shot("h2"); end() }
+
+    /** 往下捲、深夜、橫放兩頁；鍵盤和音量鍵翻頁 */
+    @Test fun modes() {
+        p.start(); calm(20); val dir = Docs.file("x").parentFile!!; dir.mkdirs(); val e = File(dir, "t1.epub"); epub(e); book("b1", "The Lantern Street", e, "epub"); runBlocking { r.save(RecordEntity("reader", "meta").with("keys" to "1", "skin" to "night")) }
+        fun key(c: Int) { p.windows().last().let { v -> listOf(0, 1).forEach { a -> v.dispatchKeyEvent(android.view.KeyEvent(a, c)) } }; p.pass(1200) }
+        p.go("books/b1", 2500); ok(); p.shot("m0"); p.tap("翻開來讀", 3500); key(25); key(25); p.shot("m1")
+        fun pos(): String = runBlocking { db.recordDao().getById("bx_b1")!!.d("pos") }
+        val a = pos(); key(24); println("→ 音量鍵 " + a + " 再往回 " + pos()); runBlocking { r.save(RecordEntity("reader", "meta").with("keys" to "1", "scroll" to "1", "skin" to "green")) }; p.pass(2500); p.shot("m2"); key(25); key(25); p.shot("m3"); key(25); key(25); println("→ 捲到下一章 ${pos()}"); end()
+    }
 }
