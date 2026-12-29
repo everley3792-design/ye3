@@ -18,3 +18,8 @@ captures/
 __pycache__/
 *.pyc
 .kotlin/
+
+# Local personal package, do not publish
+/app/src/main/assets/personal/
+
+/app/src/main/res/font/*.ttf

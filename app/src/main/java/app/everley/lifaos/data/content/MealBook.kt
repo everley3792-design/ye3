@@ -11,7 +11,8 @@ object MealBook {
         Have("home", "家裡有飯菜", "rice", setOf(Part.VEG, Part.CARB), "先盛菜，再盛飯。"), Have("box", "帶回來的便當", "onigiri", setOf(Part.PROTEIN, Part.CARB), "菜先吃，飯吃到舒服就停。"),
         Have("store", "只能去超商", "bag", emptySet(), "一樣蛋白質加一樣主食，再拿一份水果。"), Have("burger", "麥當勞", "fries", setOf(Part.PROTEIN, Part.CARB), "雞塊可以不沾醬，飲料換無糖茶或牛奶。"),
         Have("noodle", "只有泡麵", "noodle", setOf(Part.CARB), "湯留一點不喝，調味粉放一半就夠味。"), Have("hot", "拉麵、火鍋、日韓料理", "soup", setOf(Part.PROTEIN, Part.CARB), "照吃。多點一份菜，或多一顆蛋。"),
-        Have("pizza", "披薩", "pizza", setOf(Part.PROTEIN, Part.CARB), "照吃。旁邊配一份菜或水果。"), Have("snack", "只剩零食", "popsicle", emptySet(), "可以吃。先墊一樣有蛋白質的，會比較撐得住。"),
+        Have("pizza", "披薩", "pizza", setOf(Part.PROTEIN, Part.CARB), "照吃。旁邊配一份菜或水果。"), Have("snack", "只剩零食", "popsicle", emptySet(), "可以吃。如果手邊也有蛋白質，就一起配；沒有也不必強迫。"),
+        Have("other", "手邊有別的", "rice", emptySet(), "先看看你真的拿得到什麼。可以只記一項，不必湊成完整餐點。"),
     )
     private val fix = mapOf(
         Part.PROTEIN to listOf("加一顆蛋", "喝一盒牛奶", "開一罐鮪魚", "超商雞胸或茶葉蛋", "無糖優格"),

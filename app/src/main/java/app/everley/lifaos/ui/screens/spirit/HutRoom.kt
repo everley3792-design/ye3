@@ -136,7 +136,7 @@ internal fun RuneBag(vm: LifaViewModel) {
 private fun Feel(vm: LifaViewModel) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; var round by remember { mutableIntStateOf(0) }; val st = remember(round) { WitchBook.RUNES.shuffled(Random(System.nanoTime())).map { r -> val a = Random.nextFloat() * 6.28f; val q = sqrt(Random.nextFloat()) * .34f; Stone(r, .5f + cos(a) * q, .56f + sin(a) * q * .8f, .07f).apply { f = if (Random.nextInt(3) == 0) PI.toFloat() else 0f } } }
     var finger by remember { mutableStateOf<Offset?>(null) }; var held by remember(round) { mutableStateOf<Stone?>(null) }; var got by remember(round) { mutableStateOf<Stone?>(null) }; var tick by remember { mutableIntStateOf(0) }; val rise = remember(round) { Animatable(0f) }
-    LaunchedEffect(round) { while (got == null) withFrameNanos { finger?.let { o -> val n = st.minByOrNull { (it.x - o.x) * (it.x - o.x) + (it.y - o.y) * (it.y - o.y) }; if (n != null && n !== held && hypot(n.x - o.x, n.y - o.y) < .11f) { held = n; Haptics.tick(ctx) }
+    LaunchedEffect(round, finger != null, got != null) { if (finger == null || got != null) return@LaunchedEffect; while (finger != null && got == null) withFrameNanos { finger?.let { o -> val n = st.minByOrNull { (it.x - o.x) * (it.x - o.x) + (it.y - o.y) * (it.y - o.y) }; if (n != null && n !== held && hypot(n.x - o.x, n.y - o.y) < .11f) { held = n; Haptics.tick(ctx) }
             // 手指把旁邊的撥開，手上這顆跟著手
             st.forEach { s -> val dx = s.x - o.x; val dy = s.y - o.y; val q = hypot(dx, dy).coerceAtLeast(.001f); if (s === held) { s.x += (o.x - s.x) * .22f; s.y += (o.y - s.y) * .22f } else if (q < .12f) { s.x += dx / q * (.12f - q) * .3f; s.y += dy / q * (.12f - q) * .3f; s.a += .05f } } }
         for (i in st.indices) for (j in i + 1 until st.size) { val a = st[i]; val b = st[j]; val dx = b.x - a.x; val dy = b.y - a.y; val q = hypot(dx, dy).coerceAtLeast(.001f); if (q < .105f) { val o = (.105f - q) / q * .2f; a.x -= dx * o; a.y -= dy * o; b.x += dx * o; b.y += dy * o } }
@@ -148,10 +148,10 @@ private fun Feel(vm: LifaViewModel) {
             tick; val w = size.width; drawRect(Brush.verticalGradient(listOf(Color(0xFF6B58C9), Color(0xFF3E3478)))); drawOval(Color(0xFF241D4A), Offset(w * .06f, w * .1f), Size(w * .88f, w * .86f)); drawOval(Color(0xFF332B60), Offset(w * .1f, w * .16f), Size(w * .8f, w * .76f))
             st.forEach { s -> if (s !== got) { val near = finger?.let { hypot(s.x - it.x, s.y - it.y) } ?: 1f; stone(s, Offset(s.x * w, s.y * w), w * s.s, dark = if (s === held) .15f else (.62f + near * .4f).coerceAtMost(.95f), blank = true) } }
             repeat(9) { i -> val x = w * (.06f + i * .11f); drawPath(Path().apply { moveTo(x, 0f); cubicTo(x + w * .02f, w * .05f, x + w * .04f, w * .08f, x + w * .055f, w * .1f) }, Color(0x55A596F5), style = Stroke(5f)) }
-            got?.let { s -> drawRect(Color.Black, alpha = .4f * rise.value); s.a *= (1 - rise.value * .2f); stone(s.also { it.z = 0f }, Offset(lerp1(s.x * w, w * .5f, rise.value), lerp1(s.y * w, w * .45f, rise.value)), w * (.07f + .1f * rise.value)) }
+            got?.let { s -> drawRect(Color.Black, alpha = .4f * rise.value); stone(s, Offset(lerp1(s.x * w, w * .5f, rise.value), lerp1(s.y * w, w * .45f, rise.value)), w * (.07f + .1f * rise.value)) }
         }
         Text(if (got != null) "" else if (held == null) "手指伸進去，慢慢摸" else "這一顆？往上拉出袋口，或按下面", style = MaterialTheme.typography.titleMedium, color = p.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
-        if (got == null) NookButton("就這一顆", { draw() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.INDIGO, enabled = held != null) else NookButton("放回去", { round++ }, Modifier.fillMaxWidth().padding(top = 4.dp), kind = ButtonKind.GHOST, icon = "refresh")
+        if (got == null) NookButton(if (held == null) "隨手抽一顆" else "就這一顆", { if (held == null) held = st.randomOrNull(); draw() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.INDIGO) else NookButton("放回去", { round++ }, Modifier.fillMaxWidth().padding(top = 4.dp), kind = ButtonKind.GHOST, icon = "refresh")
     }
     got?.let { s -> val down = !s.up && s.r.down.isNotBlank(); RuneLine(s.r, down, ""); KeepCard(vm, "rune", "盧恩：${s.r.word}", if (down) s.r.down else s.r.up, HutBook.runeTask(s.r)) { round++ } }
 }

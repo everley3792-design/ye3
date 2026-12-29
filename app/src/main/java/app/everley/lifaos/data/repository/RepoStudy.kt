@@ -24,14 +24,44 @@ object Vi {
 /** 複習：上完後隔天、一週、三週、六週各回來一次，一次三題。 */
 object Rev {
     val GAP = listOf(1L, 7L, 21L, 42L)
-    fun at(r: RecordEntity): LocalDate? { val n = r.d("rv").toIntOrNull() ?: 0; val base = TimeUtil.dateOf(r.d("rvb").ifBlank { r.at }) ?: return null; return GAP.getOrNull(n)?.let(base::plusDays) }
-    /** 今天要回來的課。很久以前上的一次不會全部湧出來：一天最多五課 */
-    fun due(l: List<RecordEntity>, d: LocalDate): List<RecordEntity> = l.filter { r -> r.state == "done" && at(r)?.let { it <= d } == true && r.d("rvd") != "$d" }.sortedByDescending { it.d("last").ifBlank { it.at } }.take(5)
-    fun next(r: RecordEntity, d: LocalDate): RecordEntity { val n = r.d("rv").toIntOrNull() ?: 0; val late = at(r)?.let { it < d.minusDays(7) } == true
-        // 隔太久才回來，就從今天重新起算下一次，不會一次補一串
-        return r.with("rv" to "${n + 1}", "rvd" to "$d").let { if (late && n + 1 < GAP.size) it.with("rvb" to "${d.minusDays(GAP[n])}") else it }.copy(updatedAt = TimeUtil.nowIso()) }
+    fun at(r: RecordEntity): LocalDate? {
+        r.d("rvnext").takeIf { it.isNotBlank() }?.let { return runCatching { LocalDate.parse(it) }.getOrNull() }
+        val n = r.d("rv").toIntOrNull() ?: 0
+        val base = TimeUtil.dateOf(r.d("rvb").ifBlank { r.at }) ?: return null
+        return GAP.getOrNull(n)?.let(base::plusDays)
+    }
+    /** 每天最多五課；不到期的課不提前推進。 */
+    fun due(l: List<RecordEntity>, d: LocalDate): List<RecordEntity> =
+        l.filter { r -> r.state == "done" && at(r)?.let { it <= d } == true && r.d("rvd") != "$d" }
+            .sortedWith(compareBy<RecordEntity> { at(it) }.thenBy { it.at }).take(5)
+    /** 答不出來，隔天再練；答得出來則從今天起拉長間隔。 */
+    fun next(r: RecordEntity, d: LocalDate, correct: Boolean = true): RecordEntity {
+        if (r.d("rvd") == "$d") return r
+        val stage = (r.d("rv").toIntOrNull() ?: 0).coerceIn(0, GAP.size - 1)
+        val newStage = if (correct) (stage + 1).coerceAtMost(GAP.size - 1) else (stage - 1).coerceAtLeast(0)
+        val gap = if (correct) GAP[newStage] else 1L
+        return r.with("rv" to "$newStage", "rvd" to "$d", "rvnext" to d.plusDays(gap).toString(),
+            "rvCorrect" to if (correct) "1" else "0",
+            "rvAttempts" to ((r.d("rvAttempts").toIntOrNull() ?: 0) + 1).toString(),
+            "rvHits" to ((r.d("rvHits").toIntOrNull() ?: 0) + if (correct) 1 else 0).toString())
+            .copy(updatedAt = TimeUtil.nowIso())
+    }
 }
-suspend fun LifaRepository.reviewed(ids: List<String>): Gain? { val dao = db.recordDao(); val d = TimeUtil.today(); ids.forEach { id -> dao.getById("al_$id")?.let { dao.upsert(Rev.next(it, d)) } }; return practiceSkill("sk_write", 4 + ids.size * 3, "複習：${ids.size} 課", "review") }
+suspend fun LifaRepository.reviewedGrades(grades: Map<String, Boolean>): Gain? {
+    val dao = db.recordDao(); val d = TimeUtil.today()
+    var n = 0
+    for ((id, correct) in grades) {
+        val old = dao.getById("al_$id") ?: continue
+        if (old.d("rvd") == "$d") continue
+        dao.upsert(Rev.next(old, d, correct))
+        deed(app.everley.lifaos.data.content.DeedKind.CLASS,
+            "複習：" + old.title + if (correct) "（記得）" else "（明天再練）",
+            "academy/lesson-$id", "review:$id")
+        n++
+    }
+    return if (n == 0) null else practiceSkill("sk_write", 4 + n * 3, "複習：$n 課", "review")
+}
+suspend fun LifaRepository.reviewed(ids: List<String>): Gain? = reviewedGrades(ids.distinct().associateWith { true })
 
 /** 會了、快會了、還沒學到。照這一課考過的分數和複習的次數。 */
 enum class Know(val zh: String, val en: String) { YES("會了", "Got it"), NEAR("快會了", "Nearly"), NOT("還沒學到", "Not yet") }

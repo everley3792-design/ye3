@@ -56,7 +56,7 @@ internal fun LabPage(vm: LifaViewModel, tabs: @Composable () -> Unit, go: (Strin
             }
         }
         item(key = "only") { LifaCard { ToggleRow("English Only", Lang.campus, { Lang.setCampus(c, it) }, subtitle = cz("整個校園改用英文；課文按一下看中文", "The whole campus speaks English; notes stay one tap away"), icon = "globe") } }
-        item(key = "prof") { ListRow(cz("教授辦公室", "Professors' office"), subtitle = if (Professor.ready(c)) cz("六位教授都在", "All six professors are in") else cz("離線教授在。放一把免費金鑰，AI 教授就會來", "The offline professor is in. Add a free key for the others"), icon = "school", onClick = { go("prof") }) }
+        item(key = "prof") { ListRow(cz("教授辦公室", "Professors' office"), subtitle = if (Professor.ready(c)) cz("六位教授都在", "All six professors are in") else cz("不需要 API，使用 ChatGPT 或離線回饋", "Use ChatGPT or local feedback without an API key"), icon = "school", onClick = { go("prof") }) }
         item(key = "h4") { SectionHeader(cz("四項能力", "Four skills")) }
         listOf(listOf("app:vocab/read", "閱讀", "Reading", "分級短文，點字查，放進單字卡", "Graded texts; tap a word to keep it", "book"), listOf("app:vocab/hear", "聽寫與跟讀", "Dictation & shadowing", "一句一句聽，看哪裡沒聽到", "Line by line, see what you missed", "ear"), listOf("app:vocab/speak", "口說與情境", "Speaking", "一分鐘限時說，和霖蘅演一段", "One-minute talks and scenes", "chat"), listOf("app:vocab/write", "寫作", "Writing", "每日題目、改寫、檢查", "Daily prompts and rewrites", "feather"), listOf("app:vocab/cards", "單字卡", "Word cards", "間隔重複，三個方向", "Spaced repetition, three ways", "cards"), listOf("app:vocab/rule", "文法", "Grammar", "先錯後講", "Try first, then learn why", "abc")).forEach { x -> item(key = x[0]) { ListRow(cz(x[1], x[2]), subtitle = cz(x[3], x[4]), icon = x[5], onClick = { go(x[0]) }) } }
         item(key = "gym") { ListRow(cz("數學練習場", "Maths gym"), subtitle = cz("十六種題型，現場出題，附過程", "Sixteen kinds, made fresh, with steps"), icon = "calc", onClick = { go("gym") }) }
@@ -98,11 +98,30 @@ internal fun OfficePage(vm: LifaViewModel, onBack: () -> Unit) {
     val asked = vm.recs(Ac.WORK).filter { it.d("kind") == "chat" && it.tag == who }.sortedByDescending { it.at }
     ScreenList {
         item(key = "h") { BackHead(cz("教授辦公室", "Professors' office"), onBack) }
+        item(key = "chatgpt") {
+            LifaCard(accent = p.leaf) {
+                Text("ChatGPT 教室", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                Hint("會員和 API 分開。不需要申請金鑰；複製題目到 ChatGPT 網頁或 App，也可以開語音練習。只會複製你選的文字，不會自動傳送其他紀錄。")
+                var taskKind by rememberSaveable { mutableStateOf("lesson") }
+                val record = vm.recs(Ac.LESSON).filter { it.state == "done" }
+                val notes = vm.recs(PRACTICE_NOTE)
+                val reviewCount = record.sumOf { it.d("rvAttempts").toIntOrNull() ?: 0 }
+                val reviewHits = record.sumOf { it.d("rvHits").toIntOrNull() ?: 0 }
+                val summary = "已上完 " + record.size + " 課；有 " + notes.size + " 份練習筆記，其中 " + notes.count { it.d("hint") != "1" } + " 份自己試過。新複習紀錄 " + reviewHits + " / " + reviewCount + " 次答對（較早紀錄可能沒有這項資料）。課程：" + record.groupingBy { it.tag }.eachCount().entries.sortedByDescending { it.value }.take(8).joinToString("、") { (k, n) -> Campus.name(k).first + " " + n + " 課" }
+                if (taskKind == "report") Hint("只複製課程與次數摘要，不包含原文、身心狀態或私密記錄。")
+                ChoiceChipRow(listOf(ChipOption("lesson", "上課"), ChipOption("write", "作業"), ChipOption("voice", "口說"), ChipOption("paper", "考卷"), ChipOption("report", "學習報告")), taskKind, { taskKind = it })
+                NookButton("複製教學提示詞", {
+                    ShareOut.copy(c, Professor.prompt(w, taskKind, q.ifBlank { "請先問我想學什麼、目前程度和可用時間。" }, if (taskKind == "report") summary else ""), "ChatGPT 教學提示詞")
+                    LifaMessenger.banner("已複製。貼到 ChatGPT 開始學習。", "ChatGPT", "copy")
+                }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "copy")
+                NookButton("開啟 ChatGPT", { Online.open(c, "https://chatgpt.com/") }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.SOFT, icon = "globe")
+            }
+        }
         item(key = "key") {
             LifaCard(accent = if (saved) p.leaf else p.star) {
                 if (saved) Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("key", null, size = 28.dp); Column(Modifier.weight(1f).padding(start = 10.dp)) { Text(cz("金鑰放好了", "Key saved"), style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("加密放在這支手機，不進備份") }; NookButton("拿掉", { Professor.setKey(c, ""); key = ""; saved = false }, kind = ButtonKind.GHOST, small = true) }
                 else {
-                    Text(cz("請 AI 教授來上班", "Invite the AI professors"), style = MaterialTheme.typography.titleLarge, color = p.ink)
+                    Text(cz("進階選項：自備 API 金鑰", "Optional: bring your own API key"), style = MaterialTheme.typography.titleLarge, color = p.ink)
                     listOf("打開 Google AI Studio，用你的 Google 帳號登入", "按 Create API key，複製那一串", "貼在下面。免費方案每天有次數上限，用完隔天重算").forEachIndexed { i, s -> app.everley.lifaos.ui.screens.daily.StepLine(i + 1, s) }
                     Text("免費方案送出的作業，Google 可以拿去改進產品，也可能有人工審閱。所以不要寫真實姓名、地址、健康或日記內容。需年滿 18 歲。", style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(vertical = 8.dp))
                     NookButton("打開 AI Studio", { Online.open(c, Professor.WHERE) }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "globe")

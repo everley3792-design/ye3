@@ -373,13 +373,13 @@ const val SPLIT_JARS = "split"
 /** 收到定金：一鍵入帳到委託指定的帳戶。 */
 suspend fun LifaRepository.receiveDeposit(id: String): Long = db.withTransaction {
     val b = db.bountyDao().getById(id) ?: return@withTransaction 0L
-    if (b.depositPaid || b.depositTwd <= 0) {
-        db.bountyDao().upsert(b.copy(stage = BountyStage.DEPOSIT, updatedAt = TimeUtil.nowIso()))
-        return@withTransaction 0L
-    }
-    addIncome(b.depositTwd, "定金：${b.title}", "委託定金", b.platform, split = b.accountId == SPLIT_JARS, accountId = if (b.accountId == SPLIT_JARS) "" else b.accountId)
-    db.bountyDao().upsert(b.copy(depositPaid = true, stage = BountyStage.DEPOSIT, updatedAt = TimeUtil.nowIso()))
-    b.depositTwd
+    if (b.depositPaid || b.finalPaid || b.depositTwd <= 0) return@withTransaction 0L
+    val amount = b.depositTwd.coerceAtMost(b.priceTwd.coerceAtLeast(0L))
+    if (amount <= 0) return@withTransaction 0L
+    addIncome(amount, "定金：" + b.title, "委託定金", b.platform, split = b.accountId == SPLIT_JARS, accountId = if (b.accountId == SPLIT_JARS) "" else b.accountId)
+    val stage = if (BountyStage.flow.indexOf(b.stage) < BountyStage.flow.indexOf(BountyStage.DEPOSIT)) BountyStage.DEPOSIT else b.stage
+    db.bountyDao().upsert(b.copy(depositPaid = true, finalPaid = amount == b.priceTwd, stage = stage, updatedAt = TimeUtil.nowIso()))
+    amount
 }
 
 suspend fun LifaRepository.setBountyStage(id: String, stage: String) {
@@ -387,19 +387,27 @@ suspend fun LifaRepository.setBountyStage(id: String, stage: String) {
     db.bountyDao().upsert(b.copy(stage = stage, updatedAt = TimeUtil.nowIso()))
 }
 
-/** 交件蓋蠟印：尾款（或自訂金額）一鍵入帳、更新進度、發獎勵與星輝印章。 */
+/** 實際收款才記入帳本；交件與付款各自可完成，重點兩次不會重複入帳。 */
+suspend fun LifaRepository.receiveFinalPayment(id: String): Long = db.withTransaction {
+    val b = db.bountyDao().getById(id) ?: return@withTransaction 0L
+    if (b.finalPaid || b.kind != "commission") return@withTransaction 0L
+    val income = (b.priceTwd - if (b.depositPaid) b.depositTwd else 0L).coerceAtLeast(0L)
+    if (income > 0) addIncome(income, "委託收款：" + b.title, "委託收入", b.platform,
+        split = b.accountId == SPLIT_JARS, accountId = if (b.accountId == SPLIT_JARS) "" else b.accountId)
+    // 不把已交件的狀態倒退，也不因預付款就跳過草稿和確認。
+    val stage = if (b.stage == BountyStage.FINAL) BountyStage.PAID else b.stage
+    db.bountyDao().upsert(b.copy(depositPaid = true, finalPaid = true, stage = stage, updatedAt = TimeUtil.nowIso()))
+    income
+}
+
+/** 確認檔案已交付，發放一次遊戲獎勵；不推定真的收到了錢。 */
 suspend fun LifaRepository.sealBounty(id: String): Gain = db.withTransaction {
     rolloverLocked()
     val g = Gain()
     val b = db.bountyDao().getById(id) ?: return@withTransaction g
-    if (b.stage == BountyStage.DELIVERED) return@withTransaction g
-    val income = if (b.kind == "commission") max(0L, b.priceTwd - if (b.depositPaid) b.depositTwd else 0L) else b.priceTwd
-    if (income > 0) {
-        addIncome(income, "蠟印交件：${b.title}", "委託收入", b.platform, split = b.accountId == SPLIT_JARS, accountId = if (b.accountId == SPLIT_JARS) "" else b.accountId)
-        g.notes += "已入帳 ${GameMath.formatNt(income)}"
-    }
+    if (b.sealedAt.isNotBlank() || b.stage == BountyStage.DELIVERED) return@withTransaction g
     val now = TimeUtil.nowIso()
-    db.bountyDao().upsert(b.copy(stage = BountyStage.DELIVERED, depositPaid = true, finalPaid = true, sealedAt = now, updatedAt = now))
+    db.bountyDao().upsert(b.copy(stage = BountyStage.DELIVERED, sealedAt = now, updatedAt = now))
     var p = loadPlayer()
     val r = loadRules()
     p = award(p, r, b.rewardBells, b.rewardTickets, g)
@@ -409,7 +417,7 @@ suspend fun LifaRepository.sealBounty(id: String): Gain = db.withTransaction {
     p = bossFinish("on:job:$id", p, r, g)
     storePlayer(p)
     skillGain("sk_art", 20, "交件", g)
-    skillGain("sk_caravan", 12, "交件入帳", g)
+    skillGain("sk_caravan", 12, "完成交件", g)
     schoolGain("commission", 3, g)
     giveSticker("gold", g)
     echo("job", g)

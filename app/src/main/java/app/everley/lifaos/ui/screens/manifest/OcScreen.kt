@@ -76,6 +76,8 @@ private fun WorkStrip(works: List<app.everley.lifaos.data.local.entity.RecordEnt
 fun OcScreen(scope: AppScope) {
     val vm = scope.vm
     val p = LifaTheme.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val personalRefs = vm.recs("meta").filter { it.id.startsWith("kumo_ref_") && it.d("url").startsWith("https://docs.google.com/") }
     val species = vm.rows("species") { it.speciesDao().observeAll() }
     val ocs = vm.rows("ocs") { it.ocDao().observeAll() }
     val ideas = vm.rows("ocIdeas") { it.ocIdeaDao().observeAll() }
@@ -110,6 +112,11 @@ fun OcScreen(scope: AppScope) {
         when (tab) {
             "oc" -> {
                 item { AddHeader("角色", { newOc = true }) }
+                if (personalRefs.isNotEmpty()) item(key = "reference_docs") { LifaCard(accent = p.leaf) {
+                    Text("我的角色原始設定", style = MaterialTheme.typography.titleMedium, color = p.ink)
+                    Hint("私人參考資料；點開才會連到 Google 文件。")
+                    personalRefs.forEach { ref -> ListRow(ref.title, subtitle = ref.body, icon = "book", onClick = { app.everley.lifaos.net.Online.open(context, ref.d("url")) }) }
+                } }
                 if (ocs.isEmpty()) item { EmptyState("還沒有角色。", icon = "brush", action = { NookButton("想一個角色", { newOc = true }, icon = "plus") }) }
                 ocs.sortedWith(compareBy({ it.id !in self }, { !it.fav })).forEach { o ->
                     item(key = o.id) {

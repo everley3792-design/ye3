@@ -56,6 +56,7 @@ class LifaApp : Application() {
             runCatching { oneSelf(this@LifaApp, container.repository) }
             runCatching { tidy(this@LifaApp, container.repository) }
             runCatching { container.repository.moveTo15() }.onFailure { android.util.Log.w("Lifa", "moveTo15", it) }
+            runCatching { app.everley.lifaos.data.local.seed.KumoProfile.apply(this@LifaApp, container.repository) }.onFailure { android.util.Log.w("Lifa", "profile", it) }
             runCatching { container.repository.moveTo17() }.onFailure { android.util.Log.w("Lifa", "moveTo17", it) }
             runCatching { container.repository.examBoss() }
             // 排背景工作不急，讓第一個畫面先順順地出來

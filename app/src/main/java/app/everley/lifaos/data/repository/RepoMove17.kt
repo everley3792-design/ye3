@@ -48,9 +48,9 @@ suspend fun LifaRepository.petsMine(only: Boolean) = db.withTransaction {
 }
 
 /** 記一餐：幾點、手邊是什麼、有哪幾樣。一天幾餐都可以記，不算熱量。 */
-suspend fun LifaRepository.mealAdd(title: String, parts: Collection<String>, now: String = TimeUtil.nowIso()): Gain = db.withTransaction {
+suspend fun LifaRepository.mealAdd(title: String, parts: Collection<String>, now: String = TimeUtil.nowIso(), fullness: String = "", cost: Long? = null): Gain = db.withTransaction {
     val dao = db.recordDao(); val first = dao.getKind(MEAL).none { TimeUtil.dateOf(it.at) == TimeUtil.dateOf(now) }
-    dao.upsert(RecordEntity(TimeUtil.newId("ml"), MEAL, title, tag = parts.joinToString(","), at = now, updatedAt = now))
+    dao.upsert(RecordEntity(TimeUtil.newId("ml"), MEAL, title, tag = parts.distinct().joinToString(","), at = now, updatedAt = now, data = mapOf("fullness" to fullness, "cost" to (cost?.coerceAtLeast(0)?.toString() ?: ""))))
     if (first) practiceSkill("sk_body", 4) else Gain()
 }
 const val MEAL = "meal"

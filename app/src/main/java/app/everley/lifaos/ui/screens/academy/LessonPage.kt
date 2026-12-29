@@ -56,6 +56,12 @@ internal fun LessonPage(scope: AppScope, l: Academy.Lesson, onBack: () -> Unit, 
         item(key = "head") { Row(verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "回上一頁", onBack, size = 46.dp); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(cz(course.zh, course.en) + "　${l.n}/${course.lessons.size}", style = MaterialTheme.typography.labelMedium, color = p.ink2); Text(cz(l.zh, l.en), style = MaterialTheme.typography.headlineSmall, color = p.ink) } } }
         if (art != null) item(key = "art") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { big = true }) { Pic(art.uri, Modifier.fillMaxWidth().heightIn(max = 340.dp).aspectRatio(rememberPic(art.uri, 1080)?.let { it.width / it.height.toFloat() } ?: 1.3f), edge = 1080, contentScale = ContentScale.Fit, description = art.zh); Text("${cz(art.zh, art.en)}　${cz(art.byZh, art.by)}　${art.year}", style = MaterialTheme.typography.labelSmall, color = p.ink2, modifier = Modifier.padding(12.dp)) } }
         item(key = "vid") { VideoCard(vm, l.id, l.zh) }
+        item(key = "chatgpt_lesson") { LifaCard(accent = p.leaf) {
+            Text("和 ChatGPT 上這一課", style = MaterialTheme.typography.titleMedium, color = p.ink)
+            Hint("不需要 API。只複製課程標題和學習目標，不會帶出你的筆記。")
+            NookButton("複製課程提示詞", { ShareOut.copy(ctx, Professor.prompt(Professor.who(staffOf(l.course)), "lesson", l.zh + "。學習目標：" + l.terms.take(5).joinToString("、") { it.zh }, ""), "ChatGPT 課程") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "copy")
+        } }
+
         if (l.eng.isNotBlank()) item(key = "en") { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(p.ice, 0.26f)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) { app.everley.lifaos.ui.screens.growth.HoldText(l.eng, Modifier.weight(1f), MaterialTheme.typography.titleMedium, from = l.en); Spacer(Modifier.width(10.dp)); SayButton(l.eng) } }
         if (only) item(key = "peek") { NookButton(if (zh) "Hide the Chinese notes" else "Show the full notes in Chinese", { zh = !zh }, Modifier.fillMaxWidth(), kind = ButtonKind.GHOST, icon = "eye") }
         if (zh) l.text.forEachIndexed { i, t -> item(key = "t$i") { app.everley.lifaos.ui.screens.growth.HoldText(t, from = l.zh, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (at == i) p.mix(p.star, 0.35f) else if (t.startsWith("例題") || "例題：" in t) p.mix(hexColor(course.color), 0.16f) else p.surface).padding(16.dp)) } }
@@ -69,13 +75,14 @@ internal fun LessonPage(scope: AppScope, l: Academy.Lesson, onBack: () -> Unit, 
                 if (works.isNotEmpty()) TagChip(cz("交過 ${works.size} 份", "${works.size} handed in"), icon = "check", accent = p.leaf, modifier = Modifier.padding(top = 8.dp))
             }
         }
+        item(key = "studio_practice") { PracticeNotebook(vm, l) }
         item(key = "stk") { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton(cz("卡住了", "I'm stuck"), { stuck = true }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "pin"); NookButton(cz("合上課本", "Close the book"), { recall = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather") } }
         if (l.asks.isNotEmpty()) item(key = "qh") { SectionHeader(cz("小考", "Quick quiz")) }
         l.asks.forEachIndexed { i, a -> item(key = "q$i") { AskCard(a, seed, pick[i]) { k -> if (pick[i] < 0) pick = pick.toMutableList().also { it[i] = k } } } }
         item(key = "end") {
             Column {
                 if (all && l.asks.isNotEmpty()) { val s = Senpai.pick(if (share >= 0.99f) Senpai.good else Senpai.soft, l.id.hashCode().toLong()); Bubble(cz("學姊霖蘅", "Rainne"), s.zh, s.en); Spacer(Modifier.height(10.dp)) }
-                NookButton(if (mine?.state == "done") cz("再上一次，記起來", "Log another round") else cz("上完這一課", "Finish this lesson"), { vm.did("上完《${l.zh}》", course.icon, "記在成績單和今天的課表", "academy/course") { lessonDone(l.id, share) }; if (Joins.on("class_words")) vm.exec { l.terms.forEach { t -> val (en, cn) = if (t.zh.any { it in 'a'..'z' }) t.zh to t.en else t.en to t.zh; if (cards.none { it.word.equals(en, true) }) save(VocabCardEntity(id = TimeUtil.newId("vc"), word = en, zh = cn, partOfSpeech = course.zh, enDef = l.eng, source = "academy", createdAt = TimeUtil.nowIso())) } }; course.lessons.getOrNull(l.n)?.let { nx -> LifaMessenger.banner("下一課：${nx.zh}", course.zh, course.icon) }; onBack() }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check", big = true, enabled = all || l.asks.isEmpty())
+                NookButton(if (mine?.state == "done") cz("再上一次，記起來", "Log another round") else cz("上完這一課", "Finish this lesson"), { vm.did("上完《${l.zh}》", course.icon, "記在成績單和今天的課表", "academy/course") { l.asks.forEachIndexed { i, a -> if (pick[i] >= 0) answered(l.id, a, Academy.mixed(a, seed)[pick[i]].second) }; lessonDone(l.id, share) }; if (Joins.on("class_words")) vm.exec { l.terms.forEach { t -> val (en, cn) = if (t.zh.any { it in 'a'..'z' }) t.zh to t.en else t.en to t.zh; if (cards.none { it.word.equals(en, true) }) save(VocabCardEntity(id = TimeUtil.newId("vc"), word = en, zh = cn, partOfSpeech = course.zh, enDef = l.eng, source = "academy", createdAt = TimeUtil.nowIso())) } }; course.lessons.getOrNull(l.n)?.let { nx -> LifaMessenger.banner("下一課：${nx.zh}", course.zh, course.icon) }; onBack() }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "check", big = true, enabled = all || l.asks.isEmpty())
                 if (!all && l.asks.isNotEmpty()) Hint(cz("小考選完就能下課，錯了也算上完。", "Answer the quiz to finish. Wrong answers still count."), Modifier.padding(top = 6.dp, start = 6.dp))
             }
         }
@@ -127,8 +134,8 @@ internal fun HandIn(vm: LifaViewModel, title: String, task: String, ref: String,
                     else { busy = true; co.launch { val r = Professor.ask(ctx, who, kind, task, t, voice.takeIf { it.isNotBlank() }?.let { VoiceNotes.file(it) }); busy = false; if (r.ok) { back = r.text; keep(r.text, who.zh); SoundFx.play(Cue.MSG_IN) } else { back = r.why + "\n\n" + Professor.offline(kind, t, sec); keep(back, "offline") } } }
                 }, Modifier.weight(1f), kind = if (again) ButtonKind.SOFT else ButtonKind.LEAF, icon = who.icon, enabled = has && !busy)
             }
-            if (!Professor.ready(ctx)) Hint(cz("還沒放金鑰，先由離線教授看。要 AI 教授的話，到「練習室 → 教授辦公室」設定。", "No key yet, so the offline professor will look first. Set one up in the professors' office."), Modifier.padding(top = 8.dp))
-            NookButton(cz("複製題目去問別的 AI", "Copy as a prompt for another AI"), { ShareOut.copy(ctx, Professor.prompt(who, kind, task, t), "作業題目") }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "copy", enabled = t.isNotBlank())
+            if (!Professor.ready(ctx)) Hint(cz("不需要 API：可以複製作業給 ChatGPT 批改。離線回饋只看文字形式。", "No API needed: copy the work into ChatGPT. Offline feedback only checks form."), Modifier.padding(top = 8.dp))
+            NookButton(cz("複製作業給 ChatGPT", "Copy homework prompt for ChatGPT"), { ShareOut.copy(ctx, Professor.prompt(who, kind, task, t), "作業題目") }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "copy", enabled = t.isNotBlank())
             if (back.isNotBlank()) { Feedback(back); if (!again) Hint(cz("放一天再改一次就完成。明天「今天」頁會提醒。", "Leave it a day, then revise once. Tomorrow's page will remind you."), Modifier.padding(top = 8.dp)); NookButton(cz("收好", "Keep it"), { Drafts.clear(key); vm.act(title, "feather") { practiceSkill(Ac.skill(ref.substringBefore('-')), 18, "作業：$title", "work") }; onClose() }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "check") }
         }
     }

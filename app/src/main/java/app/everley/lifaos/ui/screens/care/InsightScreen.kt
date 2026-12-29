@@ -91,7 +91,7 @@ private fun InsightBody(scope: AppScope) {
         aheadCards(scope, ah) { turn++ }
         item(key = "trial") { TrialCard(vm, b) }
         item(key = "fh") { SectionHeader("看得出來的事 ${b.finds.size}") }
-        if (b.finds.isEmpty()) item(key = "none") { EmptyState(if (!b.on) "分析關著。想看的時候在下面打開。" else if (seen < Insight.NEED) "現在有 $seen 天的紀錄。滿 ${Insight.NEED} 天之後，這裡會開始有東西。\n不用每天記，也不用補。" else "目前沒有特別明顯的規律。沒有也是一種答案，表示你的日子不太被單一件事牽著走。", icon = "chart") }
+        if (b.finds.isEmpty()) item(key = "none") { EmptyState(if (!b.on) "分析關著。想看的時候在下面打開。" else if (seen < Insight.NEED) "現在有 $seen 天的紀錄。滿 ${Insight.NEED} 天之後，這裡會開始有東西。\n不用每天記，也不用補。" else "目前沒有特別明顯的規律。目前記錄不足以確認規律。可以慢慢觀察，不用補記。", icon = "chart") }
         else {
             item(key = "sides") { ChoiceChipRow(listOf(ChipOption("all", "全部", count = b.finds.size)) + Side1.entries.filter { s -> b.finds.any { it.side == s } }.map { s -> ChipOption(s.name, s.label, s.icon, b.finds.count { it.side == s }) }, side, { side = it }) }
             b.finds.filter { side == "all" || it.side.name == side }.forEach { f -> item(key = "f_" + f.id) { FindCard(vm, f, { days = f.text to f.days }, ({ scope.open(f.route.ifBlank { when (f.side) { Side1.MIND -> "sanctuary"; Side1.BODY -> "body"; Side1.STUDY -> "academy"; Side1.PEOPLE -> "people"; Side1.LIFE -> "today"; Side1.MAKE -> "atelier"; Side1.SPIRIT -> "witch" } }) })) } }

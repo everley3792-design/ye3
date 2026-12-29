@@ -1,0 +1,28 @@
+# Kumo rebuild — first delivery checkpoint
+
+Source baseline: remote v150 (22.0.0), commit bbe6142. This is a separate rebuild, not the unretrieved 23–25 local-only revisions.
+
+## Changes
+- One notebook in class and self-study, with separate hint usage / attempt records and tomorrow recall.
+- Adaptive spaced retrieval: missed lesson review returns tomorrow, correct answer stretches interval, same-day duplicates cannot advance the schedule.
+- New applied questions tied to existing lesson IDs; no lesson renumbering.
+- ChatGPT class, work review, conversational speaking, exam-analysis and report prompts work without an API key. Manual clipboard interaction only. Optional existing API feature retained.
+- Meal suggestions separated from actual food, optional budget/fullness recorded; time-restricted eating is opt-in and never a task requirement or reward.
+- Receipts and deliveries independently tracked in the commission ledger. No inferred income from delivery.
+- Seven-day flower garden based on real records, no penalty for empty days. Individual rabbit care, no duplicate group cards, and no cat/dog task for the rabbit-only mode.
+- Reduced idle rune rendering, accessible direct draw. Simulated divination is a reflection tool, not a verified predictor.
+- Optional personal asset is ignored by Git; no new sensitive user information is committed.
+
+## Design evidence
+- [IES practice guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/1): spaced practice, retrieval, worked examples followed by independent exercises, feedback and self-assessment.
+- [Android Compose animation guide](https://developer.android.com/develop/ui/compose/animation/quick-guide): keep animation out of layout where possible; respect reduced motion, avoid continuous redraw when idle.
+- [Rabbit Welfare Association & Fund](https://rabbitwelfare.co.uk/welfare-need/new-to-rabbits/): hay as staple food, fresh water, individual health observation and rabbit-knowledgeable veterinarian.
+- [NHS intermittent fasting overview](https://www.myhealthlondon.nhs.uk/be-healthier/lose-weight/which-diet-is-right-for-me/intermittent-fasting/): eating patterns should be suitable for the individual and need professional advice in relevant conditions.
+
+## Release safety
+Source changes do not alter the Room table schema or application ID. Back up before replacing a locally built app. This follows the repository debug signing setup; it is not a production signing key. Avoid publishing APK containing the optional personal asset. Test UI on actual Android before calling this a stable release.
+
+## Remaining roadmap
+Full content and wording audit across every existing system, accessibility/reduced-motion checks on-device, broader academy content and assessment progression, deadline/commission reconciliation, full divination animation and physics tuning, and test each cross-system flow. The present checkpoint does not claim every subsystem has been comprehensively redesigned.
+
+Local build: install a JDK and the Android SDK platform 37.0, then run `tools/build-local.sh`. This downloads the original OFL-licensed fonts if missing. It never pushes changes or uses GitHub Actions.

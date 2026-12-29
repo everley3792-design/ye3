@@ -37,7 +37,7 @@ private class Sign(val zh: String, val icon: String, val now: Boolean, val act: 
 /** 依據：Merck/MSD 獸醫手冊的兔子中暑與急救；消化停滯是急症，不等到隔天 */
 private val SIGNS = listOf(
     Sign("喘很快、癱著、流口水", "flame", true, listOf("移到最涼、有風的地方", "耳朵用涼水沾濕，不要用冰水，也不要整隻泡水", "馬上打給獸醫，說可能中暑")),
-    Sign("半天沒吃東西，或沒有便便", "bowl", true, listOf("今天就要看獸醫，不要等明天", "不要硬灌食物，等獸醫說", "帶一張便便和籠子的照片去")),
+    Sign("不吃東西、便便明顯減少或停止", "bowl", true, listOf("立即聯絡熟悉兔子的獸醫，不要等到半天或明天", "不要硬灌食物，等獸醫說", "帶一張便便和籠子的照片去")),
     Sign("歪頭、站不穩、後腳沒力", "swirl", true, listOf("周圍墊軟的東西，別讓牠撞到", "今天就看獸醫")),
     Sign("流鼻水、眼睛有分泌物、一直抓耳朵", "drop", false, listOf("這幾天內約獸醫", "先不要自己點人用的藥")),
 )

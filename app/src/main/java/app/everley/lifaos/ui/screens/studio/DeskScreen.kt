@@ -57,6 +57,7 @@ import app.everley.lifaos.data.repository.GameMath
 import app.everley.lifaos.data.repository.acceptBounty
 import app.everley.lifaos.data.repository.artPractice
 import app.everley.lifaos.data.repository.receiveDeposit
+import app.everley.lifaos.data.repository.receiveFinalPayment
 import app.everley.lifaos.data.repository.sealBounty
 import app.everley.lifaos.data.repository.setBountyStage
 import app.everley.lifaos.ui.LifaViewModel
@@ -410,13 +411,14 @@ fun CommissionFlow(vm: LifaViewModel, b: BountyEntity, onClose: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (now > 0 && b.sealedAt.isBlank()) NookButton("退回上一步", { vm.exec { setBountyStage(b.id, flow[now - 1]) } }, kind = ButtonKind.GHOST, small = true)
                 if (b.sealedAt.isBlank()) NookButton(
-                    when (flow[now]) { BountyStage.ACCEPTED -> "收到訂金了"; BountyStage.PAID -> "結案，蓋蠟印"; BountyStage.FINAL -> "收到尾款了"; else -> "到「${BountyStage.label(flow[now + 1])}」" },
+                    when (flow[now]) { BountyStage.ACCEPTED -> if (b.depositTwd <= 0L || b.depositPaid) "下一步" else "收到訂金了"; BountyStage.PAID -> "結案，蓋蠟印"; BountyStage.FINAL -> "收到尾款了"; else -> "到「${BountyStage.label(flow[now + 1])}」" },
                     {
                         SoundFx.play(Cue.RECEIPT)
                         when (flow[now]) {
                             BountyStage.POSTED -> vm.exec { acceptBounty(b.id) }
-                            BountyStage.ACCEPTED -> vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("定金 ${GameMath.formatNt(n)} 入帳", "公會木板", "wallet") }
-                            BountyStage.PAID -> { vm.act("蠟印交件：${b.title}", "seal", popup = true, title = "蠟印送達！") { sealBounty(b.id) }; onClose() }
+                            BountyStage.ACCEPTED -> vm.exec { if (b.depositTwd <= 0 || b.depositPaid) setBountyStage(b.id, BountyStage.DEPOSIT); val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("定金 ${GameMath.formatNt(n)} 入帳", "公會木板", "wallet") }
+                            BountyStage.FINAL -> vm.exec { receiveFinalPayment(b.id); setBountyStage(b.id, BountyStage.PAID) }
+                            BountyStage.PAID -> { vm.act("交件：" + b.title, "seal", popup = true, title = "已記下交件") { sealBounty(b.id) }; onClose() }
                             else -> vm.exec { setBountyStage(b.id, flow[now + 1]) }
                         }
                     }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = if (flow[now] == BountyStage.PAID) "seal" else "chev", big = true,

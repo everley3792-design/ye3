@@ -190,6 +190,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
         }
         item(key = "now") { app.everley.lifaos.ui.screens.today.NowCard(scope) }
         item(key = "today") { app.everley.lifaos.ui.screens.today.TodayCard(scope) }
+        item(key = "week_garden") { WeekGarden(scope) }
         item(key = "words") { SmartNotes(scope) }
         item(key = "best") { BestPick(scope) }
         item(key = "samples") { app.everley.lifaos.ui.screens.today.SampleCard(scope) }

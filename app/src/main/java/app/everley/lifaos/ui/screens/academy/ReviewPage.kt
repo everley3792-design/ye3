@@ -45,7 +45,7 @@ internal fun ReviewPage(vm: LifaViewModel, onBack: () -> Unit, onPage: (String) 
         // 四種交錯著來，同一種不會連著三張
         val q = listOf(a, w, b, c).map { ArrayDeque(it) }; val out = ArrayList<Turn>(); while (q.any { it.isNotEmpty() }) q.forEach { x -> x.removeFirstOrNull()?.let { out += it } }
         run = out; at = 0; got = -1; see = false; good = 0; over = false; SoundFx.play(Cue.OPEN) }
-    fun next() { got = -1; see = false; at++; if (at >= (run?.size ?: 0)) { over = true; val ids = run.orEmpty().filter { it.kind == "les" }.map { it.lesson }; val n = good; run = null; vm.act(cz("今天的複習", "Today's review"), "cards") { if (ids.isNotEmpty()) reviewed(ids); practiceSkill("sk_write", 6 + n, "複習：$n 題", if (ids.isEmpty()) "review" else "") } } }
+    fun next() { got = -1; see = false; at++; if (at >= (run?.size ?: 0)) { over = true; val n = good; run = null; vm.act(cz("今天的複習", "Today's review"), "cards") { practiceSkill("sk_write", 6 + n, "複習：$n 題", "review") } } }
     ScreenList {
         item(key = "h") { BackHead(cz("今天的複習", "Today's review"), onBack) }
         val t = run?.getOrNull(at)
@@ -53,7 +53,7 @@ internal fun ReviewPage(vm: LifaViewModel, onBack: () -> Unit, onPage: (String) 
             item(key = "bar") { LifaProgressBar(at / run!!.size.toFloat(), color = p.star) }
             item(key = "q$at") { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 when (t.kind) { "miss" -> TagChip(cz("錯過的・${Campus.name(t.tag).first}", "Missed · ${Campus.name(t.tag).second}"), icon = Campus.icon(t.tag), accent = hexColor(Campus.color(t.tag))); "les" -> TagChip(cz("上過的・${Campus.name(t.tag).first}", "Learned · ${Campus.name(t.tag).second}"), icon = Campus.icon(t.tag), accent = hexColor(Campus.color(t.tag))); "own" -> TagChip(cz("你自己問的", "Your question"), icon = "bulb", accent = p.ice); else -> TagChip(cz("單字", "Word"), icon = "feather", accent = p.mint) }
-                if (t.ask != null) { val seed = d.dayOfYear + at; AskCard(t.ask, seed, got) { k -> if (got < 0) { got = k; val ok = Academy.mixed(t.ask, seed)[k].second; if (ok) good++; SoundFx.play(if (ok) Cue.CHECK else Cue.TURN); vm.exec { answered(t.lesson, t.ask, ok) } } } }
+                if (t.ask != null) { val seed = d.dayOfYear + at; AskCard(t.ask, seed, got) { k -> if (got < 0) { got = k; val ok = Academy.mixed(t.ask, seed)[k].second; if (ok) good++; SoundFx.play(if (ok) Cue.CHECK else Cue.TURN); vm.exec { answered(t.lesson, t.ask, ok); if (t.kind == "les") reviewedGrades(mapOf(t.lesson to ok)) } } } }
                 t.own?.let { q -> LifaCard { Hint(q.d("from")); Text(q.title, style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(vertical = 12.dp)); if (see) Text(q.body.ifBlank { cz("你沒有寫答案，照自己的理解判斷就好。", "No answer was written; judge by your own sense.") }, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface2).padding(14.dp)) } }
                 t.card?.let { c -> LifaCard { Row(verticalAlignment = Alignment.CenterVertically) { Text(c.word, style = MaterialTheme.typography.displaySmall, color = p.ink, modifier = Modifier.weight(1f).padding(vertical = 10.dp)); SayButton(c.word) }; if (see) Text(c.zh, style = MaterialTheme.typography.titleLarge, color = p.ink2) } }
             } }
@@ -67,7 +67,7 @@ internal fun ReviewPage(vm: LifaViewModel, onBack: () -> Unit, onPage: (String) 
         } else {
             item(key = "sum") { LifaCard(accent = p.star) {
                 Text(if (over) cz("這一輪記得 $good 張", "$good remembered this round") else if (total == 0) cz("今天沒有要回來的", "Nothing due today") else cz("今天有 $total 張回來找你", "$total are back today"), style = MaterialTheme.typography.titleLarge, color = p.ink)
-                Hint(cz("錯過的題目、上過的課、自己問的、單字，排成一輪。沒做完的明天會再來，不會愈積愈多。", "Missed questions, past lessons, your own questions and words in one round. What's left returns tomorrow and never piles up."), Modifier.padding(top = 4.dp))
+                Hint(cz("錯過的題目、上過的課、自己問的、單字，排成一輪。沒做完可以改天再練；每次依你現在能負荷的量開始。", "Missed questions, past lessons, your own questions and words in one round. Unfinished items can wait. Start with an amount you can manage."), Modifier.padding(top = 4.dp))
                 if (total > 0) Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { NookButton(cz("短一點", "Short round"), { start(true) }, Modifier.weight(1f), kind = ButtonKind.SOFT); NookButton(cz("開始", "Start"), { start(false) }, Modifier.weight(1.3f), kind = ButtonKind.LEAF, icon = "play") } } }
             item(key = "r1") { ListRow(cz("錯題本", "Mistakes"), subtitle = cz("今天 ${dm.size} 題", "${dm.size} today"), icon = "cards", onClick = { onPage("miss") }) }
             item(key = "r2") { ListRow(cz("上過的課", "Past lessons"), subtitle = cz("今天 ${dr.size} 課", "${dr.size} today"), icon = "refresh", onClick = { onPage("test-rev") }) }

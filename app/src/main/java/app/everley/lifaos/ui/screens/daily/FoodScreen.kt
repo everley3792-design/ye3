@@ -98,7 +98,7 @@ private fun effort(d: RecordEntity) = when (d.num2.toInt()) { 1 -> "不太用動
 /** 依花費、力氣、家裡有的東西抽三個；快到期的食材會往前排。 */
 private fun draw(all: List<RecordEntity>, fridge: List<RecordEntity>, cost: String, power: Int, filter: FoodFilter, last: Set<String>): List<RecordEntity> {
     fun ok(d: RecordEntity) = d.state != "off" && d.num2 <= power && !filter.isBlocked(d.title + " " + d.d("need")) &&
-        when (cost) { "home" -> d.tag == "home"; "100" -> d.tag == "home" || d.num <= 100; "250" -> d.tag == "home" || d.num <= 250; else -> true }
+        when (cost) { "home" -> d.tag == "home"; "100" -> d.tag == "home" || d.num in 1.0..100.0; "250" -> d.tag == "home" || d.num in 1.0..250.0; else -> true }
     // 昨天和今天吃過的先不出現
     val recent = setOf(TimeUtil.todayKey(), TimeUtil.today().minusDays(1).toString())
     val pool = all.filter { ok(it) && it.id !in last && it.until.take(10) !in recent }.ifEmpty { all.filter { ok(it) } }.toMutableList()
@@ -161,7 +161,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
             }
         }
         item(key = "ask") {
-            LeadCard("rice", "今天吃什麼", "抽三個，選一個。你不吃的東西不會出現。", p.orange) {
+            LeadCard("rice", "今天吃什麼", "依預算、力氣與已知食材給三個選擇。實際吃了再記錄；價錢是估計。", p.orange) {
                 Text("想花多少", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                 Picks(listOf("home" to "在家就好", "100" to "100 以內", "250" to "250 以內", "all" to "都可以"), cost) { cost = it }
                 Text("現在的力氣", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))

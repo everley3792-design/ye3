@@ -52,7 +52,7 @@ internal object SeedCore {
         q("q_low_aff", "躺著念一句肯定語", QuestTier.LOW, now, 1, 50, 0, "顯化", "low", skill = "sk_manifest", order = 6),
         q("q_low_bite", "吃一口有營養的東西", QuestTier.LOW, now, 2, 60, 0, "自我照顧", "low", "一片吐司、一顆蛋、一根香蕉都可以。", skill = "sk_heal", order = 7),
         // ── 每日日課 ──
-        q("q_da_pets", "毛孩早晚巡一圈：飼料、水、兔子牧草", QuestTier.DAILY, now, 15, 120, 0, "毛孩", skill = "sk_beast", subtasks = listOf("貓咪區", "狗狗區", "兔兔區（Momo、Lingo）"), order = 10),
+        q("q_da_pets", "兔子早晚巡一圈：牧草、水、食慾與便便", QuestTier.DAILY, now, 15, 120, 0, "毛孩", skill = "sk_beast", subtasks = listOf("補牧草與換水", "分別看 Momo 和 Lingo 的食慾與便便", "清潔便盆"), order = 10),
         q("q_da_sketch", "速寫或線稿 15 分鐘", QuestTier.DAILY, now, 15, 120, 1, "創作", "steady", skill = "sk_art", drop = "fr_feather", order = 11),
         q("q_da_read", "讀 10 分鐘書（中文或英文都算）", QuestTier.DAILY, now, 10, 90, 0, "閱讀", skill = "sk_lang", drop = "fr_scroll", order = 12),
         q("q_da_vocab", "複習 3 張單字卡", QuestTier.DAILY, now, 5, 80, 0, "英文", skill = "sk_lang", drop = "fr_scroll", order = 13),
@@ -154,7 +154,7 @@ internal object SeedCore {
         LifeSkillEntity("sk_lang", "語言鍊金", "book", "#81F1F7", desc = "英文單字卡、閱讀、寫作。", perk = "升級時推進「英文程度進度」", linkedOverrideId = "ro_en_level", keywords = listOf("英文", "單字", "讀", "書", "閱讀"), sortOrder = 4, updatedAt = now),
         LifeSkillEntity("sk_heal", "療癒調理", "heart", "#9DFFB0", desc = "洗護保養、飲水、睡眠、環境整理。", perk = "升級時推進「膚質淨化」", linkedOverrideId = "ro_skin", keywords = listOf("洗", "保養", "護膚", "喝水", "睡", "漱口", "整理", "清潔"), sortOrder = 5, updatedAt = now),
         LifeSkillEntity("sk_caravan", "商隊金幣學", "wallet", "#C48D3F", desc = "接案、販售、記帳、社群經營。", perk = "升級時推進「設計與 OC 單價倍率」", linkedOverrideId = "ro_price_mult", keywords = listOf("委託", "接案", "記帳", "販售", "上架", "社群", "存"), sortOrder = 6, updatedAt = now),
-        LifeSkillEntity("sk_beast", "守護獸飼育", "paw", "#F7B267", desc = "約 20 隻毛孩的照護。", perk = "升級時推進「毛孩安全分區」", linkedOverrideId = "ro_pet_zone", keywords = listOf("毛孩", "貓", "狗", "兔", "Momo", "Lingo", "飼料", "牧草", "驅蟲"), sortOrder = 7, updatedAt = now),
+        LifeSkillEntity("sk_beast", "守護獸飼育", "paw", "#F7B267", desc = "照顧兔子的日常與健康記錄。", perk = "升級時推進「毛孩安全分區」", linkedOverrideId = "ro_pet_zone", keywords = listOf("毛孩", "貓", "狗", "兔", "Momo", "Lingo", "飼料", "牧草", "驅蟲"), sortOrder = 7, updatedAt = now),
     )
 
     fun timers(now: String): List<TimerPresetEntity> = listOf(

@@ -93,7 +93,7 @@ fun BountyScreen(scope: AppScope) {
                 }
                 if (sealed.isNotEmpty()) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TagChip("累計 ${player.stats["bountiesSealed"] ?: sealed.size} 件", icon = "seal", accent = p.sakura)
-                    TagChip("累計收入 ${GameMath.formatNt(sealed.sumOf { it.priceTwd })}", icon = "wallet", accent = p.leaf)
+                    TagChip("累計收入 ${GameMath.formatNt(sealed.sumOf { if (it.finalPaid) it.priceTwd else if (it.depositPaid) it.depositTwd else 0L })}", icon = "wallet", accent = p.leaf)
                 }
             }
         }

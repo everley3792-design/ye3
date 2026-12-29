@@ -41,7 +41,7 @@ object Academy {
     private val byId by lazy { courses.associateBy { it.id } }
     private val lessonById by lazy { courses.flatMap { it.lessons }.associateBy { it.id } }
     /** 題庫（bank1、bank2）：=課的 id，下面一行一題 */
-    val bank: Map<String, List<Ask>> by lazy { val m = HashMap<String, ArrayList<Ask>>(); listOf("bank1", "bank2", "bank3").forEach { f -> var cur = ""; raw(f).lines().forEach { l -> if (l.startsWith("=")) cur = l.drop(1).trim() else if (l.startsWith("?")) ask(l)?.let { m.getOrPut(cur) { ArrayList() } += it } } }; m }
+    val bank: Map<String, List<Ask>> by lazy { val m = HashMap<String, ArrayList<Ask>>(); listOf("bank1", "bank2", "bank3", "bank4").forEach { f -> var cur = ""; raw(f).lines().forEach { l -> if (l.startsWith("=")) cur = l.drop(1).trim() else if (l.startsWith("?")) ask(l)?.let { m.getOrPut(cur) { ArrayList() } += it } } }; m }
     private fun track(id: String): String = byId[id]?.track.orEmpty()
     fun course(id: String): Course? = byId[id]
     fun lesson(id: String): Lesson? = lessonById[id]

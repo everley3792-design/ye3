@@ -11,6 +11,7 @@ import app.everley.lifaos.data.repository.sealBounty
 import app.everley.lifaos.data.repository.acceptBounty
 import app.everley.lifaos.data.repository.setBountyStage
 import app.everley.lifaos.data.repository.receiveDeposit
+import app.everley.lifaos.data.repository.receiveFinalPayment
 import app.everley.lifaos.ui.components.list
 import app.everley.lifaos.ui.components.dashedBorder
 import app.everley.lifaos.ui.components.LifaIcon
@@ -323,13 +324,13 @@ private fun MoodSpendCard(txs: List<TransactionEntity>, monthStart: java.time.Lo
 
 /** 接案帳本：和公會木板是同一份委託，這裡專注在收款與進度。 */
 private fun androidx.compose.foundation.lazy.LazyListScope.commissionSection(vm: app.everley.lifaos.ui.LifaViewModel, list: List<app.everley.lifaos.data.local.entity.BountyEntity>, onNew: () -> Unit) {
-    val open = list.filter { it.sealedAt.isBlank() && it.priceTwd > 0 }
+    val open = list.filter { (it.sealedAt.isBlank() || !it.finalPaid) && it.kind == "commission" && it.priceTwd > 0 }
     item(key = "comm_sum") {
         val p = LifaTheme.colors
         LifaCard(accent = p.wood) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("待收款", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
-                Text(GameMath.formatNt(open.sumOf { it.priceTwd - if (it.depositPaid) it.depositTwd else 0L }), style = MaterialTheme.typography.titleLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.inkOf(p.wood))
+                Text(GameMath.formatNt(open.sumOf { if (it.finalPaid) 0L else (it.priceTwd - if (it.depositPaid) it.depositTwd else 0L).coerceAtLeast(0L) }), style = MaterialTheme.typography.titleLarge.copy(fontFamily = app.everley.lifaos.ui.theme.Fredoka), color = p.inkOf(p.wood))
             }
         }
     }
@@ -346,12 +347,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.commissionSection(vm:
                 Row { Text(app.everley.lifaos.data.local.entity.BountyStage.label(b.stage), style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.weight(1f)); Text("總價 ${GameMath.formatNt(b.priceTwd)}", style = MaterialTheme.typography.labelLarge, color = p.ink) }
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (b.depositTwd > 0) TagChip("定金 ${GameMath.formatNt(b.depositTwd)} ${if (b.depositPaid) "已收" else "未收"}", accent = if (b.depositPaid) p.leaf else null)
-                    TagChip("尾款 ${GameMath.formatNt(b.priceTwd - b.depositTwd)} 未收")
+                    TagChip(if (b.finalPaid) "款項收齊" else "尚待收款 " + GameMath.formatNt((b.priceTwd - if (b.depositPaid) b.depositTwd else 0L).coerceAtLeast(0L)), accent = if (b.finalPaid) p.leaf else null)
                 }
                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (b.depositTwd > 0 && !b.depositPaid) NookButton("定金入帳", { vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("${GameMath.formatNt(n)} 入帳了！你的作品正在養活你和毛孩們。", "接案帳本", "wallet") } }, kind = ButtonKind.LEAF, icon = "download", small = true)
-                    if (i < flow.size - 2) NookButton("推進到「${app.everley.lifaos.data.local.entity.BountyStage.label(flow[i + 1])}」", { val next = flow[i + 1]; vm.exec { if (i == 0) acceptBounty(b.id) else setBountyStage(b.id, next) } }, kind = ButtonKind.GHOST, icon = "chev", small = true)
-                    if (i >= 1) NookButton("尾款入帳", { vm.act("${b.title} 交件", "seal", popup = true, title = "入帳了！") { sealBounty(b.id) } }, kind = ButtonKind.LEAF, icon = "seal", small = true)
+                    if (b.depositTwd > 0 && !b.depositPaid && !b.finalPaid) NookButton("定金入帳", { vm.exec { val n = receiveDeposit(b.id); if (n > 0) LifaMessenger.banner("${GameMath.formatNt(n)} 入帳了！你的作品正在養活你和毛孩們。", "接案帳本", "wallet") } }, kind = ButtonKind.LEAF, icon = "download", small = true)
+                    if (b.sealedAt.isBlank() && i < flow.size - 2) NookButton("推進到「${app.everley.lifaos.data.local.entity.BountyStage.label(flow[i + 1])}」", { val next = flow[i + 1]; vm.exec { if (i == 0) acceptBounty(b.id) else setBountyStage(b.id, next) } }, kind = ButtonKind.GHOST, icon = "chev", small = true)
+                    if (i >= 1 && !b.finalPaid) NookButton("實際收款", { vm.exec { val n = receiveFinalPayment(b.id); LifaMessenger.banner(if (n > 0) GameMath.formatNt(n) + " 已記帳" else "款項已收齊", "接案帳本", "wallet") } }, kind = ButtonKind.LEAF, icon = "wallet", small = true)
+                    if (b.sealedAt.isBlank() && i >= 4) NookButton("已交件", { vm.act(b.title + " 交件", "seal", popup = true) { sealBounty(b.id) } }, kind = ButtonKind.SOFT, icon = "seal", small = true)
                 }
             }
         }

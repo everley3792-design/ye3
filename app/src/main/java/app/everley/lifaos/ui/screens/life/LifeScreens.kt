@@ -341,7 +341,9 @@ fun PetsScreen(scope: AppScope) {
     vet?.let { v -> app.everley.lifaos.ui.screens.daily.VetSheet(vm, v, recs.firstOrNull { it.id == v.refId }, recs) { vet = null } }
         ?: recs.firstOrNull { it.id == card }?.let { c -> app.everley.lifaos.ui.screens.daily.PetCardSheet(vm, c, recs, { vet = it }) { card = "" } }
 
-    val mine = pets.filter { !hides || it.species == "rabbit" }
+    val mine = pets.filter { !hides || it.species == "rabbit" }.filterNot { pet ->
+        pet.id == "pet_rabbits" && pet.isGroup && pets.any { it.id == "pet_momo" } && pets.any { it.id == "pet_lingo" }
+    }
     ScreenList {
         item { SegTabs(listOf(ChipOption("today", "今天", "check"), ChipOption("cards", "每一隻", "paw"), ChipOption("feed", if (low) "飼料 !" else "飼料", "bag")), tab, { tab = it }) }
         if (tab == "cards") petCards(vm, recs, { card = it }, { newCard = true }, { many = true })
@@ -351,7 +353,7 @@ fun PetsScreen(scope: AppScope) {
         if (tab != "today") return@ScreenList
         item(key = "mine") { app.everley.lifaos.ui.components.ToggleRow("只看我照顧的兔子", hides, { v -> vm.exec { petsMine(v) }; vm.reschedule() }, subtitle = "貓和狗由家人照顧，行程先停著，關掉就會回來", icon = "rabbit") }
         item { AddHeader("一群一群照顧 ${mine.sumOf { if (it.isGroup) it.count else 1 }}", { creating = true }) }
-        item { Hint("每做一件照護 +15 鈴錢，也會讓「馴獸」技能成長。全部做完那隻會得到一個小愛心。") }
+        item { Hint("先看牧草、水、食慾和便便；每隻分開記。沒做完不扣分，照護需求優先於遊戲獎勵。") }
         if (pets.isEmpty()) item { EmptyState("還沒有毛孩資料。", icon = "paw", action = { NookButton("加一隻", { creating = true }, icon = "plus") }) }
         mine.forEach { pet ->
             item(key = pet.id) {
