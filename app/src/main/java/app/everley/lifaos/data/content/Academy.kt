@@ -87,10 +87,13 @@ class Period(val slot: Int, val from: Int, val to: Int, val course: String, val 
 
 /** 校園的時間：課表、學期、節慶。全部用日期算出來，不用存。 */
 object Campus {
-    /** 週一到週五的四節晚課：核心課各三節，選修各兩節，週三最後一節是導師時間和社團。elA、elB 換成自己選的 */
+    /** 核心課每週各兩段，第三段才是選修或社團；週二與週五保留空間。 */
     private val WEEK = listOf(
-        listOf("eng11", "alg2", "guowen", "elA"), listOf("bio", "world", "eng11", "elB"), listOf("alg2", "guowen", "bio", "club"),
-        listOf("world", "eng11", "alg2", "elA"), listOf("bio", "guowen", "world", "elB"),
+        listOf("guowen", "alg2", "elA", "off"),
+        listOf("eng11", "bio", "off", "off"),
+        listOf("world", "guowen", "club", "off"),
+        listOf("alg2", "eng11", "elB", "off"),
+        listOf("bio", "world", "off", "off"),
     )
     /** 選的兩門選修。讀到學生證就會更新 */
     val elective: Pair<String, String> get() = electives(app.everley.lifaos.util.TimeUtil.today())
@@ -105,10 +108,10 @@ object Campus {
     /** 週六早上的選修館：一週戶外寫生，一週遊戲課。想去才去 */
     fun elective(d: LocalDate): String? = if (d.dayOfWeek != DayOfWeek.SATURDAY || holiday(d) != null || breakTime(d)) null else if (Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d).toInt(), 2) == 1) "drawing" else "game"
     fun breakTime(d: LocalDate): Boolean = term(d).en.let { "Break" in it || "Between" in it }
-    const val MAX = 4
+    const val MAX = 3
     val SLOTS = listOf(18 * 60 to 18 * 60 + 50, 19 * 60 to 19 * 60 + 50, 20 * 60 + 10 to 21 * 60, 21 * 60 + 10 to 22 * 60)
     /** 換課的時候可以選的 */
-    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club", "study") + School.SPRING + School.ELECT_SPRING + School.FALL + School.LATER
+    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club", "study", "eng11plus") + School.SPRING + School.ELECT_SPRING + School.FALL + School.LATER
 
     fun name(id: String): Pair<String, String> = when (id) {
         "exam" -> "托福與雅思" to "TOEFL & IELTS"; "read" -> "英文泛讀" to "Extensive Reading"; "pod" -> "Podcast 時間" to "Podcast Hour"; "game" -> "遊戲英文" to "Games in English"; "quiz" -> "小考與週回顧" to "Weekly Quiz"

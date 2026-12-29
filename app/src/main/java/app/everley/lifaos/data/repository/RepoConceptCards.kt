@@ -1,0 +1,57 @@
+package app.everley.lifaos.data.repository
+
+import androidx.room.withTransaction
+import app.everley.lifaos.data.content.Fsrs
+import app.everley.lifaos.data.local.entity.RecordEntity
+import app.everley.lifaos.util.TimeUtil
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+const val CONCEPT_CARD = "concept_card"
+
+/** Use the same FSRS engine as vocabulary, but keep concept and vocabulary histories independent. */
+object ConceptCards {
+    const val DAILY_LIMIT = 25
+    fun due(rows: List<RecordEntity>, day: LocalDate): List<RecordEntity> {
+        val date=day.toString()
+        val gradedToday=rows.count{it.d("last")==date}
+        val remaining=(DAILY_LIMIT-gradedToday).coerceAtLeast(0)
+        return rows.filter { it.state!="off" && it.d("last")!=date && runCatching { LocalDate.parse(it.until.ifBlank { date }) <= day }.getOrDefault(false) }
+            .sortedWith(compareBy<RecordEntity>{it.until.ifBlank{date}}.thenBy{it.at}).take(remaining)
+    }
+    fun next(card:RecordEntity, date:LocalDate, grade:Fsrs.Grade, now:String):RecordEntity {
+        val last=runCatching{LocalDate.parse(card.d("last"))}.getOrNull()
+        if(last==date)return card
+        val elapsed=last?.let{ChronoUnit.DAYS.between(it,date).coerceAtLeast(0).toDouble()}?:0.0
+        val m=Fsrs.next(if(card.num>0&&card.num2 in 1.0..10.0) Fsrs.Mem(card.num,card.num2) else null,elapsed,grade)
+        // One scheduled assessment per day; a miss returns tomorrow. Optional practice is never a second grade.
+        val interval=Fsrs.days(m,grade).coerceAtLeast(1)
+        val reps=(card.d("reps").toIntOrNull()?:0)+1
+        val lapses=(card.d("lapses").toIntOrNull()?:0)+if(grade==Fsrs.Grade.AGAIN)1 else 0
+        return card.with("last" to date.toString(),"reps" to reps.toString(),"lapses" to lapses.toString(),"grade" to grade.name,"target" to "0.90")
+            .copy(num=m.s,num2=m.d,until=date.plusDays(interval.toLong()).toString(),updatedAt=now)
+    }
+}
+suspend fun LifaRepository.addConceptCard(lesson:String,question:String,answer:String,hint:String=""):Boolean=db.withTransaction {
+    val q=question.trim().take(350);val a=answer.trim().take(700)
+    if(q.isBlank()||a.isBlank())return@withTransaction false
+    val dao=db.recordDao()
+    if(dao.getKind(CONCEPT_CARD).any{it.refId==lesson&&it.title==q&&it.body==a&&it.state!="off"})return@withTransaction false
+    val now=TimeUtil.nowIso()
+    dao.upsert(RecordEntity(TimeUtil.newId("cc"),CONCEPT_CARD,q,a,refId=lesson,until=TimeUtil.todayKey(),at=now,updatedAt=now,data=mapOf("hint" to hint.trim().take(250),"target" to "0.90")))
+    true
+}
+suspend fun LifaRepository.gradeConceptCard(id:String,grade:Fsrs.Grade):Boolean=db.withTransaction {
+    val dao=db.recordDao();val card=dao.getById(id)?:return@withTransaction false
+    if(card.kind!=CONCEPT_CARD||ConceptCards.due(dao.getKind(CONCEPT_CARD),TimeUtil.today()).none{it.id==id})return@withTransaction false
+    val changed=ConceptCards.next(card,TimeUtil.today(),grade,TimeUtil.nowIso())
+    dao.upsert(changed)
+    true
+}
+
+suspend fun LifaRepository.archiveConceptCard(id:String,hide:Boolean):Boolean=db.withTransaction {
+    val dao=db.recordDao(); val card=dao.getById(id)?:return@withTransaction false
+    if(card.kind!=CONCEPT_CARD)return@withTransaction false
+    dao.upsert(card.copy(state=if(hide)"off" else "",updatedAt=TimeUtil.nowIso()))
+    true
+}

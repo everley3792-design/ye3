@@ -85,7 +85,7 @@ internal fun WeekTable(vm: LifaViewModel, me: RecordEntity, swaps: List<RecordEn
                 }
             }
         }
-        Hint(cz(if (load < Campus.MAX) "現在一天上 $load 節。睡眠和心情穩了兩週，再加一節。" else "點一格可以換課或這節不上。", "Tap a period to swap or skip it."), Modifier.padding(top = 10.dp))
+        Hint(cz(if (load < Campus.MAX) "目前每晚最多 $load 節。可維持、減量或自行調整，不必加課。" else "點一格可以換課或這節不上。", "Tap a period to swap or skip it."), Modifier.padding(top = 10.dp))
     }
     pick?.let { c -> CellSheet(vm, me, swaps, c, lessons, open) { pick = null } }
 }

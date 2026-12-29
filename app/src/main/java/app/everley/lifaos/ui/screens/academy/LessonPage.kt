@@ -77,6 +77,8 @@ internal fun LessonPage(scope: AppScope, l: Academy.Lesson, onBack: () -> Unit, 
         }
         item(key = "guided_study") { GuidedStudyCard(vm, l) }
         item(key = "studio_practice") { PracticeNotebook(vm, l) }
+        item(key = "open_practice") { OpenPracticeCard(vm, l) }
+        item(key = "concept_editor") { ConceptCardEditor(vm, l) }
         item(key = "stk") { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton(cz("卡住了", "I'm stuck"), { stuck = true }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "pin"); NookButton(cz("合上課本", "Close the book"), { recall = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather") } }
         if (l.asks.isNotEmpty()) item(key = "qh") { SectionHeader(cz("小考", "Quick quiz")) }
         l.asks.forEachIndexed { i, a -> item(key = "q$i") { AskCard(a, seed, pick[i]) { k -> if (pick[i] < 0) pick = pick.toMutableList().also { it[i] = k } } } }
