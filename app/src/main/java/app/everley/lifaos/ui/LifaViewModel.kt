@@ -31,6 +31,8 @@ import app.everley.lifaos.worker.TimerController
 import app.everley.lifaos.worker.TimerEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -558,12 +560,15 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _pullResult = MutableSharedFlow<PullOutcome.Pulled>(extraBufferCapacity = 2)
     val pullResults: SharedFlow<PullOutcome.Pulled> = _pullResult.asSharedFlow()
+    private val _pullPending=MutableStateFlow(false)
+    val pullPending:StateFlow<Boolean> = _pullPending.asStateFlow()
     fun pull(machineId: String, count: Int) = launch {
-        when (val o = repo.pullGacha(machineId, count)) {
+        if(!_pullPending.compareAndSet(false,true))return@launch
+        try{when (val o = repo.pullGacha(machineId, count)) {
             is PullOutcome.Pulled -> { SoundFx.play(Cue.GACHA_TURN); _pullResult.tryEmit(o) }
             is PullOutcome.NotEnough -> LifaMessenger.banner(o.reason, "扭蛋機", "gacha")
         }
-        refreshAfterChange()
+        refreshAfterChange()}finally{_pullPending.value=false}
     }
 
     private val _spin = MutableSharedFlow<SpinOutcome.Spun>(extraBufferCapacity = 2)

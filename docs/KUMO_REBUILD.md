@@ -78,3 +78,9 @@ Local build: install a JDK and the Android SDK platform 37.0, then run `tools/bu
 - Meal selection can use explicitly available foods, strict option and custom price ceiling. Exclude expired or invalid-date stock, never assume the input is a completed meal, show a direct-recording option when no suggestion fits.
 - Insight engine avoids interpreting empty spending days as actual zero, limits financial comparisons to recorded days, controls workload rather than increasing it in high energy; review cap 25. Cross-domain suggestions show reason and direct links; optional and respect disabled domains.
 - 70 new compiled assertions and updated bank-retention check; all 614 cumulative program and parser checks passed. No connected Android device.
+
+### 26.8.0 — calmer conversations, reliable rewards, humanities
+- Natural bilingual local conversation overrides: 18 topics, 61 lines. ASCII matching respects word boundaries; confirmation actions are transactional.
+- Quest rewards earned once per cycle, even when a completed task is reopened; no loss of earned progress. Repeat linked task creation is deduplicated; virtual draws recheck remaining coupon budget and ledger availability, with unused points refunded.
+- Eight original Chinese/social studies lessons, 24 multiple-choice and 16 open-response tasks with exam crosswalk links. New interface translations loaded separately.
+- Compiled Kotlin/Java and 731 direct checks passed; includes content parsing and reward/budget edge cases. Transaction paths and UI still need actual device testing.

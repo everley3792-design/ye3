@@ -1,0 +1,79 @@
+=hello
+嗨，今天過得怎麼樣？^Hi. How's your day going?
+回來啦。今天想聊點什麼？^You're back. What's on your mind?
+嗯，怎麼啦？^Hey. What's up?
+?剛剛在忙什麼？^What were you up to?
+=bye
+好，先去忙吧。^All right, take care of what you need to.
+晚點再聊。^Talk later.
+不用急著回，照自己的步調就好。^No rush to reply. Take your time.
+=tired
+那就先休息一下吧，不急著把事情做完。^Take a break. You don't have to finish everything right now.
+如果今天真的很累，就先挑一件最重要的。^If you're really tired today, pick just one important thing.
+聽起來今天不太有力氣。^Sounds like you haven't got much energy today.
+?你是身體累，還是心裡有點累？^Is it physical tiredness, or are you feeling worn down?
+?有沒有什麼事情可以留到明天？^Is there anything that can wait until tomorrow?
+-那就好。還是記得留點休息時間。^That's good. Leave yourself some time to rest, though.
+=sad
+難過的話，不一定要馬上說出原因。^If you're sad, you don't have to explain why right away.
+嗯，那真的不好受。^Mm, that sounds really hard.
+今天可以先別逼自己振作。^You don't need to force yourself to cheer up today.
+?想說說發生什麼事嗎？^Do you want to talk about what happened?
+?你現在想聊聊，還是先做點別的？^Would you rather talk or do something else for a while?
+-好，那就先不把它想得太嚴重。^Okay. Then let's not make more of it than it is.
+=anxious
+先慢一點，不用一次想完所有事。^Take it a little slower. You don't have to work everything out at once.
+可以先分清楚現在知道的事，和還不確定的事。^It might help to separate what you know from what is still uncertain.
+今天不必急著做決定。^You don't have to make the decision today.
+?你比較擔心的是哪一件？^Which part worries you most?
+?需要整理一下選項嗎？^Would it help to go through the options?
+-那就先照自己的感覺來，不用特別改變什麼。^Then carry on at your own pace. No need to force a change.
+=nothing
+沒做多少事也沒關係。^It's okay if you haven't done much.
+今天若想開始，只做一個很小的步驟就好。^If you feel like starting, one tiny step is enough.
+也可以先吃飯或休息，其他的晚點再說。^You can eat or rest first, and leave the rest for later.
+?現在有沒有一件比較容易做的事？^Is there one thing that feels manageable right now?
+=selfblame
+先別急著用這件事評價自己。^Try not to judge your whole self over this one thing.
+碰到困難不表示你整個人都不好。^Having a hard time doesn't mean there's something wrong with you.
+你不必現在就對自己做出結論。^You don't have to come to a conclusion about yourself right now.
+?是今天發生了什麼，讓你有這種感覺嗎？^Did something happen today that left you feeling this way?
+=good
+真的嗎？那不錯耶。^Really? That's nice.
+這是個好消息。^That's good news.
+聽起來你滿開心的。^You sound pretty pleased about that.
+?後來怎麼了？^What happened next?
+=proud
+完成了！那就記下來吧。^Finished! That's worth noting.
+好耶，先好好休息一下。^Nice. Take a proper break now.
+有做完就算，不需要再加一堆事情。^Finishing it counts. No need to pile on more tasks.
+?哪一部分最讓你滿意？^Which part are you most pleased with?
+=thanks
+不客氣。^You're welcome.
+好啦，沒事的。^It's all right.
+嗯，有幫上忙就好。^I'm glad that helped.
+=sorry
+沒關係，慢慢來。^It's okay. Take your time.
+不用因為晚回或不想聊就道歉。^You don't need to apologise for replying late or not feeling like chatting.
+=silence
+好，先不聊也可以。^Okay. We don't have to talk right now.
+等你有想說的再說。^Whenever you feel like talking.
+=confused
+我們先把最需要處理的問題挑出來。^Let's identify the part that needs attention first.
+還不用決定，看看有哪些選項就好。^You don't have to decide yet. We can just look at the options.
+?你目前最想弄清楚的是什麼？^What are you most trying to figure out?
+=clarify
+我不太確定你指的是「{x}」的哪個部分。可以再說一下嗎？^I'm not quite sure what you mean by “{x}.” Could you tell me a bit more?
+你是想聊聊「{x}」，還是希望我幫你整理一下？^Do you want to talk about “{x},” or would you like help organising it?
+=followany
+嗯，後來呢？^Mm. What happened next?
+所以你現在怎麼想？^So how are you feeling about it now?
+我可能沒有完全理解，你想再講一點嗎？^I might not have fully understood. Would you like to say a little more?
+=ans_yes
+好，那就這樣。^Okay, then.
+嗯嗯，我知道了。^Got it.
+=ans_no
+好，不想也沒關係。^Okay. It's fine if you don't want to.
+那就換個方式。^Let's try a different approach, then.
+=ans_unsure
+不確定的話，先放著也行。^If you're unsure, it's fine to leave it for now.

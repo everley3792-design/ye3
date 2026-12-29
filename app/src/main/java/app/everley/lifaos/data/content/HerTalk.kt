@@ -24,7 +24,7 @@ object HerTalk {
     private var load: (String) -> String = { "" }
     fun init(f: (String) -> String) { load = f }
     private val FILES = listOf("tea_dm1.txt", "tea_dm2.txt", "tea_dm3.txt", "tea_dm4.txt")
-    private val EN = FILES + "tea_king.txt" + "tea_class.txt"
+    private val EN = FILES + "tea_king.txt" + "tea_class.txt" + "tea_dm_natural.txt"
     private fun lines(): Sequence<String> = FILES.asSequence().flatMap { f -> runCatching { load(f) }.getOrDefault("").lineSequence() }
     val book: Map<String, Topic> by lazy {
         val m = LinkedHashMap<String, Topic>(); var at: Topic? = null
@@ -36,6 +36,13 @@ object HerTalk {
         // 原本的四百句也一起用
         val mine = HashMap<String, String>(); m.values.forEach { t -> t.keys.forEach { mine[it] = t.k } }; val drop = setOf("你以後的家，窗戶要朝哪邊？", "冰的東西放在手腕上。")
         TeaBook.pack.replies.filter { it.k !in setOf("crisis", "fallback", "photo", "sticker", "voice", "yes", "no") }.forEach { r -> val t = m.getOrPut(r.k) { Topic(r.k) }; t.keys += r.q.filter { mine[it] == null || mine[it] == r.k }; t.say += r.t.filter { it !in t.say && it !in drop } }
+        // New natural lines replace generic metaphors for common topics. Keep original keywords/routes.
+        var natural:Topic?=null
+        runCatching{load("tea_dm_natural.txt")}.getOrDefault("").lineSequence().forEach{line->
+            if(line.isBlank()||line.startsWith("#"))return@forEach
+            if(line.startsWith("=")){natural=m[line.drop(1)];natural?.let{it.say.clear();it.ask.clear();it.not.clear()}}
+            else natural?.let{topic->val zh=line.substringBefore('^');when{zh.startsWith("?")->topic.ask+=zh.drop(1);zh.startsWith("-")->{topic.not+=zh.drop(1)};else->topic.say+=zh}}
+        }
         m
     }
     /** 給英文模式用的對照：每一行「中文⇥英文」 */
@@ -62,7 +69,7 @@ object HerTalk {
             book.values.forEach { t ->
                 var best: Found? = null
                 t.keys.forEach keys@{ k0 -> val k = k0.lowercase(); val at = c.indexOf(k); if (at < 0) return@keys
-                    if (k[0].code < 128 && k.length < 4 && (c.getOrNull(at - 1)?.isLetter() == true && c[at - 1].code < 128 || c.getOrNull(at + k.length)?.let { it.isLetter() && it.code < 128 } == true)) return@keys
+                    if (k[0].code < 128 && k.last().code < 128 && (c.getOrNull(at - 1)?.isLetter() == true && c[at - 1].code < 128 || c.getOrNull(at + k.length)?.let { it.isLetter() && it.code < 128 } == true)) return@keys
                     if (k.length == 1 && !(k in ONE && c.length <= 9) && c.length > 4) return@keys
                     val pre = c.substring(0, at); val twin = pre.endsWith("不") && pre.dropLast(1).endsWith(k); val neg = !twin && NOT.containsMatchIn(pre) && !k.startsWith("不") && !k.startsWith("沒")
                     val s = (k.length + 0.6) * w * (1 + i * 0.04) + (if (t.k in FIRST) 2.0 - FIRST.indexOf(t.k) * 0.08 else 0.0) - (if (t.k in WEAK) 0.9 else 0.0) - (if (neg) 1.4 else 0.0) + (if (t.k == "ate") 0.7 else 0.0)
@@ -144,7 +151,7 @@ object HerTalk {
         val first = if (useFact) x(pick(of(fact!!.key), w, r).orEmpty(), fact.value) else pick(main.topic.say, w, r)
         // 還有第二件心裡的事，也回一句；不然就看長短決定要不要問
         val two = hit.firstOrNull { it.topic.k != k && !it.neg && it.topic.k in FIRST && it.score > 3.4 && t.length > 12 }
-        val ask = when { k in setOf("night", "bye", "thanks", "praise", "morel", "script") -> null; two != null && r.nextBoolean() -> pick(two.topic.say, w, r); r.nextInt(100) < (if (asked) 18 else if (t.length > 14) 62 else 40) -> pick(main.topic.ask, w, r); else -> null }
+        val ask = when { k in setOf("night", "bye", "thanks", "praise", "morel", "script") -> null; two != null && r.nextBoolean() -> pick(two.topic.say, w, r)?.let{x(it,two.word)}; r.nextInt(100) < (if (asked) 18 else if (t.length > 14) 62 else 40) -> pick(main.topic.ask, w, r); else -> null }
         return go(k, first, main.word, ask)
     }
 }

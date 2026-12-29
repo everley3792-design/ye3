@@ -12,9 +12,9 @@ object OfficialExam {
     val subjects=listOf(
         Subject("chinese","國文",listOf(Section("mc","30 題選擇：答對幾題",30,2.0),Section("essay","作文：評閱給分（0–40）",40,1.0,false)),listOf(
             Topic("字音字形、字義、語詞與成語",ids("chinese",8,10)),
-            Topic("文言、虛詞、經典篇章與諸子",ids("chinese",1,2,5,6,11,12,13)),
-            Topic("修辭、詩詞、現代閱讀",ids("chinese",3,4,7)),
-            Topic("論述與作文",ids("chinese",9,10))
+            Topic("文言、虛詞、經典篇章與諸子",ids("chinese",1,2,5,6,11,12,13,14)),
+            Topic("修辭、詩詞、現代閱讀",ids("chinese",3,4,7,15,16)),
+            Topic("論述與作文",ids("chinese",9,10,17))
         )),
         Subject("math","數學",listOf(Section("mc","12 題選擇：答對幾題",12,5.0),Section("fill","10 題填充：答對幾題",10,4.0)),listOf(
             Topic("數與式、方程、絕對值",ids("math",1,2,3,4,5,6,7,9,25)),
@@ -35,9 +35,9 @@ object OfficialExam {
             Topic("生活科技（製圖、材料、結構、機構、電路）",ids("science",17,18,19,22,23,24))
         )),
         Subject("social","社會",listOf(Section("mc","40 題選擇：答對幾題",40,2.5)),listOf(
-            Topic("歷史（台灣、東亞、世界）",ids("social",1,2,3,4,5,12,13)),
-            Topic("地理（地形、氣候、地圖、產業）",ids("social",6,7,8,14,17,18,19)),
-            Topic("公民與社會（制度、法律、經濟）",ids("social",9,10,11,15,16))
+            Topic("歷史（台灣、東亞、世界）",ids("social",1,2,3,4,5,12,13,20,21)),
+            Topic("地理（地形、氣候、地圖、產業）",ids("social",6,7,8,14,17,18,19,22)),
+            Topic("公民與社會（制度、法律、經濟）",ids("social",9,10,11,15,16,23))
         ))
     )
     fun score(s:Subject,values:Map<String,String>):Double?{

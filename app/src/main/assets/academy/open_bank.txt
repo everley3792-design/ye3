@@ -39,3 +39,20 @@ engadv12_03a|eng12plus-3|L6|TOEFL|A class registration time changed and you have
 engadv12_04a|eng12plus-4|L6|TOEFL|Take an Interview practice: How do you make a difficult topic easier to learn? Answer aloud or type 60–100 words, then self-check.|answer first, concrete example, conclusion|Give a personal technique, explain how it helps, and illustrate one real or fictional learning situation. Do not award an official score. If speaking, assess intelligibility and relevant pauses.
 engadv12_05a|eng12plus-5|L6|IELTS|Speaking Part 3: Is it better for artists to focus on a distinctive style or experiment widely? Present both sides and a nuanced conclusion.|distinguish contexts|Answer clearly, give contrasting mechanisms (recognisability versus exploration), and indicate when each is useful. Specific examples stronger than general platitudes.
 engadv12_06a|eng12plus-6|L6|REAL|Write a short artist statement describing an original fictional creature. Mention a visual choice, the reason behind it, and how one iteration improved the design.|specific observation, authentic voice|A clear design rationale, a concrete revision and what changed. Avoid inflated claims, invented achievements or excessive adjectives. Use the user's own ideas and keep full control of the final wording.
+
+zhbridge14a|chinese-14|L3|GED|自編句：里中公井壞，富室曰吾家有井，匠人曰旱則亦竭；修公井，實備旱耳。富室默然，遂出資。說明富室態度改變的原因和耳、遂的功能。|公井、風險、承接|富室知道自己也可能面臨乾旱，公井可分擔共同風險。耳為罷了的收束語氣；遂為於是，承接態度改變。
+zhbridge14b|chinese-14|L6|GED|自編一則含至少兩個不同文言虛詞的生活短句，並標出功能和移除後的差異。|之、其、遂、但、耳|句意通順、虛詞功能合宜，可說明指代、承接、限制或收束。若不確定，先用白話還原比較。
+zhbridge15a|chinese-15|L4|GED|自編句「我把通勤當作一天的緩衝帶；只是列車誤點時，那條帶子也會勒成繩索。」作者對通勤的態度如何？|轉折與意象|態度具有條件性，正常情況享受間隙，誤點時感到受限。緩衝與繩索的譬喻呈現由舒緩到約束。
+zhbridge15b|chinese-15|L6|GED|把「舊市場午後客人不多，很多攤子提早收了」改寫為40至70字的觀察短文，使用映襯與轉化。|保留事件、兩種修辭|原意要保留；至少一處對比與一處擬人或形象化。指出兩處原句與作用，不必堆砌形容詞。
+zhbridge16a|chinese-16|L4|GED|夜市租餐盒問卷中78%填答者願再用。請提出兩個需要查問的統計條件，說明為何影響解讀。|樣本範圍、受訪者、實際歸還|有效樣本數、抽樣方式、是否只訪問使用者、重複使用率都可。指出意願和實際行動不同。
+zhbridge16b|chinese-16|L6|GED|根據本課兩篇自編夜市餐盒資料，撰寫80字中立摘要，包含成果和執行限制。|兩方資料、避免自行推因果|應含有借出數或參與攤位、填答者意願、等候及歸還問題。不可臆測政策一定成功或失敗。
+zhbridge17a|chinese-17|L6|GED|題目：公共場所是否應設安靜區？寫100至150字立場段，包含兩種合理但不同的需求。|範圍、立場、價值衝突|對準公共空間一詞，公平說明休息或專注者與正常交流者的需求，提出明確條件式立場。
+zhbridge17b|chinese-17|L4|GED|解釋「只要大家努力，世界會更美好」為何不是充分結論，改寫成延長圖書館開放時段的50至80字結尾。|具體條件和評估|指出原句通用空泛；改寫至少一項執行前提或檢核，例如試辦後追蹤夜間使用量及成本。
+socbridge20a|social-20|L5|GED|把19世紀中葉開港、1874年牡丹社事件、1895年政權變化、1905年戶口調查按時間排序，說明先後不等於單一因果。|年代與因果|排序正確，每事件脈絡分開；可指出開港貿易、海防治理、新統治者調查目的不同，不能一因多果。
+socbridge20b|social-20|L6|GED|研究1949至1953年土地改革時，除官方政策文件以外，提出兩種史料及各自可補充的資訊。|多元視角|契約、調解紀錄、地主帳冊、佃農訪談、長期土地規模統計等；說明不同來源的資訊與限制。
+socbridge21a|social-21|L5|GED|用原料、生產、成品市場三個環節說明工業化與殖民貿易可能形成的不對等分工。|三個環節、權力|指出部分地區供料、工業國加工、殖民及通商市場售出；解釋價格波動、議價與產業受影響，不把每個地區寫成完全相同。
+socbridge21b|social-21|L6|GED|讀到一則跨國生產便宜服飾的新聞，你會問哪兩個具體問題，以避免只看價格？|勞動和環境或收益分配|例：工時與工作安全、原料環境成本、供應商議價權、利潤分配；提出可查證問題而非只下價值判斷。
+socbridge22a|social-22|L5|GED|甲鎮有20,000人口、老年占24%；乙市150,000人口、老年占12%。算老人絕對人數，說明為何不能只靠比率規劃長照。|4800、18000|兩地計算正確；比例與實際量不同，服務仍需看健康狀態、現有容量與交通等資訊。
+socbridge22b|social-22|L6|GED|10公斤新鮮芒果約製成1公斤耐儲果乾。從運費、腐損與銷售距離三方面判斷合理設廠傾向。|原料指向|應偏近原料產地，減少原料運輸和腐損；成品耐儲且輕，遠送成本相對低。實際還看固定成本和設備。
+socbridge23a|social-23|L6|GED|有人說有覆議或違憲審查便證明民主失靈。運用權力制衡概念寫一段80字回應。|效率不是唯一、避免濫權|說明制度存在爭議程序的防錯功能與基本權保障；可補充需要遵循程序並維持治理，不涉及特定政黨。
+socbridge23b|social-23|L6|GED|舉出一個負外部性案例，說明為什麼價格未必含全部成本，並提出一項可能的緩解方案及其限制。|第三人、成本、配套|清楚說明交易以外第三人承擔的成本（如油煙、噪音），可討論設備標準、協商或價格誘因，但指出執行成本，不做個案法律判斷。

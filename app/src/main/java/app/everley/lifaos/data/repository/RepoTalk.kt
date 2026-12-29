@@ -91,10 +91,10 @@ private suspend fun LifaRepository.doable(t: String): Pair<String, List<Said>>? 
 /** 群聊裡的一句：國王有自己的本子，霖蘅用平常那一套 */
 suspend fun LifaRepository.roomLine(who: String, t: String, seen: Set<String>, r: Random): String? = if (who == TeaWho.MOREL) app.everley.lifaos.data.content.Rooms.kingSays(t, seen, r) else {
     val m = herMeta(); HerTalk.reply(t, HerTalk.World(emptyList(), emptyList(), emptyMap(), "", "", 99_999, m.never.toSet(), seen.toList(), TimeUtil.today(), LocalDateTime.now().hour), r).lines.firstOrNull() }
-suspend fun LifaRepository.actDo(id: String, yes: Boolean): String {
-    val dao = db.recordDao(); val r = dao.getById(id)?.takeIf { it.state == "ask" } ?: return ""
+suspend fun LifaRepository.actDo(id: String, yes: Boolean): String = db.withTransaction {
+    val dao = db.recordDao(); val r = dao.getById(id)?.takeIf { it.state == "ask" } ?: return@withTransaction ""
     if (yes) applyMany(SayMore.many(r.body, sayWorld())); dao.upsert(r.copy(state = if (yes) "done" else "no", updatedAt = TimeUtil.nowIso()))
-    return if (yes) HerTalk.book["act_ok"]?.say?.randomOrNull(random).orEmpty() else ""
+    if (yes) HerTalk.book["act_ok"]?.say?.randomOrNull(random).orEmpty() else ""
 }
 suspend fun LifaRepository.memKeep(id: String, yes: Boolean): String { val dao = db.recordDao(); val r = dao.getById(id) ?: return ""; if (yes) dao.upsert(r.copy(state = "", updatedAt = TimeUtil.nowIso())) else dao.delete(r); return if (yes) HerTalk.book["mem_ok"]?.say?.randomOrNull(random).orEmpty() else "" }
 

@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/RepoDesk.kt
 package app.everley.lifaos.data.repository
 
+import androidx.room.withTransaction
 import app.everley.lifaos.data.content.Academy
 import app.everley.lifaos.data.content.Tiny
 import app.everley.lifaos.data.local.entity.RecordEntity
@@ -41,7 +42,7 @@ suspend fun LifaRepository.askGrade(r: RecordEntity, ok: Boolean) = db.recordDao
 
 /** 籤筒第一次打開，把記下來的習慣放進去 */
 /** 做完一張：養它自己的那個技能，寫了一句的話跟著留下來 */
-suspend fun LifaRepository.tinyDone(r: RecordEntity, say: String = ""): Gain { db.recordDao().upsert(r.copy(state = "done", body = say.trim(), updatedAt = TimeUtil.nowIso())); return practiceSkill(app.everley.lifaos.data.content.TinyHow.of(r.title)?.skill ?: "sk_star", 8, "小籤：${r.title}", "tiny") }
+suspend fun LifaRepository.tinyDone(r: RecordEntity, say: String = ""): Gain = db.withTransaction { val dao=db.recordDao();val latest=dao.getById(r.id)?:r;if(latest.state=="done")return@withTransaction Gain();dao.upsert(latest.copy(state = "done", body = say.trim(), updatedAt = TimeUtil.nowIso())); practiceSkill(app.everley.lifaos.data.content.TinyHow.of(r.title)?.skill ?: "sk_star", 8, "小籤：${r.title}", "tiny") }
 suspend fun LifaRepository.tinySeed() { val dao = db.recordDao(); if (dao.getById("tiny_ok") != null) { // 之後才補上的那一張，只放一次
         if (dao.getById("tiny_ok2") == null) { val now = TimeUtil.nowIso(); val f = Tiny.set("f").items; dao.upsert(RecordEntity("tn_f${f.lastIndex}", Desk.TINY, f.last().first, tag = "f", sortOrder = f.lastIndex, at = now, updatedAt = now).with("icon" to f.last().second)); dao.upsert(RecordEntity("tiny_ok2", "meta", at = now)) }; return }; dao.upsert(RecordEntity("tiny_ok2", "meta", at = TimeUtil.nowIso())); val now = TimeUtil.nowIso(); Tiny.sets.forEach { s -> s.items.forEachIndexed { i, (t, ic) -> dao.upsert(RecordEntity("tn_${s.id}$i", Desk.TINY, t, tag = s.id, sortOrder = i, at = now, updatedAt = now).with("icon" to ic)) } }; dao.upsert(RecordEntity("tiny_ok", "meta", at = now)) }
 

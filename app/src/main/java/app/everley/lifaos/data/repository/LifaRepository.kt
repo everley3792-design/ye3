@@ -298,6 +298,13 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         rolloverLocked()
         var q = db.questDao().getById(id) ?: return@withTransaction QuestOutcome.NotFound
         if (q.status == QuestStatus.DONE) return@withTransaction QuestOutcome.AlreadyDone
+        val cycle=app.everley.lifaos.data.content.RewardCycle.key(q.id,q.tier,TimeUtil.today())
+        if(db.recordDao().getById(cycle)!=null){
+            val now=TimeUtil.nowIso()
+            q=q.copy(status=QuestStatus.DONE,doneAt=now,progress=q.target,subtasks=q.subtasks.map{it.copy(done=true)},updatedAt=now)
+            db.questDao().upsert(q)
+            return@withTransaction QuestOutcome.Completed(q,Gain())
+        }
         var p = loadPlayer()
         val r = loadRules()
         val g = Gain()
@@ -341,18 +348,19 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         p = afterQuestLinks(p, r, q, g)
         p = stamp(p, g).bump("questsDone").bump("done_${q.tier}")
         db.questDao().upsert(q.copy(updatedAt = now))
+        db.recordDao().upsert(RecordEntity(cycle,"quest_reward_cycle",q.title,refId=q.id,at=now,updatedAt=now))
         storePlayer(p)
         QuestOutcome.Completed(q, g)
     }
 
-    /** 取消完成：只退回這個任務給的鈴錢，其餘（經驗、集章）都保留，零懲罰。 */
+    /** 更正完成記錄；已發放獎勵保留，當週期不重複發放。 */
     suspend fun undoQuest(id: String) = db.withTransaction {
         val q = db.questDao().getById(id) ?: return@withTransaction
         if (q.status != QuestStatus.DONE) return@withTransaction
-        val p = loadPlayer()
-        val r = loadRules()
-        val back = min(p.bells, (q.rewardBells * r.bellsMult).roundToInt())
-        storePlayer(p.copy(bells = p.bells - back))
+        val day=TimeUtil.dateOf(q.doneAt)?:TimeUtil.today()
+        val cycle=app.everley.lifaos.data.content.RewardCycle.key(q.id,q.tier,day)
+        val now=TimeUtil.nowIso()
+        if(db.recordDao().getById(cycle)==null)db.recordDao().upsert(RecordEntity(cycle,"quest_reward_cycle",q.title,refId=q.id,at=now,updatedAt=now))
         db.questDao().upsert(
             q.copy(status = QuestStatus.OPEN, doneAt = "", progress = if (q.target > 1) q.target - 1 else 0, updatedAt = TimeUtil.nowIso()),
         )

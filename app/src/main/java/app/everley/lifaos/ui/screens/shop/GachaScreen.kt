@@ -64,6 +64,7 @@ import app.everley.lifaos.ui.components.int
 import app.everley.lifaos.ui.components.str
 import app.everley.lifaos.ui.navigation.AppScope
 import app.everley.lifaos.ui.screens.common.Opts
+import app.everley.lifaos.ui.screens.common.Hint
 import app.everley.lifaos.ui.screens.common.ScreenList
 import app.everley.lifaos.ui.screens.common.rarityColorHex
 import app.everley.lifaos.ui.theme.LifaShape
@@ -93,11 +94,11 @@ fun GachaScreen(scope: AppScope) {
     var editMachine by remember { mutableStateOf<GachaMachineEntity?>(null) }
     var newMachine by remember { mutableStateOf(false) }
     var showPool by rememberSaveable { mutableStateOf(false) }
-    val quick = !LifaTheme.motion.enabled
+    val quick = !LifaTheme.motion.enabled;val pending by vm.pullPending.collectAsStateWithLifecycle()
     var falling by remember { mutableStateOf(false) }
     var ten by rememberSaveable { mutableStateOf(false) }
     // 先看它轉完那一圈，蛋才掉下來
-    LaunchedEffect(quick) { vm.pullResults.collect { if (!quick) kotlinx.coroutines.delay(680); falling = false; result = it } }
+    LaunchedEffect(quick) { vm.pullResults.collect { falling=true;if (!quick) kotlinx.coroutines.delay(680); falling = false; result = it } }
     // 沒抽成（券不夠、機台空了）就把狀態放回來
     LaunchedEffect(falling) { if (falling) { kotlinx.coroutines.delay(2200); falling = false } }
 
@@ -122,13 +123,14 @@ fun GachaScreen(scope: AppScope) {
                 val sign = if (mc.costType == "free") "FREE" else if (mc.costType == "bells") "${mc.cost}" else "${mc.cost}券"
                 val have = if (mc.costType == "bells") player.bells else player.tickets
                 val n = if (ten && mc.costType != "free") 10 else 1
-                val can = result == null && !falling && (freeLeft > 0 && n == 1 || mc.costType != "free" && have >= mc.cost * n)
+                val netCost=app.everley.lifaos.data.content.RewardCycle.cost(mc.cost,(n-freeLeft).coerceAtLeast(0));val can = result == null && !falling && !pending && (freeLeft>=n || mc.costType!="free"&&have.toLong()>=netCost)
                 LifaCard(accent = c) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         GachaMachine(c, sign, can, falling, { falling = true; vm.pull(mc.id, n) }, Modifier.widthIn(max = 340.dp))
                     }
-                    Text(when { can -> "用手指繞著轉鈕轉一圈"; result != null || falling -> "掉下來了……"; mc.costType == "free" -> "今天的免費次數轉完了，明天再來"; else -> "還差 ${mc.cost * n - have} ${if (mc.costType == "bells") app.everley.lifaos.data.repository.Currency.bells else "張" + app.everley.lifaos.data.repository.Currency.tickets}" }, style = MaterialTheme.typography.titleSmall, color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
-                    if (mc.costType != "free") app.everley.lifaos.ui.components.SegTabs(listOf(ChipOption("1", if (freeLeft > 0) "免費 1 顆" else "1 顆"), ChipOption("10", "10 顆・${mc.cost * 10}")), if (ten) "10" else "1", { ten = it == "10" }, Modifier.padding(bottom = 12.dp))
+                    Text(when { can -> "手指轉動旋鈕，或按下方按鈕"; result != null || falling || pending -> "正在準備結果…"; mc.costType == "free" -> "今天的免費次數轉完了，明天再來"; else -> "還差 ${(netCost-have).coerceAtLeast(0)} ${if (mc.costType == "bells") app.everley.lifaos.data.repository.Currency.bells else "張" + app.everley.lifaos.data.repository.Currency.tickets}" }, style = MaterialTheme.typography.titleSmall, color = p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+                    NookButton(if(n==1)"抽一顆" else "抽十顆（含免費次數）",{if(can){falling=true;vm.pull(mc.id,n)}},Modifier.fillMaxWidth().padding(bottom=8.dp),kind=ButtonKind.LEAF,icon="gacha",enabled=can)
+                    if (mc.costType != "free") app.everley.lifaos.ui.components.SegTabs(listOf(ChipOption("1", if (freeLeft > 0) "免費 1 顆" else "1 顆"), ChipOption("10", "10 顆・${app.everley.lifaos.data.content.RewardCycle.cost(mc.cost,(10-freeLeft).coerceAtLeast(0))}")), if (ten) "10" else "1", { ten = it == "10" }, Modifier.padding(bottom = 12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(mc.name, style = MaterialTheme.typography.titleLarge, color = p.ink)
@@ -142,7 +144,7 @@ fun GachaScreen(scope: AppScope) {
                         app.everley.lifaos.ui.components.LifaProgressBar(mc.pityCounter.toFloat() / pityEvery, Modifier.weight(1f).padding(horizontal = 8.dp), color = p.indigo, height = 8.dp)
                         Text("${mc.pityCounter}/$pityEvery", style = MaterialTheme.typography.labelMedium, color = p.ink2)
                     }
-                    Text("第 $pityEvery 次之前一定會遇到 ${mc.pityRarity} 以上，次數會留著，不用急・每抽 $costText" + (if (freeTotal > 0) "・今日免費剩 $freeLeft 次" else ""), style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
+                    Text("每 $pityEvery 次觸發保底（獎池須有符合條件的品項）。每抽 $costText" + (if (freeTotal > 0) "・今日免費剩 $freeLeft 次" else ""), style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 4.dp))
                 }
             }
             val totalW = pool.filter { it.enabled }.sumOf { it.weight }.coerceAtLeast(1)
@@ -151,7 +153,7 @@ fun GachaScreen(scope: AppScope) {
                 val got = remember(pulls, mc.id) { pulls.filter { it.machineId == mc.id }.map { it.prizeId }.toSet() }
                 LifaCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("機率一覽", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
+                        Text("原始獎池比例", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
                         NookButton(if (showPool) "收起獎池" else "獎池編輯器", { showPool = !showPool }, kind = ButtonKind.SOFT, icon = "edit", small = true)
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp).height(16.dp).clip(RoundedCornerShape(8.dp)).background(p.paper)) {
@@ -160,6 +162,7 @@ fun GachaScreen(scope: AppScope) {
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         odds.forEach { (rar, f) -> app.everley.lifaos.ui.components.TagChip("$rar ${"%.1f".format(f * 100)}%", accent = hexColor(rarityColorHex(rar))) }
                     }
+                    Hint("實際抽選會依當下可用預算、忌口及保底條件調整；若獎池不足，只扣實際抽出的次數。使用遊戲內點數，不向外部付款。",Modifier.padding(top=8.dp))
                     Text("收集 ${pool.count { it.id in got }}/${pool.size} 種，沒抽過的會在圖鑑裡留著位置。", style = MaterialTheme.typography.bodySmall, color = p.ink2, modifier = Modifier.padding(top = 8.dp))
                 }
             }

@@ -458,7 +458,7 @@ fun petActLabel(act: String): String = PET_ACTS.firstOrNull { it.first == act }?
 /** 這週（週一起算）已兌換的真實獎勵金額。 */
 suspend fun LifaRepository.rewardWeekTwd(): Int {
     val start = TimeUtil.weekStart()
-    return db.redemptionDao().getAll().filter { r -> r.realMoneyTwd > 0 && (TimeUtil.dateOf(r.redeemedAt)?.let { !it.isBefore(start) } ?: false) }.sumOf { it.realMoneyTwd }
+    return db.redemptionDao().getAll().filter { r -> r.realMoneyTwd > 0 && (TimeUtil.dateOf(r.redeemedAt)?.let { it>=start&&it<=TimeUtil.today() } ?: false) }.sumOf { it.realMoneyTwd.toLong() }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 }
 
 /** 下週一 00:00（額度用完時，冷靜箱裡的願望會在這個時間亮起來）。 */

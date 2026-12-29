@@ -209,11 +209,12 @@ suspend fun LifaRepository.dayLater(item: DayItem) = db.withTransaction {
 
 // ───────────────────────────── 順手的小事 ─────────────────────────────
 
-suspend fun LifaRepository.todoAdd(title: String, icon: String = "check", day: LocalDate = TimeUtil.nightDay(), time: String = "", refId: String = ""): RecordEntity {
+suspend fun LifaRepository.todoAdd(title: String, icon: String = "check", day: LocalDate = TimeUtil.nightDay(), time: String = "", refId: String = ""): RecordEntity = db.withTransaction {
     val now = TimeUtil.nowIso()
-    val r = RecordEntity(TimeUtil.newId("td"), Rec.TODO, title = title.trim().take(60).ifBlank { "一件小事" }, tag = icon, refId = refId, at = now, updatedAt = now, data = mapOf("day" to day.toString(), "time" to time))
+    val clean=title.trim().take(60).ifBlank{"一件小事"}; if(refId.isNotBlank())db.recordDao().getKind(Rec.TODO).firstOrNull{it.refId==refId&&it.d("day")==day.toString()&&it.title==clean}?.let{return@withTransaction it}
+    val r = RecordEntity(TimeUtil.newId("td"), Rec.TODO, title = clean, tag = icon, refId = refId, at = now, updatedAt = now, data = mapOf("day" to day.toString(), "time" to time))
     db.recordDao().upsert(r)
-    return r
+    r
 }
 
 /** 做完一件小事；再點一次是取消。 */
@@ -225,7 +226,7 @@ suspend fun LifaRepository.todoDone(id: String): Gain? = db.withTransaction {
     db.recordDao().upsert(r.with("paid" to "1").copy(state = "done", until = now, updatedAt = now))
     if (r.d("paid") != "1") {
         storePlayer(stamp(award(loadPlayer(), loadRules(), 30, 0, g, raw = true), g).bump("todosDone"))
-        skillGain(if (r.refId.isNotBlank()) "sk_manifest" else "sk_home", if (r.refId.isNotBlank()) 8 else 4, r.title, g)
+        val skill=when{r.refId.startsWith("ad_")->"sk_write";r.refId.startsWith("sl") -> "sk_witch";r.refId.isNotBlank()->"sk_manifest";else->"sk_home"};skillGain(skill,if(r.refId.isBlank())4 else 8,r.title,g)
     }
     g
 }

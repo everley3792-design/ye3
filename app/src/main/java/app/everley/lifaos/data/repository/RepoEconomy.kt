@@ -194,9 +194,11 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
     val whole = db.gachaPrizeDao().getForMachine(m.id).filter { it.enabled && !filter.isBlocked(it.title + " " + it.detail, it.foodTags) }
     // 額度用完，或這週還沒有收入：要花台幣的獎項先休息，只抽免費的
     val bud = rewardBudget()
-    val paidOff = whole.any { it.budgetTwd > 0 } && bud.over(rewardWeekTwd())
-    val prizes = if (paidOff) whole.filter { it.budgetTwd <= 0 } else whole
-    if (whole.isNotEmpty() && prizes.isEmpty()) return@withTransaction PullOutcome.NotEnough(if (bud.freeOnly) "這週先抽免費的。有收入入帳之後，這台機器會自己亮起來。" else "這週的獎勵額度（NT$${bud.limit}）用完了，這台機器下週一再亮起來。")
+    val capLeft=app.everley.lifaos.data.content.RewardCycle.remaining(bud.limit,rewardWeekTwd())
+    val available=ledgerNow().available
+    var reserved=0L
+    val prizes=whole.filter{app.everley.lifaos.data.content.RewardCycle.prizeFits(it.budgetTwd,capLeft,available)}
+    if (whole.isNotEmpty() && prizes.isEmpty()) return@withTransaction PullOutcome.NotEnough("目前剩餘預算或帳本可用金額不足以兌換此獎池。可以挑免費獎池或先休息。")
     if (prizes.isEmpty()) return@withTransaction PullOutcome.NotEnough("獎池是空的（或都被忌口清單濾掉了），先新增幾個獎項吧。")
     var p = loadPlayer()
     val r = loadRules()
@@ -210,14 +212,14 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
     if (paid > 0) when (m.costType) {
         "free" -> return@withTransaction PullOutcome.NotEnough("今天的免費次數用完了，明天再來。")
         "bells" -> {
-            val need = m.cost * paid
+            val need = app.everley.lifaos.data.content.RewardCycle.cost(m.cost,paid);if(need>Int.MAX_VALUE)return@withTransaction PullOutcome.NotEnough("需要的鈴錢數量過大。")
             if (p.bells < need) return@withTransaction PullOutcome.NotEnough("鈴錢還差 ${need - p.bells}。")
-            p = p.copy(bells = p.bells - need)
+            p = p.copy(bells = p.bells - need.toInt())
         }
         else -> {
-            val need = m.cost * paid
+            val need = app.everley.lifaos.data.content.RewardCycle.cost(m.cost,paid);if(need>Int.MAX_VALUE)return@withTransaction PullOutcome.NotEnough("需要的扭蛋券數量過大。")
             if (p.tickets < need) return@withTransaction PullOutcome.NotEnough("扭蛋券還差 ${need - p.tickets} 張。")
-            p = p.copy(tickets = p.tickets - need)
+            p = p.copy(tickets = p.tickets - need.toInt())
         }
     }
     if (free > 0) m = m.copy(freeUsedDate = today, freeUsedCount = used + free)
@@ -228,11 +230,14 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
     var pity = m.pityCounter
     val minIdx = GameMath.RARITIES.indexOf(m.pityRarity).coerceAtLeast(0)
     val now = TimeUtil.nowIso()
-    repeat(n) {
+    for(drawIndex in 0 until n) {
+        val eligible=prizes.filter{app.everley.lifaos.data.content.RewardCycle.prizeFits(it.budgetTwd,(capLeft-reserved).coerceAtLeast(0),(available-reserved).coerceAtLeast(0))}
+        if(eligible.isEmpty())break
         val force = pity + 1 >= pityEvery
-        val pool = if (force) prizes.filter { GameMath.RARITIES.indexOf(it.rarity) >= minIdx }.ifEmpty { prizes } else prizes
+        val pool = if (force) eligible.filter { GameMath.RARITIES.indexOf(it.rarity) >= minIdx }.ifEmpty { eligible } else eligible
         val got = GameMath.weightedPick(pool, random) { it.weight * (r.rarityScale[it.rarity] ?: 1.0) } ?: pool.last()
-        pity = if (GameMath.RARITIES.indexOf(got.rarity) >= minIdx) 0 else pity + 1
+        reserved+=got.budgetTwd.coerceAtLeast(0).toLong()
+        pity = if (GameMath.RARITIES.indexOf(got.rarity) >= minIdx) 0 else (pity + 1).coerceAtMost(pityEvery)
         val dup = !got.noDup && (got.id in seen || db.gachaPullDao().countForPrize(got.id) > 0)
         seen += got.id
         var fragName: String? = null
@@ -254,8 +259,13 @@ suspend fun LifaRepository.pullGacha(machineId: String, count: Int = 1): PullOut
         if (got.rarity == "SSR") p = p.bump("ssrPulls")
         results += PullResult(shown, dup, fragName, dupSticker)
     }
+    val actual=results.size
+    val actualFree=minOf(free,actual)
+    val refund=app.everley.lifaos.data.content.RewardCycle.cost(m.cost,paid-(actual-actualFree)).toInt()
+    if(refund>0)p=when(m.costType){"bells"->p.copy(bells=(p.bells.toLong()+refund).coerceAtMost(Int.MAX_VALUE.toLong()).toInt());else->p.copy(tickets=(p.tickets.toLong()+refund).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())}
+    if(free>0)m=m.copy(freeUsedCount=used+actualFree)
     db.gachaMachineDao().upsert(m.copy(pityCounter = pity, updatedAt = now))
-    storePlayer(p.bump("gachaPulls", n))
+    storePlayer(p.bump("gachaPulls", actual))
     PullOutcome.Pulled(results, g)
 }
 
