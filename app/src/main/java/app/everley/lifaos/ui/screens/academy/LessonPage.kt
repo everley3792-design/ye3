@@ -75,6 +75,7 @@ internal fun LessonPage(scope: AppScope, l: Academy.Lesson, onBack: () -> Unit, 
                 if (works.isNotEmpty()) TagChip(cz("交過 ${works.size} 份", "${works.size} handed in"), icon = "check", accent = p.leaf, modifier = Modifier.padding(top = 8.dp))
             }
         }
+        item(key = "guided_study") { GuidedStudyCard(vm, l) }
         item(key = "studio_practice") { PracticeNotebook(vm, l) }
         item(key = "stk") { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton(cz("卡住了", "I'm stuck"), { stuck = true }, Modifier.weight(1f), kind = ButtonKind.GHOST, icon = "pin"); NookButton(cz("合上課本", "Close the book"), { recall = true }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "feather") } }
         if (l.asks.isNotEmpty()) item(key = "qh") { SectionHeader(cz("小考", "Quick quiz")) }

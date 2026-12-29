@@ -34,7 +34,7 @@ object Academy {
 
     /** 用到的時候才讀，開 App 不用等它 */
     @Volatile var source: ((String) -> String)? = null
-    private val FILES = School.CORES + School.ELECT + listOf("math", "chinese", "science", "social", "lit", "write", "speak", "drawing", "design", "arthistory", "occult", "money", "business", "nature", "myth", "film", "game", "study")
+    private val FILES = School.CORES + School.ELECT + listOf("math", "chinese", "science", "social", "lit", "write", "speak", "eng11plus", "drawing", "design", "arthistory", "occult", "money", "business", "nature", "myth", "film", "game", "study")
     internal fun raw(f: String): String = runCatching { source!!(f) }.getOrDefault("")
 
     val courses: List<Course> by lazy { FILES.mapNotNull { parse(raw(it)) } }

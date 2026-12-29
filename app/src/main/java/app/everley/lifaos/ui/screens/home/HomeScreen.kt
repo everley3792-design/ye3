@@ -164,6 +164,7 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
     ScreenList(Modifier.nestedScroll(opened)) {
         item { HeroScene(scope, dt, face.nickname, title, prefs.energy, unread, player.socialBattery, player.comebackRemaining, fate?.takeIf { !it.accepted }?.fate?.kind, pull) }
         if (!wide) item { ClockBox(dt) }
+        item(key = "daily_dock") { HomeDailyDock(scope, quiet) }
         item(key = "morning") { MorningCard(scope) }
         item { AffCard(scope, face.appCall.ifBlank { face.nickname }, dt.hour) }
         if (lamp.isNotEmpty()) item(key = "lamp") {
@@ -190,10 +191,6 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
         }
         item(key = "now") { app.everley.lifaos.ui.screens.today.NowCard(scope) }
         item(key = "today") { app.everley.lifaos.ui.screens.today.TodayCard(scope) }
-        item(key = "week_garden") { WeekGarden(scope) }
-        item(key = "words") { SmartNotes(scope) }
-        item(key = "best") { BestPick(scope) }
-        item(key = "samples") { app.everley.lifaos.ui.screens.today.SampleCard(scope) }
         // 8 個區域（網頁版 hub-grid）；長按可以直接跳進裡面的 App
         if (!wide) item(key = "hubs") {
             Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
@@ -207,6 +204,10 @@ fun HomeScreen(scope: AppScope, onOpenHub: (String) -> Unit) {
                 }
             }
         }
+        item(key = "week_garden") { WeekGarden(scope) }
+        item(key = "words") { SmartNotes(scope) }
+        item(key = "best") { BestPick(scope) }
+        item(key = "samples") { app.everley.lifaos.ui.screens.today.SampleCard(scope) }
         item(key = "tea") { TeaHomeCard(scope) }
         if (prefs.energy == EnergyMode.LOW) item(key = "fold") { NookButton("收回去，只看一件事", { whole = false }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "moon") }
         if ((player.stats["g_active"] ?: 0) == 1 && !player.guideDone) item(key = "guide") { GuideCard(scope, player.guideStep) }

@@ -2,6 +2,7 @@
 package app.everley.lifaos.data.repository
 
 import androidx.room.withTransaction
+import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.data.local.entity.BagEntity
 import app.everley.lifaos.data.local.entity.BossUnit
 import app.everley.lifaos.data.local.entity.BuffEntity
@@ -401,21 +402,44 @@ suspend fun LifaRepository.togglePetCare(petId: String, act: String): PetCareOut
     val pet = db.petDao().getById(petId) ?: return@withTransaction PetCareOutcome(false, Gain(), false)
     val today = db.petCareLogDao().getDay(day)
     val g = Gain()
+    val rewardId = "pet_reward_${day}_${petId}_${act}"
+    val fullId = "pet_reward_full_${day}_${petId}"
+    val rec = db.recordDao()
+    val assigned = pet.careActs.toSet()
+    if (act !in assigned) return@withTransaction PetCareOutcome(false, g, false)
     if (today.any { it.petId == petId && it.act == act }) {
+        // Existing checked items already earned their reward. Undo the actual record, not the reward marker.
+        val now = TimeUtil.nowIso()
+        if (rec.getById(rewardId) == null) rec.upsert(RecordEntity(rewardId, "pet_reward", refId = petId, tag = day, at = now))
+        val before = today.filter { it.petId == petId }.map { it.act }.toSet()
+        if (assigned.isNotEmpty() && before.containsAll(assigned) && rec.getById(fullId) == null)
+            rec.upsert(RecordEntity(fullId, "pet_reward", refId = petId, tag = day, at = now))
+
         db.petCareLogDao().remove(petId, day, act)
         return@withTransaction PetCareOutcome(false, g, false)
     }
     val now = TimeUtil.nowIso()
     db.petCareLogDao().upsert(PetCareLogEntity(TimeUtil.newId("pc"), petId, day, act, now, now))
+    val mine = today.filter { it.petId == petId }.map { it.act }.toSet() + act
+    val full = assigned.isNotEmpty() && mine.containsAll(assigned)
+    if (rec.getById(rewardId) != null) {
+        if (full && rec.getById(fullId) == null) {
+            rec.upsert(RecordEntity(fullId, "pet_reward", refId = petId, tag = day, at = now))
+            storePlayer(loadPlayer().bump("petFullDays"))
+        }
+        return@withTransaction PetCareOutcome(true, g, full)
+    }
+    rec.upsert(RecordEntity(rewardId, "pet_reward", refId = petId, tag = day, at = now))
     var p = loadPlayer().bump("petCares")
     val r = loadRules()
     val skills = db.lifeSkillDao().getAll()
     p = award(p, r, (LinkRules.PET_BELLS * (1 + Links.perkSum(skills, "petBonus") / 100.0)).roundToInt(), 0, g, raw = true)
     p = addPassExp(p, r, 2, g)
     skillGain("sk_beast", 6, "${pet.name}：${petActLabel(act)}", g)
-    val mine = today.filter { it.petId == petId }.map { it.act }.toSet() + act
-    val full = pet.careActs.isNotEmpty() && pet.careActs.all { it in mine }
-    if (full) { p = p.bump("petFullDays"); g.notes += "${pet.name} 今天的照護都做完了" }
+    if (full && rec.getById(fullId) == null) {
+        rec.upsert(RecordEntity(fullId, "pet_reward", refId = petId, tag = day, at = now))
+        p = p.bump("petFullDays"); g.notes += "${pet.name} 今天的照護都做完了"
+    }
     storePlayer(p)
     schoolGain("pets", 1, g)
     giveSticker("paw", g, daily = true)

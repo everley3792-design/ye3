@@ -129,6 +129,11 @@ private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -
             val scheduled = Ac.day(d, me, swaps, sick = sick, low = mode == St.Mode.LOW).map { it.course }
             StudySessionCard(d, lessons, scheduled, mode == St.Mode.LOW, { onPage("review") }, onLesson, { go("course") })
         }
+        item(key = "advanced_english") { LifaCard(accent = p.ice) {
+            Text(cz("進階英文・三條實修路線", "Advanced English lab"), style = MaterialTheme.typography.titleMedium, color = p.ink)
+            Hint(cz("以 B2–C1 為練習起點，可依自測調整；日常交流、IELTS、新版 TOEFL 分開練。", "Choose real-world, IELTS or updated TOEFL practice. Adjust after a diagnostic."))
+            NookButton(cz("打開進階英文", "Open advanced English"), { scope.open("academy/course-eng11plus") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "feather")
+        } }
         item(key = "senpai") { Bubble(cz("學姊霖蘅", "Rainne, your senior"), line.zh, line.en) { k++ } }
         if (d.year <= 2027 && d <= java.time.LocalDate.of(2027, 1, 22) && me.d("enrolled").isBlank()) item(key = "enroll") { LifaCard(accent = p.star) { Text(cz("新生週：選課", "Orientation: choose your courses"), style = MaterialTheme.typography.titleLarge, color = p.ink); Text(cz("五門核心課、兩門選修、兩個社團。選好就有課表，1 月 11 日第一堂課。", "Five core courses, two electives, two clubs. First class on 11 January."), style = MaterialTheme.typography.bodyLarge, color = p.ink2, modifier = Modifier.padding(top = 4.dp)); NookButton(cz("開始選課", "Choose courses"), { SoundFx.play(Cue.OPEN); onPage("enroll") }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "list", big = true) } }
         // 秋季選課：暑假到開學後兩週

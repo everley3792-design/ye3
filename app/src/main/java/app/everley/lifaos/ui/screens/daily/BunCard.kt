@@ -38,8 +38,8 @@ private class Sign(val zh: String, val icon: String, val now: Boolean, val act: 
 private val SIGNS = listOf(
     Sign("喘很快、癱著、流口水", "flame", true, listOf("移到最涼、有風的地方", "耳朵用涼水沾濕，不要用冰水，也不要整隻泡水", "馬上打給獸醫，說可能中暑")),
     Sign("不吃東西、便便明顯減少或停止", "bowl", true, listOf("立即聯絡熟悉兔子的獸醫，不要等到半天或明天", "不要硬灌食物，等獸醫說", "帶一張便便和籠子的照片去")),
-    Sign("歪頭、站不穩、後腳沒力", "swirl", true, listOf("周圍墊軟的東西，別讓牠撞到", "今天就看獸醫")),
-    Sign("流鼻水、眼睛有分泌物、一直抓耳朵", "drop", false, listOf("這幾天內約獸醫", "先不要自己點人用的藥")),
+    Sign("歪頭、站不穩、後腳沒力", "swirl", true, listOf("周圍墊軟的東西，別讓牠撞到", "立即聯絡熟悉兔子的獸醫")),
+    Sign("流鼻水、眼睛有分泌物、一直抓耳朵", "drop", false, listOf("聯絡獸醫評估，若呼吸困難、不吃或狀態惡化須立即就醫", "先不要自己點人用的藥")),
 )
 
 /** 兔子：今天熱不熱、哪裡不對勁要怎麼做、健檢。 */
@@ -48,17 +48,18 @@ internal fun BunCard(vm: LifaViewModel, onVet: () -> Unit) {
     val p = LifaTheme.colors; val c = LocalContext.current; val sky by SkyStore.now.collectAsStateWithLifecycle(); var sick by remember { mutableStateOf(false) }; val hot = sky?.let { maxOf(it.temp, it.today?.hi ?: it.temp) }
     LifaCard(accent = if ((hot ?: 0.0) >= 27) p.coral else p.leaf) {
         Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon("rabbit", null, size = 46.dp); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) {
-            Text("Momo 和 Lingo", style = MaterialTheme.typography.titleLarge, color = p.ink)
-            Text(when { hot == null -> "房間超過 27°C 牠們就容易中暑，悶熱的天多看幾次。"; hot >= 27 -> "今天最高 ${hot.toInt()}°C，房間會更熱。電風扇開著、放涼墊，水要滿。"; else -> "今天最高 ${hot.toInt()}°C，記得通風就好。" }, style = MaterialTheme.typography.bodyMedium, color = p.ink2) } }
+            Text("兔子的生活環境", style = MaterialTheme.typography.titleLarge, color = p.ink)
+            Text(when { hot == null -> "沒有天氣資料。實際室溫可能不同，請留意陰涼處、飲水和通風。"; hot >= 27 -> "戶外預報最高 ${hot.toInt()}°C。請實際確認兔子的室內環境，提供陰涼處、涼墊和足夠清水；風扇不能取代降溫。"; else -> "戶外預報最高 ${hot.toInt()}°C，不等於房間溫度。仍要確認牠們的飲水和通風。" }, style = MaterialTheme.typography.bodyMedium, color = p.ink2) } }
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("牠怪怪的", { sick = true }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "heart"); NookButton("健檢與結紮", onVet, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "syringe") }
-        Hint("沒結紮的母兔，過了三四歲子宮的病會變多。兩隻都先問獸醫，錢可以開一個「兔子基金」。", Modifier.padding(top = 10.dp))
+        Hint("若母兔尚未絕育，可請熟悉兔子的獸醫依年齡和健康狀況評估。可以另存一筆醫療預備金。", Modifier.padding(top = 10.dp))
     }
     if (sick) TeaSheet({ sick = false }) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text("哪裡不對勁？", style = MaterialTheme.typography.headlineSmall, color = p.ink)
             SIGNS.forEach { s -> LifaCard(Modifier.padding(top = 10.dp), accent = if (s.now) p.coral else p.star) { Row(verticalAlignment = Alignment.CenterVertically) { LifaIcon(s.icon, null, size = 28.dp); Text(s.zh, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(start = 10.dp)) }; s.act.forEach { Text("・$it", style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 5.dp)) } } }
-            NookButton("找附近看兔子的獸醫", { Online.open(c, "https://www.google.com/maps/search/" + android.net.Uri.encode("兔子 特寵 動物醫院 台中")) }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "pin", big = true)
+            NookButton("找附近看兔子的獸醫", { Online.open(c, "https://www.google.com/maps/search/" + android.net.Uri.encode("兔子 特寵 動物醫院")) }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "pin", big = true)
             Hint("不是每一家都看兔子，出發前先打電話問。", Modifier.padding(top = 8.dp))
+            NookButton("兔子照護與急症參考", { Online.open(c, "https://rabbitwelfare.co.uk/welfare-need/recognising-emergencies/") }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "book")
         }
     }
 }

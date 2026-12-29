@@ -25,6 +25,12 @@ object KumoProfile {
             }
             val raw = runCatching { context.assets.open("personal/profile.json").bufferedReader().use { it.readText() } }.getOrNull() ?: return@withTransaction
             val j = JSONObject(raw)
+            if (dao.getById("kumo_english_suggestion_v2") == null && j.optString("englishLevel") in setOf("A2","B1","B2","C1")) {
+                val id = "ac_me"; val student = dao.getById(id) ?: RecordEntity(id, id)
+                dao.upsert(student.with("enSuggested" to j.optString("englishLevel")).copy(updatedAt = now))
+                dao.upsert(RecordEntity("kumo_english_suggestion_v2", "meta", at = now))
+            }
+
             if (dao.getById("kumo_personal_profile_v1") != null) return@withTransaction
             val pets = j.optJSONArray("pets")
             val roster = db.petDao().getAll()

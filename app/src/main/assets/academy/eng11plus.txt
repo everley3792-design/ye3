@@ -1,0 +1,43 @@
+#eng11plus|進階英文 11・三軌實修|Advanced English 11|feather|#8E7BEF|eng|從 B2 自評起點練 C1 表達、真實交流、IELTS 與新版 TOEFL；可按診斷結果選修，不須重讀舊課。|Independent practice for B2–C1: real communication, IELTS and current TOEFL skills.
+##聲音與語塊|Speech and chunks
+=從語塊與弱讀開始|Chunks and weak forms [REAL]
+Connected speech is grouped by meaning, not by individual words. Content words often carry stress; unstressed function words may be reduced. In “We need to verify the date,” to can sound like /tə/, but a contrastive “TO you, not FROM you” may be pronounced strongly. The marks here are reading cues, not an authentic recording or a rule for every accent.
+Break a sentence into meaning groups: [We need to VERIFY] [the DELIVERY date] [before we SIGN]. Read once slowly and once naturally; keep the important contrasts clear. Use device speech or a trusted public audio example to listen, then record yourself. Intelligibility matters more than imitating a particular accent.
+e:Mark meaningful chunks, listen, say them, and notice where stress changes meaning.
+*弱讀|weak form
+*意群|meaning group
+!Record a three-sentence reply to a change of deadline. Mark three chunks and stress one contrast. Check that the listener can tell which date is possible. Repeat only the least clear sentence.
+?Which pronunciation is common for unstressed “to” before “verify”?|/tuː/ with strong contrast|/tə/|No sound at all|1|A weak form is common in unstressed position, but full pronunciation is possible in contrast.
+?What is the best reason to stress a word?|To give every word equal volume|To sound British|To highlight relevant meaning or contrast|2|Stress helps listeners follow what matters.
+?Which chunking is most natural for “On the other hand, the cost is rising”?|[On the other hand] [the cost is rising]|[On] [the] [other] [hand]|[On the] [other hand the cost] [is rising]|0|The discourse marker is a meaning group.
+##商務、閱讀與考試|Professional and exam communication
+=說清楚費用與範圍|Business register and boundaries [REAL]
+Professional language does not mean using long words. Separate acknowledgement from commitment. “I can see why you would like another colour variation. The original quote includes two revisions, and both are complete.” If an additional change costs USD 25, state the amount plainly, then offer a next step instead of blaming the client.
+Use hedging for uncertain observations (might, appears to), but clarity for agreed conditions (includes, costs, due by). A useful message has one clear purpose and no invented promise; apologies are appropriate when you have actually made a mistake, not a requirement for a sensible boundary.
+e:State the agreed scope, explain the additional option, and invite the client to decide.
+*工作範圍|scope
+*條件式|conditional offer
+!Write a 70–100-word reply to a client asking for an extra artwork revision: acknowledge the request, state the agreed scope and fee, and ask whether to proceed. Check: clear, calm, no personal blame.
+?Which reply combines a boundary and a constructive next step?|“You clearly didn't read my rules.”|“Maybe I'll do it for free.”|“The quote includes two completed revisions; I can price a third separately.”|2|Clear scope and options are more useful than accusation.
+?Which sentence separates evidence from an unconfirmed cause?|“The file is not opening on my device; I'll check the export.”|“Your computer is broken.”|“I definitely know who caused this.”|0|Describe the observable issue before attributing a cause.
+?When a condition must be confirmed, which is the clearest promise?|“I'll definitely finish today.”|“I can send a draft today if the reference arrives by noon.”|“Hopefully I'll finish somehow.”|1|The timing and dependency are explicit.
+=只用文本證據判斷|IELTS textual evidence [IELTS]
+For factual statements, mark True only when the passage supports the statement, False when it directly contradicts it, and Not Given when the evidence is absent. For the writer's opinion, the corresponding labels are Yes, No, and Not Given. Do not invent a causal explanation from ordinary background knowledge.
+Example: a survey included urban libraries but excluded rural libraries. The passage cannot tell us whether rural readers borrow more books. “Not Given” is not a weaker kind of False. Underline the decisive phrase and compare the statement's group, time, quantity and claim.
+e:Check exact scope and what the passage does, or does not, say.
+*相符|supported
+*沒有提供資訊|not given
+!Write three claims about a short original passage on artists' online portfolios: one supported, one contradicted and one not given. Underline the evidence for each label.
+?Passage: Online sales rose in June. Claim: Online sales fell in June.|True|False|Not Given|1|The directions are directly opposite.
+?Passage: Rail freight carried more cargo than barges. Claim: rail freight was cheaper per ton.|True|False|Not Given|2|Volume does not establish unit cost.
+?Passage: Only one of two groups submitted a portfolio. Claim: One group submitted a portfolio.|True|False|Not Given|0|The statement is explicitly supported.
+=新版托福：寫信與訪談|TOEFL 2026 email and interview [TOEFL]
+ETS updated the TOEFL iBT on January 21, 2026. The new Writing section uses sentence-building, email and academic-discussion tasks; the Speaking section uses listening and repeating plus interview responses. Older multi-source integrated speaking exercises can build useful skills, but they are not the current format. Check ETS again before an actual registration.
+For an email, state why you are writing, cover the required details, and ask for a clear next step. For an interview, respond to the specific question before extending it with an example. The app's practice is not an official assessment and cannot predict an ETS score.
+e:Use clear purpose and concrete details in writing; answer the question first in spoken practice.
+*寫信|write an email
+*訪談|take an interview
+!Write an email to a facility manager requesting a quieter study space, including the date and an alternative. Then record a 40-second answer: How do you learn a difficult topic? Check that both outputs address the prompt without irrelevant background.
+?Which opening suits a request to move a study booking?|“I am writing to ask whether Friday's booking can be moved.”|“Let me summarize two articles first.”|“Hey boss, change it.”|0|Name the request and context immediately.
+?Which spoken response best answers “How do you handle competing deadlines?”|“Many scholars discuss time.”|“I compare the deadlines and dependencies; for example, I ask which delivery can move.”|“I don't know what deadline means.”|1|Direct response plus a concrete method.
+?Which speaking task belongs to the updated TOEFL iBT?|Old independent and integrated four-task set|IELTS cue card only|Listen and Repeat and Take an Interview|2|These are the new speaking task types listed by ETS.

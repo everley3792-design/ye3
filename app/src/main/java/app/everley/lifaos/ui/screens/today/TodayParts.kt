@@ -110,7 +110,7 @@ fun TodayCard(scope: AppScope, low: Boolean = false) {
     val done = all.size - open.size
     if (low && open.isEmpty()) return
     if (edit.isNotBlank()) TodoEditor(vm, edit) { edit = "" }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 38.dp)).background(p.surface).animateContentSize(spring(dampingRatio = 0.9f, stiffness = 420f)).padding(8.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 40.dp, topEnd = 36.dp, bottomEnd = 42.dp, bottomStart = 38.dp)).background(p.surface).then(if (LifaTheme.motion.enabled) Modifier.animateContentSize(spring(dampingRatio = 0.9f, stiffness = 420f)) else Modifier).padding(8.dp)) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).clickable(role = Role.Button) { SoundFx.play(Cue.OPEN); scope.open("today") }.padding(start = 12.dp, end = 10.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             LifaIcon("sun", null, size = 32.dp)
             Text(if (low) "只有這幾件要記得" else "今天", style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(start = 10.dp).weight(1f))
