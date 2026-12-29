@@ -52,6 +52,7 @@ suspend fun LifaRepository.caseNext(c: Case) {
     if (c.job) { val b = db.bountyDao().getById(c.id) ?: return
         when (c.lane) { Lane.ASK -> { acceptBounty(c.id); setBountyStage(c.id, BountyStage.ACCEPTED) }; Lane.QUOTE -> setBountyStage(c.id, if (b.depositTwd > 0) BountyStage.DEPOSIT else BountyStage.DRAWING); Lane.PAY1 -> { if (b.depositTwd > 0 && !b.depositPaid) receiveDeposit(c.id); setBountyStage(c.id, BountyStage.DRAWING) }; Lane.LINE -> setBountyStage(c.id, if (b.stage == BountyStage.DRAWING) BountyStage.CONFIRM else BountyStage.FINAL); Lane.COLOR -> setBountyStage(c.id, BountyStage.PAID); else -> {} }
     } else { val d = dao.getById(c.id) ?: return; when (c.lane) { Lane.LINE -> dao.upsert(d.copy(state = "上色", updatedAt = now)); Lane.COLOR -> dao.upsert(d.copy(state = "上架", updatedAt = now).with("shelfAt" to now)); else -> {} } }
+    if (c.lane == Lane.LINE || c.lane == Lane.COLOR) practiceSkill("sk_art", 10, "工作室：${c.title}", "step")
 }
 suspend fun LifaRepository.caseVisited(c: Case) { val dao = db.recordDao(); val now = TimeUtil.nowIso(); if (c.job) { val x = dao.getById("cx_${c.id}") ?: RecordEntity("cx_${c.id}", Rec.COMMX, title = c.title, at = now); dao.upsert(x.with("back" to "1").copy(updatedAt = now)) } else dao.getById(c.id)?.let { dao.upsert(it.with("back" to "1").copy(updatedAt = now)) } }
 
@@ -83,11 +84,11 @@ suspend fun LifaRepository.planFill(from: LocalDate = TimeUtil.today()): Int {
     return n
 }
 /** 發出去了：記成一則貼文，兩天後問數字 */
-suspend fun LifaRepository.planDone(id: String): Gain? { val dao = db.recordDao(); val r = dao.getById(id) ?: return null; if (r.state == "done") return null; val now = TimeUtil.nowIso(); dao.upsert(r.copy(state = "done", updatedAt = now)); r.tag.split(',').filter { it.isNotBlank() }.forEach { p -> dao.upsert(RecordEntity("sp_${r.id}_$p", St.POST, r.title, tag = p, at = now, updatedAt = now).with("kind" to r.d("kind"), "plan" to r.id)) }; return practiceSkill("sk_caravan", 8) }
+suspend fun LifaRepository.planDone(id: String): Gain? { val dao = db.recordDao(); val r = dao.getById(id) ?: return null; if (r.state == "done") return null; val now = TimeUtil.nowIso(); dao.upsert(r.copy(state = "done", updatedAt = now)); r.tag.split(',').filter { it.isNotBlank() }.forEach { p -> dao.upsert(RecordEntity("sp_${r.id}_$p", St.POST, r.title, tag = p, at = now, updatedAt = now).with("kind" to r.d("kind"), "plan" to r.id)) }; return practiceSkill("sk_caravan", 8, "宣傳：${r.title}", "post") }
 
 /** 三十天主線（kind main30，一筆） */
 const val MAIN30 = "main30"
-suspend fun LifaRepository.thirtyDone(n: Int): Gain? { val dao = db.recordDao(); val now = TimeUtil.nowIso(); val r = dao.getById(MAIN30) ?: RecordEntity(MAIN30, MAIN30, "三十天主線", at = now); if (r.d("s$n").isNotBlank()) return null; dao.upsert(r.with("s$n" to TimeUtil.todayKey()).copy(num = r.num + 1, state = if (r.num + 1 >= Thirty.STEPS.size) "done" else "on", updatedAt = now)); return practiceSkill("sk_caravan", if (n % 10 == 0) 40 else 12) }
+suspend fun LifaRepository.thirtyDone(n: Int): Gain? { val dao = db.recordDao(); val now = TimeUtil.nowIso(); val r = dao.getById(MAIN30) ?: RecordEntity(MAIN30, MAIN30, "三十天主線", at = now); if (r.d("s$n").isNotBlank()) return null; dao.upsert(r.with("s$n" to TimeUtil.todayKey()).copy(num = r.num + 1, state = if (r.num + 1 >= Thirty.STEPS.size) "done" else "on", updatedAt = now)); return practiceSkill("sk_caravan", if (n % 10 == 0) 40 else 12, "三十天主線：第 $n 天") }
 fun thirtyNext(r: RecordEntity?): Thirty.Step? = Thirty.STEPS.firstOrNull { r?.d("s${it.n}").isNullOrBlank() }
 
 /** 今天的：要發的貼文、兩天前那則的數字、決算日、主線那一件 */

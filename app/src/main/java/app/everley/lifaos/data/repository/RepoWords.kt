@@ -38,7 +38,7 @@ suspend fun LifaRepository.gradeSlot(slot: Slot, fresh: Boolean, grade: Fsrs.Gra
     val card = CardNow(slot, c.word, c.zh, fresh, due, m.s); val nt = Drill.done(t, card, again, System.currentTimeMillis() / 1000)
     dao.upsert(RecordEntity("srs", "meta", num = nt.seen.toDouble(), data = nt.save(), updatedAt = now))
     dao.upsert((dayRow ?: RecordEntity("wd_$today", "word_day", "單字", tag = today, at = now)).let { it.copy(num = it.num + if (repeat) 0 else 1, num2 = it.num2 + if (again && !repeat) 1 else 0, updatedAt = now) })
-    if (!repeat) { val g = Gain(); storePlayer(award(loadPlayer(), loadRules(), 5, 0, g).bump("vocabReviews")); skillGain("sk_lang", 4, "複習：${c.word}", null) }
+    if (!repeat) { val g = Gain(); storePlayer(award(loadPlayer(), loadRules(), 5, 0, g).bump("vocabReviews")); skillGain("sk_lang", 4, "單字：${c.word}", null); if ((dayRow?.num?.toInt() ?: 0) + 1 == 10) echo("word") }
     WordStep(c, was, ids, srs, dayRow, if (again) "「${c.word}」過幾張再來" else "「${c.word}」$d 天後再見")
 }
 

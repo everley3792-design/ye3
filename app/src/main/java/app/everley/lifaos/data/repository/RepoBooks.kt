@@ -41,6 +41,9 @@ suspend fun LifaRepository.readStart(bookId: String) {
     if (b.status != "reading") db.bookDao().upsert(b.copy(status = "reading", updatedAt = TimeUtil.nowIso()))
 }
 
+/** 手機放下、切去別的 App 的那段時間不算在讀 */
+suspend fun LifaRepository.readAway(ms: Long) { val dao = db.recordDao(); val n = dao.getById(READ_NOW) ?: return; dao.upsert(n.with("t0" to "${(n.d("t0").toLongOrNull() ?: return) + ms}")) }
+
 /** 讀到這裡：記幾分鐘、讀了幾頁。兩分鐘以上才算一次，最多算六小時（忘了按的那種）。 */
 suspend fun LifaRepository.readStop(page: Int): Gain? = db.withTransaction {
     val n = db.recordDao().getById(READ_NOW) ?: return@withTransaction null
@@ -48,12 +51,14 @@ suspend fun LifaRepository.readStop(page: Int): Gain? = db.withTransaction {
     val b = db.bookDao().getById(n.refId) ?: return@withTransaction null
     val min = ((System.currentTimeMillis() - (n.d("t0").toLongOrNull() ?: System.currentTimeMillis())) / 60_000).toInt().coerceIn(0, 360)
     val was = ShelfMath.page(db.recordDao().getById(ShelfMath.id(b)))
-    bookPage(b.id, page)
+    // 剛剛才蓋章讀完的，不要被舊的頁碼拉回去
+    val bx = db.recordDao().getById(ShelfMath.id(b)); if (b.status != "done" || bx?.d("done") != TimeUtil.todayKey()) bookPage(b.id, page)
     if (min < 2 && page <= was) return@withTransaction null
     db.recordDao().upsert(RecordEntity(TimeUtil.newId("rd"), Rec.READ, title = b.title, refId = b.id, num = min.toDouble(), num2 = (page - was).coerceAtLeast(0).toDouble(), at = TimeUtil.nowIso()))
     val g = Gain()
     storePlayer(stamp(award(loadPlayer(), loadRules(), (min * 2).coerceIn(10, 90), 0, g, raw = true), g).bump("readTimes"))
-    skillGain(if (Regex("[a-zA-Z]{3}").containsMatchIn(b.title)) "sk_lang" else "sk_write", (min / 3).coerceIn(4, 20), b.title, g)
+    skillGain(if (Regex("[a-zA-Z]{3}").containsMatchIn(b.title)) "sk_lang" else "sk_write", (min / 3).coerceIn(4, 20), "閱讀：《${b.title}》", g)
+    if (min >= 10) echo("read", g)
     g
 }
 
@@ -68,6 +73,6 @@ suspend fun LifaRepository.bookDone(bookId: String): Gain? = db.withTransaction 
     if (!first) return@withTransaction null
     val g = Gain()
     storePlayer(stamp(award(loadPlayer(), loadRules(), 200, 1, g, raw = true), g).bump("booksDone"))
-    skillGain("sk_write", 30, "讀完《${b.title}》", g)
+    skillGain("sk_write", 30, "閱讀：讀完《${b.title}》", g)
     g
 }

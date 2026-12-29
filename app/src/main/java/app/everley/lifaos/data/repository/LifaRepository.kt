@@ -527,6 +527,7 @@ class LifaRepository(internal val db: LifaDatabase, val prefs: UserPrefsDataStor
         focusSpread(questId, m, source)
         db.gardenPlotDao().growAll(max(1, m / 10))
         storePlayer(p.bump("focusMinutes", m).bump("focusSessions"))
+        if (m >= 15) echo("focus", g)
         FocusResult(g, hit)
     }
 

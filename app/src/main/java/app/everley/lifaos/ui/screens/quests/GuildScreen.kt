@@ -114,7 +114,7 @@ fun GuildScreen(scope: AppScope) {
     val locks by vm.locks.collectAsStateWithLifecycle()
     val player by vm.player.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
-    var tab by rememberSaveable(scope.sub) { mutableStateOf(if (scope.sub == "main30") TAB_THIRTY else QuestTier.DAILY) }
+    var tab by rememberSaveable(scope.sub) { mutableStateOf(if (scope.sub == "main30") TAB_THIRTY else if (scope.sub == "week") QuestTier.WEEKLY else QuestTier.DAILY) }
     var editing by remember { mutableStateOf<QuestEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     val fates = vm.rows("fates") { it.fateDao().observeAll() }
@@ -136,6 +136,7 @@ fun GuildScreen(scope: AppScope) {
         ChipOption(TAB_LATER, "改天再試", "leaf", quests.count { it.status == QuestStatus.LATER })
 
     app.everley.lifaos.ui.components.Thumb("新任務") { creating = true }
+    val board = rememberWeekBoard(scope)
     Column {
         ScreenList {
             item { ChoiceChipRow(tierOptions, tab, { tab = it }) }
@@ -168,6 +169,7 @@ fun GuildScreen(scope: AppScope) {
                     val open = inTier.filter { it.status == QuestStatus.OPEN && it.id !in locks }
                     val locked = inTier.filter { it.status == QuestStatus.OPEN && it.id in locks }
                     val done = inTier.filter { it.status == QuestStatus.DONE }
+                    if (tab == QuestTier.WEEKLY) item(key = "board") { WeekBoardCard(scope, board) }
                     // 一次只放三件在眼前，其他的收在「還想看」裡
                     val few = open.size > 4
                     val doneToday = if (tab == QuestTier.DAILY) done.count { it.doneAt.startsWith(TimeUtil.todayKey()) } else 0
@@ -207,6 +209,7 @@ fun GuildScreen(scope: AppScope) {
                         app.everley.lifaos.ui.components.ListRow(if (more) "收回去，只看三件" else "還想看（${rest.size} 件）", subtitle = if (more) "" else "沒看也沒關係，它們不會過期", icon = "basket", onClick = { more = !more })
                     }
                     // 電量、共鳴、寶箱排在今天要做的下面
+                    if (tab == QuestTier.DAILY && board.isNotEmpty()) item(key = "board") { val can = board.count { it.full && !it.got }; app.everley.lifaos.ui.components.ListRow("這週的學院和工作", subtitle = if (can > 0) "有 $can 格可以蓋章" else "蓋了 ${board.count { it.got }}/${board.size} 格", icon = "school", onClick = { tab = QuestTier.WEEKLY }) }
                     item(key = "energy") { EnergyCard(vm, prefs.energy) }
                     if (player.resonanceToday() == null) item(key = "resonance") { ResonancePicker(vm) }
                     item(key = "tier_head") { TierHeader(tab, scope) }
@@ -346,6 +349,7 @@ fun QuestCard(
                     if (res != null && res in plan.tags) TagChip("共鳴", icon = "sparkle", accent = p.leaf)
                     if (more && dropName != null) TagChip("可能掉落$dropName", icon = "gem", accent = p.sakura)
                     if (more) plan.tags.forEach { TagPill(it, glow = it == res) }
+                    app.everley.lifaos.data.repository.Echo.of(q.trackStat)?.let { a -> TagChip("${a.zh}就打勾", icon = a.icon, accent = p.mint) }
                     if (more && skill != null) TagChip("${skill.name} Lv.${skill.level}", icon = "tree", accent = p.leaf)
                 }
                 if (q.target > 1) {
@@ -455,6 +459,7 @@ private fun ResonancePicker(vm: LifaViewModel) {
 internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String, skills: List<LifeSkillEntity>, /** 從一句話帶過來、還沒存過的 */ fresh: Boolean = false, onClose: () -> Unit) {
     val fragments by vm.fragments.collectAsStateWithLifecycle()
     val overrides = vm.rows("overrides") { it.realityOverrideDao().observeAll() }
+    val base0 = q?.trackStat.orEmpty()
     val fields = listOf(
         FieldSpec.Text("title", "任務名稱", required = true, placeholder = "例如：喝一杯水"),
         FieldSpec.Pick("tier", "放在哪一階", Opts.tiers.filter { it.value != QuestTier.FATE }),
@@ -464,6 +469,7 @@ internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String
         FieldSpec.Chips("tags", "標籤（連動技能與共鳴）", Opts.tags, hint = "不選就依名稱自動判斷"),
         FieldSpec.Pick("skillId", "主要技能", Opts.skills(skills)),
         FieldSpec.Number("target", "需要幾次才算完成", min = 1.0, max = 999.0),
+        FieldSpec.Pick("track", "做了什麼會自己打勾", listOf(Option("", "看名字判斷")) + app.everley.lifaos.data.repository.Echo.all.map { Option(app.everley.lifaos.data.repository.Echo.key(it.id), it.zh) } + Option("none", "都自己勾") + (if (base0.isNotBlank() && app.everley.lifaos.data.repository.Echo.of(base0) == null && base0 != "none") listOf(Option(base0, "照原本的自動計數")) else emptyList()), hint = "在學院、工作室、書架做完，這裡就會往前一格"),
         FieldSpec.Lines("subtasks", "小步驟", hint = "一行一個；全部勾完不會自動蓋章，最後按一次就好"),
         FieldSpec.Number("rewardBells", "鈴錢", max = 99_999.0),
         FieldSpec.Number("rewardTickets", "扭蛋券", max = 99.0),
@@ -481,7 +487,7 @@ internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String
     val base = q ?: QuestEntity(id = TimeUtil.newId("q"), title = "", tier = defaultTier, createdAt = TimeUtil.nowIso(), season = if (defaultTier == QuestTier.SEASONAL) TimeUtil.seasonOf().id else "")
     val initial: FormValues = mapOf(
         "title" to base.title, "tier" to base.tier, "note" to base.note, "durationMin" to base.durationMin, "energy" to base.energy,
-        "tags" to base.tags, "skillId" to base.skillId, "target" to base.target, "subtasks" to base.subtasks.map { it.text },
+        "tags" to base.tags, "skillId" to base.skillId, "target" to base.target, "track" to base.trackStat, "subtasks" to base.subtasks.map { it.text },
         "rewardBells" to base.rewardBells, "rewardTickets" to base.rewardTickets, "rewardSeals" to base.rewardSeals,
         "dropFragmentId" to base.dropFragmentId, "dropChance" to base.dropChance, "category" to base.category,
         "rolling" to base.rolling, "dropQty" to base.dropQty, "progress" to base.progress, "moon" to base.moon, "season" to base.season, "linkedOverrideId" to base.linkedOverrideId,
@@ -500,7 +506,7 @@ internal fun QuestEditor(vm: LifaViewModel, q: QuestEntity?, defaultTier: String
                 base.copy(
                     title = title, tier = v.str("tier").ifBlank { defaultTier }, note = v.str("note"), durationMin = v.int("durationMin").coerceAtLeast(1),
                     energy = v.str("energy").ifBlank { "any" }, tags = v.list("tags"), skillId = v.str("skillId"), target = v.int("target").coerceAtLeast(1),
-                    subtasks = subs, rewardBells = v.int("rewardBells"), rewardTickets = v.int("rewardTickets"), rewardSeals = v.int("rewardSeals"),
+                    subtasks = subs, trackStat = v.str("track"), rewardBells = v.int("rewardBells"), rewardTickets = v.int("rewardTickets"), rewardSeals = v.int("rewardSeals"),
                     dropFragmentId = v.str("dropFragmentId"), dropChance = v.int("dropChance"), category = v.str("category"),
                     rolling = v.bool("rolling"), dropQty = v.int("dropQty").coerceAtLeast(1), progress = v.int("progress").coerceIn(0, v.int("target").coerceAtLeast(1)),
                     moon = v.str("moon").ifBlank { "any" }, season = v.str("season"), linkedOverrideId = v.str("linkedOverrideId"),

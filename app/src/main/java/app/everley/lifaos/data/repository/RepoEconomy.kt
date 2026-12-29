@@ -412,6 +412,7 @@ suspend fun LifaRepository.sealBounty(id: String): Gain = db.withTransaction {
     skillGain("sk_caravan", 12, "交件入帳", g)
     schoolGain("commission", 3, g)
     giveSticker("gold", g)
+    echo("job", g)
     g
 }
 

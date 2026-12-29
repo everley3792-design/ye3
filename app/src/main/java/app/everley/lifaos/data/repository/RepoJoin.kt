@@ -3,7 +3,6 @@ package app.everley.lifaos.data.repository
 
 import android.content.Context
 import app.everley.lifaos.data.local.LifaJson
-import app.everley.lifaos.data.local.entity.QuestStatus
 import app.everley.lifaos.data.local.entity.Rec
 import app.everley.lifaos.data.local.entity.RecordEntity
 import app.everley.lifaos.util.TimeUtil
@@ -13,6 +12,7 @@ object Joins {
     class Join(val id: String, val name: String, val about: String, val icon: String)
     val all = listOf(
         Join("read_quest", "讀完一章，閱讀任務自己打勾", "書架 → 任務公會", "book"),
+        Join("act_quest", "上課、作業、工作室做完，任務自己打勾", "學院、工作室 → 任務公會", "flag"),
         Join("read_exp", "讀完一章就長技能", "書架 → 技能樹", "tree"),
         Join("words_read", "每背熟十個字，多一篇新讀物", "單字卡 → 閱讀", "cards"),
         Join("camp_oc", "跑團結團，寫進角色的經歷", "骰桌 → OC", "scroll"),
@@ -43,15 +43,13 @@ object Joins {
     fun set(id: String, v: Boolean) { sp?.edit()?.putBoolean(id, v)?.apply(); tick.intValue++ }
 }
 
-private val READING = Regex("閱讀|看書|讀書|讀.{0,4}(章|頁|本|書)|[Rr]ead")
-
 /** 讀完一章。同一章只算一次；有今天的閱讀任務就順便打勾。 */
 suspend fun LifaRepository.chapterDone(bookId: String, ch: Int, name: String): Gain? {
     val dao = db.recordDao(); val id = "bc_${bookId}_$ch"; if (dao.getById(id) != null) return null
     val b = db.bookDao().getById(bookId) ?: return null
     dao.upsert(RecordEntity(id, "bk_ch", name, refId = bookId, num = ch.toDouble(), at = TimeUtil.nowIso(), state = "done"))
-    if (Joins.on("read_quest")) db.questDao().getAll().firstOrNull { it.status == QuestStatus.OPEN && READING.containsMatchIn(it.title) && it.subtasks.isEmpty() }?.let { q -> runCatching { completeQuest(q.id) } }
-    return if (Joins.on("read_exp")) practiceSkill(if (Regex("[a-zA-Z]{3}").containsMatchIn(b.title)) "sk_lang" else "sk_write", 12) else null
+    val g = if (Joins.on("read_exp")) practiceSkill(if (Regex("[a-zA-Z]{3}").containsMatchIn(b.title)) "sk_lang" else "sk_write", 12, "閱讀：《${b.title}》") else Gain()
+    echo("chapter", g); return g
 }
 
 /** 結團：故事收好，每個隊員的 OC 多一段經歷。@return 寫進幾個角色 */

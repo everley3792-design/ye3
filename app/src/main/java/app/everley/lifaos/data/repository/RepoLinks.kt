@@ -297,7 +297,7 @@ suspend fun LifaRepository.trackSweep(): List<String> = db.withTransaction {
     val skills = db.lifeSkillDao().getAll()
     val stats = StatReader(this, loadPlayer())
     val ready = mutableListOf<String>()
-    all.filter { it.trackStat.isNotBlank() && it.status == QuestStatus.OPEN && it.target > 1 }.forEach { q ->
+    all.filter { it.trackStat.isNotBlank() && it.trackStat != "none" && Echo.of(it.trackStat) == null && it.status == QuestStatus.OPEN && it.target > 1 }.forEach { q ->
         if (questLockReason(q, all, skills, stats) != null) return@forEach
         val cur = stats.get(q.trackStat)
         if (q.trackBase < 0) { db.questDao().upsert(q.copy(trackBase = cur - q.progress * q.trackPer.coerceAtLeast(1), updatedAt = TimeUtil.nowIso())); return@forEach }

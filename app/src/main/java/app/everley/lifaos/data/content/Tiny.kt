@@ -12,7 +12,7 @@ object Tiny {
         Set("m", "這個月", "moon", "可以先約好時間的事", listOf(
             "聽一場講座或作家分享" to "ear", "去一間沒去過的博物館" to "image", "辦一次有話題卡的聚餐" to "rice", "約一個欣賞的人喝咖啡" to "coffee", "試一件完全新手的事" to "sparkle")),
         Set("f", "專注前", "timer", "開工之前抽一張", listOf(
-            "先靜坐一分鐘，手機不要拿在手上" to "lotus", "把手機放到別的房間" to "phone", "先想清楚「完成」長什麼樣子" to "target", "把目標縮小到今天做得完" to "minus", "開始前暖身十分鐘" to "flame", "先做一小段，留一個接得上的開頭" to "feather", "第一版不用好" to "edit", "先做難的，再用有趣的當獎勵" to "gift", "用一個小完成收尾" to "check", "休息時只起來喝水" to "cup")),
+            "先靜坐一分鐘，手機不要拿在手上" to "lotus", "把手機放到別的房間" to "phone", "先想清楚「完成」長什麼樣子" to "target", "把目標縮小到今天做得完" to "minus", "開始前暖身十分鐘" to "flame", "先做一小段，留一個接得上的開頭" to "feather", "第一版不用好" to "edit", "先做難的，再用有趣的當獎勵" to "gift", "用一個小完成收尾" to "check", "休息時只起來喝水" to "cup", "最終目標只選一次，不要一直換路線" to "compass")),
     )
     fun set(id: String) = sets.first { it.id == id }
 

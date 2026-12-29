@@ -31,7 +31,7 @@ object Rev {
         // 隔太久才回來，就從今天重新起算下一次，不會一次補一串
         return r.with("rv" to "${n + 1}", "rvd" to "$d").let { if (late && n + 1 < GAP.size) it.with("rvb" to "${d.minusDays(GAP[n])}") else it }.copy(updatedAt = TimeUtil.nowIso()) }
 }
-suspend fun LifaRepository.reviewed(ids: List<String>): Gain? { val dao = db.recordDao(); val d = TimeUtil.today(); ids.forEach { id -> dao.getById("al_$id")?.let { dao.upsert(Rev.next(it, d)) } }; return practiceSkill("sk_write", 4 + ids.size * 3) }
+suspend fun LifaRepository.reviewed(ids: List<String>): Gain? { val dao = db.recordDao(); val d = TimeUtil.today(); ids.forEach { id -> dao.getById("al_$id")?.let { dao.upsert(Rev.next(it, d)) } }; return practiceSkill("sk_write", 4 + ids.size * 3, "複習：${ids.size} 課", "review") }
 
 /** 會了、快會了、還沒學到。照這一課考過的分數和複習的次數。 */
 enum class Know(val zh: String, val en: String) { YES("會了", "Got it"), NEAR("快會了", "Nearly"), NOT("還沒學到", "Not yet") }

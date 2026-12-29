@@ -15,12 +15,13 @@ import app.everley.lifaos.util.TimeUtil
 // ───────────────────────────── 技能練習、完整通行證 ─────────────────────────────
 
 /** 技能樹「記一次練習」：手動加經驗，也有一點賽季 EXP。 */
-suspend fun LifaRepository.practiceSkill(skillId: String, exp: Int): Gain = db.withTransaction {
+suspend fun LifaRepository.practiceSkill(skillId: String, exp: Int, why: String = "", act: String = ""): Gain { val say = why.ifBlank { kotlin.coroutines.coroutineContext[Why]?.text.orEmpty() }.ifBlank { "練習" }; return db.withTransaction {
     val g = Gain()
-    skillGain(skillId, exp, if (exp >= 30) "長練習" else "手動記一次練習", g)
+    skillGain(skillId, exp, say, g)
     storePlayer(addPassExp(loadPlayer(), loadRules(), (exp / 5).coerceAtLeast(1), g).bump("skillPractices"))
+    if (act.isNotBlank()) echo(act, g)
     g
-}
+} }
 
 /** 圖鑑頁的收藏總覽：（名稱、已收集、總數）。 */
 suspend fun LifaRepository.collectionOverview(): List<Triple<String, Int, Int>> {

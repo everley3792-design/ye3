@@ -26,9 +26,9 @@ object Desk {
     fun drawId(set: String, d: LocalDate) = "td_${set}_" + when (set) { "w" -> "${TimeUtil.weekStart(d)}"; "m" -> d.toString().take(7); else -> "$d" }
 }
 
-suspend fun LifaRepository.deskStart(bind: String, label: String, goal: String) {
+suspend fun LifaRepository.deskStart(bind: String, label: String, goal: String, treat: String = "") {
     val dao = db.recordDao(); val now = TimeUtil.nowIso(); dao.getKind(Desk.LINE).filter { it.state == "on" }.forEach { dao.upsert(it.copy(state = "", updatedAt = now)) }
-    val id = Desk.key(bind, label); dao.upsert((dao.getById(id) ?: RecordEntity(id, Desk.LINE)).copy(title = label, state = "on", at = now, updatedAt = now).with("goal" to goal.trim()))
+    val id = Desk.key(bind, label); dao.upsert((dao.getById(id) ?: RecordEntity(id, Desk.LINE)).copy(title = label, state = "on", at = now, updatedAt = now).with("goal" to goal.trim(), "treat" to treat.trim()))
 }
 suspend fun LifaRepository.deskEnd(id: String, next: String) { val dao = db.recordDao(); dao.getById(id)?.let { dao.upsert(it.copy(state = "", updatedAt = TimeUtil.nowIso()).with("next" to next.trim().ifBlank { it.d("next") })) } }
 
@@ -40,7 +40,10 @@ suspend fun LifaRepository.askKeep(ref: String, from: String, qs: List<Pair<Stri
 suspend fun LifaRepository.askGrade(r: RecordEntity, ok: Boolean) = db.recordDao().upsert(Miss.step(r, ok, TimeUtil.today()).copy(updatedAt = TimeUtil.nowIso()))
 
 /** 籤筒第一次打開，把記下來的習慣放進去 */
-suspend fun LifaRepository.tinySeed() { val dao = db.recordDao(); if (dao.getById("tiny_ok") != null) return; val now = TimeUtil.nowIso(); Tiny.sets.forEach { s -> s.items.forEachIndexed { i, (t, ic) -> dao.upsert(RecordEntity("tn_${s.id}$i", Desk.TINY, t, tag = s.id, sortOrder = i, at = now, updatedAt = now).with("icon" to ic)) } }; dao.upsert(RecordEntity("tiny_ok", "meta", at = now)) }
+/** 做完一張：養它自己的那個技能，寫了一句的話跟著留下來 */
+suspend fun LifaRepository.tinyDone(r: RecordEntity, say: String = ""): Gain { db.recordDao().upsert(r.copy(state = "done", body = say.trim(), updatedAt = TimeUtil.nowIso())); return practiceSkill(app.everley.lifaos.data.content.TinyHow.of(r.title)?.skill ?: "sk_star", 8, "小籤：${r.title}", "tiny") }
+suspend fun LifaRepository.tinySeed() { val dao = db.recordDao(); if (dao.getById("tiny_ok") != null) { // 之後才補上的那一張，只放一次
+        if (dao.getById("tiny_ok2") == null) { val now = TimeUtil.nowIso(); val f = Tiny.set("f").items; dao.upsert(RecordEntity("tn_f${f.lastIndex}", Desk.TINY, f.last().first, tag = "f", sortOrder = f.lastIndex, at = now, updatedAt = now).with("icon" to f.last().second)); dao.upsert(RecordEntity("tiny_ok2", "meta", at = now)) }; return }; dao.upsert(RecordEntity("tiny_ok2", "meta", at = TimeUtil.nowIso())); val now = TimeUtil.nowIso(); Tiny.sets.forEach { s -> s.items.forEachIndexed { i, (t, ic) -> dao.upsert(RecordEntity("tn_${s.id}$i", Desk.TINY, t, tag = s.id, sortOrder = i, at = now, updatedAt = now).with("icon" to ic)) } }; dao.upsert(RecordEntity("tiny_ok", "meta", at = now)) }
 
 /** 抽到還沒做的小籤、自己問的題目，各一行 */
 internal suspend fun LifaRepository.deskToday(d: LocalDate): List<DayItem> {

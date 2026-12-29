@@ -57,6 +57,7 @@ import app.everley.lifaos.data.repository.bookDone
 import app.everley.lifaos.data.repository.bookPage
 import app.everley.lifaos.data.repository.readStart
 import app.everley.lifaos.data.repository.readStop
+import app.everley.lifaos.data.repository.readAway
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.art.SealArt
 import app.everley.lifaos.ui.components.ButtonKind
@@ -182,6 +183,7 @@ private fun BookPage(scope: AppScope, vm: LifaViewModel, b: BookEntity, x: Recor
     val mine = now?.refId == b.id
     var reading by rememberSaveable(b.id) { mutableStateOf(false) }
     // 合上電子書就等於「讀到這裡」：時間和進度自己記好
+    if (reading) { val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current; androidx.compose.runtime.DisposableEffect(owner) { var gone = 0L; val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) gone = System.currentTimeMillis() else if (e == androidx.lifecycle.Lifecycle.Event.ON_START && gone > 0) { val ms = System.currentTimeMillis() - gone; gone = 0; if (ms > 30_000) vm.exec { readAway(ms) } } }; owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) } } }
     if (reading && x != null) { val shut = { reading = false; val at = ShelfMath.page(x); vm.act(b.title, "book") { readStop(at) } }; if (x.d("fmt") in setOf("pdf", "cbz")) PdfScreen(scope, b, x) { shut() } else ReaderScreen(vm, b, x) { shut() } }
     if (editing) BookEditor(vm, b, x) { editing = false }
     if (copying) CrudSheet(
@@ -219,10 +221,10 @@ private fun BookPage(scope: AppScope, vm: LifaViewModel, b: BookEntity, x: Recor
         }
         if (b.status == "done") item(key = "fin") { NookButton("做一張讀完的卡片", { fin = true }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "image") }
         val file = x?.d("file").orEmpty()
-        if (file.isNotBlank()) item(key = "ebook") { NookButton(if (x!!.d("pos").isBlank()) "翻開來讀" else "接著讀", { SoundFx.play(Cue.PAGE); if (now?.refId != b.id) vm.exec { readStart(b.id) }; reading = true }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "book", big = true) }
-        item(key = "read") {
+        if (file.isNotBlank()) item(key = "ebook") { NookButton(if (b.status == "done") "再讀一次" else if (x!!.d("pos").isBlank()) "翻開來讀" else "接著讀", { SoundFx.play(Cue.PAGE); if (now?.refId != b.id) vm.exec { readStart(b.id) }; reading = true }, Modifier.fillMaxWidth(), kind = if (b.status == "done") ButtonKind.SOFT else ButtonKind.LEAF, icon = "book", big = true) }
+        if (mine || file.isBlank()) item(key = "read") {
             if (mine) Reading(vm, now!!) { ask = "stop" }
-            else NookButton(if (b.status == "done") "再讀一次" else "開始讀", { vm.exec { readStart(b.id) } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true, cue = Cue.PAGE)
+            else if (file.isBlank()) NookButton(if (b.status == "done") "再讀一次" else "開始讀", { vm.exec { readStart(b.id) } }, Modifier.fillMaxWidth(), kind = ButtonKind.LEAF, icon = "play", big = true, cue = Cue.PAGE)
         }
         item(key = "page") {
             LifaCard {

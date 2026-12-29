@@ -104,3 +104,10 @@
 - 測試：`Next214Test`、`Next217Test`（data、screens、english 分開跑）。`LIFAD` 這個日期開關只在測試副本裡有，主程式沒有。
 - 走廊（宿舍、公布欄、鐘樓報、導師信、置物櫃）：`assets/academy/campus.txt` → `SchoolDaily.kt` → `academy/HallPage.kt`，路徑 `academy/hall`。秋季要再寫 16 期校刊和導師信，不然會重複春季的。
 - 上課時間茶話不響：`HerAlarm.tell`，學生證上的 `hush` 可以關。
+
+## 21.9 改了什麼（做事和任務、技能接起來）
+- `RepoEcho.kt`：做完一件事呼叫 `echo("lesson")` 之類，或直接 `practiceSkill(技能, 經驗, 來源, 哪件事)`。任務的 `trackStat` 是 `do:<id>` 就綁定，`none` 是不要自動。沒綁的看名字猜，一天一次。
+- 技能紀錄的來源寫「學院：」「工作室：」「閱讀：」「小籤：」這種開頭，技能頁用冒號前面分組。`vm.act`／`vm.did` 會用自己的標題當預設（`Why`）。
+- 每週看板 `weekBoard`、`weekClaim`，數字都從原本的紀錄算。路徑 `guild/week`；技能 `skills/<id>`；課程 `academy/course-<課>`。
+- 小籤的做法在 `content/TinyHow.kt`，用籤的文字對應，改字要兩邊一起改。
+- 閱讀器：前後一章先排好（`shelf`）；所有跳頁走 `jump`；`readAway` 扣掉離開 App 的時間。測試：`Next219Test`（data、reader、screens 分開跑）。

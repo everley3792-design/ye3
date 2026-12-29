@@ -45,7 +45,7 @@ internal fun ReviewPage(vm: LifaViewModel, onBack: () -> Unit, onPage: (String) 
         // 四種交錯著來，同一種不會連著三張
         val q = listOf(a, w, b, c).map { ArrayDeque(it) }; val out = ArrayList<Turn>(); while (q.any { it.isNotEmpty() }) q.forEach { x -> x.removeFirstOrNull()?.let { out += it } }
         run = out; at = 0; got = -1; see = false; good = 0; over = false; SoundFx.play(Cue.OPEN) }
-    fun next() { got = -1; see = false; at++; if (at >= (run?.size ?: 0)) { over = true; val ids = run.orEmpty().filter { it.kind == "les" }.map { it.lesson }; val n = good; run = null; vm.act(cz("今天的複習", "Today's review"), "cards") { if (ids.isNotEmpty()) reviewed(ids); practiceSkill("sk_write", 6 + n) } } }
+    fun next() { got = -1; see = false; at++; if (at >= (run?.size ?: 0)) { over = true; val ids = run.orEmpty().filter { it.kind == "les" }.map { it.lesson }; val n = good; run = null; vm.act(cz("今天的複習", "Today's review"), "cards") { if (ids.isNotEmpty()) reviewed(ids); practiceSkill("sk_write", 6 + n, "複習：$n 題", if (ids.isEmpty()) "review" else "") } } }
     ScreenList {
         item(key = "h") { BackHead(cz("今天的複習", "Today's review"), onBack) }
         val t = run?.getOrNull(at)

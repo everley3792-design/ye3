@@ -130,12 +130,13 @@ internal fun HwPage(vm: LifaViewModel, id: String, onBack: () -> Unit) {
 
 /** 一門課：老師、這週、成績、每週主題、作業、考試。 */
 @Composable
-internal fun HsCoursePage(vm: LifaViewModel, c: Academy.Course, onBack: () -> Unit, onPage: (String) -> Unit, onLesson: (String) -> Unit) {
-    val p = LifaTheme.colors; val d = TimeUtil.today(); val x = School.extra(c.id); val rec = vm.recs(Ac.LESSON); val done = Ac.done(rec); val term = Campus.school(d); val wk = Campus.weeks(term); val now = if (term.en.startsWith("Spring")) Campus.week(d) else 0; var tab by rememberSaveable(c.id) { mutableStateOf("week") }; val core = c.id in School.CORE; val ex = vm.recs(Ac.EXAM); val hs = vm.recs(Homework.KIND); val works = vm.recs(Ac.WORK); val me = Ac.me(vm.recs(Ac.ME))
+internal fun HsCoursePage(scope: app.everley.lifaos.ui.navigation.AppScope, c: Academy.Course, onBack: () -> Unit, onPage: (String) -> Unit, onLesson: (String) -> Unit) {
+    val vm = scope.vm; val p = LifaTheme.colors; val d = TimeUtil.today(); val x = School.extra(c.id); val rec = vm.recs(Ac.LESSON); val done = Ac.done(rec); val term = Campus.school(d); val wk = Campus.weeks(term); val now = if (term.en.startsWith("Spring")) Campus.week(d) else 0; var tab by rememberSaveable(c.id) { mutableStateOf("week") }; val core = c.id in School.CORE; val ex = vm.recs(Ac.EXAM); val hs = vm.recs(Homework.KIND); val works = vm.recs(Ac.WORK); val me = Ac.me(vm.recs(Ac.ME))
     val g by produceState<Gradebook.Grade?>(null, ex.size, hs, works.size, rec.size) { value = vm.repo.gradebook(d).firstOrNull { it.course.id == c.id } }
     ScreenList {
         item(key = "h") { BackHead(cs(c.zh, c.en), onBack) }
         School.teacher(c.id)?.let { t -> item(key = "who") { PersonRow(t, cs(t.hours, t.hours)) } }
+        item(key = "sk") { app.everley.lifaos.ui.screens.quests.SkillStrip(scope, Ac.skill(c.id)) }
         item(key = "tab") { SegTabs(listOf(ChipOption("week", cs("每週", "Weekly")), ChipOption("work", cs("作業", "Work")), ChipOption("test", cs("考試", "Tests")), ChipOption("grade", cs("成績", "Grade"))), tab, { tab = it }) }
         when (tab) {
             "week" -> { val per = if (core) 2 else 1

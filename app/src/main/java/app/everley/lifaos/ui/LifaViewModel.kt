@@ -130,7 +130,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     /** 跑一個會給獎勵的動作；有獎勵就出橫幅。popup = true 時改用「獲得物品」彈窗。 */
     fun act(who: String, icon: String = "check", popup: Boolean = false, title: String = "", block: suspend LifaRepository.() -> Gain?) {
         launch {
-            val g = repo.block()
+            val g = kotlinx.coroutines.withContext(app.everley.lifaos.data.repository.Why(who)) { repo.block() }
             if (g != null) {
                 if (popup) _popup.tryEmit(RewardPopup(title.ifBlank { who }, "", icon, "#9DFFB0", g, who)) else gainBanner(g, who, icon)
             }
@@ -630,7 +630,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     /** 跑一個會給獎勵、而且十秒內可以反悔的動作。 */
     fun actUndo(who: String, icon: String = "check", text: String = who, block: suspend LifaRepository.() -> Gain?) {
         launch {
-            val (g, t) = repo.undoable { block() }
+            val (g, t) = kotlinx.coroutines.withContext(app.everley.lifaos.data.repository.Why(who)) { repo.undoable { block() } }
             if (g != null) gainBanner(g, who, icon)
             offerUndo(text, icon, t)
             refreshAfterChange()
@@ -639,7 +639,7 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     /** 做完就回流：一張小卡說記到哪裡了，可以去看，也可以復原。[block] 回 null 代表這次沒有新東西，就安靜。 */
     fun did(text: String, icon: String, where: String, route: String, popup: String = "", block: suspend LifaRepository.() -> Gain?) {
         launch {
-            val (g, t) = repo.undoable { block() }
+            val (g, t) = kotlinx.coroutines.withContext(app.everley.lifaos.data.repository.Why(text)) { repo.undoable { block() } }
             if (g == null) { refreshAfterChange(); return@launch }
             if (popup.isNotBlank()) _popup.tryEmit(RewardPopup(popup, "", icon, "#9DFFB0", g, text)) else gainBanner(g, text, icon)
             app.everley.lifaos.ui.components.Undo.done(text, icon, where, route, if (t != 0) ({ undoNow(t); Unit }) else null)

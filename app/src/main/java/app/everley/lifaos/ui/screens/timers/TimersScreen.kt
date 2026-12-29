@@ -85,7 +85,7 @@ fun TimersScreen(scope: AppScope) {
     var rest by rememberSaveable { mutableIntStateOf(last?.rest ?: 5) }
     var rounds by rememberSaveable { mutableIntStateOf(last?.rounds ?: 2) }
     var bind by rememberSaveable(scope.sub) { mutableStateOf(scope.sub) }; var label by rememberSaveable(scope.sub) { mutableStateOf(app.everley.lifaos.data.repository.Subject.plain(scope.sub)?.zh.orEmpty()) }
-    var goal by rememberSaveable { mutableStateOf("") }
+    var goal by rememberSaveable { mutableStateOf("") }; var treat by rememberSaveable { mutableStateOf("") }; var tune by rememberSaveable { mutableStateOf(false) }
     val quests by vm.quests.collectAsStateWithLifecycle()
     val locks by vm.locks.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<TimerPresetEntity?>(null) }
@@ -126,24 +126,27 @@ fun TimersScreen(scope: AppScope) {
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         listOf(25 to 5, 45 to 15, 50 to 10).forEach { (w, r) ->
-                            val on = work == w && rest == r
+                            val on = !tune && work == w && rest == r
                             Text(
                                 "$w/$r", style = MaterialTheme.typography.labelLarge, color = if (on) p.surface else p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (on) p.ink else androidx.compose.ui.graphics.Color.Transparent)
-                                    .clickable { work = w; rest = r }.padding(vertical = 10.dp),
+                                    .clickable { work = w; rest = r; tune = false }.padding(vertical = 10.dp),
                             )
                         }
+                        Text("自己調", style = MaterialTheme.typography.labelLarge, color = if (tune) p.surface else p.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (tune) p.ink else androidx.compose.ui.graphics.Color.Transparent).clickable { tune = !tune }.padding(vertical = 10.dp))
                     }
                     Spacer(Modifier.height(10.dp))
-                    Stepper(work, { work = it }, Modifier.fillMaxWidth(), min = 5, max = 90, step = 5, label = "專注（分鐘）")
+                    if (tune) { Stepper(work, { work = it }, Modifier.fillMaxWidth(), min = 5, max = 90, step = 5, label = "專注（分鐘）")
                     Spacer(Modifier.height(6.dp))
                     Stepper(rest, { rest = it }, Modifier.fillMaxWidth(), min = 0, max = 30, step = 1, label = "休息（分鐘）")
                     Spacer(Modifier.height(6.dp))
-                    Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "循環數")
+                    Stepper(rounds, { rounds = it }, Modifier.fillMaxWidth(), min = 1, max = 8, step = 1, label = "循環數") }
+                    WarmRow(goal)
                     GoalField(vm, bind, label, goal) { goal = it }
+                    if (goal.isNotBlank()) app.everley.lifaos.ui.screens.tea.TeaField(treat, { treat = it.take(40) }, "做完要玩什麼當獎勵（可以空著）", Modifier.fillMaxWidth().padding(top = 8.dp), background = p.surface2)
                     Text("這段時間要記到哪裡", style = MaterialTheme.typography.titleSmall, color = p.ink, modifier = Modifier.padding(top = 14.dp))
                     SubjectPick(vm, bind) { x -> bind = x?.key.orEmpty(); label = x?.zh.orEmpty(); if (x != null) { work = x.focus.first; rest = x.focus.second } }
-                    NookButton("開始專注", { val g = goal; vm.exec { deskStart(bind, label, g) }; goal = ""; vm.startPomodoro(work, rest, rounds, bind, label) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "play", big = true)
+                    NookButton("開始專注", { val g = goal; val t = treat; vm.exec { deskStart(bind, label, g, t) }; goal = ""; treat = ""; vm.startPomodoro(work, rest, rounds, bind, label) }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "play", big = true)
                 }
             }
         }

@@ -143,5 +143,5 @@ suspend fun LifaRepository.paperDone(p: Paper, mc: Double, fr: List<Double>, wro
     db.recordDao().upsert(RecordEntity(TimeUtil.newId("ex"), Ac.EXAM, p.zh + if (p.counts) "" else "（練習）", refId = if (p.counts) p.course.id else "", tag = if (p.counts) p.kind else "practice", num = v, at = now, updatedAt = now, data = mapOf("part" to p.part, "mc" to "%.3f".format(java.util.Locale.US, mc), "frq" to fr.joinToString(",") { "%.2f".format(java.util.Locale.US, it) }, "p_${p.course.zh}" to "%.3f".format(java.util.Locale.US, v))))
     wrong.forEach { (l, a) -> answered(l, a, false) }; right.forEach { (l, a) -> answered(l, a, true) }
     if (p.kind == "mid" || p.kind == "fin") p.course.lessons.distinctBy { it.unit }.forEach { examHit(it) }
-    return practiceSkill(Ac.skill(p.course.id), when (p.kind) { "wq" -> 8; "ut" -> 20; else -> 36 })
+    return practiceSkill(Ac.skill(p.course.id), when (p.kind) { "wq" -> 8; "ut" -> 20; else -> 36 }, "考試：${p.zh}", "exam")
 }

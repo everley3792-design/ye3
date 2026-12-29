@@ -53,12 +53,12 @@ suspend fun LifaRepository.lessonDone(id: String, share: Float, note: String = "
     dao.upsert((old ?: RecordEntity("al_$id", Ac.LESSON, refId = id)).copy(title = x.zh, tag = x.course, state = "done", num = maxOf(old?.num ?: 0.0, share.toDouble()), num2 = (old?.num2 ?: 0.0) + 1, at = if (first) now else old!!.at, updatedAt = now, body = note.ifBlank { old?.body.orEmpty() }).with("last" to now))
     // 考前的 Boss：這個單元複習到了就少一格
     val hit = examHit(x); fun Gain.tell() = also { g -> hit?.let { g.notes += if (it.defeated) "擊敗了「${it.bossName}」！" else "「${it.bossName}」少了一格" } }
-    if (!first) return@withTransaction practiceSkill(Ac.skill(x.course), 6).tell()
+    if (!first) return@withTransaction practiceSkill(Ac.skill(x.course), 6, "學院：${x.zh}", "lesson").tell()
     val n = dao.getKind(Ac.LESSON).count { it.state == "done" }
     if (n % 10 == 0) dao.upsert(RecordEntity("ev_ac_$n", Rec.EVIDENCE, "在學院上完第 $n 課", "我是這裡的學生。最近一課是《${x.zh}》。", at = now, updatedAt = now))
     val today = (campusPeriods(TimeUtil.today()) + campusPeriods(TimeUtil.today(), all = true)).firstOrNull { it.course == x.course }
     if (today != null && dao.getById("aca_${TimeUtil.today()}_${today.slot}") == null) today.let { dao.upsert(RecordEntity("aca_${TimeUtil.today()}_${it.slot}", Ac.ATTEND, x.zh, refId = it.course, state = "done", at = now, updatedAt = now)) }
-    practiceSkill(Ac.skill(x.course), 14 + x.minutes / 3).tell()
+    practiceSkill(Ac.skill(x.course), 14 + x.minutes / 3, "學院：${x.zh}", "lesson").tell()
 }
 
 /** 出席一節課；再點一次是取消。 */
@@ -66,7 +66,7 @@ suspend fun LifaRepository.attend(ref: String): Gain? {
     val dao = db.recordDao(); if (dao.getById(ref)?.state == "done") { dao.deleteById(ref); return null }
     val course = ref.substringAfterLast('_').toIntOrNull()?.let { s -> LocalDate.parse(ref.split('_')[1]).let { d -> campusPeriods(d) + campusPeriods(d, all = true) }.firstOrNull { it.slot == s } }; val now = TimeUtil.nowIso()
     dao.upsert(RecordEntity(ref, Ac.ATTEND, course?.zh.orEmpty(), refId = course?.course.orEmpty(), state = "done", at = now, updatedAt = now))
-    return practiceSkill(Ac.skill(course?.course.orEmpty()), 8)
+    return practiceSkill(Ac.skill(course?.course.orEmpty()), 8, "學院：${course?.zh.orEmpty()}", "lesson")
 }
 
 /** 那一天的課表，換過的課也算。[all] 四節都看，不管現在一天上幾節 */
@@ -108,5 +108,5 @@ suspend fun LifaRepository.campusToday(d: LocalDate): List<DayItem> {
 suspend fun LifaRepository.examDone(tag: String, title: String, share: Float, parts: Map<String, Float>, extra: Map<String, String> = emptyMap()): Gain? {
     val now = TimeUtil.nowIso()
     db.recordDao().upsert(RecordEntity(TimeUtil.newId("ex"), Ac.EXAM, title, tag = tag, num = share.toDouble(), at = now, updatedAt = now, data = mapOf("part" to if (tag == "term") examPart(TimeUtil.today()) else "") + parts.map { "p_" + it.key to "%.3f".format(java.util.Locale.US, it.value) }.toMap() + extra))
-    return practiceSkill("sk_lang", 30)
+    return practiceSkill("sk_lang", 30, "考試：$title", "exam")
 }
