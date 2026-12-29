@@ -122,7 +122,7 @@ fun ShiftingScreen(scope: AppScope) {
         item(key = "dex_progress") { DexProgress(vm, "穿梭練習", "次", logs.size, "sk_shift", listOf(10, 30, 100), "記一次練習就算，不需要成功。") }
         item { ChoiceChipRow(listOf(ChipOption("practice", "練習", "swirl"), ChipOption("scripts", "腳本 ${scripts.size}", "scroll"), ChipOption("anchors", "錨點 ${anchors.size}", "anchor"), ChipOption("notes", "筆記", "memo")), seg, { seg = it }) }
         if (seg == "notes") item(key = "notes") { ShiftNotes(vm, logs, methods, scripts) { editScript = it } }
-        if (seg == "practice") item(key = "safe") { SafeLines(true) }
+        if (seg == "practice") item(key = "safe") { SafeLines(true); Hint("這裡是想像、放鬆與寫作的空間；練習不需要改變現實，想停就停。") }
         if (seg == "practice") item {
             LifaCard(accent = p.indigo) {
                 Text("記一次練習", style = MaterialTheme.typography.titleMedium, color = p.ink)
@@ -264,7 +264,7 @@ fun TelekinesisScreen(scope: AppScope) {
 
     ScreenList {
         item(key = "dex_progress") { DexProgress(vm, "念力練習", "次", logs.size, "sk_shift", listOf(10, 30, 100), "重點是放鬆和專注，記一次就算一次。") }
-        item(key = "safe") { SafeLines(false) }
+        item(key = "safe") { SafeLines(false); Hint("畫面上的紙風車只是動畫示意，不能測出念力。你可以把這裡當作觀察與專注的練習。") }
         item {
             LifaCard(accent = p.ice) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {

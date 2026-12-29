@@ -81,10 +81,10 @@ class TrayState {
  * 抓一顆就只動那一顆；從空的地方抓起來是整把。放手的速度就是丟出去的速度，拖出盤子就收走。
  */
 @Composable
-fun DiceTrayView(st: TrayState, look: (Die) -> DiceSkin, felt: Color, modifier: Modifier = Modifier, enabled: Boolean = true, onShake: (Float) -> Unit, onToss: (List<Die>, Float, Float) -> Unit, onTake: ((Die) -> Unit)? = null, onHold: ((Die) -> Unit)? = null) {
+fun DiceTrayView(st: TrayState, look: (Die) -> DiceSkin, felt: Color, modifier: Modifier = Modifier, enabled: Boolean = true, onShake: (Float) -> Unit, onToss: (List<Die>, Float, Float) -> Unit, onTake: ((Die) -> Unit)? = null, onHold: ((Die) -> Unit)? = null, shakeEnabled: Boolean = false) {
     val ctx = LocalContext.current; val live = LifaTheme.motion.enabled; val wood = LifaTheme.colors.wood; val gold = LifaTheme.colors.star
     val shake by rememberUpdatedState(onShake); val toss by rememberUpdatedState(onToss); val take by rememberUpdatedState(onTake); val hold by rememberUpdatedState(onHold); val can by rememberUpdatedState(enabled); val skin by rememberUpdatedState(look)
-    val tilt = rememberTilt(enabled) { f -> if (can && !st.rolling) shake(f.coerceIn(0.9f, 1.8f)) }
+    val tilt = rememberTilt(enabled && shakeEnabled) { f -> if (can && !st.rolling) shake(f.coerceIn(0.9f, 1.8f)) }
     var grabbing by remember { mutableStateOf(false) }
     /** 一格一格算，直到全部停穩；拿在手上的時候也要算，才推得開別的 */
     LaunchedEffect(st.round, grabbing) {

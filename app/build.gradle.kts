@@ -14,8 +14,8 @@ android {
         applicationId = "app.everley.lifaos"
         minSdk = 24
         targetSdk = 36
-        versionCode = 56
-        versionName = "26.3.0-kumo-preview"
+        versionCode = 57
+        versionName = "26.4.0-kumo-preview"
         vectorDrawables { useSupportLibrary = true }
     }
 

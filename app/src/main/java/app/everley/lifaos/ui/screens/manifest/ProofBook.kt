@@ -188,7 +188,7 @@ fun EvidenceScreen(scope: AppScope) {
     fun n(k: ProofKind) = book.count { it.kind == k }
     ScreenList {
         item(key = "lead") {
-            LeadCard("sparkle", "證據簿", "成真的事不分大小。撿到十塊、有人回信、今天有冷氣，都收進來。", p.star) {
+            LeadCard("sparkle", "證據簿", "記錄願望、生活中實際發生的事，以及自己做過的行動。不必為每件事找意義。", p.star) {
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NookButton("收一件", { edit = fresh() }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "plus")
                     if (room.proofs.isNotEmpty()) NookButton("翻一件給我看", { flip = room.proofs.filter { it.id != flip?.id }.randomOrNull() ?: room.proofs.first(); SoundFx.play(Cue.FLIP) }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "refresh")
@@ -208,7 +208,7 @@ fun EvidenceScreen(scope: AppScope) {
             ChoiceChipRow(listOf(ChipOption("", "全部", count = book.size), ChipOption(ProofKind.PROOF.name, "證據", "sparkle", n(ProofKind.PROOF)), ChipOption(ProofKind.WRITE.name, "寫進現實", "stamp", n(ProofKind.WRITE)), ChipOption(ProofKind.ACT.name, "順手做的", "check", n(ProofKind.ACT))), kind, { kind = it; if (it != ProofKind.PROOF.name) tag = "" })
         }
         if (kind == ProofKind.PROOF.name) item(key = "tags") { ChoiceChipRow(listOf(ChipOption("", "每一類")) + DOMAINS.map { ChipOption(it.first, it.first, it.second) }, tag, { tag = it }) }
-        if (list.isEmpty()) item(key = "none") { EmptyState(when (kind) { ProofKind.WRITE.name -> "還沒有寫過。到現實覆寫，按住三秒就有第一筆。"; ProofKind.ACT.name -> "還沒有。在現實覆寫按「＋」，做完打勾就會來這裡。"; else -> "還沒有證據。從今天發生的一件好事開始。" }, icon = "sparkle") }
+        if (list.isEmpty()) item(key = "none") { EmptyState(when (kind) { ProofKind.WRITE.name -> "還沒有寫過。到現實覆寫，按住三秒就有第一筆。"; ProofKind.ACT.name -> "還沒有。在現實覆寫按「＋」，做完打勾就會來這裡。"; else -> "還沒有紀錄。可以從生活中的一件小事開始。" }, icon = "sparkle") }
         proofDays(room, list, limit) { edit = it }
         if (list.size > limit) item(key = "older") { NookButton("再往前翻", { SoundFx.play(Cue.PAGE); limit += 60 }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "book") }
         if (kind == ProofKind.WRITE.name) item(key = "add") {

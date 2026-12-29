@@ -188,7 +188,7 @@ fun TeaChat(d: TeaData) {
                 Box { FaceDot(cast.her, 44.dp); Box(Modifier.align(Alignment.BottomEnd).size(15.dp).clip(CircleShape).background(p.paper).padding(2.5.dp).clip(CircleShape).background(hnow.color(p))) }; Spacer(Modifier.width(10.dp))
                 Column {
                     Text(cast.her.name, style = MaterialTheme.typography.titleMedium, color = p.ink)
-                    Text(if (typing || comingSoon) "正在輸入……" else hnow.line, style = MaterialTheme.typography.labelSmall, color = if (typing || comingSoon) p.inkOf(cast.her.color) else p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (typing || comingSoon) "角色回覆準備中…" else "角色互動・" + hnow.line, style = MaterialTheme.typography.labelSmall, color = if (typing || comingSoon) p.inkOf(cast.her.color) else p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             TeaIcon("search", "找對話", mono = true) { find = true }
@@ -221,7 +221,7 @@ if (typing || comingSoon) item(key = "typing") { Typing() }
         if (care) CareCard(d.openApp, Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { care = false }
         if (boat && !care) Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(24.dp)).background(p.mix(p.ice, 0.32f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             LifaIcon("boat", null, size = 40.dp); Spacer(Modifier.width(10.dp))
-            Text("那股想喝的感覺會來，也會走。要不要坐十五分鐘的船？", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
+            Text("如果現在很想喝酒，可以先休息十五分鐘，再決定接下來怎麼做。", style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.weight(1f))
             NookButton("上船", { boat = false; d.openApp("boat") }, kind = ButtonKind.LEAF, small = true)
             LifaIcon("x", "收起來", Modifier.clip(CircleShape).clickable { boat = false }.padding(8.dp), size = 16.dp, tint = p.ink3)
         }

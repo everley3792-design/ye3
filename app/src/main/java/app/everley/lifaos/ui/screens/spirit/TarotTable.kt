@@ -241,7 +241,7 @@ private fun ColumnScope.PickStage(deck: Deck, spread: TarotBook.Spread, tint: Co
         LaunchedEffect(auto) { if (!auto) return@LaunchedEffect; pace.wait(260)
             while (now < need) { val a = turn.value; val c0 = call; val span = deck.cards.size * stepA / 2 * 0.72f; val to = (if (a > 0) -1 else 1) * span * (0.35f + kotlin.random.Random.nextFloat() * 0.65f); var heard = 0
                 pace.run(1500) { t -> if (call == c0) { val e = 1 - (1 - t) * (1 - t) * (1 - t); turn.snapTo(a + (to - a) * e); val k = (turn.value / stepA).toInt(); if (k != heard) { heard = k; if (k % 3 == 0) SoundFx.play(Cue.WHEEL_TICK, 1.2f, 0.25f) } } }
-                val i = (deck.cards.size / 2f - turn.value / stepA).roundToInt().coerceIn(deck.cards.indices); held = i; pace.wait(180); val q = Math.toRadians(ang(i).toDouble()); val was = now; take(i, Offset(cx + R * sin(q).toFloat(), cy - R * cos(q).toFloat())); while (now == was || busy) withFrameNanos {} } }
+                val i = (deck.cards.size / 2f - turn.value / stepA).roundToInt().coerceIn(deck.cards.indices); held = i; pace.wait(180); val q = Math.toRadians(ang(i).toDouble()); val was = now; take(i, Offset(cx + R * sin(q).toFloat(), cy - R * cos(q).toFloat())); if (kotlinx.coroutines.withTimeoutOrNull(15_000L) { while (now == was || busy) withFrameNanos {}; true } != true) return@LaunchedEffect } }
         Canvas(Modifier.fillMaxSize().semantics { contentDescription = "牌扇，點一張或往上抽出來" }.pointerInput(have, deck.cards.size, auto) {
             if (auto) return@pointerInput
             awaitEachGesture {

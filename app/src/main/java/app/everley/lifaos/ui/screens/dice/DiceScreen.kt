@@ -143,7 +143,7 @@ internal fun RollPad(desk: DiceDesk, meta: RecordEntity, modifier: Modifier = Mo
     fun go(dx: Float = 0f, dy: Float = 0f, k: Float = 1f) { if (!desk.st.rolling) { Haptics.tap(ctx); desk.roll(dx, dy, k, fast, done) } }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(height)) {
-            DiceTrayView(desk.st, { skinFor(meta, it.shape.sides, it.tens) }, felt, Modifier.fillMaxSize(), desk.expr?.let { desk.canPhys(it) } == true, { k -> go(k = k) }, { l, x, y -> desk.toss(l, x, y, done) }, onTake, onHold)
+            DiceTrayView(desk.st, { skinFor(meta, it.shape.sides, it.tens) }, felt, Modifier.fillMaxSize(), desk.expr?.let { desk.canPhys(it) } == true, { k -> go(k = k) }, { l, x, y -> desk.toss(l, x, y, done) }, onTake, onHold, shakeEnabled = meta.d("shake") == "1")
             if (desk.lean && desk.st.rolling) Text("有一顆靠著邊邊，重丟它", style = MaterialTheme.typography.labelLarge, color = Color.White, modifier = Modifier.align(Alignment.TopCenter).padding(14.dp).clip(CircleShape).background(Color(0x99000000)).padding(horizontal = 14.dp, vertical = 6.dp))
             val o = desk.out
             androidx.compose.animation.AnimatedVisibility(o != null && !desk.st.rolling, Modifier.align(if (desk.st.tray.dice.isNotEmpty() && desk.st.tray.dice.map { it.p.y }.average() > 0) Alignment.BottomCenter else Alignment.TopCenter).padding(vertical = 14.dp), enter = scaleIn(spring(0.5f, 500f)) + fadeIn(), exit = fadeOut(tween(90))) {
@@ -151,12 +151,12 @@ internal fun RollPad(desk: DiceDesk, meta: RecordEntity, modifier: Modifier = Mo
                 val hide = desk.secret
                 Column(Modifier.clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(enabled = hide) { desk.secret = false; SoundFx.play(Cue.FLIP) }.padding(horizontal = 22.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(if (hide) "？" else "${r.total}", style = MaterialTheme.typography.displaySmall, fontFamily = Fredoka, color = if (hide) p.ink3 else when { r.nat == 20 -> p.inkOf(p.star); r.ok == true -> p.inkOf(p.leaf); else -> p.ink })
-                    Text(if (hide) "暗骰，點一下打開" else when { r.nat == 20 -> "二十！漂亮到不行"; r.nat == 1 -> "一。故事要開始有趣了"; r.ok == true -> "成功（目標 ${if (r.under) "≤" else "≥"}${r.target}）"; r.ok == false -> "這次沒有（目標 ${if (r.under) "≤" else "≥"}${r.target}）"; else -> desk.label.ifBlank { r.expr } }, style = MaterialTheme.typography.labelLarge, color = p.ink2)
+                    Text(if (hide) "暗骰，點一下打開" else when { r.nat == 20 -> "自然 20"; r.nat == 1 -> "自然 1"; r.ok == true -> "成功（目標 ${if (r.under) "≤" else "≥"}${r.target}）"; r.ok == false -> "這次沒有（目標 ${if (r.under) "≤" else "≥"}${r.target}）"; else -> desk.label.ifBlank { r.expr } }, style = MaterialTheme.typography.labelLarge, color = p.ink2)
                 }
             }
         }
         if (desk.expr != null) {
-            Text(desk.out?.takeIf { !desk.secret }?.detail()?.take(90) ?: if (desk.st.kept.isNotEmpty()) "亮圈的留著，其他的重丟" else "甩一下、搖手機或按「擲」。抓一顆只丟那一顆，點一下留著它", style = MaterialTheme.typography.bodySmall, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            Text(desk.out?.takeIf { !desk.secret }?.detail()?.take(90) ?: if (desk.st.kept.isNotEmpty()) "亮圈的留著，其他的重丟" else if (meta.d("shake") == "1") "滑動、搖手機或按「擲」。點一下保留骰子。" else "滑動或按「擲」。點一下保留骰子。", style = MaterialTheme.typography.bodySmall, color = p.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             NookButton(if (desk.st.rolling) "滾啊滾……" else if (desk.st.kept.isNotEmpty()) "擲剩下的 ${(desk.st.tray.dice.size - desk.st.kept.size).coerceAtLeast(0)} 顆" else "擲", { go() }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.LEAF, icon = "swirl", big = true, enabled = !desk.st.rolling)
         }
     }
@@ -314,6 +314,7 @@ private fun LookSheet(vm: LifaViewModel, meta: RecordEntity, onClose: () -> Unit
         }
         Text("桌布", style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.padding(top = 14.dp))
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { listOf("#4F9E8B", "#7A6BB0", "#C77C8B", "#5E86B8", "#8A6B4F", "#3C4660").forEach { h -> Box(Modifier.size(42.dp).clip(CircleShape).background(hexColor(h)).border(if (meta.d("felt").ifBlank { "#4F9E8B" } == h) 4.dp else 0.dp, p.star, CircleShape).clickable(onClickLabel = "換桌布") { SoundFx.play(Cue.PICK); vm.save(meta.with("felt" to h)) }) } }
+        ToggleRow("搖手機擲骰", meta.d("shake") == "1", { vm.save(meta.with("shake" to if (it) "1" else "")) }, Modifier.padding(top = 10.dp), "選用動作感應；關閉時不會因走動誤擲", "swirl")
         ToggleRow("直接看結果", meta.d("fast") == "1", { vm.save(meta.with("fast" to if (it) "1" else "")) }, Modifier.padding(top = 10.dp), "跳過滾動的過程，骰子還是真的丟", "bolt")
     }
 }
