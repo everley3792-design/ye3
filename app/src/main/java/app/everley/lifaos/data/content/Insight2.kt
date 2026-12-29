@@ -53,7 +53,7 @@ object Insight2 {
         val now = l.lastOrNull { it.day >= today.minusDays(1) } ?: return null
         val pairs = l.filter { it.day < now.day && it.energy == now.energy }.mapNotNull { d ->
             val n = by[d.day.plusDays(1)] ?: return@mapNotNull null
-            val sleepDifference = if (d.sleep != null && now.sleep != null) abs(d.sleep - now.sleep) else 0.0
+            val sleepDifference = if (d.sleep != null && now.sleep != null) abs(d.sleep - now.sleep) else if(d.sleep==null&&now.sleep==null)0.0 else 2.0
             n to (sleepDifference * 0.6 + abs(n.events - events) * 0.25)
         }
         if (pairs.size < 8) return null

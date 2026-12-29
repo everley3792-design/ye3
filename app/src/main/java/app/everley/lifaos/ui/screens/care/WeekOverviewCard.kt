@@ -44,6 +44,8 @@ internal fun WeekOverviewCard(scope: AppScope, b: Now1, set: MuseSet) {
         RowData(Side1.LIFE, "帳本", if (summary.expenseDays == 0) "尚無支出紀錄" else "已記 NT$%,.0f".format(summary.spent), "wallet", "wallet", p.wood)
     ).filter { it.side !in set.off }
     if (rows.isEmpty()) return
+    val due=ConceptCards.due(scope.vm.recs(CONCEPT_CARD),today).size
+    val steps=NextSmallStep.choose(b.looks.firstOrNull{it.day==today},NextSmallStep.WeekOverviewSummaryInput(summary.workDays,summary.outingDays,mealDays),due,b.load,Side1.entries.toSet()-set.off)
     LifaCard {
         Text("這七天的生活", style = MaterialTheme.typography.titleLarge, color = p.ink)
         Hint("只整理你留下的紀錄；空白不代表沒做。點一項可回到對應功能。", Modifier.padding(top = 5.dp))
@@ -56,7 +58,7 @@ internal fun WeekOverviewCard(scope: AppScope, b: Now1, set: MuseSet) {
                 LifaIcon("chev", null, size = 14.dp, tint = p.ink3)
             }
         }
-        if (Side1.STUDY !in set.off && summary.studyDays > 0) Hint("下次學習前，可以先不看筆記回想一個重點，再做新題。", Modifier.padding(top = 8.dp))
+        if(steps.isNotEmpty()){Text("接下來可以做什麼",style=MaterialTheme.typography.titleMedium,color=p.ink,modifier=Modifier.padding(top=12.dp));steps.forEach{s->Column(Modifier.fillMaxWidth().padding(top=10.dp)){Text(s.reason,style=MaterialTheme.typography.bodySmall,color=p.ink2);NookButton(s.title,{scope.open(s.route)},Modifier.fillMaxWidth().padding(top=4.dp),kind=ButtonKind.SOFT,small=true)}}}
         if (Side1.BODY !in set.off && meals.isNotEmpty()) Hint("飲食紀錄不完整也沒有關係，適合的餐點取決於當天能取得什麼和身體感受。", Modifier.padding(top = 8.dp))
     }
 }

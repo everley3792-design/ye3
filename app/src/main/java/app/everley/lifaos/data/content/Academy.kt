@@ -34,7 +34,7 @@ object Academy {
 
     /** 用到的時候才讀，開 App 不用等它 */
     @Volatile var source: ((String) -> String)? = null
-    private val FILES = School.CORES + School.ELECT + listOf("math", "chinese", "science", "social", "lit", "write", "speak", "eng11plus", "drawing", "design", "arthistory", "occult", "money", "business", "nature", "myth", "film", "game", "study")
+    private val FILES = School.CORES + School.ELECT + listOf("math", "chinese", "science", "social", "lit", "write", "speak", "eng11plus", "eng12plus", "drawing", "design", "arthistory", "occult", "money", "business", "nature", "myth", "film", "game", "study")
     internal fun raw(f: String): String = runCatching { source!!(f) }.getOrDefault("")
 
     val courses: List<Course> by lazy { FILES.mapNotNull { parse(raw(it)) } }
@@ -111,7 +111,7 @@ object Campus {
     const val MAX = 3
     val SLOTS = listOf(18 * 60 to 18 * 60 + 50, 19 * 60 to 19 * 60 + 50, 20 * 60 + 10 to 21 * 60, 21 * 60 + 10 to 22 * 60)
     /** 換課的時候可以選的 */
-    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club", "study", "eng11plus") + School.SPRING + School.ELECT_SPRING + School.FALL + School.LATER
+    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club", "study", "eng11plus", "eng12plus") + School.SPRING + School.ELECT_SPRING + School.FALL + School.LATER
 
     fun name(id: String): Pair<String, String> = when (id) {
         "exam" -> "托福與雅思" to "TOEFL & IELTS"; "read" -> "英文泛讀" to "Extensive Reading"; "pod" -> "Podcast 時間" to "Podcast Hour"; "game" -> "遊戲英文" to "Games in English"; "quiz" -> "小考與週回顧" to "Weekly Quiz"

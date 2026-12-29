@@ -71,3 +71,10 @@ Local build: install a JDK and the Android SDK platform 37.0, then run `tools/bu
 - Stable ritual logging and one optional linked action; tea cup cannot launch overlapping pour sequences, accessible stir and finite trace.
 - Physical dice simulation uses bounded settle/retry time and frame-batched fast mode, no result when unsettled, accessible retry. 24/24 seeded single rolls settled with valid faces in direct compiled physics test; not a statistical fairness certification.
 - 71 new direct compiled checks; all 543 regression assertions passed. No linked physical Android device.
+
+## 26.7 — unified sections and evidence-based daily planning
+- Related app routes grouped in academy, goals/manifestation, imagination/attention, home and task suites, while every existing route and stored entity remains available. Clearer labels.
+- Advanced English 11 gains six original lessons; Advanced English 12 now available with six more original C1+ lessons. 36 MC, 12 open response rubrics; updated TOEFL structure and IELTS/real-world output. Existing course data retained.
+- Meal selection can use explicitly available foods, strict option and custom price ceiling. Exclude expired or invalid-date stock, never assume the input is a completed meal, show a direct-recording option when no suggestion fits.
+- Insight engine avoids interpreting empty spending days as actual zero, limits financial comparisons to recorded days, controls workload rather than increasing it in high energy; review cap 25. Cross-domain suggestions show reason and direct links; optional and respect disabled domains.
+- 70 new compiled assertions and updated bank-retention check; all 614 cumulative program and parser checks passed. No connected Android device.

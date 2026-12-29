@@ -17,7 +17,7 @@ class DayLook(
     val did: Map<String, Int> = emptyMap(), val minutes: Map<String, Double> = emptyMap(), val words: Int = 0, val missed: Int = 0,
 ) {
     /** 有沒有留下任何紀錄；整天空白的日子不拿來比 */
-    val seen: Boolean get() = sleep != null || mood.isNotBlank() || energy.isNotBlank() || did.isNotEmpty() || words > 0 || ache
+    val seen: Boolean get() = sleep != null || mood.isNotBlank() || energy.isNotBlank() || did.isNotEmpty() || words > 0 || ache || spent > 0 || meds > 0
     fun has(k: String) = (did[k] ?: 0) > 0
 }
 
@@ -68,8 +68,8 @@ object Insight {
         // 做了什麼的日子，心情比較平穩、電量比較夠
         for ((k, name) in ACT) {
             val side = when (k) { "ART", "JOB", "OC", "STUDIO" -> Side1.MAKE; "WORD", "READ", "CLASS" -> Side1.STUDY; "OUT", "PEOPLE" -> Side1.PEOPLE; "TULPA", "TAROT", "SPELL", "MAGIC" -> Side1.SPIRIT; else -> Side1.MIND }
-            pair(l, "calm_$k", side, name, "沒記錄$name", { it.has(k) }, calm, "心情是平穩", tip = "想安穩一點的時候，可以先試試$name。")?.let { out += it }
-            pair(l, "low_$k", side, name, "沒記錄$name", { it.has(k) }, next(low), "隔天電量偏低", tip = "$name 之後，隔天留一點空白。")?.let { out += it }
+            pair(l, "calm_$k", side, "有記錄$name", "沒有相關紀錄", { it.has(k) }, calm, "心情是平穩", tip = "想安穩一點的時候，可以先試試$name。")?.let { out += it }
+            pair(l, "low_$k", side, "有記錄$name", "沒有相關紀錄", { it.has(k) }, next(low), "隔天電量偏低", tip = "$name 之後，隔天留一點空白。")?.let { out += it }
         }
         // 睡眠
         pair(l, "sleep_calm", Side1.BODY, "睡滿 7 小時", "睡得比較少", { (it.sleep ?: 0.0) >= 7 }, { d -> if (d.sleep == null) null else calm(d) }, "心情是平穩", "睡前流程可以幫你早一點收尾。", "sats")?.let { out += it }
@@ -78,7 +78,7 @@ object Insight {
         // 行程排得滿
         pair(l, "busy_low", Side1.LIFE, "排了 3 件以上", "行程比較空", { it.events >= 3 }, next(low), "隔天電量偏低", "滿的那天後面，留一天空的。", "calendar")?.let { out += it }
         // 花費和精神
-        pair(l, "surge_spend", Side1.LIFE, "精神特別高", "精神普通", { it.energy == "SURGE" }, { d -> if (d.energy.isBlank()) null else d.spent >= 500 }, "花超過 500 元", "這種日子想買的，先放冷靜箱。", "vault")?.let { out += it }
+        pair(l, "surge_spend", Side1.LIFE, "精神特別高", "精神普通", { it.energy == "SURGE" }, { d -> if (d.energy.isBlank()||d.spent<=0) null else d.spent >= 500 }, "記錄支出達 500 元", "這種日子想買的，先放冷靜箱。", "vault")?.let { out += it }
 
         val end = l.last().day; val week = l.filter { it.day > end.minusDays(7) }; val before = l.filter { it.day <= end.minusDays(7) && it.day > end.minusDays(35) }
         // 這週和前幾週
@@ -87,13 +87,13 @@ object Insight {
         val we = l.filter { it.sleep != null && it.day.dayOfWeek.value >= 6 }; val wd = l.filter { it.sleep != null && it.day.dayOfWeek.value < 6 }
         if (we.size >= 4 && wd.size >= 8) { val d = we.map { it.sleep!! }.average() - wd.map { it.sleep!! }.average(); if (abs(d) >= 1) out += Finding("sleep_weekend", Side1.BODY, "週末平均比平日%s睡 %.1f 小時。".format(if (d > 0) "多" else "少", abs(d)), we.map { it.day }, 1.6) }
         val done = ACT.keys.associateWith { k -> l.count { it.has(k) } }.filter { it.value >= 3 }.maxByOrNull { it.value }
-        if (done != null && l.size >= NEED) out += Finding("most", Side1.LIFE, "這 ${l.size} 天裡，你最常做的是${ACT[done.key]}，一共 ${done.value} 天。", l.filter { it.has(done.key) }.map { it.day }, 1.0)
+        if (done != null && l.size >= NEED) out += Finding("most", Side1.LIFE, "這 ${l.size} 個有紀錄的日子，最常記錄的是${ACT[done.key]}，一共 ${done.value} 天。", l.filter { it.has(done.key) }.map { it.day }, 1.0)
         val sp = l.filter { it.spent > 0 }
-        if (sp.size >= NEED) sp.groupBy { it.day.dayOfWeek }.filter { it.value.size >= 2 }.maxByOrNull { e -> e.value.map { it.spent }.average() }?.let { e -> val avg = e.value.map { it.spent }.average(); val all0 = sp.map { it.spent }.average(); if (avg > all0 * 1.6) out += Finding("spend_day", Side1.LIFE, "週${"一二三四五六日"[e.key.value - 1]}花得比較多，平均 ${avg.toInt()} 元，其他日子大約 ${sp.filter { it.day.dayOfWeek != e.key }.map { it.spent }.average().toInt()} 元。", e.value.map { it.day }, 1.4, "", "wallet") }
+        if (sp.size >= NEED) sp.groupBy { it.day.dayOfWeek }.filter { it.value.size >= 4 && sp.size-it.value.size>=4 }.maxByOrNull { e -> e.value.map { it.spent }.average() }?.let { e -> val avg = e.value.map { it.spent }.average(); val all0 = sp.map { it.spent }.average(); if (avg > all0 * 1.6) out += Finding("spend_day", Side1.LIFE, "週${"一二三四五六日"[e.key.value - 1]}花得比較多，平均 ${avg.toInt()} 元，其他日子大約 ${sp.filter { it.day.dayOfWeek != e.key }.map { it.spent }.average().toInt()} 元。", e.value.map { it.day }, 1.4, "", "wallet") }
         // 單字
         val w = l.filter { it.words >= 5 }
         if (w.size >= NEED) {
-            val rate = 1 - w.sumOf { it.missed }.toDouble() / w.sumOf { it.words }
+            val rate = (1 - w.sumOf { it.missed.coerceIn(0,it.words) }.toDouble() / w.sumOf { it.words }).coerceIn(0.0,1.0)
             out += Finding("recall", Side1.STUDY, "最近複習的 ${w.sumOf { it.words }} 張單字卡，記得的有 ${(rate * 100).toInt()}%。" + if (rate < 0.75) "這週新字少一點，會比較輕鬆。" else if (rate > 0.93) "很穩，可以多放幾個新字。" else "剛剛好，照這樣就行。", w.map { it.day }, 1.8, "", "vocab")
             val (slept, tired) = w.filter { it.sleep != null }.partition { it.sleep!! >= 7 }
             if (slept.size >= EACH && tired.size >= EACH) { val a = 1 - slept.sumOf { it.missed }.toDouble() / slept.sumOf { it.words }; val b = 1 - tired.sumOf { it.missed }.toDouble() / tired.sumOf { it.words }; if (a - b > 0.08) out += Finding("recall_sleep", Side1.STUDY, "睡滿 7 小時的日子記得 ${(a * 100).toInt()}%，睡比較少的日子是 ${(b * 100).toInt()}%。", slept.map { it.day }, 2.0, "沒睡好的那天，只複習、不學新的。") }
@@ -119,7 +119,7 @@ object Insight {
     }
 
     /** 今天適合的分量：0 很少、1 普通、2 可以多一點。狀態特別高的時候也有上限，不會越推越多。 */
-    fun load(today: DayLook?, energy: String, heed: Boolean): Int = when { energy == "LOW" || today?.mood == "鬱期" -> 0; (today?.sleep ?: 7.0) < 5.0 -> 0; heed -> 1; energy == "SURGE" -> 2; else -> 1 }
+    fun load(today: DayLook?, energy: String, heed: Boolean): Int = when { energy == "LOW" || today?.mood == "鬱期" -> 0; (today?.sleep ?: 7.0) < 5.0 -> 0; heed -> 1; energy == "SURGE" -> 1; else -> 1 }
     fun newWords(load: Int, recall: Double?): Int = when (load) { 0 -> 3; 1 -> 8; else -> 12 }.let { if (recall != null && recall < 0.75) (it / 2).coerceAtLeast(2) else it }
-    fun reviews(load: Int): Int = when (load) { 0 -> 15; 1 -> 40; else -> 50 }
+    fun reviews(load: Int): Int = when (load) { 0 -> 15; else -> 25 }
 }

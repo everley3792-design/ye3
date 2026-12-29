@@ -1,0 +1,63 @@
+#eng12plus|進階英文 12・考試與國際實戰|Advanced English 12|feather|#8E7BEF|eng|從 C1 繼續提升精準度，獨立練習考試、作品集與真實英語溝通。|Build C1+ precision through examination, portfolio and authentic communication tasks.
+##寫作與多源資訊|Writing and synthesis
+=IELTS 圖表概述|IELTS Academic Task 1: overview [IELTS]
+The aim is not to list every number. Identify the main overall pattern, select meaningful comparisons, then support them with accurate figures. An overview should convey what changes or differs most. You can mention exceptions when they alter the reader's understanding.
+Example (fictional, number of weekly orders): January A=18, B=30; February A=25, B=28; March A=38, B=27. A rises and passes B by March; B falls slightly. “Orders in A more than doubled from 18 to 38, overtaking B by the final month” is precise. Do not invent reasons for the changes.
+e:Identify the trend first, compare useful figures, avoid speculation.
+*總覽|overview
+*超越|overtake
+!Write 150–180 words describing the three-month dataset. Include one overview sentence, two comparisons and a concrete figure. Check units and time intervals.
+?Which overview is accurate for the example?|Both fell substantially|A rose and overtook B; B declined slightly|B increased more than A|1|A goes from 18 to 38; B from 30 to 27.
+?Which sentence invents a reason not in the data?|A grew by 20 orders.|B declined from 30 to 27.|A improved because its marketing team worked harder.|2|The numbers do not identify the cause.
+?Which expression describes 18 to 38?|More than doubled|Exactly tripled|Halved|0|2×18=36, and 38 is slightly above that.
+=論證段落與反方觀點|Argument, mechanism and qualification [IELTS/REAL]
+A clear paragraph begins with a claim, explains how it could work, offers an example, and clarifies what the example supports. For a nuanced argument, distinguish a reasonable counterargument from a straw man. Instead of “People who disagree hate art,” say “Some creators worry that online posting displaces time for making work.”
+Suppose the question is whether daily posting is necessary for creators. You might argue that predictable publishing helps visibility, but daily posting may not suit a long-production artist. Explain why, give an example, then conclude that sustainable frequency depends on business model and audience rather than one universal rule.
+e:Explain how the claim works; include a fair limitation.
+*論證根據|warrant
+*鋼人論證|steelmanning
+!Write a 150–200-word paragraph about whether small creators should maintain a daily posting schedule. Include the strongest reasonable opposing view, a mechanism, and a conditional conclusion.
+?Which is a fair counterargument?|Daily posting might increase visibility but reduce production time.|All critics are lazy.|Every creator needs the same schedule.|0|It accurately identifies a competing benefit and cost.
+?What does a warrant connect?|Word count and font size|Claim and supporting reason|Introduction and title only|1|It explains why the reason supports the claim.
+?Which conclusion is appropriately qualified?|Daily posting guarantees success.|Posting never matters.|An appropriate frequency depends on production time and audience.|2|It limits the recommendation to relevant conditions.
+=新版 TOEFL：句子組合與寫信|TOEFL 2026 writing drills [TOEFL]
+Use the current post-January-2026 writing structure as a practice framework: Build a Sentence, Write an Email and Write for an Academic Discussion. Sentence building tests grammatical relationships, not how elaborate a sentence looks. In email, cover each requested point and identify who should act next.
+For a fictional email task: you registered for a workshop, the time changed, and you cannot attend the new time. Ask whether another session is available and whether the original registration can be transferred. Note: this is an original practice situation, not a reproduced test task or an official grade.
+e:Make sentence structure clear, then complete the exact email request.
+*句子結構|sentence structure
+*轉移報名|transfer registration
+!Arrange these chunks into a sentence: “whether / could / I / transfer / my registration / wonder / I”. Then write a brief email answering the workshop scenario. Check that both requests are explicit.
+?Which sentence is grammatical?|I wonder whether I could transfer my registration.|I could wonder whether transfer my registration I.|Whether my registration wonder I transfer could.|0|Embedded questions use statement order: I could transfer.
+?Which email content is required by the scenario?|A complete biography|An alternative session and whether registration transfers|A poster redesign|1|Address the specific two practical requests.
+?Which opening is appropriate?|“Change it.”|“Let me tell you everything about my week.”|“I'm writing about my workshop registration after the schedule change.”|2|It establishes the purpose and context.
+##口說、聽力與真實交流|Speaking, listening and authentic interaction
+=新版 TOEFL：聽後覆述與訪談|TOEFL 2026 speaking drills [TOEFL]
+The updated speaking tasks include Listen and Repeat and Take an Interview. For repeat practice, prioritize hearing the sentence's word groups and reproducing its recognizable structure. For interview practice, answer directly and add a specific explanation or example. Do not force old integrated-lecture formats into today's exam.
+Original script for device TTS: “The gallery will remain closed on Monday while the staff install the new exhibition.” Listen without looking first. Repeat what you hear, then compare the script. An interview follow-up could be: “Would you prefer to study in a small group or alone, and why?”
+e:Reproduce meaning groups clearly, then build direct interview answers.
+*覆述|repeat
+*即時回答|interview response
+!Have device TTS or ChatGPT read an original sentence once, repeat it, then check the transcript. Record a 40-second interview answer describing a study preference and one specific example. Do not claim a score based on this exercise.
+?Which format is current according to the 2026 official redesign?|Independent and integrated speaking only|Listen and Repeat and Take an Interview|IELTS Part 2 only|1|The updated ETS format includes these two speaking task types.
+?Your response must answer “Why do you prefer quiet places?” Which opening is best?|“I tend to concentrate better when there are fewer interruptions.”|“Quiet means not loud.”|“The history of schools is long.”|0|It addresses the question and creates a clear explanation.
+?After missing a repeated word, what is useful in self-practice?|Give up|Claim you heard it correctly|Compare the transcript, then repeat only that phrase|2|Targeted correction focuses effort where needed.
+=IELTS Part 3：把答案向前推一步|IELTS Speaking Part 3 reasoning [IELTS]
+A strong answer addresses an abstract question with a clear position and reasons. It can recognize different situations. “It depends” is not enough on its own; say what it depends on. For example, online work may help some disabled or remote creators because it removes travel barriers, but those without stable internet face a different problem.
+Start with a direct reply. Give one cause or mechanism, a relevant contrast, and a conclusion if needed. Use ordinary language and precise vocabulary. Do not recite a rehearsed essay.
+e:Answer, explain, qualify, and stop when the point is clear.
+*抽象推理|abstract reasoning
+*對照|contrast
+!Answer: “Do you think people should learn a skill for pleasure even if it cannot earn them money?” Speak for about one minute. Then give the strongest opposite view in one sentence, and respond to it calmly.
+?Which is the best follow-up to “It depends”?|“It depends, it depends.”|“For beginners, enjoyment may help them maintain the habit; professionals can have different priorities.”|“It is certainly always true.”|1|It specifies groups and reasoning.
+?What is more beneficial than memorizing a full model answer?|Practice explaining your own example and answering follow-up questions.|Recite the same speech regardless of prompt.|Avoid all simple vocabulary.|0|Authentic speech adapts to the question.
+?If a question asks why, what is missing from a pure list of examples?|A longer list|A rare word|An explanation of the relationship|2|Causal reasoning connects the examples to the claim.
+=作品集與非浮誇的自我陳述|Portfolio and artistic statement [REAL]
+A portfolio statement tells a reviewer what you make, which decisions matter to your work, and what you want the viewer to notice. Specific choices make a statement credible: “I use rounded shapes and contrasting textures to distinguish each creature's role.” Avoid claims like “my art revolutionizes the universe” unless the statement is clearly fictional.
+For an application, a personal purpose statement explains motivation, preparation and fit with a programme. Keep facts accurate; never create credentials or experiences. Show an example of something you have made and what you learned by revising it.
+e:Use a concrete creative choice as evidence of intent and development.
+*作品集|portfolio
+*創作理念|artist statement
+!Write a 100-word artist statement about an original character or creature. Explain one visual decision, one change made during development, and one contribution you hope to make. Read aloud; cut wording that feels unlike you.
+?Which sentence gives concrete evidence?|“My work is infinitely unique.”|“I reduced the silhouette to three shapes so the creature reads clearly at small sizes.”|“Art is the deepest force in existence.”|1|It explains a design choice and why it exists.
+?A reviewer wants to know what you learned. What is strongest?|A real revision and its reason|An invented award|A list of adjectives|0|Specific evidence matters more than exaggerated claims.
+?What should you remove when revising a statement?|All personal voice|Every short word|Vague claims that add no meaning|2|Keep the voice and improve the information.

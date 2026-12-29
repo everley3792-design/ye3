@@ -52,6 +52,8 @@ import app.everley.lifaos.data.repository.KitRec
 import app.everley.lifaos.data.repository.ate
 import app.everley.lifaos.ui.LifaViewModel
 import app.everley.lifaos.ui.components.ButtonKind
+import app.everley.lifaos.ui.components.ToggleRow
+import app.everley.lifaos.ui.screens.tea.TeaField
 import app.everley.lifaos.ui.components.Chip
 import app.everley.lifaos.ui.components.ChipOption
 import app.everley.lifaos.ui.components.CrudSheet
@@ -89,15 +91,16 @@ fun FoodScreen(scope: AppScope) {
 }
 
 private fun needs(d: RecordEntity) = d.d("need").split('、', ',', '，').map { it.trim() }.filter { it.isNotEmpty() }
-private fun match(need: String, stock: RecordEntity) = need in stock.title || stock.title in need
+private fun match(need: String, stock: RecordEntity) = app.everley.lifaos.data.content.FoodAvailability.match(need,stock.title)
 /** 還有幾天到期；沒填日期就是 null。 */
 internal fun daysLeft(r: RecordEntity): Long? = runCatching { LocalDate.parse(r.until.take(10)) }.getOrNull()?.let { TimeUtil.daysBetween(TimeUtil.today(), it) }
 private fun price(d: RecordEntity) = if (d.tag == "home") "在家" else if (d.num > 0) "約 ${GameMath.formatNt(d.num.toLong())}" else "出門"
 private fun effort(d: RecordEntity) = when (d.num2.toInt()) { 1 -> "不太用動"; 2 -> "動一下"; else -> "有力氣再做" }
 
 /** 依花費、力氣、家裡有的東西抽三個；快到期的食材會往前排。 */
-private fun draw(all: List<RecordEntity>, fridge: List<RecordEntity>, cost: String, power: Int, filter: FoodFilter, last: Set<String>): List<RecordEntity> {
-    fun ok(d: RecordEntity) = d.state != "off" && d.num2 <= power && !filter.isBlocked(d.title + " " + d.d("need")) &&
+private fun draw(all: List<RecordEntity>, fridge: List<RecordEntity>, cost: String, power: Int, filter: FoodFilter, last: Set<String>, strict:Boolean=false, reported:Set<String> = emptySet(), customMax:Double?=null): List<RecordEntity> {
+    val stock=fridge.filter{app.everley.lifaos.data.content.FoodAvailability.usable(it.until,TimeUtil.today())};val haveNames=stock.map{it.title}.toSet()
+    fun ok(d: RecordEntity) = d.state != "off" && d.num2 <= power && !filter.isBlocked(d.title + " " + d.d("need")) && app.everley.lifaos.data.content.FoodAvailability.eligible(d.title,d.tag=="home",needs(d),reported,haveNames,strict) && app.everley.lifaos.data.content.FoodAvailability.withinBudget(d.tag=="home",d.num,customMax) &&
         when (cost) { "home" -> d.tag == "home"; "100" -> d.tag == "home" || d.num in 1.0..100.0; "250" -> d.tag == "home" || d.num in 1.0..250.0; else -> true }
     // 昨天和今天吃過的先不出現
     val recent = setOf(TimeUtil.todayKey(), TimeUtil.today().minusDays(1).toString())
@@ -107,10 +110,10 @@ private fun draw(all: List<RecordEntity>, fridge: List<RecordEntity>, cost: Stri
         var w = (if (d.fav) 2.4 else 1.0) * app.everley.lifaos.data.content.Fit.dish(d.title, sky?.feels?.toDouble(), sky?.kind in setOf(app.everley.lifaos.net.SkyKind.RAIN, app.everley.lifaos.net.SkyKind.POUR, app.everley.lifaos.net.SkyKind.STORM))
         if (d.tag == "home") {
             val n = needs(d)
-            val have = n.count { x -> fridge.any { match(x, it) } }
+            val have = n.count { x -> stock.any { match(x, it) } || reported.any{app.everley.lifaos.data.content.FoodAvailability.match(x,it)} }
             w += if (n.isNotEmpty()) 2.0 * have / n.size else 0.0
-            if (fridge.any { f -> (daysLeft(f) ?: 99L) in 0L..3L && n.any { match(it, f) } }) w += 3.0
-            if (fridge.isNotEmpty() && n.isNotEmpty() && have == 0) w *= 0.35
+            if (stock.any { f -> (daysLeft(f) ?: 99L) in 0L..3L && n.any { match(it, f) } }) w += 3.0
+            if (stock.isNotEmpty() && n.isNotEmpty() && have == 0) w *= 0.35
         }
         return w
     }
@@ -137,13 +140,14 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
     val filter = remember(foods) { FoodFilter(foods) }
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val chosen = vm.recs("meta").firstOrNull { it.id == FOOD_NOW && TimeUtil.dateOf(it.at) == TimeUtil.today() }?.let { m -> dishes.firstOrNull { it.id == m.refId } }
-    var cost by rememberSaveable { mutableStateOf("all") }
+    var cost by rememberSaveable { mutableStateOf("all") };var custom by rememberSaveable{mutableStateOf("")};var available by rememberSaveable{mutableStateOf("")};var strict by rememberSaveable{mutableStateOf(false)}
+    val reported=app.everley.lifaos.data.content.FoodAvailability.names(available);val stock=fridge.filter{app.everley.lifaos.data.content.FoodAvailability.usable(it.until,TimeUtil.today())}
     var power by rememberSaveable { mutableIntStateOf(0) }
     val pw = if (power > 0) power else when (prefs.energy) { EnergyMode.LOW -> 1; EnergyMode.SURGE -> 3; else -> 2 }
     var ids by rememberSaveable { mutableStateOf(listOf<String>()) }
     var turn by rememberSaveable { mutableIntStateOf(0) }
     var done by remember { mutableStateOf<RecordEntity?>(null) }
-    fun go() { ids = draw(dishes, fridge, cost, pw, filter, ids.toSet()).map { it.id }; turn++; SoundFx.play(Cue.DISH); if (ids.isEmpty()) app.everley.lifaos.ui.components.LifaMessenger.banner("這個條件沒有東西，換一個試試", "今天吃什麼", "rice") }
+    fun go() { ids = draw(dishes, stock, cost, pw, filter, ids.toSet(), strict, reported, if(cost=="custom")custom.toDoubleOrNull()?:0.0 else null).map { it.id }; turn++; SoundFx.play(Cue.DISH); if (ids.isEmpty()) app.everley.lifaos.ui.components.LifaMessenger.banner("找不到同時符合的餐點；可以直接記錄實際有的食物，或放寬一個條件。", "今天吃什麼", "rice") }
     val soon = fridge.filter { (daysLeft(it) ?: 99L) in 0L..3L }.sortedBy { daysLeft(it) }
 
     ScreenList {
@@ -163,7 +167,10 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
         item(key = "ask") {
             LeadCard("rice", "今天吃什麼", "依預算、力氣與已知食材給三個選擇。實際吃了再記錄；價錢是估計。", p.orange) {
                 Text("想花多少", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
-                Picks(listOf("home" to "在家就好", "100" to "100 以內", "250" to "250 以內", "all" to "都可以"), cost) { cost = it }
+                Picks(listOf("home" to "在家就好", "100" to "100 以內", "250" to "250 以內","custom" to "自訂", "all" to "都可以"), cost) { cost = it }
+                if(cost=="custom")TeaField(custom,{custom=it.filter(Char::isDigit).take(6)},"最多 NT$（估計）",Modifier.fillMaxWidth().padding(top=8.dp),number=true)
+                TeaField(available,{available=it.take(240);ids=emptyList()},"現在能吃到什麼？例如：飯、豆腐、便當",Modifier.fillMaxWidth().padding(top=10.dp),lines=2)
+                ToggleRow("只從目前有的食物建議",strict,{strict=it;ids=emptyList()},subtitle="依照你輸入或冰箱紀錄，未確認的餐點不列入。")
                 Text("現在的力氣", style = MaterialTheme.typography.labelLarge, color = p.ink2, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
                 Picks(listOf("1" to "不太想動", "2" to "普通", "3" to "可以煮"), "$pw") { power = it.toInt() }
                 NookButton(if (ids.isEmpty()) "抽三個" else "再抽三個", { go() }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.LEAF, icon = "gacha", big = true)
@@ -173,7 +180,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
         three.forEachIndexed { i, d ->
             item(key = "pick_${turn}_${d.id}") {
                 Pop(i, turn) {
-                    val have = needs(d).filter { n -> fridge.any { match(n, it) } }
+                    val have = needs(d).filter { n -> stock.any { match(n, it) } || reported.any{app.everley.lifaos.data.content.FoodAvailability.match(n,it)} }
                     val lack = needs(d) - have.toSet()
                     val urgent = soon.filter { f -> needs(d).any { match(it, f) } }
                     LifaCard {
@@ -186,13 +193,14 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
                             }
                             NookButton("吃這個", { SoundFx.play(Cue.DISH); vm.save(RecordEntity(FOOD_NOW, "meta", refId = d.id, at = TimeUtil.nowIso())); ids = emptyList() }, kind = ButtonKind.LEAF, small = true)
                         }
-                        val line = when { urgent.isNotEmpty() -> "剛好用掉快到期的${urgent.joinToString("、") { it.title }}"; have.isNotEmpty() && lack.isEmpty() -> "材料家裡都有"; have.isNotEmpty() -> "家裡有${have.joinToString("、")}，還差${lack.joinToString("、")}"; else -> d.body }
+                        val line = when { urgent.isNotEmpty() -> "剛好用掉快到期的${urgent.joinToString("、") { it.title }}"; have.isNotEmpty() && lack.isEmpty() -> "按目前紀錄，所需材料都有（請核對份量與保存狀況）"; have.isNotEmpty() -> "家裡有${have.joinToString("、")}，還差${lack.joinToString("、")}"; else -> d.body }
                         if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall, color = if (urgent.isNotEmpty()) p.inkOf(p.coral) else p.ink2, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
                     }
                 }
             }
         }
-        if (three.isEmpty() && chosen == null) item { Pic("art:noodles", Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(34.dp)), edge = 820) }
+        if (three.isEmpty()&&turn>0)item{LifaCard{Hint("這些條件暫時沒有配對。吃手邊方便的食物也可以，不必等推薦。");NookButton("直接記錄這餐",{scope.open("food/meal")},Modifier.fillMaxWidth().padding(top=8.dp),kind=ButtonKind.SOFT,icon="rice")}}
+        if (three.isEmpty() && chosen == null && turn==0) item { Pic("art:noodles", Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(34.dp)), edge = 820) }
         if (soon.isNotEmpty()) item(key = "soon") {
             LifaCard(accent = p.coral, onClick = onFridge) {
                 Text("快到期的", style = MaterialTheme.typography.titleMedium, color = p.ink)
@@ -202,7 +210,7 @@ private fun DrawTab(scope: AppScope, tabs: @Composable () -> Unit, onFridge: () 
         if (foods.isNotEmpty()) item { Hint("會避開：${foods.take(12).joinToString("、") { it.name }}。清單在「設定」的忌口清單裡改。") }
     }
     done?.let { d ->
-        val used = fridge.filter { f -> needs(d).any { match(it, f) } }
+        val used = stock.filter { f -> needs(d).any { match(it, f) } }
         AteSheet(d, used, { done = null }) { gone -> vm.act("吃飽了", "rice") { ate(d, gone) }; done = null }
     }
 }

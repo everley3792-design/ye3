@@ -41,3 +41,65 @@ e:Use clear purpose and concrete details in writing; answer the question first i
 ?Which opening suits a request to move a study booking?|“I am writing to ask whether Friday's booking can be moved.”|“Let me summarize two articles first.”|“Hey boss, change it.”|0|Name the request and context immediately.
 ?Which spoken response best answers “How do you handle competing deadlines?”|“Many scholars discuss time.”|“I compare the deadlines and dependencies; for example, I ask which delivery can move.”|“I don't know what deadline means.”|1|Direct response plus a concrete method.
 ?Which speaking task belongs to the updated TOEFL iBT?|Old independent and integrated four-task set|IELTS cue card only|Listen and Repeat and Take an Interview|2|These are the new speaking task types listed by ETS.
+
+##聽力、閱讀與會話實作|Listening, reading and conversation
+=自然連音與辨識|Connected speech and sound repair [REAL]
+A rapid sentence can still be intelligible when its keywords are clear. Adjacent sounds may link or become less distinct. In “Did you get the reference?”, did you may sound like /dɪdʒu/ or /dɪdʒə/. In “Could I have another look?”, could I often flows together without a pause. These variants depend on accent and context.
+Listen to the device reading the two sentences. Write down what you heard before seeing the transcript. Mark the main stressed syllables, then read the sentence back. If you miss the intended meaning, ask about the specific part rather than pretending to understand: “Did you mean the reference file or the finished artwork?”
+e:Listen for meaning groups; repair a specific misunderstanding without interrupting every sentence.
+*語音同化|assimilation
+*釐清問題|clarification
+!Record yourself reading an original response to a buyer: “Could I send you the revised file tomorrow? I need to check one detail first.” Listen back for clear deadline and contrast. Ask a trusted listener or ChatGPT voice for a follow-up; no recording is required.
+?A speaker says “Did you” more like “didja.” What is the best interpretation?|A casual connected-speech variant|Always incorrect grammar|A different tense|0|Pronunciation changes do not change the underlying grammar.
+?You missed only the deadline in a call. Which reply repairs the right gap?|“What?”|“Did you say Thursday or Friday?”|“I understand perfectly.”|1|Name the two possibilities; it is quicker for both speakers.
+?Which aim is most useful in international communication?|Identical accent to a celebrity|No pauses anywhere|Clear meaning and flexible repair|2|Intelligibility and repair matter more than copying identity.
+=同義改寫不改意思|Paraphrasing without distortion [IELTS/TOEFL]
+A paraphrase keeps the claim, its scope and its degree of certainty. “Some buyers prefer small digital files” cannot become “Buyers dislike printed art.” One safer rewrite is “Compact digital files appeal to a portion of buyers.” The original quantified group and preference remain.
+Try three routes: change the grammatical subject, express the same relationship with a different clause, or choose a collocation that preserves the precise meaning. Afterward compare who, what, when, amount, cause, and certainty. If the rewrite becomes more absolute, undo it.
+e:Change the form, not the claim. Check scope and certainty.
+*改述|paraphrase
+*範圍|scope
+!Rewrite “Social platforms may help smaller creators reach international buyers, though access does not guarantee a sale” in two different ways. Keep may, smaller creators and the limited claim about sales.
+?Original: “Some studies suggest a relationship.” What is the faithful rewrite?|“All studies prove causation.”|“Several studies point to a possible association.”|“Research has disproved the relationship.”|1|Preserve both limited quantity and uncertainty.
+?Original: “The exhibition was extended because attendance exceeded expectations.” Which preserves cause?|“Attendance was higher than expected, so the exhibition ran longer.”|“The extension caused the increase in attendance.”|“It closed early due to low attendance.”|0|The direction of causation stays the same.
+?What should you check after paraphrasing?|Whether every word is different|Whether the sentence sounds complicated|Whether scope, certainty and relationships are unchanged|2|Form can differ; the claim must not.
+=搭配詞與常見短語|Collocations and phrasal verbs [REAL]
+Words often work in predictable partnerships: meet a deadline, raise a concern, take responsibility, and set a boundary. These phrases are easier to retrieve as a unit than isolated words. Learn each with one situation and a sentence of your own.
+Phrasal verbs can be quite natural: “follow up” means contact again about an issue; “put off” can mean postpone; “work out” can mean solve or calculate. Meaning depends on context: “The dates didn't work out” is not about exercise. You do not need a phrasal verb in every sentence.
+e:Store a phrase with its purpose and realistic context.
+*搭配詞|collocation
+*跟進|follow up
+!Write a short work update using meet a deadline, follow up, and work out. Then change it to a friendly chat with a fellow artist without losing the key facts.
+?Which is a natural collocation?|do a deadline|perform a deadline|meet a deadline|2|Meet a deadline is the standard collocation for completing work on time.
+?The buyer has not answered your quote. Which phrase fits?|follow up|follow down|put through|0|Follow up means revisit a prior contact.
+?“We'll work out the fees tomorrow” means?|exercise tomorrow|calculate or resolve the fees|ignore the fees|1|Work out has several meanings; the object determines this one.
+=學術語氣與精準限制|Hedging and warranted claims [IELTS/TOEFL]
+Good academic writing distinguishes observation from interpretation. “The participants reported less stress” describes a result. “The activity may have helped them relax” is an interpretation. “The activity cures stress” is an unsupported claim unless unusually strong evidence exists.
+Use may, appears to, is consistent with, and under these conditions to communicate uncertainty where it matters. Do not hedge established definitions or explicit instructions unnecessarily. A precise statement is not necessarily a timid one.
+e:Match the strength of a claim to the strength of its evidence.
+*語氣限制|hedging
+*有根據的|warranted
+!Write a pair of sentences about a fictional art account whose sales rose after a new posting format. First state an observation, then give two plausible explanations without claiming proof.
+?A tiny observational sample finds a correlation. Which conclusion is proportionate?|“This proves the change caused the result.”|“The two measures were associated in this sample.”|“There is definitely no relationship anywhere.”|1|An association in a sample does not establish causation.
+?Which sentence has an unnecessary hedge when the price is agreed?|“The total might be NT$800, as agreed.”|“The test results may vary.”|“The answer appears to depend on the dataset.”|0|An agreed fee should be explicit unless there is a genuine uncertainty.
+?What does “under these conditions” do?|Adds random sophistication|Guarantees generality|Limits the scope of a claim|2|It tells readers when the conclusion applies.
+=小聊、接話與不尷尬的停頓|Conversational turns and repair [REAL]
+A comfortable conversation is not a performance test. Answer the question, add one real detail, and leave room for the other person. “I've been drawing lately. I'm working on a little fox design. What have you been making?” is more conversational than repeatedly asking “And you?”
+Natural pauses and repair phrases help: “Let me think for a second,” “What I mean is…,” and “Could you say a bit more about that?” If you prefer a quieter conversation, say so directly: “I'm a little tired today, but I'd love to hear what you've been up to.”
+e:Answer, add a detail, and leave a natural opening. Pauses are allowed.
+*接話|turn-taking
+*補充說明|clarify
+!Try a three-turn dialogue about a game, a café, or a drawing. In the second turn, ask a follow-up based on the other person's exact words. In the third, share one thought of your own.
+?Which is a good follow-up to “I just finished a creature design”?|“What's its most unusual feature?”|“Fine, you?”|“You should finish more.”|0|It responds to the specific topic instead of restarting the conversation.
+?You need time to formulate an answer. What sounds natural?|“I refuse to speak.”|“Let me think for a second.”|“I hereby request silence.”|1|A short conversational buffer is natural.
+?Which response sets a gentle boundary?|“I never want to talk again.”|“I'll pretend I have energy.”|“I'm a little tired today, can we keep it short?”|2|It's honest about needs without attacking the other person.
+=辨認干擾選項與作者意圖|Reading distractors and rhetorical purpose [IELTS/TOEFL]
+In analytical reading, distractors often borrow correct words but change their function. A paragraph notes that a museum offered free admission in a trial, attendance rose, and later budget constraints made the policy difficult to repeat. The admission example illustrates a trade-off, not a universal argument against fees.
+For rhetorical purpose, ask what this sentence does: defines a term, gives an example, qualifies a claim, introduces a contrast, or presents evidence. For a summary, choose the claim that covers the paragraph rather than the most memorable detail.
+e:Read for function and logic, not just matching keywords.
+*修辭目的|rhetorical purpose
+*干擾選項|distractor
+!Write a four-sentence paragraph about a free community art class. Include a benefit, a limitation, and a qualified conclusion. Label the function of each sentence, then draft one misleading distractor.
+?What does the museum example illustrate?|Free admission always fails|A trade-off between access and funding|Attendance never changes|1|The example gives both benefits and constraints.
+?A distractor uses passage vocabulary but reverses the cause. What should you check?|Length of the answer|Whether it has advanced vocabulary|Direction of the relationship|2|A lexical match does not establish logical agreement.
+?The words “however, this only applies in small groups” signal?|A qualification|An unrelated anecdote|A definition of all groups|0|They narrow the preceding claim.

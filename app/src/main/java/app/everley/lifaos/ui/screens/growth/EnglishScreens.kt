@@ -206,7 +206,8 @@ private fun EnglishHub(scope:AppScope,tabs:@Composable ()->Unit,choose:(String)-
             Hint("B2–C1 起點可再依診斷調整；課程有固定進度，其他練習可以自由安排。")
             NookButton("English 11 · 春季",{scope.open("academy/course-eng11")},Modifier.fillMaxWidth().padding(top=8.dp),kind=ButtonKind.SOFT,icon="book")
             NookButton("English 12 · 秋季",{scope.open("academy/course-eng12")},Modifier.fillMaxWidth().padding(top=6.dp),kind=ButtonKind.SOFT,icon="book")
-            NookButton("進階實修：IELTS／TOEFL／日常",{scope.open("academy/course-eng11plus")},Modifier.fillMaxWidth().padding(top=6.dp),kind=ButtonKind.SOFT,icon="feather")
+            NookButton("進階 11：聽說、語塊與三軌基礎",{scope.open("academy/course-eng11plus")},Modifier.fillMaxWidth().padding(top=6.dp),kind=ButtonKind.SOFT,icon="feather")
+            NookButton("進階 12：高階考試與國際實戰",{scope.open("academy/course-eng12plus")},Modifier.fillMaxWidth().padding(top=6.dp),kind=ButtonKind.SOFT,icon="feather")
             NookButton("高中學力鑑定・英文",{scope.open("academy/ged")},Modifier.fillMaxWidth().padding(top=6.dp),kind=ButtonKind.GHOST,icon="scroll")
         }}
         item(key="practice"){LifaCard{
