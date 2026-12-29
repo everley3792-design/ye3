@@ -99,7 +99,7 @@ internal fun AskCard(a: Academy.Ask, seed: Int, got: Int, reveal: Boolean = true
 }
 
 /** 哪一門交給哪一位老師 */
-internal fun staffOf(course: String): String = when (course) { "write", "lit", "eng11", "cwrite" -> "write"; "speak" -> "speak"; "drawing", "design", "arthistory", "film", "game", "chardes", "filmst", "gamedes" -> "art"; "occult", "nature", "myth", "tarotsym", "occhist", "compmyth" -> "lore"; else -> "all" }
+internal fun staffOf(course: String): String = when (course) { "write", "lit", "eng11", "eng12", "cwrite" -> "write"; "speak" -> "speak"; "drawing", "design", "arthistory", "film", "game", "chardes", "filmst", "gamedes" -> "art"; "occult", "nature", "myth", "tarotsym", "occhist", "compmyth" -> "lore"; else -> "all" }
 
 /** 交作業：先照表自己看一遍，再交給教授。第一次拿回饋，第二次改完才算完成。 */
 @Composable

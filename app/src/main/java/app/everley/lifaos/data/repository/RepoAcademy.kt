@@ -27,9 +27,10 @@ object Ac {
     fun load(me: RecordEntity): Int { sync(me); return me.d("load").toIntOrNull()?.coerceIn(1, Campus.MAX) ?: 2 }
     /** 選修和難度寫在學生證上；讀到學生證就讓課表跟上 */
     fun sync(me: RecordEntity) {
-        if (me.id != ME) return; val a = me.d("elA").ifBlank { "chardes" }; val b = me.d("elB").ifBlank { if (a == "tarotsym") "chardes" else "tarotsym" }
-        if (Campus.elective != a to b) Campus.elective = a to b
-        val lv = School.CORE.plus(School.ELECT).associateWith { me.d("lv_$it").toIntOrNull() ?: 0 }; if (School.levels != lv) School.levels = lv
+        if (me.id != ME) return
+        fun two(x: String, y: String, one: String, other: String): Pair<String, String> { val a = me.d(x).ifBlank { one }; return a to me.d(y).ifBlank { if (a == other) one else other } }
+        val p = two("elA", "elB", "chardes", "tarotsym") to two("elA2", "elB2", "psych", "animal"); if (Campus.picks != p) Campus.picks = p
+        val lv = School.CORES.plus(School.ELECT).associateWith { me.d("lv_$it").toIntOrNull() ?: 0 }; if (School.levels != lv) School.levels = lv
     }
     fun joined(me: RecordEntity): Boolean = me.d("since").isNotBlank()
     fun swap(l: List<RecordEntity>, d: LocalDate): Map<Int, String> = l.firstOrNull { it.id == "acx_$d" }?.data.orEmpty().mapNotNull { (k, v) -> k.toIntOrNull()?.takeIf { v.isNotBlank() }?.let { it to v } }.toMap()
@@ -43,7 +44,7 @@ object Ac {
     fun done(l: List<RecordEntity>): Set<String> = l.filter { it.state == "done" }.map { it.refId }.toSet()
     /** 這一門下一課上哪裡：還沒上過的第一課；都上完就從分數最低的開始複習 */
     fun next(course: String, l: List<RecordEntity>): Academy.Lesson? { val c = Academy.course(course) ?: return null; val d = done(l); return c.lessons.firstOrNull { it.id !in d } ?: c.lessons.minByOrNull { x -> l.firstOrNull { it.refId == x.id }?.num ?: 1.0 } }
-    fun skill(course: String): String = when (course) { "drawing", "design", "arthistory", "film", "game", "chardes", "filmst", "gamedes" -> "sk_art"; "occult", "myth", "tarotsym", "occhist", "compmyth" -> "sk_witch"; "wonder" -> "sk_shift"; "eng11" -> "sk_lang"; "alg2" -> "sk_caravan"; "bio" -> "sk_star"; "world", "club" -> "sk_social"; "nature" -> "sk_star"; "money", "business", "math" -> "sk_caravan"; "lit", "speak", "exam", "gram", "read", "self" -> "sk_lang"; "write", "chinese" -> "sk_write"; "science" -> "sk_star"; "social" -> "sk_social"; else -> "sk_write" }
+    fun skill(course: String): String = when (course) { "drawing", "design", "arthistory", "film", "game", "chardes", "filmst", "gamedes" -> "sk_art"; "occult", "myth", "tarotsym", "occhist", "compmyth" -> "sk_witch"; "wonder" -> "sk_shift"; "eng11", "eng12" -> "sk_lang"; "alg2", "precalc", "micro", "startup" -> "sk_caravan"; "psych" -> "sk_heal"; "animal" -> "sk_beast"; "civics" -> "sk_social"; "chem", "bio" -> "sk_star"; "world", "club" -> "sk_social"; "nature" -> "sk_star"; "money", "business", "math" -> "sk_caravan"; "lit", "speak", "exam", "gram", "read", "self" -> "sk_lang"; "write", "chinese" -> "sk_write"; "science" -> "sk_star"; "social" -> "sk_social"; else -> "sk_write" }
 }
 
 /** 上完一課：第一次有經驗值；重上會留下比較好的分數。每十課自動收進證據簿一次。 */

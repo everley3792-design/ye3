@@ -27,8 +27,8 @@ object Homework {
 
     /** 這學期自己有選的課的作業 */
     fun school(d: LocalDate, me: RecordEntity, hs: List<RecordEntity>, works: List<RecordEntity>): List<Item> {
-        if (!Ac.joined(me)) return emptyList(); Ac.sync(me); val term = Campus.school(d); if (!term.en.startsWith("Spring")) return emptyList(); val by = hs.associateBy { it.id }; val got = works.map { it.refId }.toSet()
-        return (School.CORE + Campus.elective.toList()).filter { me.d("wd_$it") != "1" }.flatMap { c -> School.extra(c).tasks }.map { t -> val h = by[key(t.id)]; Item(t.id, t.course, t.zh, t.en, due(t, term, h), Campus.icon(t.course), Campus.color(t.course), "academy/hw-${t.id}", t.id in got || h?.d("done") == "1", h?.d("ext")?.toIntOrNull() ?: 0, t) }.sortedBy { it.due }
+        if (!Ac.joined(me)) return emptyList(); Ac.sync(me); val term = Campus.school(d); if ("Semester" !in term.en) return emptyList(); val by = hs.associateBy { it.id }; val got = works.map { it.refId }.toSet()
+        return (School.core(term.from) + Campus.electives(term.from).toList()).filter { me.d("wd_$it") != "1" }.flatMap { c -> School.extra(c).tasks }.map { t -> val h = by[key(t.id)]; Item(t.id, t.course, t.zh, t.en, due(t, term, h), Campus.icon(t.course), Campus.color(t.course), "academy/hw-${t.id}", t.id in got || h?.d("done") == "1", h?.d("ext")?.toIntOrNull() ?: 0, t) }.sortedBy { it.due }
     }
 }
 
@@ -77,8 +77,8 @@ suspend fun LifaRepository.gradebook(d: LocalDate = TimeUtil.today()): List<Grad
     val exams = dao.getKind(Ac.EXAM).filter { inn(it.at) && it.refId.isNotBlank() }; val logs = dao.getKind(CLASSLOG).filter { it.state == "done" && inn(it.at) }; val att = dao.getKind(Ac.ATTEND).filter { it.state == "done" && inn(it.id.split('_').getOrElse(1) { "" }) }
     val hs = dao.getKind(Homework.KIND).associateBy { it.id }; val hw = Homework.school(d, me, hs.values.toList(), dao.getKind(Ac.WORK)); val sick = dao.getKind(Ac.SICK).map { it.id }.toSet(); val since = maxOf(t.from, runCatching { LocalDate.parse(me.d("since").take(10)) }.getOrDefault(t.from))
     val held = Syllabus.of(d, Ac.load(me)).filter { it.day in since..minOf(d, t.to) && "acs_${it.day}" !in sick }.groupingBy { it.course }.eachCount()
-    return (School.CORE + Campus.elective.toList()).filter { me.d("wd_$it") != "1" }.mapNotNull { id ->
-        val c = Academy.course(id) ?: return@mapNotNull null; val core = id in School.CORE; val mine = exams.filter { it.refId == id }; val h = hw.filter { it.course == id }; val done = h.filter { it.done }
+    return (School.core(d) + Campus.electives(d).toList()).filter { me.d("wd_$it") != "1" }.mapNotNull { id ->
+        val c = Academy.course(id) ?: return@mapNotNull null; val core = id in School.CORES; val mine = exams.filter { it.refId == id }; val h = hw.filter { it.course == id }; val done = h.filter { it.done }
         fun best(tag: String) = mine.filter { it.tag == tag }.maxOfOrNull { it.num }
         fun avg(l: List<Homework.Item>): Double? = if (l.isEmpty()) null else l.map { hs[Homework.key(it.id)]?.num?.takeIf { v -> v > 0 } ?: 0.85 }.average()
         val came = att.count { it.refId == id || it.tag == id }; val n = maxOf(held[id] ?: 0, came); val part = if (n == 0) null else minOf(1.0, came / n.toDouble() + 0.05)
@@ -120,9 +120,9 @@ class Paper(val course: Academy.Course, val kind: String, val part: String, val 
     fun total(mc: Double, fr: List<Double>): Double = if (frqs.isEmpty()) mc else mc * 0.6 + fr.average() * 0.4
 }
 object Papers {
-    private fun lessonsUpTo(c: Academy.Course, from: Int, to: Int): List<Academy.Lesson> { val core = c.id in School.CORE; val a = if (core) (from - 1) * 2 else from - 1; val b = if (core) to * 2 else to; return c.lessons.filterIndexed { i, _ -> i in a until b }.ifEmpty { c.lessons } }
+    private fun lessonsUpTo(c: Academy.Course, from: Int, to: Int): List<Academy.Lesson> { val core = c.id in School.CORES; val a = if (core) (from - 1) * 2 else from - 1; val b = if (core) to * 2 else to; return c.lessons.filterIndexed { i, _ -> i in a until b }.ifEmpty { c.lessons } }
     /** 期中在哪一週之後：考前上完的週數 */
-    fun half(t: Campus.Term): Int { val e = Campus.around(t.from.plusDays(40)).filter { it.kind == "exam" && it.from in t.from..t.to }.minByOrNull { it.from } ?: return 8; return Campus.weeks(t).count { it.plusDays(4) < e.from }.coerceAtLeast(1) }
+    fun half(t: Campus.Term): Int { val e = Campus.around(t.from.plusDays(40)).filter { it.kind == "exam" && it.from in t.from..t.to }.minByOrNull { it.from } ?: return 8; return Campus.step(t, Campus.weeks(t).count { it.plusDays(4) < e.from }).coerceAtLeast(1) }
     fun units(t: Campus.Term): List<IntRange> = listOf(1..4, 5..8, 9..12, 13..16)
     fun make(id: String, d: LocalDate, round: Int = 0): Paper? {
         val a = id.split('-'); val c = Academy.course(a.getOrElse(1) { "" }) ?: return null; val t = Campus.term(d); val wk = Campus.week(d); val n = a.getOrNull(2)?.toIntOrNull() ?: 0; val name = Campus.name(c.id); val r = kotlin.random.Random(id.hashCode() * 31 + t.from.hashCode() + round * 7919)

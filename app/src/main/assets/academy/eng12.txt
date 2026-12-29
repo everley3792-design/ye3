@@ -1,0 +1,441 @@
+#eng12|英文 12|English 12|feather|#8E7BEF|hs|前半學期讀喜劇與自傳，後半學期寫申請文和研究論文。讀的都是公版原文。|Comedy and autobiography first, then application essays and a research paper. All texts are in the public domain.
+@1|聲音：一篇文章聽起來像誰|Voice
+@2|《傲慢與偏見》：諷刺|Pride and Prejudice: irony
+@3|自由間接敘述；句子的節奏|Free indirect style; sentence rhythm
+@4|第二次看人；比較級的論點|Second looks; arguable claims
+@5|《不可兒戲》：喜劇機器|The Importance of Being Earnest
+@6|申請文：小題大作|The application essay
+@7|道格拉斯：學會讀書|Douglass: learning to read
+@8|修辭與證據；期中複習|Rhetoric and evidence; midterm review
+@9|《暴風雨》：島與權力|The Tempest: islands and power
+@10|原諒與放下；標點的力量|Forgiveness; the power of punctuation
+@11|《時間機器》：想像未來|The Time Machine
+@12|研究論文一：問題與來源|Research 1: question and sources
+@13|研究論文二：對話與引用|Research 2: joining a conversation
+@14|濟慈與十四行詩|Keats and the sonnet
+@15|口語、改寫與編輯|Speaking, revising, editing
+@16|考試寫作與總複習|Exam writing and review
+%1|read|閱讀回應：兩種聲音|Reading response: Two Voices|同一件小事（杯子打破了）寫兩次，各 80 個英文字：一次像很冷靜的人，一次像很興奮的人。再用三句話說明你改了哪些字。|兩段聲音明顯不同;靠用字和句長，不靠形容詞;說明具體;句子完整
+%4|draft|論文一・草稿|Essay 1: Draft|500–700 個英文字：奧斯汀怎麼讓讀者先跟著 Elizabeth 看錯人？引用至少三處原文。|論點可被反對;引文短而準;談寫法不只談劇情;結尾有新的看法
+%6|essay|申請文初稿|Application Essay|450–600 個英文字，寫一個很小的時刻，讓陌生人認識你怎麼想事情。不必寫痛苦的事，你選願意給人看的。|場景具體;有你的想法變化;沒有列獎狀;最後一句不說教
+%9|read|閱讀回應：誰的島|Whose Island?|150–200 個英文字：Caliban 說這座島是他的。Prospero 怎麼回答？你覺得劇本站在哪邊？|引用兩人各一句;區分角色和劇本;說出一個複雜的地方;現在式
+%12|outline|研究論文・大綱|Research Paper: Outline|寫出研究問題、暫時的論點、三個來源，每個來源各用兩句說明它說什麼、你怎麼用。|問題夠窄;來源可信;來源之間有對話;格式一致
+%15|final|研究論文・定稿|Research Paper: Final|900–1200 個英文字。附參考資料和 100 字的修改說明，寫清楚哪裡用了 AI 或字典。|論點清楚;引用正確;段落銜接;誠實說明工具
+##聲音與喜劇|Voice and comedy
+=聲音是怎麼做出來的|How Voice Is Made
+聲音不是「有感情」，是一堆看得到的選擇：句子長短、用字正式還是口語、先說什麼後說什麼、什麼不說。
+比較兩句：“I regret to inform you that the cake is no more.” 和 “Cake’s gone. Sorry.” 同一件事，一句穿西裝，一句光著腳。
+練習的方法是模仿：挑一段喜歡的文字，照它的句型換成自己的內容。畫圖先臨摹，寫作也一樣，臨摹過才知道自己的線在哪裡。
+e:Voice is visible: sentence length, register, order, and what is left unsaid. Imitate first, then find your own line.
+*語域|register
+*句型|syntax
+*用字|diction
+!用 “I regret to inform you” 的口氣寫一件很小的事。
+?“Cake’s gone. Sorry.” 的語域？|口語|正式|古典|0|縮寫和片語。
+?聲音主要靠什麼建立？|用字和句子的選擇|字體|主題|0|看得到的選擇。
+??下列哪句聽起來最急？|Run. Now. Leave the bag.|We should perhaps consider leaving.|It was time to go home.|0|短句。
+???把長句全切成短句，效果通常是？|緊張或冷淡|更溫柔|更正式|0|節奏改變情緒。
+=敘事者站在哪裡|Where the Narrator Stands
+第一人稱很近，但只知道自己知道的。第三人稱全知什麼都看得見，還能評論。第三人稱限知貼著一個人，讀者跟著他看對，也跟著他看錯。
+問三個問題：誰在說？他知道多少？他想要我相信什麼？
+距離也會移動。“She was angry.” 很遠；“How dare he smile.” 就進到她腦子裡了。同一頁可以忽遠忽近，讀者不會發現，只會覺得好看。
+e:Ask who speaks, how much they know, and what they want you to believe. Distance can shift within one paragraph.
+*全知敘事|omniscient narration
+*限知敘事|limited narration
+*敘事距離|narrative distance
+!把 “He was tired.” 改寫得更近。
+?“How dare he smile.” 的距離？|很近|很遠|沒有敘事者|0|在她的想法裡。
+?限知敘事只知道？|一個角色看得到的|所有人的想法|未來|0|貼著一個人。
+??全知敘事者評論角色，常產生？|諷刺|懸疑|押韻|0|讀者站得比角色高。
+???敘事者說「我從不說謊」，讀者應該？|多留意一點|完全相信|跳過|0|他想要我相信什麼。
+=奧斯汀的第一句|Austen’s First Sentence
+“It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.” 這句假裝在說真理，其實說反了：想要的是那些有女兒的家庭。
+這就是諷刺：說的和意思不一樣，而且作者相信你聽得出來。前半句像法律文件，最後掉到 a wife，落差就是笑點。
+小說裡的婚姻是經濟問題。女兒不能繼承房子，不嫁就可能沒有地方住。笑話下面是真的害怕，所以好笑又不輕。
+e:The opening sounds like a law and lands on a wife. Irony trusts the reader to hear the gap.
+*諷刺|irony
+*落差|bathos
+*限定繼承|entail
+!模仿這個句型，寫一句關於貓或客戶的「真理」。
+?這句諷刺的是？|嫁女心切的家庭|單身男人|法官|0|想要的是別人。
+?諷刺的條件？|說的和意思不一樣|一定要兇|一定要押韻|0|讀者聽得出落差。
+??Bennet 家的女兒急著結婚，背後是？|繼承制度讓她們沒有保障|無聊|法律規定年齡|0|房子會給男性親戚。
+???把句子改成 “Families want rich sons-in-law.” 少了什麼？|落差造成的笑|資訊|文法|0|意思一樣，樂趣不見。
+=Elizabeth 怎麼看錯人|How Elizabeth Misreads
+Darcy 在舞會上說她 “tolerable; but not handsome enough to tempt me”。她聽見了，笑著講給朋友聽，可是從那以後，他做什麼她都往壞處想。Wickham 長得好、說話順，她就全信了。
+書名的兩個字兩個人都有：他驕傲，她也驕傲自己看得準。偏見不是笨，是太相信第一印象。
+奧斯汀很壞心：我們一直透過 Elizabeth 看，所以我們也一起看錯。讀者的臉紅，也是設計好的。
+e:We see through Elizabeth, so we are wrong with her. The blush at the end belongs to the reader too.
+*第一印象|first impression
+*聚焦|focalization
+*同謀|complicity
+!寫一次你看錯人的經驗，80 個英文字。
+?Darcy 說她怎樣？|還可以，但不夠漂亮|很美|很吵|0|tolerable。
+?Elizabeth 相信 Wickham，主要因為？|他討人喜歡|他有證據|家人作證|0|外表和口才。
+??讀者也看錯 Darcy，因為？|敘事貼著 Elizabeth|書裡說謊|沒讀完|0|聚焦的效果。
+???「偏見」在這本書裡最接近？|對自己判斷過度自信|不聰明|討厭有錢人|0|驕傲的另一面。
+=自由間接敘述|Free Indirect Style
+三種寫法。直接：She thought, “He is impossible!” 間接：She thought that he was impossible. 自由間接：He was impossible. How could anyone endure him? 沒有引號，沒有 she thought，卻是她的口氣。
+奧斯汀把它用得很熟：敘事者的文法，加角色的情緒。讀者會有一瞬間分不清是誰在說，諷刺就從那個縫進來。
+認法：過去式、第三人稱，卻出現驚嘆、反問、口頭禪。
+e:Free indirect style borrows a character’s tone without quotation marks. Look for exclamations inside third-person past.
+*自由間接敘述|free indirect style
+*直接引述|direct speech
+!把 “She thought, ‘I will never go there again.’” 改成自由間接。
+?哪句是自由間接？|Never would she go there again!|She said she would not go.|“I won’t go,” she said.|0|她的口氣，沒有標記。
+?自由間接通常的時態？|過去式|未來式|命令式|0|隨敘事。
+??它最容易製造什麼？|諷刺|押韻|資訊表|0|敘事者和角色的縫。
+???“The party was, of course, perfect.” 若是自由間接，of course 屬於？|角色|作者本人|讀者|0|她的自滿。
+=句子的節奏|Sentence Rhythm
+句子有呼吸。連續三句一樣長，讀者就睏了。長句帶人走，短句讓人停。先鋪一句長的，再放一句短的，短的那句會發亮。
+重點放句尾。“She opened the letter, and it was empty.” 比 “The letter was empty when she opened it.” 有力，因為讀者最後聽到的是 empty。
+掉尾句把主詞動詞壓到最後，累積期待；鬆散句先說主要的，再慢慢加。兩種輪流用。
+e:Vary the length, and put the important word last. A short sentence after a long one shines.
+*掉尾句|periodic sentence
+*鬆散句|loose sentence
+*句尾強調|end focus
+!找自己一段文字，數每句幾個字，改掉太平均的地方。
+?最有力的位置通常是？|句尾|句中|括號裡|0|最後聽到。
+?三個一樣長的句子容易？|單調|緊張|好笑|0|沒有變化。
+??哪個把重點放句尾？|What she wanted was quiet.|Quiet was what she wanted, I think, mostly.|She wanted quiet, which was a thing.|0|停在 quiet。
+???長句後接 “He left.” 的效果？|突然、確定|溫柔|混亂|0|對比。
+=第二次看人|Second Looks
+Darcy 寫了一封信解釋。Elizabeth 第一次讀，生氣；第二次讀，每一句都重看。奧斯汀寫她 “Till this moment, I never knew myself.” 整本書的轉折不是吻，是重讀。
+她改變的不是「原來他很好」，是「原來我這樣看人」。好的角色轉變，是看法改變，之後行為才跟著變。
+後來她到他家，看到房子、聽管家說話，才湊出另一個版本。證據一點一點來，讀者也跟著重新算。
+e:The turning point is a second reading, not a kiss. Real change is a change in how one sees.
+*轉折|turning point
+*自我認識|self-knowledge
+!重看一則以前讓你生氣的訊息，寫下有沒有別的讀法。
+?小說的轉折由什麼引起？|一封信|一場雨|一次舞會|0|她重讀它。
+?“I never knew myself” 說的是？|自我認識|失憶|道歉|0|看見自己的看法。
+??比起「他變好了」，更準的說法？|她的看法變了|他換了工作|作者改主意|0|她得到新證據。
+???角色轉變要可信，最需要？|一步步的證據|很長的獨白|巧合|0|讀者能跟上。
+=可以吵的論點|Arguable Claims
+“Austen uses irony.” 沒人會反對，所以不是論點。加上「怎麼」和「所以呢」：“By trapping readers inside Elizabeth’s view, Austen makes us practise the very prejudice we came to judge.” 這就有人可以不同意。
+檢查三題：有人會反對嗎？文本撐得住嗎？知道之後會怎樣？
+複雜的論點常有「雖然……但是」：雖然小說以婚禮結束，它真正獎勵的是改變想法的能力。
+e:If nobody could disagree, it is a fact, not a claim. Add how and so what.
+*論點|thesis
+*可爭論|arguable
+*意義|significance
+!把 “The book is about marriage.” 改成可以吵的論點。
+?哪個是論點？|小說獎勵的不是愛情而是改變想法|小說出版於 1813 年|書裡有五個姊妹|0|其他是事實。
+?「所以呢」要問的是？|意義|頁數|作者生日|0|知道之後怎樣。
+??“Although…” 開頭的好處？|承認另一面再推進|句子更長|不用證據|0|顯出複雜。
+???論點太大（人類為什麼相愛），最好的修法？|縮到一個文本、一個手法|加更多形容詞|加長|0|撐得住才行。
+=王爾德的喜劇機器|Wilde’s Comedy Machine
+《不可兒戲》裡兩個男人都假裝叫 Ernest，因為兩個女孩都說只能愛叫 Ernest 的人。earnest 是認真，全劇沒有一個人認真。
+王爾德的笑話常把順序倒過來：該嚴肅的輕輕說，該輕的說得很嚴肅。“The truth is rarely pure and never simple.” 聽起來像格言，拆了格言的台。
+喜劇是機器：先給一個謊，謊需要另一個謊，兩個謊住進同一間房子，門一開，砰。越合邏輯，越好笑。
+e:Wilde treats the trivial gravely and the grave lightly. One lie needs another until they share a room.
+*格言|epigram
+*雙關|pun
+*鬧劇|farce
+!寫一句把正經事倒過來說的格言。
+?earnest 的意思？|認真|有錢|年輕|0|和名字同音。
+?“rarely pure and never simple” 說的是？|真相|愛情|茶|0|拆掉常見說法。
+??喜劇的謊越來越多，效果來自？|合理地越來越荒謬|隨機|悲傷|0|一步接一步。
+???王爾德嘲笑的主要是？|上流社會的表面功夫|貧窮|外國人|0|名字比人重要。
+=喜劇在說什麼真話|What Comedy Tells the Truth About
+Lady Bracknell 面試女婿，問完收入問爸媽。他說失去雙親，她回：“To lose one parent, Mr. Worthing, may be regarded as a misfortune; to lose both looks like carelessness.” 把不幸說成不小心，露出她只在乎體面。
+喜劇能說正經話不敢說的事，因為大家先笑了。但它也有危險：笑的對象是誰？往上笑，權力會不舒服；往下笑，只是欺負。
+讀喜劇要多問一句：如果拿掉笑聲，這裡在痛什麼？
+e:Ask who is being laughed at, and what would hurt if the laughter stopped.
+*社會諷刺|social satire
+*往上笑|punching up
+!找一段你喜歡的喜劇，拿掉笑聲寫出它在說什麼。
+?Lady Bracknell 在乎的是？|體面|愛情|真相|0|問收入和家世。
+?“carelessness” 好笑因為？|把不幸說成粗心|他真的粗心|押韻|0|錯放的詞。
+??「往上笑」是指？|嘲笑有權力的人|站高一點|大聲笑|0|對象是誰。
+???喜劇結尾一切圓滿，諷刺可能藏在？|問題其實沒解決|燈光|服裝|0|制度還在。
+##寫自己與讀別人|Writing the self, reading others
+=申請文：小題大作|The Application Essay
+招生的人一天看幾十篇，記得的不是獎，是一個畫面。選小的：不寫「我熱愛藝術」，寫你為了一隻耳朵改了九次，第十次決定讓它破一角。
+架構很簡單：一個場景、你當時怎麼想、哪裡改了、現在你怎麼做事。大約五百字，只夠一個時刻。
+不必拿傷口去換分數。難過的事要不要寫，你決定；寫了也要停在你能掌控的地方。旅伴是讀者，不是評審。
+e:Pick something small and show how you think. You never owe anyone your pain.
+*場景|scene
+*反思|reflection
+*開場|hook
+!列五個不到十分鐘的時刻，圈一個最想寫的。
+?最適合的題目？|一個小而具體的時刻|整個人生|獎狀清單|0|五百字只夠一個。
+?“Show, don’t tell” 的意思？|讓讀者看到畫面|少寫字|用圖片|0|場景代替宣稱。
+??哪個開頭較好？|The ninth ear was worse than the eighth.|I have always loved art.|Webster defines art as…|0|直接進場景。
+???反思的部分要回答？|這件事改變了我怎麼做事|我多厲害|別人多壞|0|想法的移動。
+=刪掉三分之一|Cutting by a Third
+初稿常常前兩段在暖身。試著從第三段開始，看有沒有更好。刪掉 very、really、I think、in order to；把 make a decision 換成 decide。
+唸出聲。舌頭打結的地方，讀者也會打結。
+請別人讀，只問兩題：你覺得我是怎樣的人？你在哪裡想停下來？不要問「好不好」，那得不到有用的答案。
+e:Start later, cut fillers, read aloud. Ask readers where they wanted to stop.
+*贅字|filler
+*名詞化|nominalization
+*朗讀|reading aloud
+!拿一段舊文字刪掉三分之一，意思不變。
+?make a decision 改成？|decide|do a decision|decisioning|0|動詞更直接。
+?請人看稿最有用的問題？|你在哪裡想停下來|好不好|幾分|0|具體。
+??“due to the fact that” 可以換成？|because|despite|therefore|0|六個字變一個。
+???刪完覺得太短，先檢查？|有沒有少了具體細節|字數不夠就灌水|加形容詞|0|補畫面，不補贅字。
+=道格拉斯學會讀書|Douglass Learns to Read
+Frederick Douglass 生來是奴隸。女主人開始教他字母，男主人制止，說學會讀書的奴隸就不能用了。道格拉斯寫，從那一刻起他明白了：“the pathway from slavery to freedom.”
+敵人的恐懼成了地圖。他用麵包跟街上的白人小孩換單字，看船塢木材上的字母學寫字。
+讀書也讓他痛苦：看得懂，就看得見自己的處境。他沒有把知識寫成只有光明的東西，所以我們相信他。
+e:His master’s fear told Douglass what reading was worth. Knowledge opened the door and also the wound.
+*自傳|autobiography
+*奴隸敘事|slave narrative
+*識字|literacy
+!寫一件「別人不准」反而讓你更想學的事。
+?男主人反對的理由？|學會讀書就不受控制|太貴|太慢|0|知識是力量。
+?他怎麼繼續學？|用麵包和小孩換|去大學|請家教|0|就地想辦法。
+??承認讀書帶來痛苦，效果是？|讓敘述更可信|勸人別讀|離題|0|不簡化。
+???這段主要反駁了哪種說法？|奴隸滿足於現狀|讀書很無聊|麵包很貴|0|自傳本身就是證據。
+=修辭：他怎麼說服北方讀者|Persuading Northern Readers
+他知道讀者會懷疑。所以他給日期、地名、人名，語氣冷靜；最殘忍的地方反而寫得平。平靜讓讀者自己生氣。
+他也用對比：主人週日讀經，週一打人。不必罵虛偽，兩個畫面放一起就夠了。
+三種說服：信譽（我在場）、邏輯（這制度連主人也弄壞了）、情感（讓你站在門邊看）。分析修辭要說「哪個選擇、對誰、產生什麼作用」，不是列名詞。
+e:Calm detail lets the reader supply the anger. Name the choice, the audience and the effect.
+*信譽|ethos
+*邏輯|logos
+*情感|pathos
+!用「選擇—對象—作用」寫一句分析。
+?給出確切地名主要建立？|信譽|押韻|懸疑|0|可以查證。
+?並排「讀經」和「打人」是？|對比|比喻|倒敘|0|讓讀者自己下結論。
+??好的修辭分析最需要？|解釋作用|列出最多術語|稱讚作者|0|名詞不是分析。
+???語氣很平靜地寫殘忍的事，風險與好處？|可能顯得冷，但更可信|沒有風險|一定失敗|0|選擇都有代價。
+=證據的三明治|The Evidence Sandwich
+引文不能自己站著。上面一片：介紹誰在什麼情況說；中間：短短的原文；下面一片：說明哪個字做了什麼，接回論點。
+下面那片要最厚。常見錯誤是引完就換段，或把引文翻譯一次當分析。
+引文塞進自己的句子：Austen calls the claim “universally acknowledged,” a phrase that borrows the voice of law to describe gossip. 讀起來一口氣，文法也要對得上。
+e:Introduce, quote briefly, then explain at length. The bottom slice should be the thickest.
+*引導|signal phrase
+*引用|quotation
+*分析|analysis
+!選一句原文，做一份三明治。
+?哪一部分應該最長？|解釋|引文|介紹|0|分析才是你的。
+?引文之後立刻換段，少了？|分析|標題|作者|0|讀者不知道為什麼引。
+??把引文換句話說一次算分析嗎？|不算|算|看長度|0|要說它怎麼運作。
+???引文四行以上通常應？|獨立成段或縮短|放大字|翻成中文|0|短的比較有力。
+=期中：讀題與分配時間|Midterm: Reading the Prompt
+考題常有兩個動詞：analyze how… and explain why…。漏掉一個，等於少一半。先把動詞圈起來，再把題目改成一個問句。
+四十分鐘的分法：八分鐘計畫、二十七分鐘寫、五分鐘改。計畫只要一句論點、三個證據、一個「雖然」。
+時間不夠時，寧可寫完兩段好的，再用一句話收尾，也不要第三段寫到一半。
+e:Circle the verbs, turn the prompt into a question, and leave five minutes to reread.
+*題目|prompt
+*計畫|outline
+*時間分配|pacing
+!找一題考古題，只做八分鐘計畫。
+?analyze 要做的是？|拆開看怎麼運作|摘要劇情|背定義|0|怎麼和為什麼。
+?40 分鐘裡計畫約？|8 分鐘|1 分鐘|20 分鐘|0|想清楚寫比較快。
+??最後五分鐘最值得改？|論點和主題句、明顯錯字|換一個新論點|字體|0|小修大效果。
+???題目給的引文看不懂一個字，應該？|用上下文猜並避開它|放棄|亂寫定義|0|分數在論點。
+&“Read the opening sentence of Pride and Prejudice. Analyze how Austen creates irony and why it matters.” 用英文寫一段 120 字左右。|Austen opens with the voice of a judge: a truth is “universally acknowledged.” The legal phrasing leads us to expect a principle, yet the sentence drops to something as domestic as “a wife.” The gap makes us smile, and then think, because the claim is backwards. It is not rich single men who are desperate, but families whose daughters cannot inherit. By stating a social fear as a universal law, Austen shows how a community can dress its anxieties as truth. The irony matters because it trains us for the whole novel: from the first line, we are warned to listen for what confident voices leave out.|論點明確;引用短而準;解釋落差怎麼產生;說出意義
+##島、時間與研究|Islands, time and research
+=《暴風雨》：從船難開始|The Tempest: Beginning with a Wreck
+Prospero 被弟弟奪走爵位，帶著女兒和書漂到島上。十二年後仇人的船經過，他用魔法掀起風暴，把所有人沖上岸，卻沒有讓任何人受傷。
+第一幕就看得到權力換手：船上水手長對貴族喊 “What cares these roarers for the name of king?” 海浪不認得國王。
+Prospero 像導演：他安排誰遇見誰、什麼時候睡著。讀的時候問：他在主持正義，還是在控制？
+e:Waves do not care for kings. Prospero stages the island like a director; is that justice or control?
+*篡位|usurpation
+*開場|exposition
+*戲中戲|metatheatre
+!畫一張島的地圖，標出誰在哪裡。
+?Prospero 的力量來自？|書與魔法|軍隊|錢|0|他帶著書上島。
+?水手長那句話的意思？|大自然不管身分|國王很吵|海很美|0|權力的極限。
+??風暴裡沒有人受傷，暗示？|他有別的目的|魔法失敗|船很堅固|0|不是單純復仇。
+???把 Prospero 比作導演，提醒讀者？|劇場本身也是控制的藝術|他很有錢|戲快結束|0|後設。
+=Caliban 的那句話|Caliban’s Line
+Caliban 說：“This island’s mine, by Sycorax my mother, / Which thou tak’st from me.” 又說：“You taught me language, and my profit on’t / Is, I know how to curse.”
+Prospero 說他曾善待 Caliban，直到他試圖傷害 Miranda。劇本沒有替我們選邊，兩件事都放在桌上。
+可是全劇最美的一段詩也是 Caliban 說的：“Be not afeard; the isle is full of noises, / Sounds and sweet airs, that give delight and hurt not.” 一個被叫怪物的人，聽得懂這座島。二十世紀以後，很多殖民地作家從他的角度重寫這齣戲。
+e:The play gives its loveliest lines to the one called a monster. Later writers retold it from his side.
+*殖民|colonial
+*重寫|rewriting
+*怪物|the monstrous
+!用 Caliban 的口氣寫四句，介紹島上的一個聲音。
+?Caliban 認為島屬於他，因為？|繼承自母親|他買的|Prospero 給的|0|by Sycorax my mother。
+?他說學會語言的好處是？|會罵人|會寫詩|會當國王|0|苦澀的反諷。
+??把最美的詩給 Caliban，效果？|動搖「怪物」這個說法|證明他說謊|搞笑|0|讀者重新看他。
+???公平的讀法應該？|兩人的主張和行為都談|只談 Prospero|只談 Caliban|0|劇本刻意複雜。
+=放下魔杖|Giving Up the Staff
+仇人都在手裡，精靈 Ariel 說：如果你看見他們的樣子，會心軟的，“Mine would, sir, were I human.” 一個不是人的角色，提醒他當人。
+Prospero 說：“The rarer action is / In virtue than in vengeance.” 他選擇原諒，折斷魔杖、把書沉進海裡，放 Ariel 自由。
+但原諒不等於沒事：弟弟到最後幾乎沒說話，沒有道歉。莎士比亞讓我們看見，放下是放下的人做的事，不保證對方會變好。你也可以放下，同時離得遠遠的。
+e:Forgiveness is Prospero’s act, not his brother’s. Letting go does not require staying close.
+*復仇|vengeance
+*寬恕|forgiveness
+*和解|reconciliation
+!寫出「原諒」和「和好」的差別，各一句。
+?提醒 Prospero 心軟的是？|Ariel|Miranda|弟弟|0|不是人的精靈。
+?他最後放棄了？|魔法|女兒|名字|0|折杖、沉書。
+??弟弟沒有道歉，代表？|原諒不靠對方配合|演員忘詞|原諒失敗|0|單方面也能發生。
+???折斷魔杖也可以讀成？|創作者放下對作品的控制|他生病了|船沉了|0|常見的後設讀法。
+=標點會改變意思|Punctuation Changes Meaning
+分號連起兩個完整、相關的句子：She painted all night; the cat supervised. 冒號打開門，後面是你承諾要給的東西。破折號突然轉彎，或把一句話抬起來。
+括號把聲音壓低，像靠近耳朵說。逗號放錯，意思就變：“Let’s eat, Grandma” 少一個逗號，奶奶就危險了。
+限定子句不用逗號：Artists who rest draw longer（只有會休息的那些）。加了逗號就變成所有藝術家都這樣。
+e:Semicolons join equals, colons deliver, dashes turn. A comma can change who the sentence is about.
+*分號|semicolon
+*冒號|colon
+*非限定子句|non-restrictive clause
+!用冒號、分號、破折號各寫一句介紹自己。
+?分號兩邊應該是？|兩個完整句子|兩個字|問句和答案|0|地位相等。
+?哪個正確？|I need three things: tea, light, quiet.|I need: tea, light, quiet.|I need three things; tea light quiet.|0|冒號前要完整。
+??“My brother, who lives here, …” 表示？|補充說明|有好幾個兄弟在比較|錯誤|0|非限定。
+???把破折號全換成括號，語氣會？|變小聲|變強|不變|0|壓低。
+=《時間機器》：把現在拉長|The Time Machine
+威爾斯 1895 年讓一個人飛到西元 802,701 年。地上住著漂亮、柔弱、什麼都不會的 Eloi；地下住著 Morlocks，操作機器，晚上才上來。
+旅人一開始以為是烏托邦，後來才猜到：有錢人住上面、工人住下面，分久了，變成兩種生物。他一路猜一路改，讀者看到推理怎麼被新證據打掉。
+科幻的方法是「把現在拉長」：挑一件今天的事，問如果它一直這樣下去呢？
+e:Science fiction stretches the present until it shows. The Traveller keeps revising his theory, and so should we.
+*推想小說|speculative fiction
+*反烏托邦|dystopia
+*外推|extrapolation
+!挑一件今天的小事，拉長到一百年後，寫五句。
+?Eloi 和 Morlocks 影射？|階級|兩個國家|動物|0|上面和下面。
+?旅人的推論為什麼一直改？|出現新證據|他健忘|機器壞了|0|假說被修正。
+??科幻「把現在拉長」是說？|誇大現有的趨勢|預言準確|寫很長|0|談的是今天。
+???小說讓敘述者轉述旅人的故事，作用？|讓讀者自己判斷可不可信|省字數|押韻|0|框架敘事。
+=寫一個可信的未來|Building a Believable Future
+可信的世界只改一條規則，然後老實算下去。如果每個人都能借別人的一小時記憶，誰會賣？誰會偷？考試還考什麼？
+不要一開始上歷史課。讓角色用那個東西，像用門把一樣自然，讀者自己拼。這叫沉浸式說明。
+威爾斯最後留下兩朵白花，是未來的女孩放進旅人口袋的。大想法很快忘，小東西會留著。
+e:Change one rule and follow it honestly. Leave the reader something small to hold.
+*世界觀|worldbuilding
+*沉浸式說明|incluing
+*細節|concrete detail
+!寫一段日常場景，藏一條改變過的規則。
+?可信的世界要？|規則改得少但算得遠|規則越多越好|沒有規則|0|一致。
+?哪個是好的說明？|She paid with an hour she didn’t like much.|In 2090, memories were sold as follows…|Memory selling is bad.|0|從使用中看見。
+??故事結尾的兩朵花，作用是？|讓抽象想法有重量|證明很有錢|轉換場景|0|物件承載情感。
+???只改科技卻不改人的習慣，問題是？|世界不像真的會運作|太短|沒有對白|0|後果沒算。
+=研究問題要夠窄|A Narrow Research Question
+“Social media and teenagers” 是一片海。縮小三次：哪個平台？哪種行為？哪群人、什麼時候？“How do sleep hours change when students keep phones outside the bedroom?” 才找得到答案。
+好的問題不能用是或否回答，不能一查就有，而且你真的想知道。
+先隨便讀半小時，記下別人用的關鍵字，再去查資料庫。Google Scholar、圖書館、開放取用的期刊都可以從摘要看起。
+e:Narrow three times. A good question can’t be answered with yes, or in one search.
+*研究問題|research question
+*關鍵字|keyword
+*摘要|abstract
+!把「貓」縮成一個可以研究的問題。
+?哪個問題最好？|How do street cats use alleys in winter?|What is a cat?|Are cats good?|0|具體、不能一查就有。
+?先讀摘要的好處？|快速判斷有沒有用|引用更長|不用讀全文|0|有用再讀。
+??查不到資料，先做什麼？|換關鍵字或稍微放寬|放棄題目|自己編|0|搜尋也是技巧。
+???研究到一半答案和你想的相反，應該？|修改論點|藏起證據|換字型|0|誠實。
+=判斷來源|Judging Sources
+問五件事：誰寫的？憑什麼？什麼時候？給誰看？別人怎麼評？同儕審查的論文比部落格可靠，但也會錯；維基百科適合開始，不適合引用，它的參考資料才是寶。
+一手資料是當時留下的（日記、數據、作品），二手是後人的分析。兩種都要。
+筆記把三種東西分開寫：原文（加引號和頁數）、換句話說、自己的想法。很多抄襲不是故意，是筆記混在一起。
+e:Keep quotations, paraphrases and your own thoughts in separate places. Most accidental plagiarism begins in the notes.
+*同儕審查|peer review
+*一手資料|primary source
+*抄襲|plagiarism
+!用五個問題檢查一個網站。
+?維基百科最好的用法？|找方向和參考資料|直接引用|完全不看|0|起點。
+?日記屬於？|一手資料|二手資料|不是資料|0|當時留下。
+??換句話說還需要註明出處嗎？|需要|不需要|看長度|0|想法是別人的。
+???兩個可信來源互相矛盾，最好？|寫出分歧並說明為什麼|選喜歡的|都刪掉|0|這就是研究的對話。
+=加入一場對話|Joining a Conversation
+研究論文不是把五個人的話排隊。想像他們坐在一張桌子：誰同意誰？誰漏了什麼？你坐下來，說哪一句？
+常用句：While Chen argues that…, Ruiz points out…. What both overlook is…. This matters because….
+每個來源都該有工作：給背景、給證據、給反對意見、給理論。沒工作的，請他回家。
+e:Seat your sources at one table, let them disagree, then speak. Every source needs a job.
+*綜合|synthesis
+*學術對話|scholarly conversation
+*研究缺口|gap
+!寫兩句，讓兩個來源互相回應。
+?「綜合」是指？|讓來源之間產生關係|把摘要排在一起|只用一個來源|0|對話。
+?“What both overlook is…” 用來？|引出自己的貢獻|結束文章|道歉|0|缺口。
+??一段裡三個引文卻沒有你的句子，問題是？|聽不到你的聲音|太短|格式|0|你是主持人。
+???加入反對意見的來源會？|讓論點更可信|讓論點變弱|離題|0|正面回應。
+=引用格式與誠實|Citation and Honesty
+MLA 在內文寫（Austen 23），最後有 Works Cited；APA 寫（Austen, 1813），重視年份。選一種，用到底。格式是為了讓別人找得到，不是為了折磨你。
+哪些要引？別人的話、想法、數據、圖。常識不用，例如水在 100°C 沸騰。
+用 AI 或翻譯工具，照老師的規定寫清楚用在哪裡。AI 會編出不存在的書，所以每一個來源都要自己打開看過。
+e:Citations are directions for the next reader. Open every source yourself; tools invent books that do not exist.
+*參考書目|works cited
+*常識|common knowledge
+*學術誠信|academic integrity
+!為你手邊一本書寫一條 MLA 書目。
+?不需要引用的是？|水在 100°C 沸騰|一份調查的數字|別人的理論|0|常識。
+?APA 內文特別重視？|年份|頁數顏色|譯者|0|作者和年份。
+??AI 給了一筆書目，下一步？|自己查證它存在|直接貼|改書名|0|可能是編的。
+???引用格式最根本的目的？|讓讀者能追到來源|顯得專業|增加字數|0|可查證。
+##最後的練習|Final practice
+=濟慈的秋天|Keats’s Autumn
+“Season of mists and mellow fruitfulness, / Close bosom-friend of the maturing sun”。M 和 S 的聲音又軟又滿，嘴巴像含著水果。
+三段的時間往前走：第一段成熟，第二段收割後打瞌睡，第三段收完，只剩聲音：蚊蚋、小羊、蟋蟀、知更鳥，最後 “gathering swallows twitter in the skies”，燕子要走了。
+詩裡沒說「我很難過」。他問 “Where are the songs of Spring?”，接著說別想它們，你也有你的音樂。悲傷和滿足放在同一個句子，誰也沒贏。
+e:The poem moves from ripeness to stubble to song. Autumn has its own music and need not be spring.
+*頌|ode
+*頭韻|alliteration
+*意象|imagery
+!列出今天聽到的五種聲音，排成一段。
+?第三段主要是？|聲音|顏色|味道|0|收割後剩下的。
+?燕子聚集暗示？|冬天要來|春天來了|下雨|0|準備離開。
+??詩怎麼處理失去？|承認它，同時珍惜現在|否認|指責春天|0|兩種情緒並存。
+???用 mellow、mists 這類音，作用？|讓聲音本身感覺飽滿|難唸|押尾韻|0|聲音配合意思。
+=十四行詩|The Sonnet
+十四行、抑揚五步格。莎士比亞式是三個四行加兩行，韻腳 ABAB CDCD EFEF GG；義大利式是八行加六行，中間有一個轉折，叫 volta。
+“Shall I compare thee to a summer’s day?” 問完就開始挑夏天的毛病：太短、太熱、有雲。最後兩行才說：“So long lives this, and this gives life to thee.” 讓人不老的不是美，是這首詩。
+形式像魚缸，限制讓東西看得清楚。先寫好最後兩行，再往回鋪，會容易一點。
+e:Fourteen lines and one turn. Shakespeare promises that the poem, not the beauty, will last.
+*十四行詩|sonnet
+*轉折|volta
+*對句|couplet
+!寫一組押韻的兩行結尾。
+?莎士比亞式的結尾是？|兩行對句|六行|一行|0|GG。
+?volta 是？|轉折|韻腳|題目|0|想法改變方向。
+??詩人說讓對方不朽的是？|這首詩|夏天|愛情|0|this gives life to thee。
+???嚴格的形式對寫的人有什麼好處？|限制逼出意想不到的字|比較快|不用想|0|像設計的規格。
+=三分鐘口說|Three Minutes Aloud
+口說比書面短句多，重複也多，因為聽的人不能翻回去。開頭先說結論，中間三點，每點一個例子，最後回到開頭。
+卡片只寫關鍵詞，不寫整句。說太快時，在標點停一拍；停一下你覺得很久，聽的人剛好。
+緊張是身體在幫你準備。先練前兩句練到不用想，後面就會跟上。說錯了就說 “Let me put that another way.”，沒有人會記得。
+e:Say the point first and repeat it. Learn the first two sentences by heart; the rest will follow.
+*路標語|signposting
+*停頓|pause
+*重述|restatement
+!錄下 60 秒介紹你最喜歡的一句詩。
+?口說為什麼要多重複？|聽的人不能翻回去|時間太多|比較高級|0|幫忙記。
+?卡片上最好寫？|關鍵詞|完整講稿|空白|0|眼睛才會抬起來。
+??哪個是路標語？|That brings me to my second point.|Um, yes.|The end of the world.|0|告訴聽眾在哪裡。
+???忘詞時最好？|用另一種說法重說上一點|道歉三次|離場|0|爭取時間又有內容。
+=編輯自己的三遍|Three Editing Passes
+第一遍只看結構：把每段第一句抄成一列，讀起來像不像一篇小文章？順序不對，就先搬家，還不用修字。
+第二遍看句子：主詞和動詞離太遠的拉近，被動改主動，除非你故意不說是誰做的。
+第三遍看小錯：自己最常犯的列成清單，例如 a/the、單複數、時態。從最後一句往前讀，眼睛才不會自動補字。
+e:Fix structure first, sentences second, slips last. Proofread backwards so your eyes stop guessing.
+*結構修改|developmental edit
+*校對|proofreading
+*逆向大綱|reverse outline
+!做一份你自己的「常犯五錯」清單。
+?應該最先改？|結構|錯字|字型|0|不然修好的句子會被刪。
+?從最後一句往前讀是為了？|抓小錯|改論點|加快|0|切斷上下文。
+??什麼時候被動語態合適？|做的人不重要或未知|永遠不行|想拉長|0|選擇，不是錯誤。
+???逆向大綱發現兩段說同一件事，應該？|合併或讓其中一段推進|都留著|換標題|0|每段要有工作。
+=讀沒看過的詩|The Unseen Poem
+考試給一首沒讀過的詩，照五步：讀兩遍不寫字；說出誰在說、對誰、發生什麼；找轉折；挑三個最奇怪的字；問形式怎麼幫忙。
+不懂每一句沒關係。寫 “perhaps”“suggests” 不是心虛，是準確。
+答案的骨架：這首詩從 A 走到 B，靠 C 和 D。然後每段處理一個。
+e:Say who speaks, to whom, and where it turns. “Suggests” is accurate, not timid.
+*說話者|speaker
+*語氣轉變|shift in tone
+*暗示|suggest
+!隨機翻一首詩，照五步寫半頁。
+?第一步是？|讀兩遍先不寫|找押韻|查作者|0|先聽。
+?「說話者」等於詩人嗎？|不一定|一定|從不|0|是一個角色。
+??最值得寫的字通常是？|最出乎意料的|最長的|第一個|0|選擇最明顯。
+???只寫「這裡用了隱喻」為什麼不夠？|沒說它做了什麼|術語錯|太短|0|作用才是分析。
+=總複習：你的作者聲明|Review: Your Author’s Note
+把這學期的東西攤開：兩篇論文、一篇申請文、一篇研究。寫一頁給未來的自己：我最好的一句是哪一句？為什麼？我還常卡在哪裡？
+複習不是重讀全部。每本書準備三樣：一個論點、兩句背得起來的短引文、一個「可是」。這樣任何題目都能轉過去。
+最後記得，寫作是把想法放到別人能拿起來的地方。你已經做了十六週。
+e:For each book carry one claim, two short quotations and one “however”. That is enough for almost any prompt.
+*作品集|portfolio
+*後設認知|metacognition
+!選一句自己寫過最好的英文句子，抄下來貼著。
+?每本書準備什麼最實用？|論點、短引文、反面|整章摘要|作者年表|0|可以轉用。
+?申請文和論文共同需要？|具體證據|很多形容詞|外國名字|0|畫面或引文。
+??比較兩部作品時，段落最好？|用同一個問題輪流比較|前半 A 後半 B 不相關|只寫一部|0|對話。
+???一篇文章「有聲音但沒論點」，先補？|想證明什麼|更多笑話|更長的句子|0|聲音要有方向。
+&比較《傲慢與偏見》和《暴風雨》裡「改變看法」的時刻。用英文寫 130 字左右。|Both Elizabeth Bennet and Prospero are changed not by force but by a second look. Elizabeth rereads Darcy’s letter until her certainty gives way: “Till this moment, I never knew myself.” Prospero, with his enemies in his power, is moved when Ariel, a spirit, says that his own heart would soften “were I human.” In each case a voice from outside interrupts the character’s chosen story. The difference lies in what follows. Elizabeth’s insight leads her toward another person, while Prospero’s leads him to give up control, breaking the staff that made the story his. Austen suggests that seeing truly makes love possible; Shakespeare suggests that it may also mean letting go.|兩部作品都有證據;比較點清楚;有相同也有不同;引文簡短正確

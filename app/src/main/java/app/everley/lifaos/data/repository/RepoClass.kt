@@ -31,13 +31,13 @@ object Syllabus {
      * 課文還沒寫到的週次先複習，課綱上看得到那一週的主題。
      */
     fun of(d: LocalDate, load: Int): List<Cell> {
-        val t = Campus.term(d); val key = "${t.from}-$load-${Campus.elective}"; memo?.takeIf { it.first == key }?.let { return it.second }
+        val t = Campus.term(d); val key = "${t.from}-$load-${Campus.picks}"; memo?.takeIf { it.first == key }?.let { return it.second }
         val raw = ArrayList<Pair<LocalDate, Period>>(); var x = t.from; while (x <= t.to) { Campus.day(x, load).filter { !it.course.startsWith("exam-") }.forEach { raw += x to it }; x = x.plusDays(1) }
         val total = raw.groupingBy { it.second.course }.eachCount(); val seen = HashMap<String, Int>(); val last = HashMap<String, Int>(); val wk = Campus.weeks(t); val inWeek = HashMap<String, Int>()
         return raw.map { (day, p) ->
             val c = Academy.course(p.course)
             if (School.hs(p.course) && c != null && c.lessons.isNotEmpty()) {
-                val w = wk.indexOfLast { it <= day }.coerceAtLeast(0); val j = inWeek["$w-${p.course}"] ?: 0; inWeek["$w-${p.course}"] = j + 1; val core = p.course in School.CORE; val i = if (core) w * 2 + minOf(j, 1) else w; val topic = School.extra(p.course).weeks.getOrNull(w)
+                val w = Campus.step(t, wk.indexOfLast { it <= day }.coerceAtLeast(0) + 1) - 1; val j = inWeek["$w-${p.course}"] ?: 0; inWeek["$w-${p.course}"] = j + 1; val core = p.course in School.CORES; val i = if (core) w * 2 + minOf(j, 1) else w; val topic = School.extra(p.course).weeks.getOrNull(w)
                 return@map if (i < c.lessons.size) Cell(day, p.slot, p.course, c.lessons[i], if (core) j < 2 else j == 0, topic) else Cell(day, p.slot, p.course, c.lessons[i % c.lessons.size], false, topic)
             }
             val k = seen[p.course] ?: 0; seen[p.course] = k + 1; val n = total.getValue(p.course); val i = if (c == null || c.lessons.isEmpty()) -1 else if (n <= c.lessons.size) k else (k.toLong() * c.lessons.size / n).toInt().coerceAtMost(c.lessons.size - 1)

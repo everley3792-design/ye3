@@ -33,7 +33,7 @@ import app.everley.lifaos.util.TimeUtil
 internal fun OralPage(vm: LifaViewModel, course: String, onBack: () -> Unit) {
     val c = Academy.course(course); if (c == null) { LaunchedEffect(course) { onBack() }; return }
     val p = LifaTheme.colors; val d = TimeUtil.today(); val term = Campus.school(d); val key = "or_${c.id}_${term.from}"; val old = vm.recs("ac_oral").firstOrNull { it.id == key }; val host = School.teacher(c.id); val color = hexColor(c.color)
-    val en = c.id in setOf("eng11", "compmyth", "wonder", "cwrite", "filmst") || Lang.campus
+    val en = c.id in setOf("eng11", "eng12", "compmyth", "wonder", "cwrite", "filmst") || Lang.campus
     // 題目從這學期的課來，抽三題選一題
     val done = Ac.done(vm.recs(Ac.LESSON)); val asks = remember(c.id, term.from) { val l = c.lessons.map { x -> if (en) "Explain “${x.en}” to someone who has never taken this class. Give one example." else "把「${x.zh}」講給沒修過這門課的人聽，舉一個例子。" }; l.shuffled(kotlin.random.Random(key.hashCode())).take(3) }
     var pick by rememberSaveable(key) { mutableStateOf(old?.title.orEmpty()) }; var note by rememberDraft("oral:$key", old?.body.orEmpty()); var voice by rememberSaveable(key) { mutableStateOf(old?.d("voice").orEmpty()) }; var sec by rememberSaveable(key) { mutableIntStateOf(old?.d("sec")?.toIntOrNull() ?: 0) }; var tick by rememberSaveable(key) { mutableStateOf(old?.d("tick").orEmpty()) }
@@ -60,7 +60,7 @@ internal fun OralPage(vm: LifaViewModel, course: String, onBack: () -> Unit) {
 /** 註冊組：退選、停修、申請晚一點再完成。每一個都能反悔，也不用寫理由。 */
 @Composable
 internal fun Registrar(vm: LifaViewModel, me: RecordEntity, c: Academy.Course) {
-    val p = LifaTheme.colors; val d = TimeUtil.today(); val term = Campus.school(d); val out = me.d("wd_${c.id}") == "1"; val inc = me.d("inc_${c.id}"); val wk = Campus.week(d); val early = !term.en.startsWith("Spring") && d < term.from || wk <= 2; var open by rememberSaveable(c.id) { mutableStateOf(false) }
+    val p = LifaTheme.colors; val d = TimeUtil.today(); val term = Campus.school(d); val out = me.d("wd_${c.id}") == "1"; val inc = me.d("inc_${c.id}"); val wk = Campus.week(d); val early = d < term.from || wk <= 2; var open by rememberSaveable(c.id) { mutableStateOf(false) }
     fun put(vararg kv: Pair<String, String>) = vm.exec { val r = database.recordDao().getById(Ac.ME) ?: me; save(r.with(*kv)); Ac.sync(r) }
     LifaCard(accent = if (out || inc.isNotBlank()) p.ice else null) {
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }, verticalAlignment = Alignment.CenterVertically) { LifaIcon("folder", null, size = 30.dp); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(cz("註冊組", "Registrar"), style = MaterialTheme.typography.titleMedium, color = p.ink); Hint(when { out -> cz("這一科停修了，不算進成績", "Withdrawn; not in your GPA"); inc.isNotBlank() -> cz("可以慢慢補到 ${inc.drop(5).replace("-", "/")}", "Incomplete until ${inc.drop(5).replace("-", "/")}"); else -> cz("退選、停修、晚一點完成", "Drop, withdraw, incomplete") }) }; LifaIcon(if (open) "down" else "chev", null, size = 16.dp, tint = p.ink3) }

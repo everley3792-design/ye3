@@ -52,7 +52,7 @@ internal fun HallPage(vm: LifaViewModel, me: RecordEntity, open: (String) -> Uni
     val less = vm.recs(Ac.LESSON).count { it.state == "done" && inWeek(it.at) }; val work = vm.recs(Ac.WORK).count { inWeek(it.at) }; val club = vm.recs(Ac.CLUB).count { inWeek(it.at) }; val came = vm.recs(Ac.ATTEND).count { it.state == "done" && inWeek(it.at) }
     var soon by remember(d) { mutableStateOf<List<CalendarEventEntity>>(emptyList()) }; LaunchedEffect(d) { vm.exec { soon = timeline(d, d.plusDays(10)).filter { e -> listOf("campus_", "tw_", "isle_").any { e.id.startsWith(Agenda.TAG + it) } || (e.id.startsWith(Agenda.TAG + "hw_") && e.date <= d.plusDays(3).toString()) }.distinctBy { it.title }.take(6) } }
     if (quiz) HouseQuiz({ quiz = false }) { h -> vm.save(me.with("house" to h.id).copy(updatedAt = TimeUtil.nowIso())); SoundFx.play(Cue.FANFARE) }
-    if (paper > 0) SchoolDaily.papers.firstOrNull { it.n == paper }?.let { x -> PaperSheet(x) { paper = 0 } }
+    if (paper > 0) SchoolDaily.papers(d).firstOrNull { it.n == paper }?.let { x -> PaperSheet(x) { paper = 0 } }
     ScreenList {
         item(key = "h") { BackHead(cs("走廊", "The hallway"), onBack) }
         // 宿舍：這週一起做的事。同學的份會自己亮，你做的課、作業、社團也算一盞
@@ -77,15 +77,15 @@ internal fun HallPage(vm: LifaViewModel, me: RecordEntity, open: (String) -> Uni
         }
         // 校刊
         item(key = "ph") { SectionHeader(cs("鐘樓報", "The Belfry")) }
-        if (w == 0) item(key = "p0") { LifaCard { Text(cs("第一期 1 月 11 日出刊。亞瑟正在找不會漏水的筆。", "Issue one is out on 11 January. Arthur is looking for a pen that doesn't leak."), style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
+        if (w == 0) item(key = "p0") { LifaCard { Text(cs("第一期等開學那週出刊。亞瑟正在找不會漏水的筆。", "Issue one comes out in the first week of class. Arthur is looking for a pen that doesn't leak."), style = MaterialTheme.typography.bodyLarge, color = p.ink) } }
         else {
-            val x = SchoolDaily.papers.first { it.n == w }
+            val x = SchoolDaily.papers(d).first { it.n == w }
             item(key = "p") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.PAGE); paper = w }.padding(18.dp)) { Masthead(x.n); Text(cs(x.zh, x.en), style = MaterialTheme.typography.headlineSmall, color = p.ink, modifier = Modifier.padding(top = 12.dp)); Text(cs(x.text, x.textEn), style = MaterialTheme.typography.bodyLarge, color = p.ink2, modifier = Modifier.padding(top = 6.dp)); Hint(cs("打開這一期", "Open this issue"), Modifier.padding(top = 8.dp)) } }
             if (w > 1) item(key = "old") { Row(Modifier.fillMaxWidth().sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { (w - 1 downTo 1).forEach { n -> NookButton(cs("第 $n 期", "No. $n"), { SoundFx.play(Cue.PAGE); paper = n }, kind = ButtonKind.SOFT, small = true) } } }
         }
         // 導師信
         item(key = "lh") { SectionHeader(cs("導師的信", "From your adviser")) }
-        item(key = "l") { val l = SchoolDaily.letters[(w - 1).coerceIn(0, 15)]; LifaCard(accent = hexColor(School.adviser.color)) {
+        item(key = "l") { val l = SchoolDaily.letters(d)[(w - 1).coerceIn(0, 15)]; LifaCard(accent = hexColor(School.adviser.color)) {
             Row(verticalAlignment = Alignment.CenterVertically) { Face(School.adviser.id, hexColor(School.adviser.color), Modifier.size(48.dp)); Spacer(Modifier.width(12.dp)); Text(cs("給 ${me.title.ifBlank { "Everley" }}", "Dear ${me.title.ifBlank { "Everley" }}"), style = MaterialTheme.typography.titleMedium, color = p.ink) }
             Text(cs(l.first, l.second), style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(top = 10.dp))
             val did = listOfNotNull(if (came > 0) cs("來了 $came 節課", "came to $came classes") else null, if (work > 0) cs("交了 $work 份作業", "handed in $work pieces of work") else null, if (club > 0) cs("去了社團", "went to your club") else null)

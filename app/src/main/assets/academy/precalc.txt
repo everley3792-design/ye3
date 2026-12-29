@@ -1,0 +1,441 @@
+#precalc|預備微積分與統計|Precalculus & Statistics|calc|#5EB9E8|hs|前半學期把函數和三角收尾，後半學期讀資料。最後兩週看一眼微積分在想什麼。|Finish functions and trigonometry, then learn to read data. The last two weeks peek at calculus.
+@1|函數的語言|The language of functions
+@2|多項式的樣子|How polynomials behave
+@3|有理函數與漸近線|Rational functions
+@4|指數、對數與模型|Exponentials, logs, models
+@5|三角方程式|Trigonometric equations
+@6|向量|Vectors
+@7|極座標與參數式|Polar and parametric
+@8|矩陣|Matrices
+@9|圓錐曲線|Conic sections
+@10|描述資料|Describing data
+@11|相關與迴歸|Correlation and regression
+@12|機率與隨機變數|Probability and random variables
+@13|抽樣與信賴區間|Sampling and confidence
+@14|假設檢定|Hypothesis testing
+@15|極限與變化率|Limits and rates of change
+@16|導數的第一眼；總複習|A first look at derivatives; review
+%2|pset|題組 1：多項式|Problem Set 1: Polynomials|① 描述 y=−2x³+… 兩端的走向。② y=(x−1)²(x+3) 在每個根怎麼碰 x 軸？③ 寫一個四次多項式，在 −2 穿過、在 1 碰一下就走，另有一根 4，y 截距 8。|左上右下;1 是切過去再回來，−3 穿過;係數由截距決定為 −1;附草圖
+%4|model|建模：一杯茶變涼|Model: Cooling Tea|每五分鐘量一次熱茶的溫度，量一小時。減去室溫後用指數模型去配，寫出衰減率，預測第 90 分鐘。|有資料表;減掉室溫;公式和預測;寫出模型哪裡不準
+%7|pset|題組 2：向量與極座標|Problem Set 2|① a=(3,4)、b=(−4,3) 的長度、內積、夾角。② 把 (−1,√3) 換成極座標。③ x=2t、y=t² 消去 t。|長 5、5，內積 0，90°;(2,120°);y=x²/4;過程完整
+%10|paper|資料報告：我的工作時間|Data Report: My Working Hours|用自己至少 14 天的工時或睡眠時間，算平均、中位數、標準差，畫一張箱形圖，寫 200 字說明哪個數字最能代表你。|計算正確;圖有標示;說出選中位數或平均的理由;離群值有交代
+%13|paper|調查設計|Designing a Survey|設計一份「大家願意為頭像付多少錢」的小調查：抽誰、怎麼避免偏差、幾題、怎麼問才不引導。不必真的發。|母體與樣本清楚;指出兩個偏差來源;問句中立;樣本數有理由
+%16|project|期末：一條曲線的故事|The Story of One Curve|選一個真實現象（日出時間、追蹤數、存款），用這學期的一種函數描述它，說明斜率代表什麼。|資料有來源;模型選擇有理由;解釋斜率的單位;寫出限制
+##函數與圖形|Functions and graphs
+=用函數說話|Talking in Functions
+函數可以用四種方式說同一件事：一句話、一張表、一個式子、一張圖。看懂一個現象，常常是把它從一種換成另一種。
+平均變化率是兩點連線的斜率：(f(b)−f(a))÷(b−a)。f(x)=x² 從 1 到 3，變化率是 (9−1)÷2=4。
+偶函數左右對稱，f(−x)=f(x)；奇函數轉半圈會重疊，f(−x)=−f(x)。先看對稱，可以少算一半。
+e:A function can be words, a table, a formula or a graph. Average rate of change is the slope between two points.
+*平均變化率|average rate of change
+*偶函數|even function
+*奇函數|odd function
+!把你一天的精神畫成函數，標出上升最快的一段。
+?f(x)=x³ 是？|奇函數|偶函數|都不是|0|(−x)³=−x³。
+?f(x)=x² 從 0 到 4 的平均變化率？|4|16|8|0|16÷4。
+??f(x)=x⁴−3x² 是？|偶函數|奇函數|都不是|0|只有偶次。
+???f 是奇函數且 f(0) 有定義，f(0)=？|0|1|不能確定|0|f(0)=−f(0)。
+=分段與絕對值|Piecewise and Absolute Value
+有些規則會中途換：計程車前 1.25 公里一個價，之後照跳表。這種叫分段函數，每一段要寫清楚管到哪裡，端點算誰的。
+絕對值是到零的距離，所以 |x−3|<2 是「離 3 不到 2」，答案 1<x<5。|x−3|>2 是兩邊外面，x<1 或 x>5。
+圖上 y=|x| 是 V 形。y=a|x−h|+k 的尖點在 (h,k)，a 是負的就倒過來。
+e:Read |x − 3| < 2 as “within 2 of 3”. State which piece owns each endpoint.
+*分段函數|piecewise function
+*絕對值|absolute value
+!寫出你委託報價的分段函數：基本價、加人物、急件。
+?∣x−3∣=5 的解？|8 和 −2|8|2 和 −8|0|往兩邊各走 5。
+?y=∣x+1∣−4 的尖點？|(−1,−4)|(1,−4)|(−1,4)|0|裡面反著看。
+??∣2x−1∣≤7 的解？|−3≤x≤4|x≤4|−4≤x≤3|0|−7≤2x−1≤7。
+???f(x)=x² (x<2)、x+k (x≥2) 要接起來，k=？|2|4|0|0|4=2+k。
+=多項式的兩端|End Behaviour
+很遠的地方只看最高次。次數偶數，兩端同方向；奇數，兩端相反。首項係數負，就上下顛倒。
+重根決定怎麼碰 x 軸：一次根穿過去，二次根碰一下就走，三次根壓平再穿過去。
+n 次多項式最多 n 個實根、n−1 個轉折。畫圖四步：兩端、根、y 截距、補一兩點。
+e:Far away only the leading term matters. A double root touches; a single root crosses.
+*首項係數|leading coefficient
+*重根|repeated root
+*轉折點|turning point
+!畫 y=x(x−2)² 的草圖。
+?y=−x⁴ 兩端？|都向下|都向上|一上一下|0|偶次、負。
+?(x−2)² 在 x=2？|碰一下就走|穿過|沒碰到|0|二次根。
+??五次多項式最多幾個轉折？|4|5|6|0|少一。
+???實係數三次多項式至少有幾個實根？|1|0|3|0|兩端相反必穿過。
+=不等式與最佳化|Inequalities and Optimisation
+解 x²−x−6>0：先找等於零的地方，x=3、−2，把數線切成三段，每段挑一個數試正負，得 x<−2 或 x>3。
+不能隨便兩邊乘 x，因為不知道它是正是負，方向可能會反。
+最佳化是找最高或最低。20 公分的繩圍長方形，長 x、寬 10−x，面積 x(10−x)，頂點在 x=5，正方形最大。
+e:Find the zeros, split the line, test each part. Never multiply by something whose sign you don’t know.
+*不等式|inequality
+*最佳化|optimization
+!用紙剪一個無蓋盒子，剪掉多大的角體積最大？試三種。
+?x²−4<0 的解？|−2<x<2|x<2|x>2 或 x<−2|0|兩根之間。
+?不等式兩邊乘負數要？|反向|不變|平方|0|方向改變。
+??(x−1)/(x+2)≤0 的解？|−2<x≤1|−2≤x≤1|x≤1|0|分母不能為零。
+???周長 40 的長方形最大面積？|100|400|80|0|邊長 10。
+=有理函數|Rational Functions
+有理函數是多項式除以多項式。分母為零的地方，約不掉的變成鉛直漸近線，約得掉的變成一個洞。
+很遠的地方比次數：上面低，趨近 0；一樣，趨近係數比；上面高一次，會有斜漸近線。
+y=(2x+1)/(x−3)：鉛直 x=3，水平 y=2。成本平均下來就是這種樣子：做越多，每件越接近材料費，永遠到不了。
+e:A factor that cancels leaves a hole; one that doesn’t leaves an asymptote.
+*漸近線|asymptote
+*可去不連續點|removable discontinuity
+!把「開版費 500、每張 20」寫成平均成本函數，畫出來。
+?y=1/(x−4) 的鉛直漸近線？|x=4|y=4|x=0|0|分母為零。
+?y=(3x²)/(x²+1) 的水平漸近線？|y=3|y=0|沒有|0|係數比。
+??y=(x²−9)/(x−3) 在 x=3 是？|洞|漸近線|零點|0|約掉了。
+???平均成本 (500+20n)/n 低於 25，n 至少？|101|100|25|0|500/n<5。
+=合成與反函數|Composition and Inverses
+f(g(x)) 是先做 g 再做 f，像先洗再烘。順序換了結果就不同。拆解也很有用：√(x²+1) 外面是開根號，裡面是 x²+1。
+反函數把事情倒著做：f 是先乘 2 再加 3，反過來就先減 3 再除以 2。圖形對 y=x 鏡射。
+不是一對一就沒有反函數，除非限制範圍。x² 只看 x≥0，反函數才是 √x。
+e:An inverse undoes the steps in reverse order. Restrict the domain if the function is not one-to-one.
+*合成|composition
+*反函數|inverse
+*一對一|one-to-one
+!寫一個生活中的「先做後做不一樣」。
+?f(x)=2x+3 的反函數？|(x−3)/2|(x+3)/2|2x−3|0|倒著做。
+?(3,7) 在 f 上，哪點在反函數上？|(7,3)|(−3,−7)|(3,−7)|0|對調。
+??f(x)=x²（x≤0）的反函數？|−√x|√x|x²|0|取負的那支。
+???f(x)=(x+1)/(x−1)，f(f(x))=？|x|1|(x−1)/(x+1)|0|它是自己的反函數。
+=指數與對數模型|Exponential and Log Models
+固定乘一個比例就是指數。連續成長寫成 A=Pe^{rt}。翻倍時間約 70÷百分比：每年 7% 約十年翻倍。
+對數把乘變成加，所以跨很大範圍的東西用它量：地震規模差 1，震幅十倍，能量約 32 倍；分貝加 10，強度十倍。
+有上限的成長用邏輯曲線，前面像指數，後面變平：池塘裡的浮萍、一個作品的轉發，都會慢下來。
+e:Rule of 70: doubling time is about 70 divided by the percentage. Real growth usually levels off.
+*連續複利|continuous growth
+*邏輯函數|logistic function
+*倍增時間|doubling time
+!算每月成長 5% 的東西大約幾個月翻倍。
+?每年 2% 成長，約幾年翻倍？|35|50|20|0|70÷2。
+?地震規模 7 的震幅是 5 的？|100 倍|2 倍|20 倍|0|差兩級。
+??半衰期 6 小時，18 小時後剩？|12.5%|25%|33%|0|三次減半。
+???100 個追蹤、上限 5000 的邏輯成長，最快在？|2500 附近|100|5000|0|一半的地方最陡。
+=把資料拉直|Linearising Data
+指數資料畫起來彎彎的，不好看斜率。對 y 取對數，ln y=ln a+bx，就變直線，斜率是成長率。
+次方關係 y=ax^b 兩邊都取對數，斜率就是 b。動物的代謝率和體重大約是 0.75 次方，就是這樣看出來的。
+選模型看三件事：圖形像不像、殘差有沒有規律、說不說得出理由。只追求貼得最緊，會貼到雜訊。
+e:Take logs to turn curves into lines. If the residuals show a pattern, the model is missing something.
+*殘差|residual
+*雙對數圖|log-log plot
+*過度配適|overfitting
+!找一組每月資料，畫原圖和取對數後的圖。
+?ln y 對 x 是直線，原本是？|指數|直線|反比|0|y=ae^{bx}。
+?殘差有明顯的彎，表示？|模型不適合|很完美|資料太少|0|還有規律沒抓到。
+??log y 對 log x 斜率 2，y 和 x？|平方關係|指數|正比|0|y=ax²。
+???點越多次方越高的多項式通過每一點，預測常很差，因為？|貼到雜訊|算錯|次數太低|0|過度配適。
+##三角、向量與曲線|Trig, vectors and curves
+=解三角方程式|Solving Trig Equations
+sin x=1/2 在一圈裡有兩個答案：30° 和 150°。先找參考角，再看哪些象限的正負對，最後加上 360°n。
+複雜的先化成一種函數：2cos²x+sin x−1=0 用 cos²=1−sin²，變成 2sin²x−sin x−1=0，因式分解得 sin x=1 或 −1/2。
+兩邊平方可能多出假的答案，記得代回去。
+e:Find the reference angle, choose the quadrants, add full turns. Check answers after squaring.
+*參考角|reference angle
+*通解|general solution
+!解 cos x=−1/2，0° 到 360°。
+?tan x=1 在 0°–360° 的解？|45°、225°|45°、135°|45°|0|一、三象限。
+?sin x=0 在 0°≤x<360° 有幾解？|2|1|3|0|0、180。
+??2sin²x−sin x−1=0，sin x=？|1 或 −1/2|1/2 或 −1|1 或 2|0|(2s+1)(s−1)。
+???sin 2x=1 在 0°–360° 有幾解？|2|1|4|0|45°、225°。
+=和角公式與波|Angle Sums and Waves
+sin(A+B)=sinA cosB+cosA sinB；cos(A+B)=cosA cosB−sinA sinB。所以 sin75°=sin(45+30)=(√6+√2)/4。
+令 A=B 就得倍角：sin2A=2sinA cosA，cos2A=1−2sin²A。
+兩個同頻率的波加起來還是同頻率的波：3sin x+4cos x=5sin(x+53°)。所以兩支音叉一起響，可能更大聲，也可能抵消，降噪耳機就靠這個。
+e:Adding two waves of the same frequency gives one wave, louder or quieter depending on phase.
+*和角公式|angle sum identity
+*振幅|amplitude
+*相位|phase
+!用倍角算 sin 120°。
+?sin2A=？|2sinA cosA|2sinA|sin²A|0|倍角。
+?3sin x+4cos x 的最大值？|5|7|4|0|√(9+16)。
+??cosA=3/5、A 銳角，cos2A？|−7/25|7/25|6/5|0|2×9/25−1。
+???降噪耳機放出的波和噪音？|相位差 180°|相位相同|頻率加倍|0|相加抵消。
+=向量|Vectors
+向量有大小也有方向：往東 3、往北 4，寫 (3,4)，長度 5。相加就是一個接一個走。乘以數字只改長短，負的掉頭。
+把向量拆成水平和垂直最好算：10 公尺、30° 仰角，水平 10cos30°≈8.66，垂直 5。
+單位向量長度 1，只剩方向，用自己除以長度就得到。遊戲角色斜走不會變快，就是先做了這一步。
+e:Split vectors into components, add them, then put them back together. Normalising keeps direction, drops length.
+*分量|component
+*單位向量|unit vector
+*純量|scalar
+!畫出 (2,1)+(−1,3)。
+?(6,8) 的長度？|10|14|48|0|畢氏定理。
+?(3,4) 的單位向量？|(0.6,0.8)|(1,1)|(4,3)|0|除以 5。
+??船速 4 向北，水流 3 向東，實際速率？|5|7|1|0|直角相加。
+???角色同時按右和上，沒單位化時會快？|√2 倍|2 倍|不變|0|(1,1) 的長度。
+=內積：兩個方向像不像|The Dot Product
+a·b=a₁b₁+a₂b₂，也等於 |a||b|cosθ。零就是垂直，正的同一邊，負的相背。
+(3,4)·(4,−3)=12−12=0，所以垂直。夾角 cosθ=a·b÷(|a||b|)。
+內積也是投影：b 上有多少 a。畫圖打光就是法線和光的內積，正對最亮、側面變暗、背面是零。推薦系統比對口味，也是看兩個長長的向量像不像。
+e:Zero means perpendicular. The dot product measures how much two directions agree, from shading to recommendations.
+*內積|dot product
+*投影|projection
+*法線|normal
+!算 (1,2) 和 (2,1) 的夾角。
+?(2,3)·(−3,2)=？|0|12|−12|0|垂直。
+?內積為負，夾角？|大於 90°|小於 90°|等於 90°|0|背向。
+??∣a∣=2、∣b∣=5、夾角 60°，內積？|5|10|8.7|0|10×0.5。
+???光直射表面，法線和光夾角 0°，亮度最大；60° 時是？|一半|三分之二|零|0|cos60°。
+=極座標與螺旋|Polar Coordinates
+極座標用「多遠、哪個方向」：(r,θ)。換算 x=r cosθ，y=r sinθ；倒過來 r=√(x²+y²)，角度要看象限。
+有些圖用它很短：r=2 是圓，r=θ 是螺旋，r=cos 3θ 是三瓣花。花瓣數：n 奇數就 n 瓣，偶數 2n 瓣。
+同一點有很多寫法，(2,30°) 也是 (2,390°) 或 (−2,210°)。
+e:Say how far and which way. Roses, spirals and circles become one short equation.
+*極座標|polar coordinates
+*玫瑰線|rose curve
+*螺旋|spiral
+!描 r=2cos2θ 的八個點，連起來。
+?極座標 (2,90°) 是直角的？|(0,2)|(2,0)|(0,−2)|0|往上 2。
+?r=5 是？|圓|直線|螺旋|0|離原點都 5。
+??r=sin4θ 幾瓣？|8|4|2|0|偶數加倍。
+???(−1,−1) 的極座標角度？|225°|45°|135°|0|第三象限。
+=參數式：加上時間|Parametric Equations
+參數式把 x 和 y 都寫成時間的函數，不只知道走過哪裡，還知道什麼時候在哪裡。x=cos t、y=sin t 是繞圓一圈。
+丟球：x=vₓt，y=v_y t−4.9t²。水平等速，垂直受重力，合起來是拋物線。
+消去 t 得到路徑：x=2t、y=t²，t=x/2，y=x²/4。動畫的貝茲曲線也是參數式，t 從 0 到 1。
+e:Parametric equations keep the clock. Eliminate t to see the path; keep t to see the motion.
+*參數|parameter
+*拋體運動|projectile motion
+*貝茲曲線|Bézier curve
+!寫一個從 (0,0) 直線走到 (4,2) 的參數式，t 從 0 到 1。
+?x=3cos t、y=3sin t 是？|半徑 3 的圓|直線|橢圓|0|x²+y²=9。
+?消去 t：x=t+1、y=2t？|y=2x−2|y=2x+1|y=x/2|0|t=x−1。
+??垂直初速 9.8 m/s，幾秒後回到原高度？|2|1|4.9|0|9.8t=4.9t²。
+???x=2cos t、y=5sin t 是？|橢圓|圓|雙曲線|0|兩軸不同。
+=矩陣|Matrices
+矩陣是一張數字表。相加要一樣大；相乘是「橫的配直的」：左邊的列對右邊的行，逐項相乘再加。2×3 乘 3×2 得 2×2，中間要一樣。
+順序不能換，AB 通常不等於 BA。單位矩陣乘了等於沒做。
+它能解方程組，也能做變形：[[0,−1],[1,0]] 把點轉 90°。你在畫圖軟體按旋轉，背後就是它。
+e:Rows meet columns. Order matters: turning then stretching differs from stretching then turning.
+*矩陣|matrix
+*單位矩陣|identity matrix
+*反矩陣|inverse matrix
+!把 (2,1) 用旋轉 90° 的矩陣轉過去。
+?2×3 乘 3×4 的大小？|2×4|3×3|不能乘|0|外側兩個。
+?單位矩陣乘 A？|A|0|A²|0|像乘 1。
+??[[1,2],[3,4]] 的行列式？|−2|10|2|0|4−6。
+???行列式為 0，表示？|沒有反矩陣|旋轉 90°|什麼都沒變|0|把面壓成線。
+=用矩陣解問題|Solving with Matrices
+方程組 2x+y=7、x−y=2 可以寫成一張增廣表，然後做三種動作：交換兩列、一列乘數字、一列加上另一列的倍數，直到剩下階梯。這叫高斯消去。
+可能只有一組解、沒有解（0=5）、或無限多組（0=0）。畫起來就是兩線相交、平行、重合。
+轉移矩陣可以預測：每天有 80% 的晴天隔天還晴，30% 的雨天隔天放晴，一直乘下去會穩定在 60% 晴。
+e:Row operations keep the solution while simplifying. Repeated multiplication shows where a system settles.
+*高斯消去|Gaussian elimination
+*增廣矩陣|augmented matrix
+*轉移矩陣|transition matrix
+!用消去法解 2x+y=7、x−y=2。
+?上面方程組的解？|(3,1)|(1,5)|(2,3)|0|相加 3x=9。
+?消去後出現 0=5，表示？|無解|無限多解|x=5|0|互相矛盾。
+??二階矩陣解唯一的條件？|行列式不為 0|行列式為 0|全是正數|0|才有反矩陣。
+???晴→晴 0.8、雨→晴 0.3，長期晴天比例？|0.6|0.55|0.8|0|s=0.8s+0.3(1−s)。
+=圓與拋物線|Circles and Parabolas
+用平面切圓錐，切法不同得到四種曲線。圓：(x−h)²+(y−k)²=r²。看到 x²+y²−4x+6y=3，配方成 (x−2)²+(y+3)²=16，圓心 (2,−3)，半徑 4。
+拋物線是「到一點和到一線一樣遠」的所有點，那點叫焦點。y=x²/(4p)，焦點在 (0,p)。
+平行的光照進拋物面會集中到焦點，所以衛星天線、手電筒都用它，一個收、一個放。
+e:Complete the square to see a circle. A parabola sends parallel rays to its focus.
+*圓錐曲線|conic section
+*焦點|focus
+*準線|directrix
+!把湯匙凹面對著燈，找到最亮的那一點。
+?(x+1)²+(y−2)²=9 的圓心？|(−1,2)|(1,−2)|(−1,−2)|0|反著看。
+?手電筒燈泡放在拋物面的？|焦點|頂點|邊緣|0|光平行射出。
+??x²+y²−6x=0 的半徑？|3|6|9|0|(x−3)²+y²=9。
+???y=x²/8 的焦點？|(0,2)|(0,8)|(0,1/2)|0|4p=8。
+=橢圓與雙曲線|Ellipses and Hyperbolas
+橢圓是到兩焦點距離「加起來」固定；雙曲線是「相減」固定。x²/25+y²/9=1：長半軸 5、短半軸 3，焦點距中心 c=√(25−9)=4。
+離心率 e=c/a，越接近 0 越圓。地球軌道 0.017 幾乎是圓，哈雷彗星 0.97 很扁。刻卜勒說行星走橢圓，太陽在其中一個焦點，不在中間。
+雙曲線 c²=a²+b²，會貼近兩條漸近線。兩座電台的時間差能定位，就是在畫雙曲線。
+e:Ellipses add distances; hyperbolas subtract them. Planets trace ellipses with the Sun at one focus.
+*橢圓|ellipse
+*雙曲線|hyperbola
+*離心率|eccentricity
+!用兩根圖釘和一圈線畫橢圓，改變圖釘距離看變化。
+?x²/25+y²/9=1 的長軸長？|10|5|25|0|2a。
+?離心率 0 是？|圓|直線|拋物線|0|兩焦點重合。
+??x²/100+y²/36=1 的 c？|8|64|6|0|√64。
+???冬天北半球較冷，但地球那時離太陽？|較近|較遠|一樣|0|季節來自自轉軸傾斜。
+&解釋為什麼用兩根圖釘和一圈線能畫出橢圓，並說出兩根圖釘越靠近時圖形怎麼變。|線的長度固定，筆尖到兩圖釘的距離加起來就固定，正是橢圓的定義。圖釘越靠近，焦距 c 越小，離心率 c/a 越接近 0，圖形越圓；合在一起就是圓。|提到距離和固定;連到定義;離心率變化正確;極限是圓
+##讀懂資料|Reading data
+=中心與散布|Centre and Spread
+平均會被極端值拉走，中位數不會。五個人月薪 3、3、3.5、4、30 萬，平均 8.7 萬，誰也不像；中位數 3.5 萬比較誠實。
+散布看標準差（離平均多遠）或四分位距（中間一半有多寬）。離群值常用規則：超過 Q3＋1.5×IQR 或低於 Q1−1.5×IQR。
+資料全部加 10，平均加 10，標準差不變；全部乘 2，兩個都乘 2。
+e:The median resists extremes. Adding shifts the centre; multiplying stretches the spread too.
+*中位數|median
+*標準差|standard deviation
+*四分位距|interquartile range
+!算這週睡眠時間的平均和中位數。
+?最不受極端值影響的是？|中位數|平均|全距|0|只看中間。
+?每個數都加 5，標準差？|不變|加 5|乘 5|0|只是平移。
+??Q1=10、Q3=18，超過多少算離群？|30|26|22|0|18+12。
+???平均遠大於中位數，分布通常？|右邊拖尾|左邊拖尾|對稱|0|被大的拉走。
+=圖會說話，也會騙人|Graphs That Mislead
+直方圖看形狀，箱形圖比較好幾組，散布圖看關係，折線看時間。選錯圖，好資料也看不懂。
+常見的騙法：縱軸不從零開始，小差別看起來很大；用圖示的面積放大兩倍，看起來是四倍；只挑好看的時間段；兩個縱軸各縮各的，看起來就很像有關。
+看到圖先問三件事：軸從哪裡開始？單位是什麼？少了什麼？
+e:Check the axis, the unit and what is missing before you believe a chart.
+*直方圖|histogram
+*箱形圖|box plot
+*截斷座標軸|truncated axis
+!找一張新聞圖表，回答三個問題。
+?比較五班成績的分布，最適合？|箱形圖|圓餅圖|折線圖|0|並排好比。
+?縱軸從 95 開始，效果是？|誇大差異|縮小差異|沒影響|0|放大小變化。
+??圖示寬高都放大 2 倍，看起來像？|4 倍|2 倍|8 倍|0|面積。
+???只用最近三個月證明「一直在成長」，問題是？|挑選時間段|單位錯|樣本太大|0|斷章取義。
+=相關與迴歸線|Correlation and Regression
+r 在 −1 和 1 之間，量「直線關係」多緊。r=0 不代表沒關係，可能是彎的。r²是能解釋的比例：r=0.8，約 64%。
+迴歸線 ŷ=a+bx 讓殘差平方和最小。斜率 b 的讀法：x 多 1，預測的 y 平均多 b。截距有時沒意義，例如身高 0 公分的體重。
+超出資料範圍去猜叫外插，很危險：小孩每年長 6 公分，不代表 40 歲會有 3 公尺。
+e:r measures straight-line tightness only. Don’t extrapolate, and don’t read causation into a slope.
+*相關係數|correlation coefficient
+*迴歸線|regression line
+*外插|extrapolation
+!畫出「作畫時數」和「完成度」的散布圖，目測一條線。
+?r=−0.9 表示？|強的負相關|沒關係|弱相關|0|看絕對值。
+?ŷ=5+2x，x=4 的預測？|13|14|11|0|5+8。
+??r=0.6，解釋了多少變異？|36%|60%|6%|0|平方。
+???r=0 時一定沒有關係？|不一定，可能是曲線|一定|資料錯了|0|r 只看直線。
+=相關不是因果|Correlation Is Not Causation
+消防車越多，火災損失越大，不是消防車害的，是火大。躲在後面的那個叫混淆變因。
+要說因果，最好的方法是隨機分組實驗：丟銅板決定誰在哪組，其他差別就平均掉了。不能實驗時，要看有沒有劑量關係、先後順序、機制、別人能不能重做。
+辛普森悖論：每一組都是 A 好，合起來卻變 B 好，因為兩邊的人組成不同。看合計之前，先看怎麼分的。
+e:Random assignment is the best way to earn the word “because”. Groups can reverse when you combine them.
+*混淆變因|confounding variable
+*隨機分派|random assignment
+*辛普森悖論|Simpson’s paradox
+!找一則「吃 X 的人比較健康」的標題，寫出兩個混淆變因。
+?隨機分組的好處？|平均掉其他差異|樣本變大|省錢|0|連沒想到的也平均。
+?冰淇淋銷量和溺水同時上升，混淆變因是？|天氣熱|冰淇淋口味|泳池|0|兩者都受影響。
+??觀察研究最多只能說？|有關聯|一定造成|沒有關係|0|不能直接說因果。
+???兩家醫院，大醫院死亡率高但每種病都較低，原因？|收較重的病人|設備差|算錯|0|組成不同。
+=隨機變數與期望值|Random Variables and Expected Value
+把結果換成數字，就是隨機變數。期望值是長期平均：每個值乘機率加起來。玩一次 20 元，1/10 機會得 100 元，期望值 10−20=−10 元。
+變異數看散得多開。兩個遊戲期望值一樣，一個穩一個大起大落，你要的是哪一種，是另一個問題。
+抽卡每次 2%，抽 50 次至少中一張的機率是 1−0.98⁵⁰≈64%，不是 100%。機率沒有記憶，前面沒中不會讓下一次變高，除非有保底。
+e:Expected value is the long-run average, not a promise. Fifty tries at 2% is about 64%, not certainty.
+*隨機變數|random variable
+*期望值|expected value
+*變異數|variance
+!算你玩過的一個抽獎期望值。
+?公正骰子的期望值？|3.5|3|6|0|21÷6。
+?連續十次反面後，下次正面機率？|1/2|更高|更低|0|銅板沒有記憶。
+??1% 機率抽 100 次，至少中一次約？|63%|100%|50%|0|1−0.99¹⁰⁰。
+???付 50 元，1/4 得 120 元，期望獲利？|−20|+30|−50|0|30−50。
+=二項與常態|Binomial and Normal
+固定次數、每次只有兩種結果、機率相同、互相獨立，就是二項。平均 np，標準差 √(np(1−p))。投 100 次銅板，平均 50，標準差 5。
+常態是鐘形：68% 在一個標準差內，95% 在兩個，99.7% 在三個。z 分數=(值−平均)÷標準差，用來比較不同的考試。
+次數夠多時，二項看起來就像常態。100 次出現 62 次正面，z=2.4，有點可疑。
+e:z-scores put different scales on the same ruler. 68, 95, 99.7 are worth remembering.
+*二項分布|binomial distribution
+*常態分布|normal distribution
+*z 分數|z-score
+!丟 20 次銅板，記下正面數，做五輪。
+?平均 60、標準差 8，76 分的 z？|2|16|1|0|16÷8。
+?常態中一個標準差內約？|68%|95%|50%|0|68–95–99.7。
+??投 400 次銅板，正面數的標準差？|10|20|200|0|√100。
+???國文 z=1.5、數學 z=0.8，相對表現較好是？|國文|數學|無法比較|0|看 z。
+=抽樣|Sampling
+想知道一鍋湯鹹不鹹，攪勻了喝一口就夠。攪勻就是隨機抽樣；沒攪勻，喝一大碗也沒用。
+偏差來源：只問願意回答的人（自願樣本）、只問方便的人、有些人根本聯絡不到、問句在引導。樣本再大也救不了偏差。
+樣本平均會跳來跳去，跳的幅度叫標準誤=標準差÷√n。想精準兩倍，要四倍的人。
+e:A small random sample beats a huge biased one. Halving the error costs four times the people.
+*母體|population
+*樣本|sample
+*標準誤|standard error
+!把「你喜歡這個很棒的設計嗎？」改成中立的問句。
+?網路投票的主要問題？|自願樣本偏差|人太多|隨機過頭|0|誰想投才投。
+?想把標準誤減半，樣本要？|4 倍|2 倍|一半|0|√n。
+??標準差 20、n=100，標準誤？|2|0.2|20|0|20÷10。
+???在圖書館問「你常看書嗎」，偏差是？|高估|低估|沒偏差|0|在那裡的人本來就看。
+=信賴區間|Confidence Intervals
+95% 信賴區間約是「估計值 ± 2 個標準誤」。民調 52%，誤差 ±3%，區間 49% 到 55%，還跨過 50%，所以不能說一定過半。
+95% 的意思是：用這個方法做很多次，大約 95% 的區間會抓到真值。不是「真值有 95% 機率在這裡」，真值不會動，動的是區間。
+比例的標準誤是 √(p(1−p)/n)。一千人左右的民調，誤差大約 ±3%。
+e:It is the method that is right 95% of the time. If the interval crosses 50%, the race is too close to call.
+*信賴區間|confidence interval
+*誤差範圍|margin of error
+*比例|proportion
+!找一則民調，寫出樣本數、誤差和少說了什麼。
+?估計 40，標準誤 3，95% 區間約？|34–46|37–43|31–49|0|±6。
+?一千人民調的誤差約？|±3%|±10%|±0.1%|0|1÷√n。
+??信心水準從 95% 提到 99%，區間會？|變寬|變窄|不變|0|想更有把握就要更寬。
+???A 48%、B 45%，誤差 ±3%，結論？|還分不出來|A 一定贏|B 會贏|0|區間重疊。
+=假設檢定|Hypothesis Testing
+像法庭：先假設無罪（虛無假設：沒有差別），再看證據多不尋常。p 值是「如果真的沒差別，看到這麼極端結果的機率」。小於 0.05 常被當成夠稀奇。
+p 值不是「虛無假設正確的機率」，也不代表差別很大。樣本夠大，0.1 分的差別也會顯著，但不重要。
+兩種錯：冤枉好人（型一）、放走壞人（型二）。嚴一點，前者少、後者多。
+e:Assume no difference, then ask how surprising the data are. Significant does not mean important.
+*虛無假設|null hypothesis
+*p 值|p-value
+*型一錯誤|type I error
+!為「新封面讓點閱變多」寫出虛無假設。
+?p=0.02 的意思？|若無差別，這麼極端的機率 2%|假設有 2% 是對的|差距 2%|0|前提是無差別。
+?沒病卻驗出有病是？|型一錯誤|型二錯誤|沒有錯|0|假警報。
+??樣本一百萬，差 0.1% 也顯著，應該？|再看差別有沒有意義|直接採用|丟掉資料|0|顯著不等於重要。
+???同時測 20 種糖果，一種 p<0.05，最可能？|碰運氣|真的有效|都有效|0|20×0.05=1。
+=實驗設計與公平|Designing Fair Experiments
+好實驗有四樣：對照、隨機、重複、盲測。安慰劑讓兩組期待一樣；雙盲是連量的人也不知道誰是哪組。
+還有配對：同一個人試兩種，互相比較，人的差異就消掉。例如同一張圖用兩種標題，輪流發。
+先寫好要量什麼、量多少，再開始。做完才挑好看的說，叫 p 值操縱。沒結果也是結果，記下來別人就不用再走一次。
+e:Control, randomise, repeat, blind. Decide what you will measure before you look.
+*安慰劑|placebo
+*雙盲|double-blind
+*配對設計|matched pairs
+!設計一個測試：哪種貼文時間比較多人看。
+?雙盲是指？|受試者和測量者都不知道分組|兩組都蒙眼|做兩次|0|避免期待影響。
+?安慰劑的用途？|讓期待效果相同|治療|省錢|0|只剩真正的差別。
+??同一批人先後試兩種茶，順序應？|隨機輪替|都先喝 A|讓他們選|0|避免順序影響。
+???先看資料再決定比較什麼，風險是？|容易把巧合當發現|太慢|樣本變少|0|p 值操縱。
+&有人說「喝這款茶後，八成的人覺得比較專心」。指出至少三個問題，並設計一個更好的檢驗。|沒有對照組；自我感覺不是測量；不知道幾個人、怎麼找來的；喝的人本來就期待有效。更好的作法：找夠多自願者，隨機分成喝這款茶和喝外觀味道相近的對照茶，雙方和計分者都不知道，做同樣的專注測驗，事前先寫好要比較哪個分數。|三個問題具體;有對照與隨機;有盲測;有客觀測量
+##走向微積分|Toward calculus
+=極限|Limits
+極限問的是「靠近時會變成多少」，不在乎那一點本身。(x²−1)/(x−1) 在 x=1 沒有值，但越靠近 1，答案越靠近 2。
+左右兩邊都要去同一個地方，極限才存在。跳一格的函數沒有。
+x 跑到無限遠時，比最高次：(3x²+1)/(x²−5) 趨近 3。1/x 趨近 0，越來越小，卻沒有真的變成 0。
+e:A limit asks where you are heading, not whether you arrive. Both sides must agree.
+*極限|limit
+*連續|continuous
+*無限|infinity
+!用計算機算 x=0.9、0.99、0.999 時的 (x²−1)/(x−1)。
+?x→2 時 3x+1 的極限？|7|6|2|0|直接代。
+?x→∞ 時 5/x？|0|5|∞|0|越來越小。
+??x→3 時 (x²−9)/(x−3)？|6|0|不存在|0|約成 x+3。
+???左極限 4、右極限 5，極限？|不存在|4.5|5|0|兩邊不同。
+=瞬間的速度|Instantaneous Rate
+平均速度是一段路除以一段時間。把那段時間縮到很短很短，就是當下的速度，圖上是割線變成切線。
+s=t²，在 t=3：取 3 到 3+h，((3+h)²−9)/h=6+h，h 趨近 0，得 6。
+這個想法解決了一個古老的矛盾：某一瞬間沒有移動，怎麼會有速度？答案是看附近，而不是看那一點。
+e:Shrink the interval until the secant becomes the tangent. That is all a derivative is.
+*割線|secant
+*切線|tangent
+*瞬時變化率|instantaneous rate of change
+!用 s=t²，算 t=1 的瞬間速度。
+?圖上瞬間變化率是？|切線斜率|面積|高度|0|割線的極限。
+?s=t² 在 t=5 的速度？|10|25|5|0|2t。
+??((2+h)²−4)/h，h→0？|4|0|2|0|4+h。
+???s=5t²（公尺），t=2 的速度？|20 m/s|10 m/s|40 m/s|0|10t。
+=導數的規則|First Rules of Derivatives
+xⁿ 的導數是 nxⁿ⁻¹：x³ 變 3x²，x 變 1，常數變 0。相加就各做各的，係數照乘。
+導數正，函數上升；負，下降；零，可能是山頂或谷底。y=x²−6x+5，導數 2x−6=0，x=3 是最低點，和配方答案一樣。
+最佳化變簡單：寫出要最大的東西，求導，等於零，檢查。利潤 P=−2x²+80x−300，P'=−4x+80，x=20 最好。
+e:Bring down the power, reduce it by one. Zero slope marks a peak or a valley.
+*導數|derivative
+*臨界點|critical point
+!求 y=x³−3x 的導數，找出斜率為零的 x。
+?x⁴ 的導數？|4x³|x³|4x⁴|0|冪次規則。
+?導數為負，函數？|下降|上升|不動|0|斜率向下。
+??y=x²−8x 的最低點 x？|4|8|−4|0|2x−8=0。
+???y=x³−3x 斜率為零在？|x=±1|x=0|x=±3|0|3x²−3=0。
+=面積與總複習|Area and Review
+速度圖下面的面積就是距離。把它切成很多細長方形加起來，越細越準，這叫積分。每小時 60 公里走 2 小時，長方形面積 120。
+微積分基本定理說，求面積和求斜率互為反運算。你已經會一半了。
+這學期三件事：函數描述變化、三角和向量描述位置、統計描述不確定。複習時挑一個真的問題，說說該用哪一種。
+e:Area under speed is distance. Slopes and areas undo each other; that is the fundamental theorem.
+*積分|integral
+*黎曼和|Riemann sum
+*微積分基本定理|fundamental theorem of calculus
+!用四個長方形估 y=x² 從 0 到 2 的面積，和 8/3 比較。
+?速度—時間圖下面積是？|距離|加速度|速度|0|速度乘時間。
+?每小時 40 公里走 3 小時的面積？|120|43|13|0|長方形。
+??y=2x 從 0 到 3 的面積？|9|6|18|0|三角形 3×6÷2。
+???長方形切得更多，估計會？|更接近真值|更差|不變|0|誤差變小。
+&用一段話說明「斜率」和「面積」在一趟散步裡各代表什麼，並舉數字。|把位置畫成時間的圖，斜率就是速度：從第 10 分到第 20 分走了 600 公尺，斜率是每分鐘 60 公尺。把速度畫成時間的圖，下面的面積就是走過的距離：每分鐘 60 公尺走 10 分鐘，面積 600 公尺。兩張圖互相推得出來。|斜率對應速度;面積對應距離;單位正確;說出互為反運算

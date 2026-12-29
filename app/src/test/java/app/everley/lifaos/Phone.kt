@@ -47,6 +47,13 @@ class Phone(val out: File) {
         val dots = (0 until r.lineCount).any { r.isLineEllipsized(it) }
         when { r.lineCount >= 3 && t.length <= r.lineCount * 2 -> t to "直的"; dots && t.length <= 12 -> t to "點點"; !dots && ((0 until r.lineCount).any { r.getLineRight(it) > r.size.width + 6 } || r.multiParagraph.height - r.size.height > r.multiParagraph.getLineHeight(0) * 0.4f) -> t to "切掉"; else -> null }
     }
+    /** 按得到的東西：太小的、沒有名字的。大小是 dp */
+    fun touch(den: Float): List<String> = nodes().mapNotNull { n ->
+        n.config.getOrNull(SemanticsActions.OnClick) ?: return@mapNotNull null; val b = n.boundsInRoot; if (b.width <= 1f || b.height <= 1f) return@mapNotNull null
+        fun name(x: SemanticsNode): String = (x.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + x.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()).joinToString(" ").ifBlank { x.children.joinToString(" ") { name(it) } }
+        val t = name(n).trim(); val label = n.config.getOrNull(SemanticsActions.OnClick)?.label.orEmpty(); val w = n.size.width / den; val h = n.size.height / den
+        if (t.isBlank() && label.isBlank()) "沒名字 %.0fx%.0f @%.0f,%.0f".format(w, h, b.left / den, b.top / den) else if (minOf(w, h) < 34f) "太小 %.0fx%.0f %s".format(w, h, t.ifBlank { label }.take(24)) else null
+    }
     fun at(t: String): String = nodes().filter { n -> (n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }).any { t in it } }.joinToString { "${it.positionInRoot}" }
     fun has(t: String) = texts().any { t in it }
     private fun find(t: String): SemanticsNode? = nodes().let { l -> l.firstOrNull { n -> (n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()).any { it.trim() == t } } ?: l.firstOrNull { n -> n.config.getOrNull(SemanticsProperties.Text).orEmpty().any { t in it.text } } }

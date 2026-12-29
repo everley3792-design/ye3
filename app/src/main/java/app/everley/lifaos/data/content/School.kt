@@ -10,11 +10,20 @@ import java.time.LocalDate
  */
 object School {
     /** 期中期末照這個順序，一晚一科 */
-    val CORE = listOf("guowen", "alg2", "bio", "world", "eng11")
-    val ELECT = listOf("chardes", "tarotsym", "occhist", "compmyth", "wonder", "filmst", "cwrite", "gamedes")
+    val SPRING = listOf("guowen", "alg2", "bio", "world", "eng11")
+    val FALL = listOf("guowen2", "precalc", "chem", "civics", "eng12")
+    /** 春季結束之後看到的就是秋季的五門；過完年再換回來 */
+    fun autumn(d: LocalDate): Boolean = d.year >= 2027 && d.monthValue * 100 + d.dayOfMonth >= 607
+    fun core(d: LocalDate): List<String> = if (autumn(d)) FALL else SPRING
+    /** 這學期的五門 */
+    val CORE: List<String> get() = core(app.everley.lifaos.util.TimeUtil.today())
+    val CORES = SPRING + FALL
+    val ELECT_SPRING = listOf("chardes", "tarotsym", "occhist", "compmyth", "wonder", "filmst", "cwrite", "gamedes")
     /** 秋季才開的 */
-    val LATER = listOf("心理學導論" to "Introduction to Psychology", "動物行為與保育" to "Animal Behaviour & Conservation", "個體經濟學" to "Microeconomics", "創業與行銷" to "Entrepreneurship & Marketing")
-    fun hs(id: String): Boolean = id in CORE || id in ELECT
+    val LATER = listOf("psych", "animal", "micro", "startup")
+    val ELECT = ELECT_SPRING + LATER
+    fun elect(d: LocalDate): List<String> = if (autumn(d)) LATER + ELECT_SPRING else ELECT_SPRING
+    fun hs(id: String): Boolean = id in CORES || id in ELECT
     const val GRADUATE = 24
 
     class Week(val n: Int, val zh: String, val en: String)
@@ -26,7 +35,7 @@ object School {
         val icon: String get() = when (type) { "lab" -> "leaf"; "pset", "model" -> "calc"; "design", "sheet", "sketch", "colour" -> "palette"; "map" -> "globe"; "log" -> "companion"; "look" -> "cards"; "cut" -> "image"; "break", "proto" -> "gamepad"; else -> "feather" }
         val visual: Boolean get() = type in setOf("design", "sheet", "sketch", "colour", "map", "lab", "pset", "model", "proto")
         /** 每科的交件日錯開，不會全部擠在星期日：數學四、國文五、生物六、歷史日、英文下週一、選修下週三。當天晚上都算準時 */
-        fun due(t: Campus.Term): LocalDate? = Campus.weeks(t).getOrNull(week - 1)?.plusDays(when (course) { "alg2" -> 3L; "guowen" -> 4L; "bio" -> 5L; "world" -> 6L; "eng11" -> 7L; else -> if (course == Campus.elective.first) 9L else 8L })?.let { d -> var x = d; while (Campus.holiday(x) != null || Campus.around(x).any { it.kind == "exam" && it.on(x) }) x = x.plusDays(1); x }
+        fun due(t: Campus.Term): LocalDate? = Campus.monday(t, week)?.plusDays(when (CORES.indexOf(course).let { if (it < 0) -1 else it % 5 }) { 1 -> 3L; 0 -> 4L; 2 -> 5L; 3 -> 6L; 4 -> 7L; else -> if (course == Campus.electives(t.from).first) 9L else 8L })?.let { d -> var x = d; while (Campus.holiday(x) != null || Campus.around(x).any { it.kind == "exam" && it.on(x) }) x = x.plusDays(1); x }
     }
     class Extra(val weeks: List<Week>, val tasks: List<Task>, val frqs: List<Frq>)
     private val memo = HashMap<String, Extra>()
@@ -53,7 +62,7 @@ object School {
     /** 校園的地方：地圖上看得到，點了就去；[who] 是常在那裡的人 */
     class Place(val zh: String, val en: String, val icon: String, val x: Float, val y: Float, val route: String, val who: List<String>, val note: String, val noteEn: String, /** 她在這些地方的時候也算在這裡 */ val also: List<String> = emptyList())
     val places: List<Place> = listOf(
-        Place("教室大樓", "Main Hall", "school", 0.50f, 0.34f, "academy", listOf("thorne", "vale", "lind", "shen"), "晚上六點開始上課，走廊的燈比月亮早亮。", "Classes start at six. The corridor lights beat the moon.", listOf("教室", "大教室", "走廊", "綠蔭禮儀學堂", "學院")),
+        Place("教室大樓", "Main Hall", "school", 0.50f, 0.34f, "academy", listOf("thorne", "vale", "lind", "shen", "morrow"), "晚上六點開始上課，走廊的燈比月亮早亮。", "Classes start at six. The corridor lights beat the moon.", listOf("教室", "大教室", "走廊", "綠蔭禮儀學堂", "學院")),
         Place("圖書館", "Library", "book", 0.24f, 0.27f, "books", listOf("ivy", "rosalind", "thorne"), "三層樓。安靜的在三樓，會笑出聲的在一樓。", "Three floors. Silent on three, giggling on one.", listOf("圖書館三樓")),
         Place("溫室", "Greenhouse", "leaf", 0.78f, 0.52f, "academy/bio", listOf("fenn", "milo", "benji"), "二十四度。薄荷有逃跑的前科。", "Twenty-four degrees. The mint has a record of escaping."),
         Place("舊鐘樓", "Old Bell Tower", "clock", 0.55f, 0.14f, "academy/tarotsym", listOf("rowe", "ivy"), "神秘學在樓下上課，樓上住著一隻貓頭鷹。", "Occult classes below; an owl lives above.", listOf("鐘樓")),
@@ -61,7 +70,7 @@ object School {
         Place("畫室", "Studio", "palette", 0.22f, 0.50f, "academy/chardes", listOf("marchetti", "emil"), "地板上有四十年的顏料。", "Forty years of paint on the floor."),
         Place("河邊教室", "Riverside Room", "door", 0.80f, 0.32f, "academy/wonder", listOf("halloway", "rosalind"), "沒有課桌，只有墊子和一條河。", "No desks. Cushions, and a river.", listOf("湖邊", "河邊")),
         Place("遊戲櫃", "Game Shelf", "gamepad", 0.46f, 0.56f, "academy/gamedes", listOf("okafor", "kai"), "桌遊可以借回宿舍，骰子不行，它們會迷路。", "Borrow the games, not the dice. They get lost."),
-        Place("社團小屋", "Club House", "flag", 0.68f, 0.70f, "academy/clubs", listOf("noor", "lucia", "arthur", "juno"), "十四個社團共用一個茶壺。", "Fourteen clubs share one teapot."),
+        Place("社團小屋", "Club House", "flag", 0.68f, 0.70f, "academy/clubs", listOf("noor", "lucia", "arthur", "juno", "sato"), "十四個社團共用一個茶壺。", "Fourteen clubs share one teapot."),
         Place("禮堂", "Great Hall", "star", 0.28f, 0.72f, "academy/exams", listOf("theo"), "考試在這裡，舞會也在這裡。", "Exams happen here. So do the balls.", listOf("禮堂門口")),
         Place("導師室", "Adviser", "cup", 0.42f, 0.86f, "academy/life", listOf("lowell"), "門開著就可以進去，不用先想好要說什麼。", "If the door is open, come in. You needn't know what to say."),
         Place("宿舍", "Dorm", "sofa", 0.66f, 0.88f, "room", emptyList(), "你的房間在這裡，窗戶看得到鐘樓。", "Your room. The window looks at the bell tower."),

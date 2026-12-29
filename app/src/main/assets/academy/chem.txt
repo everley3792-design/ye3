@@ -1,0 +1,449 @@
+#chem|化學|Chemistry|drop|#4FB3A5|hs|從一顆原子走到一鍋湯。每兩週一個廚房實驗，用食用等級的東西做。|From one atom to a pot of soup. A kitchen lab every other week, food-safe only.
+@1|測量與物質|Measurement and matter
+@2|原子的裡面|Inside the atom
+@3|電子與週期表|Electrons and the periodic table
+@4|離子鍵與共價鍵|Ionic and covalent bonds
+@5|分子的形狀與極性|Molecular shape and polarity
+@6|莫耳：化學家的一打|The mole
+@7|反應式與計量|Equations and stoichiometry
+@8|限量試劑與產率|Limiting reagents and yield
+@9|氣體|Gases
+@10|溶液與濃度|Solutions and concentration
+@11|酸與鹼|Acids and bases
+@12|氧化還原|Redox
+@13|反應的熱|Energy in reactions
+@14|反應速率|Reaction rates
+@15|化學平衡|Equilibrium
+@16|碳的世界；總複習|Carbon chemistry; review
+%2|pset|題組 1：測量與原子|Problem Set 1|① 0.00450 有幾位有效數字？② 一塊金屬 54.0 g、體積 20.0 cm³，密度多少，可能是哪種金屬？③ 寫出 Cl-37 的質子、中子、電子數。|三位;2.70 g/cm³，鋁;17、20、17;單位都有寫
+%4|lab|實驗 1：紫色高麗菜指示劑|Lab 1: Red Cabbage Indicator|紫色高麗菜切碎，用熱水泡十分鐘濾出汁。分別滴進檸檬汁、醋、清水、小蘇打水、肥皂水，拍照並排出酸到鹼。熱水小心，汁液不要喝。|至少五種樣品;有清水對照;顏色和順序寫清楚;說明指示劑為什麼變色
+%7|lab|實驗 2：小蘇打遇上醋|Lab 2: Baking Soda and Vinegar|固定 50 mL 醋，分別加 1、2、3、4 小匙小蘇打，用氣球套住瓶口比較大小。瓶口不要封死，畫出圖，指出誰先用完。|只改小蘇打的量;圖有軸和單位;看得出轉折點;用限量試劑解釋
+%10|model|建模：一杯剛剛好的鹽水|Model: The Right Salt Water|算出 500 mL 的 0.9%（重量百分比，密度當作 1.00 g/mL）鹽水要多少公克鹽，再換成莫耳濃度（NaCl 58.5 g/mol）。寫出每一步的單位。這是計算練習，不拿來沖洗或治療。|4.5 g;0.077 mol;約 0.15 M;單位一路帶到底
+%14|lab|實驗 3：發泡錠比賽|Lab 3: Fizzy Tablet Race|用冷水、常溫水、溫水各溶一顆發泡錠，再比較整顆和壓碎。每種做三次取平均，畫圖。|一次只改一件事;三次平均;用碰撞理論解釋;寫誤差來源
+%16|project|期末報告：一樣東西的化學|The Chemistry of One Thing|挑一樣每天用的東西（肥皂、鉛筆、顏料、麵包），說明它的成分、鍵結、一個反應式，以及為什麼它有這個性質。|成分正確有出處;鍵結說得出理由;反應式平衡;性質連回結構
+##物質與原子|Matter and atoms
+=量得準和量得精|Accuracy and Precision
+準確是離真值近，精密是每次都差不多。磅秤每次都多 5 克，它精密卻不準確，這叫系統誤差，校正才會好；每次亂跳的是隨機誤差，多量幾次取平均。
+有效數字告訴別人你量到哪一位。12.30 有四位，因為最後的 0 是量出來的；0.0045 只有兩位，前面的 0 只是定位。乘除看位數最少的，加減看小數位最少的。
+單位換算用乘以 1 的方法：2.5 km × (1000 m／1 km) = 2500 m，不要的單位會上下消掉。單位消不掉，就是列錯了。
+e:Accuracy is closeness to the true value; precision is repeatability. Carry units through every step and let them cancel.
+*準確度|accuracy
+*有效數字|significant figures
+*系統誤差|systematic error
+!量同一杯水的重量三次，寫出平均和最大差距。
+?0.0120 有幾位有效數字？|3|2|4|0|1、2 和最後量到的 0。
+?磅秤每次都多 3 g，屬於？|系統誤差|隨機誤差|沒有誤差|0|方向固定。
+??3.2 × 1.15 應寫成？|3.7|3.68|3.680|0|取兩位。
+???長 4.00 cm、質量 20.0 g 的正方體，密度？|0.313 g/cm³|5.00 g/cm³|0.31 g/cm³|0|體積 64.0，取三位。
+=純物質、混合物與變化|Substances, Mixtures and Changes
+元素不能再用化學方法拆開；化合物由元素照固定比例結合，水永遠是氫二氧一。混合物的比例可以改變：鹽水均勻，叫均相；沙拉看得出每一塊，叫非均相。
+物理變化沒有生出新物質，例如冰融化、糖溶解。化學變化生出新物質，線索是冒氣泡、變色、放熱、出現沉澱，但線索不等於證據：水煮沸也冒泡。
+分離混合物靠性質差異：過濾看顆粒大小，蒸餾看沸點，層析看誰比較黏紙。黑筆暈開變成好幾種顏色，就是紙層析。
+e:Compounds have fixed ratios; mixtures do not. Bubbles and colour changes are clues, not proof, of a chemical change.
+*化合物|compound
+*混合物|mixture
+*層析|chromatography
+!用咖啡濾紙和水性黑筆做一次層析，數出幾種顏色。
+?下列哪個是化合物？|水|空氣|鹽水|0|比例固定。
+?糖溶在茶裡是？|物理變化|化學變化|核變化|0|蒸乾還是糖。
+??分離酒精和水最適合？|蒸餾|過濾|磁鐵|0|沸點不同。
+???燃燒後鐵絨變重，因為？|結合了空氣中的氧|熱有重量|鐵變多了|0|生成氧化鐵。
+&說明「看到冒泡就是化學變化」為什麼不對，並提出一個更好的檢驗方法。|水沸騰、汽水開瓶都會冒泡，但沒有新物質。更好的方法是檢驗產物：收集氣體測試它的性質，或把液體蒸乾，看剩下的和原來是不是同一種東西。|舉出反例;指出關鍵是新物質;方法可行
+=原子的模型怎麼改變|How the Atomic Model Changed
+道耳頓說原子是小球；湯姆森用陰極射線找到電子，說原子像葡萄乾布丁。拉塞福拿 α 粒子打金箔，大多穿過去，少數大角度彈回來，表示原子大部分是空的，正電擠在很小的核裡。
+波耳讓電子待在固定的能階，解釋了氫的光譜線。後來的量子模型不說電子「在哪條軌道上跑」，只說在哪裡出現的機率高，那片區域叫軌域。
+模型不是照片，是能解釋證據的說法。新證據來了，舊模型不是變成笑話，它在自己的範圍裡還是好用。
+e:Rutherford’s gold foil showed a tiny, dense, positive nucleus. Models change when the evidence no longer fits.
+*原子核|nucleus
+*能階|energy level
+*軌域|orbital
+!用三句話對小學生說明拉塞福的實驗。
+?金箔實驗大多數粒子？|直接穿過|全部彈回|停在金箔裡|0|原子大多是空的。
+?發現電子的是？|湯姆森|拉塞福|波耳|0|陰極射線。
+??少數粒子大角度偏折，說明？|正電集中在小小的核|電子很重|原子是實心|0|撞到密集正電才會彈。
+???波耳模型最成功解釋的是？|氫的光譜線|多電子原子的鍵結|放射性|0|只有一個電子時最準。
+=質子、中子與同位素|Protons, Neutrons and Isotopes
+質子數決定元素，叫原子序。質量數是質子加中子。中性原子的電子數等於質子數，少了電子變陽離子，多了變陰離子。
+同位素質子一樣、中子不同，化學性質幾乎相同。碳-12 和碳-14 都是碳，碳-14 會衰變，約 5730 年剩一半，可以用來推古物的年代。
+週期表上的原子量是加權平均。氯有 75.8% 的 Cl-35 和 24.2% 的 Cl-37：35×0.758＋37×0.242≈35.5，所以不是整數。
+e:Protons name the element; neutrons change the isotope. Atomic mass is a weighted average of isotopes.
+*原子序|atomic number
+*質量數|mass number
+*同位素|isotope
+!在週期表上找三個原子量離整數很遠的元素，猜為什麼。
+?原子序 11、質量數 23，中子有幾個？|12|11|34|0|23−11。
+?同位素的差別在？|中子數|質子數|元素名稱|0|質子一樣。
+??Mg²⁺（原子序 12）有幾個電子？|10|12|14|0|失去兩個。
+???碳-14 剩原來的 1/8，大約過了？|17,190 年|5,730 年|45,840 年|0|三個半生期。
+##鍵結與形狀|Bonding and shape
+=電子怎麼住|How Electrons Are Arranged
+電子先住能量低的。前二十號元素可以記成一層 2、二層 8、三層 8：鈉是 2,8,1，氯是 2,8,7。最外層的叫價電子，化學反應大多是它們的事。
+更細的寫法是 1s² 2s² 2p⁶ 3s¹。s 最多 2 個、p 最多 6 個、d 最多 10 個。填的順序是 1s、2s、2p、3s、3p、4s、3d。
+電子吸收能量跳上去，掉下來時放出光，顏色由能量差決定。煙火的紅來自鍶、黃來自鈉、綠來自鋇。
+e:Valence electrons do the chemistry. When an excited electron falls back, the energy gap decides the colour of light.
+*價電子|valence electron
+*電子組態|electron configuration
+*激發態|excited state
+!寫出碳、氧、鎂的電子排列。
+?氧（8）的價電子數？|6|8|2|0|2,6。
+?p 軌域最多幾個電子？|6|2|10|0|三個軌域各兩個。
+??1s²2s²2p⁶3s²3p⁴ 是哪個元素？|硫|磷|氬|0|共 16 個。
+???鈉燈是黃色，因為？|電子掉回低能階放出固定能量|燈泡塗黃漆|鈉會燃燒|0|能量差對應波長。
+=週期表看得懂的趨勢|Trends in the Periodic Table
+同一直行叫族，價電子相同，個性相近：第 1 族碰水很激動，第 18 族幾乎不理人。同一橫列叫週期。
+往右走，質子變多、電子層沒變，原子被拉得更緊，半徑變小；往下走多一層，半徑變大。搶走一個電子要的能量叫游離能，趨勢剛好相反：右上最大。
+電負度是在鍵裡拉電子的力氣，氟最強。左下的金屬愛給電子，右上的非金屬愛搶，這兩種碰面就容易成離子。
+e:Across a period atoms shrink; down a group they grow. Ionisation energy and electronegativity rise toward the upper right.
+*族|group
+*游離能|ionization energy
+*電負度|electronegativity
+!不查表，排出 Na、Mg、K 的半徑大小。
+?同一族元素相同的是？|價電子數|質量數|半徑|0|所以性質像。
+?電負度最大的元素？|氟|鈉|氦|0|右上角。
+??Na、Mg、K 半徑由大到小？|K>Na>Mg|Mg>Na>K|Na>K>Mg|0|往下大、往右小。
+???第一游離能小、第二突然很大，可能是？|鈉|鎂|鋁|0|只有一個價電子。
+=離子鍵：給與拿|Ionic Bonding
+金屬給、非金屬拿，變成相反電荷的離子，互相吸住，叫離子鍵。鈉給氯一個電子，兩邊外層都滿了。寫式子要讓電荷加起來是零：Ca²⁺ 和 Cl⁻ 是 CaCl₂，Al³⁺ 和 O²⁻ 是 Al₂O₃。
+離子排成格子，所以熔點高、硬但脆：敲一下，層錯開，同電相對就裂了。固體不導電，因為離子動不了；熔化或溶在水裡才會導電。
+有些離子是一小群原子，叫多原子離子：NH₄⁺、NO₃⁻、SO₄²⁻、CO₃²⁻、OH⁻。需要兩個以上時加括號，例如 Ca(OH)₂。
+e:Ionic compounds form lattices: high melting, brittle, and conductive only when the ions can move.
+*離子鍵|ionic bond
+*晶格|lattice
+*多原子離子|polyatomic ion
+!寫出氧化鎂、硫酸鈉、氫氧化鈣的化學式。
+?Mg²⁺ 和 Cl⁻ 的化學式？|MgCl₂|MgCl|Mg₂Cl|0|電荷平衡。
+?食鹽固體不導電，因為？|離子不能移動|沒有電荷|太輕|0|溶在水裡就會。
+??硫酸鋁的化學式？|Al₂(SO₄)₃|AlSO₄|Al₃(SO₄)₂|0|3×2=2×3。
+???MgO 熔點比 NaCl 高，主要因為？|離子電荷較大，吸力強|鎂比較重|氧是氣體|0|2+ 和 2−。
+=共價鍵：一起用|Covalent Bonding
+兩個非金屬都不想給，就共用電子，叫共價鍵。畫路易斯結構：先算總價電子，連好骨架，剩的填滿外圍，不夠就改成雙鍵或三鍵。水 2×1＋6=8 個電子，氧上有兩對孤對。
+單鍵最長最弱，三鍵最短最強。氮氣是三鍵，所以很不愛反應，拿來填充洋芋片袋子保鮮。
+共價化合物大多是一顆一顆的分子，熔沸點低、不導電。例外是網狀共價：鑽石每個碳接四個，連成一整塊，所以非常硬；石墨一層一層，會滑，可以寫字。
+e:Nonmetals share electrons. Triple bonds are shortest and strongest; diamond is one giant network.
+*共價鍵|covalent bond
+*路易斯結構|Lewis structure
+*孤對電子|lone pair
+!畫出 CO₂、NH₃ 的路易斯結構。
+?CO₂ 裡碳和氧之間是？|雙鍵|單鍵|三鍵|0|O=C=O。
+?NH₃ 氮上有幾對孤對？|1|0|2|0|八個電子用了六個成鍵。
+??哪個鍵最短？|C≡C|C=C|C–C|0|共用越多拉越近。
+???石墨能導電是因為？|層裡有可移動的電子|含有離子|是金屬|0|每個碳剩一個電子。
+=分子的形狀|Molecular Shape
+電子對彼此討厭，會離得越遠越好，這叫 VSEPR。中心周圍兩群電子是直線 180°，三群平面三角 120°，四群四面體 109.5°。
+孤對也占位置，而且更擠。甲烷 CH₄ 是四面體；氨 NH₃ 有一對孤對，成三角錐，約 107°；水有兩對，成彎曲，約 104.5°。
+形狀決定很多事。水如果是直的，極性會抵消，冰不會浮，湖會從底下凍起來。
+e:Electron groups repel. Four groups give a tetrahedron; lone pairs squeeze it into a pyramid or a bend.
+*四面體|tetrahedral
+*三角錐|trigonal pyramidal
+*鍵角|bond angle
+!用四根牙籤和黏土做出 CH₄、NH₃、H₂O。
+?CH₄ 的形狀？|四面體|平面正方|直線|0|四群電子。
+?CO₂ 的形狀？|直線|彎曲|三角錐|0|兩群。
+??水的鍵角小於 109.5°，因為？|兩對孤對把鍵擠近|氫很輕|氧很大|0|孤對占的空間大。
+???BF₃ 是平面三角而 NF₃ 不是，差在？|N 有一對孤對|F 數目不同|B 是金屬|0|三群對四群。
+&用電子對排斥說明水為什麼是彎的，並說出它帶來的一個後果。|氧周圍有四群電子，兩對成鍵、兩對孤對，先排成四面體，但看原子只剩彎曲形。因為彎曲，兩個 O–H 的極性不抵消，水有正負兩端，能互相形成氫鍵，所以沸點高、冰會浮。|數對四群;區分電子形狀與分子形狀;極性不抵消;後果正確
+=極性與分子間的力|Polarity and Intermolecular Forces
+兩個原子拉電子力氣不同，鍵就有極性。整個分子有沒有極性還要看形狀：CO₂ 兩邊抵消，沒有；H₂O 沒抵消，有。
+分子之間有三種力，由弱到強：分散力（人人都有，分子越大越強）、偶極力、氫鍵（H 接在 N、O、F 上）。水靠氫鍵，沸點高達 100°C，比它重的 H₂S 卻是 −60°C。
+「像的溶像的」：水溶糖和鹽，油溶油。肥皂一頭愛水、一頭愛油，把油包成小球帶走，叫微胞。
+e:Shape decides whether polar bonds cancel. Like dissolves like, and soap has one end for each.
+*氫鍵|hydrogen bond
+*分散力|dispersion force
+*微胞|micelle
+!在水面滴油，再滴一滴洗碗精，寫下發生什麼。
+?哪個是非極性分子？|CO₂|H₂O|NH₃|0|對稱抵消。
+?碘最容易溶在？|油|水|鹽水|0|非極性。
+??酒精沸點比同重量的丙烷高，因為有？|氫鍵|離子鍵|三鍵|0|有 O–H。
+???肥皂能洗油，因為它？|同時有親水和親油端|把油燒掉|讓油變重|0|形成微胞。
+##反應與計算|Reactions and calculation
+=莫耳：數很小的東西|The Mole
+原子太小，化學家用「莫耳」當一打。1 莫耳是 6.02×10²³ 個，剛好讓碳-12 的 1 莫耳重 12 克。所以莫耳質量就是把原子量改成克：水 18.0 g/mol。
+三步走：質量 ÷ 莫耳質量 = 莫耳數；莫耳數 × 6.02×10²³ = 個數。36.0 g 的水是 2.00 mol，有 1.20×10²⁴ 個分子，裡面有兩倍的氫原子。
+莫耳是橋：天平量得到公克，反應式講的是個數，中間都要過莫耳這座橋。
+e:The mole links grams to particles. Divide by molar mass to get moles; multiply by Avogadro’s number to count.
+*莫耳|mole
+*莫耳質量|molar mass
+*亞佛加厥數|Avogadro’s number
+!算一匙糖（約 4 g，C₁₂H₂₂O₁₁）有幾莫耳。
+?CO₂ 的莫耳質量？|44.0 g/mol|28.0 g/mol|32.0 g/mol|0|12＋32。
+?9.0 g 水是幾莫耳？|0.50|2.0|162|0|9.0÷18.0。
+??0.25 mol 的 O₂ 重？|8.0 g|4.0 g|128 g|0|0.25×32。
+???哪個含有最多原子？|1 mol CH₄|1 mol H₂O|1 mol CO₂|0|五個原子一個分子。
+=百分組成與實驗式|Percent Composition and Empirical Formula
+百分組成是每種元素占的質量比例。水裡的氧：16.0÷18.0=88.9%。
+反過來可以猜化學式。某化合物含碳 40.0%、氫 6.7%、氧 53.3%：假設 100 克，換成莫耳是 3.33、6.7、3.33，除以最小的得 1:2:1，實驗式 CH₂O。
+實驗式只是最簡比。若量到莫耳質量 180，CH₂O 是 30，180÷30=6，分子式就是 C₆H₁₂O₆，葡萄糖。
+e:Turn percentages into grams, grams into moles, then divide by the smallest to get the simplest ratio.
+*百分組成|percent composition
+*實驗式|empirical formula
+*分子式|molecular formula
+!算 CaCO₃ 裡鈣的百分比。
+?C₆H₆ 的實驗式？|CH|C₂H₂|C₆H₆|0|最簡比。
+?CaCO₃（100.1）中鈣（40.1）約？|40%|60%|12%|0|40.1÷100.1。
+??比例算出來是 1:1.5，應該？|都乘 2 變 2:3|四捨五入成 1:2|改成 1:1|0|要整數，不能硬湊。
+???實驗式 CH₂、莫耳質量 56，分子式？|C₄H₈|C₂H₄|C₅H₁₀|0|56÷14=4。
+=平衡反應式|Balancing Equations
+原子不會憑空出現，所以兩邊每種原子要一樣多。只能改係數，不能改下標：把 H₂O 改成 H₂O₂ 就變成另一種東西了。
+順序：先平衡只出現一次的元素，最後處理單獨的元素。甲烷燃燒：CH₄ + 2O₂ → CO₂ + 2H₂O。
+常見類型：合成 A+B→AB、分解 AB→A+B、單取代、雙取代（常生沉澱）、燃燒。括號 (s)(l)(g)(aq) 是固、液、氣、水溶液。
+e:Change coefficients, never subscripts. Leave free elements for last.
+*係數|coefficient
+*沉澱|precipitate
+*燃燒|combustion
+!平衡 C₃H₈ + O₂ → CO₂ + H₂O。
+?N₂ + H₂ → NH₃ 平衡後 H₂ 的係數？|3|2|1|0|N₂+3H₂→2NH₃。
+?平衡時可以改的是？|係數|下標|元素|0|下標改了物質就變。
+??C₃H₈ 完全燃燒，O₂ 的係數？|5|3|7|0|3CO₂+4H₂O 有 10 個氧。
+???Fe₂O₃ + CO → Fe + CO₂ 最簡係數和？|9|7|5|0|1、3、2、3。
+=計量：從食譜到產量|Stoichiometry
+反應式就是食譜，係數是莫耳比，不是公克比。2H₂+O₂→2H₂O：2 莫耳氫配 1 莫耳氧。
+固定三步：公克 → 莫耳（除以莫耳質量）→ 用係數比換成另一種的莫耳 → 公克。4.0 g 的 H₂ 是 2.0 mol，生成 2.0 mol 的水，36 g。
+驗算靠質量守恆：4.0 g 氫用掉 32 g 氧，合起來正好 36 g。
+e:Grams to moles, cross the mole ratio, then back to grams. Check with conservation of mass.
+*計量化學|stoichiometry
+*莫耳比|mole ratio
+*質量守恆|conservation of mass
+!燒掉 16 g 甲烷會生成多少公克 CO₂？
+?2H₂+O₂→2H₂O，3 mol O₂ 可生成幾 mol 水？|6|3|1.5|0|1:2。
+?係數代表？|莫耳比|公克比|體積百分比|0|個數的比。
+??16 g CH₄ 完全燃燒生成 CO₂？|44 g|16 g|22 g|0|1 mol 對 1 mol。
+???分解 100 g CaCO₃（100 g/mol）得 CaO？|56 g|44 g|100 g|0|放出 44 g CO₂。
+=限量試劑|Limiting Reagents
+十片麵包和三片起司，只能做三份三明治：起司先用完，它是限量試劑，剩下的麵包叫過量。
+作法：兩種反應物各自算能生成多少產物，比較少的那個答案才是真的。28 g N₂（1 mol）和 3 g H₂（1.5 mol）做 NH₃：氮夠做 2 mol，氫只夠做 1 mol，所以氫是限量。
+不能只比公克，也不能只比莫耳，要除以係數才公平。
+e:Whichever reactant makes less product is limiting. Compare by product, not by grams.
+*限量試劑|limiting reagent
+*過量試劑|excess reagent
+*理論產量|theoretical yield
+!用你家的食材出一題限量試劑，寫解答。
+?限量試劑是？|先用完的那個|公克最少的那個|最貴的|0|決定產量。
+?2 個車身和 6 個輪子（每台要 4 個），做幾台？|1|2|6|0|輪子限量。
+??1 mol N₂ 與 2 mol H₂ 生成幾 mol NH₃？|1.33|2|1|0|2÷3×2。
+???加更多過量試劑，產量會？|不變|變多|變少|0|限量的已經用完。
+=產率與綠色化學|Yield and Green Chemistry
+實際拿到的通常比算出來的少：有些沾在瓶子上，有些跑去做別的反應。產率=實際÷理論×100%。理論 20 g、實際 15 g，就是 75%。
+超過 100% 不是奇蹟，多半是產物還濕，或混了雜質。
+綠色化學問另一個問題：原料有多少真的變成產品？這叫原子經濟。少用有毒溶劑、少一步、能回收，常常也更省錢。
+e:Percent yield is actual over theoretical. More than 100% usually means a wet or impure product.
+*產率|percent yield
+*副反應|side reaction
+*原子經濟|atom economy
+!找一個你工作或生活中的「產率」，算一次。
+?理論 50 g、實際 40 g，產率？|80%|125%|10%|0|40÷50。
+?產率 108% 最可能是？|產物沒乾|反應太好|質量不守恆|0|多了水的重量。
+??產率 60%，想拿 30 g，理論要？|50 g|18 g|60 g|0|30÷0.6。
+???三步反應每步 80%，總產率約？|51%|80%|24%|0|0.8³。
+##氣體與溶液|Gases and solutions
+=氣體定律|The Gas Laws
+氣體是一群一直亂撞的粒子，撞牆就是壓力。溫度固定，體積減半壓力加倍（波以耳）。壓力固定，溫度越高體積越大（查理），溫度一定要用克耳文：K=°C＋273。
+合起來是 PV=nRT，R=0.0821 L·atm/(mol·K)。標準狀況 0°C、1 atm，1 莫耳氣體約 22.4 L。
+真實氣體在很冷或很擠的時候會不照規矩，因為粒子有體積，也會互相吸引。
+e:Use kelvin. PV = nRT works best when a gas is warm and spread out.
+*壓力|pressure
+*理想氣體|ideal gas
+*克耳文|kelvin
+!把吹好的氣球放冰箱十分鐘，拿出來看它慢慢變大。
+?27°C 是幾 K？|300|246|27|0|加 273。
+?定溫下體積變 1/3，壓力變？|3 倍|1/3|不變|0|反比。
+??0.50 mol 氣體在 0°C、1 atm 的體積？|11.2 L|22.4 L|44.8 L|0|22.4÷2。
+???300 K 的氣體定壓加熱到體積 1.5 倍，溫度？|450 K|150 K|400.5 K|0|V 和 T 正比。
+=分壓與擴散|Partial Pressure and Effusion
+混合氣體裡，每種氣體各撞各的，總壓是分壓相加（道耳頓）。空氣 21% 是氧，1 atm 時氧的分壓 0.21 atm。
+高山上氧的比例沒變，是總壓變小，所以吸進來的氧變少。
+輕的氣體跑得快。同溫下平均動能一樣，質量小的速度就要大，所以氦氣球隔天就扁了。速率比是質量比的平方根倒數：H₂ 比 O₂ 快 4 倍。
+e:Each gas pushes on its own. At the same temperature lighter molecules move faster.
+*分壓|partial pressure
+*擴散|diffusion
+*逸散|effusion
+!解釋為什麼香水打開後，房間另一頭要過一陣子才聞到。
+?總壓 2.0 atm、氮占 75%，氮分壓？|1.5 atm|0.75 atm|2.0 atm|0|乘比例。
+?氣球裡的氦先漏光，因為？|分子輕、跑得快|氦會消失|氦比較大|0|逸散快。
+??高山上呼吸困難，是因為氧的？|分壓較低|百分比變少很多|變重|0|比例仍約 21%。
+???He（4）和 CH₄（16）逸散速率比？|2:1|4:1|1:2|0|√(16/4)。
+=溶解：像的溶像的|Dissolving
+鹽放進水裡，水的負端圍住 Na⁺、正端圍住 Cl⁻，把它們一個一個拉走，叫水合。糖是整顆分子被拉走，不會變離子，所以糖水不導電。
+溶解度是一定溫度下最多能溶多少。固體大多越熱溶越多；氣體相反，所以溫的汽水很快沒氣。
+溶得剛剛好叫飽和；小心冷卻後比飽和還多，叫過飽和，丟一顆晶種就全部長出來，冰糖就是這樣做的。
+e:Water pulls ions apart one by one. Solids usually dissolve better when hot; gases dissolve worse.
+*溶質|solute
+*飽和溶液|saturated solution
+*電解質|electrolyte
+!泡一杯過飽和糖水，掛一條棉線，每天拍一張。
+?汽水溫了容易沒氣，因為？|氣體在熱水裡溶解度低|糖變多|瓶子變大|0|氣體和固體相反。
+?哪個水溶液導電最好？|NaCl|糖|純水|0|有離子。
+??加入更多溶質也不溶了，叫？|飽和|未飽和|稀釋|0|達到上限。
+???把過飽和溶液丟進一粒晶體會？|很快析出大量固體|沒有反應|全部蒸發|0|多的部分出來了。
+=濃度與稀釋|Concentration and Dilution
+體積莫耳濃度 M=莫耳數÷溶液的公升數。注意是「溶液」，先溶再加水到刻度，不是直接加 1 公升水。
+稀釋只加水，溶質沒變：M₁V₁=M₂V₂。把 2.0 M 的 50 mL 稀釋到 200 mL，濃度 0.50 M。
+生活裡還有重量百分比和 ppm。1 ppm 大約是一公升水裡有 1 毫克。稀釋強酸要「酸加入水」，慢慢倒，因為會放很多熱；這種事只在實驗室做。
+e:Molarity is moles per litre of solution. Diluting adds water, not solute, so M₁V₁ = M₂V₂.
+*體積莫耳濃度|molarity
+*稀釋|dilution
+*百萬分率|parts per million
+!算出 250 mL 的 0.20 M 糖水需要幾莫耳糖。
+?0.50 mol 溶成 2.0 L，濃度？|0.25 M|1.0 M|2.5 M|0|0.5÷2。
+?稀釋時不變的是？|溶質的莫耳數|濃度|體積|0|只加了水。
+??6.0 M 的 100 mL 稀釋成 1.5 M，總體積？|400 mL|150 mL|900 mL|0|600÷1.5。
+???11.7 g NaCl（58.5）配成 500 mL，濃度？|0.40 M|0.20 M|0.10 M|0|0.2 mol÷0.5 L。
+=酸、鹼與 pH|Acids, Bases and pH
+酸放出 H⁺，鹼接受 H⁺。強酸在水裡幾乎全解離，像 HCl；弱酸只解離一點，像醋酸。強弱和濃稀是兩回事：很稀的強酸也可能比很濃的弱酸溫和。
+pH=−log[H⁺]。差 1 是十倍，差 2 是一百倍。純水 7，檸檬汁約 2，血液約 7.4，小蘇打水約 8.3。
+緩衝溶液有弱酸和它的鹽，能吃掉外來的酸或鹼。血液就靠碳酸和碳酸氫根把 pH 守在很窄的範圍。
+e:Strong means fully ionised, not concentrated. Each pH step is a factor of ten.
+*質子|proton
+*解離|ionization
+*緩衝溶液|buffer
+!列出廚房五樣東西，猜 pH，再用紫高麗菜汁驗證。
+?pH 3 的酸度是 pH 5 的幾倍？|100|2|20|0|差兩級。
+?弱酸的意思是？|只有部分解離|濃度很低|不傷人|0|不是濃稀。
+??[H⁺]=1×10⁻⁴，pH？|4|−4|10|0|取負對數。
+???血液加入少量酸 pH 幾乎不變，因為？|碳酸氫根把 H⁺ 接走|血很多|酸消失|0|緩衝。
+=中和與滴定|Neutralisation and Titration
+酸加鹼得到鹽和水：HCl+NaOH→NaCl+H₂O。真正發生的是 H⁺+OH⁻→H₂O，其他離子只是旁觀。
+滴定是用已知濃度去問未知濃度：一滴一滴加到剛好反應完，指示劑變色的那一刻叫終點。25.0 mL 的 HCl 用掉 20.0 mL 的 0.100 M NaOH，HCl 就是 0.0800 M。
+強酸配強鹼，剛好中和時 pH 是 7；弱酸配強鹼會偏鹼，因為弱酸的鹽會抓一點 H⁺。
+e:Titration asks an unknown concentration a question, one drop at a time, until the indicator answers.
+*中和|neutralization
+*滴定|titration
+*指示劑|indicator
+!畫一張滴定曲線，標出跳最快的那一段。
+?中和的淨反應？|H⁺+OH⁻→H₂O|Na⁺+Cl⁻→NaCl|H₂→2H|0|旁觀離子不寫。
+?終點是靠什麼看出來？|指示劑變色|溶液滿了|溫度歸零|0|或看 pH 突跳。
+??20 mL 的 0.10 M H₂SO₄ 需幾 mL 0.10 M NaOH？|40|20|10|0|一個酸給兩個 H⁺。
+???醋酸用 NaOH 滴定，當量點 pH？|大於 7|等於 7|小於 7|0|醋酸根是弱鹼。
+&25.0 mL 的醋用 0.500 M NaOH 滴定，用了 42.0 mL。求醋酸濃度，並說明該選哪種變色範圍的指示劑。|NaOH 莫耳數=0.500×0.0420=0.0210 mol，與醋酸一比一，所以醋酸 0.0210 mol，濃度 0.0210÷0.0250=0.840 M。當量點偏鹼，應選在 pH 8 到 10 之間變色的指示劑，例如酚酞。|莫耳換算正確;一比一;濃度與單位;指示劑選在鹼性範圍
+##能量、速度與方向|Energy, speed and direction
+=氧化還原|Oxidation and Reduction
+氧化是失去電子，還原是得到電子，永遠一起發生。Zn+Cu²⁺→Zn²⁺+Cu：鋅失去兩個電子被氧化，銅離子被還原。讓別人氧化的叫氧化劑，它自己被還原。
+看氧化數：單獨的元素是 0，氧通常 −2，氫通常 +1，總和等於電荷。數字變大就是氧化。MnO₄⁻ 裡的錳是 +7。
+鐵生鏽、蘋果變褐、電池放電、身體用掉葡萄糖，都是氧化還原。檸檬汁讓蘋果慢一點變褐，因為維生素 C 先替它被氧化。
+e:Oxidation is losing electrons, reduction is gaining. They always come as a pair.
+*氧化|oxidation
+*還原|reduction
+*氧化數|oxidation number
+!找三個家裡的氧化還原。
+?失去電子叫？|氧化|還原|中和|0|兩者同時發生。
+?SO₄²⁻ 中硫的氧化數？|+6|+4|−2|0|x−8=−2。
+??Zn+2HCl→ZnCl₂+H₂，氧化劑是？|H⁺|Zn|Cl⁻|0|它得到電子。
+???銀器放在鋁箔加小蘇打熱水裡變亮，因為？|鋁把電子給了硫化銀裡的銀|銀被刮掉|鋁蓋上去|0|銀離子被還原。
+=電池與電解|Batteries and Electrolysis
+把氧化和還原分開兩邊，讓電子走外面的線，就是電池。氧化在陽極，還原在陰極，中間的鹽橋讓離子流動，電荷才不會塞住。
+伏打電池自己放能；電解相反，花電逼反應倒著走，例如鍍金、充電、把水拆成氫和氧（體積 2:1）。
+鋰電池輕又能存很多，但怕壓、怕刺、怕過熱。鼓起來的電池不要再充，拿去回收點，不要丟一般垃圾。
+e:A cell separates the two halves and sends electrons through a wire. Charging is running it backwards.
+*陽極|anode
+*陰極|cathode
+*電解|electrolysis
+!查出你家附近的廢電池回收點。
+?電池中氧化發生在？|陽極|陰極|鹽橋|0|電子從那裡出發。
+?電解水得到氫和氧的體積比？|2:1|1:1|1:2|0|2H₂O→2H₂+O₂。
+??鹽橋的功能？|維持兩邊電中性|供應電子|當燃料|0|沒有它很快停。
+???要替湯匙鍍銀，湯匙應接？|陰極|陽極|都可以|0|銀離子要在那裡被還原。
+=反應的熱|Heat of Reaction
+打斷鍵要花能量，形成鍵會放能量。放的比花的多，整體放熱，ΔH 是負的，像燃燒和暖暖包；反過來是吸熱，像冷敷包。
+量熱用 q=mcΔT。水的比熱 4.18 J/(g·°C)：100 g 的水升 10°C 要 4180 J。食物標示的一大卡就是讓 1 公斤水升 1°C 的熱量，約 4.18 kJ。
+赫斯定律說，不管走幾步，起點終點一樣，總熱就一樣，所以很難直接量的反應可以用別的反應加加減減算出來。
+e:Breaking bonds costs energy; forming them pays back. The total does not depend on the route.
+*放熱|exothermic
+*吸熱|endothermic
+*比熱|specific heat
+!比較同樣一杯熱水在紙杯和瓷杯裡，十分鐘後各剩幾度。
+?ΔH 是負的，代表？|放熱|吸熱|沒有變化|0|能量離開系統。
+?200 g 水升 5°C 要多少熱？|4180 J|1000 J|836 J|0|200×4.18×5。
+??冷敷包壓破變冷，因為？|溶解時吸熱|裡面有冰|放熱|0|從周圍拿熱。
+???A→B 是 −50 kJ，C→B 是 −20 kJ，A→C 是？|−30 kJ|−70 kJ|+30 kJ|0|−50−(−20)。
+=自發與亂度|Spontaneity and Entropy
+有些反應吸熱卻還是自己發生，例如冰在室溫融化。除了能量，還要看亂度（熵）：東西傾向散開，因為散開的排法比較多。
+兩件事合在 ΔG=ΔH−TΔS。ΔG 小於零就會自發。冰融化吸熱、亂度增加，溫度夠高時 TΔS 贏，所以零度以上會融。
+自發不等於快。鑽石變石墨是自發的，但慢到你等不到。能不能發生是一題，多快是另一題。
+e:ΔG = ΔH − TΔS. Negative means it can happen, not that it happens quickly.
+*自發|spontaneous
+*熵|entropy
+*自由能|free energy
+!舉一個「會自己發生但很慢」的例子。
+?亂度增加的是？|水蒸發|水結冰|氣體液化|0|氣體最散。
+?ΔG<0 表示？|可以自發|一定很快|一定放熱|0|不保證速度。
+??ΔH>0、ΔS>0 的反應在什麼時候自發？|高溫|低溫|永遠不會|0|TΔS 要夠大。
+???ΔH=+6.0 kJ、ΔS=+22 J/K，約幾 K 以上自發？|273|0.27|132|0|6000÷22。
+=反應速率|Rates of Reaction
+要反應，粒子得撞到，而且撞得夠用力、角度對。夠不夠力看活化能，像一座小山。
+讓它快的方法：升溫（更多粒子翻得過山）、加濃（更常撞）、磨碎（更多表面）、加催化劑（挖一條比較低的路）。催化劑自己不會用完，也不改變放熱多少。
+酵素是身體的催化劑。冰箱讓食物慢壞，就是把溫度降下來，讓細菌裡的反應都變慢。
+e:Particles must collide hard enough and at the right angle. A catalyst lowers the hill without changing the height of either side.
+*活化能|activation energy
+*催化劑|catalyst
+*碰撞理論|collision theory
+!解釋為什麼方糖比砂糖慢溶。
+?催化劑的作用？|降低活化能|提高溫度|增加產物總量|0|換一條路。
+?磨碎固體會更快，因為？|接觸面積變大|變輕|濃度變低|0|更多地方能撞。
+??升溫 10°C 速率常約加倍，主要因為？|超過活化能的粒子變多|撞到次數加倍|活化能變低|0|能量分布移動。
+???加催化劑後 ΔH 會？|不變|變小|變大|0|起點終點沒變。
+=讀懂速率的圖|Reading Rate Graphs
+把產物的量對時間畫成線，斜率就是當下的速率。一開始最陡，因為反應物最多；越來越平，最後變水平，表示有人用完了。
+比較兩條線看兩件事：前面誰陡，決定誰快；最後停在多高，決定生成多少。磨碎的錠片線比較陡，但終點一樣高，因為總量沒變。
+如果把反應物加倍，速率也加倍，叫一級；變四倍，是二級；完全沒差，是零級。級數只能靠實驗量，不能從係數猜。
+e:Steepness tells you speed; the final height tells you amount. Rate order comes from experiments, not from coefficients.
+*斜率|slope
+*初速率|initial rate
+*反應級數|reaction order
+!畫出整顆與壓碎的發泡錠兩條線，標出哪裡一樣、哪裡不同。
+?產物—時間圖變水平，表示？|反應結束|反應最快|溫度下降|0|沒有新的產物。
+?同量藥錠磨碎，曲線會？|前面較陡、終點一樣|終點變高|完全相同|0|快，但沒有變多。
+??濃度變兩倍、速率變四倍，級數？|2|1|4|0|2²=4。
+???濃度變三倍、速率不變，級數？|0|1|3|0|濃度沒影響。
+=化學平衡|Chemical Equilibrium
+很多反應可以來回走。正反應和逆反應一樣快的時候，看起來停了，其實兩邊都還在動，叫動態平衡。
+平衡常數 K=產物濃度÷反應物濃度（各自帶係數當次方）。K 很大表示停在產物多的那邊。K 只受溫度影響。
+勒沙特列原理：你推它，它會往抵消的方向走。加反應物，往產物走；加壓，往氣體莫耳數少的走；放熱反應升溫，往回走。
+e:At equilibrium both directions still run at the same speed. Push the system and it shifts to push back.
+*動態平衡|dynamic equilibrium
+*平衡常數|equilibrium constant
+*勒沙特列原理|Le Châtelier’s principle
+!用「商場兩層樓的手扶梯」說明動態平衡。
+?達平衡時？|正逆速率相等|反應停止|兩邊濃度相等|0|濃度不變但不一定相等。
+?加入更多反應物，平衡往？|產物|反應物|不動|0|把它用掉。
+??N₂+3H₂⇌2NH₃ 加壓會？|往 NH₃|往 N₂|不變|0|四個變兩個。
+???放熱反應升溫，K 會？|變小|變大|不變|0|往回走，產物變少。
+&N₂+3H₂⇌2NH₃ 放熱。工廠為什麼用高壓、中等溫度和催化劑，而不是低溫？|高壓讓平衡往氣體莫耳數少的氨走。低溫雖然讓平衡產量高，但反應太慢，不划算；所以取中等溫度，再用催化劑加快速度。催化劑不改變平衡位置，只讓它更快到。|高壓的理由;低溫的兩難;催化劑的角色;產量與速度分開談
+=平衡在身邊|Equilibrium Around Us
+開一瓶汽水：CO₂(aq)⇌CO₂(g)，壓力一放，平衡往氣體走，就冒泡。蓋回去過一陣子又穩了。
+海水吸收二氧化碳，生成碳酸，放出 H⁺，海水變酸一點；H⁺ 又會搶走碳酸根，讓珊瑚和貝類比較難長殼。工業時代以來表層海水 pH 約降了 0.1，聽起來小，換成 H⁺ 大約多了三成。
+血液裡也有一樣的平衡：憋氣時 CO₂ 多，血變酸，身體就催你呼吸。
+e:The same carbonate balance runs a soda bottle, the ocean and your blood.
+*碳酸|carbonic acid
+*海洋酸化|ocean acidification
+*碳酸鹽|carbonate
+!寫三句話，把汽水、海洋和呼吸連在一起。
+?打開汽水冒泡，因為？|壓力降低，平衡往氣體|溫度升高|糖太多|0|勒沙特列。
+?海水變酸，貝類難長殼，因為？|碳酸根變少|鹽變少|氧變多|0|被 H⁺ 搶走。
+??pH 從 8.2 到 8.1，H⁺ 約增加？|26%|0.1%|10 倍|0|10^0.1≈1.26。
+???過度換氣時血液 pH 會？|升高|降低|不變|0|CO₂ 排太多。
+=碳的鏈與環|Chains and Rings of Carbon
+碳有四隻手，可以接自己，接成鏈、分枝、環，所以有機物多到數不完。只有單鍵的叫烷，有雙鍵的叫烯，有三鍵的叫炔。甲、乙、丙、丁是一到四個碳。
+同樣的分子式可以有不同接法，叫異構物：C₄H₁₀ 有直的丁烷和分枝的 2-甲基丙烷。形狀不同，沸點就不同。
+官能基決定個性：–OH 是醇，–COOH 是羧酸（醋），酸加醇去掉水變成酯，很多水果香就是酯。
+e:Carbon has four hands. The functional group, not the chain, decides how a molecule behaves.
+*烷|alkane
+*異構物|isomer
+*官能基|functional group
+!畫出 C₅H₁₂ 的三種異構物。
+?含有碳碳雙鍵的是？|烯|烷|醇|0|單鍵是烷。
+?–COOH 是？|羧酸|醇|酯|0|醋裡就有。
+??C₅H₁₂ 有幾種異構物？|3|2|5|0|正、異、新。
+???香蕉水的香味是一種酯，它由什麼做成？|酸和醇|酸和鹼|兩個烷|0|去掉一個水。
+=聚合物與總複習|Polymers and Review
+小分子一個接一個變成長鏈，叫聚合物。乙烯打開雙鍵接成聚乙烯，是塑膠袋；胺基酸接成蛋白質；葡萄糖接成纖維素，是紙和棉。
+塑膠好用，是因為鏈長又不愛反應；難處理，也是同一個原因。鏈之間有沒有交聯，決定它熱了會軟還是會焦：前者能重塑，後者不行。
+這學期只講了一件事：結構決定性質，性質決定用途。複習時挑一樣東西，從電子一路講到它為什麼好用。
+e:Structure decides properties; properties decide use. Tell one object’s story from electron to everyday life.
+*聚合物|polymer
+*單體|monomer
+*交聯|cross-link
+!翻看家裡五個塑膠容器的回收編號，分成兩堆。
+?聚乙烯的單體？|乙烯|葡萄糖|胺基酸|0|雙鍵打開相接。
+?熱了會軟、能重塑的塑膠，鏈之間？|沒有交聯|有很多交聯|是離子鍵|0|可以滑動。
+??塑膠難分解，主要因為？|C–C 鍵穩定，微生物缺少工具|太輕|含有水|0|好用和難纏同一個原因。
+???棉吸水而聚乙烯不吸，因為棉有？|很多 –OH|很多雙鍵|金屬離子|0|能和水形成氫鍵。
+&選一樣日常物品，用「結構決定性質」寫一段說明，至少提到鍵結或分子間的力。|棉質毛巾主要是纖維素，由葡萄糖接成長鏈，鏈上有很多 –OH，能和水形成氫鍵，所以吸水；鏈與鏈之間也有氫鍵，所以洗過還是結實。相反地，聚乙烯袋只有碳和氫，沒有極性，水只能從表面滑走。|結構正確;性質連回結構;有比較或例子;用詞準確

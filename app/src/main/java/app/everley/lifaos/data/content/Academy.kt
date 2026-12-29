@@ -34,7 +34,7 @@ object Academy {
 
     /** 用到的時候才讀，開 App 不用等它 */
     @Volatile var source: ((String) -> String)? = null
-    private val FILES = School.CORE + School.ELECT + listOf("math", "chinese", "science", "social", "lit", "write", "speak", "drawing", "design", "arthistory", "occult", "money", "business", "nature", "myth", "film", "game", "study")
+    private val FILES = School.CORES + School.ELECT + listOf("math", "chinese", "science", "social", "lit", "write", "speak", "drawing", "design", "arthistory", "occult", "money", "business", "nature", "myth", "film", "game", "study")
     internal fun raw(f: String): String = runCatching { source!!(f) }.getOrDefault("")
 
     val courses: List<Course> by lazy { FILES.mapNotNull { parse(raw(it)) } }
@@ -93,7 +93,10 @@ object Campus {
         listOf("world", "eng11", "alg2", "elA"), listOf("bio", "guowen", "world", "elB"),
     )
     /** 選的兩門選修。讀到學生證就會更新 */
-    @Volatile var elective: Pair<String, String> = "chardes" to "tarotsym"
+    val elective: Pair<String, String> get() = electives(app.everley.lifaos.util.TimeUtil.today())
+    /** 春季和秋季各選兩門，換學期的時候舊的不會不見 */
+    @Volatile var picks: Pair<Pair<String, String>, Pair<String, String>> = ("chardes" to "tarotsym") to ("psych" to "animal")
+    fun electives(d: LocalDate): Pair<String, String> = if (School.autumn(d)) picks.second else picks.first
     /** 暑期班準備學力鑑定：前三節都是考試科目，最後一節還是留給喜歡的 */
     private val REVIEW = listOf(
         listOf("math", "chinese", "social", "nature"), listOf("science", "lit", "math", "film"), listOf("chinese", "social", "gram", "occult"),
@@ -105,7 +108,7 @@ object Campus {
     const val MAX = 4
     val SLOTS = listOf(18 * 60 to 18 * 60 + 50, 19 * 60 to 19 * 60 + 50, 20 * 60 + 10 to 21 * 60, 21 * 60 + 10 to 22 * 60)
     /** 換課的時候可以選的 */
-    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club", "study") + School.CORE + School.ELECT
+    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club", "study") + School.CORES + School.ELECT
 
     fun name(id: String): Pair<String, String> = when (id) {
         "exam" -> "托福與雅思" to "TOEFL & IELTS"; "read" -> "英文泛讀" to "Extensive Reading"; "pod" -> "Podcast 時間" to "Podcast Hour"; "game" -> "遊戲英文" to "Games in English"; "quiz" -> "小考與週回顧" to "Weekly Quiz"
@@ -119,12 +122,12 @@ object Campus {
     /** 課表上那一格原本是什麼課 */
     fun cell(d: LocalDate, slot: Int): String {
         val w = d.dayOfWeek.value - 1; val week = Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d.minusDays(w.toLong())).toInt(), 12)
-        return when (val x = (if (term(d).en.startsWith("Summer Session")) REVIEW else WEEK)[w][slot]) { "elA" -> elective.first; "elB" -> elective.second; else -> x.split('/').let { it[week % it.size] } }
+        return when (val x = (if (term(d).en.startsWith("Summer Session")) REVIEW else WEEK)[w][slot]) { "elA" -> electives(d).first; "elB" -> electives(d).second; in School.SPRING -> School.core(d)[School.SPRING.indexOf(x)]; else -> x.split('/').let { it[week % it.size] } }
     }
     /** 考試週：那一晚只有一科。90 分鐘是期中，兩小時是期末 */
     private fun paper(d: LocalDate): Period? {
         val e = around(d).firstOrNull { it.kind == "exam" && it.on(d) } ?: return null; val i = (0L..ChronoUnit.DAYS.between(e.from, d)).map { e.from.plusDays(it) }.count { it.dayOfWeek.value < 6 && holiday(it) == null } - 1
-        val c = School.CORE.getOrNull(i) ?: return null; val n = name(c); val mid = "期中" in e.zh; return Period(0, 18 * 60, 18 * 60 + if (mid) 90 else 120, "exam-$c", (if (mid) "期中考：" else "期末考：") + n.first, (if (mid) "Midterm: " else "Final: ") + n.second)
+        val c = School.core(d).getOrNull(i) ?: return null; val n = name(c); val mid = "期中" in e.zh; return Period(0, 18 * 60, 18 * 60 + if (mid) 90 else 120, "exam-$c", (if (mid) "期中考：" else "期末考：") + n.first, (if (mid) "Midterm: " else "Final: ") + n.second)
     }
 
     /**
@@ -159,7 +162,11 @@ object Campus {
         while (m <= t.to) { if ((0L..4L).map { m.plusDays(it) }.any { d -> d in t.from..t.to && holiday(d) == null && around(d).none { it.kind == "exam" && it.on(d) } }) out += m; m = m.plusDays(7) }; out
     }
     /** 現在是第幾週；還沒開始上課是 0 */
-    fun week(d: LocalDate): Int = weeks(term(d)).count { it <= d }
+    fun week(d: LocalDate): Int { val t = term(d); val l = weeks(t); return step(t, l.count { it <= d }) }
+    /** 秋季只有十四週，課綱是十六週的份量：第幾個上課週 → 課綱的第幾週 */
+    fun step(t: Term, w: Int): Int { val n = weeks(t).size; return if (w <= 0 || n >= 16 || n < 10) w else kotlin.math.round(w * 16.0 / n).toInt() }
+    /** 課綱的第 [n] 週從哪一天開始 */
+    fun monday(t: Term, n: Int): LocalDate? { val l = weeks(t); return l.getOrNull((1..l.size).firstOrNull { step(t, it) >= n }?.minus(1) ?: return null) }
 
     /** 校園的大日子。kind：exam 考試、fest 節慶、off 放假、read 溫書假、orient 新生週（後三種都不上課）、info 只是提醒 */
     class Event(val from: LocalDate, val to: LocalDate, val kind: String, val zh: String, val en: String, val icon: String, val note: String, val noteEn: String) { fun on(d: LocalDate) = d in from..to }
