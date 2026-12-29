@@ -33,7 +33,9 @@ class Next220Test {
         System.setProperty("LIFAD", "2027-09-08"); p.start(); calm(3)
         runBlocking {
             enroll("elA2" to "micro", "elB2" to "psych")
-            check("春季五門", School.core(LocalDate.of(2027, 2, 10)), School.SPRING); check("秋季五門", School.CORE, School.FALL); check("隔年春季", School.core(LocalDate.of(2028, 1, 20)), School.SPRING); check("今天選修", Campus.elective, "micro" to "psych"); check("春天選修沒動", Campus.electives(LocalDate.of(2027, 2, 10)), "chardes" to "wonder")
+            check("春季五門", School.core(LocalDate.of(2027, 2, 10)), School.SPRING); check("秋季五門", School.CORE, School.FALL); check("隔年春季", School.core(LocalDate.of(2028, 1, 20)), School.SPRING); Ac.sync(Ac.me(db.recordDao().getKind(Ac.ME))); check("今天選修", Campus.elective, "micro" to "psych"); check("春天選修沒動", Campus.electives(LocalDate.of(2027, 2, 10)), "chardes" to "wonder")
+            Ac.sync(Ac.me(db.recordDao().getKind(Ac.ME)))
+            println("→ 秋季課綱 " + Syllabus.of(LocalDate.of(2027, 9, 14), 4).filter { School.hs(it.course) }.groupBy { it.course }.map { (k, v) -> "$k ${v.size} 節 ${v.map { it.lesson?.id }.toSet().size} 課" })
             check("每門都有課", (School.CORES + School.ELECT).associateWith { Academy.course(it)?.lessons?.size }.filter { it.value != if (it.key in School.CORES) 32 else 16 }, emptyMap<String, Int?>())
             fun wk(d: LocalDate) = (0..4L).map { d.plusDays(it) }.map { x -> x.dayOfWeek.name.take(3) + Campus.day(x, 4).map { it.course } }
             println("→ 春 ${wk(LocalDate.of(2027, 2, 8))}"); println("→ 秋 ${wk(LocalDate.of(2027, 9, 13))}"); println("→ 期中 ${wk(LocalDate.of(2027, 10, 18))}"); println("→ 期末 ${wk(LocalDate.of(2027, 12, 13))}")

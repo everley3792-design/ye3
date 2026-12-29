@@ -36,6 +36,11 @@ object Syllabus {
         val total = raw.groupingBy { it.second.course }.eachCount(); val seen = HashMap<String, Int>(); val last = HashMap<String, Int>(); val wk = Campus.weeks(t); val inWeek = HashMap<String, Int>()
         return raw.map { (day, p) ->
             val c = Academy.course(p.course)
+            // 秋季週數比較少：不照週切，照節數平均分，每一課都上得到
+            if (School.hs(p.course) && c != null && c.lessons.isNotEmpty() && wk.size in 10..15) {
+                val k = seen[p.course] ?: 0; seen[p.course] = k + 1; val n = total.getValue(p.course); val i = if (n <= c.lessons.size) k else (k.toLong() * c.lessons.size / n).toInt().coerceAtMost(c.lessons.size - 1); val fresh = last[p.course] != i; last[p.course] = i
+                return@map Cell(day, p.slot, p.course, c.lessons[i], fresh, School.extra(p.course).weeks.getOrNull(if (p.course in School.CORES) i / 2 else i))
+            }
             if (School.hs(p.course) && c != null && c.lessons.isNotEmpty()) {
                 val w = Campus.step(t, wk.indexOfLast { it <= day }.coerceAtLeast(0) + 1) - 1; val j = inWeek["$w-${p.course}"] ?: 0; inWeek["$w-${p.course}"] = j + 1; val core = p.course in School.CORES; val i = if (core) w * 2 + minOf(j, 1) else w; val topic = School.extra(p.course).weeks.getOrNull(w)
                 return@map if (i < c.lessons.size) Cell(day, p.slot, p.course, c.lessons[i], if (core) j < 2 else j == 0, topic) else Cell(day, p.slot, p.course, c.lessons[i % c.lessons.size], false, topic)
