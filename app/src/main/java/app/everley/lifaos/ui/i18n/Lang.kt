@@ -77,11 +77,16 @@ object Lang {
     /** 校園裡：全英文或 English Only 都算 */
     fun campus(zh: String, e: String): String = if ((en || campus) && e.isNotBlank()) e else zh
 
-    fun toEn(s: String): String { if (!hasHan(s)) return s; memo.get(s)?.let { return it }; val r = find(s, 0); memo.put(s, r); return r }
+    fun toEn(s: String): String { if (!hasHan(s)) return s; memo.get(s)?.let { return it }; val r = one(find(s, 0)); memo.put(s, r); return r }
+    private val ONE = Regex("(?<![\\d.,:/-])1 (day|week|month|hour|minute|class|lesson|item|time|piece|page|night|word|card|task|thing|step|photo)(s|es)\\b")
+    /** 只有一個的時候不加 s */
+    private fun one(s: String): String = if ("1 " !in s) s else ONE.replace(s) { m -> "1 " + m.groupValues[1] }
     private fun find(s: String, deep: Int): String {
         val b = book; b.exact[s]?.let { return it }
         val t = s.trim(); if (t.length != s.length) b.exact[t]?.let { return s.takeWhile { c -> c.isWhitespace() } + it + s.takeLastWhile { c -> c.isWhitespace() } }
         if (deep > 4 || !hasHan(s)) return s
+        // 「09:30 創作一：構思、草稿」：前面的時間或編號拿掉，後面整句認得就好
+        val head = s.indexOfFirst { hasHan(it.toString()) || it == '「' || it == '《' }; if (head > 0) b.exact[s.substring(head)]?.let { return s.take(head) + it }
         // 有洞的句子：先用句子裡每兩個字去找
         val seen = ArrayList<Pair<Shape, MatchResult>>(4)
         for (i in 0 until s.length - 1) { val l = b.shapes[s.substring(i, i + 2)] ?: continue; for (x in l) { if (x.anchor !in s || seen.any { it.first === x }) continue; val m = x.rx.find(s) ?: continue; seen += x to m } }
@@ -141,11 +146,11 @@ fun Text(
     maxLines: Int = Int.MAX_VALUE, minLines: Int = 1, onTextLayout: ((TextLayoutResult) -> Unit)? = null, style: TextStyle = LocalTextStyle.current,
 ) {
     val say = Lang.t(text)
-    // 只有一行的字不用多做事；會換行的先照平常排，最後只剩一兩個字才改成兩行差不多長
-    if (maxLines == 1 || say.length !in 9..120) androidx.compose.material3.Text(say, modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style)
+    // 只有一行的字不用多做事；會換行的先照平常排，剛好兩行、第二行只剩一兩個字才改成兩行差不多長；三行以上照平常排，免得右邊空一大塊
+    if (maxLines == 1 || say.length !in 5..120) androidx.compose.material3.Text(say, modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, onTextLayout, style)
     else {
         var even by remember(say) { mutableStateOf(false) }
-        androidx.compose.material3.Text(say, modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, { r -> if (!even && r.lineCount > 1 && r.getLineEnd(r.lineCount - 1, true) - r.getLineStart(r.lineCount - 1) <= 2) even = true; onTextLayout?.invoke(r) }, if (even) style.copy(lineBreak = EVEN) else style)
+        androidx.compose.material3.Text(say, modifier, color, autoSize, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textDecoration, textAlign, lineHeight, overflow, softWrap, maxLines, minLines, { r -> if (!even && r.lineCount == 2 && r.getLineEnd(r.lineCount - 1, true) - r.getLineStart(r.lineCount - 1) <= 2) even = true; onTextLayout?.invoke(r) }, if (even) style.copy(lineBreak = EVEN) else style)
     }
 }
 

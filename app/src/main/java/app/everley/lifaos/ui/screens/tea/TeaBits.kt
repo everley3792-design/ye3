@@ -1,6 +1,8 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/tea/TeaBits.kt
 package app.everley.lifaos.ui.screens.tea
 
+import androidx.compose.ui.semantics.semantics
+import app.everley.lifaos.ui.i18n.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.background
@@ -67,15 +69,19 @@ import app.everley.lifaos.ui.screens.common.rows
 import app.everley.lifaos.ui.theme.LifaTheme
 import app.everley.lifaos.util.TimeUtil
 
+/** 給朗讀螢幕的名字；英文模式自己會換 */
+private fun Modifier.named(n: String) = if (n.isBlank()) this else semantics { contentDescription = n }
+
 /** 圓角文字框（沒有外框線，像寫在紙條上）。 */
 @Composable
 fun TeaField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, lines: Int = 1, onSend: (() -> Unit)? = null, background: Color = LifaTheme.colors.surface, /** 只收數字的時候，直接跳出數字鍵盤 */ number: Boolean = false) {
     val p = LifaTheme.colors
+
     BasicTextField(
-        value, { app.everley.lifaos.audio.SoundFx.type(); onChange(it) }, modifier.clip(RoundedCornerShape(24.dp)).background(background).defaultMinSize(minHeight = 46.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        value, { app.everley.lifaos.audio.SoundFx.type(); onChange(it) }, modifier.clip(RoundedCornerShape(24.dp)).background(background).named(hint),
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = p.ink), cursorBrush = SolidColor(p.mint), minLines = lines, maxLines = if (lines > 1) 12 else 4,
         keyboardOptions = KeyboardOptions(keyboardType = if (number) androidx.compose.ui.text.input.KeyboardType.Number else androidx.compose.ui.text.input.KeyboardType.Unspecified, imeAction = if (onSend != null && lines == 1) ImeAction.Send else ImeAction.Default), keyboardActions = KeyboardActions(onSend = { onSend?.invoke() }),
-        decorationBox = { inner -> Box { if (value.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = p.ink3); inner() } },
+        decorationBox = { inner -> Box(Modifier.defaultMinSize(minHeight = 48.dp).padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.CenterStart) { if (value.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = p.ink3); inner() } },
     )
 }
 

@@ -90,7 +90,7 @@ object DayMath {
         if (chores.isNotEmpty()) {
             val left = chores.filter { it.d("day") != night.toString() }
             val names = (left.ifEmpty { chores }).map { it.title.substringBefore('、') }
-            out += DayItem("ch", DayKind.CHORES, "", "rabbit", "兔子：" + names.take(3).joinToString("、") + if (names.size > 3) "等 ${names.size} 件" else "", if (left.isNotEmpty() && left.size < chores.size) "已經做了 ${chores.size - left.size} 件" else "", done = left.isEmpty(), act = if (left.size > 1) "都做了" else "", route = "pets/today")
+            out += DayItem("ch", DayKind.CHORES, "", "rabbit", "兔子：" + names.take(3).joinToString("、") { it.substringBefore('：') } + if (names.size > 3) "等 ${names.size} 件" else "", if (left.isNotEmpty() && left.size < chores.size) "已經做了 ${chores.size - left.size} 件" else "", done = left.isEmpty(), act = if (left.size > 1) "都做了" else "", route = "pets/today")
         }
         val today = now.toLocalDate().toString()
         val picked = plan?.d("q").orEmpty().split(',').toSet()

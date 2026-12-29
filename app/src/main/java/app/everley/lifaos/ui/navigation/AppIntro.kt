@@ -107,7 +107,7 @@ object AppIntro {
     )
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("lifa_appintro", Context.MODE_PRIVATE)
     /** 這一版真的改過的頁面才亮小點，看過就熄 */
-    val NEWS = setOf("academy", "today", "calendar", "tea", "mailbox", "almanac", "skills", "bounty", "atelier", "garden"); const val VER = "@217"
+    val NEWS = setOf("academy", "today", "calendar", "tea", "mailbox", "almanac", "skills", "bounty", "atelier", "garden"); const val VER = "@220"
     fun seen(ctx: Context, id: String) = prefs(ctx).getBoolean(id, false)
     val tick = androidx.compose.runtime.mutableIntStateOf(0)
     fun markSeen(ctx: Context, id: String) { if (!seen(ctx, id)) { prefs(ctx).edit().putBoolean(id, true).apply(); tick.intValue++ } }

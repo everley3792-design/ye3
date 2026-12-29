@@ -55,16 +55,16 @@ internal suspend fun LifaRepository.homeworkToday(d: LocalDate): List<DayItem> {
     return homework(d).filter { it.task != null && !it.done && (it.left(d) ?: 99) in -7L..2L }.map { h -> val n = h.left(d)!!; DayItem("hw:${h.id}", DayKind.CLASS, "", h.icon, h.zh, Campus.name(h.course).first + "・" + when { n > 1 -> "還有 $n 天"; n == 1L -> "明天交"; n == 0L -> "今天交"; else -> "過了，還是可以交" }, act = "寫", route = h.route) }
 }
 
-/** 成績簿：每一科自己的比重。沒有的那一格先不算，不會當成零分。 */
+/** 成績簿：每一科自己的比重。沒有的那一格先不算，不會當成零分。不到六成記 NC（這次沒拿到學分），不進平均，沒有 F。 */
 object Gradebook {
     class Line(val zh: String, val en: String, val weight: Int, val score: Double?, val note: String, val noteEn: String)
     class Grade(val course: Academy.Course, val lines: List<Line>, val came: Int, val held: Int, val missing: Int) {
         val total: Double? get() = lines.filter { it.score != null }.let { l -> if (l.isEmpty()) null else l.sumOf { it.score!! * it.weight } / l.sumOf { it.weight } }
         val letter: String get() = total?.let(::letter) ?: "—"
-        val points: Double? get() = total?.let { points(it) + if (it < 0.6) 0.0 else listOf(0.0, 0.5, 1.0)[School.level(course.id).coerceIn(0, 2)] }
+        val points: Double? get() = total?.takeIf { it >= 0.6 }?.let { points(it) + listOf(0.0, 0.5, 1.0)[School.level(course.id).coerceIn(0, 2)] }
     }
     fun rubric(got: Int, of: Int): Double = if (of == 0) 0.85 else 0.6 + 0.4 * got / of
-    fun letter(v: Double): String = when { v >= 0.93 -> "A"; v >= 0.90 -> "A−"; v >= 0.87 -> "B+"; v >= 0.83 -> "B"; v >= 0.80 -> "B−"; v >= 0.77 -> "C+"; v >= 0.73 -> "C"; v >= 0.70 -> "C−"; v >= 0.60 -> "D"; else -> "F" }
+    fun letter(v: Double): String = when { v >= 0.93 -> "A"; v >= 0.90 -> "A−"; v >= 0.87 -> "B+"; v >= 0.83 -> "B"; v >= 0.80 -> "B−"; v >= 0.77 -> "C+"; v >= 0.73 -> "C"; v >= 0.70 -> "C−"; v >= 0.60 -> "D"; else -> "NC" }
     fun points(v: Double): Double = when (letter(v)) { "A" -> 4.0; "A−" -> 3.7; "B+" -> 3.3; "B" -> 3.0; "B−" -> 2.7; "C+" -> 2.3; "C" -> 2.0; "C−" -> 1.7; "D" -> 1.0; else -> 0.0 }
     /** 春季先記通過或不通過；字母只有自己看得到 */
     fun passOnly(t: Campus.Term): Boolean = t.from.year == 2027 && t.from.monthValue < 6
@@ -81,7 +81,7 @@ suspend fun LifaRepository.gradebook(d: LocalDate = TimeUtil.today()): List<Grad
         val c = Academy.course(id) ?: return@mapNotNull null; val core = id in School.CORES; val mine = exams.filter { it.refId == id }; val h = hw.filter { it.course == id }; val done = h.filter { it.done }
         fun best(tag: String) = mine.filter { it.tag == tag }.maxOfOrNull { it.num }
         fun avg(l: List<Homework.Item>): Double? = if (l.isEmpty()) null else l.map { hs[Homework.key(it.id)]?.num?.takeIf { v -> v > 0 } ?: 0.85 }.average()
-        val came = att.count { it.refId == id || it.tag == id }; val n = maxOf(held[id] ?: 0, came); val part = if (n == 0) null else minOf(1.0, came / n.toDouble() + 0.05)
+        val came = att.count { it.refId == id || it.tag == id }; val n = maxOf(held[id] ?: 0, came); val part = if (n == 0 || came == 0) null else minOf(1.0, came / n.toDouble() + 0.05)
         // 每週小考去掉最低的兩次；還沒考過就看出場券
         val quiz = mine.filter { it.tag == "wq" }.groupBy { it.d("part") }.map { (_, v) -> v.maxOf { it.num } }.sorted().let { if (it.size >= 5) it.drop(2) else it }; val ticket = logs.filter { it.tag == id }.map { it.num }; val q = if (quiz.isNotEmpty()) quiz.average() else if (ticket.isNotEmpty()) ticket.average() else null
         val unit = mine.filter { it.tag == "ut" }.groupBy { it.d("part") }.map { (_, v) -> v.maxOf { it.num } }; val mid = best("mid"); val tests = unit + listOfNotNull(mid, mid); val small = done.filter { it.task?.big != true }; val big = done.filter { it.task?.big == true }

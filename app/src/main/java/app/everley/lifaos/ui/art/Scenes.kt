@@ -70,9 +70,9 @@ fun SkillGrove(skills: List<LifeSkillEntity>, need: (LifeSkillEntity) -> Int, to
             listOf(Triple(0.32f, 0.27f, 0.23f), Triple(0.68f, 0.27f, 0.23f), Triple(0.5f, 0.2f, 0.2f), Triple(0.5f, 0.5f, 0.32f)).forEach { (x, y, r) -> drawCircle(leaf2, w * r, Offset(w * x, ch * y)) }
         }
         Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 92.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            rows.forEach { r -> Row(Modifier.fillMaxWidth().padding(horizontal = if (r.size < 4) 26.dp else 0.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            rows.forEach { r -> Row(Modifier.fillMaxWidth().padding(horizontal = if (r.size < 4) 30.dp else 0.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 r.forEach { s -> val c = hexColor(s.colorHex).calmer(); val src = remember(s.id) { MutableInteractionSource() }; val on = s.id in today; val f = (s.exp.toFloat() / need(s).coerceAtLeast(1)).coerceIn(0f, 1f)
-                    Column(Modifier.width(84.dp).squish(src, 0.9f).clickable(src, null, role = Role.Button) { onPick(s) }.semantics(mergeDescendants = true) { contentDescription = "${s.name}，${s.level} 級" }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(Modifier.weight(1f).squish(src, 0.9f).clickable(src, null, role = Role.Button) { onPick(s) }.semantics(mergeDescendants = true) { contentDescription = "${s.name}，${s.level} 級" }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(66.dp)) {
                             Canvas(Modifier.fillMaxSize()) { val st = 5.dp.toPx(); if (on) drawCircle(p.star.copy(alpha = 0.55f), size.minDimension / 2 + 5.dp.toPx()); drawCircle(p.surface, size.minDimension / 2 - 1f); val o = Offset(st / 2 + 1.dp.toPx(), st / 2 + 1.dp.toPx()); val z = Size(size.width - st - 2.dp.toPx(), size.height - st - 2.dp.toPx()); drawArc(p.mix(c, 0.25f), 0f, 360f, false, o, z, style = Stroke(st)); drawArc(c, -90f, 360f * f, false, o, z, style = Stroke(st, cap = StrokeCap.Round)) }
                             LifaIcon(s.icon, null, Modifier.align(Alignment.Center), size = 36.dp)

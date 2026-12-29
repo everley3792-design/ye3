@@ -108,7 +108,7 @@ object Campus {
     const val MAX = 4
     val SLOTS = listOf(18 * 60 to 18 * 60 + 50, 19 * 60 to 19 * 60 + 50, 20 * 60 + 10 to 21 * 60, 21 * 60 + 10 to 22 * 60)
     /** 換課的時候可以選的 */
-    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club", "study") + School.CORES + School.ELECT
+    val PICKS = listOf("math", "chinese", "science", "social", "lit", "write", "speak", "gram", "read", "drawing", "design", "arthistory", "occult", "nature", "myth", "film", "game", "money", "business", "exam", "self", "club", "study") + School.SPRING + School.ELECT_SPRING + School.FALL + School.LATER
 
     fun name(id: String): Pair<String, String> = when (id) {
         "exam" -> "托福與雅思" to "TOEFL & IELTS"; "read" -> "英文泛讀" to "Extensive Reading"; "pod" -> "Podcast 時間" to "Podcast Hour"; "game" -> "遊戲英文" to "Games in English"; "quiz" -> "小考與週回顧" to "Weekly Quiz"
@@ -235,7 +235,7 @@ object Campus {
     fun next(d: LocalDate, n: Int = 4): List<Event> = around(d).filter { it.from > d }.sortedBy { it.from }.take(n)
 
     /** 高中學力鑑定：一年一次，十月。日期以正式簡章為準，這裡只抓大概 */
-    fun gedYear(d: LocalDate): LocalDate = LocalDate.of(if (d.monthValue >= 10) d.year + 1 else d.year, 10, 1)
+    fun gedYear(d: LocalDate): LocalDate = LocalDate.of(if (d.monthValue >= 10) d.year + 1 else d.year, 10, 1).with(java.time.temporal.TemporalAdjusters.firstInMonth(DayOfWeek.SUNDAY))
 
     class Club(val id: String, val zh: String, val en: String, val icon: String, val color: String, val weeks: List<Pair<String, String>>, /** 社長 */ val head: String = "", val goal: String = "", val goalEn: String = "")
     val clubs: List<Club> get() = School.clubs

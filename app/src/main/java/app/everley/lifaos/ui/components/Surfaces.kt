@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/components/Surfaces.kt
 package app.everley.lifaos.ui.components
 
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -316,7 +317,7 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, modi
     val p = LifaTheme.colors
     Row(
         modifier.fillMaxWidth().defaultMinSize(minHeight = LifaTheme.sizes.minTouch).clip(RoundedCornerShape(18.dp))
-            .clickable(role = Role.Switch) { SoundFx.tap(if (checked) Cue.OFF else Cue.ON) { onChange(!checked) } }.padding(horizontal = 12.dp, vertical = 8.dp),
+            .toggleable(checked, role = Role.Switch) { v -> SoundFx.tap(if (v) Cue.ON else Cue.OFF) { onChange(v) } }.padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) { LifaIcon(icon, null, tint = p.ink2); Spacer(Modifier.width(12.dp)) }
@@ -325,7 +326,7 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, modi
             if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = p.ink2)
         }
         Switch(
-            checked = checked, onCheckedChange = { v -> SoundFx.tap(if (v) Cue.ON else Cue.OFF) { onChange(v) } },
+            checked = checked, onCheckedChange = null, // 整列就是開關
             colors = SwitchDefaults.colors(checkedTrackColor = p.mint, checkedThumbColor = p.surface, uncheckedTrackColor = p.surface2, uncheckedThumbColor = p.ink3, uncheckedBorderColor = p.line),
         )
     }

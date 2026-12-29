@@ -49,9 +49,9 @@ object Ged {
     const val COUNT = 40
     /** 每科都 60，或每科都 50 而且平均 60 */
     fun pass(l: Collection<Double>): Boolean = l.size == papers.size && (l.all { it >= 60 } || l.all { it >= 50 } && l.average() >= 60)
-    /** 一科的題目：平均分到每一課，盡量不連著出同一課 */
+    /** 一科的題目：地球科學不在範圍裡；平均分到每一課，盡量不連著出同一課 */
     fun pick(p: Paper, seed: Int): List<Pair<Academy.Lesson, Academy.Ask>> {
-        val r = kotlin.random.Random(seed); val by = p.courses.flatMap { Academy.course(it)?.lessons.orEmpty() }.map { l -> l to l.all.shuffled(r).toMutableList() }.shuffled(r); val out = ArrayList<Pair<Academy.Lesson, Academy.Ask>>()
+        val r = kotlin.random.Random(seed); val by = p.courses.flatMap { Academy.course(it)?.lessons.orEmpty() }.filter { it.unit != "地球科學" }.map { l -> l to l.all.shuffled(r).toMutableList() }.shuffled(r); val out = ArrayList<Pair<Academy.Lesson, Academy.Ask>>()
         while (out.size < COUNT && by.any { it.second.isNotEmpty() }) by.forEach { (l, q) -> if (out.size < COUNT && q.isNotEmpty()) out += l to q.removeAt(0) }
         return out
     }

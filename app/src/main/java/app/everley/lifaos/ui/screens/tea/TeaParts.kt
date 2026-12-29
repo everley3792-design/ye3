@@ -212,7 +212,7 @@ fun PostCard(post: SocialPostEntity, comments: List<SocialCommentEntity>, act: P
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(p.surface).padding(bottom = 14.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 val both = post.source == "both"
-                Box { FaceDot(f, 42.dp, Modifier.clip(CircleShape).clickable(role = Role.Button) { act.profile(whose) }); if (both) FaceDot(cast.her, 26.dp, Modifier.align(Alignment.BottomEnd).padding(0.dp).graphicsLayer { translationX = 7.dp.toPx(); translationY = 5.dp.toPx() }.clip(CircleShape).background(p.surface).padding(2.dp).clickable { act.profile(TeaWho.HER) }) }
+                Box { FaceDot(f, 42.dp, Modifier.clip(CircleShape).semantics { contentDescription = f.name }.clickable(onClickLabel = "看看這個人", role = Role.Button) { act.profile(whose) }); if (both) FaceDot(cast.her, 26.dp, Modifier.align(Alignment.BottomEnd).padding(0.dp).graphicsLayer { translationX = 7.dp.toPx(); translationY = 5.dp.toPx() }.clip(CircleShape).background(p.surface).padding(2.dp).clickable { act.profile(TeaWho.HER) }) }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

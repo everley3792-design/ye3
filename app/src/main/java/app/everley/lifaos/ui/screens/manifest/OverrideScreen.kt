@@ -250,7 +250,7 @@ private fun LazyListScope.cell(room: OverrideRoom, o: RealityOverrideEntity, men
         Box(Modifier.size(13.dp).clip(CircleShape).background(if (on) p.indigo else p.mix(c, 0.42f)))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(o.label, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(o.label, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(room.line(o), style = MaterialTheme.typography.labelMedium, color = p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (o.voice.isNotBlank()) LifaIcon("mic", "錄過一句", Modifier.padding(end = 6.dp), size = 20.dp)
@@ -269,8 +269,10 @@ private fun DomainHead(icon: String, name: String, n: Int, on: Boolean, color: C
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(36.dp).clip(CircleShape).background(if (color != null) p.mix(color, 0.34f) else p.surface), contentAlignment = Alignment.Center) { LifaIcon(icon, null, size = 22.dp) }
-        Text(name, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(start = 10.dp).weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("$n", style = MaterialTheme.typography.titleMedium, color = p.ink3, modifier = Modifier.padding(start = 8.dp).weight(1f))
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.padding(start = 10.dp).weight(1f, fill = false), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("$n", style = MaterialTheme.typography.titleMedium, color = p.ink3, modifier = Modifier.padding(horizontal = 8.dp))
+        }
         LifaIcon(if (on) "down" else "chev", if (on) "收起來" else "打開", size = 18.dp, tint = p.ink3)
     }
 }

@@ -109,7 +109,7 @@ internal fun DayKitBar(vm: LifaViewModel, d: java.time.LocalDate, input: RyPlan.
         }
         if (fit != null) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.mix(p.star, 0.3f)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("這天排了 ${hrs(fit.need)}，放得下 ${hrs(fit.room)}。", style = MaterialTheme.typography.titleMedium, color = p.ink)
-            Text("先把「${fit.move.take(3).joinToString("」「") { it.title }}」移到 ${fit.to.monthValue}/${fit.to.dayOfMonth} 好嗎？", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
+            Text("先把「${fit.move.take(3).joinToString("、") { it.title }}」移到 ${fit.to.monthValue}/${fit.to.dayOfMonth} 好嗎？", style = MaterialTheme.typography.bodyMedium, color = p.ink2)
             NookButton("好，移過去", { val l = fit.move; val to = fit.to; vm.undoable("移到 ${to.monthValue}/${to.dayOfMonth}・${l.size} 件", "calendar") { l.forEach { save(it.with("day" to "$to").copy(updatedAt = TimeUtil.nowIso())) } } }, kind = ButtonKind.LEAF, small = true, icon = "check")
         }
     }

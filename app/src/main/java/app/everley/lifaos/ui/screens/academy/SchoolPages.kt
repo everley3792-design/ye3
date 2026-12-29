@@ -85,13 +85,14 @@ internal fun EnrollPage(vm: LifaViewModel, me: RecordEntity, onBack: () -> Unit)
 /** 作業箱：這週、之後、交了的。四個地方的作業都在這裡。 */
 @Composable
 internal fun HomeworkTab(vm: LifaViewModel, tabs: @Composable () -> Unit, open: (String) -> Unit, onPage: (String) -> Unit) {
-    val p = LifaTheme.colors; val d = TimeUtil.today(); val w = vm.recs(Ac.WORK); val h = vm.recs(Homework.KIND); val al = vm.recs(Alm.KIND); val list by produceState<List<Homework.Item>?>(null, w, h, al, vm.recs(Ac.ME)) { value = vm.repo.homework(d) }; var past by rememberSaveable { mutableStateOf(false) }
+    val p = LifaTheme.colors; val d = TimeUtil.today(); val w = vm.recs(Ac.WORK); val h = vm.recs(Homework.KIND); val al = vm.recs(Alm.KIND); val list by produceState<List<Homework.Item>?>(null, w, h, al, vm.recs(Ac.ME)) { value = vm.repo.homework(d) }; var past by rememberSaveable { mutableStateOf(false) }; var olds by rememberSaveable { mutableStateOf(false) }
     ScreenList {
         item(key = "tabs") { tabs() }
-        val l = list ?: return@ScreenList; val left = l.filter { !it.done }; val now = left.filter { (it.left(d) ?: 99) <= 7 }; val later = left.filter { (it.left(d) ?: 99) > 7 }
+        val l = list ?: return@ScreenList; val left = l.filter { !it.done }; val now = left.filter { (it.left(d) ?: 99) in 0..7 }; val old = left.filter { (it.left(d) ?: 99) < 0 }.sortedByDescending { it.due }; val later = left.filter { (it.left(d) ?: 99) > 7 }
         item(key = "top") { LifaCard(accent = p.star) { Text(if (now.isEmpty()) cs("這週沒有要交的", "Nothing due this week") else cs("這週要交 ${now.size} 份", "${now.size} due this week"), style = MaterialTheme.typography.titleLarge, color = p.ink); Hint(cs("每科的交件日不同天，當天晚上都算準時。每科有三張延期券，一張延兩天，不用理由。", "Courses are due on different days, any time that evening. Three extension passes per course, two days each, no reason needed.")) } }
         fun row(x: Homework.Item) = item(key = x.id) { HomeworkRow(x, d) { SoundFx.play(Cue.OPEN); if (x.route.startsWith("academy/")) onPage(x.route.removePrefix("academy/")) else open(x.route) } }
         now.forEach { row(it) }
+        if (old.isNotEmpty()) { item(key = "oh") { SectionHeader(cs("前幾週的，想補再補", "From earlier weeks, if you like")) { if (old.size > 3) NookButton(if (olds) cs("收起來", "Hide") else cs("全部 ${old.size}", "All ${old.size}"), { olds = !olds }, kind = ButtonKind.GHOST, small = true) } }; (if (olds) old else old.take(3)).forEach { row(it) } }
         if (later.isNotEmpty()) { item(key = "lh") { SectionHeader(cs("之後", "Later")) }; later.take(12).forEach { row(it) } }
         val ok = l.filter { it.done }; if (ok.isNotEmpty()) { item(key = "dh") { SectionHeader(cs("交了 ${ok.size} 份", "${ok.size} handed in")) { NookButton(if (past) cs("收起來", "Hide") else cs("看", "Show"), { past = !past }, kind = ButtonKind.GHOST, small = true) } }; if (past) ok.forEach { row(it) } }
         item(key = "all") { NookButton(cs("所有交過的作業和回饋", "Everything I've handed in"), { onPage("works") }, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "folder") }
@@ -256,7 +257,7 @@ internal fun TranscriptPage(vm: LifaViewModel, onBack: () -> Unit, onOld: () -> 
         item(key = "t") { LifaCard(accent = p.leaf) { Text(me.title.ifBlank { "Everley" }, style = MaterialTheme.typography.headlineSmall, color = p.ink); Hint(cs("Lifa Academy・${t.zh}", "Lifa Academy · ${t.en}")); val v = Gradebook.gpa(g.orEmpty()); Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(26.dp)) { Column { BigNumber("${cr.size}／${School.GRADUATE}"); Hint(cs("學分", "Credits")) }; if (v != null) Column { BigNumber("%.2f".format(v)); Hint(if (pass) cs("GPA，只有你看得到", "GPA, private") else "GPA") } }; LifaProgressBar(cr.size / School.GRADUATE.toFloat(), Modifier.padding(top = 10.dp), color = p.leaf); if (pass) Hint(cs("第一學期記「通過」或「不通過」，秋季才開始算 GPA。", "Your first semester is pass / no pass. GPA starts in the fall."), Modifier.padding(top = 8.dp)) } }
         g?.forEach { x -> item(key = x.course.id) { GradeCard(x, x.course, false) } }
         if (cr.isNotEmpty()) { item(key = "ch") { SectionHeader(cs("修過的", "Completed")) }; cr.sortedBy { it.at }.forEach { r -> item(key = r.id) { ListRow(r.title, subtitle = r.tag, icon = "check", trailing = { Text(r.state, style = MaterialTheme.typography.titleMedium, color = p.ink) }) } } }
-        item(key = "note") { Hint(cs("這張成績單是給自己的。正式的高中學歷要考學力鑑定，五門核心課都照它的範圍。", "This transcript is for you. The official diploma comes from the equivalency exam.")) }
+        item(key = "note") { Hint(cs("NC 是這次沒拿到學分，不進平均，下學期可以再修。這張成績單是給自己的。正式的高中學歷要考學力鑑定，五門核心課都照它的範圍。", "NC means no credit this time; it stays out of your average and you can retake it. This transcript is for you. The official diploma comes from the equivalency exam.")) }
         item(key = "old") { NookButton(cs("學習中心的紀錄、學期手冊", "Learning Centre record and term book"), onOld, Modifier.fillMaxWidth(), kind = ButtonKind.SOFT, icon = "book") }
     }
 }

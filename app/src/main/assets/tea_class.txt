@@ -255,3 +255,19 @@
 我聞得到這張照片。^I can smell this photo.
 =c|noor|school
 可以借我影印嗎？會標你的名字，貼在學習中心門口。^May I photocopy this for the study centre door? With your name on it.
+=p|priya|sat|
+今晚天氣預報說有雲。我還是把望遠鏡搬上去了，雲也有自己的樣子。^Clouds forecast tonight. I carried the telescope up anyway. Clouds have shapes too.
+=p|milo|rain|tea/greenhouse
+雨打在溫室玻璃上，番茄看起來很專心在聽。^Rain on the greenhouse roof. The tomatoes seem to be listening hard.
+=p|lucia|hw|
+作業算完一題，我就吃一顆葡萄乾。現在葡萄乾比作業先完成。^One raisin per finished problem. The raisins have finished first.
+=p|theo|any|
+今天整節課沒有睡著，請大家為我鼓掌。小聲一點，隔壁有人睡著了。^Stayed awake the whole class. Applause, please. Quietly: someone next to me is asleep.
+=p|arthur|any|
+校刊徵稿：三百字以內，或者三個字以上。^The Belfry wants submissions: under three hundred words, or over three.
+=p|ivy|exam|
+圖書館三樓還有四個位子。其中一個有陽光，我不說是哪一個。^Four seats left on the library's third floor. One has sun. I'm not saying which.
+=p|benji|sat|
+幫雞舍換了稻草。牠們檢查了很久，最後踩了一腳，算是簽收。^Changed the straw in the hen house. After a long inspection one of them stamped on it. Signed for.
+=p|noor|off|
+假期第一天，我把地圖上「以後再去」的地方圈起來。圈完發現全部都圈了。^First day off. I circled every “go someday” on the map. I had circled the map.

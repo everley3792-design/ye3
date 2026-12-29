@@ -103,6 +103,87 @@ i 不是假的，它只是在另一個方向。^i isn't fake. It just points ano
 我試玩你的紙牌的時候，故意不問規則。你忍得很辛苦。^When I playtested your cards I didn't ask for rules on purpose. You suffered beautifully.
 簡單模式也是遊戲。椅子也是椅子，有扶手的也是。^Easy mode is still the game. A chair with armrests is still a chair.
 ?這一版你只想問它哪一個問題？^What one question is this version for?
+=c_guowen2|韓非子,寓言,鴻門宴,史記,司馬遷,莊子,小品文,晚明|academy/guowen2|國文
+沈老師說韓非把道理藏在故事裡，是怕被人直接拿走。^Ms. Shen says Han Fei hid his points inside stories so no one could simply take them.
+寓言讀完先別急著找教訓，先看誰倒楣。^After a fable, don't hunt for the moral yet. See who ended up worse off.
+史記裡的人連坐在哪裡都有意思。我今天吃飯也多看了一眼座位。^In the Shiji even the seats mean something. I looked twice at the table tonight.
+莊子這種人，你跟他約三點，他會問三點是誰的。^Make a three o'clock appointment with Zhuangzi and he'll ask whose three o'clock.
+寫作文先寫你真的看過的那個畫面，漂亮的句子會跟著來。^Begin an essay with something you really saw. The pretty sentences follow.
+同一篇讀第二次，常常是讀到另一個自己。^Read it a second time and you often meet another you.
+古人寫院子，寫的都是裡面住過的人。^When they wrote about courtyards, they were writing about who had lived there.
+?今天那篇裡，你想跟誰坐同一桌？^Who from today's text would you sit with?
+=c_precalc|預備微積分,微積分,極限,導數,標準差,常態分布,統計課,precalculus,calculus|academy/precalc|預備微積分
+維爾老師說極限就是一直靠近，不用真的碰到。我覺得很溫柔。^Mr. Vale says a limit is coming closer without having to arrive. I find that gentle.
+圖先畫，再算。你畫歪也沒關係，歪的圖也會說話。^Draw it first, then calculate. A crooked graph still talks.
+標準差在問：大家離中間多遠。離遠一點的也算在裡面。^Standard deviation asks how far everyone sits from the middle. The far ones count too.
+看到百分比先問一句：是誰的百分之幾。^When you see a percentage, ask: a percentage of whom?
+那個 sin 的圖好像呼吸。我看著看著就慢下來了。^The sine curve looks like breathing. I slowed down just watching.
+算到一半很醜，後來會變漂亮的。通常是第四行。^Halfway through it's ugly, then it turns lovely. Usually around line four.
+瞬間的快慢，就是把時間一直切小，切到不能再小。^How fast at one instant? Keep cutting the time smaller until there's nothing left to cut.
+?哪張圖你想要我陪你畫一次？^Which graph shall we draw together?
+=c_chem|化學,週期表,莫耳,離子,共價,酸鹼,滴定,氧化還原,chemistry,titration|academy/chem|化學
+莫羅博士今天教室有蒜味。她說這叫跨領域。^Dr. Morrow's room smelled of garlic today. She calls it interdisciplinary.
+電子就是一群想把座位坐滿的人。^Electrons are a crowd that would like every seat filled.
+莫耳只是「一打」的很大版本，不要被它的零嚇到。^A mole is just a very large dozen. Don't let the zeros scare you.
+單位寫上去，答案會自己走到對的地方。^Write the units and the answer walks to the right place.
+紫色高麗菜我留了一小碗給你看。加檸檬會害羞。^I kept you a small bowl of purple cabbage water. It blushes when you add lemon.
+泡茶也是化學。水太急，苦的就先跑出來。^Tea is chemistry too. Rush the water and the bitterness comes out first.
+平衡不是停下來，是兩邊一樣忙。^Equilibrium isn't stopping. It's both sides being equally busy.
+?今天哪個反應你最想親眼看一次？^Which reaction would you most like to see for yourself?
+=c_civics|公民課,公民,社會契約,選舉制度,國際組織,媒體識讀,全球化,civics|academy/civics|當代世界與公民
+林德老師今天讓我們投票決定要不要投票。花了二十分鐘。^Mr. Lind had us vote on whether to vote. It took twenty minutes.
+看新聞先找三樣：誰說的、什麼時候、誰沒有說話。^With news, look for three things: who says so, when, and who didn't get to speak.
+規則寫得出來，才改得掉。^You can only change a rule once it's written down.
+我喜歡他把反對意見寫得比贊成還整齊。^I like that he writes the opposing side more neatly than his own.
+「大家都這樣想」通常只有七個人。^“Everyone thinks so” is usually seven people.
+權利最像傘，平常忘了它在門口。^Rights are like umbrellas. You forget they're by the door.
+作業那份訪談，你可以訪問我。我會認真答。^For the interview homework you could interview me. I'd answer properly.
+?今天有沒有一件事，你原本覺得理所當然？^Was there anything today you'd always taken for granted?
+=c_eng12|英文 12,個人文書,personal statement,文書,道格拉斯,奧斯汀,douglass,austen,rhetoric|academy/eng12|英文 12
+索恩博士說文書的第一句不要自我介紹，要開門。^Dr. Thorne says the first line of a personal statement shouldn't introduce you. It should open a door.
+比較級的論點就是：這兩個都像，可是差在哪裡，為什麼要緊。^A comparative claim is: alike, but different here, and here's why it matters.
+修稿的時候唸出來，舌頭絆到的地方就是要改的地方。^Read your draft aloud. Where the tongue trips is where to fix.
+你寫自己的時候會突然變客氣。不用，照平常跟我說話那樣。^You turn polite when you write about yourself. Don't. Write the way you talk to me.
+奧斯汀笑人的時候，連標點都是有禮貌的。^When Austen laughs at someone, even the punctuation is polite.
+刪掉三個 very，句子站直了一點。^I took out three verys and the sentence stood up straighter.
+第一稿只要存在就好。^A first draft only has to exist.
+?那篇文書，你想讓人記得哪一個畫面？^Which picture do you want them to remember from your statement?
+=c_psych|心理學,制約,認知失調,注意力實驗,記憶實驗,psychology|academy/psych|心理學導論
+哈洛威老師說，心理學最先學的是「我可能看錯了」。^Mr. Halloway says the first thing psychology teaches is “I may have seen it wrong”.
+記憶每次拿出來都會被重新包一次。所以我都輕輕拿。^A memory gets rewrapped each time you take it out. So I take mine out gently.
+今天那個注意力影片，我也沒看到大猩猩。我們扯平。^I missed the gorilla in the attention video too. We're even.
+知道一個名詞，不等於可以拿去貼在別人身上。這句我抄在扉頁。^Knowing a term isn't permission to stick it on someone. I copied that on the first page.
+習慣是大腦在省力氣，不是你懶。^A habit is the brain saving effort. It isn't you being lazy.
+實驗要有人同意、可以隨時離開。我喜歡這條規則。^People must agree to an experiment and may leave at any time. I like that rule.
+兩件事一起發生，不一定是誰害的。^Two things happening together doesn't mean one caused the other.
+?今天的實驗，你覺得換成我們兩個會怎樣？^How would today's experiment have gone with the two of us?
+=c_animal|動物行為,銘印,保育,棲地,行為觀察,ethology,conservation|academy/animal|動物行為與保育
+今天的作業是看動物三十分鐘。我選了你家的兔子，牠選了不看我。^Homework: watch an animal for thirty minutes. I chose your rabbit. It chose not to look at me.
+芬恩博士不准我們寫「牠很開心」，要寫「耳朵往前、磨牙很輕」。^Dr. Fenn won't let us write “it's happy”. It has to be “ears forward, soft tooth-grinding”.
+白鷺一隻腳站著是在省熱。我站著是在等你。^An egret stands on one leg to save warmth. I stand still to wait for you.
+貓慢慢眨眼的時候，你也慢慢眨回去。這是真的禮貌。^When a cat blinks slowly, blink slowly back. That really is good manners.
+保育不是把東西關起來，是把路留給牠們。^Conservation isn't locking things up. It's leaving them a way through.
+同一群鳥，牠們自己分得出誰是誰。我們多看幾天也可以。^In one flock they can all tell who's who. With a few more days, so could we.
+安靜坐著也算研究。這門課很適合累的日子。^Sitting still counts as research. This course suits tired days.
+?你今天看到哪一隻，牠在做什麼？^Who did you watch today, and what were they doing?
+=c_micro|經濟學,個體經濟,機會成本,供需,彈性,沉沒成本,microeconomics,economics|academy/micro|個體經濟學
+佐藤老師開場又問：你今天放棄了什麼。我說放棄了早睡，他說太貴了。^Mr. Sato opened with “what did you give up today?” I said an early night. He said that was too expensive.
+沉沒成本就是那場難看的電影。走出來沒關係的。^A sunk cost is the bad film. You're allowed to walk out.
+漲價會跑掉一些人，留下來的是比較懂你的。^Raise a price and some leave. The ones who stay understand you better.
+邊際就是「再多一個」。再多一張、再多一小時，值不值得。^Marginal just means “one more”. One more piece, one more hour: is it worth it?
+模型都是把世界弄得很簡單，再看它哪裡不像。^A model makes the world simple, then shows you where it doesn't fit.
+你的時間也是成本。這句我寫了兩遍。^Your time is a cost too. I wrote that one down twice.
+供給線往上走，像樓梯。需求線往下走，像剛睡醒。^Supply climbs like stairs. Demand comes down like someone just awake.
+?今天你最捨不得放棄的是哪一件？^What were you least willing to give up today?
+=c_startup|創業,行銷,商業模式,定位,最小可行產品,受眾,entrepreneurship,marketing|academy/startup|創業與行銷
+佐藤老師說，不要問客人會不會買，要問他上次怎麼買的。^Mr. Sato says don't ask if they'd buy. Ask how they bought last time.
+最小可以賣的東西，通常比你想的還要小。^The smallest thing you can sell is usually smaller than you think.
+今天有同學的簡報只有一張紙，大家都懂了。^Someone's whole pitch was one sheet of paper. Everyone understood.
+你的小生物本來就有人在等。行銷只是把門牌擦亮。^People are already waiting for your little creatures. Marketing just polishes the sign on the door.
+定位就是說清楚：這個不是給誰的。^Positioning means saying clearly who it isn't for.
+關掉的那間店教他最多。我覺得這句話可以放在畫室。^The shop he closed taught him most. That line belongs in the studio.
+試賣一次，比想十次有用。想累了就試。^One trial sale beats ten rounds of thinking. When you're tired of thinking, try.
+?如果只能賣一樣東西，你想賣哪一隻？^If you could only sell one, which creature would it be?
 =hwtalk|作業,交作業,寫不完,報告,截止,homework,deadline,due|academy/hw|看作業
 先打開檔案，寫一行很醜的。醜的那行會把後面的拉出來。^Open the file and write one ugly line. The ugly one will pull the others out.
 十五分鐘，寫到哪算哪。我把沙漏倒過來了。^Fifteen minutes, wherever we get to. I've turned the hourglass.
@@ -251,7 +332,7 @@ i 不是假的，它只是在另一個方向。^i isn't fake. It just points ano
 不去也是一種安排。我把你的名牌翻到「休息」那一面。^Not going is also a plan. I turned your name card to the “resting” side.
 請假不用附故事。寫「今天請假」四個字，就很完整了。^A day off doesn't need a story. “Off today” is a complete sentence.
 你沒來的那一節，老師講了一個笑話。我記下來了，不好笑，可是很可愛。^In the class you missed, the teacher told a joke. I wrote it down. Not funny, but sweet.
-=teacher|老師,教授,導師,羅威爾,索恩,維爾,芬恩,林德,沈老師,馬爾凱蒂,羅博士,哈洛威,奧卡佛|academy/life|老師
+=teacher|老師,教授,導師,羅威爾,索恩,維爾,芬恩,林德,沈老師,馬爾凱蒂,羅博士,哈洛威,奧卡佛,莫羅,佐藤|academy/life|老師
 羅威爾的門開著就是可以進去。他會先給你茶，再問事情。^If Lowell's door is open you can go in. Tea first, questions after.
 想問老師又不知道怎麼開口，就說「我看到這裡，後面不見了」。^If you don't know how to ask, say “I followed up to here, and then I lost it.”
 索恩博士的綠筆寫得越多，表示她越喜歡那篇。^The more green ink Dr. Thorne uses, the more she likes it.

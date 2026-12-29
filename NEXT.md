@@ -100,9 +100,8 @@
 - 帶路：`ui/screens/common/FirstSteps.kt`。每一步的 `done` 從真的資料看，不另外記；放進列表前先問 `walkOn`，不然會多一格空白。`WeekAhead` 只在星期日出現。
 - 學生證與年鑑：`academy/SchoolKeep.kt`（`academy/keep`），學期最後兩週才有簽名。
 - 新來的東西：改 `News.list` 之後 `EDITION` 加一；小燈泡的橘點改 `AppIntro.NEWS` 和 `VER`。
-- 還沒做：2027 年秋季的核心課和另外四門選修的課文（九月開學，暑假前補）。
 - 測試：`Next214Test`、`Next217Test`（data、screens、english 分開跑）。`LIFAD` 這個日期開關只在測試副本裡有，主程式沒有。
-- 走廊（宿舍、公布欄、鐘樓報、導師信、置物櫃）：`assets/academy/campus.txt` → `SchoolDaily.kt` → `academy/HallPage.kt`，路徑 `academy/hall`。秋季要再寫 16 期校刊和導師信，不然會重複春季的。
+- 走廊（宿舍、公布欄、鐘樓報、導師信、置物櫃）：`assets/academy/campus.txt` → `SchoolDaily.kt` → `academy/HallPage.kt`，路徑 `academy/hall`。秋季的寫在 `F|`（校刊）和 `M|`（導師信）兩種行。
 - 上課時間茶話不響：`HerAlarm.tell`，學生證上的 `hush` 可以關。
 
 ## 21.9 改了什麼（做事和任務、技能接起來）
@@ -111,3 +110,12 @@
 - 每週看板 `weekBoard`、`weekClaim`，數字都從原本的紀錄算。路徑 `guild/week`；技能 `skills/<id>`；課程 `academy/course-<課>`。
 - 小籤的做法在 `content/TinyHow.kt`，用籤的文字對應，改字要兩邊一起改。
 - 閱讀器：前後一章先排好（`shelf`）；所有跳頁走 `jump`；`readAway` 扣掉離開 App 的時間。測試：`Next219Test`（data、reader、screens 分開跑）。
+
+## 22.0 改了什麼（秋季學期、學力鑑定、稽核）
+- 一年兩學期：`School.core(d)`、`School.elect(d)`、`Campus.electives(d)`、`SchoolDaily.papers(d)`／`letters(d)` 都要給日期。`School.CORE` 是今天那學期的五門，判斷「是不是核心課」一律用 `School.CORES`。6 月 7 日之後算秋季。
+- 秋季選修存在學生證的 `elA2`、`elB2`，春季的 `elA`、`elB` 不動。
+- 秋季只有十三週左右的上課週，課綱是十六週：`Campus.step` 把上課週換成課綱的週，`Campus.monday(t, n)` 是反過來。
+- 成績沒有 F。不到六成是 NC，不進平均；一次都沒來的時候「參與」那一格不算。
+- 學力鑑定：範圍依 114 年簡章（自然含生活科技、不含地球科學；數學是高一加高二數 B；約四成參考歷屆試題）。`Ged.pick` 會跳過「地球科學」這個單元。
+- 稽核：`AuditTest`（small、big、eng）列出切掉的字、沒名字的按鈕、沒翻到的字，結果在 `$SHOTS/audit_*.txt`。
+- 還沒做：2028 年的校曆和年曆（2027 年底前補）。測試：`Next220Test`（data、fall）。

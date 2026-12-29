@@ -232,7 +232,7 @@ private fun PassTile(lv: PassLevelEntity, claimed: Boolean, ready: Boolean, edit
     val shape = RoundedCornerShape(18.dp)
     val milestone = lv.lv % 5 == 0
     Column(
-        modifier.height(98.dp).clip(shape)
+        modifier.height(98.dp + 13.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale).clip(shape)
             .background(when { ready -> p.mix(p.star, 0.45f); claimed -> p.mix(p.leaf, 0.16f); milestone -> p.mix(p.indigo, 0.12f); else -> p.surface })
             .then(if (edit) Modifier.border(2.dp, p.mint, shape) else Modifier)
             .clickable(role = Role.Button, onClick = onTap).padding(6.dp),
@@ -242,7 +242,7 @@ private fun PassTile(lv: PassLevelEntity, claimed: Boolean, ready: Boolean, edit
         Box(Modifier.size(30.dp).clip(CircleShape).background(if (ready) p.star else p.mix(p.star, 0.2f)), contentAlignment = Alignment.Center) {
             LifaIcon(if (claimed) "check" else rewardIcon(lv.type), null, size = 17.dp, tint = if (claimed) p.leaf else p.inkOf(p.wood))
         }
-        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium), color = if (ready || claimed) p.ink else p.ink2, maxLines = 2,
+        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium), color = if (ready || claimed) p.ink else p.ink2, maxLines = 3,
             overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
 }

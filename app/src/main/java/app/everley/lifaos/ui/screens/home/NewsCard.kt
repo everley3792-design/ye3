@@ -47,8 +47,11 @@ private class New(val icon: String, val title: String, val sub: String, val rout
 /** 更新之後多了什麼：一次只介紹一個，看過就換下一個，隨時可以全部收起來。 */
 object News {
     /** 內容換新的時候加一 */
-    const val EDITION = 219
+    const val EDITION = 220
     private val list = listOf(
+        New("leaf", "秋季的課都寫好了", "九月換五門新的核心課：化學、預備微積分、公民、英文 12 和國文。選修多了心理學、動物行為、個體經濟和創業，八月中就能選。", "academy/course"),
+        New("crown", "學力鑑定照簡章補齊", "自然多了生活科技，模擬考不再出地球科學；國文補了十五篇古文，社會和數學也補了洞。", "academy/ged"),
+        New("sparkle", "字放大也不會被切掉", "標題會自己縮小，技能樹排得整齊，開關整列都能點，朗讀螢幕也說得出名字。", "settings"),
         New("flag", "做完的事，任務自己打勾", "上完一課、交了作業、工作室收工，公會裡對得上的任務會自己往前。每週還有一張學院和工作的看板。", "guild/week"),
         New("book", "閱讀器更順手", "頁尾寫著這章還剩幾分鐘。跳走之後可以回到剛才的地方，也能用音量鍵翻頁。", "books"),
         New("jar", "小籤筒會教你怎麼做", "每一張都有兩三步，也有帶你去的地方。聚餐那張附了三十張話題卡。", "tiny"),

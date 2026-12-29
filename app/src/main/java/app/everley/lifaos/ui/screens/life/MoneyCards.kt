@@ -117,9 +117,9 @@ fun JarTile(a: AccountEntity, balance: Long, spent: Long, onClick: () -> Unit) {
     val c = hexColor(a.colorHex)
     Column(Modifier.width(126.dp).clip(RoundedCornerShape(28.dp)).background(p.surface).clickable(role = Role.Button) { SoundFx.play(Cue.TAP); onClick() }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box { JarArt(if (a.goalTwd > 0) balance.toFloat() / a.goalTwd else if (balance > 0) 0.5f else 0f, c, 86.dp); if (a.protectedFloor) LifaIcon("shield", "受保護", Modifier.align(Alignment.TopEnd), size = 22.dp) }
-        Text(a.name, style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+        Text(a.name, style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1, softWrap = false, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = androidx.compose.ui.unit.TextUnit(10f / androidx.compose.ui.platform.LocalDensity.current.fontScale, androidx.compose.ui.unit.TextUnitType.Sp), maxFontSize = MaterialTheme.typography.labelLarge.fontSize), overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
         Text(GameMath.formatNt(balance), style = MaterialTheme.typography.titleMedium, color = p.ink)
-        Text(if (a.goalTwd > 0) "目標 ${GameMath.formatNt(a.goalTwd)}" else if (spent > 0) "本月 −${GameMath.formatNt(spent)}" else "收入的 ${a.ratio}%", style = MaterialTheme.typography.labelSmall, color = p.ink3, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(if (a.goalTwd > 0) "目標 ${GameMath.formatNt(a.goalTwd)}" else if (spent > 0) "本月 −${GameMath.formatNt(spent)}" else "收入的 ${a.ratio}%", style = MaterialTheme.typography.labelSmall, color = p.ink3, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

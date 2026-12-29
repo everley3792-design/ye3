@@ -1,6 +1,7 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/timers/SubjectPick.kt
 package app.everley.lifaos.ui.screens.timers
 
+import app.everley.lifaos.ui.i18n.cut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -39,7 +40,7 @@ fun SubjectPick(vm: LifaViewModel, now: String, onPick: (Subject?) -> Unit) {
     Column(Modifier.padding(top = 4.dp)) {
         (classes + jobs + goals + Subject.basic + todo).groupBy { it.group }.forEach { (g, l) ->
             Hint(g, Modifier.padding(top = 8.dp, bottom = 6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { l.forEach { s -> Chip(s.zh.take(16), s.key == now, { onPick(if (s.key == now) null else s) }, icon = s.icon) } }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { l.forEach { s -> Chip(s.zh.cut(16), s.key == now, { onPick(if (s.key == now) null else s) }, icon = s.icon) } }
         }
         Text(if (now.isBlank()) "沒選也可以，只記專注的時間。" else "技能、工時和 Boss 都會記到這件事。", style = MaterialTheme.typography.bodySmall, color = LifaTheme.colors.ink2, modifier = Modifier.padding(top = 10.dp))
     }

@@ -152,7 +152,7 @@ fun ScreenHeader(title: String, icon: String, onBack: (() -> Unit)?, modifier: M
             Spacer(Modifier.width(10.dp))
             // 名字長就縮小一點，不要變成「…」
             val big = MaterialTheme.typography.headlineMedium
-            Text(title, style = big, color = p.ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 15.sp, maxFontSize = big.fontSize, stepSize = 1.sp))
+            Text(title, style = big, color = p.ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = (13f / androidx.compose.ui.platform.LocalDensity.current.fontScale).sp, maxFontSize = big.fontSize, stepSize = 1.sp))
         }
         if (trailing != null) { Spacer(Modifier.width(8.dp)); Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { trailing() } }
     }
