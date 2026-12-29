@@ -59,7 +59,7 @@ internal fun LessonPage(scope: AppScope, l: Academy.Lesson, onBack: () -> Unit, 
         item(key = "chatgpt_lesson") { LifaCard(accent = p.leaf) {
             Text("和 ChatGPT 上這一課", style = MaterialTheme.typography.titleMedium, color = p.ink)
             Hint("不需要 API。只複製課程標題和學習目標，不會帶出你的筆記。")
-            NookButton("複製課程提示詞", { ShareOut.copy(ctx, Professor.prompt(Professor.who(staffOf(l.course)), "lesson", l.zh + "。學習目標：" + l.terms.take(5).joinToString("、") { it.zh }, ""), "ChatGPT 課程") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "copy")
+            NookButton("複製課程提示詞", { copyTutorPrompt(ctx, Professor.prompt(Professor.who(staffOf(l.course)), "lesson", l.zh + "。學習目標：" + l.terms.take(5).joinToString("、") { it.zh }, ""), "ChatGPT 課程") }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "copy")
         } }
 
         if (l.eng.isNotBlank()) item(key = "en") { Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.mix(p.ice, 0.26f)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) { app.everley.lifaos.ui.screens.growth.HoldText(l.eng, Modifier.weight(1f), MaterialTheme.typography.titleMedium, from = l.en); Spacer(Modifier.width(10.dp)); SayButton(l.eng) } }
@@ -138,7 +138,7 @@ internal fun HandIn(vm: LifaViewModel, title: String, task: String, ref: String,
                 }, Modifier.weight(1f), kind = if (again) ButtonKind.SOFT else ButtonKind.LEAF, icon = who.icon, enabled = has && !busy)
             }
             if (!Professor.ready(ctx)) Hint(cz("不需要 API：可以複製作業給 ChatGPT 批改。離線回饋只看文字形式。", "No API needed: copy the work into ChatGPT. Offline feedback only checks form."), Modifier.padding(top = 8.dp))
-            NookButton(cz("複製作業給 ChatGPT", "Copy homework prompt for ChatGPT"), { ShareOut.copy(ctx, Professor.prompt(who, kind, task, t), "作業題目") }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "copy", enabled = t.isNotBlank())
+            NookButton(cz("複製作業給 ChatGPT", "Copy homework prompt for ChatGPT"), { copyTutorPrompt(ctx, Professor.prompt(who, kind, task, t), "作業題目") }, Modifier.fillMaxWidth().padding(top = 6.dp), kind = ButtonKind.GHOST, icon = "copy", enabled = t.isNotBlank())
             if (back.isNotBlank()) { Feedback(back); if (!again) Hint(cz("放一天再改一次就完成。明天「今天」頁會提醒。", "Leave it a day, then revise once. Tomorrow's page will remind you."), Modifier.padding(top = 8.dp)); NookButton(cz("收好", "Keep it"), { Drafts.clear(key); vm.act(title, "feather") { practiceSkill(Ac.skill(ref.substringBefore('-')), 18, "作業：$title", "work") }; onClose() }, Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.LEAF, icon = "check") }
         }
     }

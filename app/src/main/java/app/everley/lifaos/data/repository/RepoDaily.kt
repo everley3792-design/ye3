@@ -40,15 +40,19 @@ suspend fun LifaRepository.cornerDone(title: String, before: String, after: Stri
 }
 
 /** 毛孩共用清單的一件事，誰做都算。再點一次是取消。 */
-suspend fun LifaRepository.petChore(id: String, who: String): Gain? = db.withTransaction {
+/** desired records the state the control actually requested; older direct callers may still toggle. */
+suspend fun LifaRepository.petChore(id: String, who: String, desired:Boolean?=null,expectedDay:String?=null): Gain? = db.withTransaction {
     val r = db.recordDao().getById(id) ?: return@withTransaction null
     // 半夜補的水算昨天的，早上打開還是空的清單，不會有人以為已經餵過了
     val today = TimeUtil.nightDay().toString()
     val now = TimeUtil.nowIso()
-    if (r.d("day") == today) { db.recordDao().upsert(r.with("day" to "", "who" to "").copy(updatedAt = now)); return@withTransaction null }
-    db.recordDao().upsert(r.with("day" to today, "who" to who, "at" to now).copy(num = r.num + 1, updatedAt = now))
+    val already=r.d("day")==today
+    val target=CareActionPolicy.target(already,desired,r.kind==Rec.PETREC&&r.tag=="chore"&&r.state!="off",today,expectedDay)?:return@withTransaction null
+    if (!target) { db.recordDao().upsert(r.with("day" to "", "who" to "").copy(updatedAt = now)); return@withTransaction null }
+    val paid=r.d("paid")==today
+    db.recordDao().upsert(r.with("day" to today, "who" to who, "at" to now).copy(num = r.num + CareActionPolicy.incrementForCompletion(paid), updatedAt = now))
     val g = Gain()
-    if (r.d("paid") != today) {
+    if (!paid) {
         db.recordDao().upsert(r.with("day" to today, "who" to who, "at" to now, "paid" to today).copy(num = r.num + 1, updatedAt = now))
         storePlayer(award(loadPlayer(), loadRules(), 30, 0, g, raw = true).bump("petCares"))
         skillGain("sk_beast", 6, r.title, g)

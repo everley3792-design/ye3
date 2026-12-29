@@ -60,8 +60,8 @@ import kotlin.math.roundToInt
 /** 月曆上的一條：同一件事跨幾天就畫成一條長的 */
 /** 月曆的樣子：預設用色點（一格不擠），想看標題再切換 */
 /** 上次停在日、週還是月；第一次打開是今天 */
-internal fun calView(c: android.content.Context): String = c.getSharedPreferences("lifa_cal", 0).getString("view", null) ?: "day"
-internal fun calView(c: android.content.Context, v: String) = c.getSharedPreferences("lifa_cal", 0).edit().putString("view", v).apply()
+internal fun calView(c: android.content.Context): String = c.getSharedPreferences("lifa_cal", 0).getString("view_v2", null) ?: "agenda"
+internal fun calView(c: android.content.Context, v: String) = c.getSharedPreferences("lifa_cal", 0).edit().putString("view_v2", v).apply()
 internal fun calDots(c: android.content.Context) = c.getSharedPreferences("lifa_cal", 0).getBoolean("dots", true)
 internal fun calLook(c: android.content.Context, dots: Boolean) = c.getSharedPreferences("lifa_cal", 0).edit().putBoolean("dots", dots).apply()
 

@@ -63,13 +63,15 @@ private fun md(d: LocalDate) = "${d.monthValue}/${d.dayOfMonth}"
 @Composable
 fun AlmanacScreen(scope: AppScope) {
     val vm = scope.vm; val p = LifaTheme.colors; val d = TimeUtil.today(); val recs = vm.recs(Alm.KIND); val works = vm.recs(Ac.WORK); val set = recs.firstOrNull { it.id == Alm.SET }; Alm.apply(set)
-    var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub) }; var month by rememberSaveable { mutableIntStateOf(if (d.year == Almanac.YEAR) d.monthValue else 1) }; var bday by remember { mutableStateOf(false) }
+    var page by rememberSaveable(scope.sub) { mutableStateOf(scope.sub) }; var month by rememberSaveable { mutableIntStateOf(if (d.year == Almanac.YEAR) d.monthValue else 1) }; var bday by remember { mutableStateOf(false) }; var showArt by rememberSaveable{mutableStateOf(false)}
     val mode=Ac.me(vm.recs(Ac.ME)).d("rhythmMode");val own = vm.rows("calendar_events") { it.calendarEventDao().observeAll() }; val all = remember(Almanac.her, Almanac.mine) { Almanac.all }; val dues = remember(all, own,mode) { Almanac.dues(all, Alm.load(own,mode)) }; val refs = remember(works) { works.map { it.refId }.toSet() }
     fun rec(k: String) = recs.firstOrNull { it.id == Alm.id(k) }
     all.firstOrNull { it.key == page }?.let { e -> androidx.activity.compose.BackHandler { page = "" }; AlmanacDay(vm, e, rec(e.key), works.firstOrNull { it.refId == Alm.ref(e.key) }, dues[e.key]) { page = "" }; return }
     val open: (String) -> Unit = { SoundFx.play(Cue.OPEN); page = it }
     ScreenList {
-        item(key = "cover") { val (z, e, t) = MONTHS[month - 1]
+        item(key="school_year"){AcademicCalendarOverview(scope,month,all){month=it}}
+        item(key="cover_switch"){NookButton(if(showArt)"收起插畫" else "本月插畫",{showArt=!showArt},Modifier.fillMaxWidth(),kind=ButtonKind.GHOST,icon="palette")}
+        if(showArt)item(key = "cover") { val (z, e, t) = MONTHS[month - 1]
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))) {
                 androidx.compose.animation.Crossfade(month, animationSpec = tween(LifaTheme.motion.ms(260)), label = "cover") { m -> app.everley.lifaos.ui.art.MonthArt(m) }
                 Row(Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(50)).background(p.surface).padding(start = 16.dp, end = 18.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) { Text(cz(z, e), style = MaterialTheme.typography.titleLarge, color = p.ink); Text(cz(t.first, t.second), style = MaterialTheme.typography.bodyMedium, color = p.ink2, modifier = Modifier.padding(start = 10.dp)) }
@@ -81,7 +83,8 @@ fun AlmanacScreen(scope: AppScope) {
         if (soon.isNotEmpty()) item(key = "soon") { LifaCard(accent = p.star) { Text(cz("桌上還有的作業", "On your desk"), style = MaterialTheme.typography.titleMedium, color = p.ink); soon.forEach { e -> val x = dues[e.key]!!
             Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(p.surface).clickable(role = Role.Button) { open(e.key) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { LifaIcon("feather", null, size = 24.dp); Text(cz(e.zh, e.en), style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f).padding(horizontal = 10.dp)); Text(if (x.day >= d) md(x.day) else cz("隨時", "Any time"), style = MaterialTheme.typography.labelLarge, color = p.ink2) } } } }
         item(key = "grid") { MonthGrid(month, d, all, { rec(it)?.state == "done" }, dues, open) }
-        val l = all.filter { it.from.monthValue == month }
+        val selectedMonth=LocalDate.of(Almanac.YEAR,month,1)
+        val l=all.filter{it.from<=selectedMonth.withDayOfMonth(selectedMonth.lengthOfMonth())&&it.to>=selectedMonth}
         item(key = "lh") { SectionHeader(cz("這個月一起做的 ${l.size} 件", "${l.size} things to do together")) }
         l.forEach { e -> item(key = e.key) { val r = rec(e.key); val ok = r?.state == "done"; val today = e.on(d); val x = dues[e.key]!!
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (today) p.mix(hexColor(e.cat.color), 0.28f) else p.surface).clickable(role = Role.Button) { open(e.key) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

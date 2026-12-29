@@ -97,7 +97,7 @@ object LifaWidgets {
     }
 
     fun send(c: Context, k: Class<*>, action: String, id: String, code: Int): PendingIntent =
-        PendingIntent.getBroadcast(c, code, Intent(c, k).setAction(action).putExtra("id", id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        PendingIntent.getBroadcast(c, code, Intent(c, k).setAction(action).apply { if(k==PetsWidget::class.java) data=android.net.Uri.Builder().scheme("lifa-widget").authority("pets").appendPath(action).appendPath(id).build() }.putExtra("id", id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     fun open(c: Context, route: String, code: Int): PendingIntent = LifaNotifications.openApp(c, LifaNotifications.ACTION_AFFIRMATION, route = route, requestCode = code)
 }
@@ -223,13 +223,13 @@ class OverrideWidget : LiveWidget() {
 class PetsWidget : LiveWidget() {
     override suspend fun build(c: Context, repo: LifaRepository): RemoteViews {
         val today = TimeUtil.nightDay().toString()
-        val all = repo.database.recordDao().getKind(Rec.PETREC).filter { it.tag == "chore" }.sortedBy { it.sortOrder }
+        val all = repo.database.recordDao().getKind(Rec.PETREC).filter { it.tag == "chore"&&it.state!="off" }.sortedBy { it.sortOrder }
         val rows = (all.filter { it.d("day") != today } + all.filter { it.d("day") == today }).take(4)
             .map { Row(it.id, it.title, if (it.d("day") == today) "${it.d("who")} ${TimeUtil.hm(it.d("at"))}" else "", it.d("day") == today) }
         return list(c, PetsWidget::class.java, R.layout.widget_list, "paw", "毛孩", "${all.count { it.d("day") == today }}/${all.size}", rows, "pets", "還沒有清單。打開「毛孩」加幾件每天要做的。", 60)
     }
 
-    override suspend fun onTap(c: Context, repo: LifaRepository, action: String, id: String) { repo.petChore(id, "我") }
+    override suspend fun onTap(c: Context, repo: LifaRepository, action: String, id: String) { val day=TimeUtil.nightDay().toString(); app.everley.lifaos.data.repository.CareActionPolicy.widgetDesired(action,day)?.let { repo.petChore(id,"我",it,day) } }
 }
 
 /** go 有寫的那一列不能打勾，點了是打開那一頁。 */
@@ -252,7 +252,7 @@ private fun list(c: Context, k: Class<*>, layout: Int, icon: String, title: Stri
             setImageViewResource(CHKS[i], if (r.done) R.drawable.ic_widget_check else if (r.go.isNotBlank()) R.drawable.ic_widget_go else R.drawable.widget_chk_off)
             putText(TXTS[i], r.title); putText(TAGS[i], r.tag)
             // 圈圈是打勾，字是打開 App；同一種小工具的每一列要有不同的 request code，不然後面的會蓋掉前面的
-            val tap = if (r.go.isNotBlank()) LifaWidgets.open(c, r.go, code + 1 + i) else LifaWidgets.send(c, k, LiveWidget.PREFIX + "row", r.id, code + 1 + i)
+            val tap = if (r.go.isNotBlank()) LifaWidgets.open(c, r.go, code + 1 + i) else LifaWidgets.send(c, k, LiveWidget.PREFIX + (if(k==PetsWidget::class.java) (if(r.done)"undo" else "row")+":"+TimeUtil.nightDay().toString() else "row"), r.id, code + 1 + i)
             setOnClickPendingIntent(CHKS[i], tap)
             setOnClickPendingIntent(ROWS[i], if (r.done && k == TodayWidget::class.java) LifaWidgets.open(c, route, code) else tap)
         }

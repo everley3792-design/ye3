@@ -394,10 +394,10 @@ suspend fun LifaRepository.useItem(itemId: String, chosenTag: String = ""): Item
 
 // ───────────────────────────── 毛孩照護打卡 ─────────────────────────────
 
-data class PetCareOutcome(val done: Boolean, val gain: Gain, val fullSet: Boolean)
+data class PetCareOutcome(val done: Boolean, val gain: Gain, val fullSet: Boolean,val changed:Boolean=true)
 
 /** 打卡一個照護動作；同一天再點一次就是取消（不會扣回任何東西）。 */
-suspend fun LifaRepository.togglePetCare(petId: String, act: String): PetCareOutcome = db.withTransaction {
+suspend fun LifaRepository.togglePetCare(petId: String, act: String,desired:Boolean?=null,expectedDay:String?=null): PetCareOutcome = db.withTransaction {
     val day = TimeUtil.todayKey()
     val pet = db.petDao().getById(petId) ?: return@withTransaction PetCareOutcome(false, Gain(), false)
     val today = db.petCareLogDao().getDay(day)
@@ -406,8 +406,11 @@ suspend fun LifaRepository.togglePetCare(petId: String, act: String): PetCareOut
     val fullId = "pet_reward_full_${day}_${petId}"
     val rec = db.recordDao()
     val assigned = pet.careActs.toSet()
-    if (act !in assigned) return@withTransaction PetCareOutcome(false, g, false)
-    if (today.any { it.petId == petId && it.act == act }) {
+    if (act !in assigned) return@withTransaction PetCareOutcome(false, g, false,false)
+    val existing=today.filter{it.petId==petId}.map{it.act}.toSet()
+    val has=act in existing
+    val target=CareActionPolicy.target(has,desired,true,day,expectedDay)?:return@withTransaction PetCareOutcome(has,g,assigned.isNotEmpty()&&existing.containsAll(assigned),false)
+    if (!target) {
         // Existing checked items already earned their reward. Undo the actual record, not the reward marker.
         val now = TimeUtil.nowIso()
         if (rec.getById(rewardId) == null) rec.upsert(RecordEntity(rewardId, "pet_reward", refId = petId, tag = day, at = now))

@@ -556,7 +556,21 @@ class LifaViewModel(app: Application) : AndroidViewModel(app) {
     fun putSlow(title: String, price: Int, image: String, note: String) = exec { val x = slowBuy(title, price, image, note); app.everley.lifaos.worker.WorkScheduler.scheduleVaultUnlock(ctx, x.title, x.unlockAt) }
     fun slowAgain(id: String) = exec { slowBuyLater(id); database.coolingVaultDao().getById(id)?.let { app.everley.lifaos.worker.WorkScheduler.scheduleVaultUnlock(ctx, it.title, it.unlockAt) } }
     fun releaseVault(v: CoolingVaultEntity) = launch { app.everley.lifaos.worker.WorkScheduler.cancelVaultUnlock(ctx, v.title); val g = repo.releaseVault(v.id); gainBanner(g, "放下也很棒：${v.title}", "leaf") }
-    fun useRedemption(r: RedemptionEntity, used: Boolean) = launch { repo.markRedemptionUsed(r.id, used); if (used) SoundFx.play(Cue.TICKET) }
+    fun useRedemption(r: RedemptionEntity, used: Boolean, actualPaid:Long? = null) = launch {
+        val result=repo.markRedemptionUsed(r.id,used,r.usedAt.isNotBlank(),actualPaid)
+        if(result.changed){
+            if(used) SoundFx.play(Cue.TICKET)
+            val note=when{
+                result.expenseRecorded -> "已使用，實際支出也記好了。"
+                used&&result.existingExpense -> "已使用，原本的支出紀錄保留，沒有重複記帳。"
+                used -> "已標記使用。"
+                result.existingExpense -> "改回未使用；原本的支出紀錄仍保留。"
+                else -> "已改回未使用。"
+            }
+            LifaMessenger.banner(note,"口袋","ticket")
+        }
+        refreshAfterChange()
+    }
 
     private val _pullResult = MutableSharedFlow<PullOutcome.Pulled>(extraBufferCapacity = 2)
     val pullResults: SharedFlow<PullOutcome.Pulled> = _pullResult.asSharedFlow()

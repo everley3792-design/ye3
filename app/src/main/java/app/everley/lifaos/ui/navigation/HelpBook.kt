@@ -36,8 +36,8 @@ object LockBook {
     private fun p(c: Context) = c.getSharedPreferences("lifa_nav", Context.MODE_PRIVATE)
     /** 本來就會問 PIN 的 */
     val always = setOf("tea", "sanctuary", "papers", "weekly", "insight")
-    fun all(c: Context): Set<String> { tick.intValue; return p(c).getStringSet("locked", emptySet()).orEmpty() }
-    fun set(c: Context, id: String, on: Boolean) { p(c).edit().putStringSet("locked", if (on) all(c) + id else all(c) - id).apply(); tick.intValue++ }
+    fun all(c: Context): Set<String> { tick.intValue; return NavigationPolicy.canonicalSet(p(c).getStringSet("locked", emptySet()).orEmpty()) }
+    fun set(c: Context, id: String, on: Boolean) { p(c).edit().putStringSet("locked", if (on) all(c) + NavigationPolicy.canonical(id) else all(c) - NavigationPolicy.canonical(id)).apply(); tick.intValue++ }
 }
 /** 這個 App 有單獨上鎖的話，先問 PIN */
 @Composable

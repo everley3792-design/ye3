@@ -11,6 +11,7 @@ import app.everley.lifaos.data.repository.classMove
 import app.everley.lifaos.data.repository.real
 import app.everley.lifaos.data.repository.Layer
 import app.everley.lifaos.data.repository.Agenda
+import app.everley.lifaos.data.content.CalendarPresentation as CP
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.heightIn
 import app.everley.lifaos.ui.screens.common.minToHm
@@ -123,26 +124,35 @@ fun CalendarScreen(scope: AppScope) {
     val categories = vm.rows("calCategories") { it.calCategoryDao().observeAll() }
     var editCat by remember { mutableStateOf<app.everley.lifaos.data.local.entity.CalCategoryEntity?>(null) }
     var newCat by remember { mutableStateOf(false) }
-    var month by remember { mutableStateOf(TimeUtil.today().withDayOfMonth(1)) }
-    var day by remember { mutableStateOf(TimeUtil.today()) }
+    val initialDay=remember(scope.sub){runCatching{LocalDate.parse(scope.sub)}.getOrNull()?:TimeUtil.today()}
+    var dateKey by rememberSaveable(scope.sub){mutableStateOf(initialDay.toString())}
+    val day=runCatching{LocalDate.parse(dateKey)}.getOrDefault(initialDay)
+    val month=day.withDayOfMonth(1)
+    fun pick(d:LocalDate){dateKey=d.toString()}
     var editing by remember { mutableStateOf<CalendarEventEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     // 打一句就好；要寫詳細的再打開完整的表單，聽懂的部分先帶過去
     var draft by remember { mutableStateOf<CalendarEventEntity?>(null) }
-    fun ask(at: String = "") = app.everley.lifaos.ui.screens.home.SayBox.open(app.everley.lifaos.ui.screens.home.SayAsk("event", day, runCatching { java.time.LocalTime.parse(at) }.getOrNull(), onMore = { s ->
+    fun ask(at: String = "", atDay:LocalDate=day) = app.everley.lifaos.ui.screens.home.SayBox.open(app.everley.lifaos.ui.screens.home.SayAsk("event", atDay, runCatching { java.time.LocalTime.parse(at) }.getOrNull(), onMore = { s ->
         fun hm(t: java.time.LocalTime?) = t?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty()
-        draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = s.title, date = (s.date ?: day).toString(), time = hm(s.time), endTime = hm(s.end), repeatDays = s.repeat, kind = app.everley.lifaos.data.repository.saidEventKind(s.title), allDay = s.time == null)
+        draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = s.title, date = (s.date ?: atDay).toString(), time = hm(s.time), endTime = hm(s.end), repeatDays = s.repeat, kind = app.everley.lifaos.data.repository.saidEventKind(s.title), allDay = s.time == null)
     }))
     val stickerByDay = stickers.associateBy { it.id }
     // 一份時間表：自己記的行程，加上課、發售、截稿、繳費、回診
     val cx = androidx.compose.ui.platform.LocalContext.current
     var layers by remember { mutableStateOf(Agenda.on(cx)) }
     val jobs = vm.rows("bounties") { it.bountyDao().observeAll() }.filter { it.real }; val recs = Agenda.KINDS.map { vm.recs(it) }
-    val events = remember(own, jobs, recs, month, layers) { (own + Agenda.build(minOf(month, TimeUtil.today()).minusDays(8), maxOf(month.plusMonths(1), TimeUtil.today()).plusDays(16), Agenda.KINDS.zip(recs).toMap(), jobs, if (St.mode(vm.prefs.value.energy) == St.Mode.LOW) TimeUtil.today() else null,own=own)).filter { Agenda.layer(it) in layers } }
+    val prefs by vm.prefs.collectAsStateWithLifecycle(); val low = St.mode(prefs.energy) == St.Mode.LOW
+    val calendarSealed=app.everley.lifaos.ui.screens.safe.sealedNow(vm);val calendarLocks=app.everley.lifaos.ui.navigation.LockBook.all(cx)
+    val events = remember(own, jobs, recs, month, layers,low,calendarSealed,calendarLocks) { (own + Agenda.build(minOf(month, TimeUtil.today()).minusDays(8), maxOf(month.plusMonths(1), TimeUtil.today()).plusDays(16), Agenda.KINDS.zip(recs).toMap(), jobs, if (low) TimeUtil.today() else null,own=own)).filter { Agenda.layer(it) in layers && (!Agenda.mine(it)||app.everley.lifaos.ui.navigation.NavigationPolicy.previewAllowed(Agenda.route(it),calendarSealed,calendarLocks)) } }
     // 作息墊在底下：看哪一週就算哪一週，今天才看電量
-    val prefs by vm.prefs.collectAsStateWithLifecycle(); val low = St.mode(prefs.energy) == St.Mode.LOW; val ry = app.everley.lifaos.ui.screens.today.ryIn(vm); var shape by remember { mutableStateOf(false) }
+    val ry = app.everley.lifaos.ui.screens.today.ryIn(vm); var shape by remember { mutableStateOf(false) }
     if (shape) RhythmEdit(vm, day, ry) { shape = false }
     fun bandsOf(d: LocalDate) = Agenda.bands(d, ry, low && d == TimeUtil.today(), layers)
+    fun restOf(d:LocalDate):String {
+        val mode=ry.me.d("rhythmMode");val dawn=app.everley.lifaos.data.content.DawnPlan
+        return when{ry.kit(d)=="work"->"";"off_$d" in ry.rest->"自訂休假";dawn.active(mode)&&!dawn.workday(d,mode)->if(d.dayOfWeek.value==3)"固定休假・出門走走（選用）" else "固定休假・在家放鬆";dawn.holiday(d,mode)->"計畫休假";else->""}
+    }
     val week = remember(day, ry, low, layers) { (0L..9L).map { TimeUtil.weekStart(day).plusDays(it) }.associateWith { bandsOf(it) } }
     fun tap(e: CalendarEventEntity) { if (Agenda.mine(e)) scope.open(Agenda.route(e)) else editing = e }
     /** 拖動課就是調課：和那天最近的一節互換。其他從別處來的，去原本的地方改 */
@@ -155,7 +165,7 @@ fun CalendarScreen(scope: AppScope) {
         else vm.exec { val x = classMove(c.first, c.second, to, m); LifaMessenger.banner(if (x == null) "那天沒有課可以換，先放在原本的位置" else "調好了：和 ${to.monthValue}/${to.dayOfMonth} 第 ${x.slot + 1} 節「${x.zh}」互換", "調課", "school"); vm.reschedule() }
         return true
     }
-    val dayEvents = events.filter { GameMath.isDueOn(it, day) }.sortedBy { it.time.ifBlank { "99" } }
+    val dayEvents = events.filter { GameMath.isDueOn(it, day) }.distinctBy{it.id}.sortedWith(compareBy({(if(CP.optional(it.id))CP.DayGroup.OPTIONAL else CP.group(it.allDay,it.time)).ordinal},{CP.minutes(it.time)?:1440},{it.title}))
     val isToday = day == TimeUtil.today()
 
     val sets = HolidayPick.sets(cx); val lunar = HolidayPick.lunar(cx)
@@ -163,7 +173,7 @@ fun CalendarScreen(scope: AppScope) {
     val phoneBy = remember(phone) { phone.groupBy { it.day } }
     var holi by remember { mutableStateOf(false) }
     if (holi) HolidaySheet { holi = false }
-    var view by rememberSaveable { mutableStateOf(calView(cx)) }; androidx.compose.runtime.LaunchedEffect(view) { calView(cx, view) }; var tier by rememberSaveable { mutableStateOf(false) }; var seek by rememberSaveable { mutableStateOf(false) }; var dots by remember { mutableStateOf(calDots(cx)) }
+    var view by rememberSaveable(scope.sub) { mutableStateOf(if(scope.sub.isNotBlank())"agenda" else calView(cx)) }; var showRoutine by rememberSaveable(day.toString()){mutableStateOf(false)}; androidx.compose.runtime.LaunchedEffect(view) { calView(cx, view) }; var tier by rememberSaveable { mutableStateOf(false) }; var seek by rememberSaveable { mutableStateOf(false) }; var dots by remember { mutableStateOf(calDots(cx)) }
     var more by remember { mutableStateOf<CalendarEventEntity?>(null) }; var pickSticker by remember { mutableStateOf(false) }; var find by rememberSaveable { mutableStateOf("") }; var look by remember { mutableStateOf<java.time.LocalDate?>(null) }
     look?.let { d -> app.everley.lifaos.ui.screens.care.DaySheet(vm, d, { r -> look = null; scope.open(r) }) { look = null } }
     if (pickSticker) {
@@ -187,40 +197,58 @@ fun CalendarScreen(scope: AppScope) {
     } }
     app.everley.lifaos.ui.components.Thumb("記一件") { ask() }
     ScreenList {
-        item(key = "seg") { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SegTabs(listOf(ChipOption("day", "日", "clock"), ChipOption("three", "三天", "cards"), ChipOption("week", "週", "list"), ChipOption("month", "月", "calendar")), view, { view = it; if (it == "day" && day.withDayOfMonth(1) != TimeUtil.today().withDayOfMonth(1) && month == TimeUtil.today().withDayOfMonth(1)) day = TimeUtil.today() }, Modifier.weight(1f))
+        item(key = "seg") { Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+            SegTabs(listOf(ChipOption("agenda","日程","list"),ChipOption("weeklist","週覽","cards"),ChipOption("month","月曆","calendar"),ChipOption("day","時間表","clock")), if(view in listOf("week","three"))"day" else view, { view=it }, Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+                Text(if(tier)"分類已展開" else "篩選與搜尋",Modifier.weight(1f),style=MaterialTheme.typography.labelMedium,color=p.ink2)
             IconCircleButton("sliders", if (tier) "收起要看哪些" else "選要看哪些", { tier = !tier }, size = 46.dp, background = if (tier || layers.size < Layer.entries.size) p.mix(p.star, 0.5f) else p.surface)
             IconCircleButton(if (seek) "x" else "search", if (seek) "關掉搜尋" else "找行程", { seek = !seek; find = "" }, size = 46.dp, background = p.surface)
-            if (view == "month") IconCircleButton(if (dots) "list" else "grid", if (dots) "月曆改成顯示標題" else "月曆改成顯示色點", { dots = !dots; calLook(cx, dots) }, size = 46.dp, background = p.surface)
-        } }
+            if (view == "month") IconCircleButton(if (dots) "list" else "grid", if (dots) "切換詳細月曆" else "切換簡潔月曆", { dots = !dots; calLook(cx, dots) }, size = 46.dp, background = p.surface)
+        } } }
         if (seek) item(key = "find") { app.everley.lifaos.ui.screens.tea.TeaField(find, { find = it }, "找行程", Modifier.fillMaxWidth()) }
         fun shiftDays(e: CalendarEventEntity, k: Long, t: String = e.time, end: String = e.endTime): CalendarEventEntity { fun mv(x: String) = if (x.isBlank()) x else runCatching { java.time.LocalDate.parse(x).plusDays(k).toString() }.getOrDefault(x)
             return e.copy(date = mv(e.date), endDate = mv(e.endDate), time = t, endTime = end, updatedAt = TimeUtil.nowIso()) }
         if (find.isNotBlank()) {
             val hit = events.filter { find.trim().lowercase() in (it.title + it.note).lowercase() }.mapNotNull { e -> (GameMath.nextOccurrence(e, TimeUtil.today()) ?: runCatching { java.time.LocalDate.parse(e.date) }.getOrNull())?.let { e to it } }.sortedByDescending { it.second }
             item(key = "hit") { Hint(if (hit.isEmpty()) "沒有找到「$find」。" else "找到 ${hit.size} 件", Modifier.padding(start = 6.dp)) }
-            hit.take(60).forEach { (e, d) -> item(key = "f_" + e.id) { ListRow(e.title, subtitle = listOf("${d.year}/${d.monthValue}/${d.dayOfMonth}", e.time, repeatText(e), e.note).filter { it.isNotBlank() }.joinToString("・"), icon = "calendar", iconTint = hexColor(e.colorHex), onClick = { day = d; month = d.withDayOfMonth(1); view = "month"; find = "" }) } }
+            hit.take(60).forEach { (e, d) -> item(key = "f_" + e.id) { ListRow(e.title, subtitle = listOf("${d.year}/${d.monthValue}/${d.dayOfMonth}", e.time, repeatText(e), e.note).filter { it.isNotBlank() }.joinToString("・"), icon = "calendar", iconTint = hexColor(e.colorHex), onClick = { pick(d); view = "month"; find = "" }) } }
             return@ScreenList
         }
         if (tier) item(key = "layers") { Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Layer.entries.filter { it != Layer.PHONE || app.everley.lifaos.util.PhoneCal.on(cx) }.forEach { l -> app.everley.lifaos.ui.components.Chip(l.zh, l in layers, { val v = l !in layers; Agenda.set(cx, l, v); layers = if (v) layers + l else layers - l }, icon = l.icon) } } }
-        if (view == "week" || view == "three") item { WeekBoardGrid(day, if (view == "three") 3 else 7, events, week, onShift = { day = day.plusDays(it * (if (view == "three") 3 else 7)); month = day.withDayOfMonth(1) }, onPick = { day = it; month = it.withDayOfMonth(1); view = "day" }, onNew = { d, t -> day = d; ask(t) },
+        item(key="date_header"){CalendarDateHeader(day,view,TimeUtil.today(),::pick)}
+        item(key="calendar_settings"){
+            Row(Modifier.sideScroll(),horizontalArrangement=Arrangement.spacedBy(7.dp),verticalAlignment=Alignment.CenterVertically){
+                NookButton("校曆與活動",{scope.open("almanac")},kind=ButtonKind.GHOST,icon="calendar",small=true)
+                NookButton("調整作息",{shape=true},kind=ButtonKind.GHOST,icon="clock",small=true)
+                if(layers.size<Layer.entries.size)NookButton("顯示分類 ${layers.size}",{tier=true},kind=ButtonKind.SOFT,icon="sliders",small=true)
+            }
+        }
+        if(view in listOf("day","week","three"))item(key="time_view"){
+            SegTabs(listOf(ChipOption("day","單日","clock"),ChipOption("three","三天","cards"),ChipOption("week","七天","calendar")),view,{view=it})
+        }
+        if(view=="weeklist")item(key="week_summary"){CalendarWeekSummary(day,events,phoneBy,::bandsOf,::restOf,::pick)}
+        if(view=="month"&&dots)item(key="month_summary"){CalendarMonthSummary(month,day,TimeUtil.today(),events,phoneBy,::pick)}
+        if(view=="agenda"||view=="weeklist"||view=="month")item(key="agenda_summary"){CalendarDaySummary(day,dayEvents,phoneBy[day].orEmpty().size,bandsOf(day),restOf(day),showRoutine,{showRoutine=!showRoutine},scope.open)}
+        if (view == "week" || view == "three") item { WeekBoardGrid(day, if (view == "three") 3 else 7, events, week, onShift = { pick(CP.shift(day,view,it)) }, onPick = { pick(it); view = "day" }, onNew = { d, t -> pick(d); ask(t,d) },
             onMove = { e, a, b, t, end -> if (!held(e, b, t)) vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} ${b.monthValue}/${b.dayOfMonth} $t・${e.title}", "clock") { save(shiftDays(e, TimeUtil.daysBetween(a, b), t, end)) }; vm.reschedule() }) { tap(it) } }
         if (view == "day") item(key = "kit") { DayKitBar(vm, day, ry, bandsOf(day), 0) { shape = true } }
         if (view == "day") item { DayBoard(
-            day, dayEvents, bandsOf(day), { b -> if (b.route.isNotBlank()) scope.open(b.route) else LifaMessenger.banner("${b.zh}（${app.everley.lifaos.ui.screens.common.minToHm(b.from)}－${app.everley.lifaos.ui.screens.common.minToHm(b.to)}）", "作息", "clock") }, pets.associate { it.id to it.name }, onShift = { day = day.plusDays(it); month = day.withDayOfMonth(1) }, onNew = { ask(it) },
+            day, dayEvents, bandsOf(day), { b -> if (b.route.isNotBlank()) scope.open(b.route) else LifaMessenger.banner("${b.zh}（${app.everley.lifaos.ui.screens.common.minToHm(b.from)}－${app.everley.lifaos.ui.screens.common.minToHm(b.to)}）", "作息", "clock") }, pets.associate { it.id to it.name }, onShift = { pick(day.plusDays(it)) }, onNew = { ask(it) },
             onMove = { e, t, end -> if (!held(e, day, t)) vm.undoable("${if (e.repeatDays != 0) "每次都改到" else "改到"} $t${if (end.isNotBlank()) "－$end" else ""}・${e.title}", "clock") { save(e.copy(time = t, endTime = end, updatedAt = TimeUtil.nowIso())) }; vm.reschedule() },
         ) { tap(it) } }
-        if (view == "month") item(key = "monthboard") { MonthBoard(dots, month, day, events, phoneBy, stickerByDay.mapValues { it.value.sticker }, { dayNote(it, sets, lunar) }, { month = it }, { day = it }, { look = it },
+        if (view == "month"&&!dots) item(key = "monthboard") { MonthBoard(dots, month, day, events, phoneBy, stickerByDay.mapValues { it.value.sticker }, { dayNote(it, sets, lunar) }, { m -> pick(m.withDayOfMonth(day.dayOfMonth.coerceAtMost(m.lengthOfMonth()))) }, { pick(it) }, { look = it },
             onMove = { e, a, b -> if (!held(e, b, e.time)) vm.undoable("${if (e.repeatDays != 0) "每次都" else ""}搬到 ${b.monthValue}/${b.dayOfMonth}・${e.title}", "calendar") { save(shiftDays(e, TimeUtil.daysBetween(a, b))) }; vm.reschedule() },
-            onRange = { a, b -> day = a; if (a == b) ask() else draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = "", date = a.toString(), endDate = b.toString(), allDay = true, remind = false, colorHex = "#F2B23A") }) { tap(it) } }
+            onRange = { a, b -> pick(a); if (a == b) ask(atDay=a) else draft = CalendarEventEntity(id = TimeUtil.newId("ev"), title = "", date = a.toString(), endDate = b.toString(), allDay = true, remind = false, colorHex = "#F2B23A") }) { tap(it) } }
         item(key = "dayhead") { AddHeader(if (isToday) "今天的事 ${dayEvents.size}" else "${day.monthValue}/${day.dayOfMonth} 的事 ${dayEvents.size}", { ask() }) }
         phoneBy[day].orEmpty().forEachIndexed { i, e -> item(key = "ph_${e.id}_$i") { PhoneEventRow(e) } }
-        if (dayEvents.isEmpty() && phoneBy[day].isNullOrEmpty()) item { EmptyState("這天沒有安排，是自由的一天。", icon = "sun", action = { NookButton("放一件", { ask() }, kind = ButtonKind.SOFT, icon = "plus") }) }
-        dayEvents.forEach { e ->
+        if (dayEvents.isEmpty() && phoneBy[day].isNullOrEmpty()) item { EmptyState("沒有額外行程。可以照平常作息，或留一點空白。", icon = "sun", action = { NookButton("放一件", { ask() }, kind = ButtonKind.SOFT, icon = "plus") }) }
+        dayEvents.groupBy{if(CP.optional(it.id))CP.DayGroup.OPTIONAL else CP.group(it.allDay,it.time)}.forEach { (group,items) ->
+            item(key="group_${group.name}"){SectionHeader(when(group){CP.DayGroup.ALL_DAY->"全天";CP.DayGroup.TIMED->"有時間的行程";CP.DayGroup.UNSCHEDULED->"未定時間";CP.DayGroup.OPTIONAL->"可選活動"})}
+            items.forEach { e ->
             item(key = "ev_" + e.id) {
                 val done = e.lastDoneDate == day.toString()
                 ListRow(
-                    e.title, subtitle = listOf(if (e.endDate.isNotBlank()) "${e.date.takeLast(5).replace("-", "/")}－${e.endDate.takeLast(5).replace("-", "/")}" else e.time, pets.firstOrNull { it.id == e.petId }?.name.orEmpty(), repeatText(e), e.note).filter { it.isNotBlank() }.joinToString("・"),
+                    e.title, subtitle = listOf(if (e.endDate.isNotBlank()) "${e.date.takeLast(5).replace("-", "/")}－${e.endDate.takeLast(5).replace("-", "/")}" else CP.timeText(e.allDay,e.time,e.endTime), Agenda.layer(e).zh, pets.firstOrNull { it.id == e.petId }?.name.orEmpty(), repeatText(e), e.note).filter { it.isNotBlank() }.joinToString("・"),
                     icon = if (Agenda.mine(e)) Agenda.layer(e).icon else when (e.kind) { "pet" -> "paw"; "care" -> "drop"; "commission" -> "brush"; "social" -> "chat"; "moon" -> "moon"; else -> "calendar" }, iconTint = hexColor(e.colorHex),
                     onClick = { tap(e) },
                     trailing = if (Agenda.mine(e)) ({ LifaIcon(if (done) "check" else "chev", if (done) "完成了" else null, size = 20.dp, tint = if (done) p.leaf else p.ink3) }) else ({
@@ -233,6 +261,7 @@ fun CalendarScreen(scope: AppScope) {
                     }),
                 )
             }
+        }
         }
         if (templates.isNotEmpty()) item {
             Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -247,7 +276,7 @@ fun CalendarScreen(scope: AppScope) {
                 }
             }
         }
-        if (view == "month") item(key = "count") { CountRow(vm, own) { day = it; month = it.withDayOfMonth(1) } }
+        if (view == "month") item(key = "count") { CountRow(vm, own) { pick(it) } }
         item(key = "dayword") { androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("這天的事件簿", { look = day }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "book"); NookButton("記一件", { ask() }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "plus") } }
         item(key = "holi") { DayHolidayCard(day, sets) { holi = true } }
         item {
@@ -264,9 +293,9 @@ fun CalendarScreen(scope: AppScope) {
         val upcoming = (1..14).flatMap { i -> val d = TimeUtil.today().plusDays(i.toLong()); events.filter { GameMath.isDueOn(it, d) }.map { d to it } }.take(10)
         if (upcoming.isNotEmpty()) {
             item { SectionHeader("接下來兩週") }
-            upcoming.forEach { (d, e) -> item(key = "up_${d}_${e.id}") { ListRow(e.title, subtitle = "${d.monthValue}/${d.dayOfMonth}" + if (e.time.isNotBlank()) " ${e.time}" else "", icon = "calendar", iconTint = hexColor(e.colorHex), onClick = { day = d; month = d.withDayOfMonth(1) }) } }
+            upcoming.forEach { (d, e) -> item(key = "up_${d}_${e.id}") { ListRow(e.title, subtitle = "${d.monthValue}/${d.dayOfMonth}" + if (e.time.isNotBlank()) " ${e.time}" else "", icon = "calendar", iconTint = hexColor(e.colorHex), onClick = { pick(d) }) } }
         }
-        item(key = "coming") { ComingHolidays(sets) { day = it; month = it.withDayOfMonth(1); view = "month" } }
+        item(key = "coming") { ComingHolidays(sets) { pick(it); view = "month" } }
         item { AddHeader("分類 ${categories.size}", { newCat = true }) }
         item {
             Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -377,8 +406,8 @@ fun PetsScreen(scope: AppScope) {
                             PillToggle(meta?.second ?: act, act in done, {
                                 val id = pet.id
                                 vm.exec {
-                                    val o = togglePetCare(id, act)
-                                    if (o.done) LifaMessenger.banner(if (o.fullSet) "${pet.name} 今天的照護都做完了，謝謝你" else "${meta?.second ?: act}好了 +${o.gain.bells} 鈴錢", pet.name, "paw")
+                                    val o = togglePetCare(id, act,act !in done,today)
+                                    if (o.done&&o.changed) LifaMessenger.banner(if (o.fullSet) "${pet.name} 今天的照護都做完了，謝謝你" else "${meta?.second ?: act}好了 +${o.gain.bells} 鈴錢", pet.name, "paw")
                                 }
                             }, icon = meta?.third ?: "paw", accent = p.leaf)
                         }

@@ -104,7 +104,7 @@ fun SharedChores(vm: LifaViewModel, list: List<RecordEntity>) {
         list.sortedBy { it.sortOrder }.forEach { c ->
             val on = c.d("day") == today
             Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(20.dp)).background(if (on) p.mix(p.leaf, 0.28f) else p.surface).clickable(role = Role.Checkbox) {
-                vm.exec { val g = petChore(c.id, who); SoundFx.play(if (g != null) choreCue(c.title) else Cue.UNCHECK); if (g != null && !g.isEmpty) { LifaMessenger.banner(g.lines().take(3).joinToString("、"), c.title, "paw"); g.stickers.lastOrNull()?.let { LifaMessenger.banner("新貼紙，收進貼紙簿了", "貼紙簿", "stk:$it") } } }
+                vm.exec { val g = petChore(c.id, who,!on,today); SoundFx.play(if (!on) choreCue(c.title) else Cue.UNCHECK); if (g != null && !g.isEmpty) { LifaMessenger.banner(g.lines().take(3).joinToString("、"), c.title, "paw"); g.stickers.lastOrNull()?.let { LifaMessenger.banner("新貼紙，收進貼紙簿了", "貼紙簿", "stk:$it") } } }
             }.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 LifaIcon(c.d("icon").ifBlank { "paw" }, null, size = 26.dp); Spacer(Modifier.width(10.dp))
                 Text(c.title, style = MaterialTheme.typography.titleMedium, color = p.ink, modifier = Modifier.weight(1f))
@@ -115,7 +115,7 @@ fun SharedChores(vm: LifaViewModel, list: List<RecordEntity>) {
         val left = list.count { it.d("day") != today }
         if (left > 0) NookButton("今天都做了", {
             SoundFx.play(Cue.KIBBLE); app.everley.lifaos.audio.Haptics.stamp(ctx)
-            vm.undoable("毛孩的 $left 件都做好了", "paw") { list.filter { it.d("day") != today }.forEach { petChore(it.id, who) } }
+            vm.undoable("毛孩的 $left 件都做好了", "paw") { list.filter { it.d("day") != today }.forEach { petChore(it.id, who,true,today) } }
         }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "check", big = true)
         NookButton("加一件", { edit = RecordEntity(TimeUtil.newId("ch"), Rec.PETREC, tag = "chore", sortOrder = list.size + 1) }, Modifier.padding(top = 8.dp), kind = ButtonKind.GHOST, icon = "plus", small = true)
     }

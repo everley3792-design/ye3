@@ -103,16 +103,31 @@ class NoteState(val w: Float, val h: Float) {
 @Composable
 fun NotePage(vm: LifaViewModel, page: RecordEntity, title: String, onClose: () -> Unit, onTurn: (Int) -> Unit, onExport: () -> Unit) {
     val p = LifaTheme.colors; val ctx = LocalContext.current; val co = rememberCoroutineScope()
-    val st = remember(page.id) { NoteState(1000f, page.d("h").toFloatOrNull() ?: 1414f) }
+    val st = remember(page.id) { NoteState(1000f, app.everley.lifaos.data.content.NotePersistence.pageHeight(page.d("h"))) }
     var ready by remember(page.id) { mutableStateOf(false) }
+    var lastSaved by remember(page.id){mutableIntStateOf(0)}
+    var saveError by remember(page.id){mutableStateOf("")}
+    var loadError by remember(page.id){mutableStateOf(false)}
+    var navigating by remember(page.id){mutableStateOf(false)}
     val penR = vm.recs("meta").firstOrNull { it.id == "penset" } ?: RecordEntity("penset", "meta"); val favs = penR.d("fav").split(";").filter { it.isNotBlank() }; val top = penR.d("top") == "1"; fun pref(k: String, v: String) { vm.exec { save((database.recordDao().getById("penset") ?: RecordEntity("penset", "meta")).with(k to v)) } }
     // 上次用的筆、顏色和粗細都記得
     LaunchedEffect(page.id, penR.data.isEmpty()) { penR.d("last").split(",").takeIf { it.size == 3 }?.let { a -> runCatching { Pen.valueOf(a[0]) }.getOrNull()?.let { x -> st.pen = x; st.color[x] = a[1]; a[2].toFloatOrNull()?.let { st.size[x] = it } } } }
     DisposableEffect(page.id) { onDispose { pref("last", "${st.pen.name},${st.ink()},${st.wide()}") } }
-    LaunchedEffect(page.id) { st.items.clear(); st.items.addAll(NoteStore.load(vm, page.id)); st.tick++; ready = true }
+    LaunchedEffect(page.id) {
+        try{val items=NoteStore.load(vm,page.id);st.items.clear();st.items.addAll(items);st.tick++;ready=true}
+        catch(e:kotlinx.coroutines.CancellationException){throw e}
+        catch(e:Exception){loadError=true}
+    }
     // 停筆不到一秒就存一次；離開再存一次
     val latest by rememberUpdatedState(page)
-    LaunchedEffect(page.id, st.dirty) { if (st.dirty > 0) { delay(700); NoteStore.save(vm, latest, st.items.toList()) } }
+    LaunchedEffect(page.id,st.dirty,ready,navigating){
+        if(ready&&!navigating&&st.dirty>lastSaved){
+            delay(350);val revision=st.dirty
+            try{if(NoteStore.flush(vm,latest,st.items.toList())){lastSaved=revision;saveError=""}}
+            catch(e:kotlinx.coroutines.CancellationException){throw e}
+            catch(e:Exception){saveError="存檔沒有完成，仍保留畫面上的內容。"}
+        }
+    }
     var edit by remember { mutableStateOf<NbText?>(null) }; var pad by remember { mutableStateOf(false) }; var colors by remember { mutableStateOf(false) }; var task by remember { mutableStateOf("") }; var stick by remember { mutableStateOf(false) }
     // 錄音
     val rec by VoiceNotes.recording.collectAsStateWithLifecycle(); val playing by VoiceNotes.playing.collectAsStateWithLifecycle(); var pos by remember { mutableIntStateOf(-1) }
@@ -122,31 +137,49 @@ fun NotePage(vm: LifaViewModel, page: RecordEntity, title: String, onClose: () -
     val mic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok -> if (ok) { VoiceNotes.start(); SoundFx.play(Cue.ON) } else LifaMessenger.banner("沒有麥克風權限就不能邊錄邊寫", title, "mic") }
     /** 錄好了：剛剛寫的每一筆都對到這段錄音 */
     fun wrap(): String? { val g = VoiceNotes.stop() ?: return null; st.set(st.items.map { i -> if (i.rec != "cur") i else when (i) { is InkStroke -> InkStroke(i.id, i.pen, i.color, i.pts, i.at, g.first, i.fill); is NbText -> NbText(i.id, i.kind, i.x, i.y, i.w, i.h, i.text, i.size, i.color, i.at, g.first, i.open); is NbPic -> NbPic(i.id, i.ref, i.x, i.y, i.w, i.h, i.rot, i.at, g.first) } }); NoteStore.save(vm, latest, st.items.toList(), g.first); return g.first }
-    fun record() { if (rec) { wrap(); SoundFx.play(Cue.OFF) } else if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) { VoiceNotes.start(); SoundFx.play(Cue.ON) } else mic.launch(android.Manifest.permission.RECORD_AUDIO) }
+    fun record() { if(!ready||navigating)return;if (rec) { wrap(); SoundFx.play(Cue.OFF) } else if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) { VoiceNotes.start(); SoundFx.play(Cue.ON) } else mic.launch(android.Manifest.permission.RECORD_AUDIO) }
     // 錄到一半翻頁或收起來：先把錄音收好，不會不見
-    DisposableEffect(page.id) { onDispose { if (VoiceNotes.recording.value) wrap(); if (st.dirty > 0) NoteStore.save(vm, latest, st.items.toList()); VoiceNotes.stopPlay() } }
+    DisposableEffect(page.id) { onDispose { if(ready&&VoiceNotes.recording.value)wrap(); if(ready&&st.dirty>lastSaved)NoteStore.save(vm,latest,st.items.toList());VoiceNotes.stopPlay() } }
+    fun flushThen(action:()->Unit){
+        if(navigating)return
+        if(!ready){action();return}
+        navigating=true
+        co.launch{
+            val voice=if(VoiceNotes.recording.value)wrap().orEmpty() else ""
+            try{
+                val revision=st.dirty
+                if(st.dirty>lastSaved||voice.isNotBlank()){
+                    if(!NoteStore.flush(vm,latest,st.items.toList(),voice)){saveError="這一頁未能更新；請先不要關閉。";navigating=false;return@launch}
+                    lastSaved=revision
+                }
+                saveError="";navigating=false;action()
+            }catch(e:kotlinx.coroutines.CancellationException){throw e}
+            catch(e:Exception){saveError="存檔沒有完成，仍保留畫面上的內容。";navigating=false}
+        }
+    }
     val pick = rememberRawPick { ref -> co.launch { val b = withContext(Dispatchers.IO) { PicStore.decode(ref, 480) }; val r = if (b != null) b.height / b.width.toFloat() else 1f; val c = st.page(Offset(st.view.width / 2f, st.view.height / 2.6f)); val w = 460f; st.mark(); val i = NbPic(TimeUtil.newId("i"), ref, c.x - w / 2, c.y - w * r / 2, w, w * r, 0f, at(), if (rec) "cur" else ""); st.put(i); st.tool = Tool.LASSO; st.sel.clear(); st.sel += i.id } }
-    Dialog({ onClose() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)) {
+    Dialog({ flushThen(onClose) }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)) {
         BarsTone(p.isDark); HoldPopups()
         Column(Modifier.fillMaxSize().background(p.mix(p.ink, if (p.isDark) 0.06f else 0.1f)).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                IconCircleButton("back", "收起來", onClose, size = 44.dp)
-                Column(Modifier.weight(1f)) { Text(page.title.ifBlank { title }, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (rec) "正在錄音，寫下的每一筆都記得時間" else if (st.dirty > 0) "自動存好" else title, style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1) }
+                IconCircleButton("back", "收起來", {flushThen(onClose)}, size = 44.dp)
+                Column(Modifier.weight(1f)) { Text(page.title.ifBlank { title }, style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (rec) "正在錄音，寫下的每一筆都記得時間" else if(loadError)"無法讀取原稿" else if(saveError.isNotBlank())"尚未完成存檔" else if(navigating||st.dirty>lastSaved)"儲存中…" else if(st.dirty>0)"已儲存" else title, style = MaterialTheme.typography.labelSmall, color = p.ink2, maxLines = 1) }
                 IconCircleButton("undo", "復原", { st.undo(); SoundFx.play(Cue.UNDO) }, size = 42.dp, tint = if (st.steps > 0) p.ink else p.ink3); IconCircleButton("undo", "重做", { st.redo() }, Modifier.graphicsLayer { scaleX = -1f }, size = 42.dp, tint = if (st.redos > 0) p.ink else p.ink3)
-                IconCircleButton(if (rec) "stop" else "mic", if (rec) "停止錄音" else "邊錄音邊寫", { record() }, size = 42.dp, background = if (rec) p.coral else p.surface); IconCircleButton("download", "匯出", { NoteStore.save(vm, page, st.items.toList()); onExport() }, size = 42.dp)
+                IconCircleButton(if (rec) "stop" else "mic", if (rec) "停止錄音" else "邊錄音邊寫", { record() }, size = 42.dp, background = if (rec) p.coral else p.surface); IconCircleButton("download", "匯出", {if(ready)flushThen(onExport)}, size = 42.dp)
             }
             if (voices.isNotEmpty() && !rec) Row(Modifier.sideScroll().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { voices.forEachIndexed { i, v -> Chip("錄音 ${i + 1}" + if (playing == v) "　${pos.coerceAtLeast(0) / 1000 / 60}:${"%02d".format(pos.coerceAtLeast(0) / 1000 % 60)}" else "", playing == v, { VoiceNotes.toggle(v); st.tool = Tool.LOOK }, icon = if (playing == v) "stop" else "play") }; if (playing.isNotEmpty()) Hint("點筆跡，聲音會跳到寫那個字的時候", Modifier.align(Alignment.CenterVertically)) }
             val bar: @Composable () -> Unit = { ToolBar(st, favs, top, { l -> pref("fav", l.joinToString(";")) }, { pref("top", if (top) "" else "1") }, { colors = true }, { pick() }, { stick = true }, pad) { pad = !pad; if (pad) st.tool = Tool.PEN } }
-            if (top) bar()
+            if (top&&ready&&!navigating) bar()
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 val nowAt: Pair<String, Int>? = if (playing.isNotEmpty() && pos >= 0) Pair(playing, pos) else null
-                PageCanvas(st, page, nowAt, { at() }, rec, { d -> NoteStore.save(vm, page, st.items.toList()); onTurn(d) }, { edit = it }, { i -> if (i.rec.isNotBlank() && i.rec != "cur" && i.at >= 0) { if (VoiceNotes.playing.value != i.rec) VoiceNotes.toggle(i.rec); VoiceNotes.seek(i.at - 600); Haptics.tap(ctx) } })
-                SelectionBox(st) { task = it }
-                if (!ready) Text("打開中……", color = p.ink2, modifier = Modifier.align(Alignment.Center))
-                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.92f)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "上一頁", { NoteStore.save(vm, page, st.items.toList()); onTurn(-1) }, size = 40.dp); Text("${(st.zoom / st.fit.coerceAtLeast(0.01f) * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, fontFamily = Fredoka, color = p.ink2, modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = "回到整頁") { st.zoom = st.fit; st.pan = st.clampPan(Offset.Zero) }.padding(8.dp)); IconCircleButton("play", "下一頁", { NoteStore.save(vm, page, st.items.toList()); onTurn(1) }, size = 40.dp) }
+                if(ready&&!navigating)PageCanvas(st, page, nowAt, { at() }, rec, { d -> flushThen{onTurn(d)} }, { edit = it }, { i -> if (i.rec.isNotBlank() && i.rec != "cur" && i.at >= 0) { if (VoiceNotes.playing.value != i.rec) VoiceNotes.toggle(i.rec); VoiceNotes.seek(i.at - 600); Haptics.tap(ctx) } })
+                if(ready&&!navigating)SelectionBox(st) { task = it }
+                if(!ready||navigating)Text(if(loadError)"原稿讀取失敗，沒有覆蓋原本內容。" else if(navigating)"儲存中…" else "打開中……",color=p.ink2,modifier=Modifier.align(Alignment.Center))
+                if(saveError.isNotBlank())Text(saveError,color=p.ink,modifier=Modifier.align(Alignment.TopCenter).padding(10.dp).background(p.surface).padding(8.dp))
+                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).clip(RoundedCornerShape(50)).background(p.surface.copy(alpha = 0.92f)).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) { IconCircleButton("back", "上一頁", {flushThen{onTurn(-1)}}, size = 40.dp); Text("${(st.zoom / st.fit.coerceAtLeast(0.01f) * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, fontFamily = Fredoka, color = p.ink2, modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = "回到整頁") { st.zoom = st.fit; st.pan = st.clampPan(Offset.Zero) }.padding(8.dp)); IconCircleButton("play", "下一頁", {flushThen{onTurn(1)}}, size = 40.dp) }
             }
             if (pad) EasyPad(st, page, { at() }, rec) { pad = false }
-            if (!top) bar()
+            if (!top&&ready&&!navigating) bar()
         }
         if (colors) InkSheet(st) { colors = false }
         if (stick) TeaSheet({ stick = false }) {

@@ -53,6 +53,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import app.everley.lifaos.data.local.LifaDatabase
+import androidx.room.withTransaction
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import app.everley.lifaos.data.content.NotePersistence as NP
 import app.everley.lifaos.ink.*
 import app.everley.lifaos.ui.screens.daily.recs
 import app.everley.lifaos.ui.screens.tea.TeaField
@@ -66,20 +70,77 @@ import kotlin.math.roundToInt
 object NoteRec { const val BOOK = "nb_book"; const val PAGE = "nb_page"; const val INK = "nb_ink" }
 
 object NoteStore {
-    private const val CUT = 700_000
-    suspend fun read(db: LifaDatabase, id: String): List<NbItem> { val sb = StringBuilder(); var i = 0; while (true) { val r = db.recordDao().getById("ink_$id#$i") ?: break; if (sb.isNotEmpty()) sb.append('\n'); sb.append(r.body); i++ }; return withContext(Dispatchers.Default) { Ink.load(sb.toString()) } }
-    suspend fun load(vm: LifaViewModel, id: String): List<NbItem> = read(vm.repo.database, id)
-    suspend fun write(db: LifaDatabase, id: String, l: List<NbItem>) {
-        val lines = withContext(Dispatchers.Default) { Ink.save(l).split("\n") }; val parts = ArrayList<String>(); val b = StringBuilder()
-        for (x in lines) { if (b.isNotEmpty() && b.length + x.length > CUT) { parts += b.toString(); b.clear() }; if (b.isNotEmpty()) b.append('\n'); b.append(x) }; parts += b.toString()
-        parts.forEachIndexed { i, s -> db.recordDao().upsert(RecordEntity("ink_$id#$i", NoteRec.INK, body = s, refId = id)) }
-        var i = parts.size; while (db.recordDao().getById("ink_$id#$i") != null) { db.recordDao().deleteById("ink_$id#$i"); i++ }
+    private val sequence=java.util.concurrent.atomic.AtomicLong()
+    private val committed=java.util.concurrent.ConcurrentHashMap<String,Long>()
+    private val gate=Mutex()
+
+    suspend fun read(db:LifaDatabase,id:String):List<NbItem> {
+        val raw=db.withTransaction {
+            val first=db.recordDao().getById("ink_$id#0")?:return@withTransaction ""
+            if(first.d("chunkMode")=="raw"){
+                val count=first.d("count").toIntOrNull()?.takeIf{it in 1..512}?:error("invalid ink chunk count")
+                val parts=ArrayList<String>(count)
+                parts+=first.body
+                for(i in 1 until count)parts+=db.recordDao().getById("ink_$id#$i")?.body?:error("missing ink chunk")
+                NP.join(parts,count,first.d("digest"))?:error("ink checksum mismatch")
+            }else{
+                val sb=StringBuilder(first.body);var i=1
+                while(true){val r=db.recordDao().getById("ink_$id#$i")?:break;if(sb.isNotEmpty())sb.append('\n');sb.append(r.body);i++}
+                sb.toString()
+            }
+        }
+        return withContext(Dispatchers.Default){Ink.load(raw)}
     }
-    fun save(vm: LifaViewModel, page: RecordEntity, l: List<NbItem>, voice: String = "") { vm.exec { write(database, page.id, l); val now = TimeUtil.nowIso(); database.recordDao().getById(page.id)?.let { r0 -> val it = if (voice.isBlank()) r0 else r0.with("voice" to (r0.d("voice").split(",").filter { v -> v.isNotBlank() } + voice).distinct().joinToString(",")); database.recordDao().upsert(it.copy(body = Ink.words(l), num = l.size.toDouble(), updatedAt = now, images = l.filterIsInstance<NbPic>().map { p -> p.ref }.distinct())) }; database.recordDao().getById(page.refId)?.let { database.recordDao().upsert(it.copy(at = now)) }; Thumbs.drop(page.id) } }
+    suspend fun load(vm:LifaViewModel,id:String):List<NbItem> = read(vm.repo.database,id)
+
+    /** All chunks and deletion of obsolete parts belong to a single transaction. */
+    suspend fun write(db:LifaDatabase,id:String,l:List<NbItem>) {
+        val packed=withContext(Dispatchers.Default){val raw=Ink.save(l);NP.chunks(raw) to NP.digest(raw)}
+        db.withTransaction{
+            val parts=packed.first
+            parts.forEachIndexed{i,body->
+                var r=RecordEntity("ink_$id#$i",NoteRec.INK,body=body,refId=id)
+                if(i==0)r=r.with("chunkMode" to "raw","count" to parts.size.toString(),"digest" to packed.second)
+                db.recordDao().upsert(r)
+            }
+            var i=parts.size
+            while(db.recordDao().getById("ink_$id#$i")!=null){db.recordDao().deleteById("ink_$id#$i");i++}
+        }
+    }
+
+    private suspend fun persist(db:LifaDatabase,page:RecordEntity,l:List<NbItem>,voice:String,ticket:Long):Boolean=gate.withLock{
+        val changed=db.withTransaction{
+            val r=db.recordDao().getById(page.id)?:return@withTransaction false
+            if(r.kind!=NoteRec.PAGE||r.state=="bin")return@withTransaction false
+            val latest=NP.accept(ticket,committed[page.id])
+            val voiceList=NP.voices(r.d("voice"),voice)
+            val now=TimeUtil.nowIso()
+            if(latest){
+                write(db,page.id,l)
+                db.recordDao().upsert(r.with("voice" to voiceList).copy(body=Ink.words(l),num=l.size.toDouble(),updatedAt=now,images=l.filterIsInstance<NbPic>().map{it.ref}.distinct()))
+                db.recordDao().getById(page.refId)?.let{db.recordDao().upsert(it.copy(at=now))}
+            }else if(voiceList!=r.d("voice")){
+                // A superseded drawing snapshot must not overwrite newer ink; its audio link still belongs to the page.
+                db.recordDao().upsert(r.with("voice" to voiceList).copy(updatedAt=now))
+            }
+            latest
+        }
+        if(changed){committed[page.id]=ticket;Thumbs.drop(page.id)}
+        changed
+    }
+    /** Assign the ticket at the time the user saves, not after an async command starts. */
+    fun save(vm:LifaViewModel,page:RecordEntity,l:List<NbItem>,voice:String=""){
+        val ticket=sequence.incrementAndGet();val copy=l.toList()
+        vm.exec{try{persist(database,page,copy,voice,ticket)}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){LifaMessenger.banner("筆記暫時無法存檔，請再開啟確認。","筆記本","book")}}
+    }
+    suspend fun flush(vm:LifaViewModel,page:RecordEntity,l:List<NbItem>,voice:String=""):Boolean{
+        val ticket=sequence.incrementAndGet()
+        return persist(vm.repo.database,page,l.toList(),voice,ticket)
+    }
 
     /** 畫成一張圖 */
     suspend fun render(vm: LifaViewModel, page: RecordEntity, w: Int): Bitmap = withContext(Dispatchers.Default) {
-        val h = page.d("h").toFloatOrNull() ?: 1414f; val k = w / 1000f; val b = Bitmap.createBitmap(w, (h * k).roundToInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b); c.scale(k, k); paint(c, page, load(vm, page.id), h, w); b
+        val h=NP.pageHeight(page.d("h"));val width=NP.renderWidth(w,h);val k=width/1000f;val b=Bitmap.createBitmap(width,(h*k).roundToInt().coerceAtLeast(1),Bitmap.Config.ARGB_8888);val c=android.graphics.Canvas(b);c.scale(k,k);paint(c,page,load(vm,page.id),h,width);b
     }
     fun paint(c: android.graphics.Canvas, page: RecordEntity, l: List<NbItem>, h: Float, w: Int) {
         val pdf = page.d("pdf"); if (pdf.isNotBlank()) { c.drawColor(-1); Docs.page(pdf, page.d("pdfi").toIntOrNull() ?: 0, if (w > 700) 1500 else 480)?.let { c.drawBitmap(it, null, android.graphics.RectF(0f, 0f, 1000f, h), null) } } else InkPaint.paper(c, runCatching { Paper.valueOf(page.tag) }.getOrDefault(Paper.BLANK), 1000f, h, page.d("bg").ifBlank { "#FFFDF6" })
@@ -87,8 +148,11 @@ object NoteStore {
     }
     /** 匯出 PDF：線條是向量的，放很大也不會糊 */
     suspend fun pdf(vm: LifaViewModel, ctx: android.content.Context, pages: List<RecordEntity>, name: String): File = withContext(Dispatchers.IO) {
-        val doc = PdfDocument(); pages.forEachIndexed { i, p -> val h = p.d("h").toFloatOrNull() ?: 1414f; val k = 595f / 1000f; val pg = doc.startPage(PdfDocument.PageInfo.Builder(595, (h * k).roundToInt(), i + 1).create()); pg.canvas.scale(k, k); paint(pg.canvas, p, load(vm, p.id), h, 1500); doc.finishPage(pg) }
-        ShareOut.file(ctx, "$name.pdf").also { f -> f.outputStream().use { doc.writeTo(it) }; doc.close() }
+        val doc=PdfDocument()
+        try{
+            pages.forEachIndexed{i,p->val h=NP.pageHeight(p.d("h"));val items=load(vm,p.id);val k=595f/1000f;val pg=doc.startPage(PdfDocument.PageInfo.Builder(595,(h*k).roundToInt(),i+1).create());try{pg.canvas.scale(k,k);paint(pg.canvas,p,items,h,1500)}finally{doc.finishPage(pg)}}
+            ShareOut.file(ctx,"$name.pdf").also{f->f.outputStream().use{doc.writeTo(it)}}
+        }finally{doc.close()}
     }
 }
 object Thumbs { private val m = object : android.util.LruCache<String, ImageBitmap>(60) {}; val tick = mutableIntStateOf(0); fun get(id: String) = m.get(id); fun put(id: String, b: ImageBitmap) { m.put(id, b) }; fun drop(id: String) { m.remove(id); tick.intValue++ } }
@@ -177,8 +241,8 @@ private fun BookPage(vm: LifaViewModel, b: RecordEntity, all: List<RecordEntity>
     if (add) TeaSheet({ add = false }) { Text("要哪一種紙？", style = MaterialTheme.typography.titleLarge, color = p.ink); FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Paper.entries.forEach { x -> Column(Modifier.width(76.dp).clickable { add = false; new(x.name) }, horizontalAlignment = Alignment.CenterHorizontally) { Canvas(Modifier.fillMaxWidth().aspectRatio(0.72f).clip(RoundedCornerShape(10.dp)).border(2.dp, if (b.d("paper") == x.name) p.star else p.line, RoundedCornerShape(10.dp))) { drawIntoCanvas { it.nativeCanvas.save(); it.nativeCanvas.scale(size.width / 1000f, size.width / 1000f); InkPaint.paper(it.nativeCanvas, x, 1000f, 1414f); it.nativeCanvas.restore() } }; Text(x.label, style = MaterialTheme.typography.labelMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp)) } } }; NookButton("超長的一張（點陣，可以一直往下寫）", { add = false; new("DOT", 9000f) }, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.SOFT, icon = "scroll") }
     name?.let { x -> CrudSheet("這一頁", listOf(FieldSpec.Text("t", "名字"), FieldSpec.Text("w", "關鍵字（搜尋找得到）", placeholder = "手寫的字搜不到，在這裡寫幾個關鍵字")), mapOf("t" to x.title, "w" to x.d("words")), { name = null }, { v -> vm.save(x.copy(title = v.str("t").trim()).with("words" to v.str("w").trim())); null }, icon = "edit", isNew = false) }
     out?.let { l -> TeaSheet({ out = null }) { Text(if (l.size == 1) "匯出這一頁" else "匯出 ${l.size} 頁", style = MaterialTheme.typography.titleLarge, color = p.ink); val nm = b.title.ifBlank { "筆記" }
-        NookButton("PDF（放大也不會糊）", { out = null; co.launch { delay(900); val f = NoteStore.pdf(vm, ctx, l, nm); ShareOut.send(ctx, f, "application/pdf", nm) } }, Modifier.fillMaxWidth().padding(top = 14.dp), icon = "scroll")
-        if (l.size == 1) NookButton("PNG 圖片", { out = null; co.launch { delay(900); val f = ShareOut.png(ctx, NoteStore.render(vm, l[0], 2000), "$nm.png"); ShareOut.send(ctx, f, "image/png", nm) } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "image") } }
+        NookButton("PDF（筆跡保留向量）", { out = null; co.launch { delay(900); try{val f=NoteStore.pdf(vm,ctx,l,nm);ShareOut.send(ctx,f,"application/pdf",nm)}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){out=l;LifaMessenger.banner("無法完成 PDF，原稿仍保留。","筆記本","book")} } }, Modifier.fillMaxWidth().padding(top = 14.dp), icon = "scroll")
+        if (l.size == 1) NookButton("PNG 圖片", { out = null; co.launch { delay(900); try{val f=ShareOut.png(ctx,NoteStore.render(vm,l[0],2000),"$nm.png");ShareOut.send(ctx,f,"image/png",nm)}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){out=l;LifaMessenger.banner("無法完成圖片，原稿仍保留。","筆記本","book")} } }, Modifier.fillMaxWidth().padding(top = 8.dp), kind = ButtonKind.SOFT, icon = "image") } }
 }
 
 @Composable

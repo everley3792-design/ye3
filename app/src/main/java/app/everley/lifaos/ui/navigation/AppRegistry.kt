@@ -51,7 +51,7 @@ object AppRegistry {
     private val byId by lazy { apps.associateBy { it.id } }
 
     /** 搬過家或拿掉的，舊的捷徑、通知、資料夾還是帶得到地方 */
-    val moved = mapOf("practice" to "art", "music" to "notes", "spell" to "witch")
+    val moved = NavigationPolicy.aliases
     fun get(id: String): AppDef? = byId[moved[id] ?: id]
     fun hubOf(appId: String): String? = get(appId)?.hubId
     /** 住在一起的 App：分頁列只出現一格，進去之後再切換 */

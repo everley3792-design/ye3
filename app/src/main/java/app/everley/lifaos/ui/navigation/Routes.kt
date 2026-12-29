@@ -84,14 +84,14 @@ object NavMemory {
 
     fun hubLast(c: Context, hubId: String): String = prefs(c).getString("last_$hubId", "").orEmpty()
 
-    fun recent(c: Context): List<String> = prefs(c).getString("recent", "").orEmpty().split(',').filter { it.isNotBlank() && AppRegistry.get(it) != null }.take(4)
+    fun recent(c: Context): List<String> = prefs(c).getString("recent", "").orEmpty().split(',').filter { it.isNotBlank() && AppRegistry.get(it) != null }.map(NavigationPolicy::canonical).distinct().take(4)
 
     /** 收起來的 App 與每一區的順序；改了之後畫面會自己更新。 */
     private val layoutTick = androidx.compose.runtime.mutableIntStateOf(0)
     fun watch(c: Context): Int = layoutTick.intValue
-    private fun hiddenSet(c: Context): Set<String> = prefs(c).getStringSet("hidden", emptySet()).orEmpty()
-    fun isHidden(c: Context, id: String): Boolean { layoutTick.intValue; return id in hiddenSet(c) }
-    fun setHidden(c: Context, id: String, v: Boolean) { prefs(c).edit().putStringSet("hidden", if (v) hiddenSet(c) + id else hiddenSet(c) - id).apply(); layoutTick.intValue++ }
+    private fun hiddenSet(c: Context): Set<String> = NavigationPolicy.canonicalSet(prefs(c).getStringSet("hidden", emptySet()).orEmpty())
+    fun isHidden(c: Context, id: String): Boolean { layoutTick.intValue; return NavigationPolicy.canonical(id) in hiddenSet(c) }
+    fun setHidden(c: Context, id: String, v: Boolean) { prefs(c).edit().putStringSet("hidden", if (v) hiddenSet(c) + NavigationPolicy.canonical(id) else hiddenSet(c) - NavigationPolicy.canonical(id)).apply(); layoutTick.intValue++ }
     fun ordered(c: Context, hubId: String, includeHidden: Boolean = false): List<AppDef> {
         layoutTick.intValue
         val order = prefs(c).getString("order_$hubId", "").orEmpty().split(',').filter { it.isNotBlank() }

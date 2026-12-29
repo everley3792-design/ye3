@@ -179,9 +179,24 @@ suspend fun LifaRepository.releaseVault(vaultId: String): Gain = db.withTransact
     g
 }
 
-suspend fun LifaRepository.markRedemptionUsed(id: String, used: Boolean = true) {
-    val r = db.redemptionDao().getById(id) ?: return
-    db.redemptionDao().upsert(r.copy(usedAt = if (used) TimeUtil.nowIso() else "", updatedAt = TimeUtil.nowIso()))
+data class RedemptionUseOutcome(val changed: Boolean, val expenseRecorded: Boolean = false, val existingExpense: Boolean = false)
+
+/** Explicit expected state prevents a stale confirmation from spending or toggling twice.
+ * Real spending requires a newly entered paid amount. Unchecking a coupon never deletes a ledger entry. */
+suspend fun LifaRepository.markRedemptionUsed(id: String, used: Boolean = true, expectedUsed: Boolean = !used, actualPaid: Long? = null): RedemptionUseOutcome = db.withTransaction {
+    val r = db.redemptionDao().getById(id) ?: return@withTransaction RedemptionUseOutcome(false)
+    val txId = RedemptionPolicy.expenseId(id)
+    val existing = db.transactionDao().getById(txId) != null
+    val decision = RedemptionPolicy.decision(true,r.usedAt.isNotBlank(),expectedUsed,used,actualPaid,existing)
+    if (!decision.change) return@withTransaction RedemptionUseOutcome(false,false,existing)
+    val now = TimeUtil.nowIso()
+    if (decision.createExpense && actualPaid != null) {
+        val category = if (Regex("水晶|週邊|收藏").containsMatchIn(r.title)) "水晶週邊" else "其他支出"
+        db.transactionDao().upsert(TransactionEntity(txId,TxType.EXPENSE,actualPaid,category,defaultSpendAccount(),"","平穩","","獎勵券："+r.title,listOf("獎勵券"),now,now))
+        skillGain("sk_caravan",3,"記帳",null)
+    }
+    db.redemptionDao().upsert(r.copy(usedAt = if (used) now else "", updatedAt = now))
+    RedemptionUseOutcome(true,decision.createExpense,existing)
 }
 
 // ───────────────────────────── 雙軌扭蛋 ─────────────────────────────

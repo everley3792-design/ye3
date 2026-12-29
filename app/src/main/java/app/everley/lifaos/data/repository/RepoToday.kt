@@ -180,7 +180,7 @@ suspend fun LifaRepository.dayTick(item: DayItem): Gain? = when (item.kind) {
     DayKind.CHORES -> db.withTransaction {
         val g = Gain()
         val night = TimeUtil.nightDay().toString()
-        db.recordDao().getKind(Rec.PETREC).mineChores().filter { it.d("day") != night }.forEach { c -> petChore(c.id, "我")?.let { x -> g.bells += x.bells; g.stickers += x.stickers } }
+        db.recordDao().getKind(Rec.PETREC).mineChores().filter { it.d("day") != night }.forEach { c -> petChore(c.id, "我",true,night)?.let { x -> g.bells += x.bells; g.stickers += x.stickers } }
         g
     }
     DayKind.QUEST -> if (item.done) { undoQuest(item.ref); null } else when (val o = completeQuest(item.ref)) { is QuestOutcome.Completed -> o.gain; is QuestOutcome.Progressed -> o.gain; else -> null }

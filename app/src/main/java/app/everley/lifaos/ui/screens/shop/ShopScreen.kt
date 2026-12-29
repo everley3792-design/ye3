@@ -1,7 +1,6 @@
 // File: app/src/main/java/app/everley/lifaos/ui/screens/shop/ShopScreen.kt
 package app.everley.lifaos.ui.screens.shop
 
-import app.everley.lifaos.data.repository.addExpense
 import app.everley.lifaos.data.repository.ledgerNow
 import app.everley.lifaos.data.repository.slowBuyDone
 import app.everley.lifaos.data.repository.transfer
@@ -296,49 +295,63 @@ fun PocketsScreen(scope: AppScope) {
     val p = LifaTheme.colors
     val list by vm.redemptions.collectAsStateWithLifecycle()
     val unused = list.filter { it.usedAt.isBlank() }.sortedByDescending { it.redeemedAt }
-    val used = list.filter { it.usedAt.isNotBlank() }.sortedByDescending { it.usedAt }.take(30)
+    val allUsed = list.filter { it.usedAt.isNotBlank() }.sortedByDescending { it.usedAt }
+    val used = allUsed.take(30)
+    var payment by remember { mutableStateOf<RedemptionEntity?>(null) }
+    payment?.let { coupon ->
+        CrudSheet(
+            title="記下實際支出",
+            fields=listOf(FieldSpec.Text("paid","已支付的金額（NT$）",placeholder="輸入實付金額",required=true)),
+            initial=mapOf("paid" to ""),
+            onDismiss={payment=null},
+            icon="wallet",
+            note="兌換券預算是 ${GameMath.formatNt(coupon.realMoneyTwd.toLong())}，不代表已經花了這筆錢。只有實際支付後才記；如果已在帳本記過，選「只標記使用」。",
+            keep=false,fill=false,
+            onSave={ values ->
+                val amount=app.everley.lifaos.data.repository.RedemptionPolicy.amount(values.str("paid")) ?: return@CrudSheet "請輸入實際支付的正整數金額。"
+                vm.useRedemption(coupon,true,amount)
+                null
+            },
+        )
+    }
 
     ScreenList {
         item { MarketHeader(vm) }
         item {
             // 網頁版的口袋格子：20 格圓形口袋，有券的格子亮起來，點一下就用掉
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(34.dp)).background(p.mix(p.wood, 0.14f)).border(3.dp, p.mix(p.wood, 0.35f), RoundedCornerShape(34.dp)).padding(14.dp)) {
-                val slots = maxOf(20, ((unused.size + 4) / 5) * 5)
+                val slots = 20
                 (0 until slots).chunked(5).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         row.forEach { i ->
                             val r = unused.getOrNull(i)
                             Box(
                                 Modifier.size(52.dp).clip(CircleShape).background(if (r != null) p.mix(p.leaf, 0.3f) else p.surface)
-                                    .then(if (r != null) Modifier.clickable { askUse(vm, r) } else Modifier),
+                                    .then(if (r != null) Modifier.clickable { askUse(vm, r) { payment=r } } else Modifier),
                                 contentAlignment = Alignment.Center,
-                            ) { if (r != null) LifaIcon(if (r.title.contains("茶") || r.title.contains("飲")) "coffee" else "ticket", null, size = 24.dp, tint = p.inkOf(p.leaf)) }
+                            ) { if (r != null) LifaIcon(if (r.title.contains("茶") || r.title.contains("飲")) "coffee" else "ticket", r.title, size = 24.dp, tint = p.inkOf(p.leaf)) }
                         }
                     }
                 }
-                Text("${unused.size} 張可使用・${used.size} 張已使用", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text("${unused.size} 張可使用・${allUsed.size} 張已使用", style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = p.ink2, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
         item { SectionHeader("口袋清單 ${unused.size}") }
         if (unused.isEmpty()) item { EmptyState("口袋空空的。去商城、扭蛋或 Boss 戰拿一張吧。", icon = "ticket", action = { NookButton("去商城", { scope.open("shop") }, icon = "bag") }) }
-        unused.forEach { r -> item(key = r.id) { PocketCard(r, used = false) { askUse(vm, r) } } }
+        unused.forEach { r -> item(key = r.id) { PocketCard(r, used = false) { askUse(vm, r) { payment=r } } } }
         if (used.isNotEmpty()) {
-            item { SectionHeader("使用紀錄") }
+            item { SectionHeader(if(allUsed.size>30)"最近 30 張使用紀錄（共 ${allUsed.size} 張）" else "使用紀錄") }
             used.forEach { r -> item(key = r.id) { PocketCard(r, used = true, onDelete = { vm.delete(r) }) { vm.useRedemption(r, false) } } }
         }
         item { Text("兌換券不會過期。", style = MaterialTheme.typography.bodySmall, color = p.ink3) }
     }
 }
 
-/** 使用兌換券：有預算的可以順手記帳，用對話框問，不會誤觸。 */
-private fun askUse(vm: LifaViewModel, r: RedemptionEntity) {
-    val cost = r.realMoneyTwd
-    if (cost > 0) LifaMessenger.ask("要使用「${r.title}」嗎？\n可以順手把 ${GameMath.formatNt(cost.toLong())} 記到帳本。", listOf("使用並記帳", "只標記使用", "先留著"), who = "口袋") { k ->
-        if (k <= 1) {
-            if (k == 0) vm.exec { addExpense(cost.toLong(), "獎勵券：${r.title}", if (Regex("水晶|週邊|收藏").containsMatchIn(r.title)) "水晶週邊" else "快樂零食") }
-            vm.useRedemption(r, true); LifaMessenger.banner("好好享受吧，這是你應得的。", "口袋", "heart")
-        }
-    } else LifaMessenger.ask("要使用「${r.title}」嗎？", listOf("現在使用", "先留著"), who = "口袋") { k -> if (k == 0) { vm.useRedemption(r, true); LifaMessenger.banner("好好享受吧，這是你應得的。", "口袋", "heart") } }
+/** Marking a coupon used is separate from recording an actual payment. */
+private fun askUse(vm: LifaViewModel, r: RedemptionEntity, enterPayment:()->Unit) {
+    if (r.realMoneyTwd > 0) LifaMessenger.ask("要將「${r.title}」標記為使用了嗎？\n如果確實已付款，可以一併記下實際金額。", listOf("已付款，記實際金額", "只標記使用", "先留著"), who = "口袋") { k ->
+        when(k) {0 -> enterPayment();1 -> vm.useRedemption(r,true)}
+    } else LifaMessenger.ask("要將「${r.title}」標記為使用了嗎？", listOf("標記使用", "先留著"), who = "口袋") { k -> if (k == 0) vm.useRedemption(r,true) }
 }
 
 @Composable
