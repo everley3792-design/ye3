@@ -56,7 +56,7 @@ fun LifaTheme(
     val motion = remember(anim) { LifaMotion(enabled = anim, scale = if (anim) 1f else 0f) }
     val sizes = remember(lowStim) {
         if (lowStim) LifaSizes(minTouch = 56.dp, bigTouch = 64.dp, gutter = 18.dp, gap = 14.dp)
-        else LifaSizes(minTouch = 44.dp, bigTouch = 56.dp, gutter = 16.dp, gap = 12.dp)
+        else LifaSizes(minTouch = 48.dp, bigTouch = 56.dp, gutter = 16.dp, gap = 12.dp)
     }
     val scheme = remember(colors) {
         if (colors.isDark) darkColorScheme(

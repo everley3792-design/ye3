@@ -75,7 +75,7 @@ private fun InsightBody(scope: AppScope) {
     val b by Brain.now.collectAsStateWithLifecycle(); val meta = vm.rows("rec_muse") { it.recordDao().observeKind("meta") }.firstOrNull { it.id == MUSE }; val set = remember(meta) { MuseSet(meta ?: RecordEntity(MUSE, "meta")) }
     var side by rememberSaveable { mutableStateOf("all") }; var days by remember { mutableStateOf<Pair<String, List<LocalDate>>?>(null) }; var ask by remember { mutableStateOf<Ask1?>(null) }; var setup by rememberSaveable(scope.sub) { mutableStateOf(scope.sub == "set") }; var day by remember { mutableStateOf<LocalDate?>(null) }
     LaunchedEffect(meta?.updatedAt) { vm.exec { think(force = true) } }
-    val seen = b.looks.count { it.seen }; var ah by remember { mutableStateOf(Ahead()) }; var turn by remember { mutableStateOf(0) }; LaunchedEffect(b, turn) { ah = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { vm.repo.ahead(b) }.getOrDefault(Ahead()) } }
+    val seen = b.looks.count { it.seen }; var ah by remember { mutableStateOf(Ahead()) }; var turn by remember { mutableStateOf(0) }; LaunchedEffect(b, turn, meta?.updatedAt) { ah = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { vm.repo.ahead(b) }.getOrDefault(Ahead()) } }
     ScreenList {
         b.heed?.let { h -> item(key = "heed") { LifaCard(accent = p.sakura) { Row { LifaIcon("heart", null, size = 34.dp); Text(h, style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.padding(start = 12.dp)) }; Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { NookButton("排成一頁給醫師", { scope.open("weekly") }, Modifier.weight(1f), kind = ButtonKind.LEAF, icon = "scroll", small = true); NookButton("平安卡", { scope.open("safety") }, Modifier.weight(1f), kind = ButtonKind.SOFT, icon = "buoy", small = true) }; Hint("這不是診斷，只是和你平常不太一樣。", Modifier.padding(top = 8.dp)) } } }
         item(key = "today") {
@@ -85,13 +85,14 @@ private fun InsightBody(scope: AppScope) {
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { MiniStat("feather", "新字 ${b.newWords}", p.ice, Modifier.weight(1f)); MiniStat("cards", "複習最多 ${b.reviews}", p.indigo, Modifier.weight(1f)); b.recall?.let { MiniStat("check", "記得 ${(it * 100).toInt()}%", p.leaf, Modifier.weight(1f)) } }
             }
         }
+        if (set.on) item(key = "week_overview") { WeekOverviewCard(scope, b, set) }
         item(key = "ask") { SectionHeader("直接問") }
         item(key = "box") { AskBox(scope) }
         item(key = "asks") { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { ASKS.forEach { a -> Chip(a.q, false, { ask = a }, icon = a.icon) } } }
         aheadCards(scope, ah) { turn++ }
         item(key = "trial") { TrialCard(vm, b) }
         item(key = "fh") { SectionHeader("看得出來的事 ${b.finds.size}") }
-        if (b.finds.isEmpty()) item(key = "none") { EmptyState(if (!b.on) "分析關著。想看的時候在下面打開。" else if (seen < Insight.NEED) "現在有 $seen 天的紀錄。滿 ${Insight.NEED} 天之後，這裡會開始有東西。\n不用每天記，也不用補。" else "目前沒有特別明顯的規律。目前記錄不足以確認規律。可以慢慢觀察，不用補記。", icon = "chart") }
+        if (b.finds.isEmpty()) item(key = "none") { EmptyState(if (!b.on) "分析關著。想看的時候在下面打開。" else if (seen < Insight.NEED) "現在有 $seen 天的紀錄。滿 ${Insight.NEED} 天之後，這裡會開始有東西。\n不用每天記，也不用補。" else "目前的紀錄還看不出明顯規律。不用補記，照自己的步調就好。", icon = "chart") }
         else {
             item(key = "sides") { ChoiceChipRow(listOf(ChipOption("all", "全部", count = b.finds.size)) + Side1.entries.filter { s -> b.finds.any { it.side == s } }.map { s -> ChipOption(s.name, s.label, s.icon, b.finds.count { it.side == s }) }, side, { side = it }) }
             b.finds.filter { side == "all" || it.side.name == side }.forEach { f -> item(key = "f_" + f.id) { FindCard(vm, f, { days = f.text to f.days }, ({ scope.open(f.route.ifBlank { when (f.side) { Side1.MIND -> "sanctuary"; Side1.BODY -> "body"; Side1.STUDY -> "academy"; Side1.PEOPLE -> "people"; Side1.LIFE -> "today"; Side1.MAKE -> "atelier"; Side1.SPIRIT -> "witch" } }) })) } }

@@ -125,6 +125,10 @@ private fun CampusPage(scope: AppScope, me: RecordEntity, tabs: @Composable () -
                 Column(horizontalAlignment = Alignment.End) { Text("${Ac.done(lessons).size}", style = MaterialTheme.typography.headlineMedium, color = p.ink); Hint(cz("課上完了", "lessons done")) }
             }
         }
+        item(key = "study_session") {
+            val scheduled = Ac.day(d, me, swaps, sick = sick, low = mode == St.Mode.LOW).map { it.course }
+            StudySessionCard(d, lessons, scheduled, mode == St.Mode.LOW, { onPage("review") }, onLesson, { go("course") })
+        }
         item(key = "senpai") { Bubble(cz("學姊霖蘅", "Rainne, your senior"), line.zh, line.en) { k++ } }
         if (d.year <= 2027 && d <= java.time.LocalDate.of(2027, 1, 22) && me.d("enrolled").isBlank()) item(key = "enroll") { LifaCard(accent = p.star) { Text(cz("新生週：選課", "Orientation: choose your courses"), style = MaterialTheme.typography.titleLarge, color = p.ink); Text(cz("五門核心課、兩門選修、兩個社團。選好就有課表，1 月 11 日第一堂課。", "Five core courses, two electives, two clubs. First class on 11 January."), style = MaterialTheme.typography.bodyLarge, color = p.ink2, modifier = Modifier.padding(top = 4.dp)); NookButton(cz("開始選課", "Choose courses"), { SoundFx.play(Cue.OPEN); onPage("enroll") }, Modifier.fillMaxWidth().padding(top = 12.dp), kind = ButtonKind.LEAF, icon = "list", big = true) } }
         // 秋季選課：暑假到開學後兩週

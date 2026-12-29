@@ -68,8 +68,8 @@ object Insight {
         // 做了什麼的日子，心情比較平穩、電量比較夠
         for ((k, name) in ACT) {
             val side = when (k) { "ART", "JOB", "OC", "STUDIO" -> Side1.MAKE; "WORD", "READ", "CLASS" -> Side1.STUDY; "OUT", "PEOPLE" -> Side1.PEOPLE; "TULPA", "TAROT", "SPELL", "MAGIC" -> Side1.SPIRIT; else -> Side1.MIND }
-            pair(l, "calm_$k", side, name, "沒有$name", { it.has(k) }, calm, "心情是平穩", tip = "想安穩一點的時候，可以先試試$name。")?.let { out += it }
-            pair(l, "low_$k", side, name, "沒有$name", { it.has(k) }, next(low), "隔天電量偏低", tip = "$name 之後，隔天留一點空白。")?.let { out += it }
+            pair(l, "calm_$k", side, name, "沒記錄$name", { it.has(k) }, calm, "心情是平穩", tip = "想安穩一點的時候，可以先試試$name。")?.let { out += it }
+            pair(l, "low_$k", side, name, "沒記錄$name", { it.has(k) }, next(low), "隔天電量偏低", tip = "$name 之後，隔天留一點空白。")?.let { out += it }
         }
         // 睡眠
         pair(l, "sleep_calm", Side1.BODY, "睡滿 7 小時", "睡得比較少", { (it.sleep ?: 0.0) >= 7 }, { d -> if (d.sleep == null) null else calm(d) }, "心情是平穩", "睡前流程可以幫你早一點收尾。", "sats")?.let { out += it }

@@ -35,8 +35,8 @@ object Insight2 {
         val near = all.filter { it.day > today.minusDays(4) && it.day < today.plusDays(1) }; val past = all.filter { it.day <= today.minusDays(4) && it.day > today.minusDays(34) }
         fun of(key: String, name: String, icon: String, unit: String, small: Double, f: (DayLook) -> Double?): Drift? { val a = near.mapNotNull(f); val b = past.mapNotNull(f); if (a.size < 2 || b.size < 10) return null; val s = sd(b).coerceAtLeast(small); return Drift(key, name, icon, mean(b), mean(a), unit, (mean(a) - mean(b)) / s, b.size) }
         return listOfNotNull(
-            of("sleep", "睡眠", "sleep", "小時", 0.6) { it.sleep }, of("spend", "花費", "wallet", "元", 120.0) { d -> if (d.seen) d.spent else null }, of("msg", "跟霖蘅說的話", "bubble", "句", 4.0) { d -> if (d.seen || (msgs[d.day] ?: 0) > 0) (msgs[d.day] ?: 0).toDouble() else null },
-            of("make", "創作和工作", "palette", "次", 0.8) { d -> if (d.seen) listOf("ART", "JOB", "STUDIO", "OC").sumOf { d.did[it] ?: 0 }.toDouble() else null }, of("class", "上課", "school", "節", 0.8) { d -> if (d.seen) (d.did["CLASS"] ?: 0).toDouble() else null },
+            of("sleep", "睡眠", "sleep", "小時", 0.6) { it.sleep }, of("spend", "花費", "wallet", "元", 120.0) { d -> if (d.spent > 0 || d.has("MONEY")) d.spent else null }, of("msg", "已記錄的訊息", "bubble", "句", 4.0) { d -> if (d.seen || (msgs[d.day] ?: 0) > 0) (msgs[d.day] ?: 0).toDouble() else null },
+            of("make", "創作和工作", "palette", "次", 0.8) { d -> listOf("ART", "JOB", "STUDIO", "OC").sumOf { d.did[it] ?: 0 }.takeIf { it > 0 }?.toDouble() }, of("class", "上課", "school", "節", 0.8) { d -> d.did["CLASS"]?.takeIf { it > 0 }?.toDouble() },
         ).filter { it.usual > 0.05 || it.now > 0.05 }
     }
     /** 好幾樣一起變的時候，早一點說。不是診斷。 */
@@ -46,13 +46,22 @@ object Insight2 {
         else if ((by["sleep"]?.z ?: 0.0) >= 1.8 && quiet >= 2) "這三天睡得比平常久，做的事和說的話都變少了。不用急著補回來，今天一件就好。如果一直這樣，把這一頁帶去給醫師看。" else null
     }
 
-    /** 明天大概的電量：找跟今天最像的那幾天，看它們的隔天 */
+    /** 回看相似的已記錄日子；不把小樣本的頻率當成明天的機率。 */
     fun battery(all: List<DayLook>, today: LocalDate, events: Int): Guess? {
-        val l = all.filter { it.energy.isNotBlank() && it.day <= today }; val by = l.associateBy { it.day }; val now = l.lastOrNull { it.day >= today.minusDays(1) } ?: return null
-        fun e(s: String) = when (s) { "LOW" -> 0.0; "SURGE" -> 2.0; else -> 1.0 }
-        val pairs = l.filter { it.day < now.day }.mapNotNull { d -> by[d.day.plusDays(1)]?.let { n -> Triple(d, n, abs(e(d.energy) - e(now.energy)) * 1.2 + abs((d.sleep ?: 7.0) - (now.sleep ?: 7.0)) * 0.6 + abs(n.events - events) * 0.25 + (if ((d.day.dayOfWeek.value >= 6) != (now.day.dayOfWeek.value >= 6)) 0.4 else 0.0)) } }
-        if (pairs.size < 12) return null; val near = pairs.sortedBy { it.third }.take(maxOf(7, pairs.size / 4)); val low = near.count { it.second.energy == "LOW" }.toDouble() / near.size; val pc = (low * 100).roundToInt(); val pm = (100 * 1.0 * sqrt((low * (1 - low)).coerceAtLeast(0.04) / near.size)).roundToInt()
-        return Guess("明天的電量", when { low >= 0.55 -> "可能偏低"; low <= 0.2 -> "大概不錯"; else -> "跟平常差不多" }, "偏低的機會約 ${(pc - pm).coerceAtLeast(0)}–${(pc + pm).coerceAtMost(100)}%", "跟今天最像的 ${near.size} 天，隔天的樣子", near.size, if (low >= 0.5) "light" else "", if (low >= 0.5) "明天少一節課" else "")
+        val l = all.filter { it.energy.isNotBlank() && it.day <= today }.sortedBy { it.day }
+        val by = l.associateBy { it.day }
+        val now = l.lastOrNull { it.day >= today.minusDays(1) } ?: return null
+        val pairs = l.filter { it.day < now.day && it.energy == now.energy }.mapNotNull { d ->
+            val n = by[d.day.plusDays(1)] ?: return@mapNotNull null
+            val sleepDifference = if (d.sleep != null && now.sleep != null) abs(d.sleep - now.sleep) else 0.0
+            n to (sleepDifference * 0.6 + abs(n.events - events) * 0.25)
+        }
+        if (pairs.size < 8) return null
+        val near = pairs.sortedBy { it.second }.take(minOf(14, pairs.size))
+        val low = near.count { it.first.energy == "LOW" }
+        return Guess("安排明天之前", "相似紀錄中有 $low 天較累",
+            "共 ${near.size} 天有隔天紀錄；這不是對明天的預測。",
+            "只比較相同自填精神狀態、相近行程的歷史紀錄。", near.size)
     }
     /** 這一隻大概賣多少：同一種、賣掉的那些 */
     fun price(sold: List<Double>, name: String, now: Double): Guess? { val l = sold.filter { it > 0 }.sorted(); if (l.size < 4) return null; fun q(p: Double): Double { return l[((l.size - 1) * p).roundToInt()] }; val m = q(0.5); return Guess("「$name」大概賣多少", "NT$%,d".format(m.roundToInt()), "多半落在 NT$%,d–%,d".format(q(0.25).roundToInt(), q(0.75).roundToInt()), "同一種賣掉的 ${l.size} 隻", l.size, if (now > 0 && now < q(0.25)) "price:${m.roundToInt()}" else "", "定價改成這個") }

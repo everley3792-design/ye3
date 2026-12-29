@@ -26,3 +26,13 @@ Source changes do not alter the Room table schema or application ID. Back up bef
 Full content and wording audit across every existing system, accessibility/reduced-motion checks on-device, broader academy content and assessment progression, deadline/commission reconciliation, full divination animation and physics tuning, and test each cross-system flow. The present checkpoint does not claim every subsystem has been comprehensively redesigned.
 
 Local build: install a JDK and the Android SDK platform 37.0, then run `tools/build-local.sh`. This downloads the original OFL-licensed fonts if missing. It never pushes changes or uses GitHub Actions.
+
+## 26.1 second delivery checkpoint
+- A selectable 5/15/30/45-minute study session combines due retrieval, an actual next scheduled lesson and a small practice/reflection block. Course records, not decorative points, determine completion.
+- Eight new lessons, 16 original questions, small deliverables and feedback criteria in independent learning, business, speaking and observational science. Existing lesson IDs are preserved by appending units.
+- The equivalency exam page separates the in-app exercise from real credentials and links the [MOE 115-year notice](https://www.edu.tw/News_Content.aspx?n=9E7AC85F1954DDA8&s=5C74F59F45B695EE&sms=169B8E91BB75571F) and [current official regulation](https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=H0060064). Future dates are not confirmed; the same-sitting average rule and individual subject credit are distinct.
+- Seven-day life overview shows actual recorded days, meals, mean recorded sleep duration, work, pets, outings, and expense ledger; no missing day is treated as a personal failure. Historical energy observations are not numerical predictions.
+- Commission overview distinguishes actual jobs, upcoming deadlines and outstanding expected payment from cash; sample and creative jobs cannot write commission receipts.
+- Shared UI: calmer fixed paper texture instead of perpetual redraw, subtle card edge, bigger common touch targets, improved reading line heights, less spring overshoot. The [Android accessibility guide](https://developer.android.com/develop/ui/compose/accessibility/api-defaults) supports 48dp interaction areas.
+- Study methods are based on the [IES practice guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/1), applied as optional retrieval, example/problem pairs and learner-directed feedback; the short session lengths are convenience choices rather than research-prescribed limits.
+- Scope: this is a second working checkpoint, not a claim that hundreds of screens or all written content have been polished. Device performance and screen-reader behavior must still be measured on Android.

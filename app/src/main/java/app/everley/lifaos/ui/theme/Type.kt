@@ -48,11 +48,11 @@ fun lifaTypography(scale: Float = 1f): Typography {
         titleMedium = s(15.0, FontWeight.Bold, 21.0),
         titleSmall = s(14.0, FontWeight.Bold, 20.0),
         bodyLarge = s(16.0, FontWeight.Medium, 25.0),
-        bodyMedium = s(14.0, FontWeight.Medium, 21.0),
-        bodySmall = s(12.0, FontWeight.Medium, 18.0),
+        bodyMedium = s(14.5, FontWeight.Medium, 23.0),
+        bodySmall = s(13.0, FontWeight.Medium, 20.0),
         labelLarge = s(13.0, FontWeight.Bold, 18.0),
         labelMedium = s(12.0, FontWeight.Bold, 17.0),
-        labelSmall = s(11.5, FontWeight.Bold, 15.0),
+        labelSmall = s(12.0, FontWeight.Bold, 16.0),
     )
 }
 

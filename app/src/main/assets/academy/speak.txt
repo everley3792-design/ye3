@@ -75,3 +75,24 @@ e:Open with an image. Three points, one line to remember. Say what you're still 
 !Present one of your characters for 90 seconds as if to a gallery.
 ?The best opening is…|an image or a question|Hello everyone today I will…|reading the title|0|先勾住人。
 ?How many main points should a short talk have?|three|ten|none|0|記得住。
+##可以用在生活與工作|English for everyday work
+=描述作品並詢問需求|Describe your work and clarify a brief
+先用三句話介紹作品：它是什麼、最重要的特徵、能提供什麼。例：This is a small creature design with a fluffy tail. I wanted it to look soft and curious. I can include a colour palette and two expression sketches.
+接著問一個能減少誤解的問題：Is this for personal use or commercial use? 或 Would you prefer a softer colour palette? 聽不懂時可以說 Could you explain what you mean by that?
+練習時錄音 45 秒，再聽一次。只選一件要改的地方，例如停頓太多、尾音不清楚，或介系詞使用。重錄一次，不用把口音改成別人。
+e:Describe the design in three sentences, ask a clarifying question and listen to the answer before promising anything.
+*用途|intended use
+*釐清|clarify
+!選自己的作品，用英文錄音介紹並提出一個釐清問題。評量：意思清楚、細節具體、問題合宜。
+?不清楚對方說的要求，應回答？|I can do anything.|Could you clarify what you mean?|Never mind.|1|先釐清需求比直接承諾更合適。
+?錄音後最有用的練習是？|每個錯誤都要一次修正|只挑一個可改善的部分再錄|停止說英文|1|清楚的局部目標有助於反覆練習。
+=用追問維持對話|Keep a conversation going
+一段對話不需要一直找新話題。先回應對方的內容、加一點自己的想法，再問一個自然的追問。例：I love quiet cafés, too. I usually bring my sketchbook. Do you have a favourite place to draw?
+避免像訪問一樣連續問很多問題，也可以適時結束。例：It was lovely talking with you. I need to get back to my work, but let's chat again sometime.
+用 ChatGPT 語音練習時，請老師扮演顧客或同學，先讓你完整回答，再給兩點回饋：意思是否明確、哪個用法更自然。最後換情境再說一次。
+e:Respond, add something of your own, and ask a related question. You can also end a conversation politely.
+*追問|follow-up question
+*回應|response
+!和老師做兩分鐘角色扮演：談作品或兔子。評量：回應對方、至少一次自然追問、能禮貌結束。
+?參與對話時哪個最自然？|只連續問十個問題|回應、分享一點看法、追問|一直講自己的故事不讓對方說|1|對話靠彼此交換，而非一方表演。
+?聽不懂時可以怎麼說？|Could you say that again, please?|I agree, whatever.|You are wrong.|0|禮貌請對方重述。

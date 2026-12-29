@@ -80,7 +80,7 @@ import app.everley.lifaos.ui.theme.TabularNumbers
 
 /**
  * 奶油紙背景：帶一點點目前區域的顏色，上面印著那一區的小圖案（葉子、星月、信封……）。
- * 圖案先烤成一小塊、整片只錄一次，之後只移動圖層，所以一直在飄也不吃效能。低刺激模式靜止。
+ * 紙紋只在色彩、尺寸改變時重建；在閒置畫面不安排動畫幀。
  */
 @Composable
 fun paperColor(): Color { val p = LifaTheme.colors; return p.mix(LifaTheme.app, if (p.isDark) 0.14f else 0.07f, p.appBase) }
@@ -91,14 +91,9 @@ fun PaperBackground(modifier: Modifier = Modifier, motif: String = "growth", con
     val app = LifaTheme.app
     val bg = p.mix(app, if (p.isDark) 0.14f else 0.07f, p.appBase)
     val pat = p.mix(app, if (p.isDark) 0.06f else 0.095f, bg)
-    val loop = rememberLoop(0f, 1f, 30_000, reverse = false, linear = true)
-    // 底紋一秒只走幾個像素：位置沒有變就不重畫
-    val cellPx = with(androidx.compose.ui.platform.LocalDensity.current) { 76.dp.toPx() }.toInt()
-    val shift = remember(cellPx, loop) { androidx.compose.runtime.derivedStateOf { (loop.value * cellPx).toInt() - cellPx } }
-    Box(modifier.fillMaxSize().background(bg).clipToBounds()) {
+    Box(modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.mix(app, if (p.isDark) 0.19f else 0.09f, bg), bg, p.mix(p.surface, 0.18f, bg)))).clipToBounds()) {
         androidx.compose.foundation.layout.Spacer(
             Modifier.fillMaxSize()
-                .graphicsLayer { translationX = shift.value.toFloat(); translationY = shift.value.toFloat() }
                 .drawWithCache {
                     val cell = 76.dp.toPx()
                     val one = androidx.compose.ui.graphics.vector.PathParser().parsePathString(Motifs.path(motif)).toPath()
@@ -117,7 +112,7 @@ fun PaperBackground(modifier: Modifier = Modifier, motif: String = "growth", con
                     c.drawCircle(Offset(cell * 0.25f, cell * 0.76f), 3.6.dp.toPx(), paint)
                     tile.prepareToDraw()
                     val brush = androidx.compose.ui.graphics.ShaderBrush(androidx.compose.ui.graphics.ImageShader(tile, androidx.compose.ui.graphics.TileMode.Repeated, androidx.compose.ui.graphics.TileMode.Repeated))
-                    onDrawBehind { drawRect(brush, size = Size(size.width + cell * 2, size.height + cell * 2)) }
+                    onDrawBehind { drawRect(brush) }
                 },
         )
         content()
@@ -142,7 +137,7 @@ fun LifaCard(
     val quick = rememberQuick(items = menu)
     val app = LifaTheme.app
     val bg = accent?.let { p.mix(it.lifted(), if (p.isDark) 0.26f else 0.20f) } ?: p.surface
-    val corner = (accent ?: app).copy(alpha = 0.13f)
+    val corner = (accent ?: app).copy(alpha = if (p.isDark) 0.10f else 0.095f)
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         modifier
@@ -152,6 +147,7 @@ fun LifaCard(
             .growSoft()
             .clip(LifaShape.card)
             .background(bg)
+            .border(1.dp, p.mix(p.line, 0.22f, bg), LifaShape.card)
             .drawBehind {
                 // 右上角一枝小葉子（原創花樣）
                 val u = density

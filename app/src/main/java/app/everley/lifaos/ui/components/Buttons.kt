@@ -61,16 +61,16 @@ enum class ButtonKind { PRIMARY, SOFT, GHOST, STAR, LEAF, WOOD, INDIGO, SAKURA, 
 
 private data class ButtonColors(val bg: Color, val fg: Color)
 
-/** 網頁版 flat.css 的 .btn 色塊：飽和純色、白字；soft 是 App 色 18% 的淺底。 */
+/** 網頁版 flat.css 的 .btn 色塊：飽和色塊、深色字；soft 是 App 色 18% 的淺底。 */
 private fun colorsFor(kind: ButtonKind, p: LifaPalette, app: Color): ButtonColors = when (kind) {
-    ButtonKind.PRIMARY -> ButtonColors(p.leaf, if (p.isDark) p.paper else Color.White)
+    ButtonKind.PRIMARY -> ButtonColors(p.leaf, Color(0xFF183327))
     ButtonKind.SOFT -> ButtonColors(p.mix(app, if (p.isDark) 0.3f else 0.18f), p.ink)
     ButtonKind.GHOST -> ButtonColors(Color.Transparent, p.ink)
     ButtonKind.STAR -> ButtonColors(p.star, p.onStar)
-    ButtonKind.LEAF -> ButtonColors(p.leaf, if (p.isDark) p.paper else Color.White)
-    ButtonKind.WOOD -> ButtonColors(p.wood, if (p.isDark) p.paper else Color.White)
-    ButtonKind.INDIGO -> ButtonColors(p.indigo, if (p.isDark) p.paper else Color.White)
-    ButtonKind.SAKURA -> ButtonColors(p.sakura, if (p.isDark) p.paper else Color.White)
+    ButtonKind.LEAF -> ButtonColors(p.leaf, Color(0xFF183327))
+    ButtonKind.WOOD -> ButtonColors(p.wood, Color(0xFF183327))
+    ButtonKind.INDIGO -> ButtonColors(p.indigo, Color(0xFF183327))
+    ButtonKind.SAKURA -> ButtonColors(p.sakura, Color(0xFF183327))
     ButtonKind.NIGHT -> ButtonColors(Color(0x29FFF6DC), Color(0xFFFFF0CF))
 }
 
@@ -102,8 +102,8 @@ fun NookButton(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val motion = LifaTheme.motion
-    val sc = animateFloatAsState(if (pressed && enabled && motion.enabled) 0.94f else 1f, if (motion.enabled) (if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f)) else tween(0), label = "press")
-    val minH = if (big) LifaTheme.sizes.bigTouch else if (small) 36.dp else LifaTheme.sizes.minTouch
+    val sc = animateFloatAsState(if (pressed && enabled && motion.enabled) 0.94f else 1f, if (motion.enabled) (if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.72f, stiffness = 520f)) else tween(0), label = "press")
+    val minH = if (big) LifaTheme.sizes.bigTouch else if (small) 44.dp else LifaTheme.sizes.minTouch
     val ctx = LocalContext.current
     val snd = if (cue == Cue.TAP) cueFor(icon) else cue
     // 字太長放不下：縮邊、收圖示、字小一點，還是不行才用「…」
@@ -152,10 +152,10 @@ fun IconCircleButton(
     size: Dp = LifaTheme.sizes.minTouch,
 ) {
     // 再小也按得到
-    val size = size.coerceAtLeast(40.dp)
+    val size = size.coerceAtLeast(48.dp)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.86f else 1f, if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.4f, stiffness = 520f), label = "press")
+    val s by animateFloatAsState(if (pressed && LifaTheme.motion.enabled) 0.86f else 1f, if (!LifaTheme.motion.enabled) tween(0) else if (pressed) spring(dampingRatio = 0.9f, stiffness = 1800f) else spring(dampingRatio = 0.72f, stiffness = 520f), label = "press")
     val ctx = LocalContext.current
     Box(
         modifier = modifier

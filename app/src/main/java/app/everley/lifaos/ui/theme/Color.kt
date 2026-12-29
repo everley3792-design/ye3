@@ -68,7 +68,7 @@ val NookPalette = LifaPalette(
     mint = Color(0xFF12B5A2), leaf = Color(0xFF62BE54), sprout = Color(0xFFB4EE8E), ice = Color(0xFF5CC6E4),
     wood = Color(0xFFD9994A), sakura = Color(0xFFFB93AE), star = Color(0xFFFFD04A), indigo = Color(0xFF8C8AF0),
     coral = Color(0xFFF97A68), orange = Color(0xFFFDA04E),
-    onMint = Color(0xFFFFFFFF), onStar = Color(0xFF5B4018), onIce = Color(0xFF0B4C52),
+    onMint = Color(0xFF102D27), onStar = Color(0xFF5B4018), onIce = Color(0xFF0B4C52),
     focus = Color(0xFFF5BC00), shadow = Color(0x4D8A6A3A), scrim = Color(0x73503E24),
     sel = Color(0xFFFFDD57), sel2 = Color(0xFFF5BC00), line2 = Color(0xFFE2D2AA), cream2 = Color(0xFFF9EFD0),
     dot = Color(0xFFF2756A), appBase = Color(0xFFFCF6E2),

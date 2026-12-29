@@ -1,4 +1,4 @@
-#study|讀書的方法|Learning How to Learn|bulb|#F2B23A|ged|八堂課，把時間花在真的會留下來的地方。每一課都能用在今天的功課上。|Eight lessons on spending your time where it actually sticks.
+#study|讀書的方法|Learning How to Learn|bulb|#F2B23A|ged|從主動回想、間隔複習到自我評量與回饋，把學習方法用在自己的課程。|Eight lessons on spending your time where it actually sticks.
 ##記得住|Making it stick
 =先回想，再翻書|Retrieve first
 重讀一遍會覺得很熟，但「看得懂」和「說得出來」是兩件事。合上書、把記得的寫下來，這個動作本身就在加深記憶，心理學叫它「提取練習」。
@@ -90,3 +90,24 @@ e:Sleep is when the day's learning is sorted and stored.
 ?哪一種休息比較能恢復？|滑短影片|站起來喝水看遠方|再讀一小段|1|讓眼睛和注意力真的離開。
 ?考前一晚剩兩小時，比較好的選擇是？|通宵|複習弱點後照常睡|整本重看|1|睡眠會幫忙整理記憶。
 ?關於學習風格，研究的結論是？|一定要照類型學|沒有足夠證據支持|只適用小孩|1|看內容選方法比較準。
+##自己安排一門課|Designing independent study
+=把程度變成可檢查的起點|Find a useful baseline
+開始新科目時，不急著從第一頁讀到最後一頁。先找三至五個能代表目標的任務：解一題、讀一小段、用自己的話解釋一個概念，或畫一張觀察圖。
+示例：想學英文閱讀，找一篇自己感興趣的短文，不查字典讀完，寫出一句主旨與兩個細節，再查影響理解的字。記下時間、對錯與卡住的位置；不要只記總分。
+把結果分成三類：能獨立完成、需要提示、目前不會。下一堂先練需要提示的部分，再確認能不能不靠提示。隔兩三天換材料重試，才看得出能不能活用。
+e:Use representative tasks, record what you can do independently, with help, or not yet. Try again later with unfamiliar examples.
+*起點評量|baseline assessment
+*獨立完成|independent performance
+!選一門課，寫三項可觀察的任務，各試五分鐘，記下下一步。評量：任務明確、記錄有依據、下一步很小。
+?只知道自己考了 60 分，最有用的下一步是？|每天多讀一小時|看看哪種題目需要提示|重讀全部教材|1|找到需要練習的技能，才知道把時間放在哪裡。
+?換一題再試的用途是？|檢查能否獨立運用|讓題目變得更難|算出反應速度|0|用陌生的材料可分辨理解和背答案。
+=讓回饋變成下一次的練習|Make feedback actionable
+批改不是只看到分數。先保留自己原本的答案，再找出錯誤在哪裡：讀題、概念、步驟、表達，還是沒留意條件。
+示例：比例題答錯，若是把 2:3 讀成兩個獨立數字，下一步不是刷十題，而是先畫出兩組相同大小的格子，再做一題同概念不同數字的題。完成後等一段時間，不看解答再做。
+請老師或 ChatGPT 批改時，給它原題、答案、評分要求，請它先指出一個最值得改的地方，提供提示而非直接代寫。收到回饋後自己改，保留修訂前後的版本。
+e:Keep the original answer, name the error, try a similar task, then revisit it without the solution.
+*回饋|feedback
+*錯誤類型|error category
+!拿最近一道錯題，分類、修訂，再自製一題。評量：指出錯因、修訂可追溯、能在新題用對方法。
+?收到完整解答後，哪一個做法最能檢查學會了沒？|把解答抄三次|隔一段時間獨立做相似題|把正解背下來|1|再次獨立運用是更有用的證據。
+?答案算錯但方向對，該先做什麼？|確認錯在哪個步驟|把整門課從頭看|直接跳過|0|針對錯誤步驟做練習。

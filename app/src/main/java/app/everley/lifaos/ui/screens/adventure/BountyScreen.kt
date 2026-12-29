@@ -71,6 +71,7 @@ fun BountyScreen(scope: AppScope) {
     ScreenList {
         item(key = "view") { SegTabs(listOf(ChipOption("kanban", "真的案子", "grid"), ChipOption("due", "照截稿", "calendar"), ChipOption("wood", "公會委託", "pin")), view, { view = it; pr.edit().putString("view", it).apply() }) }
         if (view != "wood") {
+            item(key = "commission_overview") { app.everley.lifaos.ui.screens.studio.CommissionOverview(whole, { flow = it }, { scope.open("wallet") }) }
             val live = list.filter { it.sealedAt.isBlank() }
             if (samples.isNotEmpty()) item(key = "kb_sample") { LifaCard(accent = p.star) { Text("有 ${samples.size} 件是一開始附的範例", style = MaterialTheme.typography.titleMedium, color = p.ink); Hint("範例不算進客戶和收入。看懂怎麼用之後，可以一次收掉。"); NookButton("收掉範例", { vm.undoable("收掉 ${samples.size} 件範例", "x") { samples.forEach { delete(it) } } }, Modifier.padding(top = 10.dp), kind = ButtonKind.SOFT, icon = "x", small = true) } }
             if (walk) item(key = "walk") { app.everley.lifaos.ui.screens.common.FirstSteps(vm, app.everley.lifaos.ui.screens.common.FirstWalk.JOB, scope.open) }

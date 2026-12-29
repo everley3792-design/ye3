@@ -1,5 +1,6 @@
 // File: app/src/main/java/app/everley/lifaos/data/repository/RepoAsk.kt
 package app.everley.lifaos.data.repository
+import app.everley.lifaos.data.content.Side1
 
 import app.everley.lifaos.data.content.Adopt
 import app.everley.lifaos.data.content.DayLook
@@ -61,12 +62,13 @@ suspend fun LifaRepository.askFree(q: String): AskBook.Answer {
 /** 洞察頁上面那幾張：跟平常的你比、預測。 */
 class Ahead(val drift: List<Drift> = emptyList(), val shift: String? = null, val guess: List<Guess> = emptyList())
 suspend fun LifaRepository.ahead(b: Now1): Ahead {
-    val d = TimeUtil.today(); val dao = db.recordDao(); val msgs = db.socialMessageDao().getAll().filter { it.author == TeaWho.ME }.mapNotNull { TimeUtil.dateOf(it.at) }.groupingBy { it }.eachCount(); val dr = Insight2.drift(b.looks, msgs, d); val g = ArrayList<Guess>()
-    val tmr = db.calendarEventDao().getAll().count { it.kind !in setOf("pet", "care", "moon") && GameMath.isDueOn(it, d.plusDays(1)) }; Insight2.battery(b.looks, d, tmr)?.let { g += it }
+    val set = museSet(); if (!set.on || !b.on) return Ahead()
+    val d = TimeUtil.today(); val dao = db.recordDao(); val msgs = db.socialMessageDao().getAll().filter { it.author == TeaWho.ME }.mapNotNull { TimeUtil.dateOf(it.at) }.groupingBy { it }.eachCount(); val dr = Insight2.drift(b.looks, msgs, d).filter { x -> when (x.key) { "sleep" -> Side1.BODY; "spend" -> Side1.LIFE; "msg" -> Side1.SPIRIT; "make" -> Side1.MAKE; "class" -> Side1.STUDY; else -> Side1.MIND } !in set.off }; val g = ArrayList<Guess>()
+    val tmr = db.calendarEventDao().getAll().count { it.kind !in setOf("pet", "care", "moon") && GameMath.isDueOn(it, d.plusDays(1)) }; if (Side1.MIND !in set.off && Side1.BODY !in set.off) Insight2.battery(b.looks, d, tmr)?.let { g += it }
     val need = db.bountyDao().getAll().filter { it.real && it.sealedAt.isBlank() && it.stage != BountyStage.POSTED && it.stage != BountyStage.DELIVERED && runCatching { LocalDate.parse(it.due.take(10)) }.getOrNull()?.let { x -> x <= d.plusDays(7) } == true }.sumOf { j -> val x = dao.getById("cx_${j.id}")?.num ?: 0.0; (Regex("預計 ([\\d.]+) 小時").find(j.note)?.groupValues?.get(1)?.toDoubleOrNull() ?: 6.0) - x }.coerceAtLeast(0.0)
-    val hrs = dao.getKind(St.DAY).filter { (TimeUtil.dateOf(it.at) ?: d) > d.minusDays(28) }.map { it.num / 60 }; Insight2.week(need, hrs, (0L..6L).count { d.plusDays(it).dayOfWeek.value < 6 })?.let { g += it }
-    val ds = dao.getKind(Rec.DESIGN); val sold = ds.filter { it.state == "賣出" && it.num2 > 0 }; ds.filter { it.state in setOf("上色", "上架") }.map { Adopt.kind(it) }.distinctBy { it.key }.take(2).forEach { k -> val cur = ds.firstOrNull { it.state in setOf("上色", "上架") && Adopt.kind(it).key == k.key }; Insight2.price(sold.filter { Adopt.kind(it).key == k.key }.map { it.num2 }, k.zh, cur?.num2 ?: 0.0)?.let { x -> g += if (x.act.isBlank() || cur == null) x else Guess(x.title, x.big, x.range, x.base, x.n, x.act + ":" + cur.id, x.label) } }
-    return Ahead(dr, Insight2.shift(dr), g)
+    val hrs = dao.getKind(St.DAY).filter { (TimeUtil.dateOf(it.at) ?: d) > d.minusDays(28) }.map { it.num / 60 }; if (Side1.MAKE !in set.off) Insight2.week(need, hrs, (0L..6L).count { d.plusDays(it).dayOfWeek.value < 6 })?.let { g += it }
+    val ds = if (Side1.MAKE in set.off) emptyList() else dao.getKind(Rec.DESIGN); val sold = ds.filter { it.state == "賣出" && it.num2 > 0 }; ds.filter { it.state in setOf("上色", "上架") }.map { Adopt.kind(it) }.distinctBy { it.key }.take(2).forEach { k -> val cur = ds.firstOrNull { it.state in setOf("上色", "上架") && Adopt.kind(it).key == k.key }; Insight2.price(sold.filter { Adopt.kind(it).key == k.key }.map { it.num2 }, k.zh, cur?.num2 ?: 0.0)?.let { x -> g += if (x.act.isBlank() || cur == null) x else Guess(x.title, x.big, x.range, x.base, x.n, x.act + ":" + cur.id, x.label) } }
+    return Ahead(dr, if (Side1.MIND in set.off) null else Insight2.shift(dr), g)
 }
 suspend fun LifaRepository.guessDo(act: String): String = when {
     act == "light" -> { val d = TimeUtil.today().plusDays(1); val l = campusPeriods(d); val last = l.lastOrNull(); if (last == null) "明天本來就沒有課" else { classSwap(d, last.slot, "off"); "明天第 ${last.slot + 1} 節「${last.zh}」先不上" } }

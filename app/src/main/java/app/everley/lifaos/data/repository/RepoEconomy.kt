@@ -373,7 +373,7 @@ const val SPLIT_JARS = "split"
 /** 收到定金：一鍵入帳到委託指定的帳戶。 */
 suspend fun LifaRepository.receiveDeposit(id: String): Long = db.withTransaction {
     val b = db.bountyDao().getById(id) ?: return@withTransaction 0L
-    if (b.depositPaid || b.finalPaid || b.depositTwd <= 0) return@withTransaction 0L
+    if (!b.real || b.depositPaid || b.finalPaid || b.depositTwd <= 0) return@withTransaction 0L
     val amount = b.depositTwd.coerceAtMost(b.priceTwd.coerceAtLeast(0L))
     if (amount <= 0) return@withTransaction 0L
     addIncome(amount, "定金：" + b.title, "委託定金", b.platform, split = b.accountId == SPLIT_JARS, accountId = if (b.accountId == SPLIT_JARS) "" else b.accountId)
@@ -390,7 +390,7 @@ suspend fun LifaRepository.setBountyStage(id: String, stage: String) {
 /** 實際收款才記入帳本；交件與付款各自可完成，重點兩次不會重複入帳。 */
 suspend fun LifaRepository.receiveFinalPayment(id: String): Long = db.withTransaction {
     val b = db.bountyDao().getById(id) ?: return@withTransaction 0L
-    if (b.finalPaid || b.kind != "commission") return@withTransaction 0L
+    if (!b.real || b.finalPaid || b.kind != "commission") return@withTransaction 0L
     val income = (b.priceTwd - if (b.depositPaid) b.depositTwd else 0L).coerceAtLeast(0L)
     if (income > 0) addIncome(income, "委託收款：" + b.title, "委託收入", b.platform,
         split = b.accountId == SPLIT_JARS, accountId = if (b.accountId == SPLIT_JARS) "" else b.accountId)
