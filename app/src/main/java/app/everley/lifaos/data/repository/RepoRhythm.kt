@@ -14,6 +14,7 @@ data class Tweak(val id: String, val from: Int, val to: Int, val zh: String = ""
 
 /** 自己的作息：改過的時間、存好的套組、某一天要用哪一套。 */
 object RyPlan {
+    fun editKey(mode:String)=when(mode){ "dawn"->"editsDawn";"dawn_full"->"editsDawnFull";else->"edits"}
     const val SET = "ryset"; const val DAY = "ryday"
     fun pack(l: List<Tweak>): String = l.joinToString("\n") { t -> listOf(t.id, "${t.from}", "${t.to}", t.zh.replace("|", "／").replace("\n", " "), if (t.off) "1" else "", t.icon, t.kind, t.days).joinToString("|") }
     fun read(s: String): List<Tweak> = s.lines().mapNotNull { l -> val a = l.split('|'); if (a.size < 8) null else Tweak(a[0], a[1].toIntOrNull() ?: return@mapNotNull null, a[2].toIntOrNull() ?: return@mapNotNull null, a[3], a[4] == "1", a[5], a[6], a[7]) }
@@ -34,12 +35,14 @@ object RyPlan {
     class In(val meta: RecordEntity, val days: List<RecordEntity>, val sets: List<RecordEntity>, val me: RecordEntity, val swaps: List<RecordEntity>, val rest: Set<String>) {
         fun kit(d: LocalDate): String = days.firstOrNull { it.id == "ryd_$d" }?.refId.orEmpty()
         fun blocks(d: LocalDate, low: Boolean): List<Block> {
-            val k = kit(d); val exam = app.everley.lifaos.data.content.Campus.around(d).any { it.kind == "exam" && it.on(d) }; val stage = Ry.stage(meta); val work = k == "work" || d.dayOfWeek.value < 6 && !app.everley.lifaos.data.content.Holidays.isOff(d) && "off_$d" !in rest && k != "out"
+            val k = kit(d); val exam = app.everley.lifaos.data.content.Campus.around(d).any { it.kind == "exam" && it.on(d) }; val stage = Ry.stage(meta); val work = k == "work" || app.everley.lifaos.data.content.DawnPlan.workday(d,me.d("rhythmMode")) && !app.everley.lifaos.data.content.DawnPlan.holiday(d,me.d("rhythmMode")) && "off_$d" !in rest && k != "out"
             val classes = Ac.day(d, me, swaps, "acs_$d" in rest, low)
-            var b = Rhythm.day(if (k == "half" || exam && k.isBlank()) 1 else stage, work, low, classes)
-            if (k == "sale" && work && !low) b = b.mapNotNull { x -> when (x.id) { "make2" -> Block(12 * 60 + 30, 13 * 60 + 30, x.id, x.zh, x.icon, x.kind, x.route, x.note, 25 to 5, x.key); "open" -> Block(13 * 60 + 30, 16 * 60, x.id, x.zh, x.icon, x.kind, x.route, x.note, x.focus, x.key); else -> x } }
+            val scheduleMode=me.d("rhythmMode")
+            val actualStage=if(k=="half"||classes.any{it.course.startsWith("exam-")})1 else stage
+            var b = if(app.everley.lifaos.data.content.DawnPlan.active(scheduleMode))app.everley.lifaos.data.content.DawnPlan.plan(actualStage,work,low,classes,scheduleMode,d.dayOfWeek.value==3) else Rhythm.day(actualStage,work,low,classes)
+            if (k == "sale" && work && !low && !app.everley.lifaos.data.content.DawnPlan.active(scheduleMode)) b = b.mapNotNull { x -> when (x.id) { "make2" -> Block(12 * 60 + 30, 13 * 60 + 30, x.id, x.zh, x.icon, x.kind, x.route, x.note, 25 to 5, x.key); "open" -> Block(13 * 60 + 30, 16 * 60, x.id, x.zh, x.icon, x.kind, x.route, x.note, x.focus, x.key); else -> x } }
             val set = sets.firstOrNull { it.id == k }
-            return shape(b, read(if (set != null) set.body else if (k.isBlank()) meta.d("edits") else ""), d)
+            return shape(b, read(if (set != null) set.body else if (k.isBlank()) meta.d(editKey(scheduleMode)) else ""), d)
         }
     }
     fun hours(l: List<Block>): Int = l.filter { it.kind == "work" }.sumOf { it.to - it.from }
@@ -60,13 +63,13 @@ suspend fun LifaRepository.kitSet(d: LocalDate, kit: String) = db.withTransactio
 suspend fun LifaRepository.tweak(t: Tweak, set: String = "") = db.withTransaction {
     val dao = db.recordDao(); val now = TimeUtil.nowIso()
     val r = (if (set.isBlank()) dao.getById(Ry.ID) else dao.getById(set)) ?: RecordEntity(Ry.ID, "meta", at = now)
-    val l = RyPlan.read(if (set.isBlank()) r.d("edits") else r.body).filter { it.id != t.id } + t
-    dao.upsert((if (set.isBlank()) r.with("edits" to RyPlan.pack(l)) else r.copy(body = RyPlan.pack(l))).copy(updatedAt = now))
+    val key=RyPlan.editKey(dao.getById(Ac.ME)?.d("rhythmMode").orEmpty()); val l = RyPlan.read(if (set.isBlank()) r.d(key) else r.body).filter { it.id != t.id } + t
+    dao.upsert((if (set.isBlank()) r.with(key to RyPlan.pack(l)) else r.copy(body = RyPlan.pack(l))).copy(updatedAt = now))
 }
 suspend fun LifaRepository.untweak(id: String, set: String = "") = db.withTransaction {
     val dao = db.recordDao(); val r = dao.getById(set.ifBlank { Ry.ID }) ?: return@withTransaction
-    val l = if (id == "*") emptyList() else RyPlan.read(if (set.isBlank()) r.d("edits") else r.body).filter { it.id != id }
-    dao.upsert((if (set.isBlank()) r.with("edits" to RyPlan.pack(l)) else r.copy(body = RyPlan.pack(l))).copy(updatedAt = TimeUtil.nowIso()))
+    val key=RyPlan.editKey(dao.getById(Ac.ME)?.d("rhythmMode").orEmpty()); val l = if (id == "*") emptyList() else RyPlan.read(if (set.isBlank()) r.d(key) else r.body).filter { it.id != id }
+    dao.upsert((if (set.isBlank()) r.with(key to RyPlan.pack(l)) else r.copy(body = RyPlan.pack(l))).copy(updatedAt = TimeUtil.nowIso()))
 }
 
 /**
@@ -75,14 +78,14 @@ suspend fun LifaRepository.untweak(id: String, set: String = "") = db.withTransa
  */
 object DayFit {
     class Say(val need: Int, val room: Int, val move: List<RecordEntity>, val to: LocalDate)
-    fun check(d: LocalDate, todos: List<RecordEntity>, blocks: List<Block>, busy: Int, now: Int?): Say? {
+    fun check(d: LocalDate, todos: List<RecordEntity>, blocks: List<Block>, busy: Int, now: Int?,mode:String=""): Say? {
         val here = todos.filter { it.state.isBlank() && it.d("day") == "$d" }; if (here.size < 4) return null
         val room = blocks.filter { it.kind == "work" }.sumOf { (it.to - maxOf(it.from, now ?: 0)).coerceAtLeast(0) }; val need = here.sumOf { mins(it) } + busy
         if (need <= room || room == 0 && now != null && now > 17 * 60) return null
         var over = need - room; val out = ArrayList<RecordEntity>()
         for (t in here.filter { !it.fav && it.d("time").isBlank() }.sortedByDescending { it.sortOrder }) { if (over <= 0) break; out += t; over -= mins(t) }
         if (out.isEmpty()) return null
-        val to = (1L..7L).map { d.plusDays(it) }.filter { it.dayOfWeek.value < 6 }.minByOrNull { x -> todos.count { it.state.isBlank() && it.d("day") == "$x" } * 10 + TimeUtil.daysBetween(d, x) } ?: d.plusDays(1)
+        val to = (1L..7L).map { d.plusDays(it) }.filter { app.everley.lifaos.data.content.DawnPlan.workday(it,mode)&&!app.everley.lifaos.data.content.DawnPlan.holiday(it,mode) }.minByOrNull { x -> todos.count { it.state.isBlank() && it.d("day") == "$x" } * 10 + TimeUtil.daysBetween(d, x) } ?: d.plusDays(1)
         return Say(need, room, out, to)
     }
     private fun mins(r: RecordEntity) = r.d("mins").toIntOrNull() ?: 30

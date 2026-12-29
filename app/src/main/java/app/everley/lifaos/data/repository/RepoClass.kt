@@ -62,11 +62,11 @@ object Syllabus {
 const val CLASSLOG = "ac_class"
 const val DAYBOOK = "ac_book"
 fun classId(d: LocalDate, slot: Int) = "ak_${d}_$slot"
-suspend fun LifaRepository.classStep(d: LocalDate, slot: Int, course: String, lesson: String, vararg kv: Pair<String, String>) { val dao = db.recordDao(); val now = TimeUtil.nowIso(); val r = dao.getById(classId(d, slot)) ?: RecordEntity(classId(d, slot), CLASSLOG, Academy.lesson(lesson)?.zh ?: course, refId = lesson, tag = course, at = now); dao.upsert(r.with(*kv).copy(updatedAt = now)) }
+suspend fun LifaRepository.classStep(d: LocalDate, slot: Int, course: String, lesson: String, vararg kv: Pair<String, String>) = db.withTransaction { val dao = db.recordDao(); val now = TimeUtil.nowIso(); val r = dao.getById(classId(d, slot)) ?: RecordEntity(classId(d, slot), CLASSLOG, Academy.lesson(lesson)?.zh ?: course, refId = lesson, tag = course, at = now); if(r.state!="done")dao.upsert(r.with(*kv).copy(updatedAt = now)) }
 /** 下課：出場券、筆記、出席、這一課的進度一次寫好 */
 suspend fun LifaRepository.classEnd(d: LocalDate, slot: Int, course: String, lesson: String, share: Float, note: String, assessed:Boolean=true): Gain? = db.withTransaction {
     val dao = db.recordDao(); if(dao.getById(classId(d,slot))?.state=="done")return@withTransaction null; val now = TimeUtil.nowIso(); val score=if(assessed) AssessmentMath.valid(share.toDouble()) else null; classStep(d, slot, course, lesson, "step" to "5", "assessed" to if(score==null)"0" else "1"); dao.getById(classId(d, slot))?.let { dao.upsert(it.copy(state = "done", num = score?:0.0, body = note.trim(), updatedAt = now)) }
-    val id = "aca_${d}_$slot"; if (slot < Campus.MAX && dao.getById(id) == null) dao.upsert(RecordEntity(id, Ac.ATTEND, Academy.lesson(lesson)?.zh.orEmpty(), refId = course, tag = course, state = "done", at = now, updatedAt = now)); classAsk(d, lesson); lessonDone(lesson, share, note, score!=null)
+    val id = "aca_${d}_$slot"; if (slot < Campus.SLOTS.size && dao.getById(id) == null) dao.upsert(RecordEntity(id, Ac.ATTEND, Academy.lesson(lesson)?.zh.orEmpty(), refId = course, tag = course, state = "done", at = now, updatedAt = now)); classAsk(d, lesson); lessonDone(lesson, share, note, score!=null)
 }
 
 /** 聯絡簿：三行，學姊回一句。明天第一件會變成明天的小事。 */
@@ -100,4 +100,10 @@ internal suspend fun LifaRepository.schoolToday(d: LocalDate, had: Boolean): Lis
     dao.getKind(Ac.WORK).filter { it.d("back").isNotBlank() && it.state != "final" && it.d("round") == "1" && (TimeUtil.dateOf(it.at) ?: d) < d && (TimeUtil.dateOf(it.at) ?: d) >= d.minusDays(7) }.maxByOrNull { it.at }?.let { w -> out += DayItem("aw2:${w.id}", DayKind.CLASS, "", "edit", "改第二次：${w.title}", "照回饋改一個地方就好", act = "改", route = "academy/works") }
     if (had) { val ok = dao.getById("ad_$d") != null; out += DayItem("ad:$d", DayKind.CLASS, "", "feather", "聯絡簿三行", "寫完就放學", LocalTime.of(22, 0), ok, act = if (ok) "" else "寫", route = "academy/daybook") }
     return out
+}
+
+suspend fun LifaRepository.classAnswer(d:LocalDate,slot:Int,course:String,lesson:String,questionLesson:String,a:Academy.Ask,ok:Boolean,drill:String,exit:String,signature:String)=db.withTransaction{
+ if(db.recordDao().getById(classId(d,slot))?.state=="done")return@withTransaction
+ answered(questionLesson,a,ok)
+ classStep(d,slot,course,lesson,"questions" to signature,"drill" to drill,"exit" to exit)
 }

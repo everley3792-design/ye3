@@ -61,7 +61,7 @@ object Rhythm {
     /** 第幾階段待了幾天、最近睡得怎麼樣 → 要不要換。1 升、-1 退、0 不動。睡眠沒記到四天就不建議升。 */
     fun move(stage: Int, days: Int, sleep: List<Double>, lowDays: Int, heed: Boolean): Int = when {
         stage > 1 && (heed || lowDays >= 4) -> -1
-        stage < 3 && days >= 14 && !heed && lowDays <= 2 && sleep.size >= 4 && sleep.average() >= 6.5 -> 1
+        stage < 3 && days >= 14 && !heed && lowDays <= 2 && sleep.size >= 4 && sleep.average() >= 8.0 && sleep.all{it>=7.0} -> 1
         else -> 0
     }
 

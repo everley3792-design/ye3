@@ -84,3 +84,9 @@ Local build: install a JDK and the Android SDK platform 37.0, then run `tools/bu
 - Quest rewards earned once per cycle, even when a completed task is reopened; no loss of earned progress. Repeat linked task creation is deduplicated; virtual draws recheck remaining coupon budget and ledger availability, with unused points refunded.
 - Eight original Chinese/social studies lessons, 24 multiple-choice and 16 open-response tasks with exam crosswalk links. New interface translations loaded separately.
 - Compiled Kotlin/Java and 731 direct checks passed; includes content parsing and reward/budget edge cases. Transaction paths and UI still need actual device testing.
+
+### 26.9.0 — optional dawn timetable and resumable classes
+- Select original, early balanced, or early complete study/work schedule. Early schedule uses Monday, Tuesday, Thursday, Friday and Saturday, Wednesday optional outing and Sunday rest. The full schedule has up to four 50-minute blocks and seven scheduled work hours, short rest and meal breaks. Records keep stable date/slot keys; the mode does not punish rest or force a fasting window.
+- Calendar, exam start time, class attendance, studio time/leave, and schedule editor use the selected clock and rest plan. Separate saved editing keys preserve earlier custom routine edits.
+- Resume class question selections with a matching question signature; transactional answer recording and optional real commission next step.
+- 228 new direct scheduler/resume assertions and 731 cumulative earlier checks passed (959 total). Device-level UI, Room integration and user upgrade test still pending. Static QA ledger generated for eight launch folders.

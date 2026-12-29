@@ -96,14 +96,15 @@ fun TodayScreen(scope: AppScope) {
     val done = day.rows.filter { it.done }
     fun late(i: DayItem) = i.at != null && DayMath.isLater(i.at, now.toLocalTime())
     fun openItem(i: DayItem) { if (i.kind == DayKind.TODO && i.route.isBlank()) edit = i.ref else { app.everley.lifaos.ui.navigation.TodayTrip.go(open.count { !it.done }); scope.open(i.route) } }
-    val ahead = app.everley.lifaos.ui.screens.common.aheadOn(vm)
+    val ahead = app.everley.lifaos.ui.screens.common.aheadOn(vm);val calendarMe=app.everley.lifaos.data.repository.Ac.me(vm.recs(app.everley.lifaos.data.repository.Ac.ME))
     app.everley.lifaos.ui.components.Thumb("放一件") { SayBox.open() }
     ScreenList {
         item(key = "now") { NowCard(scope) }
+        item(key="rhythm_mode"){RhythmModeCard(vm)}
         item(key = "feel") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { FeelStrip(scope) } }
         val gone = open.filter { DayMath.past(it, now.toLocalTime()) }; val eve = now.hour < 18 && now.hour >= 5
         // 三層：現在這一件（上面那張）、今天要緊的三件、其他收成一行
-        val big = day.rows.isNotEmpty().let { Big.of(TimeUtil.today()) }; if (big != null) item(key = "big") { BigDayCard(big) { scope.open(big.route) } }
+        val big = day.rows.isNotEmpty().let { Big.of(TimeUtil.today(),calendarMe) }; if (big != null) item(key = "big") { BigDayCard(big) { scope.open(big.route) } }
         val vital = DayMath.vital(open.filter { it !in gone }, now.toLocalTime()); val rest = open.filter { it !in gone && it !in vital }
         item(key = "h_v") { SectionHeader(if (vital.isEmpty()) "今天" else "今天要緊的 ${vital.size} 件") { LighterButton(vm) } }
         if (vital.isNotEmpty()) item(key = "l_v") { Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp)).background(p.surface).padding(8.dp)) { vital.forEach { i -> androidx.compose.runtime.key(i.key) { DayRow(i, day.isDone(i), i === vital.first(), { day.tick(i) }, { vm.laterDay(i) }) { openItem(i) } } } } }
@@ -233,13 +234,13 @@ fun EveningSheet(scope: AppScope, rows: List<DayItem>, onClose: () -> Unit) {
 /** 今天是不是大日子：生日、考試、Prom、發售。平常的日子沒有這張。 */
 internal class Big(val icon: String, val title: String, val sub: String, val route: String, val color: String) {
     companion object {
-        fun of(d: java.time.LocalDate): Big? {
-            val c = app.everley.lifaos.data.content.Campus; val a = app.everley.lifaos.data.content.Almanac; val md = "%02d-%02d".format(d.monthValue, d.dayOfMonth); val ev = c.around(d).filter { it.on(d) }.minByOrNull { listOf("exam", "fest", "read", "orient", "off", "info").indexOf(it.kind) }
+        fun of(d: java.time.LocalDate,me:app.everley.lifaos.data.local.entity.RecordEntity?=null): Big? {
+            val c = app.everley.lifaos.data.content.Campus; val a = app.everley.lifaos.data.content.Almanac; val md = "%02d-%02d".format(d.monthValue, d.dayOfMonth); val mode=me?.d("rhythmMode").orEmpty();val source=app.everley.lifaos.data.content.DawnPlan.sourceDay(d,mode);val ev = c.around(d).filter { it.on(d)||it.kind=="exam"&&it.on(source) }.minByOrNull { listOf("exam", "fest", "read", "orient", "off", "info").indexOf(it.kind) }
             return when {
                 md == a.her -> Big("cake", "霖蘅的生日", "晚上在小屋切蛋糕，課和工作都可以先放著", "almanac/${a.all.firstOrNull { it.on(d) }?.key.orEmpty()}", "#F2A3BE")
                 md == a.mine -> Big("cake", "生日快樂", "今天只做喜歡的事就好", "tea", "#F2B23A")
                 !app.everley.lifaos.data.repository.HerClock.school -> null
-                ev?.kind == "exam" && d.dayOfWeek.value < 6 && c.holiday(d) == null -> Big("crown", c.day(d, 4).firstOrNull()?.zh ?: ev.zh, "18:00 開始，一晚只有這一科", "academy/exam", "#7F8CE0")
+                ev?.kind == "exam" && app.everley.lifaos.data.content.DawnPlan.workday(d,mode) && c.holiday(d) == null -> (me?.let{app.everley.lifaos.data.repository.Ac.periods(d,it,1,emptyMap())}?:c.day(d,1)).firstOrNull{it.course.startsWith("exam-")}?.let{q->Big("crown",q.zh,"%02d:%02d 開始，今天只考這一科".format(q.from/60,q.from%60),"academy/exam","#7F8CE0")}
                 ev != null && ev.en in setOf("Prom Night", "Commencement", "Winter Ball", "Orientation Week") -> Big(ev.icon, ev.zh, ev.note, "academy", "#6FAE9C")
                 else -> null
             }

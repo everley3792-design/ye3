@@ -56,7 +56,7 @@ object Of {
     fun quarter(d: LocalDate): Pair<LocalDate, LocalDate> { val a = LocalDate.of(d.year, (d.monthValue - 1) / 3 * 3 + 1, 1); return a to a.plusMonths(3).minusDays(1) }
     fun qid(d: LocalDate) = "q_${d.year}-${(d.monthValue - 1) / 3 + 1}"
     /** 請假幾天，交件日往後推幾個工作天 */
-    fun shift(due: LocalDate, days: Int): LocalDate { var x = due; var n = days; while (n > 0) { x = x.plusDays(1); if (x.dayOfWeek.value < 6) n-- }; return x }
+    fun shift(due: LocalDate, days: Int,mode:String=""): LocalDate { var x = due; var n = days; while (n > 0) { x = x.plusDays(1); if (app.everley.lifaos.data.content.DawnPlan.workday(x,mode)&&!app.everley.lifaos.data.content.DawnPlan.holiday(x,mode)) n-- }; return x }
     fun fill(t: String, price: String, name: String): String = t.replace("{價目}", price.lines().filter { it.isNotBlank() }.joinToString("\n") { l -> val a = l.split('｜', '|'); if (a.size > 1) "${a[0].trim()}　" + (a[1].trim().toLongOrNull()?.let { GameMath.formatNt(it) } ?: a[1].trim()) else l }).replace("{名}", name)
 }
 
@@ -89,9 +89,9 @@ suspend fun LifaRepository.dayDone(d: LocalDate): List<String> {
 
 /** 請假：排班空下來，交件日往後推，回傳改了哪些 */
 class Moved(val job: BountyEntity, val from: LocalDate, val to: LocalDate)
-suspend fun LifaRepository.leavePlan(from: LocalDate, days: Int): List<Moved> = db.bountyDao().getAll().filter { it.real && it.sealedAt.isBlank() }.mapNotNull { b -> val due = runCatching { LocalDate.parse(b.due.take(10)) }.getOrNull() ?: return@mapNotNull null; if (due < from) null else Moved(b, due, Of.shift(due, days)) }
+suspend fun LifaRepository.leavePlan(from: LocalDate, days: Int): List<Moved> = db.bountyDao().getAll().filter { it.real && it.sealedAt.isBlank() }.mapNotNull { b -> val due = runCatching { LocalDate.parse(b.due.take(10)) }.getOrNull() ?: return@mapNotNull null; if (due < from) null else Moved(b, due, Of.shift(due, days,db.recordDao().getById(Ac.ME)?.d("rhythmMode").orEmpty())) }
 suspend fun LifaRepository.leaveTake(from: LocalDate, days: Int, kind: String, move: List<Moved>) = db.withTransaction {
-    val now = TimeUtil.nowIso(); var d = from; var n = days; while (n > 0) { if (d.dayOfWeek.value < 6) { db.recordDao().upsert(RecordEntity("off_$d", Of.OFF, if (kind == "sick") "病假" else "特休", tag = kind, at = now, updatedAt = now)); if (db.recordDao().getById("acs_$d") == null) db.recordDao().upsert(RecordEntity("acs_$d", Ac.SICK, tag = "leave", at = now, updatedAt = now)); n-- }; d = d.plusDays(1) }
+    val now = TimeUtil.nowIso(); var d = from; var n = days; val mode=db.recordDao().getById(Ac.ME)?.d("rhythmMode").orEmpty();while (n > 0) { if (app.everley.lifaos.data.content.DawnPlan.workday(d,mode)&&!app.everley.lifaos.data.content.DawnPlan.holiday(d,mode)) { db.recordDao().upsert(RecordEntity("off_$d", Of.OFF, if (kind == "sick") "病假" else "特休", tag = kind, at = now, updatedAt = now)); if (db.recordDao().getById("acs_$d") == null) db.recordDao().upsert(RecordEntity("acs_$d", Ac.SICK, tag = "leave", at = now, updatedAt = now)); n-- }; d = d.plusDays(1) }
     move.forEach { m -> db.bountyDao().upsert(m.job.copy(due = m.to.toString(), updatedAt = now)) }
 }
 

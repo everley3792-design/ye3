@@ -64,19 +64,19 @@ private class Cell(val d: LocalDate, val slot: Int)
 /** 一週課表：現在這一節會亮，點一格可以上課、換課、這節不上。 */
 @Composable
 internal fun WeekTable(vm: LifaViewModel, me: RecordEntity, swaps: List<RecordEntity>, open: (String) -> Unit) {
-    val p = LifaTheme.colors; val today = TimeUtil.today(); var w by rememberSaveable { mutableStateOf(if (today.dayOfWeek.value > 5) 1 else 0) }; val start = TimeUtil.weekStart(today).plusWeeks(w.toLong())
+    val p = LifaTheme.colors; val today = TimeUtil.today(); var w by rememberSaveable { mutableStateOf(if (today.dayOfWeek.value>5&&!app.everley.lifaos.data.content.DawnPlan.workday(today,me.d("rhythmMode"))) 1 else 0) }; val start = TimeUtil.weekStart(today).plusWeeks(w.toLong()); val shown=app.everley.lifaos.data.content.DawnPlan.displayDays(me.d("rhythmMode"))
     val sick = vm.recs(Ac.SICK).map { it.id }.toSet(); val att = vm.recs(Ac.ATTEND).filter { it.state == "done" }.map { it.id }.toSet(); val lessons = vm.recs(Ac.LESSON); var pick by remember { mutableStateOf<Cell?>(null) }; val load = Ac.load(me)
     val now = app.everley.lifaos.ui.screens.common.rememberNow(true, 30_000).let { java.time.LocalTime.now().let { it.hour * 60 + it.minute } }
     LifaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Text(cz("課表", "Timetable"), style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("${start.monthValue}/${start.dayOfMonth} – ${start.plusDays(4).let { "${it.monthValue}/${it.dayOfMonth}" }}") }
+            Column(Modifier.weight(1f)) { Text(cz("課表", "Timetable"), style = MaterialTheme.typography.titleLarge, color = p.ink); Hint("${start.monthValue}/${start.dayOfMonth} – ${start.plusDays(shown.last().toLong()).let { "${it.monthValue}/${it.dayOfMonth}" }}") }
             IconCircleButton("back", "上一週", { SoundFx.play(Cue.PAGE); w-- }, size = 42.dp, background = p.surface2); Spacer(Modifier.width(6.dp)); IconCircleButton("chev", "下一週", { SoundFx.play(Cue.PAGE); w++ }, size = 42.dp, background = p.surface2)
         }
-        Row(Modifier.padding(top = 10.dp)) { Spacer(Modifier.width(38.dp)); (0..4).forEach { i -> val d = start.plusDays(i.toLong()); Text(cz("${"一二三四五"[i]}", listOf("Mon", "Tue", "Wed", "Thu", "Fri")[i]), style = MaterialTheme.typography.labelMedium, color = if (d == today) p.inkOf(p.mint) else p.ink2, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) } }
-        Campus.SLOTS.take(load).forEachIndexed { k, s ->
+        Row(Modifier.padding(top = 10.dp)) { Spacer(Modifier.width(38.dp)); shown.forEach { i -> val d = start.plusDays(i.toLong()); Text(cz("${"一二三四五六"[i]}", listOf("Mon", "Tue", "Wed", "Thu", "Fri","Sat")[i]), style = MaterialTheme.typography.labelMedium, color = if (d == today) p.inkOf(p.mint) else p.ink2, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) } }
+        app.everley.lifaos.data.content.DawnPlan.slots(me.d("rhythmMode")).take(load).forEachIndexed { k, s ->
             Row(Modifier.fillMaxWidth().padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("%d:%02d".format(s.first / 60, s.first % 60), fontSize = 12.sp, color = p.ink2, maxLines = 1, softWrap = false, modifier = Modifier.width(38.dp))
-                (0..4).forEach { i ->
+                shown.forEach { i ->
                     val d = start.plusDays(i.toLong()); val x = Ac.day(d, me, swaps, "acs_$d" in sick).firstOrNull { it.slot == k }; val ok = "aca_${d}_$k" in att; val c = x?.let { hexColor(Campus.color(it.course)) } ?: p.surface2; val on = d == today && now in s.first until s.second
                     Box(Modifier.weight(1f).padding(horizontal = 2.dp).height(60.dp).clip(RoundedCornerShape(14.dp)).background(if (x == null) p.surface2 else p.mix(c, if (ok) 0.55f else 0.3f)).then(if (on) Modifier.border(2.dp, p.star, RoundedCornerShape(14.dp)) else Modifier).clickable(role = Role.Button) { SoundFx.play(Cue.POP); pick = Cell(d, k) }.semantics { contentDescription = "${d.monthValue}/${d.dayOfMonth} 第 ${k + 1} 節 ${x?.zh ?: "沒有課"}" + if (ok) "，上過了" else "" }, contentAlignment = Alignment.Center) {
                         if (x == null && k == 0) Campus.holiday(d)?.let { h -> Text(cz(h.zh, h.en).take(if (app.everley.lifaos.ui.i18n.Lang.campus) 9 else 4), fontSize = 11.sp, color = p.ink3, maxLines = 1) }

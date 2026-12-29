@@ -42,9 +42,9 @@ import app.everley.lifaos.util.TimeUtil
 @Composable
 internal fun RhythmEdit(vm: LifaViewModel, d: java.time.LocalDate, input: RyPlan.In, onClose: () -> Unit) {
     val p = LifaTheme.colors; val sets = input.sets; var kit by remember { mutableStateOf(input.kit(d).takeIf { k -> sets.any { it.id == k } }.orEmpty()) }
-    val rec = sets.firstOrNull { it.id == kit }; val edits = RyPlan.read(if (rec != null) rec.body else input.meta.d("edits")); val by = edits.associateBy { it.id }
+    val rec = sets.firstOrNull { it.id == kit }; val edits = RyPlan.read(if (rec != null) rec.body else input.meta.d(RyPlan.editKey(input.me.d("rhythmMode")))); val by = edits.associateBy { it.id }
     // 編輯的時候看平日完整的樣子，關掉的也列出來，才能再打開
-    val base = remember(input.meta) { Rhythm.day(Ry.stage(input.meta), true, false, emptyList()) }
+    val base = remember(input.meta,input.me) { val mode=input.me.d("rhythmMode"); if(app.everley.lifaos.data.content.DawnPlan.active(mode))app.everley.lifaos.data.content.DawnPlan.plan(maxOf(2,Ry.stage(input.meta)),true,false,emptyList(),mode) else Rhythm.day(Ry.stage(input.meta), true, false, emptyList()) }
     val rows = base.map { b -> by[b.id] ?: Tweak(b.id, b.from, b.to) } + edits.filter { it.id.startsWith("my_") }
     var open by remember { mutableStateOf<Tweak?>(null) }; var name by remember { mutableStateOf<String?>(null) }
     fun put(t: Tweak) { vm.exec { tweak(t, kit) }; vm.reschedule() }
@@ -100,7 +100,7 @@ private fun TweakForm(t: Tweak, zh: String, own: Boolean, onSave: (Tweak) -> Uni
 @Composable
 internal fun DayKitBar(vm: LifaViewModel, d: java.time.LocalDate, input: RyPlan.In, blocks: List<Rhythm.Block>, busy: Int, onEdit: () -> Unit) {
     val p = LifaTheme.colors; val kit = input.kit(d); val now = java.time.LocalTime.now().let { it.hour * 60 + it.minute }.takeIf { d == TimeUtil.today() }
-    val fit = DayFit.check(d, vm.recs(Rec.TODO), blocks, busy, now)
+    val fit = DayFit.check(d, vm.recs(Rec.TODO), blocks, busy, now,input.me.d("rhythmMode"))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.sideScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RyPlan.KITS.forEach { k -> Chip(k.zh, kit == k.id, { SoundFx.play(Cue.STAMP); vm.exec { kitSet(d, k.id) }; vm.reschedule(); LifaMessenger.banner("${d.monthValue}/${d.dayOfMonth} ${k.zh}：${k.say}", "作息", k.icon) }, icon = k.icon) }

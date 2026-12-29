@@ -140,16 +140,16 @@ object Campus {
     fun day(d: LocalDate, load: Int, swap: Map<Int, String> = emptyMap()): List<Period> {
         if (d.dayOfWeek == DayOfWeek.SATURDAY || d.dayOfWeek == DayOfWeek.SUNDAY || holiday(d) != null || breakTime(d)) return emptyList()
         if (around(d).any { it.kind == "exam" && it.on(d) }) return listOfNotNull(paper(d)?.takeIf { swap[0] != "off" })
-        val n = load.coerceIn(1, MAX); val turn = if (n == 1) Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d).toInt(), 2) else 0
+        val n = load.coerceIn(1, SLOTS.size); val turn = if (n == 1) Math.floorMod(ChronoUnit.WEEKS.between(LocalDate.of(2026, 12, 28), d).toInt(), 2) else 0
         return (0 until n).mapNotNull { k -> val id = swap[k] ?: cell(d, if (n == 1) turn else k); if (id == "off") null else period(k, id) }
     }
 
     class Term(val zh: String, val en: String, val from: LocalDate, val to: LocalDate) { val weeks: Int get() = (ChronoUnit.DAYS.between(from, to) / 7 + 1).toInt() }
     /** 學年照美國的大學預備高中：春季一月到六月初，暑期班準備學力鑑定，秋季九月到十二月 */
     private val Y27 = listOf(
-        Term("春季學期", "Spring Semester", LocalDate.of(2027, 1, 4), LocalDate.of(2027, 6, 6)), Term("初夏假期", "Early Summer Break", LocalDate.of(2027, 6, 7), LocalDate.of(2027, 6, 20)),
+        Term("新生週","Winter Break & Orientation",LocalDate.of(2027,1,4),LocalDate.of(2027,1,10)), Term("春季學期", "Spring Semester", LocalDate.of(2027, 1, 11), LocalDate.of(2027, 6, 2)), Term("初夏假期", "Early Summer Break", LocalDate.of(2027, 6, 3), LocalDate.of(2027, 6, 20)),
         Term("暑期班", "Summer Session", LocalDate.of(2027, 6, 21), LocalDate.of(2027, 8, 13)), Term("夏末假期", "Late Summer Break", LocalDate.of(2027, 8, 14), LocalDate.of(2027, 9, 6)),
-        Term("秋季學期", "Fall Semester", LocalDate.of(2027, 9, 7), LocalDate.of(2027, 12, 19)),
+        Term("秋季學期", "Fall Semester", LocalDate.of(2027, 9, 7), LocalDate.of(2027, 12, 17)), Term("年末休整","Winter Break",LocalDate.of(2027,12,18),LocalDate.of(2027,12,31)),
     )
     fun term(d: LocalDate): Term {
         Y27.firstOrNull { d in it.from..it.to }?.let { return it }
@@ -203,8 +203,8 @@ object Campus {
             e(d(1, 4), d(1, 8), "orient", "新生週", "Orientation Week", "school", "分班測驗、選課、領學生證，還不用上課", "Placement, course selection, student card. No classes yet"),
             e(d(1, 22), d(1, 22), "info", "加退選截止", "Add/Drop Deadline", "list", "今天以前換選修都不留紀錄", "Swap electives freely until tonight"),
             e(d(2, 4), d(2, 10), "off", "農曆新年", "Lunar New Year", "flower", "不上課。看煙火、吃年糕，書可以等", "No classes. Fireworks first, books later"),
-            e(d(2, 25), d(3, 4), "exam", "期中考", "Midterms", "crown", "一晚一科，中間隔一個連假", "One subject a night, with a long weekend in between"),
-            e(d(3, 5), d(3, 14), "off", "春假", "Spring Break", "flower", "沒有課。霖蘅的生日也在這裡", "No classes, and Rainne's birthday"),
+            e(d(2, 25), d(3, 4), "info", "春季學習檢核", "Midterm Review", "crown", "依各科學習進度做形成性評量，休假不補課", "Check your progress during regular lessons; no make-up on rest days"),
+            e(d(3, 5), d(3, 14), "info", "春季複習與彈性活動", "Spring Review", "flower", "按課表複習，也可以安排戶外放鬆", "Review during regular lessons, with optional outdoor time"),
             e(d(3, 19), d(3, 19), "info", "退選截止", "Withdrawal Deadline", "list", "今天以前退選，成績單上不留紀錄", "Withdraw by tonight and nothing shows on the transcript"),
             e(d(4, 19), d(4, 23), "fest", "藝術與科學展", "Arts & Science Fair", "palette", "把這學期的一件作品貼上展板", "Pin one piece from this term to the board"),
             e(d(5, 3), d(5, 14), "info", "大學先修考試週", "Advanced Exams", "crown", "有選大學先修難度的科目，可以做一份長考卷", "A longer paper for any course taken at College Prep level"),
@@ -221,7 +221,7 @@ object Campus {
             e(d(9, 11), d(9, 11), "fest", "模擬考 第三次", "Mock Exam 3", "crown", "把鉛筆、水、外套都照正式的準備", "Pack exactly what you will take"),
             e(d(9, 20), d(9, 24), "fest", "返校週", "Homecoming Spirit Week", "flag", "每天一個主題穿搭", "A dress-up theme every day"),
             e(d(9, 25), d(9, 25), "fest", "模擬考 第四次", "Mock Exam 4", "crown", "最後一次。之後只複習，不學新的", "The last one. Review only after this"),
-            e(d(10, 18), d(10, 22), "exam", "期中考", "Midterms", "crown", "一晚一科", "One subject a night"),
+            e(d(10, 18), d(10, 22), "info", "秋季學習檢核", "Midterm Review", "crown", "依本週的課程進度檢核，考試日程依正式公告", "Review during regular lessons. Check official examination dates separately."),
             e(d(11, 24), d(11, 26), "off", "感恩節假期", "Thanksgiving Recess", "leaf", "寫三件想謝的事，寄給其中一個人", "Three thank-yous; send one of them"),
             e(d(12, 9), d(12, 10), "read", "溫書假", "Reading Days", "book", "只複習，不上新課", "Review only"),
             e(d(12, 13), d(12, 17), "exam", "期末考", "Final Exams", "crown", "考完就是冬季舞會", "The Winter Ball is right after"),
